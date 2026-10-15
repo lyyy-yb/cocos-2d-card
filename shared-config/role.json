@@ -1,0 +1,549 @@
+{
+  "table": "role",
+  "rows": [
+    {
+      "id": 10001,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "SHU",
+      "profession": "GUARD",
+      "historyTag": "正史",
+      "base": {
+        "hp": 18600,
+        "atk": 2400,
+        "pdef": 1495,
+        "mdef": 1105,
+        "spd": 100
+      },
+      "growth": {
+        "hp": 95,
+        "atk": 32,
+        "pdef": 25,
+        "mdef": 19,
+        "spd": 2
+      },
+      "skills": [
+        20001,
+        20101,
+        20102,
+        20103
+      ],
+      "rarityColor": "#C62828",
+      "art": {
+        "icon": "role_10001",
+        "battle": "role_10001_b",
+        "placeholder": true
+      },
+      "personId": 501,
+      "version": "BASE"
+    },
+    {
+      "id": 10002,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "historyTag": "正史",
+      "base": {
+        "hp": 15800,
+        "atk": 2900,
+        "pdef": 1035,
+        "mdef": 765,
+        "spd": 95
+      },
+      "growth": {
+        "hp": 80,
+        "atk": 40,
+        "pdef": 17,
+        "mdef": 13,
+        "spd": 2
+      },
+      "skills": [
+        20002,
+        20111,
+        20112,
+        20113
+      ],
+      "rarityColor": "#C62828",
+      "art": {
+        "icon": "role_10002",
+        "battle": "role_10002_b",
+        "placeholder": true
+      },
+      "personId": 502,
+      "version": "BASE"
+    },
+    {
+      "id": 10003,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "historyTag": "正史",
+      "base": {
+        "hp": 14200,
+        "atk": 3200,
+        "pdef": 1093,
+        "mdef": 807,
+        "spd": 125
+      },
+      "growth": {
+        "hp": 72,
+        "atk": 46,
+        "pdef": 18,
+        "mdef": 14,
+        "spd": 3
+      },
+      "skills": [
+        20003,
+        20121,
+        20122,
+        20123
+      ],
+      "rarityColor": "#C62828",
+      "art": {
+        "icon": "role_10003",
+        "battle": "role_10003_b",
+        "placeholder": true
+      },
+      "personId": 503,
+      "version": "BASE"
+    },
+    {
+      "id": 10004,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "SHU",
+      "profession": "STRATEGIST",
+      "historyTag": "正史",
+      "base": {
+        "hp": 12800,
+        "atk": 2700,
+        "pdef": 723,
+        "mdef": 977,
+        "spd": 110
+      },
+      "growth": {
+        "hp": 65,
+        "atk": 38,
+        "pdef": 12,
+        "mdef": 16,
+        "spd": 3
+      },
+      "skills": [
+        20004,
+        20131,
+        20132,
+        20133
+      ],
+      "rarityColor": "#C62828",
+      "art": {
+        "icon": "role_10004",
+        "battle": "role_10004_b",
+        "placeholder": true
+      },
+      "personId": 504,
+      "version": "BASE"
+    },
+    {
+      "id": 10005,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "historyTag": "正史",
+      "base": {
+        "hp": 17200,
+        "atk": 2650,
+        "pdef": 1323,
+        "mdef": 977,
+        "spd": 105
+      },
+      "growth": {
+        "hp": 88,
+        "atk": 35,
+        "pdef": 23,
+        "mdef": 17,
+        "spd": 2
+      },
+      "skills": [
+        20005,
+        20141,
+        20142,
+        20143
+      ],
+      "rarityColor": "#1565C0",
+      "art": {
+        "icon": "role_10005",
+        "battle": "role_10005_b",
+        "placeholder": true
+      },
+      "personId": 505,
+      "version": "BASE"
+    },
+    {
+      "id": 10006,
+      "roleType": "HERO",
+      "rarity": 4,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "historyTag": "正史",
+      "base": {
+        "hp": 19800,
+        "atk": 2100,
+        "pdef": 1667,
+        "mdef": 1233,
+        "spd": 88
+      },
+      "growth": {
+        "hp": 100,
+        "atk": 26,
+        "pdef": 29,
+        "mdef": 21,
+        "spd": 1
+      },
+      "skills": [
+        20151,
+        20152,
+        20006,
+        20153
+      ],
+      "rarityColor": "#1565C0",
+      "art": {
+        "icon": "role_10006",
+        "battle": "role_10006_b",
+        "placeholder": true
+      },
+      "personId": 506,
+      "version": "BASE"
+    },
+    {
+      "id": 10007,
+      "roleType": "HERO",
+      "rarity": 5,
+      "camp": "WEI",
+      "profession": "STRATEGIST",
+      "historyTag": "正史",
+      "base": {
+        "hp": 13400,
+        "atk": 2900,
+        "pdef": 765,
+        "mdef": 1035,
+        "spd": 108
+      },
+      "growth": {
+        "hp": 68,
+        "atk": 41,
+        "pdef": 13,
+        "mdef": 17,
+        "spd": 3
+      },
+      "skills": [
+        20007,
+        20161,
+        20162,
+        20163
+      ],
+      "rarityColor": "#6A1B9A",
+      "art": {
+        "icon": "role_10007",
+        "battle": "role_10007_b",
+        "placeholder": true
+      },
+      "personId": 507,
+      "version": "BASE"
+    },
+    {
+      "id": 10008,
+      "roleType": "HERO",
+      "rarity": 6,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "historyTag": "正史",
+      "base": {
+        "hp": 17600,
+        "atk": 3600,
+        "pdef": 1150,
+        "mdef": 850,
+        "spd": 115
+      },
+      "growth": {
+        "hp": 90,
+        "atk": 52,
+        "pdef": 20,
+        "mdef": 14,
+        "spd": 3
+      },
+      "skills": [
+        20008,
+        20171,
+        20172,
+        20173
+      ],
+      "rarityColor": "#EF6C00",
+      "art": {
+        "icon": "role_10008",
+        "battle": "role_10008_b",
+        "placeholder": true
+      },
+      "personId": 508,
+      "version": "BASE"
+    },
+    {
+      "id": 10009,
+      "roleType": "HERO",
+      "rarity": 4,
+      "camp": "GOD",
+      "profession": "SUPPORT",
+      "historyTag": "演义",
+      "base": {
+        "hp": 12600,
+        "atk": 2400,
+        "pdef": 697,
+        "mdef": 943,
+        "spd": 120
+      },
+      "growth": {
+        "hp": 63,
+        "atk": 33,
+        "pdef": 11,
+        "mdef": 15,
+        "spd": 4
+      },
+      "skills": [
+        20009,
+        20181,
+        20182,
+        20183
+      ],
+      "rarityColor": "#AD1457",
+      "art": {
+        "icon": "role_10009",
+        "battle": "role_10009_b",
+        "placeholder": true
+      },
+      "personId": 509,
+      "version": "BASE"
+    },
+    {
+      "id": 10010,
+      "roleType": "HERO",
+      "rarity": 4,
+      "camp": "GOD",
+      "profession": "SUPPORT",
+      "historyTag": "正史",
+      "base": {
+        "hp": 13900,
+        "atk": 2200,
+        "pdef": 748,
+        "mdef": 1012,
+        "spd": 105
+      },
+      "growth": {
+        "hp": 70,
+        "atk": 29,
+        "pdef": 13,
+        "mdef": 17,
+        "spd": 2
+      },
+      "skills": [
+        20010,
+        20191,
+        20192,
+        20193
+      ],
+      "rarityColor": "#2E7D32",
+      "art": {
+        "icon": "role_10010",
+        "battle": "role_10010_b",
+        "placeholder": true
+      },
+      "personId": 510,
+      "version": "BASE"
+    },
+    {
+      "id": 90001,
+      "roleType": "LORD",
+      "rarity": 0,
+      "camp": "ANY",
+      "profession": "WARRIOR",
+      "historyTag": "虚构",
+      "base": {
+        "hp": 15000,
+        "atk": 2000,
+        "pdef": 1380,
+        "mdef": 1020,
+        "spd": 100
+      },
+      "growth": {
+        "hp": 80,
+        "atk": 30,
+        "pdef": 21,
+        "mdef": 15,
+        "spd": 2
+      },
+      "skills": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pointsPerLevel": 5,
+      "pointValue": {
+        "hp": 120,
+        "atk": 12,
+        "pdef": 12,
+        "mdef": 8,
+        "spd": 1
+      },
+      "rarityColor": "#9E9E9E",
+      "art": {
+        "icon": "role_90001",
+        "battle": "role_90001_b",
+        "placeholder": true
+      },
+      "personId": 0,
+      "version": "BASE",
+      "nameTerm": 90001,
+      "bioTerm": 40011
+    },
+    {
+      "id": 90002,
+      "roleType": "LORD",
+      "rarity": 0,
+      "camp": "ANY",
+      "profession": "STRATEGIST",
+      "historyTag": "虚构",
+      "base": {
+        "hp": 12000,
+        "atk": 2200,
+        "pdef": 765,
+        "mdef": 1035,
+        "spd": 110
+      },
+      "growth": {
+        "hp": 65,
+        "atk": 36,
+        "pdef": 12,
+        "mdef": 16,
+        "spd": 3
+      },
+      "skills": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pointsPerLevel": 5,
+      "pointValue": {
+        "hp": 100,
+        "atk": 14,
+        "pdef": 8,
+        "mdef": 10,
+        "spd": 1
+      },
+      "rarityColor": "#9E9E9E",
+      "art": {
+        "icon": "role_90002",
+        "battle": "role_90002_b",
+        "placeholder": true
+      },
+      "personId": 0,
+      "version": "BASE",
+      "nameTerm": 90002,
+      "bioTerm": 40012
+    },
+    {
+      "id": 90003,
+      "roleType": "LORD",
+      "rarity": 0,
+      "camp": "ANY",
+      "profession": "SUPPORT",
+      "historyTag": "虚构",
+      "base": {
+        "hp": 12500,
+        "atk": 1900,
+        "pdef": 808,
+        "mdef": 1092,
+        "spd": 115
+      },
+      "growth": {
+        "hp": 66,
+        "atk": 28,
+        "pdef": 13,
+        "mdef": 17,
+        "spd": 3
+      },
+      "skills": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pointsPerLevel": 5,
+      "pointValue": {
+        "hp": 105,
+        "atk": 11,
+        "pdef": 8,
+        "mdef": 10,
+        "spd": 2
+      },
+      "rarityColor": "#9E9E9E",
+      "art": {
+        "icon": "role_90003",
+        "battle": "role_90003_b",
+        "placeholder": true
+      },
+      "personId": 0,
+      "version": "BASE",
+      "nameTerm": 90003,
+      "bioTerm": 40013
+    },
+    {
+      "id": 90004,
+      "roleType": "LORD",
+      "rarity": 0,
+      "camp": "ANY",
+      "profession": "GUARD",
+      "historyTag": "虚构",
+      "base": {
+        "hp": 17500,
+        "atk": 1700,
+        "pdef": 1725,
+        "mdef": 1275,
+        "spd": 92
+      },
+      "growth": {
+        "hp": 95,
+        "atk": 22,
+        "pdef": 30,
+        "mdef": 22,
+        "spd": 2
+      },
+      "skills": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pointsPerLevel": 5,
+      "pointValue": {
+        "hp": 150,
+        "atk": 10,
+        "pdef": 14,
+        "mdef": 10,
+        "spd": 1
+      },
+      "rarityColor": "#9E9E9E",
+      "art": {
+        "icon": "role_90004",
+        "battle": "role_90004_b",
+        "placeholder": true
+      },
+      "personId": 0,
+      "version": "BASE",
+      "nameTerm": 90004,
+      "bioTerm": 40014
+    }
+  ]
+}

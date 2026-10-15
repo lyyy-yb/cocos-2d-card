@@ -1,0 +1,28 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: sanguo-game-server
+  profiles:
+    # local = 无外部依赖即可启动，用于开发期与 M0 验收；prod 见 application-prod.yml
+    active: local
+  mvc:
+    problemdetails:
+      enabled: false
+
+game:
+  # 相对路径以进程工作目录为基准。打包后由启动脚本用绝对路径覆盖。
+  config-dir: ../shared-config
+  strict-config-version: true
+
+logging:
+  level:
+    root: INFO
+    com.game: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"

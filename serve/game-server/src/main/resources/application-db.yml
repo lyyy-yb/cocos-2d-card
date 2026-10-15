@@ -1,0 +1,34 @@
+# 有数据库的开发/测试环境：连本机 MySQL，Flyway 自动迁移。
+#
+# 与 local 的区别：local 排除数据源，是为了「没有外部依赖也能启动」做骨架验收；
+# 一旦开始写 DAO 就必须用这个 profile，否则会拿着一个假的环境以为数据库通了。
+
+spring:
+  datasource:
+    # characterEncoding 填的是 **Java 字符集名**，不是 MySQL 的字符集名。
+    # 写 utf8mb4 会抛 UnsupportedEncodingException：Java 里没有这个名字。
+    # 服务端库表本身已是 utf8mb4（见 V1__init.sql），这里只影响连接层的编解码。
+    url: jdbc:mysql://127.0.0.1:3306/sanguo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      pool-name: sanguo-pool
+
+  flyway:
+    enabled: true
+    # 只向前兼容：已执行的脚本校验和对不上就拒绝启动，不自动 repair。
+    # repair 会把「脚本被人改过」这个事实悄悄抹掉，而那正是最该发现的时刻。
+    validate-on-migrate: true
+    repair-on-migrate: false
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+    table: flyway_schema_history
+
+logging:
+  level:
+    com.game: DEBUG
+    org.flywaydb: INFO

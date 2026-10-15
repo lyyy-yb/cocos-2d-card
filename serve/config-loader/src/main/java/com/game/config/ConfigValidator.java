@@ -1,0 +1,935 @@
+package com.game.config;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
+
+/**
+ * 配置校验器：只管规则，不管 IO。
+ *
+ * <p>和 {@link ConfigLoader} 分开是有意的——校验规则要能被单测直接调用，
+ * 不必先造一份临时文件。之前的写法把 validate 做成 loader 的私有方法，
+ * 测它就得上反射，那是设计被测试逼歪了的信号。
+ *
+ * <p>五条约定：
+ * <ol>
+ *   <li>返回**全部**错误，不在第一个错误处中断——改一次表能看全所有问题。</li>
+ *   <li>不做任何默认值兜底。配置错了就是错了。</li>
+ *   <li>规则只引用「表与表之间的关系」（角色引用的技能是否存在、技能引用的 buff 是否存在），
+ *       涉及业务口径的规则归数值文档，这里只做结构性硬约束。</li>
+ *   <li>文案只允许出现在 term.json，数值表里出现字面量文案即报错（铁律 8）。</li>
+ *   <li>术语引用必须能解析，且用对类型：描述词条不能塞进名字位。</li>
+ * </ol>
+ */
+public final class ConfigValidator {
+
+    /** 技能类型：给玩家看的分类。ATTACK 只允许出现在引擎内置技能上。 */
+    private static final Set<String> SKILL_TYPES = Set.of("ACTIVE", "PASSIVE", "ATTACK");
+    private static final Set<String> EFFECT_TYPES =
+            Set.of("DAMAGE", "HEAL", "BUFF", "DEBUFF", "DISPEL", "REVIVE");
+    private static final Set<String> BUFF_TYPES = Set.of("BUFF", "DEBUFF");
+
+    /** 伤害类型（待拍板 #17）：物理打物防，法术打法防。写在技能上。 */
+    private static final Set<String> DAMAGE_TYPES = Set.of("PHYSICAL", "MAGIC");
+
+    /**
+     * 九宫格目标类型（01 §3.3），与引擎 {@code SkillSpec.TARGET_TYPES} 保持一致——
+     * 这里放行而引擎没实现的取值，会变成"启动正常、开打即崩"（game-server 的
+     * {@code SkillAssembler} 另有一道装配期检查兜底）。
+     *
+     * <p>{@code ENEMY_ROW} 不在其中：「行」在九宫格里有歧义（横向一行还是纵向一列），
+     * 01 号文档已判定为旧值并要求 M1 统一成 {@code ENEMY_FRONT_RANK}，这里显式拦掉。
+     */
+    private static final Set<String> TARGET_TYPES = Set.of(
+            "ENEMY_SINGLE", "ENEMY_FRONT_RANK", "ENEMY_BACK_RANK", "ENEMY_LANE",
+            "ENEMY_CROSS", "ENEMY_ALL", "ENEMY_LOWEST_HP", "ENEMY_RANDOM",
+            "ALLY_ALL", "ALLY_LOWEST_HP",
+            "SELF");
+
+    /** 触发事件（02 §4.2）。主动与被动共用一套，引擎只认这个。 */
+    private static final Set<String> TRIGGER_EVENTS = Set.of(
+            "TURN_READY", "BATTLE_START", "ROUND_START", "ON_HIT", "HP_BELOW", "ALLY_DEAD");
+
+    /** 单技能效果数上限（04 §2.4）。数组本身无上限，但客户端表现放不下更多。 */
+    private static final int MAX_EFFECTS_PER_SKILL = 12;
+
+    /** 常量 key 命名：小写字母与数字，段用点分隔。 */
+    private static final Pattern KEY_PATTERN = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+");
+
+    /**
+     * 数值表里允许出现的「非 ASCII 枚举值」白名单。
+     *
+     * <p>只有出处标注与人物定位标签是中文——它们是受控枚举（一共 13 个值），
+     * 校验器逐一核对，不是自由文案。除此之外，数值表里任何中日韩字符都视为
+     * 「文案写错地方了」，直接报错。
+     */
+    private static final Set<String> ALLOWED_CJK_VALUES;
+
+    static {
+        Set<String> s = new LinkedHashSet<>(RoleDef.ALLOWED_HISTORY_TAGS);
+        s.addAll(RoleDef.ALLOWED_ALIGNMENTS);
+        ALLOWED_CJK_VALUES = Set.copyOf(s);
+    }
+
+    /** 返回错误列表，空列表代表校验通过。{@code version} 可为 null（跳过行数核对）。 */
+    public List<String> validate(SharedConfig cfg, ConfigVersion version) {
+        List<String> errors = new ArrayList<>();
+
+        if (cfg.configVersion() == null || cfg.configVersion().isBlank()) {
+            errors.add("version.json: configVersion 不能为空");
+        }
+        validateVersionFields(errors, version);
+
+        checkRowCount(errors, version, "role", cfg.roles().size());
+        checkRowCount(errors, version, "skill", cfg.skills().size());
+        checkRowCount(errors, version, "buff", cfg.buffs().size());
+        checkRowCount(errors, version, "term", cfg.terms().size());
+        checkRowCount(errors, version, "const", cfg.consts().size());
+        checkRowCount(errors, version, "camp", cfg.camps().size());
+
+        validateConsts(errors, cfg);
+        validateTerms(errors, cfg);
+        validateBuffs(errors, cfg);
+        validateSkills(errors, cfg);
+        validatePersons(errors, cfg);
+        validateRoles(errors, cfg);
+        validateCamps(errors, cfg);
+
+        if (cfg.roles().isEmpty()) {
+            errors.add("role.json: 至少要有 1 个武将");
+        }
+        return errors;
+    }
+
+    /**
+     * 版本字段自身的一致性。
+     *
+     * <p>{@code minClientVersion > clientVersion} 是典型的「改错了」：客户端资源包
+     * 版本比服务端要求的最低版本还低，说明这两个值填反了，直接报错而不是照着执行。
+     */
+    private void validateVersionFields(List<String> errors, ConfigVersion v) {
+        if (v == null) {
+            return;
+        }
+        if (v.clientVersion() == null || v.clientVersion().isBlank()) {
+            errors.add("version.json: clientVersion 不能为空");
+        }
+        if (v.minClientVersion() == null || v.minClientVersion().isBlank()) {
+            errors.add("version.json: minClientVersion 不能为空");
+        }
+        if (v.sqlVersion() < 0) {
+            errors.add("version.json: sqlVersion 不能为负");
+        }
+        if (isBlank(v.clientVersion()) || isBlank(v.minClientVersion())) {
+            return;
+        }
+        int cmp = compareVersions(v.minClientVersion(), v.clientVersion());
+        if (cmp > 0) {
+            errors.add("version.json: minClientVersion=" + v.minClientVersion()
+                    + " 高于 clientVersion=" + v.clientVersion()
+                    + "，两者填反了：服务端不可能要求比现有资源包更高的版本");
+        }
+    }
+
+    /**
+     * 语义化版本比较，只支持 {@code x.y.z} 数字段。返回负/零/正表示 a 小于/等于/大于 b。
+     *
+     * <p>段数不同时按 0 补齐，所以 {@code 1.0} 与 {@code 1.0.0} 相等。
+     * 段不是数字时抛异常而不是猜——版本号写错就该炸在启动期。
+     */
+    static int compareVersions(String a, String b) {
+        String[] pa = a.split("\\.");
+        String[] pb = b.split("\\.");
+        int n = Math.max(pa.length, pb.length);
+        for (int i = 0; i < n; i++) {
+            int va = i < pa.length ? parseSegment(pa[i], a) : 0;
+            int vb = i < pb.length ? parseSegment(pb[i], b) : 0;
+            if (va != vb) {
+                return Integer.compare(va, vb);
+            }
+        }
+        return 0;
+    }
+
+    private static int parseSegment(String seg, String whole) {
+        try {
+            return Integer.parseInt(seg.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("版本号 " + whole + " 的段 '" + seg + "' 不是数字");
+        }
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    private void checkRowCount(List<String> errors, ConfigVersion version,
+                               String table, int actual) {
+        if (version == null || version.tables() == null
+                || !version.tables().containsKey(table)) {
+            return;
+        }
+        int declared = version.tables().get(table).rows();
+        if (declared != actual) {
+            errors.add("version.json: 表 " + table + " 声明 " + declared
+                    + " 行，实际 " + actual + " 行，导表结果不完整");
+        }
+    }
+
+    /**
+     * 白名单判断，必须对 null 安全。
+     *
+     * <p>{@code Set.of(...)} 创建的不可变集合在 {@code contains(null)} 时是<b>抛 NPE</b>，
+     * 不是返回 false。配置里真的缺字段时，这会让校验器自己崩掉、
+     * 报出一句看不懂的栈，而不是「historyTag 缺失」这样能直接改表的错误。
+     * 校验器的职责就是在坏数据面前稳定地给出可执行的提示，它自己不能是坏数据受害者。
+     */
+    private static boolean oneOf(Set<String> allowed, String value) {
+        return value != null && !value.isBlank() && allowed.contains(value);
+    }
+
+    /** 数值表里是否混进了字面量文案（铁律 8）。 */
+    private static boolean hasCjk(String s) {
+        if (s == null) {
+            return false;
+        }
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if ((c >= 0x4E00 && c <= 0x9FFF)      // CJK 统一表意文字
+                    || (c >= 0x3400 && c <= 0x4DBF)   // 扩展 A
+                    || (c >= 0x3040 && c <= 0x30FF)) { // 假名（防日文文案混进来）
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void checkNoLiteralText(List<String> errors, String at, String field, String value) {
+        if (hasCjk(value) && !ALLOWED_CJK_VALUES.contains(value)) {
+            errors.add(at + ": 字段 " + field + " 出现了字面量文案 \"" + value
+                    + "\"。文案只允许写在 term.json，数值表里请改用对应的 *Term 词条 id"
+                    + "（受控的中文枚举只有出处标注与人物定位标签）");
+        }
+    }
+
+    /**
+     * 常量表校验。
+     *
+     * <p>key 命名与 {@code desc} 非空都强制：常量是「写一次、看很久」的东西，
+     * 没有说明的常量半年后没人敢改，只能绕着走。
+     */
+    private void validateConsts(List<String> errors, SharedConfig cfg) {
+        for (ConstDef c : cfg.consts().values()) {
+            String at = "const key=" + c.key();
+            if (isBlank(c.key()) || !KEY_PATTERN.matcher(c.key()).matches()) {
+                errors.add(at + ": key 必须是小写点分命名（如 battle.max_rounds）");
+            }
+            if (!oneOf(ConstDef.TYPES, c.type())) {
+                errors.add(at + ": type 必须是 " + ConstDef.TYPES + "，实际 " + c.type());
+            }
+            if (c.value() < 0) {
+                errors.add(at + ": value 不能为负");
+            }
+            if (isBlank(c.desc())) {
+                errors.add(at + ": desc 不能为空。常量半年后没人敢改就是因为没写为什么是这个数");
+            }
+        }
+    }
+
+    private void validateTerms(List<String> errors, SharedConfig cfg) {
+        if (cfg.terms().isEmpty()) {
+            errors.add("term.json: 至少要有 1 条词条，文案不允许留在数值表里");
+        }
+        for (TermDef t : cfg.terms().values()) {
+            String at = "term id=" + t.id();
+            if (t.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            if (isBlank(t.zh())) {
+                errors.add(at + ": zh 不能为空");
+            }
+            if (t.exZh() == null) {
+                errors.add(at + ": exZh 不能为 null，没有内容就写空字符串");
+            }
+            if (!oneOf(TermDef.TYPES, t.type())) {
+                errors.add(at + ": type 必须是 " + TermDef.TYPES + "，实际 " + t.type());
+            }
+        }
+    }
+
+    /** 词条引用必须存在，且类型要对得上——描述词条塞进名字位会让图鉴和技能面板错位。 */
+    private void checkTermRef(List<String> errors, String at, String field,
+                              int termId, String expectType, SharedConfig cfg) {
+        if (termId <= 0) {
+            errors.add(at + ": " + field + " 必须是正数的词条 id，实际 " + termId);
+            return;
+        }
+        TermDef t = cfg.terms().get(termId);
+        if (t == null) {
+            errors.add(at + ": " + field + " 引用了不存在的词条 id=" + termId);
+            return;
+        }
+        if (!expectType.equals(t.type())) {
+            errors.add(at + ": " + field + " 应引用 " + expectType + " 类型词条，"
+                    + "但 id=" + termId + " 的 type 是 " + t.type()
+                    + "（\"" + t.text() + "\"）");
+        }
+    }
+
+    private void validateBuffs(List<String> errors, SharedConfig cfg) {
+        for (BuffDef b : cfg.buffs().values()) {
+            String at = "buff id=" + b.id();
+            if (b.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            checkTermRef(errors, at, "nameTerm", b.nameTerm(), "BUFF_NAME", cfg);
+            checkTermRef(errors, at, "descTerm", b.descTerm(), "BUFF_DESC", cfg);
+            checkNoLiteralText(errors, at, "type", b.type());
+            checkNoLiteralText(errors, at, "attr", b.attr());
+            checkNoLiteralText(errors, at, "target", b.target());
+            if (!oneOf(BUFF_TYPES, b.type())) {
+                errors.add(at + ": type 必须是 BUFF 或 DEBUFF，实际 " + b.type());
+            }
+            if (b.rounds() <= 0) {
+                errors.add(at + ": rounds 必须为正数，增益/减益不能持续 0 回合");
+            }
+            if (b.value() == 0) {
+                errors.add(at + ": value 为 0，这个 buff 不产生任何效果");
+            }
+        }
+    }
+
+    private void validateSkills(List<String> errors, SharedConfig cfg) {
+        for (SkillDef s : cfg.skills().values()) {
+            String at = "skill id=" + s.id();
+            if (s.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            checkTermRef(errors, at, "nameTerm", s.nameTerm(), "SKILL_NAME", cfg);
+            checkTermRef(errors, at, "descTerm", s.descTerm(), "SKILL_DESC", cfg);
+            checkNoLiteralText(errors, at, "slotType", s.slotType());
+            checkNoLiteralText(errors, at, "damageType", s.damageType());
+            checkNoLiteralText(errors, at, "targetType", s.targetType());
+            if (!oneOf(SKILL_TYPES, s.slotType())) {
+                errors.add(at + ": slotType 必须是 " + SKILL_TYPES + "，实际 " + s.slotType());
+            }
+            if (s.cooldown() < 0) {
+                errors.add(at + ": cooldown 不能为负");
+            }
+            validateTrigger(errors, at, s);
+            validateTarget(errors, at, s);
+
+            if (s.cooldown() > 0 && s.builtIn()) {
+                errors.add(at + ": 引擎内置技能不应有冷却回合");
+            }
+
+            if (s.effects() == null || s.effects().isEmpty()) {
+                errors.add(at + ": effects 不能为空");
+                continue;
+            }
+            if (s.effects().size() > MAX_EFFECTS_PER_SKILL) {
+                errors.add(at + ": effects 有 " + s.effects().size() + " 条，超过上限 "
+                        + MAX_EFFECTS_PER_SKILL + "，客户端表现放不下");
+            }
+            validateEffects(errors, at, s, cfg);
+        }
+    }
+
+    /**
+     * 触发条件校验。引擎不看 slotType，只看 trigger——所以这里查的是「这个技能
+     * 靠什么被触发」这件事本身自洽不自洽。
+     */
+    private void validateTrigger(List<String> errors, String at, SkillDef s) {
+        SkillDef.Trigger t = s.trigger();
+        if (t == null || isBlank(t.on())) {
+            errors.add(at + ": trigger.on 不能为空，主动被动都要写明触发时机");
+            return;
+        }
+        if (!TRIGGER_EVENTS.contains(t.on())) {
+            errors.add(at + ": trigger.on 未知事件 " + t.on() + "，可选 " + TRIGGER_EVENTS);
+            return;
+        }
+
+        boolean activeSlot = "ACTIVE".equals(s.slotType());
+        if (activeSlot && !"TURN_READY".equals(t.on())) {
+            errors.add(at + ": 主动技（slotType=ACTIVE）的 trigger 必须是 TURN_READY，实际 "
+                    + t.on() + "；非行动时机的技能属于被动槽");
+        }
+        if ("PASSIVE".equals(s.slotType()) && "TURN_READY".equals(t.on())) {
+            errors.add(at + ": 被动技（slotType=PASSIVE）不能以 TURN_READY 触发，"
+                    + "否则它会占掉主动出手时机");
+        }
+        if ("ATTACK".equals(s.slotType()) && !s.builtIn()) {
+            errors.add(at + ": slotType=ATTACK 只用于引擎内置技能（builtIn=true），"
+                    + "卡牌技能只能是 ACTIVE 或 PASSIVE");
+        }
+
+        if ("HP_BELOW".equals(t.on())) {
+            if (t.pct() == null || t.pct() <= 0 || t.pct() > 10000) {
+                errors.add(at + ": HP_BELOW 必须带 pct（万分比，1~10000），实际 " + t.pct());
+            }
+            if (t.limitPerBattle() == null || t.limitPerBattle() < 1) {
+                errors.add(at + ": HP_BELOW 必须带 limitPerBattle >= 1，"
+                        + "否则每回合都会触发，濒死爆发会变成常驻增益");
+            }
+        }
+    }
+
+    private void validateTarget(List<String> errors, String at, SkillDef s) {
+        if (isBlank(s.targetType())) {
+            errors.add(at + ": targetType 不能为空");
+            return;
+        }
+        if ("ENEMY_ROW".equals(s.targetType())) {
+            errors.add(at + ": targetType=ENEMY_ROW 是歧义旧值（横向一行还是纵向一列？）"
+                    + "，M1 已统一为 ENEMY_FRONT_RANK / ENEMY_BACK_RANK / ENEMY_LANE");
+            return;
+        }
+        if (!TARGET_TYPES.contains(s.targetType())) {
+            errors.add(at + ": targetType 未知取值 " + s.targetType() + "，可选 " + TARGET_TYPES);
+        }
+    }
+
+    private void validateEffects(List<String> errors, String at, SkillDef s, SharedConfig cfg) {
+        boolean hasDamage = false;
+        for (SkillDef.Effect e : s.effects()) {
+            if (!oneOf(EFFECT_TYPES, e.type())) {
+                errors.add(at + ": 未知效果类型 " + e.type());
+                continue;
+            }
+            checkNoLiteralText(errors, at, "effects[].type", e.type());
+            checkNoLiteralText(errors, at, "effects[].attr", e.attr());
+            checkNoLiteralText(errors, at, "effects[].target", e.target());
+            checkNoLiteralText(errors, at, "effects[].cond", e.cond());
+            if ("DAMAGE".equals(e.type())) {
+                hasDamage = true;
+                if (e.coef() <= 0) {
+                    errors.add(at + ": DAMAGE 的 coef 必须为正数");
+                }
+                if (!oneOf(DAMAGE_TYPES, s.damageType())) {
+                    errors.add(at + ": 带 DAMAGE 效果的技能必须写明 damageType（"
+                            + DAMAGE_TYPES + "），实际 " + s.damageType()
+                            + "；不知道打物防还是法防就没法结算");
+                }
+            }
+            if ("HEAL".equals(e.type()) && e.coef() <= 0) {
+                errors.add(at + ": HEAL 的 coef 必须为正数");
+            }
+            if (("BUFF".equals(e.type()) || "DEBUFF".equals(e.type()))
+                    && !cfg.buffs().containsKey(e.buffId())) {
+                errors.add(at + ": 引用了不存在的 buffId=" + e.buffId());
+            }
+        }
+        if (!hasDamage && !oneOf(DAMAGE_TYPES, s.damageType())) {
+            errors.add(at + ": damageType 必须是 " + DAMAGE_TYPES + "，实际 " + s.damageType());
+        }
+    }
+
+    /**
+     * 物法防配平口径（2026-10-14 拍板）：<b>防自己擅长的</b>。
+     *
+     * <p>WARRIOR / GUARD 物厚法薄，STRATEGIST / SUPPORT 反之。
+     * 与 {@link RoleDef#defaultDamageType()} 同一套职业口径——
+     * 职业打什么伤害，就该厚什么防御，否则这条设计等于没生效。
+     *
+     * <p><b>为什么值得加这条门禁</b>：pdef = mdef 在数值上是合法的，
+ * 校验器放过去，但配置里的技能早就分好了 PHYSICAL / MAGIC，
+ * 防御不区分就等于物理与法术两条减伤线塌成一条，配平白做。
+ * 而且这种"数值合法但设计没生效"的问题，靠肉眼看配置表永远看不出来。
+ */
+private void validateDefenseSpread(List<String> errors, String at, String who, RoleDef r) {
+        if (r.base() == null || r.base().pdef() <= 0 || r.base().mdef() <= 0) {
+            return;   // 正数校验在别处已经报了，不重复
+        }
+        boolean physicalFirst = "WARRIOR".equals(r.profession())
+                || "GUARD".equals(r.profession());
+        long diff = r.base().pdef() - r.base().mdef();
+        if (diff == 0L) {
+            errors.add(at + " (" + who + "): " + r.profession()
+                    + " 的 base.pdef 与 base.mdef 相等（都是 " + r.base().pdef()
+                    + "）——物法防已配平，职业打什么伤害就该厚什么防御"
+                    + "（" + (physicalFirst ? "WARRIOR/GUARD 应物厚法薄" : "STRATEGIST/SUPPORT 应法厚物薄")
+                    + "），相等等于物理与法术两条减伤线塌成一条");
+            return;
+        }
+        if (physicalFirst && diff < 0L) {
+            errors.add(at + " (" + who + "): " + r.profession()
+                    + " 打物理伤害却法防更高（pdef=" + r.base().pdef()
+                    + " mdef=" + r.base().mdef() + "）");
+        }
+        if (!physicalFirst && diff > 0L) {
+            errors.add(at + " (" + who + "): " + r.profession()
+                    + " 打法术伤害却物防更高（pdef=" + r.base().pdef()
+                    + " mdef=" + r.base().mdef() + "）");
+        }
+    }
+
+    /**
+ * 卡牌版本口径（02 §4.1）。
+ *
+ * <p>三条门禁，少一条都会让「一人多卡」这件事失去正确依据：
+ * <ol>
+ *   <li>{@code personId} 必须能在 person.json 里找到（君主模板行除外，用 0 占位）；</li>
+ *   <li>{@code version} 必须在 BASE/GOD/DEMON/SOUL 之内；</li>
+ *   <li><b>同一 personId 下 version 不得重复</b>——这是最关键的一条：
+ *       重复就意味着同一人物同一版本被塞了两行，两行数值可以不一样，
+ *       而抽卡进的是其中哪一行就成了不确定的事。</li>
+ * </ol>
+ */
+private void validateRoleVersion(List<String> errors, String at, String who,
+                                     RoleDef r, SharedConfig cfg,
+                                     Map<String, RoleDef> versionSeen) {
+        if (!oneOf(RoleDef.VERSIONS, r.version())) {
+            errors.add(at + " (" + who + "): version 必须是 " + RoleDef.VERSIONS
+                    + "，实际 " + r.version());
+            return;
+        }
+        if (r.personId() == RoleDef.NO_PERSON) {
+            if (!RoleDef.TYPE_LORD.equals(r.roleType())) {
+                errors.add(at + " (" + who + "): personId=" + RoleDef.NO_PERSON
+                        + " 只允许君主模板行（LORD）使用，实际 roleType=" + r.roleType()
+                        + "（武将卡必须指向 person.json 里的一个真实人物）");
+            }
+            return;
+        }
+        if (cfg.persons().get(r.personId()) == null) {
+            errors.add(at + " (" + who + "): personId=" + r.personId()
+                    + " 在 person.json 里不存在（人物级字段已拆到 person 表，"
+                    + "这里填一个没有的人物 id 等于人物信息永远查不到）");
+            return;
+        }
+        String key = r.personId() + "/" + r.version();
+        RoleDef dup = versionSeen.putIfAbsent(key, r);
+        if (dup != null) {
+            errors.add("role.json: 人物 " + r.personId() + " 的 " + r.version()
+                    + " 版本出现了两次（id=" + dup.id() + " 与 id=" + r.id() + "）——"
+                    + "两行数值可以不同，而抽卡进的是哪一行就成了不确定的事");
+        }
+    }
+
+    /**
+     * 人物表校验（02 §4.1）。
+     *
+     * <p>人物表只有人物级字段，门禁就三条，但都是硬要求：
+     * 定位标签在白名单内、姓名/传记词条存在<b>且类型对得上</b>。
+     * 缺任何一条，图鉴与传记那一页就是空的——而那种问题在客户端
+     * 只表现为「这一页没内容」，极难定位，所以必须在构建期拦。
+     *
+     * <p>词条类型检查不能省：{@code checkTermRef} 是复用的，不是重写一遍
+     * "词条存在性"——只查存在性的话，NAME 词条被塞进 bioTerm 位照样放行，
+     * 而那正是 {@link SharedConfigTest} 的负向用例要打的目标。
+     */
+    private void validatePersons(List<String> errors, SharedConfig cfg) {
+        checkRowCount(errors, cfg.version(), "person", cfg.persons().size());
+        for (PersonDef p : cfg.persons().values()) {
+            String at = "person id=" + p.id();
+            checkNoLiteralText(errors, at, "alignment", p.alignment());
+            if (!oneOf(PersonDef.ALLOWED_ALIGNMENTS, p.alignment())) {
+                errors.add(at + ": alignment 必须是 " + PersonDef.ALLOWED_ALIGNMENTS
+                        + "，实际 " + p.alignment());
+            }
+            checkTermRef(errors, at, "nameTerm", p.nameTerm(), "NAME", cfg);
+            checkTermRef(errors, at, "bioTerm", p.bioTerm(), "BIO", cfg);
+            if (p.art() == null || isBlank(p.art().portrait())) {
+                errors.add(at + ": art.portrait 不能为空");
+            }
+        }
+    }
+
+    private void validateRoles(List<String> errors, SharedConfig cfg) {
+        // 同人物同版本去重用的累积表。放局部变量而不是字段：
+        // 字段会在同一实例的多次 validate 之间残留，第二次跑出来的错误
+        // 会带上第一次的幽灵记录，负向测试就再也说不清是谁的问题了。
+        Map<String, RoleDef> versionSeen = new LinkedHashMap<>();
+        for (RoleDef r : cfg.roles().values()) {
+            String at = "role id=" + r.id();
+            String who = label(cfg, r);
+
+            // roleType 是分流两套规则的总开关，必须先判它合法，否则后面会拿错规则报错
+            if (!oneOf(RoleDef.ROLE_TYPES, r.roleType())) {
+                errors.add(at + ": roleType 必须是 " + RoleDef.ROLE_TYPES
+                        + "，实际 " + r.roleType()
+                        + "（HERO=进卡池的武将卡，LORD=君主模板行，每职业一行共 4 行）");
+                continue;
+            }
+
+            // 两类都有的公共项
+            if (r.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            validateRoleVersion(errors, at, who, r, cfg, versionSeen);
+            checkNoLiteralText(errors, at, "camp", r.camp());
+            checkNoLiteralText(errors, at, "profession", r.profession());
+            checkNoLiteralText(errors, at, "rarityColor", r.rarityColor());
+            checkNoLiteralText(errors, at, "art.icon", r.art() == null ? null : r.art().icon());
+            checkNoLiteralText(errors, at, "art.battle", r.art() == null ? null : r.art().battle());
+            if (!oneOf(RoleDef.PROFESSIONS, r.profession())) {
+                errors.add(at + " (" + who + "): profession 必须是 " + RoleDef.PROFESSIONS
+                        + "（WARRIOR 武将 / STRATEGIST 谋士 / SUPPORT 辅助 / GUARD 护卫），"
+                        + "实际 " + r.profession());
+            }
+            // 人物规范硬要求（总计划 §9）：必填，且不得与历史定位冲突。
+            if (!oneOf(RoleDef.ALLOWED_HISTORY_TAGS, r.historyTag())) {
+                errors.add(at + " (" + who + "): historyTag 必须是 "
+                        + RoleDef.ALLOWED_HISTORY_TAGS + "，实际 " + r.historyTag()
+                        + "（历史三国题材的出处标注为必填）");
+            }
+            // 神 / 魔 / 魂版本的出处必须标"虚构"（总计划 §8 第 3 条）：
+            // 这些版本的人物性格不颠覆，标成正史/演义会误导玩家。
+            if (RoleDef.FICTIONAL_VERSIONS.contains(r.version())
+                    && !"虚构".equals(r.historyTag())) {
+                errors.add(at + " (" + who + "): " + r.version() + " 版本的 historyTag 必须是「虚构」，实际 "
+                        + r.historyTag() + "（神/魔/魂版本人物性格不颠覆，标成正史或演义会误导）");
+            }
+            if (!oneOf(RoleDef.CAMPS, r.camp())) {
+                errors.add(at + " (" + who + "): camp 必须是 " + RoleDef.CAMPS
+                        + "，实际 " + r.camp()
+                        + "（只有魏蜀吴神魔五阵营；群雄人物请用 GOD / DEMON，"
+                        + "魂卡与君主卡用 ANY 表示由玩家选择，没有「群」这个阵营）");
+            }
+            if (r.base() == null || r.base().hp() <= 0 || r.base().atk() <= 0) {
+                errors.add(at + " (" + who + "): base.hp 与 base.atk 必须为正数");
+            }
+            if (r.base() != null && r.base().spd() <= 0) {
+                errors.add(at + " (" + who + "): base.spd 必须为正数，速度非正的单位永远不会行动");
+            }
+            // 物防/法防拆分（02 §2.1）：两者都必须存在且为正。
+            // 不检查"是不是只有一个 def"——Jackson 解析时没有 def 字段就直接报错了，
+            // 那种情况在 ConfigLoader 阶段就炸，不会走到这里。
+            if (r.base() != null && (r.base().pdef() <= 0 || r.base().mdef() <= 0)) {
+                errors.add(at + " (" + who + "): base.pdef 与 base.mdef 必须都为正数，实际 pdef="
+                        + r.base().pdef() + " mdef=" + r.base().mdef()
+                        + "（防御已拆成物防/法防，缺一个就等于某类伤害完全不受减免）");
+            }
+            validateDefenseSpread(errors, at, who, r);
+            if (r.growth() == null || r.growth().hp() <= 0 || r.growth().atk() <= 0) {
+                errors.add(at + " (" + who + "): growth.hp 与 growth.atk 必须为正数");
+            }
+            if (r.art() == null || isBlank(r.art().icon())) {
+                errors.add(at + " (" + who + "): art.icon 不能为空");
+            }
+
+            if (r.isLord()) {
+                validateLordRow(errors, at, who, r, cfg);
+            } else {
+                validateHeroRow(errors, at, who, r, cfg);
+            }
+        }
+        validateLordTemplates(errors, cfg);
+    }
+
+    /** 武将卡（HERO）：稀有度 4~6，4 技能槽必须真的填上技能。 */
+    private void validateHeroRow(List<String> errors, String at, String who,
+                                 RoleDef r, SharedConfig cfg) {
+        if (r.rarity() < 4 || r.rarity() > 6) {
+            errors.add(at + " (" + who + "): rarity 必须在 4~6 之间，实际 " + r.rarity());
+        }
+        if (r.pointsPerLevel() != 0 || r.pointValue() != null) {
+            errors.add(at + " (" + who + "): pointsPerLevel / pointValue 只属于君主模板行，"
+                    + "武将卡用星级成长，不该出现（实际 pointsPerLevel=" + r.pointsPerLevel() + "）");
+        }
+        // 武将卡的名字必须只有一个来源（person.json）。这里留着 nameTerm/bioTerm
+        // 只为君主模板行服务，武将卡填了就会形成第二份真相——填的那份没人读，
+        // 而修图鉴文案的人一定会改错地方。
+        if (r.nameTerm() != RoleDef.NO_TERM || r.bioTerm() != RoleDef.NO_TERM) {
+            errors.add(at + " (" + who + "): 武将卡的 nameTerm / bioTerm 必须为 "
+                    + RoleDef.NO_TERM + "（人物名与传记已拆到 person.json，"
+                    + "实际 nameTerm=" + r.nameTerm() + " bioTerm=" + r.bioTerm()
+                    + "）——两处都能写名字，就一定会有一处是过期的");
+        }
+        validateSkillSlots(errors, at, who, r, cfg);
+    }
+
+    /**
+     * 君主模板行（LORD）。
+     *
+     * <p>这几条约束都是「让君主卡的语义不可能被配错」，少一条都会演变成线上事故：
+     * <ul>
+     *   <li>{@code rarity} 必须 0——君主卡<b>没有星级</b>，用潜能点代替。
+     *       配成非 0 会让「君主战力 ≤ 同职业满星卡」这条上限失去基准。</li>
+     *   <li>{@code camp} 必须 ANY——阵营由玩家在 {@code player_lord.camp} 里选，
+     *       写死阵营等于替玩家做决定。</li>
+     *   <li>{@code skills} 必须 4 个 0——君主卡自身不带技能，4 槽全部来自技能库。
+     *       这里填真技能会造成「君主自带一个学不掉的技能」，且突破上限失效。</li>
+     * </ul>
+     */
+    private void validateLordRow(List<String> errors, String at, String who,
+                                RoleDef r, SharedConfig cfg) {
+        if (r.rarity() != 0) {
+            errors.add(at + " (" + who + "): 君主模板行 rarity 必须为 0（君主卡无星级，"
+                    + "用潜能点代替），实际 " + r.rarity());
+        }
+        if (!"ANY".equals(r.camp())) {
+            errors.add(at + " (" + who + "): 君主模板行 camp 必须是 ANY"
+                    + "（阵营由玩家在 player_lord.camp 里选），实际 " + r.camp());
+        }
+        List<Integer> slots = r.skills();
+        if (slots == null || slots.size() != RoleDef.SKILL_SLOTS) {
+            errors.add(at + " (" + who + "): skills 必须正好 " + RoleDef.SKILL_SLOTS
+                    + " 个（固定 4 槽），实际 " + (slots == null ? "null" : slots.size() + " 个"));
+        } else {
+            for (int i = 0; i < slots.size(); i++) {
+                if (slots.get(i) != 0) {
+                    errors.add(at + " (" + who + "): 君主模板行 skills[" + i + "] 必须为 0，"
+                            + "实际 " + slots.get(i) + "——君主卡自身不带技能，"
+                            + "4 槽全部来自技能库（君主习技）");
+                }
+            }
+        }
+        if (r.pointsPerLevel() <= 0) {
+            errors.add(at + " (" + who + "): pointsPerLevel 必须为正数（君主每级潜能点），实际 "
+                    + r.pointsPerLevel());
+        }
+        RoleDef.PointValue pv = r.pointValue();
+        if (pv == null) {
+            errors.add(at + " (" + who + "): pointValue（潜能点单价）不能为空");
+        } else {
+            if (pv.hp() <= 0 || pv.atk() <= 0 || pv.pdef() <= 0 || pv.mdef() <= 0 || pv.spd() <= 0) {
+                errors.add(at + " (" + who + "): pointValue 五项单价都必须为正数，实际 hp="
+                        + pv.hp() + " atk=" + pv.atk() + " pdef=" + pv.pdef()
+                        + " mdef=" + pv.mdef() + " spd=" + pv.spd()
+                        + "（某一项为 0 就等于这项加点被锁死，玩家会以为加点坏了）");
+            }
+        }
+        // 君主模板不是人物，它的显示名只能自己带（详见 RoleDef#nameTerm 的说明）。
+        // 不查的话这 8 个词条就成了没人引用的孤立词条，而君主卡在选职业那一步
+        // 是**必须**有名字的。
+        checkTermRef(errors, at, "nameTerm", r.nameTerm(), "NAME", cfg);
+        checkTermRef(errors, at, "bioTerm", r.bioTerm(), "BIO", cfg);
+    }
+
+    /**
+     * 君主模板必须四职业各一行。
+     *
+     * <p>为什么单独加这条：少了任何一行，玩家的君主就没有对应职业模板，
+     * 建卡时会直接查不到配置；而这种问题在客户端表现为「武将君主按钮点了没反应」，
+     * 排查成本极高。缺行/多行在这里直接拦在构建期。
+     */
+    private void validateLordTemplates(List<String> errors, SharedConfig cfg) {
+        Map<String, RoleDef> byProfession = new TreeMap<>();
+        for (RoleDef r : cfg.roles().values()) {
+            if (!r.isLord()) {
+                continue;
+            }
+            RoleDef dup = byProfession.put(r.profession(), r);
+            if (dup != null) {
+                errors.add("role.json: 职业 " + r.profession() + " 有两条君主模板行（id="
+                        + dup.id() + " 与 " + r.id() + "），君主模板每职业只能一行");
+            }
+        }
+        for (String p : RoleDef.PROFESSIONS) {
+            if (!byProfession.containsKey(p)) {
+                errors.add("role.json: 缺少职业 " + p + " 的君主模板行"
+                        + "（roleType=LORD，每职业一行共 4 行）——少了它，"
+                        + "玩家选该职业时君主卡无处可取");
+            }
+        }
+    }
+
+    /**
+     * 固定 4 技能槽校验。
+     *
+     * <p>规则：正好 4 个、都能解析、一张卡内不重复，且<b>槽 1/2 必须是主动、槽 3/4 必须是被动</b>。
+     *
+     * <p>已知取舍（2026-10-14 决定，暂不处理）：总计划决策 13 提到「允许 1 主动 3 被动等特殊组合」，
+     * 但没有给出「哪个槽可以例外」的判据，所以当前校验器对所有卡一视同仁。
+     * 首批 10 张卡全是常规 2 主动 + 2 被动，**没有任何一张卡依赖这个宽松规则**，
+     * 因此它现在是取舍而不是漏洞。将来真要做特殊组合时，正确的做法是让卡牌配置显式声明
+     * 主动槽数量（例如 {@code activeSlotCount}），再在这里按它放行，
+     * 而不是把这条校验删掉。
+     */
+    private void validateSkillSlots(List<String> errors, String at, String who,
+                                    RoleDef r, SharedConfig cfg) {
+        List<Integer> slots = r.skills();
+        if (slots == null || slots.size() != RoleDef.SKILL_SLOTS) {
+            errors.add(at + " (" + who + "): skills 必须正好 " + RoleDef.SKILL_SLOTS
+                    + " 个（固定 4 槽），实际 " + (slots == null ? "null" : slots.size() + " 个"));
+            return;
+        }
+
+        Set<Integer> seen = new HashSet<>();
+        for (int i = 0; i < slots.size(); i++) {
+            int slotIndex = i + 1;
+            int skillId = slots.get(i);
+            SkillDef s = cfg.skills().get(skillId);
+            if (skillId <= 0 || s == null) {
+                errors.add(at + " (" + who + "): 技能槽 " + slotIndex
+                        + " 引用了不存在的 skillId=" + skillId);
+                continue;
+            }
+            if (!seen.add(skillId)) {
+                errors.add(at + " (" + who + "): 技能槽 " + slotIndex
+                        + " 重复引用 skillId=" + skillId + "，同一张卡不能带两个一样的技能");
+            }
+            if (s.builtIn()) {
+                errors.add(at + " (" + who + "): 技能槽 " + slotIndex
+                        + " 引用了引擎内置技能 " + label(cfg, s) + "（id=" + skillId
+                        + "），内置技能不占用任何技能槽");
+            }
+
+            boolean slotShouldBeActive = slotIndex <= 2;
+            String want = slotShouldBeActive ? "ACTIVE" : "PASSIVE";
+            if (!want.equals(s.slotType())) {
+                errors.add(at + " (" + who + "): 技能槽 " + slotIndex + " 放的是 "
+                        + label(cfg, s) + "（slotType=" + s.slotType() + "），"
+                        + "槽 " + (slotShouldBeActive ? "1/2 必须放主动技" : "3/4 必须放被动技"));
+            }
+        }
+    }
+
+    /**
+ * 阵营加成档位校验。
+ *
+ * <p>三条约束，每条都对应一种线上事故：
+ * <ul>
+ *   <li><b>档位不能重叠</b>：{@code [2,2]} 与 {@code [2,3]} 都能命中 2 人，
+ *       这时"2 人到底算哪档"就没有唯一答案。查档逻辑只能靠"取 minCount 最大的那条"
+ *       兜底，而那是个掩盖配置错误的补丁。</li>
+ *   <li><b>档位不能有空洞</b>：{@code [2,2]} 之后直接 {@code [4,9]}，
+ *       3 人上阵就莫名其妙没有加成，且不会有任何报错。</li>
+ *   <li><b>加成必须递增</b>：凑更多同阵营的人却拿到更低的加成，
+ *       直接与玩法目标（凑阵营 → 战力上涨）相反。</li>
+ * </ul>
+ */
+    private void validateCamps(List<String> errors, SharedConfig cfg) {
+        List<CampDef> rows = cfg.camps();
+        if (rows.isEmpty()) {
+            errors.add("camp.json: 不能为空——没有阵营加成表，凑阵营就没有任何收益");
+            return;
+        }
+
+        for (CampDef d : rows) {
+            String at = "camp " + d.camp() + " [" + d.minCount() + "," + d.maxCount() + "]";
+            if (!oneOf(CampDef.BONUS_CAMPS, d.camp())) {
+                errors.add(at + ": camp 必须是 " + CampDef.BONUS_CAMPS
+                        + "，实际 " + d.camp() + "（ANY 表示由玩家选择，不能作为加成归属）");
+            }
+            if (d.minCount() < 1) {
+                errors.add(at + ": minCount 必须为正，实际 " + d.minCount());
+            }
+            if (d.maxCount() < d.minCount()) {
+                errors.add(at + ": maxCount(" + d.maxCount() + ") 不能小于 minCount("
+                        + d.minCount() + ")，这一档永远命中不了");
+            }
+            if (d.atkPct() <= 0 || d.hpPct() <= 0) {
+                errors.add(at + ": atkPct 与 hpPct 必须为正（万分比），实际 atkPct="
+                        + d.atkPct() + " hpPct=" + d.hpPct() + "——分档的意义就是越多人越高");
+            }
+            if (d.atkPct() >= CampDef.SCALE || d.hpPct() >= CampDef.SCALE) {
+                errors.add(at + ": 加成不应达到或超过 100%，实际 atkPct=" + d.atkPct()
+                        + " hpPct=" + d.hpPct() + "（减法模型，不做指数叠加）");
+            }
+        }
+
+        // 逐阵营检查重叠 / 空洞 / 递增
+        for (String camp : CampDef.BONUS_CAMPS) {
+            List<CampDef> tiers = new ArrayList<>();
+            for (CampDef d : rows) {
+                if (camp.equals(d.camp())) {
+                    tiers.add(d);
+                }
+            }
+            if (tiers.isEmpty()) {
+                errors.add("camp.json: 阵营 " + camp + " 一档都没有——该阵营的卡凑人数永远不会加成");
+                continue;
+            }
+            tiers.sort(Comparator.comparingInt(CampDef::minCount));
+
+            long prevAtk = -1;
+            long prevHp = -1;
+            for (int i = 0; i < tiers.size(); i++) {
+                CampDef d = tiers.get(i);
+                if (d.atkPct() <= prevAtk || d.hpPct() <= prevHp) {
+                    errors.add("camp " + camp + ": 档位 [" + d.minCount() + "," + d.maxCount()
+                            + "] 的加成没有随人数递增（上一档 atkPct=" + prevAtk
+                            + " hpPct=" + prevHp + "，本档 atkPct=" + d.atkPct()
+                            + " hpPct=" + d.hpPct() + "）——凑更多人却更弱，与玩法目标相反");
+                }
+                prevAtk = d.atkPct();
+                prevHp = d.hpPct();
+
+                if (i > 0) {
+                    CampDef prev = tiers.get(i - 1);
+                    if (d.minCount() <= prev.maxCount()) {
+                        errors.add("camp " + camp + ": 档位 [" + prev.minCount() + ","
+                                + prev.maxCount() + "] 与 [" + d.minCount() + "," + d.maxCount()
+                                + "] 重叠——" + d.minCount() + " 人上阵时算哪一档将没有唯一答案");
+                    } else if (d.minCount() > prev.maxCount() + 1) {
+                        errors.add("camp " + camp + ": " + (prev.maxCount() + 1)
+                                + " 人落到空档（上一档到 " + prev.maxCount() + "，下一档从 "
+                                + d.minCount() + " 开始），这个人数会莫名没有加成且不报错");
+                    }
+                }
+            }
+        }
+    }
+
+    /** 孤立词条：term.json 里有、但没有任何表引用。
+     *
+     * <p>不做成校验错误——删表、改 id 时短暂出现孤立词条是正常过程；
+     * 但它一定是「导表遗留」，所以暴露出来，由测试断言当前为 0。
+     */
+    public Set<Integer> orphanTerms(SharedConfig cfg) {
+        Set<Integer> used = new TreeSet<>();
+        // 人物级词条（姓名 / 传记）现在挂在 person.json 上，必须按 person 遍历；
+        // 还按 role 遍历的话，拆分后全部人物词条都会被误判成孤立。
+        for (PersonDef p : cfg.persons().values()) {
+            used.add(p.nameTerm());
+            used.add(p.bioTerm());
+        }
+        // 君主模板行不是人物，它自己带 nameTerm/bioTerm（RoleDef 上的这两个字段
+        // 只对 LORD 行有效）。漏了这一段，4 行君主模板的 8 个词条会被误判成孤立，
+        // 而它们恰恰是君主卡在选职业那一步要显示的字。
+        for (RoleDef r : cfg.roles().values()) {
+            if (r.isLord()) {
+                used.add(r.nameTerm());
+                used.add(r.bioTerm());
+            }
+        }
+        for (SkillDef s : cfg.skills().values()) {
+            used.add(s.nameTerm());
+            used.add(s.descTerm());
+        }
+        for (BuffDef b : cfg.buffs().values()) {
+            used.add(b.nameTerm());
+            used.add(b.descTerm());
+        }
+        Set<Integer> orphan = new TreeSet<>(cfg.terms().keySet());
+        orphan.removeAll(used);
+        return orphan;
+    }
+
+    /**
+     * 出错信息里要能让人一眼看出是哪张卡/哪个技能，所以这里把词条文本取出来。
+     *
+     * <p>卡牌的姓名走人物表：{@code role} → {@code person} → 词条。
+     * 君主模板行没有人物（{@code personId=0}），它自带 nameTerm，直接取用。
+     */
+    private static String label(SharedConfig cfg, RoleDef r) {
+        int termId;
+        if (r.isLord()) {
+            termId = r.nameTerm();
+        } else {
+            PersonDef p = cfg.personOf(r);
+            if (p == null) {
+                return "role#" + r.id();
+            }
+            termId = p.nameTerm();
+        }
+        TermDef t = cfg.terms().get(termId);
+        return t == null ? "role#" + r.id() : t.text();
+    }
+
+    private static String label(SharedConfig cfg, SkillDef s) {
+        TermDef t = cfg.terms().get(s.nameTerm());
+        return t == null ? "skill#" + s.id() : t.text();
+    }
+}

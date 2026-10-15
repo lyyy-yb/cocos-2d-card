@@ -1,0 +1,49 @@
+package com.game.common;
+
+/** 统一错误码。0 为成功，其余按域分段，便于客户端按段做统一处理。 */
+public enum ErrorCode {
+
+    OK(0, "成功"),
+
+    PARAM_INVALID(40001, "参数错误"),
+    UNAUTHORIZED(40100, "未登录或会话已失效"),
+
+    /**
+     * 会话被新登录顶掉（顶号策略：新登录踢旧）。
+     *
+     * <p>与 {@link #UNAUTHORIZED} 分开是刻意的：过期该让玩家重新登录，
+     * 被顶号则说明同一个号正在另一台设备上玩——如果都报"登录已失效"，
+     * 旧设备会陷入反复弹登录框的循环。
+     */
+    SESSION_KICKED(40101, "账号已在其它设备登录"),
+
+    NOT_FOUND(40400, "资源不存在"),
+
+    /** 配置版本与服务端不一致，客户端必须先热更对齐，不允许静默降级开打。 */
+    CONFIG_VERSION_MISMATCH(50010, "配置版本不一致，请更新后再试"),
+
+    /** 客户端资源包版本低于服务端最低要求，整个包要重下（与 50010 分开：处置方式不同）。 */
+    CLIENT_VERSION_TOO_OLD(50011, "客户端版本过旧，请重新下载"),
+
+    /** 数据库结构版本与 sqlVersion 不一致，拒绝启动 / 拒绝服务。 */
+    SQL_VERSION_MISMATCH(50012, "数据库结构版本不一致，请执行迁移"),
+
+    BIZ_ERROR(50000, "业务处理失败"),
+    INTERNAL_ERROR(99999, "服务器内部错误");
+
+    private final int code;
+    private final String message;
+
+    ErrorCode(int code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public int code() {
+        return code;
+    }
+
+    public String message() {
+        return message;
+    }
+}

@@ -1,0 +1,33 @@
+# 构建产物
+target/
+*.class
+*.jar
+
+# 日志与临时输出
+*.log
+*.err
+*.dumpstream
+serve/tools/cp.txt
+serve/tools/tools/
+serve/tools/out/
+serve/sim-core/build/dbg/
+
+# 手工备份（有 git 之后不再需要）
+*.bak
+*.bak2
+*.pre-term
+build/tampered.json
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Cocos 客户端（工程创建后生效）
+app/library/
+app/temp/
+app/local/
+app/build/
+app/node_modules/

@@ -1,0 +1,16 @@
+# 开发期配置：不依赖 MySQL / Redis 即可启动，用于 M0 骨架验收与本地开发。
+#
+# 排除数据源与 Redis 的自动配置，是为了让「跑起来」和「依赖外部服务」两件事解耦：
+# 外部服务没到位时不至于启动失败，但一旦开始写 DAO，就必须把这里的 exclude 撤掉，
+# 否则会拿着一个假的环境以为数据库通了。
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+
+logging:
+  level:
+    com.game: DEBUG

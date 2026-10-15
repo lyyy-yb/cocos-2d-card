@@ -1,0 +1,245 @@
+package com.game.config;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * 加载并校验通过的整套配置，只读。
+ *
+ * <p>所有 Map 都是 {@link LinkedHashMap} 且构建时按 id 升序填充：
+ * 遍历顺序稳定这一点在服务端做日志、跑批模拟、出战报时都会被依赖。
+ *
+ * <p>整个 {@link ConfigVersion} 一起带进来：版本号不只是给客户端看的字符串，
+ * 服务端的版本闸门、{@code /version} 接口都要读它，所以不在这里拆成散字段。
+ */
+public final class SharedConfig {
+
+    private final ConfigVersion version;
+    private final Map<Integer, PersonDef> persons;
+    private final Map<Integer, RoleDef> roles;
+    private final Map<Integer, SkillDef> skills;
+    private final Map<Integer, BuffDef> buffs;
+    private final Map<Integer, TermDef> terms;
+    private final Map<String, ConstDef> consts;
+    private final List<CampDef> camps;
+
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps) {
+        this.version = version;
+        this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
+        this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
+        this.skills = Collections.unmodifiableMap(new LinkedHashMap<>(skills));
+        this.buffs = Collections.unmodifiableMap(new LinkedHashMap<>(buffs));
+        this.terms = Collections.unmodifiableMap(new LinkedHashMap<>(terms));
+        this.consts = Collections.unmodifiableMap(new LinkedHashMap<>(consts));
+        // 顺序即表内顺序：定数性要求同一份配置每次遍历顺序一致
+        this.camps = Collections.unmodifiableList(new ArrayList<>(camps));
+    }
+
+    /**
+     * 单测用的便捷构造：没有 version.json 上下文，词条表、常量表、阵营表给空。
+     *
+     * <p>只在测试里用——线上必须走 {@link ConfigLoader} 读真实的 version.json，
+     * 否则版本号就失去了唯一来源。
+     */
+    static SharedConfig forTest(String configVersion,
+                                Map<Integer, RoleDef> roles,
+                                Map<Integer, SkillDef> skills,
+                                Map<Integer, BuffDef> buffs) {
+        ConfigVersion v = new ConfigVersion(1, configVersion, 0, "0.0.0", "0.0.0",
+                "", "test", Map.of());
+        return new SharedConfig(v, derivePersonsForTest(roles), roles, skills, buffs,
+                Map.of(), Map.of(), List.of());
+    }
+
+    /**
+     * 单测构造：可以自带阵营表，其余上下文给空。
+     *
+     * <p>阵营加成的测试需要"用真实的 camp.json，只把别的表换成空"，
+     * 所以单独提供一个入口，而不是逼所有测试都去拼一个 List.of()。
+     */
+    static SharedConfig forTest(String configVersion,
+                                Map<Integer, RoleDef> roles,
+                                Map<Integer, SkillDef> skills,
+                                Map<Integer, BuffDef> buffs,
+                                List<CampDef> camps) {
+        ConfigVersion v = new ConfigVersion(1, configVersion, 0, "0.0.0", "0.0.0",
+                "", "test", Map.of());
+        return new SharedConfig(v, derivePersonsForTest(roles), roles, skills, buffs,
+                Map.of(), Map.of(), camps);
+    }
+
+    /**
+     * 单测构造：自带人物表（测 person 相关的校验、以及"同一人物多版本"这类规则时用）。
+     *
+     * <p>公开的原因很具体：只在 config-loader 内部可见的话，
+     * 「同一人物不能上两个版本」这条<b>运行期</b>规则就没法被证明——
+     * game-server 的测试需要造一个「关羽有 BASE 和 GOD 两张卡」的配置，
+     * 而仓库里的 role.json 里一个人物只有一张卡。
+     * 造不出那种配置，就只能测出「两张同 roleId 的卡被拒」，
+     * 而那在按 roleId 判和按 personId 判两种实现下都会通过——
+     * **一个永远通过的测试等于没有测试**。
+     */
+    public static SharedConfig forTest(String configVersion,
+                                       Map<Integer, PersonDef> persons,
+                                       Map<Integer, RoleDef> roles,
+                                       Map<Integer, SkillDef> skills,
+                                       Map<Integer, BuffDef> buffs,
+                                       List<CampDef> camps) {
+        ConfigVersion v = new ConfigVersion(1, configVersion, 0, "0.0.0", "0.0.0",
+                "", "test", Map.of());
+        return new SharedConfig(v, persons, roles, skills, buffs, Map.of(), Map.of(), camps);
+    }
+
+    /**
+     * 从 role 列表反推一份占位人物表。
+     *
+     * <p>单测里绝大多数断言跟 personId 无关，而 personId 又成了 role 的必填字段——
+     * 逼每个测试手工补人物行只会让人懒得测。这里的占位行保证
+     * 「role 引用的 personId 必须存在」这条门禁仍然能真正生效。
+     */
+    private static Map<Integer, PersonDef> derivePersonsForTest(Map<Integer, RoleDef> roles) {
+        Map<Integer, PersonDef> out = new LinkedHashMap<>();
+        for (RoleDef r : roles.values()) {
+            if (r.personId() != RoleDef.NO_PERSON) {
+                out.putIfAbsent(r.personId(), new PersonDef(r.personId(),
+                        10001, RoleDef.ALLOWED_ALIGNMENTS.iterator().next(), 40001,
+                        new PersonDef.Art("person_" + r.personId(), true)));
+            }
+        }
+        return out;
+    }
+
+    public ConfigVersion version() {
+        return version;
+    }
+
+    public String configVersion() {
+        return version.configVersion();
+    }
+
+    /** 人物表。key 是 personId。 */
+    public Map<Integer, PersonDef> persons() {
+        return persons;
+    }
+
+    public Optional<PersonDef> person(int id) {
+        return Optional.ofNullable(persons.get(id));
+    }
+
+    /** 取人物；不存在直接抛，不返回 null。 */
+    public PersonDef requirePerson(int id) {
+        PersonDef p = persons.get(id);
+        if (p == null) {
+            throw new ConfigValidationException("person id 不存在: " + id);
+        }
+        return p;
+    }
+
+    /** 卡牌对应的人物。君主模板行（personId=0）没有人物，返回 null。 */
+    public PersonDef personOf(RoleDef role) {
+        return role.personId() == RoleDef.NO_PERSON ? null : persons.get(role.personId());
+    }
+
+    public Map<Integer, RoleDef> roles() {
+        return roles;
+    }
+
+    public Map<Integer, SkillDef> skills() {
+        return skills;
+    }
+
+    public Map<Integer, BuffDef> buffs() {
+        return buffs;
+    }
+
+    /** 阵营加成档位全集，表内顺序。 */
+    public List<CampDef> camps() {
+        return camps;
+    }
+
+    /**
+     * 按同阵营人数查加成档位。
+     *
+     * <p>一个人上阵不加成是**正常玩法**，所以查不到返回 {@link CampDef#NONE}
+     * 而不是抛异常；配置本身是否健全由校验器在启动时把关。
+     */
+    public CampDef campBonus(String camp, int sameCampCount) {
+        return CampDef.of(camp, sameCampCount, camps);
+    }
+
+    public Map<Integer, TermDef> terms() {
+        return terms;
+    }
+
+    public Optional<RoleDef> role(int id) {
+        return Optional.ofNullable(roles.get(id));
+    }
+
+    public RoleDef requireRole(int id) {
+        RoleDef r = roles.get(id);
+        if (r == null) {
+            throw new ConfigValidationException("role id 不存在: " + id);
+        }
+        return r;
+    }
+
+    public SkillDef requireSkill(int id) {
+        SkillDef s = skills.get(id);
+        if (s == null) {
+            throw new ConfigValidationException("skill id 不存在: " + id);
+        }
+        return s;
+    }
+
+    public TermDef requireTerm(int id) {
+        TermDef t = terms.get(id);
+        if (t == null) {
+            throw new ConfigValidationException("term id 不存在: " + id);
+        }
+        return t;
+    }
+
+    /**
+     * 取常量。
+     *
+     * <p>缺 key 直接抛异常，**不返回默认值**——「配置漏了一个常量」如果被默认值兜住，
+     * 上线后表现为某个旋钮怎么调都不动，比启动失败难查一百倍。
+     */
+    public long requireConst(String key) {
+        ConstDef c = consts.get(key);
+        if (c == null) {
+            throw new ConfigValidationException(
+                    "const.json 缺少常量 " + key + "（已定义的 key 共 " + consts.size()
+                            + " 个，key 拼错或漏配都会走到这里）");
+        }
+        return c.value();
+    }
+
+    /** 取常量并断言它是 int 类型。 */
+    public int requireConstInt(String key) {
+        ConstDef c = consts.get(key);
+        if (c == null) {
+            return Math.toIntExact(requireConst(key));
+        }
+        if (!"int".equals(c.type())) {
+            throw new ConfigValidationException(
+                    "常量 " + key + " 声明类型为 " + c.type() + "，调用方按 int 使用");
+        }
+        return Math.toIntExact(c.value());
+    }
+
+    public Map<String, ConstDef> consts() {
+        return consts;
+    }
+}

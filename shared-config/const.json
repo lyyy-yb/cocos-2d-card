@@ -1,0 +1,44 @@
+{
+  "table": "const",
+  "rows": [
+    { "key": "battle.max_rounds", "value": 30, "type": "int", "desc": "战斗回合上限，超时按剩余血量百分比判定" },
+    { "key": "battle.action_hard_cap", "value": 20000, "type": "int", "desc": "单场战斗行动次数兜底上限，防止非预期分支不终止" },
+    { "key": "battle.trigger_depth_limit", "value": 3, "type": "int", "desc": "触发链深度上限：反击不能再触发反击" },
+    { "key": "battle.scale", "value": 10000, "type": "int", "desc": "万分比基数" },
+
+    { "key": "battle.def_const", "value": 20000, "type": "long", "desc": "防御常数 K：减伤 = def/(def+K)。K 越大越难堆高减伤（物防法防共用同一个 K；拆分防御只是让两者能分别成长，减伤模型不变）" },
+    { "key": "battle.damage_variance_pct", "value": 500, "type": "int", "desc": "伤害浮动上限，万分比（500 = ±5%）" },
+    { "key": "battle.crit_variance_pct", "value": 300, "type": "int", "desc": "暴击倍率浮动，万分比" },
+    { "key": "battle.min_damage", "value": 1, "type": "long", "desc": "伤害下限，保证溢防时也能掉血" },
+    { "key": "battle.camp_bonus_min_count", "value": 2, "type": "int", "desc": "阵营加成起算人数（神/魔可从 1 起算，单列配置）" },
+    { "key": "battle.draw_margin", "value": 0, "type": "int", "desc": "剩余血量百分比差小于此值判平；0 表示必须完全相等才判平" },
+    { "key": "battle.draw_winner_is_defender", "value": 1, "type": "int", "desc": "平局是否判防守方胜（1=是），避免挑战关卡被平局卡住" },
+
+    { "key": "offline.max_hours", "value": 12, "type": "int", "desc": "离线收益累计上限小时数" },
+    { "key": "offline.quick_idle_hours", "value": 4, "type": "int", "desc": "快速挂机单次领取的等价小时数" },
+    { "key": "offline.quick_idle_free_times", "value": 3, "type": "int", "desc": "快速挂机每日免费次数" },
+
+    { "key": "formation.grid_size", "value": 9, "type": "int", "desc": "九宫格格数，slot = 排*3 + 路" },
+    { "key": "formation.max_warriors", "value": 5, "type": "int", "desc": "上阵武将数上限（君主另占 1 格）" },
+    { "key": "formation.lord_must_present", "value": 1, "type": "int", "desc": "君主是否必上阵（1=是）" },
+
+    { "key": "idempotency.ttl_seconds", "value": 600, "type": "int", "desc": "rid 幂等记录保留时长，覆盖客户端重试窗口即可" },
+    { "key": "session.ttl_seconds", "value": 604800, "type": "int", "desc": "会话有效期 7 天，配合滑动过期" },
+    { "key": "session.slide_refresh_ratio", "value": 2, "type": "int", "desc": "剩余寿命低于一半时滑动续期" },
+
+    { "key": "gacha.pity_hard", "value": 90, "type": "int", "desc": "硬保底抽数，必出指定稀有度" },
+    { "key": "gacha.pity_soft", "value": 10, "type": "int", "desc": "软保底：第 10 抽起必出 UP 卡" },
+
+    { "key": "payment.enabled", "value": 0, "type": "int", "desc": "支付总开关。0=关闭（版号与支付资质到位后改 1），关闭期间游戏必须完整可玩" },
+    { "key": "minor.daily_recharge_limit", "value": 0, "type": "int", "desc": "未成年人单日充值限额（元）。0 表示按国家规定动态下发" },
+    { "key": "minor.playtime_window_start", "value": 20, "type": "int", "desc": "未成年人仅允许游戏时段：起始小时" },
+    { "key": "minor.playtime_window_end", "value": 21, "type": "int", "desc": "未成年人仅允许游戏时段：结束小时" },
+
+    { "key": "player.initial_silver", "value": 50000, "type": "long", "desc": "新角色初始银两" },
+    { "key": "player.initial_coin", "value": 3000, "type": "long", "desc": "新角色初始元宝（软货币）" },
+    { "key": "player.initial_stamina", "value": 120, "type": "int", "desc": "新角色初始体力" },
+    { "key": "player.max_stamina", "value": 240, "type": "int", "desc": "体力上限" },
+    { "key": "player.name_max_length", "value": 12, "type": "int", "desc": "角色名最大长度" },
+    { "key": "player.initial_card_role_id", "value": 10001, "type": "int", "desc": "新角色赠送的初始人物卡 roleId（武将关羽）：必须是一张真实存在的 HERO 卡" }
+  ]
+}

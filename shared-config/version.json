@@ -1,0 +1,39 @@
+{
+  "version": 10,
+  "configVersion": "0.9.0",
+  "sqlVersion": 6,
+  "clientVersion": "0.6.0",
+  "minClientVersion": "0.1.0",
+  "generatedAt": "2026-10-15T00:00:00+08:00",
+  "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。",
+  "tables": {
+    "person": {
+      "file": "person.json",
+      "rows": 10
+    },
+    "role": {
+      "file": "role.json",
+      "rows": 14
+    },
+    "skill": {
+      "file": "skill.json",
+      "rows": 41
+    },
+    "buff": {
+      "file": "buff.json",
+      "rows": 14
+    },
+    "camp": {
+      "file": "camp.json",
+      "rows": 15
+    },
+    "term": {
+      "file": "term.json",
+      "rows": 138
+    },
+    "const": {
+      "file": "const.json",
+      "rows": 32
+    }
+  }
+}

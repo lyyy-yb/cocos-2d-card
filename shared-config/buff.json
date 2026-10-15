@@ -1,0 +1,61 @@
+{
+  "table": "buff",
+  "rows": [
+    {
+      "id": 501, "nameTerm": 50001, "type": "BUFF", "attr": "def", "value": 3000,
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60001
+    },
+    {
+      "id": 502, "nameTerm": 50002, "type": "DEBUFF", "attr": "atk", "value": -2000,
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60002
+    },
+    {
+      "id": 503, "nameTerm": 50003, "type": "BUFF", "attr": "atk", "value": 2500,
+      "target": "ALLY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60003
+    },
+    {
+      "id": 504, "nameTerm": 50004, "type": "BUFF", "attr": "atk", "value": 2000,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60004
+    },
+    {
+      "id": 505, "nameTerm": 50005, "type": "DEBUFF", "attr": "spd", "value": -3000,
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60005
+    },
+    {
+      "id": 506, "nameTerm": 50006, "type": "DEBUFF", "attr": "atk", "value": -2500,
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60006
+    },
+    {
+      "id": 507, "nameTerm": 50007, "type": "BUFF", "attr": "atk", "value": 1500,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60007
+    },
+    {
+      "id": 508, "nameTerm": 50008, "type": "DEBUFF", "attr": "def", "value": -2000,
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60008
+    },
+    {
+      "id": 509, "nameTerm": 50009, "type": "BUFF", "attr": "spd", "value": 2000,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60009
+    },
+    {
+      "id": 510, "nameTerm": 50010, "type": "BUFF", "attr": "def", "value": 2000,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60010
+    },
+    {
+      "id": 511, "nameTerm": 50011, "type": "BUFF", "attr": "atk", "value": 2500,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60011
+    },
+    {
+      "id": 512, "nameTerm": 50012, "type": "BUFF", "attr": "hp", "value": 1500,
+      "target": "ALLY_ALL", "rounds": 99, "stackable": false, "dispelable": false, "descTerm": 60012
+    },
+    {
+      "id": 513, "nameTerm": 50013, "type": "DEBUFF", "attr": "atk", "value": -1500,
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60013
+    },
+    {
+      "id": 514, "nameTerm": 50014, "type": "BUFF", "attr": "crit", "value": 500,
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60014
+    }
+  ]
+}

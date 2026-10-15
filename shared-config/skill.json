@@ -1,0 +1,348 @@
+{
+  "table": "skill",
+  "rows": [
+    {
+      "id": 20001, "nameTerm": 20001, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 100, "damageType": "PHYSICAL", "targetType": "ENEMY_FRONT_RANK",
+      "descTerm": 30001,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 18000, "crit": true, "variance": 500 },
+        { "type": "BUFF", "buffId": 501, "target": "SELF", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20101, "nameTerm": 20002, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 105, "damageType": "PHYSICAL", "targetType": "ENEMY_ALL",
+      "descTerm": 30002,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 12000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 508, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20102, "nameTerm": 20003, "slotType": "PASSIVE", "trigger": { "on": "BATTLE_START" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30003,
+      "effects": [
+        { "type": "BUFF", "buffId": 507, "target": "SELF", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20103, "nameTerm": 20004, "slotType": "PASSIVE", "trigger": { "on": "ON_HIT" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30004,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 600, "target": "SELF" },
+        { "type": "BUFF", "buffId": 510, "target": "SELF", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20002, "nameTerm": 20005, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 110, "damageType": "PHYSICAL", "targetType": "ENEMY_ALL",
+      "descTerm": 30005,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 12000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 502, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20111, "nameTerm": 20006, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 115, "damageType": "PHYSICAL", "targetType": "ENEMY_SINGLE",
+      "descTerm": 30006,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 20000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 20112, "nameTerm": 20007, "slotType": "PASSIVE", "trigger": { "on": "ROUND_START" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30007,
+      "effects": [
+        { "type": "BUFF", "buffId": 511, "target": "SELF", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20113, "nameTerm": 20008, "slotType": "PASSIVE", "trigger": { "on": "HP_BELOW", "pct": 25, "limitPerBattle": 1 },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30008,
+      "effects": [
+        { "type": "BUFF", "buffId": 511, "target": "SELF", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20003, "nameTerm": 20009, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 2, "priority": 120, "damageType": "PHYSICAL", "targetType": "ENEMY_LOWEST_HP",
+      "descTerm": 30009,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 26000, "crit": true, "variance": 500, "penDefPct": 2000 }
+      ]
+    },
+    {
+      "id": 20121, "nameTerm": 20010, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 118, "damageType": "PHYSICAL", "targetType": "ENEMY_LANE",
+      "descTerm": 30010,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 19000, "crit": true, "variance": 500 },
+        { "type": "BUFF", "buffId": 509, "target": "SELF", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20122, "nameTerm": 20011, "slotType": "PASSIVE", "trigger": { "on": "HP_BELOW", "pct": 30, "limitPerBattle": 1 },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30011,
+      "effects": [
+        { "type": "BUFF", "buffId": 511, "target": "SELF", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20123, "nameTerm": 20012, "slotType": "PASSIVE", "trigger": { "on": "ON_HIT" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30012,
+      "effects": [
+        { "type": "BUFF", "buffId": 514, "target": "SELF", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20004, "nameTerm": 20013, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 90, "damageType": "MAGIC", "targetType": "ALLY_ALL",
+      "descTerm": 30013,
+      "effects": [
+        { "type": "BUFF", "buffId": 503, "target": "ALLY_ALL", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20131, "nameTerm": 20014, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 105, "damageType": "MAGIC", "targetType": "ENEMY_ALL",
+      "descTerm": 30014,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 15000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 513, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20132, "nameTerm": 20015, "slotType": "PASSIVE", "trigger": { "on": "BATTLE_START" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30015,
+      "effects": [
+        { "type": "BUFF", "buffId": 503, "target": "ALLY_ALL", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20133, "nameTerm": 20016, "slotType": "PASSIVE", "trigger": { "on": "ALLY_DEAD" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30016,
+      "effects": [
+        { "type": "BUFF", "buffId": 507, "target": "ALLY_ALL", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20005, "nameTerm": 20017, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 100, "damageType": "PHYSICAL", "targetType": "ENEMY_ALL",
+      "descTerm": 30017,
+      "effects": [
+        { "type": "DAMAGE", "attr": "CURRENT_HP", "coef": 1500, "crit": false, "variance": 200 },
+        { "type": "BUFF", "buffId": 504, "target": "SELF", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20141, "nameTerm": 20018, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 108, "damageType": "PHYSICAL", "targetType": "ENEMY_ALL",
+      "descTerm": 30018,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 10000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 502, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20142, "nameTerm": 20019, "slotType": "PASSIVE", "trigger": { "on": "ROUND_START" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30019,
+      "effects": [
+        { "type": "BUFF", "buffId": 504, "target": "SELF", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20143, "nameTerm": 20020, "slotType": "PASSIVE", "trigger": { "on": "HP_BELOW", "pct": 20, "limitPerBattle": 1 },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30020,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 1500, "target": "SELF" }
+      ]
+    },
+    {
+      "id": 20151, "nameTerm": 20021, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 100, "damageType": "PHYSICAL", "targetType": "ENEMY_FRONT_RANK",
+      "descTerm": 30021,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 16000, "crit": true, "variance": 500 },
+        { "type": "BUFF", "buffId": 510, "target": "SELF", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20152, "nameTerm": 20022, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 95, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30022,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 1200, "target": "SELF" },
+        { "type": "DISPEL", "target": "SELF" }
+      ]
+    },
+    {
+      "id": 20006, "nameTerm": 20023, "slotType": "PASSIVE", "trigger": { "on": "HP_BELOW", "pct": 5, "limitPerBattle": 1 },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30023,
+      "effects": [
+        { "type": "REVIVE", "value": 1, "target": "SELF" }
+      ]
+    },
+    {
+      "id": 20153, "nameTerm": 20024, "slotType": "PASSIVE", "trigger": { "on": "BATTLE_START" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30024,
+      "effects": [
+        { "type": "BUFF", "buffId": 510, "target": "SELF", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20007, "nameTerm": 20025, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 100, "damageType": "MAGIC", "targetType": "ENEMY_ALL",
+      "descTerm": 30025,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 10000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 505, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20161, "nameTerm": 20026, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 98, "damageType": "MAGIC", "targetType": "ENEMY_ALL",
+      "descTerm": 30026,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 13000, "crit": true, "variance": 500 },
+        { "type": "DEBUFF", "buffId": 508, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20162, "nameTerm": 20027, "slotType": "PASSIVE", "trigger": { "on": "ROUND_START" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30027,
+      "effects": [
+        { "type": "DEBUFF", "buffId": 513, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20163, "nameTerm": 20028, "slotType": "PASSIVE", "trigger": { "on": "HP_BELOW", "pct": 20, "limitPerBattle": 1 },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30028,
+      "effects": [
+        { "type": "BUFF", "buffId": 507, "target": "ALLY_ALL", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20008, "nameTerm": 20029, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 130, "damageType": "PHYSICAL", "targetType": "ENEMY_ALL",
+      "descTerm": 30029,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 24000, "crit": true, "variance": 500, "cond": "TARGET_COUNT_LT_3", "condCoefBonus": 3000 }
+      ]
+    },
+    {
+      "id": 20171, "nameTerm": 20030, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 115, "damageType": "PHYSICAL", "targetType": "ENEMY_LOWEST_HP",
+      "descTerm": 30030,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 22000, "crit": true, "variance": 500, "penDefPct": 1500 }
+      ]
+    },
+    {
+      "id": 20172, "nameTerm": 20031, "slotType": "PASSIVE", "trigger": { "on": "BATTLE_START" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30031,
+      "effects": [
+        { "type": "BUFF", "buffId": 511, "target": "SELF", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20173, "nameTerm": 20032, "slotType": "PASSIVE", "trigger": { "on": "ALLY_DEAD" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "SELF",
+      "descTerm": 30032,
+      "effects": [
+        { "type": "BUFF", "buffId": 511, "target": "SELF", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20009, "nameTerm": 20033, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 95, "damageType": "MAGIC", "targetType": "ENEMY_ALL",
+      "descTerm": 30033,
+      "effects": [
+        { "type": "DEBUFF", "buffId": 506, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20181, "nameTerm": 20034, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 100, "damageType": "MAGIC", "targetType": "ENEMY_ALL",
+      "descTerm": 30034,
+      "effects": [
+        { "type": "DEBUFF", "buffId": 502, "target": "ENEMY_ALL", "rounds": 2 },
+        { "type": "DEBUFF", "buffId": 505, "target": "ENEMY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20182, "nameTerm": 20035, "slotType": "PASSIVE", "trigger": { "on": "ROUND_START" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30035,
+      "effects": [
+        { "type": "BUFF", "buffId": 509, "target": "ALLY_ALL", "rounds": 2 }
+      ]
+    },
+    {
+      "id": 20183, "nameTerm": 20036, "slotType": "PASSIVE", "trigger": { "on": "ON_HIT" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30036,
+      "effects": [
+        { "type": "BUFF", "buffId": 509, "target": "SELF", "rounds": 3 }
+      ]
+    },
+    {
+      "id": 20010, "nameTerm": 20037, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 90, "damageType": "MAGIC", "targetType": "ALLY_LOWEST_HP",
+      "descTerm": 30037,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 2000, "target": "ALLY_LOWEST_HP" },
+        { "type": "DISPEL", "target": "ALLY_LOWEST_HP" }
+      ]
+    },
+    {
+      "id": 20191, "nameTerm": 20038, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 5, "priority": 92, "damageType": "MAGIC", "targetType": "ALLY_ALL",
+      "descTerm": 30038,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 1200, "target": "ALLY_ALL" }
+      ]
+    },
+    {
+      "id": 20192, "nameTerm": 20039, "slotType": "PASSIVE", "trigger": { "on": "ROUND_START" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30039,
+      "effects": [
+        { "type": "HEAL", "attr": "MAX_HP", "coef": 600, "target": "ALLY_LOWEST_HP" }
+      ]
+    },
+    {
+      "id": 20193, "nameTerm": 20040, "slotType": "PASSIVE", "trigger": { "on": "BATTLE_START" },
+      "cooldown": 0, "priority": 0, "damageType": "MAGIC", "targetType": "SELF",
+      "descTerm": 30040,
+      "effects": [
+        { "type": "BUFF", "buffId": 512, "target": "ALLY_ALL", "rounds": 99 }
+      ]
+    },
+    {
+      "id": 20999, "nameTerm": 20041, "slotType": "ATTACK", "trigger": { "on": "TURN_READY" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "ENEMY_RANDOM",
+      "builtIn": true,
+      "descTerm": 30041,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 10000, "crit": true, "variance": 500 }
+      ]
+    }
+  ]
+}

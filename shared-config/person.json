@@ -1,0 +1,105 @@
+{
+  "table": "person",
+  "rows": [
+    {
+      "id": 501,
+      "nameTerm": 10001,
+      "alignment": "武圣",
+      "bioTerm": 40001,
+      "art": {
+        "portrait": "person_501",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 502,
+      "nameTerm": 10002,
+      "alignment": "万人敌",
+      "bioTerm": 40002,
+      "art": {
+        "portrait": "person_502",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 503,
+      "nameTerm": 10003,
+      "alignment": "常胜将军",
+      "bioTerm": 40003,
+      "art": {
+        "portrait": "person_503",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 504,
+      "nameTerm": 10004,
+      "alignment": "卧龙",
+      "bioTerm": 40004,
+      "art": {
+        "portrait": "person_504",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 505,
+      "nameTerm": 10005,
+      "alignment": "雄",
+      "bioTerm": 40005,
+      "art": {
+        "portrait": "person_505",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 506,
+      "nameTerm": 10006,
+      "alignment": "硬骨",
+      "bioTerm": 40006,
+      "art": {
+        "portrait": "person_506",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 507,
+      "nameTerm": 10007,
+      "alignment": "隐忍",
+      "bioTerm": 40007,
+      "art": {
+        "portrait": "person_507",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 508,
+      "nameTerm": 10008,
+      "alignment": "飞将",
+      "bioTerm": 40008,
+      "art": {
+        "portrait": "person_508",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 509,
+      "nameTerm": 10009,
+      "alignment": "闭月",
+      "bioTerm": 40009,
+      "art": {
+        "portrait": "person_509",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 510,
+      "nameTerm": 10010,
+      "alignment": "神医",
+      "bioTerm": 40010,
+      "art": {
+        "portrait": "person_510",
+        "placeholder": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "table": "camp",
+  "note": "阵营加成：按同阵营上阵人数分档，在开战前折算进单位属性（模拟器内不判断阵营）。百分比一律万分比定点数，500 = 5%。",
+  "rows": [
+    { "camp": "SHU", "minCount": 2, "maxCount": 2, "atkPct": 500, "hpPct": 1000 },
+    { "camp": "SHU", "minCount": 3, "maxCount": 3, "atkPct": 800, "hpPct": 1800 },
+    { "camp": "SHU", "minCount": 4, "maxCount": 9, "atkPct": 1200, "hpPct": 2800 },
+
+    { "camp": "WEI", "minCount": 2, "maxCount": 2, "atkPct": 500, "hpPct": 1000 },
+    { "camp": "WEI", "minCount": 3, "maxCount": 3, "atkPct": 800, "hpPct": 1800 },
+    { "camp": "WEI", "minCount": 4, "maxCount": 9, "atkPct": 1200, "hpPct": 2800 },
+
+    { "camp": "WU", "minCount": 2, "maxCount": 2, "atkPct": 500, "hpPct": 1000 },
+    { "camp": "WU", "minCount": 3, "maxCount": 3, "atkPct": 800, "hpPct": 1800 },
+    { "camp": "WU", "minCount": 4, "maxCount": 9, "atkPct": 1200, "hpPct": 2800 },
+
+    { "camp": "GOD", "minCount": 1, "maxCount": 1, "atkPct": 400, "hpPct": 800 },
+    { "camp": "GOD", "minCount": 2, "maxCount": 2, "atkPct": 700, "hpPct": 1500 },
+    { "camp": "GOD", "minCount": 3, "maxCount": 9, "atkPct": 1000, "hpPct": 2400 },
+
+    { "camp": "DEMON", "minCount": 1, "maxCount": 1, "atkPct": 400, "hpPct": 800 },
+    { "camp": "DEMON", "minCount": 2, "maxCount": 2, "atkPct": 700, "hpPct": 1500 },
+    { "camp": "DEMON", "minCount": 3, "maxCount": 9, "atkPct": 1000, "hpPct": 2400 }
+  ]
+}
