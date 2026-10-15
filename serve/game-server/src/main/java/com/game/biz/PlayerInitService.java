@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>幂等由调用方用 {@link IdempotentService#claim} 在外层包住；失败必须 release。
  */
+@Profile("!local")
 @Service
 public class PlayerInitService {
 

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p><b>为什么整段替换而不是单格更新</b>：客户端每次保存都是提交完整的 9 格，
  * 逐格算差集再去改数据库，会引入"删到一半失败"的中间态。整段覆盖天然原子。
  */
+@Profile("!local")
 @Service
 public class FormationService {
 

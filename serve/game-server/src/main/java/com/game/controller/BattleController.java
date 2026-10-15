@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class BattleController {
 
     private static final String EP_CHALLENGE = "battle.challenge";
+    private static final String EP_SWEEP = "battle.sweep";
 
     private final AuthService auth;
     private final IdempotentService idem;
@@ -72,6 +73,32 @@ public class BattleController {
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
             idem.release(rid, EP_CHALLENGE);
+            throw e;
+        }
+    }
+
+    /** 扫荡。请求体 {@code {rid, stageId, times}}；同 rid 重放返回同一结果，不会重复扣体力、重复发奖。 */
+    @PostMapping("/api/battle/sweep")
+    public ApiResponse<Map<String, Object>> sweep(@RequestParam(name = "token") String token,
+                                                 @RequestBody Map<String, Object> body) {
+        AuthService.Session s = auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        String rid = requireString(body, "rid");
+        int stageId = requireInt(body, "stageId");
+        int times = requireInt(body, "times");
+        IdempotentService.Claim claim = idem.claim(rid, EP_SWEEP, s.playerId());
+        if (!claim.fresh()) {
+            if (claim.cachedResponse() != null) {
+                return ApiResponse.ok(rid, codec.readMap(claim.cachedResponse()));
+            }
+            throw new BizException(ErrorCode.BIZ_ERROR, "请求正在处理中，请稍后重试");
+        }
+        try {
+            Map<String, Object> data = battle.sweep(s.playerId(), stageId, times, rid);
+            idem.complete(rid, EP_SWEEP, codec.write(data));
+            return ApiResponse.ok(rid, data);
+        } catch (RuntimeException e) {
+            idem.release(rid, EP_SWEEP);
             throw e;
         }
     }

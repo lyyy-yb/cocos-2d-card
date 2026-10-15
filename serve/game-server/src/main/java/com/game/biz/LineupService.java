@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
  * <p>战斗（{@link BattleService}）和战力（{@link #power}）都从这里取单位。
  * 两边各自拼属性的话，迟早出现"战力按 A 算、战斗按 B 打"，玩家看到的战力就不再能解释输赢。
  */
+@Profile("!local")
 @Service
 public class LineupService {
 

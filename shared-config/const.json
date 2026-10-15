@@ -55,6 +55,10 @@
     {"key": "growth.k_atk", "value": 60, "type": "long", "desc": "攻击成长系数 k（万分比），见 growth.k_hp：60 → 30 级 +57%、60 级 +147%"},
     {"key": "growth.k_pdef", "value": 50, "type": "long", "desc": "物防成长系数 k（万分比），见 growth.k_hp"},
     {"key": "growth.k_mdef", "value": 50, "type": "long", "desc": "法防成长系数 k（万分比），见 growth.k_hp"},
-    {"key": "growth.k_spd", "value": 15, "type": "long", "desc": "速度成长系数 k（万分比）：刻意比其他属性小。速度只决定出手顺序，长太快会让「等级高一点」直接变成「永远先手」"}
+    {"key": "growth.k_spd", "value": 15, "type": "long", "desc": "速度成长系数 k（万分比）：刻意比其他属性小。速度只决定出手顺序，长太快会让「等级高一点」直接变成「永远先手」"},
+    {"key": "offline.quick_idle_coin_cost", "value": 100, "type": "long", "desc": "免费次数用完后，每次快速挂机花的元宝"},
+    {"key": "offline.quick_idle_paid_times", "value": 5, "type": "int", "desc": "每日元宝快速挂机次数上限（不含免费次数），防止元宝无限换银两"},
+    {"key": "stamina.regen_minutes", "value": 6, "type": "int", "desc": "体力自然恢复：每 N 分钟 +1，恢复到 player.max_stamina 为止（超出上限的体力来自掉落或购买，不会被扣回）"},
+    {"key": "sweep.max_times", "value": 10, "type": "int", "desc": "一次扫荡最多几次"}
   ]
 }

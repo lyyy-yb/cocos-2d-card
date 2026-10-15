@@ -16,7 +16,9 @@ import java.util.List;
  *                       （推荐战力不在这里：由服务端按怪物现算 = 敌方战力，见 BattleService#stageList）
  * @param maxRounds      回合上限；不超过 {@code const.battle.max_rounds}
  * @param firstDropId    首通奖励 drop id；0 = 无
- * @param dropId         每次通关奖励 drop id；0 = 无
+ * @param dropId         每次通关奖励 drop id；0 = 无（扫荡发的也是这一份 × 次数）
+ * @param idleDropId     挂机收益：<b>每小时</b>的产出（drop 的 count 即每小时数量）。
+ *                       挂机按"推到的最远一关"计，所以推关本身就在提高挂机收入；0 = 本关不产挂机收益
  */
 public record StageDef(
         int id,
@@ -29,6 +31,7 @@ public record StageDef(
         int maxRounds,
         int firstDropId,
         int dropId,
+        int idleDropId,
         List<Monster> monsters) {
 
     /** 无对白 / 无掉落的占位值。 */

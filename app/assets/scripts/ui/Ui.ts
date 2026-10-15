@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Layers, Node, UITransform, Vec3 } from 'cc';
+import { Color, EventTouch, Graphics, Label, Layers, Node, UITransform, Vec3 } from 'cc';
 
 /**
  * 占位 UI 工具（决策 #9：MVP 全占位资源——色块 + 文字）。
@@ -80,7 +80,11 @@ export function button(parent: Node, text: string, w: number, h: number, x: numb
                        onClick: () => void, color = Palette.panelLight, fontSize = 28): Node {
     const n = rect(parent, w, h, color, x, y, `btn:${text}`);
     label(n, text, fontSize);
-    n.on(Node.EventType.TOUCH_END, onClick);
+    // 吞掉事件：按钮放在可点的行上（如关卡行里的「扫荡」）时，点按钮不能同时触发行本身
+    n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+        e.propagationStopped = true;
+        onClick();
+    });
     return n;
 }
 

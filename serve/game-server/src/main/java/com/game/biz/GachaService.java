@@ -16,6 +16,7 @@ import java.util.function.IntUnaryOperator;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>扣费走 settle（铁律 5），与生成卡牌、更新保底计数、写抽卡记录在<b>同一事务</b>：
  * 任何一步失败都整体回滚，不会出现"钱扣了卡没给"或"卡给了保底没记"。
  */
+@Profile("!local")
 @Service
 public class GachaService {
 

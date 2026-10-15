@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 若业务失败，调用方必须 {@link IdempotentService#release}，否则该 rid 会被
  * 永久占住、客户端再也重试不了。
  */
+@Profile("!local")
 @Service
 public class SettleService {
 
@@ -47,6 +49,10 @@ public class SettleService {
     public static final String REASON_SHOP_BUY = "SHOP_BUY";
     public static final String REASON_CARD_UPGRADE = "CARD_UPGRADE";
     public static final String REASON_GACHA = "GACHA";
+    public static final String REASON_IDLE = "IDLE";
+    public static final String REASON_QUICK_IDLE = "QUICK_IDLE";
+    public static final String REASON_STAMINA_REGEN = "STAMINA_REGEN";
+    public static final String REASON_SWEEP = "SWEEP";
 
     private final JdbcTemplate jdbc;
     private final SharedConfig config;

@@ -39,9 +39,12 @@ public class AuthController {
     private final AuthService auth;
     private final ServerService servers;
 
-    public AuthController(AuthService auth, ServerService servers) {
+    private final com.game.biz.IdleService idle;
+
+    public AuthController(AuthService auth, ServerService servers, com.game.biz.IdleService idle) {
         this.auth = auth;
         this.servers = servers;
+        this.idle = idle;
     }
 
     /** 服务器列表：登录页第一屏。 */
@@ -98,6 +101,8 @@ public class AuthController {
     public ApiResponse<Map<String, Object>> profile(
             @RequestParam(name = "token") String token) {
         AuthService.Session s = requireSession(token);
+        // 先结算体力恢复再出档案：否则大厅显示的体力永远停在上次操作时
+        idle.regenStamina(s.playerId());
         return ApiResponse.ok("", auth.profile(s.accountId(), s.playerId()));
     }
 

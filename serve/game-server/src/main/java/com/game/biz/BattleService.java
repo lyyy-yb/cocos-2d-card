@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 运气差的玩家从 10 级升到 37 级、重打 28 次全输（别的玩家 20 多级就过）——
  * 墙对他成了死路。指纹进种子后，升级、换站位都会得到一场新的战斗，而原地重试仍然不行。
  */
+@Profile("!local")
 @Service
 public class BattleService {
 
@@ -48,15 +50,17 @@ public class BattleService {
     private final LineupService lineups;
     private final SkillAssembler assembler;
     private final SettleService settle;
+    private final IdleService idle;
 
     public BattleService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
-                         LineupService lineups, SkillAssembler assembler, SettleService settle) {
+                         LineupService lineups, SkillAssembler assembler, SettleService settle, IdleService idle) {
         this.jdbc = jdbc;
         this.config = config;
         this.formation = formation;
         this.lineups = lineups;
         this.assembler = assembler;
         this.settle = settle;
+        this.idle = idle;
     }
 
     /**
@@ -69,6 +73,7 @@ public class BattleService {
         StageDef stage = requireStage(stageId);
         requireUnlocked(playerId, stage);
         formation.requireBattleReady(playerId, FormationService.TYPE_MAIN);
+        idle.regenStamina(playerId);
         // 体力在开打前就查：打赢了才发现扣不动，玩家会看到"胜利了却没结算"
         if (stage.stamina() > 0
                 && settle.walletOf(playerId).getOrDefault(SettleService.STAMINA, 0L) < stage.stamina()) {
@@ -115,6 +120,45 @@ public class BattleService {
         out.put("enemyPower", enemyPower);
         out.put("hints", result.outcome == BattleResult.Outcome.WIN ? List.of()
                 : lossHints(myPower, enemyPower, lineups.toUnits(mine), lineups.toUnits(enemy)));
+        return out;
+    }
+
+    /**
+     * 扫荡：已通关的关卡直接拿常规掉落 × 次数，不打、不放动画（M3）。
+     *
+     * <p>体力按次数一次扣齐、掉落一次发齐，同一笔 settle：不会出现"扫到一半体力不够、前几次已发奖"的半成品。
+     * 扫荡不计入通关次数——通关次数表示"打过几次"，是推关与首通判定的依据，不该被扫荡刷高。
+     */
+    @Transactional
+    public Map<String, Object> sweep(long playerId, int stageId, int times, String rid) {
+        StageDef stage = requireStage(stageId);
+        if (clearCount(playerId, stageId) == 0) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "通关后才能扫荡");
+        }
+        int max = config.requireConstInt("sweep.max_times");
+        if (times < 1 || times > max) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "扫荡次数必须在 1~" + max + "，实际 " + times);
+        }
+        idle.regenStamina(playerId);
+        long cost = (long) stage.stamina() * times;
+        if (cost > 0 && settle.walletOf(playerId).getOrDefault(SettleService.STAMINA, 0L) < cost) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "体力不足：扫荡 " + times + " 次需要 " + cost);
+        }
+        List<SettleService.Change> changes = new ArrayList<>();
+        if (cost > 0) {
+            changes.add(new SettleService.Change(SettleService.STAMINA, -cost));
+        }
+        List<Map<String, Object>> rewards = new ArrayList<>();
+        for (DropDef.Item it : config.dropItems(stage.dropId())) {
+            changes.add(new SettleService.Change(it.key(), it.count() * times));
+            rewards.add(Map.of("key", it.key(), "count", it.count() * times));
+        }
+        Map<String, Long> balances = settle.settle(playerId, changes, SettleService.REASON_SWEEP, rid);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("stageId", stageId);
+        out.put("times", times);
+        out.put("rewards", rewards);
+        out.put("balances", balances);
         return out;
     }
 

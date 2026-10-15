@@ -74,16 +74,18 @@
 **第 2 章 + 战力 + 升级**：新号在「三英战吕布」前失败、结算页提示战力差，去「武将」升级后通关（Android 模拟器实测）。
 已知问题：等级成长过平，墙附近胜负受运气影响较大（见 02 §2.5、03 R18）。
 
+**挂机 / 体力恢复 / 扫荡**：离线收益（封顶 12 小时）、快速挂机（每日 3 次免费）、体力每 6 分钟 +1、已通关关卡一次扫荡最多 10 次（模拟器实测，截图 `doc/screens/idle-sweep.png`）。
+
 **M0 验收通过**：APK 在 Android 14 模拟器上实测登录 → 建君主 → 五 Tab → 推关 → 结算全通。
 
-**未完成（按优先级）**：真机补测 → 第 2~4 章与卡关墙 →
-战力计算器 → 扫荡/挂机 → Excel 导表工具 → Redis 会话。
+**未完成（按优先级）**：真机补测 → 剧情对白 / 主线任务 / 新手引导 →
+治疗队偏强（03 R19）→ Excel 导表工具 → Redis 会话。
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。
 
-**全量测试 227 项全绿**（sim-core 59 + config-loader 66 + game-server 真库集成 102）。
+**全量测试 231 项全绿**（sim-core 59 + config-loader 66 + game-server 真库集成 106）。
 
-当前版本：`configVersion=0.14.0`、`clientVersion=0.11.0`、`minClientVersion=0.1.0`、`sqlVersion=8`。
+当前版本：`configVersion=0.15.0`、`clientVersion=0.12.0`、`minClientVersion=0.1.0`、`sqlVersion=9`。
 
 ---
 

@@ -1118,7 +1118,7 @@ private void validateRoleVersion(List<String> errors, String at, String who,
                 errors.add(at + ": maxRounds 必须在 1~" + roundCap + "（const.battle.max_rounds），实际 "
                         + st.maxRounds());
             }
-            for (int dropId : new int[] {st.firstDropId(), st.dropId()}) {
+            for (int dropId : new int[] {st.firstDropId(), st.dropId(), st.idleDropId()}) {
                 if (dropId != StageDef.NONE && !cfg.drops().containsKey(dropId)) {
                     errors.add(at + ": 引用了不存在的 drop id=" + dropId);
                 }

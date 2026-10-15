@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 前提是玩家有办法变强——没有任何成长手段的墙只是死路。
  * 链接给君主的那张卡升级，君主等级同步上涨（等级实时取自链接卡，00 §2.3）。
  */
+@Profile("!local")
 @Service
 public class CardService {
 

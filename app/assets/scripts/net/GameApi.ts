@@ -67,6 +67,22 @@ export interface GachaResult {
     pityRemaining: number;
 }
 
+/** 挂机面板（服务端结算，客户端只展示）。 */
+export interface IdleInfo {
+    rateStageId: number | null;
+    perHour: { key: string; count: number }[];
+    elapsedSeconds: number;
+    capSeconds: number;
+    pending: { key: string; count: number }[];
+    quickHours: number;
+    quickFreeLeft: number;
+    quickPaidLeft: number;
+    quickCoinCost: number;
+    stamina: number;
+    maxStamina: number;
+    nextInSeconds: number;
+}
+
 export interface ChallengeResult {
     stageId: number;
     result: 'WIN' | 'LOSE' | 'DRAW';
@@ -141,6 +157,22 @@ export const GameApi = {
 
     saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
         return HttpClient.post('/api/formation/save', { type: 'MAIN', slots }, { token: Session.token });
+    },
+
+    idle(): Promise<IdleInfo> {
+        return HttpClient.get('/api/idle', { token: Session.token });
+    },
+
+    idleClaim(): Promise<{ rewards: { key: string; count: number }[] }> {
+        return HttpClient.post('/api/idle/claim', {}, { token: Session.token });
+    },
+
+    idleQuick(): Promise<{ rewards: { key: string; count: number }[]; free: boolean }> {
+        return HttpClient.post('/api/idle/quick', {}, { token: Session.token });
+    },
+
+    sweep(stageId: number, times: number): Promise<{ rewards: { key: string; count: number }[] }> {
+        return HttpClient.post('/api/battle/sweep', { stageId, times }, { token: Session.token });
     },
 
     stages(): Promise<{ stages: StageRow[] }> {

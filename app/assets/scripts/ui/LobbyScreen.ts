@@ -16,6 +16,7 @@ export class LobbyScreen {
     private readonly header: Node;
     private readonly body: Node;
     private teamPower = 0;
+    private stamina = 0;
 
     constructor(private readonly root: Node, private readonly nav: { onChallenge: (stageId: number) => void }) {
         rect(root, 750, 1334, Palette.bg);
@@ -57,6 +58,7 @@ export class LobbyScreen {
             const p = await GameApi.profile();
             const w = (p.wallet ?? {}) as Record<string, number>;
             this.teamPower = Number(p.power ?? 0);
+            this.stamina = Number(w.stamina ?? 0);
             label(this.header, `战力 ${this.teamPower}`, 30, Palette.gold, 0, 22);
             label(this.header, `元宝 ${w.coin ?? 0}    银两 ${w.silver ?? 0}    体力 ${w.stamina ?? 0}`,
                 24, Palette.text, 0, -24);
@@ -93,12 +95,73 @@ export class LobbyScreen {
             const short = s.recommendPower > this.teamPower && !s.cleared;
             label(row, `体力 ${s.stamina}   推荐战力 ${s.recommendPower}`, 22,
                 short ? Palette.accent : Palette.dim, -110, -26);
-            label(row, status, 26, s.cleared ? Palette.hp : Palette.gold, 200, 0);
+            label(row, status, 24, s.cleared ? Palette.hp : Palette.gold, s.cleared ? 120 : 200, 0);
+            if (s.cleared) {
+                // 扫荡：按当前体力能扫几次就扫几次，最多 10 次（次数上限、体力校验以服务端为准）
+                button(row, '扫荡', 110, 70, 265, 0, async () => {
+                    const times = Math.max(1, Math.min(10, Math.floor(this.stamina / Math.max(1, s.stamina))));
+                    try {
+                        const r = await GameApi.sweep(s.stageId, times);
+                        this.toast(`扫荡 ×${times}：${rewardText(r.rewards)}`);
+                        this.show('stage');
+                    } catch (e) {
+                        this.toast(String((e as Error).message));
+                    }
+                }, Palette.accent, 24);
+            }
             if (s.unlocked) {
                 row.on(Node.EventType.TOUCH_END, () => this.nav.onChallenge(s.stageId));
             }
             y -= 130;
         }
+        this.renderIdle();
+    }
+
+    /** 挂机面板：离线收益（封顶 12 小时）、快速挂机、体力恢复倒计时。数值全部来自服务端。 */
+    private async renderIdle(): Promise<void> {
+        const info = await GameApi.idle();
+        const panel = rect(this.body, 660, 250, Palette.panel, 0, -310);
+        if (info.rateStageId === null) {
+            label(panel, '通关第一关后开启挂机', 26, Palette.dim, 0, 40);
+        } else {
+            const h = Math.floor(info.elapsedSeconds / 3600);
+            const m = Math.floor((info.elapsedSeconds % 3600) / 60);
+            const full = info.elapsedSeconds >= info.capSeconds;
+            label(panel, `挂机 ${h} 小时 ${m} 分${full ? '（已满 12 小时）' : ''}`, 26,
+                full ? Palette.accent : Palette.text, -100, 80);
+            label(panel, `待领取：${rewardText(info.pending)}`, 22, Palette.gold, -100, 40);
+            label(panel, `每小时：${rewardText(info.perHour)}`, 20, Palette.dim, -100, 6);
+            button(panel, '领取', 150, 70, 230, 60, async () => {
+                try {
+                    const r = await GameApi.idleClaim();
+                    this.toast(`领取 ${rewardText(r.rewards)}`);
+                    this.show('stage');
+                } catch (e) {
+                    this.toast(String((e as Error).message));
+                }
+            }, Palette.accent, 26);
+            const quickLabel = info.quickFreeLeft > 0 ? `快速挂机（免费 ${info.quickFreeLeft}）`
+                : `快速挂机（${info.quickCoinCost}元宝，剩 ${info.quickPaidLeft}）`;
+            button(panel, quickLabel, 330, 64, -140, -70, async () => {
+                try {
+                    const r = await GameApi.idleQuick();
+                    this.toast(`快速挂机 ${info.quickHours} 小时：${rewardText(r.rewards)}`);
+                    this.show('stage');
+                } catch (e) {
+                    this.toast(String((e as Error).message));
+                }
+            }, Palette.panelLight, 22);
+        }
+        const next = info.nextInSeconds > 0
+            ? `，${Math.floor(info.nextInSeconds / 60)}:${('0' + (info.nextInSeconds % 60)).slice(-2)} 后 +1` : '（已满）';
+        label(panel, `体力 ${info.stamina}/${info.maxStamina}${next}`, 20, Palette.dim, 175, -70);
+    }
+
+    /** 挂在 root 而不是 body：操作成功后会 show() 重绘 body，挂在 body 上的提示会被一起清掉。 */
+    private toast(text: string): void {
+        const bg = rect(this.root, 700, 60, Palette.panel, 0, -520);
+        label(bg, text, 24, Palette.gold);
+        setTimeout(() => bg.isValid && bg.destroy(), 2500);
     }
 
     private async renderCards(): Promise<void> {
@@ -235,4 +298,11 @@ export class LobbyScreen {
 
 function rarityOf(roleId: number): number {
     return configService.role(roleId)?.rarity ?? 0;
+}
+
+const REWARD_NAME: Record<string, string> = { coin: '元宝', silver: '银两', stamina: '体力', diamond: '钻石' };
+
+function rewardText(items: { key: string; count: number }[]): string {
+    const parts = items.filter((i) => i.count > 0).map((i) => `${REWARD_NAME[i.key] ?? i.key} ${i.count}`);
+    return parts.length > 0 ? parts.join('  ') : '无';
 }
