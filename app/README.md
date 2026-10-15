@@ -1,30 +1,67 @@
 # app —— Cocos 客户端
 
-## 先说清楚当前状态
+Cocos Creator **3.8.8**，TypeScript，竖屏 750×1334。`app/` 本身就是工程根目录，用 Cocos Dashboard「添加 → 选 app 目录」即可打开。
 
-本机**没有安装 Cocos Creator**，所以这里没有编辑器生成的工程文件（`settings/`、`profiles/`、
-`library/`、`assets/*.meta`），也无法在本机验证 Android 构建。
+## 当前状态（2026-10-15）
 
-因此本目录提供的是**可直接接入的脚本层**：用 Cocos Creator 3.8 新建一个 2D 工程
-（竖屏 750×1334，TypeScript），然后把本目录的 `assets/` 与 `tsconfig.json` 拷进去即可。
+- ✅ 工程可导入、可构建（web-mobile 已实测），`tsc --noEmit` 编译门禁通过
+- ✅ 登录 → 首次建君主（选职业 / 阵营）→ 大厅五 Tab → 关卡列表 → 挑战 → 战报播放（1x / 2x / 跳过）→ 结算
+- ✅ 战报播完重算 checksum 与服务端比对（浏览器实测「战报校验通过」）
+- ✅ 全部界面为代码搭建的占位色块（决策 #9），美术就绪后按同名资源替换
+- ⬜ Android 构建（需装 Android SDK / NDK 并在编辑器里配好路径）
+- ⬜ 布阵拖拽、背包、商店（M2 / M4）
 
-## 接入步骤
+## 目录
 
-1. 安装 Cocos Creator 3.8.x
-2. 新建 2D 工程（JavaScript 关闭，选 TypeScript）
-3. 把 `app/assets` 与 `app/tsconfig.json` 覆盖到工程根目录
-4. 把 `shared-config/` 整个目录作为 Asset bundle 的远端资源（或直接放 `assets/resources/`）
-5. 补上 `assets/scripts/battle/BattleStage.ts` 等与 Cocos 节点绑定的表现层脚本
+```
+app/
+├─ assets/
+│  ├─ scene/boot.scene        启动场景：只有一个挂 Boot 组件的空节点
+│  ├─ scripts/
+│  │  ├─ Boot.ts              建相机 / Canvas，启动 App（其 .meta 的 uuid 被场景引用，勿删）
+│  │  ├─ ui/                  App（流程）/ LobbyScreen / BattleScreen / Ui（占位控件）
+│  │  ├─ net/                 HttpClient（REST + rid 幂等重试）/ GameApi（全部接口）/ ApiEnvelope（错误码）
+│  │  ├─ config/              ConfigService：读 shared-config 的唯一入口
+│  │  ├─ battle/              BattleChecksum（与 Java 逐字节一致）/ BattleReport（播放器）
+│  │  └─ core/EventBus.ts
+│  └─ resources/config/       ← 由 tools/sync-config.cjs 从 shared-config 同步，不进 git
+├─ tools/
+│  ├─ sync-config.cjs         同步配置表
+│  └─ check-ts.cjs            TypeScript 编译门禁（用编辑器自带 tsc）
+└─ settings/                  工程设置（进 git）；profiles/ 是个人偏好（不进 git）
+```
 
-## 客户端的三条铁律（写代码前先读）
+## 常用命令
 
-1. **不做任何战斗数值计算。** 伤害、血量、掉落全部来自服务端战报。客户端只有飘字和血条动画。
-2. **不读配置以外的任何数据源决定战斗表现。** `ConfigService` 是唯一的配置入口。
-3. **战报必须校验 checksum。** 播放结束后重算，与服务端返回值比对，不一致立即上报。
+```bash
+# 1. 同步配置（每次 shared-config 改动后、构建前都要跑；版本不一致客户端会拒绝进游戏）
+node app/tools/sync-config.cjs
 
-## 跨语言契约（最容易出事的一处）
+# 2. 编译门禁（需先用编辑器打开过一次工程，生成 temp/）
+node app/tools/check-ts.cjs
 
-`BattleReport.ts` 里的 FNV-1a 校验和必须与 `serve/sim-core` 的 `Checksum.java`
-**逐字节一致**：同样的规范化字符串拼接规则、同样的分隔符、同样的乘法溢出行为。
-两边任何一处改动都会让所有对局校验失败。修改任一端时必须同时改另一端，并跑通
-`DeterminismTest` 与客户端回放校验。
+# 3. 命令行构建 web-mobile（退出码 36 表示构建成功）
+"C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe" --project E:/youxi/sanguo/app --build "platform=web-mobile;debug=true;orientation=portrait"
+```
+
+本地联调：服务端用 `db` profile 启动（它允许 `localhost` / `127.0.0.1` 任意端口跨域），
+再用任意静态服务器托管 `app/build/web-mobile`，或直接用编辑器的「预览」。服务端地址在 `net/HttpClient.ts` 的 `NetworkConfig.baseUrl`。
+
+开发期账号：首次进入随机生成一个手机号存在 localStorage，之后一直用它登录（游客登录每次新建账号，不适合开发）。
+
+## 客户端的铁律（写代码前先读）
+
+1. **不做任何战斗数值计算。** 血条跳到事件的 `hpAfter`，飘字用 `value`，掉落看结算结果。
+2. **配置只有一个入口。** 业务代码只通过 `configService` 读表，表数据只来自 `shared-config` 的同步。
+3. **战报必须校验 checksum。** 不一致时照常播完（服务端已结算），但必须上报并在结算面板显示。
+4. **开打请求必须带 `configVersion`。** 服务端不一致直接拒绝（50010），不静默降级。
+
+## 踩过的坑
+
+1. **事件里的 `t` 不是毫秒**：它是模拟器的 CTB 逻辑时间（速度 100 的单位每 10 个单位出手一次）。
+   早先按毫秒播，一整场战斗不到半秒放完；现在按"每次出手一拍"推进。
+2. **不能用 BigInt**：Cocos 编译目标低于 ES2020，BigInt 字面量直接编译失败；部分移动端 JS 引擎也不支持。
+   FNV-1a 64 改用两个 32 位半字实现，跨语言对拍 9 场一致。
+3. **类型重导出必须写 `export type`**：Cocos 按单文件编译，混在值导出里会在构建期报"not exported"。
+4. **代码 new 的节点默认在 DEFAULT 层**，UI 相机看不见，表现为一片空白但不报错——一律经 `Ui.make` 创建。
+5. 旧版网络层按 `POST /api {cmd, rid, body}` 写，而服务端是 REST 路径——客户端与服务端此前从未接通过。

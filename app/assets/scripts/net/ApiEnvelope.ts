@@ -3,26 +3,25 @@ export enum ErrorCode {
     OK = 0,
     PARAM_INVALID = 40001,
     UNAUTHORIZED = 40100,
+    /** 被顶号：与 UNAUTHORIZED 分开处理，不能反复弹登录框（见服务端 ErrorCode 注释） */
+    SESSION_KICKED = 40101,
     NOT_FOUND = 40400,
-    CONFIG_VERSION_MISMATCH = 50010,
     BIZ_ERROR = 50000,
+    /** 数值表与服务端不一致：热更配置 */
+    CONFIG_VERSION_MISMATCH = 50010,
+    /** 客户端包过旧：整包重下（与 50010 处置不同） */
+    CLIENT_VERSION_TOO_OLD = 50011,
+    SQL_VERSION_MISMATCH = 50012,
     INTERNAL_ERROR = 99999,
 }
 
-/** 统一响应体。 */
+/** 统一响应外壳。登录、区服列表、版本接口不走外壳（服务端直接返回数据），见 GameApi。 */
 export interface ApiResponse<T> {
     rid: string;
     code: number;
     msg: string;
     data: T;
     traceId: string;
-}
-
-/** 统一请求体。 */
-export interface ApiRequest<T> {
-    cmd: string;
-    rid: string;
-    body: T;
 }
 
 export class ApiError extends Error {

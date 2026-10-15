@@ -43,9 +43,19 @@ export interface BattleEvent {
     [key: string]: unknown;
 }
 
-const FNV_OFFSET = 0xcbf29ce484222325n;
-const FNV_PRIME = 0x100000001b3n;
-const MASK64 = (1n << 64n) - 1n;
+/**
+ * FNV-1a 64 用两个 32 位无符号半字（hi / lo）实现，**不用 BigInt**：
+ * Cocos 的编译目标低于 ES2020（BigInt 字面量直接编译失败），部分移动端 JS 引擎也不支持 BigInt。
+ *
+ * 乘法能化简是因为 FNV 64 位质数 = 2^40 + 0x1B3：
+ *   h × prime = (h << 40) + h × 0x1B3   (mod 2^64)
+ * 其中 h × 0x1B3 的每个 32 位半字乘积 < 2^41，在 double 的 53 位精度内精确；
+ * (h << 40) 只把 lo 的低 24 位移进 hi 的高位。全程没有精度损失。
+ */
+const OFFSET_HI = 0xcbf29ce4;
+const OFFSET_LO = 0x84222325;
+const PRIME_LOW = 0x1b3;
+const TWO_32 = 4294967296;
 
 /** 与 Java `BattleEvent#canonical()` 逐字节对应。 */
 export function canonical(e: BattleEvent): string {
@@ -59,20 +69,40 @@ export function canonical(e: BattleEvent): string {
     return parts.join('|');
 }
 
-/** 与 Java `Checksum#of()` 逐字节对应。 */
-export function checksumOf(events: BattleEvent[]): bigint {
-    let h = FNV_OFFSET;
+/** 与 Java `Checksum#of()` 逐字节对应；返回值与 Java `Long.toHexString` 同格式（无前导零）。 */
+export function checksumHex(events: BattleEvent[]): string {
+    let hi = OFFSET_HI;
+    let lo = OFFSET_LO;
+    const mix = (byte: number): void => {
+        lo = (lo ^ byte) >>> 0;
+        const loProd = lo * PRIME_LOW;
+        const carry = Math.floor(loProd / TWO_32);
+        const newLo = loProd % TWO_32;
+        // hi × 0x1B3 + 进位 + (lo << 40 落进 hi 的部分 = lo 低 24 位左移 8)
+        const newHi = (hi * PRIME_LOW + carry + ((lo & 0xffffff) * 256)) % TWO_32;
+        hi = newHi;
+        lo = newLo;
+    };
     for (const e of events) {
         const s = canonical(e);
         for (let i = 0; i < s.length; i++) {
-            const byte = BigInt(s.charCodeAt(i) & 0xff);
-            h = ((h ^ byte) * FNV_PRIME) & MASK64;
+            mix(s.charCodeAt(i) & 0xff);
         }
-        h = ((h ^ 0x0an) * FNV_PRIME) & MASK64;
+        mix(0x0a);
     }
-    return h;
+    if (hi === 0) {
+        return lo.toString(16);
+    }
+    const loHex = lo.toString(16);
+    return hi.toString(16) + '00000000'.slice(loHex.length) + loHex;
 }
 
-export function checksumHex(events: BattleEvent[]): string {
-    return checksumOf(events).toString(16);
+/** 战报外壳（校验所需的最小字段集）。完整可播放结构见 BattleReport.ts。 */
+export interface BattleReport {
+    battleId: string;
+    result: 'WIN' | 'LOSE' | 'DRAW';
+    /** 十六进制字符串：Java long 超出 JS 安全整数范围，不能当 number 传 */
+    checksum: string;
+    units: unknown[];
+    events: BattleEvent[];
 }

@@ -1,0 +1,115 @@
+import { HttpClient } from './HttpClient';
+import { BattlePlayableReport } from '../battle/BattleReport';
+
+/** 登录返回（不走外壳）。 */
+export interface LoginResult {
+    accountId: number;
+    playerId: number;
+    serverId: number;
+    token: string;
+    expiresIn: number;
+}
+
+export interface ServerInfo {
+    id: number;
+    name: string;
+    status: number;
+    [k: string]: unknown;
+}
+
+export interface VersionInfo {
+    configVersion: string;
+    clientVersion: string;
+    minClientVersion: string;
+    sqlVersion: number;
+    clientTooOld: boolean;
+    requirement: string;
+}
+
+export interface CardRow {
+    card_uid: number;
+    role_id: number;
+    level: number;
+    star: number;
+    chosen_camp: string | null;
+}
+
+export interface StageRow {
+    stageId: number;
+    chapterId: number;
+    nameTerm: number;
+    stamina: number;
+    recommendPower: number;
+    clearCount: number;
+    cleared: boolean;
+    unlocked: boolean;
+}
+
+export interface ChallengeResult {
+    stageId: number;
+    result: 'WIN' | 'LOSE' | 'DRAW';
+    firstClear: boolean;
+    rewards: { key: string; count: number }[];
+    balances: Record<string, number>;
+    report: BattlePlayableReport;
+}
+
+/** 当前会话。只存内存：令牌落盘会被同机其它应用读到。 */
+export const Session = {
+    token: '',
+    playerId: 0,
+};
+
+/**
+ * 业务接口的唯一出口：路径、参数名、返回结构都集中在这里，界面层不拼 URL。
+ * 字段口径以服务端 Controller 为准（04 §6）。
+ */
+export const GameApi = {
+    version(clientVersion: string): Promise<VersionInfo> {
+        return HttpClient.raw('GET', '/api/version', undefined, { clientVersion });
+    },
+
+    serverList(): Promise<ServerInfo[]> {
+        return HttpClient.raw('GET', '/api/server/list');
+    },
+
+    async login(phone: string, serverId: number): Promise<LoginResult> {
+        const r = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', { phone, serverId });
+        Session.token = r.token;
+        Session.playerId = r.playerId;
+        return r;
+    },
+
+    profile(): Promise<{ wallet?: Record<string, number>; [k: string]: unknown }> {
+        return HttpClient.get('/api/player/profile', { token: Session.token });
+    },
+
+    lord(): Promise<{ camp: string; linked_card_uid: number; linkedProfession: string; linkedLevel: number }> {
+        return HttpClient.get('/api/player/lord', { token: Session.token });
+    },
+
+    initLord(profession: string, camp: string): Promise<{ linkedCardUid: number }> {
+        return HttpClient.post('/api/player/init', { profession, camp }, { token: Session.token });
+    },
+
+    cards(): Promise<CardRow[]> {
+        return HttpClient.post('/api/player/cards', {}, { token: Session.token });
+    },
+
+    formation(): Promise<{ slots: (number | string | null)[] }> {
+        return HttpClient.get('/api/formation', { token: Session.token, type: 'MAIN' });
+    },
+
+    saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
+        return HttpClient.post('/api/formation/save', { type: 'MAIN', slots }, { token: Session.token });
+    },
+
+    stages(): Promise<{ stages: StageRow[] }> {
+        return HttpClient.get('/api/stage/list', { token: Session.token });
+    },
+
+    /** 带 configVersion：服务端版本闸门据此拒绝"旧表打新仗"（铁律 6）。 */
+    challenge(stageId: number, configVersion: string): Promise<ChallengeResult> {
+        return HttpClient.post('/api/battle/challenge', { stageId, configVersion }, { token: Session.token });
+    },
+};

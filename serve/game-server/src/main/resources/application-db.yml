@@ -28,6 +28,10 @@ spring:
     locations: classpath:db/migration
     table: flyway_schema_history
 
+game:
+  # 开发期 web 预览（Cocos 编辑器预览 7456 端口、web-mobile 构建本地起的静态服务）跨域访问用
+  cors-allowed-origins: "http://localhost:*,http://127.0.0.1:*"
+
 logging:
   level:
     com.game: DEBUG

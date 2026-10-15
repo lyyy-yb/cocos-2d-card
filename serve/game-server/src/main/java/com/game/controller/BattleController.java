@@ -7,6 +7,7 @@ import com.game.common.ApiResponse;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.common.IdempotentCodec;
+import com.game.config.ConfigVersionGuard;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,17 +31,19 @@ public class BattleController {
     private final IdempotentService idem;
     private final BattleService battle;
     private final IdempotentCodec codec;
+    private final ConfigVersionGuard versionGuard;
 
     public BattleController(AuthService auth, IdempotentService idem, BattleService battle,
-                            IdempotentCodec codec) {
+                            IdempotentCodec codec, ConfigVersionGuard versionGuard) {
         this.auth = auth;
         this.idem = idem;
         this.battle = battle;
         this.codec = codec;
+        this.versionGuard = versionGuard;
     }
 
     /**
-     * 挑战关卡。带 rid 走幂等：网络重试拿到的是<b>同一份战报与结算</b>，
+     * 挑战关卡。请求体：{@code {rid, stageId, configVersion}}。带 rid 走幂等：网络重试拿到的是<b>同一份战报与结算</b>，
      * 不会因为重发而多扣一次体力、多发一次首通奖励。
      */
     @PostMapping("/api/battle/challenge")
@@ -49,6 +52,10 @@ public class BattleController {
             @RequestBody Map<String, Object> body) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        // 铁律 6：配置版本不一致就不开打。客户端拿旧表播新战报，飘字与技能名会对不上，
+        // 而 checksum 仍然能过（它只校验事件流）——这一关必须在服务端挡
+        versionGuard.check(body == null || body.get("configVersion") == null
+                ? null : String.valueOf(body.get("configVersion")));
         String rid = requireString(body, "rid");
         int stageId = requireInt(body, "stageId");
 

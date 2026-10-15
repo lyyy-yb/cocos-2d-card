@@ -1,0 +1,167 @@
+import { Label, Node, tween, UIOpacity, Vec3 } from 'cc';
+import { BattleEvent, BattlePlayableReport, BattleReportPlayer, BattleUnitSnapshot } from '../battle/BattleReport';
+import { configService } from '../config/ConfigService';
+import { ChallengeResult } from '../net/GameApi';
+import { button, CampColor, fillRect, label, make, Palette, rect } from './Ui';
+
+const CELL = 200;
+const UNIT = 170;
+const BAR_W = 150;
+
+/** 一个单位在画面上的表现节点。只存表现状态，不存任何战斗数值的"推算值"。 */
+interface UnitView {
+    snap: BattleUnitSnapshot;
+    node: Node;
+    bar: Node;
+    hpText: Label;
+    buffText: Label;
+    /** 身上的 buff id。用集合而非计数：不可叠加的 buff 重复施加会再发一次 BUFF_ADD，到期只发一次 REMOVE */
+    buffs: Set<number>;
+}
+
+/**
+ * 战斗播放界面（M1：客户端播放器，1x / 2x / 跳过）。
+ *
+ * <p>竖屏布局：敌方九宫格在上、我方在下，两边的前排（row 0）都朝向中线；
+ * 路（lane 0/1/2 = 上/中/下路）在横向对齐，"同路优先寻敌"在画面上就是"打正对面"。
+ *
+ * <p>本界面<b>不算任何数</b>：血条跳到事件的 hpAfter，飘字用 value，阵亡看 UNIT_DEAD。
+ */
+export class BattleScreen {
+    private readonly views = new Map<string, UnitView>();
+    private readonly player: BattleReportPlayer;
+    private readonly roundText: Label;
+    private readonly castText: Label;
+
+    constructor(private readonly root: Node, private readonly result: ChallengeResult,
+                private readonly onExit: () => void) {
+        const report: BattlePlayableReport = result.report;
+        rect(root, 750, 1334, Palette.bg);
+        label(root, configService.stageName(result.stageId), 34, Palette.gold, 0, 610);
+        this.roundText = label(root, '', 26, Palette.dim, 0, 560);
+        this.castText = label(root, '', 30, Palette.text, 0, 0);
+        for (const u of report.units) {
+            this.views.set(u.unitId, this.createUnit(u));
+        }
+        this.player = new BattleReportPlayer(report, {
+            onEvent: (e) => this.apply(e),
+            onFinish: (res, ok) => this.showResult(res, ok),
+        });
+        button(root, '1x', 120, 70, -250, -600, () => this.player.setSpeed(1));
+        button(root, '2x', 120, 70, -110, -600, () => this.player.setSpeed(2));
+        button(root, '跳过', 160, 70, 220, -600, () => this.player.skip());
+    }
+
+    play(): void {
+        this.player.play();
+    }
+
+    private createUnit(u: BattleUnitSnapshot): UnitView {
+        const row = Math.floor(u.slot / 3);
+        const lane = u.slot % 3;
+        const x = (lane - 1) * CELL;
+        // 我方 side=1 在下：前排靠近中线（y 越小越靠后）；敌方相反
+        const y = u.side === 1 ? -130 - row * CELL : 130 + row * CELL;
+        const color = CampColor[u.camp] ?? Palette.panelLight;
+        const node = rect(this.root, UNIT, UNIT, color, x, y, u.unitId);
+        node.addComponent(UIOpacity);
+        label(node, u.isLord ? '君主' : configService.roleName(u.cardId), 26, Palette.text, 0, 30);
+        const barBg = rect(node, BAR_W, 14, Palette.dead, 0, -40);
+        const bar = rect(barBg, BAR_W, 14, u.side === 1 ? Palette.hp : Palette.hpEnemy, 0, 0);
+        const hpText = label(node, `${u.hp}`, 18, Palette.text, 0, -62);
+        const buffText = label(node, '', 18, Palette.gold, 0, 64);
+        return { snap: u, node, bar, hpText, buffText, buffs: new Set<number>() };
+    }
+
+    private apply(e: BattleEvent): void {
+        switch (e.type) {
+            case 'ROUND_START':
+                this.roundText.string = `第 ${e.round} 回合`;
+                return;
+            case 'SKILL_CAST': {
+                const v = this.views.get(String(e.caster));
+                this.castText.string = `${v ? this.nameOf(v) : ''} · ${configService.skillName(Number(e.skillId))}`;
+                if (v) {
+                    tween(v.node).to(0.08, { scale: new Vec3(1.08, 1.08, 1) }).to(0.08, { scale: Vec3.ONE }).start();
+                }
+                return;
+            }
+            case 'DAMAGE':
+            case 'HEAL': {
+                const v = this.views.get(String(e.dst));
+                if (!v) {
+                    return;
+                }
+                const heal = e.type === 'HEAL';
+                const crit = e.crit === true;
+                this.float(v, `${heal ? '+' : '-'}${e.value}${crit ? '!' : ''}`,
+                    heal ? Palette.heal : (crit ? Palette.crit : Palette.text), crit ? 36 : 28);
+                this.setHp(v, Number(e.hpAfter), e.revive === true);
+                return;
+            }
+            case 'BUFF_ADD':
+            case 'BUFF_REMOVE': {
+                const v = this.views.get(String(e.unitId));
+                if (v) {
+                    if (e.type === 'BUFF_ADD') {
+                        v.buffs.add(Number(e.buffId));
+                    } else {
+                        v.buffs.delete(Number(e.buffId));
+                    }
+                    v.buffText.string = v.buffs.size > 0 ? `状态×${v.buffs.size}` : '';
+                }
+                return;
+            }
+            case 'UNIT_DEAD': {
+                const v = this.views.get(String(e.unitId));
+                if (v) {
+                    fillRect(v.bar, Palette.dead, 0);
+                    v.node.getComponent(UIOpacity)!.opacity = 90;
+                }
+                return;
+            }
+            default:
+        }
+    }
+
+    private nameOf(v: UnitView): string {
+        return v.snap.isLord ? '君主' : configService.roleName(v.snap.cardId);
+    }
+
+    private setHp(v: UnitView, hpAfter: number, revive: boolean): void {
+        const ratio = v.snap.maxHp > 0 ? Math.max(0, Math.min(1, hpAfter / v.snap.maxHp)) : 0;
+        fillRect(v.bar, v.snap.side === 1 ? Palette.hp : Palette.hpEnemy, BAR_W * ratio);
+        v.hpText.string = `${hpAfter}`;
+        if (revive) {
+            v.node.getComponent(UIOpacity)!.opacity = 255;
+        }
+    }
+
+    private float(v: UnitView, text: string, color: typeof Palette.text, size: number): void {
+        const n = make('float', this.root, 0, 0, v.node.position.x, v.node.position.y + 40);
+        const l = n.addComponent(Label);
+        l.string = text;
+        l.fontSize = size;
+        l.color = color;
+        tween(n).by(0.5, { position: new Vec3(0, 60, 0) }).call(() => n.destroy()).start();
+    }
+
+    private showResult(res: string, checksumOk: boolean): void {
+        const panel = rect(this.root, 600, 520, Palette.panel, 0, 0, 'result');
+        const win = res === 'WIN';
+        label(panel, win ? '胜利' : '失败', 60, win ? Palette.gold : Palette.accent, 0, 180);
+        const rewards = this.result.rewards.map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
+        label(panel, win ? (rewards || '无奖励') : '失败不消耗体力', 26, Palette.text, 0, 70);
+        if (this.result.firstClear) {
+            label(panel, '首次通关', 26, Palette.gold, 0, 20);
+        }
+        // 校验不一致不影响结算（服务端已结算），但必须让人看见——它说明两端配置或实现分叉了
+        label(panel, checksumOk ? '战报校验通过' : '战报校验不一致（已上报）', 22,
+            checksumOk ? Palette.dim : Palette.accent, 0, -50);
+        button(panel, '返回', 260, 90, 0, -170, () => this.onExit(), Palette.accent);
+    }
+}
+
+function rewardName(key: string): string {
+    return ({ coin: '元宝', silver: '银两', stamina: '体力', diamond: '钻石' } as Record<string, string>)[key] ?? key;
+}

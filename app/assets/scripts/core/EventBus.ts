@@ -51,6 +51,10 @@ export class EventBus {
 
 /** 全局事件名。集中定义，避免各模块各写字符串导致拼错后静默不触发。 */
 export const GameEvents = {
+    /** 会话失效（40100），需要重新登录 */
+    AUTH_EXPIRED: 'auth:expired',
+    /** 被顶号（40101）：提示后回登录页，不要自动重登（否则两台设备互踢） */
+    SESSION_KICKED: 'auth:kicked',
     /** 登录成功，payload: PlayerProfile */
     LOGIN_SUCCESS: 'login:success',
     /** 配置版本不一致，需要热更，payload: { serverVersion, clientVersion } */

@@ -63,7 +63,9 @@
 
 **S3 首个切片已通**：第 1 章 3 关可打，`POST /api/battle/challenge` 返回战报并结算，`GET /api/stage/list` 返回进度。
 
-**未完成（按优先级）**：客户端 Cocos 工程与出包（本机未装 Cocos Creator，也缺 tsc）→ 第 2~4 章与卡关墙 →
+**客户端已接通**（Cocos 3.8.8，见 [app/README.md](../app/README.md)）：web-mobile 构建在浏览器里跑通登录 → 建君主 → 五 Tab → 推关 → 战报播放，战报 checksum 客户端重算一致。
+
+**未完成（按优先级）**：Android 出包（需 Android SDK / NDK）→ 第 2~4 章与卡关墙 →
 战力计算器 → 扫荡/挂机 → Excel 导表工具 → Redis 会话。
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。
@@ -111,7 +113,7 @@ node serve\tools\verify-checksum.mjs E:\youxi\sanguo\build\battle-report.json
 
 ```
 .
-├─ app/            Cocos 客户端（脚本层已就绪，工程需用编辑器创建）
+├─ app/            Cocos 3.8.8 客户端工程（直接用 Dashboard 打开该目录）
 ├─ serve/          Java 服务端（Maven 多模块）
 │  ├─ sim-core/       确定性战斗模拟器（零依赖）
 │  ├─ config-loader/  配置加载与校验（含版本对齐校验）

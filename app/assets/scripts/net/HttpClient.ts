@@ -1,7 +1,7 @@
 import { ApiError, ApiResponse, ErrorCode } from './ApiEnvelope';
 import { EventBus, GameEvents } from '../core/EventBus';
 
-/** 配置与服务端地址。发布前由构建脚本替换成正式环境地址。 */
+/** 服务端地址。发布前由构建脚本替换成正式环境地址。 */
 export const NetworkConfig = {
     baseUrl: 'http://127.0.0.1:8080',
     timeoutMs: 10000,
@@ -12,51 +12,65 @@ export const NetworkConfig = {
 let ridSeq = 0;
 
 /** 生成请求号。服务端按 rid 做幂等，所以同一次请求重发是安全的。 */
-function nextRid(): string {
+export function nextRid(): string {
     ridSeq = (ridSeq + 1) % 1000000;
-    return `r${Date.now().toString(36)}${ridSeq.toString(36).padStart(4, '0')}`;
+    return `r${Date.now().toString(36)}${('0000' + ridSeq.toString(36)).slice(-4)}`;
 }
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** 网络层错误（超时、断网、非 200）。只有它会触发重试；业务错误重试无意义。 */
+class TransportError extends Error {}
+
 /**
- * 网络层。
+ * 网络层。业务模块**只允许**通过它发请求，不允许自己 new XMLHttpRequest 或 fetch。
  *
- * <p>业务模块**只允许**通过它发请求，不允许自己 new XMLHttpRequest 或 fetch。
+ * <p>协议是服务端的 REST 路径（{@code /api/battle/challenge?token=...}），
+ * 带状态变动的请求在 body 里带 {@code rid}。早先这里按 {@code POST /api {cmd, rid, body}}
+ * 写，而服务端从来没有那样的入口——客户端与服务端从未真正接通过。
  *
- * <p>关于重试：因为服务端按 {@code rid} 做幂等，超时后重发同一个 rid 是安全的——
- * 不会重复扣资源、不会重复发奖励。这是「网络抖动导致玩家重复点击」这类问题的根治办法，
- * 也是 rid 这个设计真正的价值所在（而不仅仅是去重日志）。
+ * <p>重试：服务端按 rid 幂等，超时后<b>用同一个 rid</b> 重发是安全的——不会重复扣资源、
+ * 不会重复发奖励。所以 rid 必须在重试循环之外生成。
  */
 export class HttpClient {
-    static async post<TReq, TRes>(cmd: string, body?: TReq, rid?: string): Promise<TRes> {
-        const useRid = rid ?? nextRid();
-        let lastErr: unknown = null;
+    /** 走统一外壳的 POST：返回 data，code 非 0 抛 {@link ApiError}。 */
+    static async post<TRes>(path: string, body: Record<string, unknown>, query: Record<string, string> = {}): Promise<TRes> {
+        const payload = { rid: nextRid(), ...body };
+        return HttpClient.withRetry(async () => HttpClient.unwrap<TRes>(
+            await HttpClient.send('POST', HttpClient.url(path, query), payload)));
+    }
 
+    /** 走统一外壳的 GET。 */
+    static async get<TRes>(path: string, query: Record<string, string> = {}): Promise<TRes> {
+        return HttpClient.withRetry(async () => HttpClient.unwrap<TRes>(
+            await HttpClient.send('GET', HttpClient.url(path, query))));
+    }
+
+    /** 不走外壳的接口（登录 / 区服列表 / 版本）：直接返回服务端 JSON；出错时服务端仍回外壳。 */
+    static async raw<TRes>(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>,
+                           query: Record<string, string> = {}): Promise<TRes> {
+        return HttpClient.withRetry(async () => {
+            const json = await HttpClient.send(method, HttpClient.url(path, query), body);
+            const env = json as Partial<ApiResponse<unknown>>;
+            if (typeof env.code === 'number' && env.code !== ErrorCode.OK && 'traceId' in env) {
+                HttpClient.unwrap(json);
+            }
+            return json as TRes;
+        });
+    }
+
+    private static async withRetry<T>(call: () => Promise<T>): Promise<T> {
+        let lastErr: unknown = null;
         for (let attempt = 0; attempt <= NetworkConfig.maxRetry; attempt++) {
             try {
-                const res = await HttpClient.send<TReq, TRes>(cmd, body, useRid);
-                if (res.code === ErrorCode.OK) {
-                    return res.data;
-                }
-                const err = new ApiError(res.code, res.msg, res.traceId);
-                if (res.code === ErrorCode.UNAUTHORIZED) {
-                    EventBus.emit('auth:expired');
-                } else if (res.code === ErrorCode.CONFIG_VERSION_MISMATCH) {
-                    // 不重试：重发多少次都是同一个版本，重试只会放大问题。
-                    EventBus.emit(GameEvents.CONFIG_NEED_UPDATE, {
-                        serverVersion: res.msg,
-                    });
-                }
-                throw err;
+                return await call();
             } catch (e) {
                 lastErr = e;
-                if (e instanceof ApiError) {
-                    throw e; // 业务错误重试无意义
+                if (!(e instanceof TransportError)) {
+                    throw e;
                 }
-                // 网络层错误才重试
                 if (attempt < NetworkConfig.maxRetry) {
                     await sleep(NetworkConfig.retryDelayMs * (attempt + 1));
                 }
@@ -65,28 +79,51 @@ export class HttpClient {
         throw lastErr instanceof Error ? lastErr : new Error('network failed');
     }
 
-    private static send<TReq, TRes>(cmd: string, body: TReq | undefined, rid: string): Promise<ApiResponse<TRes>> {
-        return new Promise<ApiResponse<TRes>>((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            xhr.open('POST', `${NetworkConfig.baseUrl}/api`, true);
-            xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.timeout = NetworkConfig.timeoutMs;
+    private static unwrap<T>(json: unknown): T {
+        const res = json as ApiResponse<T>;
+        if (res.code === ErrorCode.OK) {
+            return res.data;
+        }
+        if (res.code === ErrorCode.UNAUTHORIZED) {
+            EventBus.emit(GameEvents.AUTH_EXPIRED);
+        } else if (res.code === ErrorCode.SESSION_KICKED) {
+            EventBus.emit(GameEvents.SESSION_KICKED);
+        } else if (res.code === ErrorCode.CONFIG_VERSION_MISMATCH) {
+            EventBus.emit(GameEvents.CONFIG_NEED_UPDATE, { serverMessage: res.msg });
+        }
+        throw new ApiError(res.code, res.msg, res.traceId);
+    }
 
+    private static url(path: string, query: Record<string, string>): string {
+        const qs = Object.keys(query)
+            .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`)
+            .join('&');
+        return `${NetworkConfig.baseUrl}${path}${qs ? `?${qs}` : ''}`;
+    }
+
+    private static send(method: 'GET' | 'POST', url: string, body?: unknown): Promise<unknown> {
+        return new Promise<unknown>((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open(method, url, true);
+            xhr.timeout = NetworkConfig.timeoutMs;
+            if (method === 'POST') {
+                xhr.setRequestHeader('Content-Type', 'application/json');
+            }
             xhr.onload = () => {
-                if (xhr.status !== 200) {
-                    reject(new Error(`HTTP ${xhr.status}`));
-                    return;
-                }
                 try {
-                    resolve(JSON.parse(xhr.responseText) as ApiResponse<TRes>);
+                    // 业务错误服务端也回 200 + 外壳；非 200 说明请求没进到业务层
+                    if (xhr.status !== 200) {
+                        reject(new TransportError(`HTTP ${xhr.status}`));
+                        return;
+                    }
+                    resolve(JSON.parse(xhr.responseText));
                 } catch (e) {
-                    reject(e);
+                    reject(new TransportError(`响应不是 JSON: ${String(e)}`));
                 }
             };
-            xhr.onerror = () => reject(new Error('network error'));
-            xhr.ontimeout = () => reject(new Error('timeout'));
-
-            xhr.send(JSON.stringify({ cmd, rid, body: body ?? {} }));
+            xhr.onerror = () => reject(new TransportError('network error'));
+            xhr.ontimeout = () => reject(new TransportError('timeout'));
+            xhr.send(method === 'POST' ? JSON.stringify(body ?? {}) : null);
         });
     }
 }
