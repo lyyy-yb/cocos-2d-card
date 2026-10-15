@@ -8,7 +8,8 @@ Cocos Creator **3.8.8**，TypeScript，竖屏 750×1334。`app/` 本身就是工
 - ✅ 登录 → 首次建君主（选职业 / 阵营）→ 大厅五 Tab → 关卡列表 → 挑战 → 战报播放（1x / 2x / 跳过）→ 结算
 - ✅ 战报播完重算 checksum 与服务端比对（浏览器实测「战报校验通过」）
 - ✅ 全部界面为代码搭建的占位色块（决策 #9），美术就绪后按同名资源替换
-- ✅ Android 构建：`sanguo-debug.apk` 22 MB（arm64-v8a，minSdk 21 / targetSdk 36，调试签名）；**尚未在真机上运行验证**
+- ✅ Android 构建：调试包 arm64-v8a + x86_64（45 MB；x86_64 给模拟器用，正式包只留 arm64 约 22 MB），minSdk 21 / targetSdk 36
+- ✅ Android 14 模拟器实测：登录 → 建君主 → 大厅 → 推关 → 战报播放 → 结算全通，60 FPS、约 150 MB 内存、战报校验通过；真机待补测
 - ⬜ 布阵拖拽、背包、商店（M2 / M4）
 
 ## 目录
@@ -59,7 +60,18 @@ SG_SERVER_URL=http://192.168.1.47:8080 node app/tools/sync-config.cjs
 "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe" --project E:/youxi/sanguo/app --build "configPath=E:/youxi/sanguo/app/tools/android-build.json;stage=make"
 ```
 
-产物：`app/build/android/publish/debug/sanguo-debug.apk`。真机联调还需要：手机与电脑在同一局域网；
+产物：`app/build/android/publish/debug/sanguo-debug.apk`。
+
+模拟器（已装：emulator 37.3 + `system-images;android-34;google_apis;x86_64`，AVD 名 `sg_test`；需开启 Windows「虚拟机监控程序平台」）：
+
+```bash
+C:/Android/sdk/emulator/emulator.exe -avd sg_test -no-snapshot-save
+C:/Android/sdk/platform-tools/adb.exe install -r app/build/android/publish/debug/sanguo-debug.apk
+C:/Android/sdk/platform-tools/adb.exe shell am start -n com.sg.sanguo/com.cocos.game.AppActivity
+```
+
+模拟器访问电脑上的服务端：用电脑的局域网地址即可（也可用模拟器专用的 `10.0.2.2`）。
+注意 MySQL 服务是「手动」启动类型，电脑重启后要先 `Start-Service MySQL` 再起服务端。真机联调还需要：手机与电脑在同一局域网；
 服务端以 `db` profile 启动；Windows 防火墙放行 8080 入站（首次启动 java 时系统会弹窗询问）。
 
 > 坑：若环境变量里有 `NoDefaultCurrentDirectoryInExePath=1`（某些自动化终端会设），
