@@ -5,6 +5,8 @@ export enum ErrorCode {
     UNAUTHORIZED = 40100,
     /** 被顶号：与 UNAUTHORIZED 分开处理，不能反复弹登录框（见服务端 ErrorCode 注释） */
     SESSION_KICKED = 40101,
+    /** 功能未开放（guide.json）：message 是"通关「X」后开放" */
+    FEATURE_LOCKED = 40300,
     NOT_FOUND = 40400,
     BIZ_ERROR = 50000,
     /** 数值表与服务端不一致：热更配置 */

@@ -49,6 +49,7 @@ class CardPowerIntegrationTest {
     @DisplayName("升级：扣 const 定价的银两、等级 +1、君主跟着变强、战力落库")
     void upgradeSpendsSilverAndRaisesPower() {
         long playerId = readyPlayer();
+        clear(playerId, 102); // 升级功能通关第 2 关开放
         long uid = cardOf(playerId);
         long powerBefore = lineups.refreshPlayerPower(playerId);
         long silverBefore = settle.walletOf(playerId).get("silver");
@@ -68,6 +69,7 @@ class CardPowerIntegrationTest {
     @DisplayName("银两不够：拒绝且等级不变（settle 失败整个事务回滚）")
     void upgradeWithoutSilverChangesNothing() {
         long playerId = readyPlayer();
+        clear(playerId, 102);
         long uid = cardOf(playerId);
         jdbc.update("UPDATE wallet SET silver = 0 WHERE player_id = ?", playerId);
 
@@ -145,6 +147,12 @@ class CardPowerIntegrationTest {
     }
 
     // ------------------------------------------------------------ 辅助
+
+    /** 标记某关已通关：开放对应功能（guide.json），不走战斗。 */
+    private void clear(long p, int stageId) {
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, ?, 1 FROM player WHERE id = ?", stageId, p);
+    }
 
     private long readyPlayer() {
         String phone = "13" + String.format("%09d", Math.floorMod(

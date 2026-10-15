@@ -31,6 +31,9 @@ public final class SharedConfig {
     private final Map<Integer, DropDef> drops;
     private final Map<Integer, GachaDef> gachas;
     private final Map<Integer, TaskDef> tasks;
+    private final Map<Integer, GuideDef> guides;
+    /** 功能码 → 开放规则。 */
+    private final Map<String, GuideDef> guideByFeature;
     /** 主线任务按 order 排好。 */
     private final List<TaskDef> mainTasks;
     /** 全部关卡按推关顺序（章节 order → 章内 order）排好，一次算完。 */
@@ -92,6 +95,24 @@ public final class SharedConfig {
                  Map<Integer, DropDef> drops,
                  Map<Integer, GachaDef> gachas,
                  Map<Integer, TaskDef> tasks) {
+        this(version, persons, roles, skills, buffs, terms, consts, camps, chapters, stages, drops, gachas, tasks,
+                Map.of());
+    }
+
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps,
+                 Map<Integer, ChapterDef> chapters,
+                 Map<Integer, StageDef> stages,
+                 Map<Integer, DropDef> drops,
+                 Map<Integer, GachaDef> gachas,
+                 Map<Integer, TaskDef> tasks,
+                 Map<Integer, GuideDef> guides) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -106,6 +127,16 @@ public final class SharedConfig {
         this.drops = Collections.unmodifiableMap(new LinkedHashMap<>(drops));
         this.gachas = Collections.unmodifiableMap(new LinkedHashMap<>(gachas));
         this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
+        List<GuideDef> sortedGuides = new ArrayList<>(guides.values());
+        sortedGuides.sort(java.util.Comparator.comparingInt(GuideDef::order));
+        Map<Integer, GuideDef> g = new LinkedHashMap<>();
+        Map<String, GuideDef> byFeature = new LinkedHashMap<>();
+        for (GuideDef d : sortedGuides) {
+            g.put(d.id(), d);
+            byFeature.putIfAbsent(d.feature(), d);
+        }
+        this.guides = Collections.unmodifiableMap(g);
+        this.guideByFeature = Collections.unmodifiableMap(byFeature);
         this.mainTasks = tasks.values().stream()
                 .filter(t -> TaskDef.TYPE_MAIN.equals(t.type()))
                 .sorted(java.util.Comparator.comparingInt(TaskDef::order))
@@ -358,6 +389,16 @@ public final class SharedConfig {
     /** 任务表。key 是任务 id。 */
     public Map<Integer, TaskDef> tasks() {
         return tasks;
+    }
+
+    /** 功能开放规则，按 order 升序。 */
+    public Map<Integer, GuideDef> guides() {
+        return guides;
+    }
+
+    /** 某功能的开放规则；没配置的功能返回 null（= 不受开放控制）。 */
+    public GuideDef guideOf(String feature) {
+        return guideByFeature.get(feature);
     }
 
     /** 主线任务链，按 order 升序。 */

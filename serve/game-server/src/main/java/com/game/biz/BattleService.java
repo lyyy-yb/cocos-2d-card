@@ -4,6 +4,7 @@ import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.BattleSpecAssembler;
 import com.game.config.DropDef;
+import com.game.config.GuideDef;
 import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import com.game.sim.BattleEngine;
@@ -51,9 +52,11 @@ public class BattleService {
     private final SkillAssembler assembler;
     private final SettleService settle;
     private final IdleService idle;
+    private final GuideService guide;
 
     public BattleService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
-                         LineupService lineups, SkillAssembler assembler, SettleService settle, IdleService idle) {
+                         LineupService lineups, SkillAssembler assembler, SettleService settle, IdleService idle,
+                         GuideService guide) {
         this.jdbc = jdbc;
         this.config = config;
         this.formation = formation;
@@ -61,6 +64,7 @@ public class BattleService {
         this.assembler = assembler;
         this.settle = settle;
         this.idle = idle;
+        this.guide = guide;
     }
 
     /**
@@ -132,6 +136,7 @@ public class BattleService {
     @Transactional
     public Map<String, Object> sweep(long playerId, int stageId, int times, String rid) {
         StageDef stage = requireStage(stageId);
+        guide.requireOpen(playerId, GuideDef.SWEEP);
         if (clearCount(playerId, stageId) == 0) {
             throw new BizException(ErrorCode.BIZ_ERROR, "通关后才能扫荡");
         }

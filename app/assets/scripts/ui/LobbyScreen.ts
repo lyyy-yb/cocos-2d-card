@@ -1,6 +1,7 @@
-import { Node } from 'cc';
+import { Color, EventTouch, Node } from 'cc';
 import { configService } from '../config/ConfigService';
-import { CardRow, GachaResult, GameApi } from '../net/GameApi';
+import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
+import { wrap } from './PlotScreen';
 import { button, CampColor, clear, label, make, Palette, rect } from './Ui';
 
 const TABS: [string, string][] = [
@@ -27,9 +28,20 @@ export class LobbyScreen {
         });
     }
 
+    /** 功能开放状态；取不到（旧服务端 / 网络抖动）时为 null，按全部开放处理——最终由服务端拦。 */
+    private guide: GuideState | null = null;
+    private currentTab = 'stage';
+
     async show(tab: string): Promise<void> {
+        this.currentTab = tab;
         await this.renderHeader();
+        try {
+            this.guide = await GameApi.guide();
+        } catch (e) {
+            this.guide = null;
+        }
         clear(this.body);
+        this.popGuide();
         label(this.body, TABS.find(([c]) => c === tab)?.[1] ?? tab, 40, Palette.gold, 0, 440);
         switch (tab) {
             case 'stage':
@@ -43,7 +55,11 @@ export class LobbyScreen {
                 break;
             case 'shop':
                 // 商城（充值 / 礼包）属于 M4；M2 先在这里放招募
-                this.renderGacha();
+                if (this.locked('GACHA')) {
+                    this.renderLocked('GACHA');
+                } else {
+                    this.renderGacha();
+                }
                 break;
             default:
                 // 背包属于 M2 后段，入口先留着（不能点了没反应，也不能假装有内容）
@@ -96,7 +112,7 @@ export class LobbyScreen {
             label(row, `体力 ${s.stamina}   推荐战力 ${s.recommendPower}`, 22,
                 short ? Palette.accent : Palette.dim, -110, -26);
             label(row, status, 24, s.cleared ? Palette.hp : Palette.gold, s.cleared ? 120 : 200, 0);
-            if (s.cleared) {
+            if (s.cleared && !this.locked('SWEEP')) {
                 // 扫荡：按当前体力能扫几次就扫几次，最多 10 次（次数上限、体力校验以服务端为准）
                 button(row, '扫荡', 110, 70, 265, 0, async () => {
                     const times = Math.max(1, Math.min(10, Math.floor(this.stamina / Math.max(1, s.stamina))));
@@ -151,6 +167,60 @@ export class LobbyScreen {
         }
     }
 
+    /** 功能没开放时返回提示"通关「X」后开放"，开放了返回 null。 */
+    private locked(feature: string): string | null {
+        const f = this.guide?.features.find((x) => x.feature === feature);
+        if (!f || f.open) {
+            return null;
+        }
+        return `通关「${configService.stageName(f.stageId)}」后开放`;
+    }
+
+    /** 未开放功能的预告页：名字、说明、开放条件——让玩家知道"打到哪就有"。 */
+    private renderLocked(feature: string): void {
+        const f = this.guide?.features.find((x) => x.feature === feature);
+        if (!f) {
+            return;
+        }
+        label(this.body, configService.term(f.nameTerm), 40, Palette.dim, 0, 120);
+        label(this.body, wrap(configService.term(f.descTerm), 18), 26, Palette.dim, 0, 20);
+        label(this.body, this.locked(feature) ?? '', 30, Palette.gold, 0, -100);
+    }
+
+    /**
+     * 开放引导弹窗：一次只弹一个（服务端给 pending）。
+     * 「前往」跳到功能所在页签，「知道了」留在当前页；两者都标记已弹过，再刷新一次就会弹下一个。
+     */
+    private popGuide(): void {
+        const g = this.guide;
+        const f = g?.features.find((x) => x.guideId === g.pending);
+        if (!f) {
+            return;
+        }
+        // 半透明遮罩挡住下层所有点击：引导没处理完不能点到后面的按钮
+        const mask = rect(this.root, 750, 1334, new Color(0, 0, 0, 170), 0, 0, 'guide');
+        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; });
+        const box = rect(mask, 620, 440, Palette.panel, 0, 40);
+        label(box, f.feature === 'INTRO' ? '主公，欢迎' : '新功能开放', 24, Palette.dim, 0, 170);
+        label(box, configService.term(f.nameTerm), 44, Palette.gold, 0, 110);
+        label(box, wrap(configService.term(f.descTerm), 18), 26, Palette.text, 0, 20);
+        const done = async (tab: string) => {
+            mask.destroy();
+            try {
+                await GameApi.guideStep(f.guideId);
+            } catch (e) {
+                // 标记失败只会导致下次再弹一次，不影响玩法
+            }
+            this.show(tab);
+        };
+        if (f.tab !== this.currentTab) {
+            button(box, '知道了', 220, 80, -130, -140, () => done(this.currentTab), Palette.panelLight, 28);
+            button(box, '前往', 220, 80, 130, -140, () => done(f.tab), Palette.accent, 28);
+        } else {
+            button(box, '知道了', 260, 80, 0, -140, () => done(this.currentTab), Palette.accent, 28);
+        }
+    }
+
     /** 挂机面板：离线收益（封顶 12 小时）、快速挂机、体力恢复倒计时。数值全部来自服务端。 */
     private async renderIdle(): Promise<void> {
         const info = await GameApi.idle();
@@ -174,9 +244,14 @@ export class LobbyScreen {
                     this.toast(String((e as Error).message));
                 }
             }, Palette.accent, 26);
-            const quickLabel = info.quickFreeLeft > 0 ? `快速挂机（免费 ${info.quickFreeLeft}）`
+            const quickLock = this.locked('QUICK_IDLE');
+            const quickLabel = quickLock ? '快速挂机（未开放）' : info.quickFreeLeft > 0 ? `快速挂机（免费 ${info.quickFreeLeft}）`
                 : `快速挂机（${info.quickCoinCost}元宝，剩 ${info.quickPaidLeft}）`;
             button(panel, quickLabel, 330, 64, -140, -70, async () => {
+                if (quickLock) {
+                    this.toast(quickLock);
+                    return;
+                }
                 try {
                     const r = await GameApi.idleQuick();
                     this.toast(`快速挂机 ${info.quickHours} 小时：${rewardText(r.rewards)}`);
@@ -204,6 +279,10 @@ export class LobbyScreen {
         const cards = all.slice().sort((a, b) => rarityOf(b.role_id) - rarityOf(a.role_id) || b.level - a.level)
             .slice(0, 7);
         label(this.body, `共 ${all.length} 张`, 22, Palette.dim, 0, 400);
+        const upgradeHint = this.locked('UPGRADE');
+        if (upgradeHint) {
+            label(this.body, `武将升级：${upgradeHint}`, 24, Palette.gold, 0, -420);
+        }
         cards.forEach((c, i) => {
             const role = configService.role(c.role_id);
             const color = CampColor[role?.camp ?? ''] ?? Palette.panelLight;
@@ -212,6 +291,11 @@ export class LobbyScreen {
                 28, Palette.text, -150, 14);
             label(row, role ? `${role.profession}  ${role.historyTag}` : '', 20, Palette.text, -160, -26);
             // 升级花费由服务端给；链接给君主的卡升级时君主一起变强（00 §2.3）
+            const upgradeLock = this.locked('UPGRADE');
+            if (upgradeLock) {
+                label(row, '升级未开放', 22, Palette.dim, 200, 0);
+                return;
+            }
             button(row, `升级 ${c.upgradeCost ?? ''}银`, 220, 76, 200, 0, async () => {
                 try {
                     await GameApi.upgradeCard(c.card_uid);

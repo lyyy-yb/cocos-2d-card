@@ -47,10 +47,11 @@ export function playPlot(root: Node, text: string, onDone: () => void): void {
     show();
 }
 
-function wrap(s: string): string {
+/** 按固定字数折行（Label 自动换行要配宽度和溢出模式，占位 UI 阶段手动折更省事）。 */
+export function wrap(s: string, width = WRAP): string {
     const out: string[] = [];
-    for (let i = 0; i < s.length; i += WRAP) {
-        out.push(s.slice(i, i + WRAP));
+    for (let i = 0; i < s.length; i += width) {
+        out.push(s.slice(i, i + width));
     }
     return out.join('\n');
 }

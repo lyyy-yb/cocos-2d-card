@@ -26,7 +26,8 @@ public record TermDef(
     /** 词条类型。新增类型要同时更新导出脚本与客户端的图标/样式映射。 */
     public static final Set<String> TYPES = Set.of(
             "NAME", "SKILL_NAME", "SKILL_DESC", "BUFF_NAME", "BUFF_DESC", "BIO",
-            "CHAPTER_NAME", "STAGE_NAME", "PLOT", "GACHA_NAME", "TASK_DESC");
+            "CHAPTER_NAME", "STAGE_NAME", "PLOT", "GACHA_NAME", "TASK_DESC",
+            "FEATURE_NAME", "GUIDE_DESC");
 
     /** 剧情对白：一行一句，格式「说话人：台词」（全角冒号）。客户端按这个格式逐句播放。 */
     public static final int PLOT_MAX_LINES = 8;

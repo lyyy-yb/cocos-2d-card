@@ -100,6 +100,7 @@ public final class ConfigValidator {
         checkRowCount(errors, version, "drop", cfg.drops().size());
         checkRowCount(errors, version, "gacha", cfg.gachas().size());
         checkRowCount(errors, version, "task", cfg.tasks().size());
+        checkRowCount(errors, version, "guide", cfg.guides().size());
 
         validateConsts(errors, cfg);
         validateTerms(errors, cfg);
@@ -114,6 +115,7 @@ public final class ConfigValidator {
         validateStages(errors, cfg);
         validateGachas(errors, cfg);
         validateTasks(errors, cfg);
+        validateGuides(errors, cfg);
 
         if (cfg.roles().isEmpty()) {
             errors.add("role.json: 至少要有 1 个武将");
@@ -360,6 +362,76 @@ public final class ConfigValidator {
                 errors.add(at + ": 第 " + (i + 1) + " 句台词超过 " + TermDef.PLOT_MAX_LINE_CHARS + " 字，一屏放不下");
             }
         }
+    }
+
+    /**
+     * 功能开放表：功能码 / 页签合法且不重复、开放关卡存在，并且<b>主线任务不能要求一个还没开放的功能</b>——
+     * 比如"招募 1 次"排在"通关第 3 关"之前，而招募要通关第 3 关才开放，玩家就会卡在一个做不了的任务上。
+     */
+    private void validateGuides(List<String> errors, SharedConfig cfg) {
+        Set<String> features = new HashSet<>();
+        Set<Integer> orders = new HashSet<>();
+        for (GuideDef g : cfg.guides().values()) {
+            String at = "guide id=" + g.id();
+            if (!oneOf(GuideDef.FEATURES, g.feature())) {
+                errors.add(at + ": feature 必须是 " + GuideDef.FEATURES + "，实际 " + g.feature());
+            } else if (!features.add(g.feature())) {
+                errors.add(at + ": feature=" + g.feature() + " 重复配置，开放条件会不确定");
+            }
+            if (!orders.add(g.order())) {
+                errors.add(at + ": order=" + g.order() + " 重复，引导弹出顺序会不确定");
+            }
+            if (!oneOf(GuideDef.TABS, g.tab())) {
+                errors.add(at + ": tab 必须是 " + GuideDef.TABS + "，实际 " + g.tab());
+            }
+            if (g.stageId() != StageDef.NONE && !cfg.stages().containsKey(g.stageId())) {
+                errors.add(at + ": stageId=" + g.stageId() + " 不是存在的关卡（0 = 一开始就开放）");
+            }
+            checkTermRef(errors, at, "nameTerm", g.nameTerm(), "FEATURE_NAME", cfg);
+            checkTermRef(errors, at, "descTerm", g.descTerm(), "GUIDE_DESC", cfg);
+            TermDef desc = cfg.terms().get(g.descTerm());
+            if (desc != null && desc.zh() != null && desc.zh().length() > GuideDef.DESC_MAX_CHARS) {
+                errors.add(at + ": 引导说明最多 " + GuideDef.DESC_MAX_CHARS + " 字，实际 " + desc.zh().length());
+            }
+        }
+
+        // 主线任务 × 功能开放：走到这个任务时，它要用的功能必须已经开放
+        List<StageDef> order = cfg.stagesInOrder();
+        int reached = -1;
+        for (TaskDef t : cfg.mainTasks()) {
+            String need = featureNeededBy(t);
+            if (need != null) {
+                GuideDef g = cfg.guideOf(need);
+                int unlockAt = g == null || g.stageId() == StageDef.NONE ? -1 : indexOf(order, g.stageId());
+                if (unlockAt > reached) {
+                    errors.add("task id=" + t.id() + ": 需要功能 " + need + "，但它通关关卡 " + g.stageId()
+                            + " 才开放，而主线走到这里时最远只要求通关到第 " + (reached + 1) + " 关");
+                }
+            }
+            if (TaskDef.CLEAR_STAGE.equals(t.cond())) {
+                reached = Math.max(reached, indexOf(order, t.target()));
+            }
+        }
+    }
+
+    /** 任务完成条件依赖的功能；不依赖返回 null。君主等级 1 级（初始）不需要升级功能。 */
+    private static String featureNeededBy(TaskDef t) {
+        return switch (t.cond()) {
+            case TaskDef.LORD_LEVEL -> t.goal() > 1 ? GuideDef.UPGRADE : null;
+            case TaskDef.GACHA_DRAWS -> GuideDef.GACHA;
+            case TaskDef.IDLE_CLAIM -> GuideDef.IDLE;
+            case TaskDef.SWEEP -> GuideDef.SWEEP;
+            default -> null;
+        };
+    }
+
+    private static int indexOf(List<StageDef> order, int stageId) {
+        for (int i = 0; i < order.size(); i++) {
+            if (order.get(i).id() == stageId) {
+                return i;
+            }
+        }
+        return Integer.MAX_VALUE;
     }
 
     /**
@@ -1276,6 +1348,10 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
         for (TaskDef t : cfg.tasks().values()) {
             used.add(t.descTerm());
+        }
+        for (GuideDef g : cfg.guides().values()) {
+            used.add(g.nameTerm());
+            used.add(g.descTerm());
         }
         for (StageDef st : cfg.stages().values()) {
             used.add(st.nameTerm());

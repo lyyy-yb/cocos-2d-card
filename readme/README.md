@@ -78,16 +78,18 @@
 
 **剧情对白 + 主线任务**：第 1~4 章 10 段对白（关前 / 首通后，可跳过）；15 个主线任务串起推关、养成、招募、挂机、扫荡与两道墙（模拟器实测，截图 `doc/screens/plot.png`、`main-task.png`）。
 
+**功能开放 + 新手引导**：挂机、升级、招募、扫荡、快速挂机随通关逐个开放，开放时弹引导，未开放时显示预告；服务端各入口拦截（截图 `doc/screens/guide-unlock.png`、`guide-locked.png`）。M3 功能已齐，待做整条新手路线的验收实测。
+
 **M0 验收通过**：APK 在 Android 14 模拟器上实测登录 → 建君主 → 五 Tab → 推关 → 结算全通。
 
-**未完成（按优先级）**：真机补测 → 新手引导 / 功能开放 →
+**未完成（按优先级）**：M3 验收（新号推到第二道墙）→ 真机补测 →
 治疗队偏强（03 R19）→ Excel 导表工具 → Redis 会话。
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。
 
-**全量测试 235 项全绿**（sim-core 59 + config-loader 68 + game-server 真库集成 108）。
+**全量测试 238 项全绿**（sim-core 59 + config-loader 69 + game-server 真库集成 110）。
 
-当前版本：`configVersion=0.16.0`、`clientVersion=0.13.0`、`minClientVersion=0.1.0`、`sqlVersion=10`。
+当前版本：`configVersion=0.17.0`、`clientVersion=0.14.0`、`minClientVersion=0.1.0`、`sqlVersion=11`。
 
 ---
 

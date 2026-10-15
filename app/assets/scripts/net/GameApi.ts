@@ -83,6 +83,24 @@ export interface IdleInfo {
     nextInSeconds: number;
 }
 
+/** 功能开放状态与待弹引导（服务端按通关进度判定）。 */
+export interface GuideFeature {
+    guideId: number;
+    feature: string;
+    open: boolean;
+    stageId: number;
+    nameTerm: number;
+    descTerm: number;
+    tab: string;
+    acked: boolean;
+}
+
+export interface GuideState {
+    features: GuideFeature[];
+    /** 下一个该弹的引导 id；没有为 null */
+    pending: number | null;
+}
+
 /** 当前主线任务。进度由服务端按现状算，客户端只展示。 */
 export interface MainTask {
     allDone: boolean;
@@ -170,6 +188,14 @@ export const GameApi = {
 
     saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
         return HttpClient.post('/api/formation/save', { type: 'MAIN', slots }, { token: Session.token });
+    },
+
+    guide(): Promise<GuideState> {
+        return HttpClient.get('/api/guide', { token: Session.token });
+    },
+
+    guideStep(guideId: number): Promise<GuideState> {
+        return HttpClient.post('/api/guide/step', { guideId }, { token: Session.token });
     },
 
     mainTask(): Promise<MainTask> {

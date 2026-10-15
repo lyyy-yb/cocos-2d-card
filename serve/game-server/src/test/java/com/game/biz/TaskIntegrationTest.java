@@ -89,10 +89,13 @@ class TaskIntegrationTest {
         assertEquals(7, progress(p, TaskDef.LORD_LEVEL), "君主等级实时取自链接卡");
 
         assertEquals(0, progress(p, TaskDef.GACHA_DRAWS));
+        clear(p, 103); // 招募开放
         gacha.draw(p, 1, 1, rid());
         assertEquals(1, progress(p, TaskDef.GACHA_DRAWS));
 
         clear(p, 101);
+        clear(p, 201); // 扫荡开放
+        clear(p, 202); // 快速挂机开放
         assertEquals(0, progress(p, TaskDef.IDLE_CLAIM));
         idle.quick(p, rid());
         idle.quick(p, rid());

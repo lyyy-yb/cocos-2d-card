@@ -3,6 +3,7 @@ package com.game.biz;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.DropDef;
+import com.game.config.GuideDef;
 import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import java.sql.Timestamp;
@@ -37,8 +38,10 @@ public class IdleService {
     private final SharedConfig config;
     private final SettleService settle;
     private final Clock clock;
+    private final GuideService guide;
 
-    public IdleService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, Clock clock) {
+    public IdleService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, Clock clock, GuideService guide) {
+        this.guide = guide;
         this.jdbc = jdbc;
         this.config = config;
         this.settle = settle;
@@ -118,6 +121,7 @@ public class IdleService {
      */
     @Transactional
     public Map<String, Object> claim(long playerId, String rid) {
+        guide.requireOpen(playerId, GuideDef.IDLE);
         LocalDateTime now = now();
         Timer t = lockTimer(playerId, now);
         StageDef rateStage = requireRateStage(playerId);
@@ -137,6 +141,7 @@ public class IdleService {
      */
     @Transactional
     public Map<String, Object> quick(long playerId, String rid) {
+        guide.requireOpen(playerId, GuideDef.QUICK_IDLE);
         LocalDateTime now = now();
         Timer t = lockTimer(playerId, now);
         StageDef rateStage = requireRateStage(playerId);

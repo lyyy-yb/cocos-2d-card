@@ -128,6 +128,9 @@ class GachaIntegrationTest {
                 "SELECT id FROM server WHERE status = 0 ORDER BY seq LIMIT 1", Integer.class);
         long playerId = ((Number) auth.login(phone, server, false).get("playerId")).longValue();
         init.init(playerId, "WARRIOR", "SHU");
+        // 招募通关第 3 关开放（guide.json）；这里只测抽卡本身，直接标记已通关
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, 103, 1 FROM player WHERE id = ?", playerId);
         return playerId;
     }
 

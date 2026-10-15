@@ -111,7 +111,7 @@ class SharedConfigTest {
     void newTableRequiresClientVersionBump() {
         ConfigVersion current = load().version();
         Map<String, ConfigVersion.TableEntry> tables = new LinkedHashMap<>(current.tables());
-        tables.put("guide", new ConfigVersion.TableEntry("guide.json", 12));
+        tables.put("shop", new ConfigVersion.TableEntry("shop.json", 12));
         ConfigVersion baseline = new ConfigVersion(3, current.configVersion(),
                 current.sqlVersion(), current.clientVersion(), current.minClientVersion(),
                 "", "", current.tables());
@@ -1110,6 +1110,31 @@ class SharedConfigTest {
         assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9003") && m.contains("target")), errors.toString());
         assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9003") && m.contains("goal 必须为正数")), errors.toString());
         assertTrue(errors.stream().anyMatch(m -> m.contains("term id=16901") && m.contains("最多")), errors.toString());
+    }
+
+    @Test
+    @DisplayName("功能开放：功能码/页签/关卡非法、功能重复被拦；主线任务要求一个还没开放的功能也被拦")
+    void guideRulesAreEnforced() {
+        SharedConfig real = load();
+        assertEquals(GuideDef.GACHA, real.guideOf(GuideDef.GACHA).feature());
+        Map<Integer, GuideDef> guides = new LinkedHashMap<>(real.guides());
+        GuideDef gacha = real.guideOf(GuideDef.GACHA);
+        // 招募改到第 4 章才开放：主线第 4 个任务"招募 1 次"就成了做不了的任务
+        guides.put(gacha.id(), new GuideDef(gacha.id(), gacha.order(), gacha.feature(), 403,
+                gacha.nameTerm(), gacha.descTerm(), gacha.tab()));
+        guides.put(91, new GuideDef(91, 91, "PVP", 999, 17001, 13001, "arena"));
+        guides.put(92, new GuideDef(92, 92, GuideDef.SWEEP, 0, 17005, 17105, "stage"));
+        SharedConfig c = new SharedConfig(real.version(), real.persons(), real.roles(), real.skills(),
+                real.buffs(), real.terms(), real.consts(), real.camps(), real.chapters(), real.stages(),
+                real.drops(), real.gachas(), real.tasks(), guides);
+        List<String> errors = new ConfigValidator().validate(c, null);
+        assertTrue(errors.stream().anyMatch(m -> m.contains("需要功能 GACHA")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("guide id=91") && m.contains("PVP")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("guide id=91") && m.contains("arena")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("guide id=91") && m.contains("999")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("guide id=91") && m.contains("GUIDE_DESC")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("guide id=92") && m.contains("重复")), errors.toString());
+        assertTrue(new ConfigValidator().validate(real, null).isEmpty(), "现有配置必须通过");
     }
 
     @Test

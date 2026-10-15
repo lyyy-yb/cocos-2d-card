@@ -3,6 +3,7 @@ package com.game.biz;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.GachaDef;
+import com.game.config.GuideDef;
 import com.game.config.RoleDef;
 import com.game.config.SharedConfig;
 import java.security.SecureRandom;
@@ -41,8 +42,10 @@ public class GachaService {
     private final SharedConfig config;
     private final SettleService settle;
     private final SecureRandom random = new SecureRandom();
+    private final GuideService guide;
 
-    public GachaService(JdbcTemplate jdbc, SharedConfig config, SettleService settle) {
+    public GachaService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, GuideService guide) {
+        this.guide = guide;
         this.jdbc = jdbc;
         this.config = config;
         this.settle = settle;
@@ -114,6 +117,7 @@ public class GachaService {
     @Transactional
     public Map<String, Object> draw(long playerId, int poolId, int count, String rid) {
         GachaDef pool = requirePool(poolId);
+        guide.requireOpen(playerId, GuideDef.GACHA);
         if (count != 1 && count != 10) {
             throw new BizException(ErrorCode.PARAM_INVALID, "只支持单抽或十连，实际 " + count);
         }

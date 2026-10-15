@@ -84,16 +84,18 @@ class IdleIntegrationTest {
     void quickIdle() {
         long p = newPlayer();
         clear(p, 101);
+        assertThrows(BizException.class, () -> idle.quick(p, rid()), "快速挂机通关第 5 关才开放");
+        clear(p, 202); // 挂机产出按最远通关关卡：202 = 每小时 10 元宝，4 小时 40
         long coin = settle.walletOf(p).get("coin");
         for (int i = 0; i < 3; i++) {
             assertEquals(true, idle.quick(p, rid()).get("free"));
         }
         long afterFree = settle.walletOf(p).get("coin");
-        assertEquals(coin + 3 * 20, afterFree, "免费 3 次只拿收益（4 小时 × 5 元宝），不扣元宝");
+        assertEquals(coin + 3 * 40, afterFree, "免费 3 次只拿收益（4 小时 × 10 元宝），不扣元宝");
         for (int i = 0; i < 5; i++) {
             assertEquals(false, idle.quick(p, rid()).get("free"));
         }
-        assertEquals(afterFree + 5 * (20 - 100), (long) settle.walletOf(p).get("coin"));
+        assertEquals(afterFree + 5 * (40 - 100), (long) settle.walletOf(p).get("coin"));
         assertThrows(BizException.class, () -> idle.quick(p, rid()), "超过每日上限必须拒绝");
 
         jdbc.update("UPDATE player_timer SET quick_date = DATE_SUB(quick_date, INTERVAL 1 DAY) WHERE player_id = ?", p);
@@ -104,8 +106,10 @@ class IdleIntegrationTest {
     @DisplayName("扫荡：未通关拒绝；通关后扣体力 × 次数、发常规掉落 × 次数，不计入通关次数")
     void sweep() {
         long p = newPlayer();
-        assertThrows(BizException.class, () -> battle.sweep(p, 101, 1, rid()));
         clear(p, 101);
+        assertThrows(BizException.class, () -> battle.sweep(p, 101, 1, rid()), "扫荡通关第 4 关才开放");
+        clear(p, 201);
+        assertThrows(BizException.class, () -> battle.sweep(p, 102, 1, rid()), "没通关的关不能扫");
         long stamina = settle.walletOf(p).get("stamina");
         long silver = settle.walletOf(p).get("silver");
 

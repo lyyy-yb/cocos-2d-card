@@ -200,6 +200,18 @@
     {"id": 16012, "zh": "通关「下邳之围」", "exZh": "", "type": "TASK_DESC"},
     {"id": 16013, "zh": "上阵 6 名角色", "exZh": "", "type": "TASK_DESC"},
     {"id": 16014, "zh": "战力达到 250 万", "exZh": "", "type": "TASK_DESC"},
-    {"id": 16015, "zh": "通关「官渡决战」", "exZh": "", "type": "TASK_DESC"}
+    {"id": 16015, "zh": "通关「官渡决战」", "exZh": "", "type": "TASK_DESC"},
+    {"id": 17001, "zh": "初入乱世", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17002, "zh": "挂机", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17003, "zh": "武将升级", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17004, "zh": "招募", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17005, "zh": "扫荡", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17006, "zh": "快速挂机", "exZh": "", "type": "FEATURE_NAME"},
+    {"id": 17101, "zh": "黄巾四起，天下将乱。点击第一关「涿郡誓师」开始征程。", "exZh": "", "type": "GUIDE_DESC"},
+    {"id": 17102, "zh": "离线也有收益，最多累计 12 小时，在关卡页底部领取。", "exZh": "", "type": "GUIDE_DESC"},
+    {"id": 17103, "zh": "花银两提升武将等级；君主卡升级，君主也一起变强。", "exZh": "", "type": "GUIDE_DESC"},
+    {"id": 17104, "zh": "在商店招募新武将：十连必出 ★5，抽满保底必出 ★6。", "exZh": "", "type": "GUIDE_DESC"},
+    {"id": 17105, "zh": "已通关的关卡可以一键扫荡，不用再打一遍。", "exZh": "", "type": "GUIDE_DESC"},
+    {"id": 17106, "zh": "立即拿到 4 小时挂机收益，每天 3 次免费。", "exZh": "", "type": "GUIDE_DESC"}
   ]
 }

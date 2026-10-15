@@ -2,6 +2,7 @@ package com.game.biz;
 
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.GuideDef;
 import com.game.config.SharedConfig;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,8 +27,11 @@ public class CardService {
     private final SharedConfig config;
     private final SettleService settle;
     private final LineupService lineups;
+    private final GuideService guide;
 
-    public CardService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, LineupService lineups) {
+    public CardService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, LineupService lineups,
+                       GuideService guide) {
+        this.guide = guide;
         this.jdbc = jdbc;
         this.config = config;
         this.settle = settle;
@@ -48,6 +52,7 @@ public class CardService {
      */
     @Transactional
     public Map<String, Object> upgrade(long playerId, long cardUid, String rid) {
+        guide.requireOpen(playerId, GuideDef.UPGRADE);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT level FROM player_card WHERE card_uid = ? AND player_id = ?", cardUid, playerId);
         if (rows.isEmpty()) {
