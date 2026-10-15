@@ -53,6 +53,7 @@ public class SettleService {
     public static final String REASON_QUICK_IDLE = "QUICK_IDLE";
     public static final String REASON_STAMINA_REGEN = "STAMINA_REGEN";
     public static final String REASON_SWEEP = "SWEEP";
+    public static final String REASON_TASK = "TASK";
 
     private final JdbcTemplate jdbc;
     private final SharedConfig config;

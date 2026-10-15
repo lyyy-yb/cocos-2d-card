@@ -3,6 +3,7 @@ package com.game.config;
 import com.game.common.ErrorCode;
 import com.game.common.BizException;
 import javax.sql.DataSource;
+import org.springframework.boot.autoconfigure.flyway.FlywayMigrationInitializer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.slf4j.Logger;
@@ -55,12 +56,15 @@ public class SharedConfigConfiguration {
      * {@code @Bean} 方法上会不会生效取决于装配顺序——实测就是不生效，
      * 校验器压根没被创建，还以为"通过了"。
      *
-     * <p>Flyway 迁移在容器初始化时先于本 Bean 执行，所以这里读到的是
-     * 「迁移后」的真实版本。
+     * <p>必须读「迁移后」的版本，所以显式先取 {@link FlywayMigrationInitializer}（取到即执行迁移）。
+     * 本 Bean 只依赖 DataSource，Spring 并不保证 Flyway 先于它初始化，靠的是装配顺序碰巧对；
+     * 这里把依赖写明。{@code local} 档没有 Flyway，取到 null 即跳过。
      */
     @Bean
     public SqlVersionChecker sqlVersionChecker(ObjectProvider<DataSource> dataSources,
+                                               ObjectProvider<FlywayMigrationInitializer> flywayInit,
                                                SharedConfig config) {
+        flywayInit.getIfAvailable();
         SqlVersionChecker checker = new SqlVersionChecker(
                 dataSources.getIfAvailable(), config.version().sqlVersion());
         checker.verifyAtStartup();

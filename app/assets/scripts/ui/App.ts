@@ -5,6 +5,7 @@ import { ApiError, ErrorCode } from '../net/ApiEnvelope';
 import { GameApi } from '../net/GameApi';
 import { BattleScreen } from './BattleScreen';
 import { LobbyScreen } from './LobbyScreen';
+import { playPlot } from './PlotScreen';
 import { button, clear, label, Palette } from './Ui';
 
 const PROFESSIONS: [string, string][] = [
@@ -125,21 +126,36 @@ export class App {
     private showLobby(tab = 'stage'): void {
         clear(this.root);
         new LobbyScreen(this.root, {
-            onChallenge: (stageId) => this.challenge(stageId),
+            onChallenge: (stageId, cleared) => this.challenge(stageId, cleared),
         }).show(tab);
     }
 
-    private async challenge(stageId: number): Promise<void> {
+    /** 关前对白只在没通关时播（重打 / 扫荡不重复播）；关后对白只在首通时播。 */
+    private challenge(stageId: number, cleared: boolean): void {
+        const plot = configService.stage(stageId)?.plotBefore ?? 0;
+        if (!cleared && plot > 0) {
+            playPlot(this.root, configService.term(plot), () => this.fight(stageId));
+        } else {
+            this.fight(stageId);
+        }
+    }
+
+    private async fight(stageId: number): Promise<void> {
         try {
             const r = await GameApi.challenge(stageId, configService.configVersion);
             clear(this.root);
-            new BattleScreen(this.root, r, () => this.showLobby('stage')).play();
+            new BattleScreen(this.root, r, () => {
+                const after = configService.stage(stageId)?.plotAfter ?? 0;
+                if (r.firstClear && after > 0) {
+                    playPlot(this.root, configService.term(after), () => this.showLobby('stage'));
+                } else {
+                    this.showLobby('stage');
+                }
+            }).play();
         } catch (e) {
-            if (e instanceof ApiError) {
-                this.toast(e.message);
-            } else {
-                this.toast(`请求失败：${String(e)}`);
-            }
+            // 先回大厅再提示：挑战可能是从剧情页发起的，留在原地玩家就卡在一张没有按钮的对白页上
+            this.showLobby('stage');
+            this.toast(e instanceof ApiError ? e.message : `请求失败：${String(e)}`);
         }
     }
 

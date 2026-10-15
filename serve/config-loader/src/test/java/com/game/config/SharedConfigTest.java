@@ -111,7 +111,7 @@ class SharedConfigTest {
     void newTableRequiresClientVersionBump() {
         ConfigVersion current = load().version();
         Map<String, ConfigVersion.TableEntry> tables = new LinkedHashMap<>(current.tables());
-        tables.put("task", new ConfigVersion.TableEntry("task.json", 12));
+        tables.put("guide", new ConfigVersion.TableEntry("guide.json", 12));
         ConfigVersion baseline = new ConfigVersion(3, current.configVersion(),
                 current.sqlVersion(), current.clientVersion(), current.minClientVersion(),
                 "", "", current.tables());
@@ -1082,6 +1082,53 @@ class SharedConfigTest {
                 errors.toString());
         assertTrue(errors.stream().anyMatch(m -> m.contains("role id=80001") && m.contains("personId")),
                 errors.toString());
+    }
+
+    @Test
+    @DisplayName("任务：主线 order 重复、条件未知、通关条件 goal≠1、关卡/掉落/词条不存在，全部被拦")
+    void taskRulesAreEnforced() {
+        SharedConfig real = load();
+        assertEquals(15, real.mainTasks().size());
+        assertEquals(TaskDef.CLEAR_STAGE, real.mainTasks().get(0).cond(), "主线第一个任务是通关第 1 关");
+        int order1 = real.mainTasks().get(0).order();
+        Map<Integer, TaskDef> tasks = new LinkedHashMap<>(real.tasks());
+        tasks.put(9001, new TaskDef(9001, "MAIN", order1, 16001, "CLEAR_STAGE", 999, 3, 1));
+        tasks.put(9002, new TaskDef(9002, "MAIN", 99, 13001, "KILL_BOSS", 0, 1, 9101));
+        tasks.put(9003, new TaskDef(9003, "MAIN", 98, 16001, "POWER", 101, 0, 9101));
+        Map<Integer, TermDef> terms = new LinkedHashMap<>(real.terms());
+        terms.put(16901, new TermDef(16901, "这是一条长到任务条根本放不下的任务描述文字", "", "TASK_DESC"));
+        SharedConfig c = new SharedConfig(real.version(), real.persons(), real.roles(), real.skills(),
+                real.buffs(), terms, real.consts(), real.camps(), real.chapters(), real.stages(),
+                real.drops(), real.gachas(), tasks);
+        List<String> errors = new ConfigValidator().validate(c, null);
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9001") && m.contains("重复")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9001") && m.contains("999")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9001") && m.contains("goal 必须是 1")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9001") && m.contains("dropId=1")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9002") && m.contains("KILL_BOSS")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9002") && m.contains("TASK_DESC")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9003") && m.contains("target")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("task id=9003") && m.contains("goal 必须为正数")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("term id=16901") && m.contains("最多")), errors.toString());
+    }
+
+    @Test
+    @DisplayName("剧情对白：不是「说话人：台词」、说话人过长、句子过多，全部被拦；现有对白全部合规")
+    void plotFormatIsEnforced() {
+        SharedConfig real = load();
+        assertTrue(real.terms().values().stream().filter(t -> "PLOT".equals(t.type())).count() >= 10);
+        Map<Integer, TermDef> terms = new LinkedHashMap<>(real.terms());
+        terms.put(15901, new TermDef(15901, "没有说话人的一句话", "", "PLOT"));
+        terms.put(15902, new TermDef(15902, "一个特别特别长的说话人：你好", "", "PLOT"));
+        terms.put(15903, new TermDef(15903, "甲：一\n甲：二\n甲：三\n甲：四\n甲：五\n甲：六\n甲：七\n甲：八\n甲：九", "", "PLOT"));
+        SharedConfig c = new SharedConfig(real.version(), real.persons(), real.roles(), real.skills(),
+                real.buffs(), terms, real.consts(), real.camps(), real.chapters(), real.stages(),
+                real.drops(), real.gachas(), real.tasks());
+        List<String> errors = new ConfigValidator().validate(c, null);
+        assertTrue(errors.stream().anyMatch(m -> m.contains("term id=15901") && m.contains("格式")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("term id=15902") && m.contains("说话人")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("term id=15903") && m.contains("最多")), errors.toString());
+        assertTrue(errors.stream().noneMatch(m -> m.contains("term id=150")), "现有对白必须合规: " + errors);
     }
 
     @Test

@@ -53,6 +53,8 @@ public final class ConfigLoader {
                     readTable(dir, "drop.json", DropDef.class).rows(), DropDef::id);
             Map<Integer, GachaDef> gachas = byInt(
                     readTable(dir, "gacha.json", GachaDef.class).rows(), GachaDef::id);
+            Map<Integer, TaskDef> tasks = byInt(
+                    readTable(dir, "task.json", TaskDef.class).rows(), TaskDef::id);
 
             // TreeMap 保证按 key 升序；LinkedHashMap 保持这个顺序，遍历顺序稳定。
             SharedConfig config = new SharedConfig(version,
@@ -61,7 +63,8 @@ public final class ConfigLoader {
                     new LinkedHashMap<>(buffs), new LinkedHashMap<>(terms),
                     new LinkedHashMap<>(consts), camps,
                     new LinkedHashMap<>(chapters), new LinkedHashMap<>(stages),
-                    new LinkedHashMap<>(drops), new LinkedHashMap<>(gachas));
+                    new LinkedHashMap<>(drops), new LinkedHashMap<>(gachas),
+                    new LinkedHashMap<>(tasks));
 
             List<String> errors = validator.validate(config, version);
             if (!errors.isEmpty()) {

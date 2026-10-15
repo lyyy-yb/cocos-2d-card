@@ -83,6 +83,19 @@ export interface IdleInfo {
     nextInSeconds: number;
 }
 
+/** 当前主线任务。进度由服务端按现状算，客户端只展示。 */
+export interface MainTask {
+    allDone: boolean;
+    taskId: number | null;
+    order?: number;
+    total?: number;
+    descTerm?: number;
+    progress?: number;
+    goal?: number;
+    completed?: boolean;
+    rewards?: { key: string; count: number }[];
+}
+
 export interface ChallengeResult {
     stageId: number;
     result: 'WIN' | 'LOSE' | 'DRAW';
@@ -157,6 +170,14 @@ export const GameApi = {
 
     saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
         return HttpClient.post('/api/formation/save', { type: 'MAIN', slots }, { token: Session.token });
+    },
+
+    mainTask(): Promise<MainTask> {
+        return HttpClient.get('/api/task/main', { token: Session.token });
+    },
+
+    claimMainTask(): Promise<{ rewards: { key: string; count: number }[]; next: MainTask }> {
+        return HttpClient.post('/api/task/main/claim', {}, { token: Session.token });
     },
 
     idle(): Promise<IdleInfo> {

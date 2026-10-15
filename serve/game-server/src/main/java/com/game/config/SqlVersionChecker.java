@@ -14,8 +14,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
  *
  * <p>所以规则很硬：<b>不一致就拒绝启动</b>，不降级、不警告后继续。
  *
- * <p>取库里的实际版本用 {@code MAX(version)}；{@code version} 是 Flyway 的数字版本号
- * （V1、V2 …），与 {@code version.json} 的 {@code sqlVersion} 是同一套编号，
+ * <p>取库里的实际版本用 {@code MAX(CAST(version AS UNSIGNED))}：Flyway 的 {@code version} 列是 VARCHAR，
+ * 直接 {@code MAX} 按字符串比，'9' 大于 '10'——V10 一加进来校验器就读成 v9 拒绝启动（2026-10-15 实际踩到）。
+ * {@code version} 是 Flyway 的数字版本号（V1、V2 …），与 {@code version.json} 的 {@code sqlVersion} 是同一套编号，
  * 规则：<b>新增一个迁移脚本就把 sqlVersion 加 1</b>。
  */
 public class SqlVersionChecker {
@@ -48,7 +49,7 @@ public class SqlVersionChecker {
 
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
         Integer actual = jdbc.queryForObject(
-                "SELECT MAX(version) FROM flyway_schema_history WHERE success = 1",
+                "SELECT MAX(CAST(version AS UNSIGNED)) FROM flyway_schema_history WHERE success = 1",
                 Integer.class);
         int dbVersion = actual == null ? 0 : actual;
 

@@ -1,8 +1,8 @@
 {
-  "version": 16,
-  "configVersion": "0.15.0",
-  "sqlVersion": 9,
-  "clientVersion": "0.12.0",
+  "version": 17,
+  "configVersion": "0.16.0",
+  "sqlVersion": 10,
+  "clientVersion": "0.13.0",
   "minClientVersion": "0.1.0",
   "generatedAt": "2026-10-15T22:00:00+08:00",
   "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。",
@@ -29,7 +29,7 @@
     },
     "term": {
       "file": "term.json",
-      "rows": 175
+      "rows": 200
     },
     "const": {
       "file": "const.json",
@@ -45,11 +45,15 @@
     },
     "drop": {
       "file": "drop.json",
-      "rows": 28
+      "rows": 43
     },
     "gacha": {
       "file": "gacha.json",
       "rows": 1
+    },
+    "task": {
+      "file": "task.json",
+      "rows": 15
     }
   }
 }

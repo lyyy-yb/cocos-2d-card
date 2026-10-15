@@ -76,16 +76,18 @@
 
 **挂机 / 体力恢复 / 扫荡**：离线收益（封顶 12 小时）、快速挂机（每日 3 次免费）、体力每 6 分钟 +1、已通关关卡一次扫荡最多 10 次（模拟器实测，截图 `doc/screens/idle-sweep.png`）。
 
+**剧情对白 + 主线任务**：第 1~4 章 10 段对白（关前 / 首通后，可跳过）；15 个主线任务串起推关、养成、招募、挂机、扫荡与两道墙（模拟器实测，截图 `doc/screens/plot.png`、`main-task.png`）。
+
 **M0 验收通过**：APK 在 Android 14 模拟器上实测登录 → 建君主 → 五 Tab → 推关 → 结算全通。
 
-**未完成（按优先级）**：真机补测 → 剧情对白 / 主线任务 / 新手引导 →
+**未完成（按优先级）**：真机补测 → 新手引导 / 功能开放 →
 治疗队偏强（03 R19）→ Excel 导表工具 → Redis 会话。
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。
 
-**全量测试 231 项全绿**（sim-core 59 + config-loader 66 + game-server 真库集成 106）。
+**全量测试 235 项全绿**（sim-core 59 + config-loader 68 + game-server 真库集成 108）。
 
-当前版本：`configVersion=0.15.0`、`clientVersion=0.12.0`、`minClientVersion=0.1.0`、`sqlVersion=9`。
+当前版本：`configVersion=0.16.0`、`clientVersion=0.13.0`、`minClientVersion=0.1.0`、`sqlVersion=10`。
 
 ---
 

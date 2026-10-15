@@ -30,6 +30,9 @@ public final class SharedConfig {
     private final Map<Integer, StageDef> stages;
     private final Map<Integer, DropDef> drops;
     private final Map<Integer, GachaDef> gachas;
+    private final Map<Integer, TaskDef> tasks;
+    /** 主线任务按 order 排好。 */
+    private final List<TaskDef> mainTasks;
     /** 全部关卡按推关顺序（章节 order → 章内 order）排好，一次算完。 */
     private final List<StageDef> stageOrder;
     /** 惰性构造；不可变对象，多线程下重复构造一次也无害，所以不加锁。 */
@@ -73,6 +76,22 @@ public final class SharedConfig {
                  Map<Integer, StageDef> stages,
                  Map<Integer, DropDef> drops,
                  Map<Integer, GachaDef> gachas) {
+        this(version, persons, roles, skills, buffs, terms, consts, camps, chapters, stages, drops, gachas, Map.of());
+    }
+
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps,
+                 Map<Integer, ChapterDef> chapters,
+                 Map<Integer, StageDef> stages,
+                 Map<Integer, DropDef> drops,
+                 Map<Integer, GachaDef> gachas,
+                 Map<Integer, TaskDef> tasks) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -86,6 +105,11 @@ public final class SharedConfig {
         this.stages = Collections.unmodifiableMap(new LinkedHashMap<>(stages));
         this.drops = Collections.unmodifiableMap(new LinkedHashMap<>(drops));
         this.gachas = Collections.unmodifiableMap(new LinkedHashMap<>(gachas));
+        this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
+        this.mainTasks = tasks.values().stream()
+                .filter(t -> TaskDef.TYPE_MAIN.equals(t.type()))
+                .sorted(java.util.Comparator.comparingInt(TaskDef::order))
+                .toList();
         List<StageDef> order = new ArrayList<>(stages.values());
         order.sort(java.util.Comparator
                 .comparingInt((StageDef st) -> {
@@ -329,6 +353,16 @@ public final class SharedConfig {
     /** 卡池表。key 是卡池 id。 */
     public Map<Integer, GachaDef> gachas() {
         return gachas;
+    }
+
+    /** 任务表。key 是任务 id。 */
+    public Map<Integer, TaskDef> tasks() {
+        return tasks;
+    }
+
+    /** 主线任务链，按 order 升序。 */
+    public List<TaskDef> mainTasks() {
+        return mainTasks;
     }
 
     /** 取关卡；不存在直接抛，不返回 null。 */

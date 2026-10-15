@@ -18,7 +18,7 @@ export class LobbyScreen {
     private teamPower = 0;
     private stamina = 0;
 
-    constructor(private readonly root: Node, private readonly nav: { onChallenge: (stageId: number) => void }) {
+    constructor(private readonly root: Node, private readonly nav: { onChallenge: (stageId: number, cleared: boolean) => void }) {
         rect(root, 750, 1334, Palette.bg);
         this.header = make('header', root, 750, 120, 0, 600);
         this.body = make('body', root, 750, 1000, 0, 0);
@@ -110,11 +110,45 @@ export class LobbyScreen {
                 }, Palette.accent, 24);
             }
             if (s.unlocked) {
-                row.on(Node.EventType.TOUCH_END, () => this.nav.onChallenge(s.stageId));
+                row.on(Node.EventType.TOUCH_END, () => {
+                    // 体力不够就别先播一段对白再告诉玩家打不了；最终仍以服务端校验为准
+                    if (this.stamina < s.stamina) {
+                        this.toast(`体力不足：本关需要 ${s.stamina}`);
+                        return;
+                    }
+                    this.nav.onChallenge(s.stageId, s.cleared);
+                });
             }
             y -= 130;
         }
+        this.renderMainTask();
         this.renderIdle();
+    }
+
+    /** 主线任务条：放在关卡列表和挂机面板之间，玩家每次回到关卡页都能看到"下一步做什么"。 */
+    private async renderMainTask(): Promise<void> {
+        const t = await GameApi.mainTask();
+        const bar = rect(this.body, 660, 90, Palette.panelLight, 0, -126);
+        if (t.allDone || t.taskId === null) {
+            label(bar, '主线任务已全部完成', 24, Palette.dim, 0, 0);
+            return;
+        }
+        label(bar, `主线 ${t.order}/${t.total}：${configService.term(t.descTerm ?? 0)}`, 22, Palette.text, -90, 18);
+        label(bar, `奖励：${rewardText(t.rewards ?? [])}`, 20, Palette.gold, -90, -18);
+        if (t.completed) {
+            button(bar, '领取', 120, 64, 260, 0, async () => {
+                try {
+                    const r = await GameApi.claimMainTask();
+                    this.toast(`主线奖励：${rewardText(r.rewards)}`);
+                    this.show('stage');
+                } catch (e) {
+                    this.toast(String((e as Error).message));
+                }
+            }, Palette.accent, 26);
+        } else {
+            const goal = t.goal ?? 1;
+            label(bar, goal > 1 ? `${t.progress}/${goal}` : '未完成', 22, Palette.dim, 260, 0);
+        }
     }
 
     /** 挂机面板：离线收益（封顶 12 小时）、快速挂机、体力恢复倒计时。数值全部来自服务端。 */

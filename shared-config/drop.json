@@ -28,6 +28,21 @@
     {"id": 9009, "items": [{"key": "silver", "count": 2200},{"key": "coin", "count": 15}]},
     {"id": 9010, "items": [{"key": "silver", "count": 2400},{"key": "coin", "count": 20}]},
     {"id": 9011, "items": [{"key": "silver", "count": 2600},{"key": "coin", "count": 20}]},
-    {"id": 9012, "items": [{"key": "silver", "count": 2800},{"key": "coin", "count": 20}]}
+    {"id": 9012, "items": [{"key": "silver", "count": 2800},{"key": "coin", "count": 20}]},
+    {"id": 9101, "items": [{"key": "coin", "count": 50},{"key": "silver", "count": 1000}]},
+    {"id": 9102, "items": [{"key": "coin", "count": 50},{"key": "silver", "count": 2000}]},
+    {"id": 9103, "items": [{"key": "silver", "count": 3000}]},
+    {"id": 9104, "items": [{"key": "coin", "count": 150}]},
+    {"id": 9105, "items": [{"key": "silver", "count": 3000}]},
+    {"id": 9106, "items": [{"key": "coin", "count": 80},{"key": "silver", "count": 4000}]},
+    {"id": 9107, "items": [{"key": "silver", "count": 3000}]},
+    {"id": 9108, "items": [{"key": "coin", "count": 100},{"key": "silver", "count": 8000}]},
+    {"id": 9109, "items": [{"key": "coin", "count": 150},{"key": "silver", "count": 10000}]},
+    {"id": 9110, "items": [{"key": "stamina", "count": 30}]},
+    {"id": 9111, "items": [{"key": "coin", "count": 150}]},
+    {"id": 9112, "items": [{"key": "coin", "count": 200},{"key": "silver", "count": 20000}]},
+    {"id": 9113, "items": [{"key": "silver", "count": 15000}]},
+    {"id": 9114, "items": [{"key": "coin", "count": 200},{"key": "silver", "count": 20000}]},
+    {"id": 9115, "items": [{"key": "coin", "count": 300},{"key": "silver", "count": 30000}]}
   ]
 }

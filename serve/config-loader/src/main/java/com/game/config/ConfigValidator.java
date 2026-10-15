@@ -99,6 +99,7 @@ public final class ConfigValidator {
         checkRowCount(errors, version, "stage", cfg.stages().size());
         checkRowCount(errors, version, "drop", cfg.drops().size());
         checkRowCount(errors, version, "gacha", cfg.gachas().size());
+        checkRowCount(errors, version, "task", cfg.tasks().size());
 
         validateConsts(errors, cfg);
         validateTerms(errors, cfg);
@@ -112,6 +113,7 @@ public final class ConfigValidator {
         validateChapters(errors, cfg);
         validateStages(errors, cfg);
         validateGachas(errors, cfg);
+        validateTasks(errors, cfg);
 
         if (cfg.roles().isEmpty()) {
             errors.add("role.json: 至少要有 1 个武将");
@@ -323,6 +325,79 @@ public final class ConfigValidator {
             }
             if (!oneOf(TermDef.TYPES, t.type())) {
                 errors.add(at + ": type 必须是 " + TermDef.TYPES + "，实际 " + t.type());
+            }
+            if ("PLOT".equals(t.type()) && !isBlank(t.zh())) {
+                validatePlot(errors, at, t.zh());
+            }
+            if ("TASK_DESC".equals(t.type()) && t.zh() != null && t.zh().length() > TermDef.TASK_DESC_MAX_CHARS) {
+                errors.add(at + ": 任务描述最多 " + TermDef.TASK_DESC_MAX_CHARS + " 字，实际 " + t.zh().length());
+            }
+        }
+    }
+
+    /**
+     * 剧情对白的格式：一行一句「说话人：台词」。
+     *
+     * <p>客户端按全角冒号拆说话人和台词逐句播放；格式不对，玩家看到的就是一整段带冒号的乱文，
+     * 所以在导表时拦，而不是等真机上看出来。
+     */
+    private void validatePlot(List<String> errors, String at, String zh) {
+        String[] lines = zh.split("\n", -1);
+        if (lines.length > TermDef.PLOT_MAX_LINES) {
+            errors.add(at + ": 剧情对白最多 " + TermDef.PLOT_MAX_LINES + " 句，实际 " + lines.length);
+        }
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            int colon = line.indexOf('：');
+            if (colon <= 0 || colon == line.length() - 1) {
+                errors.add(at + ": 第 " + (i + 1) + " 句不是「说话人：台词」格式：\"" + line + "\"");
+                continue;
+            }
+            if (colon > TermDef.PLOT_MAX_SPEAKER) {
+                errors.add(at + ": 第 " + (i + 1) + " 句说话人超过 " + TermDef.PLOT_MAX_SPEAKER + " 字");
+            }
+            if (line.length() - colon - 1 > TermDef.PLOT_MAX_LINE_CHARS) {
+                errors.add(at + ": 第 " + (i + 1) + " 句台词超过 " + TermDef.PLOT_MAX_LINE_CHARS + " 字，一屏放不下");
+            }
+        }
+    }
+
+    /**
+     * 任务表：主线 order 不重复、条件枚举合法、关卡 / 掉落 / 词条引用存在。
+     *
+     * <p>{@code CLEAR_STAGE} 的 goal 必须是 1：通关是"有 / 没有"，填 3 不会变成"通关 3 次"，只会永远完不成。
+     */
+    private void validateTasks(List<String> errors, SharedConfig cfg) {
+        Set<Integer> mainOrders = new TreeSet<>();
+        for (TaskDef t : cfg.tasks().values()) {
+            String at = "task id=" + t.id();
+            if (!oneOf(TaskDef.TYPES, t.type())) {
+                errors.add(at + ": type 必须是 " + TaskDef.TYPES + "，实际 " + t.type());
+            }
+            if (TaskDef.TYPE_MAIN.equals(t.type()) && !mainOrders.add(t.order())) {
+                errors.add(at + ": 主线 order=" + t.order() + " 重复，主线链的先后顺序会不确定");
+            }
+            checkTermRef(errors, at, "descTerm", t.descTerm(), "TASK_DESC", cfg);
+            checkNoLiteralText(errors, at, "cond", t.cond());
+            if (!oneOf(TaskDef.CONDS, t.cond())) {
+                errors.add(at + ": cond 必须是 " + TaskDef.CONDS + "，实际 " + t.cond());
+            } else if (TaskDef.CLEAR_STAGE.equals(t.cond())) {
+                if (!cfg.stages().containsKey(t.target())) {
+                    errors.add(at + ": CLEAR_STAGE 的 target=" + t.target() + " 不是存在的关卡");
+                }
+                if (t.goal() != 1) {
+                    errors.add(at + ": CLEAR_STAGE 的 goal 必须是 1，实际 " + t.goal());
+                }
+            } else {
+                if (t.target() != 0) {
+                    errors.add(at + ": " + t.cond() + " 不用 target，必须填 0，实际 " + t.target());
+                }
+                if (t.goal() <= 0) {
+                    errors.add(at + ": goal 必须为正数，实际 " + t.goal());
+                }
+            }
+            if (!cfg.drops().containsKey(t.dropId())) {
+                errors.add(at + ": dropId=" + t.dropId() + " 在 drop.json 里不存在");
             }
         }
     }
@@ -1198,6 +1273,9 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
         for (GachaDef g : cfg.gachas().values()) {
             used.add(g.nameTerm());
+        }
+        for (TaskDef t : cfg.tasks().values()) {
+            used.add(t.descTerm());
         }
         for (StageDef st : cfg.stages().values()) {
             used.add(st.nameTerm());
