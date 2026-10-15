@@ -39,6 +39,8 @@
     { "key": "player.initial_stamina", "value": 120, "type": "int", "desc": "新角色初始体力" },
     { "key": "player.max_stamina", "value": 240, "type": "int", "desc": "体力上限" },
     { "key": "player.name_max_length", "value": 12, "type": "int", "desc": "角色名最大长度" },
-    { "key": "player.initial_card_role_id", "value": 10001, "type": "int", "desc": "新角色赠送的初始人物卡 roleId（武将关羽）：必须是一张真实存在的 HERO 卡" }
+    { "key": "player.initial_card_role_id", "value": 10001, "type": "int", "desc": "新角色赠送的初始人物卡 roleId（武将关羽）：必须是一张真实存在的 HERO 卡" },
+    {"key": "battle.base_crit", "value": 1500, "type": "int", "desc": "单位基础暴击率（万分比）。role 表加暴击属性之前所有单位统一取这个值"},
+    {"key": "battle.base_crit_dmg", "value": 5000, "type": "int", "desc": "暴击额外伤害（万分比，5000 = 暴击伤害 150%）。同上，role 表加属性前统一取值"}
   ]
 }

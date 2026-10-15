@@ -544,6 +544,9 @@
       "version": "BASE",
       "nameTerm": 90004,
       "bioTerm": 40014
-    }
+    },
+    {"id": 80001, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 7000, "atk": 1100, "pdef": 600, "mdef": 450, "spd": 90}, "growth": {"hp": 70, "atk": 11, "pdef": 6, "mdef": 4, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80001", "battle": "mob_80001_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0},
+    {"id": 80002, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 5200, "atk": 1250, "pdef": 380, "mdef": 560, "spd": 95}, "growth": {"hp": 52, "atk": 13, "pdef": 4, "mdef": 6, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80002", "battle": "mob_80002_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0},
+    {"id": 80003, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 12000, "atk": 1300, "pdef": 900, "mdef": 700, "spd": 85}, "growth": {"hp": 120, "atk": 13, "pdef": 9, "mdef": 7, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80003", "battle": "mob_80003_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0}
   ]
 }

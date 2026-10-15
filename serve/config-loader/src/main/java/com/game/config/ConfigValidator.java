@@ -94,6 +94,10 @@ public final class ConfigValidator {
         checkRowCount(errors, version, "term", cfg.terms().size());
         checkRowCount(errors, version, "const", cfg.consts().size());
         checkRowCount(errors, version, "camp", cfg.camps().size());
+        checkRowCount(errors, version, "person", cfg.persons().size());
+        checkRowCount(errors, version, "chapter", cfg.chapters().size());
+        checkRowCount(errors, version, "stage", cfg.stages().size());
+        checkRowCount(errors, version, "drop", cfg.drops().size());
 
         validateConsts(errors, cfg);
         validateTerms(errors, cfg);
@@ -102,6 +106,9 @@ public final class ConfigValidator {
         validatePersons(errors, cfg);
         validateRoles(errors, cfg);
         validateCamps(errors, cfg);
+        validateDrops(errors, cfg);
+        validateChapters(errors, cfg);
+        validateStages(errors, cfg);
 
         if (cfg.roles().isEmpty()) {
             errors.add("role.json: 至少要有 1 个武将");
@@ -493,9 +500,9 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             return;
         }
         if (r.personId() == RoleDef.NO_PERSON) {
-            if (!RoleDef.TYPE_LORD.equals(r.roleType())) {
+            if (r.isHero()) {
                 errors.add(at + " (" + who + "): personId=" + RoleDef.NO_PERSON
-                        + " 只允许君主模板行（LORD）使用，实际 roleType=" + r.roleType()
+                        + " 只允许君主模板行（LORD）与怪物行（MONSTER）使用，实际 roleType=" + r.roleType()
                         + "（武将卡必须指向 person.json 里的一个真实人物）");
             }
             return;
@@ -557,7 +564,8 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             if (!oneOf(RoleDef.ROLE_TYPES, r.roleType())) {
                 errors.add(at + ": roleType 必须是 " + RoleDef.ROLE_TYPES
                         + "，实际 " + r.roleType()
-                        + "（HERO=进卡池的武将卡，LORD=君主模板行，每职业一行共 4 行）");
+                        + "（HERO=进卡池的武将卡，LORD=君主模板行，每职业一行共 4 行，"
+                        + "MONSTER=关卡原创小兵）");
                 continue;
             }
 
@@ -619,6 +627,8 @@ private void validateRoleVersion(List<String> errors, String at, String who,
 
             if (r.isLord()) {
                 validateLordRow(errors, at, who, r, cfg);
+            } else if (r.isMonster()) {
+                validateMonsterRow(errors, at, who, r, cfg);
             } else {
                 validateHeroRow(errors, at, who, r, cfg);
             }
@@ -704,6 +714,58 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         // 是**必须**有名字的。
         checkTermRef(errors, at, "nameTerm", r.nameTerm(), "NAME", cfg);
         checkTermRef(errors, at, "bioTerm", r.bioTerm(), "BIO", cfg);
+    }
+
+    /**
+     * 怪物行（MONSTER）：关卡原创小兵。
+     *
+     * <ul>
+     *   <li>不是人物：{@code personId=0}、版本只能 BASE、出处只能「虚构」（00 §8 第 3 条）；</li>
+     *   <li>名字自己带（NAME 词条），没有传记；</li>
+     *   <li>阵营必须是具体阵营——怪物没有玩家替它选，ANY 无法统计阵营人头；</li>
+     *   <li>技能 4 槽允许留空（0）：小兵可以只会普攻，非 0 的必须是真实存在的非内置技能。</li>
+     * </ul>
+     */
+    private void validateMonsterRow(List<String> errors, String at, String who,
+                                    RoleDef r, SharedConfig cfg) {
+        if (r.rarity() != 0) {
+            errors.add(at + " (" + who + "): 怪物行 rarity 必须为 0（不进卡池），实际 " + r.rarity());
+        }
+        if (r.personId() != RoleDef.NO_PERSON || !RoleDef.V_BASE.equals(r.version())) {
+            errors.add(at + " (" + who + "): 怪物行 personId 必须为 0、version 必须为 BASE");
+        }
+        if (!"虚构".equals(r.historyTag())) {
+            errors.add(at + " (" + who + "): 怪物行是原创小兵，historyTag 必须是「虚构」，实际 "
+                    + r.historyTag());
+        }
+        if (!CampDef.BONUS_CAMPS.contains(r.camp())) {
+            errors.add(at + " (" + who + "): 怪物行 camp 必须是具体阵营 " + CampDef.BONUS_CAMPS
+                    + "，实际 " + r.camp());
+        }
+        if (r.pointsPerLevel() != 0 || r.pointValue() != null) {
+            errors.add(at + " (" + who + "): pointsPerLevel / pointValue 只属于君主模板行");
+        }
+        checkTermRef(errors, at, "nameTerm", r.nameTerm(), "NAME", cfg);
+        if (r.bioTerm() != RoleDef.NO_TERM) {
+            errors.add(at + " (" + who + "): 怪物行没有传记，bioTerm 必须为 " + RoleDef.NO_TERM);
+        }
+        List<Integer> slots = r.skills();
+        if (slots == null || slots.size() != RoleDef.SKILL_SLOTS) {
+            errors.add(at + " (" + who + "): skills 必须正好 " + RoleDef.SKILL_SLOTS + " 个（空槽写 0）");
+            return;
+        }
+        for (int i = 0; i < slots.size(); i++) {
+            int id = slots.get(i);
+            if (id == 0) {
+                continue;
+            }
+            SkillDef s = cfg.skills().get(id);
+            if (s == null) {
+                errors.add(at + " (" + who + "): skills[" + i + "]=" + id + " 不存在");
+            } else if ("ATTACK".equals(s.slotType())) {
+                errors.add(at + " (" + who + "): skills[" + i + "]=" + id + " 是内置普攻，不能占技能槽");
+            }
+        }
     }
 
     /**
@@ -872,6 +934,128 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
     }
 
+    // ------------------------------------------------------------ 关卡 / 章节 / 掉落
+
+    private void validateDrops(List<String> errors, SharedConfig cfg) {
+        for (DropDef d : cfg.drops().values()) {
+            String at = "drop id=" + d.id();
+            if (d.id() <= 0) {
+                errors.add(at + ": id 必须为正数（0 保留给「无掉落」）");
+            }
+            if (d.items() == null || d.items().isEmpty()) {
+                errors.add(at + ": items 不能为空——没有东西的掉落请直接在引用处写 0");
+                continue;
+            }
+            Set<String> seen = new java.util.HashSet<>();
+            for (DropDef.Item it : d.items()) {
+                // 道具表（item.json）落地前只认货币：写一个不存在的道具 key，
+                // 结算会照常往 player_item 里记一笔玩家永远用不掉的东西
+                if (!oneOf(ItemKeys.CURRENCIES, it.key())) {
+                    errors.add(at + ": key=" + it.key() + " 不是已知资源，当前只允许 "
+                            + new TreeSet<>(ItemKeys.CURRENCIES));
+                }
+                if (it.count() <= 0) {
+                    errors.add(at + ": key=" + it.key() + " 的 count 必须为正，实际 " + it.count());
+                }
+                if (it.key() != null && !seen.add(it.key())) {
+                    errors.add(at + ": key=" + it.key() + " 重复出现，请合并成一条");
+                }
+            }
+        }
+    }
+
+    private void validateChapters(List<String> errors, SharedConfig cfg) {
+        Set<Integer> orders = new java.util.HashSet<>();
+        for (ChapterDef c : cfg.chapters().values()) {
+            String at = "chapter id=" + c.id();
+            if (c.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            if (c.order() <= 0 || !orders.add(c.order())) {
+                errors.add(at + ": order 必须为正且不重复，实际 " + c.order()
+                        + "（两章同 order 时「下一关是哪关」没有唯一答案）");
+            }
+            checkTermRef(errors, at, "nameTerm", c.nameTerm(), "CHAPTER_NAME", cfg);
+        }
+    }
+
+    private void validateStages(List<String> errors, SharedConfig cfg) {
+        long roundCap = cfg.consts().containsKey("battle.max_rounds")
+                ? cfg.requireConst("battle.max_rounds") : Long.MAX_VALUE;
+        long maxUnits = cfg.consts().containsKey("formation.max_warriors")
+                ? cfg.requireConst("formation.max_warriors") + 1 : 6;
+        Set<String> chapterOrders = new java.util.HashSet<>();
+        for (StageDef st : cfg.stages().values()) {
+            String at = "stage id=" + st.id();
+            if (st.id() <= 0) {
+                errors.add(at + ": id 必须为正数");
+            }
+            if (!cfg.chapters().containsKey(st.chapterId())) {
+                errors.add(at + ": chapterId=" + st.chapterId() + " 不存在");
+            }
+            if (st.order() <= 0 || !chapterOrders.add(st.chapterId() + ":" + st.order())) {
+                errors.add(at + ": 章内 order 必须为正且不重复，实际 " + st.order());
+            }
+            checkTermRef(errors, at, "nameTerm", st.nameTerm(), "STAGE_NAME", cfg);
+            if (st.plotBefore() != StageDef.NONE) {
+                checkTermRef(errors, at, "plotBefore", st.plotBefore(), "PLOT", cfg);
+            }
+            if (st.plotAfter() != StageDef.NONE) {
+                checkTermRef(errors, at, "plotAfter", st.plotAfter(), "PLOT", cfg);
+            }
+            if (st.stamina() < 0) {
+                errors.add(at + ": stamina 不能为负");
+            }
+            if (st.recommendPower() < 0) {
+                errors.add(at + ": recommendPower 不能为负");
+            }
+            if (st.maxRounds() <= 0 || st.maxRounds() > roundCap) {
+                errors.add(at + ": maxRounds 必须在 1~" + roundCap + "（const.battle.max_rounds），实际 "
+                        + st.maxRounds());
+            }
+            for (int dropId : new int[] {st.firstDropId(), st.dropId()}) {
+                if (dropId != StageDef.NONE && !cfg.drops().containsKey(dropId)) {
+                    errors.add(at + ": 引用了不存在的 drop id=" + dropId);
+                }
+            }
+            validateMonsters(errors, at, st, maxUnits, cfg);
+        }
+    }
+
+    private void validateMonsters(List<String> errors, String at, StageDef st, long maxUnits,
+                                  SharedConfig cfg) {
+        if (st.monsters() == null || st.monsters().isEmpty()) {
+            errors.add(at + ": monsters 不能为空——没有敌人的关卡开不了打");
+            return;
+        }
+        if (st.monsters().size() > maxUnits) {
+            errors.add(at + ": 怪物 " + st.monsters().size() + " 个，超过一方上限 " + maxUnits);
+        }
+        Set<Integer> slots = new java.util.HashSet<>();
+        for (StageDef.Monster m : st.monsters()) {
+            String who = at + " monster slot=" + m.slot();
+            if (m.slot() < 0 || m.slot() > 8 || !slots.add(m.slot())) {
+                errors.add(who + ": slot 必须在 0~8 且不重复（战报 unitId = 阵营 + slot）");
+            }
+            if (m.level() <= 0) {
+                errors.add(who + ": level 必须为正，实际 " + m.level());
+            }
+            RoleDef r = cfg.roles().get(m.roleId());
+            if (r == null) {
+                errors.add(who + ": roleId=" + m.roleId() + " 不存在");
+                continue;
+            }
+            if (r.isLord()) {
+                errors.add(who + ": roleId=" + m.roleId() + " 是君主模板，不能当怪物");
+            }
+            if (!CampDef.BONUS_CAMPS.contains(r.camp())) {
+                // 魂卡（ANY）的阵营由玩家选，怪物没有玩家，阵营加成就无从统计
+                errors.add(who + ": roleId=" + m.roleId() + " 阵营为 " + r.camp()
+                        + "，怪物必须是具体阵营");
+            }
+        }
+    }
+
     /** 孤立词条：term.json 里有、但没有任何表引用。
      *
      * <p>不做成校验错误——删表、改 id 时短暂出现孤立词条是正常过程；
@@ -892,6 +1076,8 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             if (r.isLord()) {
                 used.add(r.nameTerm());
                 used.add(r.bioTerm());
+            } else if (r.isMonster()) {
+                used.add(r.nameTerm());
             }
         }
         for (SkillDef s : cfg.skills().values()) {
@@ -901,6 +1087,14 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         for (BuffDef b : cfg.buffs().values()) {
             used.add(b.nameTerm());
             used.add(b.descTerm());
+        }
+        for (ChapterDef c : cfg.chapters().values()) {
+            used.add(c.nameTerm());
+        }
+        for (StageDef st : cfg.stages().values()) {
+            used.add(st.nameTerm());
+            used.add(st.plotBefore());
+            used.add(st.plotAfter());
         }
         Set<Integer> orphan = new TreeSet<>(cfg.terms().keySet());
         orphan.removeAll(used);
@@ -915,7 +1109,7 @@ private void validateRoleVersion(List<String> errors, String at, String who,
      */
     private static String label(SharedConfig cfg, RoleDef r) {
         int termId;
-        if (r.isLord()) {
+        if (r.isLord() || r.isMonster()) {
             termId = r.nameTerm();
         } else {
             PersonDef p = cfg.personOf(r);

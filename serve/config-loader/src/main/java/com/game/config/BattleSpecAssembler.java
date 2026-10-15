@@ -181,6 +181,25 @@ public class BattleSpecAssembler {
         return s == null || s.isBlank() ? null : s;
     }
 
+    // ------------------------------------------------------------ 战斗调参
+
+    /**
+     * 线上用的战斗调参，全部取自 {@code const.json} 的 {@code battle.*}。
+     *
+     * <p>{@code BattleTuning.defaultTuning()} 只给单测与跑批用；线上若用它，
+     * 策划改 const 表就"怎么调都不动"——那正是铁律 2 要防的第二个数值来源。
+     */
+    public com.game.sim.BattleTuning battleTuning() {
+        return new com.game.sim.BattleTuning(
+                config.requireConst("battle.def_const"),
+                config.requireConst("battle.damage_variance_pct"),
+                config.requireConstInt("battle.trigger_depth_limit"),
+                config.requireConstInt("battle.action_hard_cap"),
+                config.requireConst("battle.min_damage"),
+                config.requireConst("battle.draw_margin"),
+                config.requireConst("battle.draw_winner_is_defender") == 1L);
+    }
+
     // ------------------------------------------------------------ buff
 
     /**

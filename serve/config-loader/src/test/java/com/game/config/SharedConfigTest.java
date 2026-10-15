@@ -111,7 +111,7 @@ class SharedConfigTest {
     void newTableRequiresClientVersionBump() {
         ConfigVersion current = load().version();
         Map<String, ConfigVersion.TableEntry> tables = new LinkedHashMap<>(current.tables());
-        tables.put("chapter", new ConfigVersion.TableEntry("chapter.json", 12));
+        tables.put("gacha", new ConfigVersion.TableEntry("gacha.json", 12));
         ConfigVersion baseline = new ConfigVersion(3, current.configVersion(),
                 current.sqlVersion(), current.clientVersion(), current.minClientVersion(),
                 "", "", current.tables());
@@ -132,10 +132,10 @@ class SharedConfigTest {
         for (RoleDef r : cfg.roles().values()) {
             assertTrue(RoleDef.ALLOWED_HISTORY_TAGS.contains(r.historyTag()),
                     label(cfg, r) + " 缺合法 historyTag: " + r.historyTag());
-            if (r.isLord()) {
-                // 君主模板行不是具体人物，personId=0 是占位（2026-10-15 口径）
+            if (!r.isHero()) {
+                // 君主模板行与怪物行都不是具体人物，personId=0 是占位（2026-10-15 口径）
                 assertEquals(RoleDef.NO_PERSON, r.personId(),
-                        label(cfg, r) + " 君主模板行的 personId 应为 0");
+                        label(cfg, r) + " 君主模板 / 怪物行的 personId 应为 0");
                 continue;
             }
             PersonDef p = cfg.personOf(r);
@@ -190,6 +190,14 @@ class SharedConfigTest {
                     assertEquals(0, r.skills().get(i),
                             label(cfg, r) + " 君主模板 4 槽必须全 0（技能来自技能库），"
                                     + "但槽 " + (i + 1) + " 填了 " + r.skills().get(i));
+                }
+                continue;
+            }
+            if (r.isMonster()) {
+                // 小兵允许空槽（只会普攻），非 0 的必须存在
+                for (int id : r.skills()) {
+                    assertTrue(id == 0 || cfg.skills().containsKey(id),
+                            label(cfg, r) + " 引用了不存在的 skillId " + id);
                 }
                 continue;
             }
@@ -430,7 +438,7 @@ class SharedConfigTest {
 
         Set<Integer> heroPersonIds = new TreeSet<>();
         for (RoleDef r : cfg.roles().values()) {
-            if (r.isLord()) {
+            if (!r.isHero()) {
                 continue;
             }
             assertEquals(RoleDef.V_BASE, r.version(),
@@ -1002,6 +1010,91 @@ class SharedConfigTest {
 
         assertTrue(errors.stream().noneMatch(m -> m.contains("防御")),
                 "谋士法防更高是完全合法的，不该被拦下，实际: " + errors);
+    }
+
+    // ------------------------------------------------------------ 关卡 / 章节 / 掉落 / 怪物
+
+    /** 真实配置，只把关卡三表与（可选）角色表换掉，跑一次全量校验。 */
+    private static List<String> validateStageTables(Map<Integer, RoleDef> roles,
+                                                    Map<Integer, ChapterDef> chapters,
+                                                    Map<Integer, StageDef> stages,
+                                                    Map<Integer, DropDef> drops) {
+        SharedConfig real = load();
+        SharedConfig c = new SharedConfig(real.version(), real.persons(),
+                roles == null ? real.roles() : roles, real.skills(), real.buffs(), real.terms(),
+                real.consts(), real.camps(), chapters, stages, drops);
+        return new ConfigValidator().validate(c, real.version());
+    }
+
+    private static StageDef stage(int id, int dropId, List<StageDef.Monster> monsters) {
+        return new StageDef(id, 1, 1, 13001, 0, 0, 6, 0L, 30, 0, dropId, monsters);
+    }
+
+    @Test
+    @DisplayName("关卡：引用不存在的掉落 / 怪物 slot 重复 / 君主模板当怪物，全部被拦")
+    void stageRulesAreEnforced() {
+        SharedConfig real = load();
+        Map<Integer, StageDef> stages = new LinkedHashMap<>();
+        stages.put(901, stage(901, 4242, List.of(new StageDef.Monster(0, 80001, 1))));
+        stages.put(902, new StageDef(902, 1, 2, 13002, 0, 0, 6, 0L, 30, 0, 0,
+                List.of(new StageDef.Monster(3, 80001, 1), new StageDef.Monster(3, 80002, 1))));
+        stages.put(903, new StageDef(903, 1, 3, 13003, 0, 0, 6, 0L, 30, 0, 0,
+                List.of(new StageDef.Monster(0, 90001, 1))));
+
+        List<String> errors = validateStageTables(null, real.chapters(), stages, real.drops());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("stage id=901") && m.contains("drop id=4242")),
+                errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("stage id=902") && m.contains("slot")),
+                errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("stage id=903") && m.contains("君主模板")),
+                errors.toString());
+    }
+
+    @Test
+    @DisplayName("掉落：道具表落地前只允许货币 key；章节 order 不得重复")
+    void dropAndChapterRules() {
+        SharedConfig real = load();
+        Map<Integer, DropDef> drops = new LinkedHashMap<>(real.drops());
+        drops.put(9001, new DropDef(9001, List.of(new DropDef.Item("magic_sword", 1))));
+        Map<Integer, ChapterDef> chapters = new LinkedHashMap<>(real.chapters());
+        chapters.put(2, new ChapterDef(2, 1, 12001));
+
+        List<String> errors = validateStageTables(null, chapters, real.stages(), drops);
+        assertTrue(errors.stream().anyMatch(m -> m.contains("drop id=9001") && m.contains("magic_sword")),
+                errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("chapter id=2") && m.contains("order")),
+                errors.toString());
+    }
+
+    @Test
+    @DisplayName("怪物行：出处必须虚构、阵营必须具体，不能挂人物")
+    void monsterRowRules() {
+        SharedConfig real = load();
+        RoleDef mob = real.requireRole(80001);
+        RoleDef bad = new RoleDef(mob.id(), 501, mob.version(), mob.nameTerm(), mob.bioTerm(),
+                mob.roleType(), mob.rarity(), "ANY", mob.profession(), "演义", mob.base(),
+                mob.growth(), mob.skills(), mob.pointsPerLevel(), mob.pointValue(),
+                mob.rarityColor(), mob.art());
+        Map<Integer, RoleDef> roles = new LinkedHashMap<>(real.roles());
+        roles.put(bad.id(), bad);
+
+        List<String> errors = validateStageTables(roles, real.chapters(), real.stages(), real.drops());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("role id=80001") && m.contains("虚构")),
+                errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("role id=80001") && m.contains("具体阵营")),
+                errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("role id=80001") && m.contains("personId")),
+                errors.toString());
+    }
+
+    @Test
+    @DisplayName("推关顺序按 章节 order → 章内 order，前一关查得到、第一关没有前一关")
+    void stageOrder() {
+        SharedConfig cfg = load();
+        List<StageDef> order = cfg.stagesInOrder();
+        assertEquals(List.of(101, 102, 103), order.stream().map(StageDef::id).toList());
+        assertEquals(null, cfg.previousStage(101));
+        assertEquals(102, cfg.previousStage(103).id());
     }
 
     private static String label(SharedConfig cfg, RoleDef r) {

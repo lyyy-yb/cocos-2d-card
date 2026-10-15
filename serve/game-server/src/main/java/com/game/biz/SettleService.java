@@ -2,6 +2,7 @@ package com.game.biz;
 
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.ItemKeys;
 import com.game.config.SharedConfig;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,11 +34,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SettleService {
 
-    /** 货币：直接对应 wallet 表列。 */
-    public static final String COIN = "coin";
-    public static final String SILVER = "silver";
-    public static final String STAMINA = "stamina";
-    public static final String DIAMOND = "diamond";
+    /** 货币：直接对应 wallet 表列。名单定义在 {@link ItemKeys}，与配置校验共用一份。 */
+    public static final String COIN = ItemKeys.COIN;
+    public static final String SILVER = ItemKeys.SILVER;
+    public static final String STAMINA = ItemKeys.STAMINA;
+    public static final String DIAMOND = ItemKeys.DIAMOND;
 
     /** 结算来源，写进 asset_log.reason，便于日报与客诉按来源聚合。 */
     public static final String REASON_INIT = "INIT";
@@ -138,8 +139,7 @@ public class SettleService {
     }
 
     public static boolean isCurrency(String key) {
-        return COIN.equals(key) || SILVER.equals(key)
-                || STAMINA.equals(key) || DIAMOND.equals(key);
+        return key != null && ItemKeys.CURRENCIES.contains(key);
     }
 
     /** 货币：用条件更新做原子扣减，靠影响行数判成败，绝不「先查再扣」。 */

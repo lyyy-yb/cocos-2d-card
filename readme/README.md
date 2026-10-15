@@ -59,16 +59,18 @@
 | `config-loader` | 8 张表严格加载 + 全表校验（阵营档位 / 君主模板 / 物法防 / 词条 / person 拆分等门禁均有负向测试）、三版本号对齐校验 |
 | `game-server` | 统一协议与错误码、配置版本闸门、Flyway V1~V6 + `sqlVersion` 启动校验、登录/会话/顶号/实名 mock、rid 幂等、`SettleService` 唯一资产入口、敏感词、防沉迷、埋点、玩家初始化（卡牌实例 + 君主卡）、九宫格阵容、阵营加成快照、`SkillAssembler` |
 | `tools` | Java ↔ TypeScript checksum 对拍（9 场 + 负向）、物法防配平批量验证 |
-| `shared-config` | 8 张表：person 10 / role 14（含 4 行君主模板）/ skill 41 / buff 14 / camp 15 / term 138 / const 32 |
+| `shared-config` | 11 张表：person 10 / role 17（10 武将 + 4 君主模板 + 3 小兵）/ skill 41 / buff 14 / camp 15 / term 145 / const 34 / chapter 1 / stage 3 / drop 4 |
 
-**未完成（按优先级）**：客户端 Cocos 工程与出包（本机未装 Cocos Creator，也缺 tsc）→ S3 战斗接口 →
-技能装配逻辑去重 → 战力计算器 → Excel 导表工具 → Redis 会话。
+**S3 首个切片已通**：第 1 章 3 关可打，`POST /api/battle/challenge` 返回战报并结算，`GET /api/stage/list` 返回进度。
 
-> ⚠️ **工程目录目前不是 git 仓库**，回退只能靠 `build/` 下的手工 `.bak`。建议尽快 `git init`（03 风险 R16）。
+**未完成（按优先级）**：客户端 Cocos 工程与出包（本机未装 Cocos Creator，也缺 tsc）→ 第 2~4 章与卡关墙 →
+战力计算器 → 扫荡/挂机 → Excel 导表工具 → Redis 会话。
 
-**全量测试 189 项全绿**（sim-core 58 + config-loader 55 + game-server 真库集成 76）。
+> 工程已纳入 git（2026-10-15），尚未配置远程仓库。
 
-当前版本：`configVersion=0.9.0`、`clientVersion=0.6.0`、`minClientVersion=0.1.0`、`sqlVersion=6`。
+**全量测试 203 项全绿**（sim-core 59 + config-loader 59 + game-server 真库集成 85）。
+
+当前版本：`configVersion=0.10.0`、`clientVersion=0.7.0`、`minClientVersion=0.1.0`、`sqlVersion=7`。
 
 ---
 
@@ -79,7 +81,7 @@
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-17.0.17.10-hotspot'
 Set-Location E:\youxi\sanguo\serve
 
-mvn test                              # 全量测试（189 项：sim-core 58 + 配置 55 + 真库集成 76）
+mvn test                              # 全量测试（203 项：sim-core 59 + 配置 59 + 真库集成 85）
 mvn -DskipTests package               # 打包，出 game-server\target\game-server.jar（改完代码要重新打包才进 jar）
 mvn -q -DskipTests install            # 装到本地仓库（tools 需要用到 sim-core）
 

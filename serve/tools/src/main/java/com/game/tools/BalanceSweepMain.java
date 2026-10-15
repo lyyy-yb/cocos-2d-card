@@ -118,8 +118,8 @@ public final class BalanceSweepMain {
     private static List<RoleDef> pick(SharedConfig cfg, Team team, int n) {
         List<RoleDef> pool = new ArrayList<>();
         for (RoleDef r : cfg.roles().values()) {
-            if (r.isLord()) {
-                continue;   // 君主模板不是可上阵的卡
+            if (!r.isHero()) {
+                continue;   // 君主模板与关卡怪物不进配平样本
             }
             boolean physical = "WARRIOR".equals(r.profession()) || "GUARD".equals(r.profession());
             boolean ok;

@@ -1,0 +1,99 @@
+package com.game.controller;
+
+import com.game.biz.AuthService;
+import com.game.biz.BattleService;
+import com.game.biz.IdempotentService;
+import com.game.common.ApiResponse;
+import com.game.common.BizException;
+import com.game.common.ErrorCode;
+import com.game.common.IdempotentCodec;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.context.annotation.Profile;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 主线推关接口：挑战关卡（返回完整战报）/ 关卡列表与进度。
+ */
+@Profile("!local")
+@RestController
+public class BattleController {
+
+    private static final String EP_CHALLENGE = "battle.challenge";
+
+    private final AuthService auth;
+    private final IdempotentService idem;
+    private final BattleService battle;
+    private final IdempotentCodec codec;
+
+    public BattleController(AuthService auth, IdempotentService idem, BattleService battle,
+                            IdempotentCodec codec) {
+        this.auth = auth;
+        this.idem = idem;
+        this.battle = battle;
+        this.codec = codec;
+    }
+
+    /**
+     * 挑战关卡。带 rid 走幂等：网络重试拿到的是<b>同一份战报与结算</b>，
+     * 不会因为重发而多扣一次体力、多发一次首通奖励。
+     */
+    @PostMapping("/api/battle/challenge")
+    public ApiResponse<Map<String, Object>> challenge(
+            @RequestParam(name = "token") String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        String rid = requireString(body, "rid");
+        int stageId = requireInt(body, "stageId");
+
+        IdempotentService.Claim claim = idem.claim(rid, EP_CHALLENGE, s.playerId());
+        if (!claim.fresh()) {
+            if (claim.cachedResponse() != null) {
+                return ApiResponse.ok(rid, codec.readMap(claim.cachedResponse()));
+            }
+            throw new BizException(ErrorCode.BIZ_ERROR, "请求正在处理中，请稍后重试");
+        }
+        try {
+            Map<String, Object> data = battle.challenge(s.playerId(), stageId, rid);
+            idem.complete(rid, EP_CHALLENGE, codec.write(data));
+            return ApiResponse.ok(rid, data);
+        } catch (RuntimeException e) {
+            idem.release(rid, EP_CHALLENGE);
+            throw e;
+        }
+    }
+
+    /** 关卡列表：推关顺序 + 已通关 / 可挑战。 */
+    @GetMapping("/api/stage/list")
+    public ApiResponse<Map<String, Object>> stages(@RequestParam(name = "token") String token) {
+        AuthService.Session s = auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        List<Map<String, Object>> list = battle.stageList(s.playerId());
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("stages", list);
+        return ApiResponse.ok("", data);
+    }
+
+    private static String requireString(Map<String, Object> body, String key) {
+        Object v = body == null ? null : body.get(key);
+        if (v == null || String.valueOf(v).isBlank()) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "缺少参数 " + key);
+        }
+        return String.valueOf(v);
+    }
+
+    private static int requireInt(Map<String, Object> body, String key) {
+        String v = requireString(body, key);
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "参数 " + key + " 必须是整数，实际 " + v);
+        }
+    }
+}

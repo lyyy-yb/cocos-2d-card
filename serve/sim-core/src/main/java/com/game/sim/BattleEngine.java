@@ -122,7 +122,7 @@ public final class BattleEngine {
             // 而"字段存在 + 有校验 + 没人读"正是最难发现的一类问题。
             // 行动次数兜底取 tuning.actionHardCap（与 const 表同源），防止任何非预期的不终止分支
             if (round > input.maxRounds || actions >= tuning.actionHardCap) {
-                outcome = decideByRemainingHp(input, hp, maxHp, alive);
+                outcome = decideByRemainingHp(input, tuning, hp, maxHp, alive);
                 break;
             }
 
@@ -484,9 +484,15 @@ public final class BattleEngine {
 
     /**
      * 回合耗尽的判定：比较双方剩余血量百分比。
-     * 用交叉相乘（hpA * maxHpB vs hpB * maxHpA）代替除法，避免浮点。
+     *
+     * <p>{@code drawMargin = 0} 时用交叉相乘（hpA * maxHpB vs hpB * maxHpA）精确比较，避免浮点；
+     * 否则两边百分比（万分比）相差不超过 {@code drawMargin} 即判平。
+     *
+     * <p><b>平局归属</b>（01 §3.2）：{@code drawWinnerIsDefender} 时平局判防守方胜。
+     * 约定 side 1 是发起方（推关的玩家、天梯的挑战者），所以平局 = 发起方 LOSE——
+     * 玩家不会在关卡里卡在一个"平了算什么"的结果上。
      */
-    private static BattleResult.Outcome decideByRemainingHp(BattleInput input,
+    private static BattleResult.Outcome decideByRemainingHp(BattleInput input, BattleTuning tuning,
                                                             long[] hp, long[] maxHp,
                                                             boolean[] alive) {
         long ally = 0;
@@ -506,13 +512,20 @@ public final class BattleEngine {
                 }
             }
         }
-        int cmp = Long.compare(ally * enemyMax, enemy * allyMax);
+        int cmp;
+        if (tuning.drawMargin <= 0) {
+            cmp = Long.compare(ally * enemyMax, enemy * allyMax);
+        } else {
+            long allyPct = allyMax == 0 ? 0 : ally * BattleTuning.SCALE / allyMax;
+            long enemyPct = enemyMax == 0 ? 0 : enemy * BattleTuning.SCALE / enemyMax;
+            cmp = Math.abs(allyPct - enemyPct) <= tuning.drawMargin ? 0 : Long.compare(allyPct, enemyPct);
+        }
         if (cmp > 0) {
             return BattleResult.Outcome.WIN;
         }
         if (cmp < 0) {
             return BattleResult.Outcome.LOSE;
         }
-        return BattleResult.Outcome.DRAW;
+        return tuning.drawWinnerIsDefender ? BattleResult.Outcome.LOSE : BattleResult.Outcome.DRAW;
     }
 }

@@ -1,0 +1,8 @@
+{
+  "table": "stage",
+  "rows": [
+    {"id": 101, "chapterId": 1, "order": 1, "nameTerm": 13001, "plotBefore": 0, "plotAfter": 0, "stamina": 6, "recommendPower": 0, "maxRounds": 30, "firstDropId": 1001, "dropId": 1002, "monsters": [{"slot": 0, "roleId": 80001, "level": 1},{"slot": 2, "roleId": 80001, "level": 1}]},
+    {"id": 102, "chapterId": 1, "order": 2, "nameTerm": 13002, "plotBefore": 0, "plotAfter": 0, "stamina": 6, "recommendPower": 0, "maxRounds": 30, "firstDropId": 1001, "dropId": 1002, "monsters": [{"slot": 0, "roleId": 80001, "level": 2},{"slot": 1, "roleId": 80001, "level": 2},{"slot": 7, "roleId": 80002, "level": 2}]},
+    {"id": 103, "chapterId": 1, "order": 3, "nameTerm": 13003, "plotBefore": 0, "plotAfter": 0, "stamina": 8, "recommendPower": 0, "maxRounds": 30, "firstDropId": 1003, "dropId": 1004, "monsters": [{"slot": 1, "roleId": 80003, "level": 3},{"slot": 0, "roleId": 80001, "level": 3},{"slot": 2, "roleId": 80001, "level": 3},{"slot": 6, "roleId": 80002, "level": 3},{"slot": 8, "roleId": 80002, "level": 3}]}
+  ]
+}

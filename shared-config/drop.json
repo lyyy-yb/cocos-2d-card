@@ -1,0 +1,9 @@
+{
+  "table": "drop",
+  "rows": [
+    {"id": 1001, "items": [{"key": "coin", "count": 50},{"key": "silver", "count": 2000}]},
+    {"id": 1002, "items": [{"key": "silver", "count": 300}]},
+    {"id": 1003, "items": [{"key": "coin", "count": 50},{"key": "silver", "count": 3000}]},
+    {"id": 1004, "items": [{"key": "silver", "count": 450}]}
+  ]
+}

@@ -1,0 +1,41 @@
+package com.game.config;
+
+import java.util.List;
+
+/**
+ * 关卡（配置表 stage.json 的一行）。
+ *
+ * <p>怪物直接引用 {@code role.json} 的卡（按 {@code level} 取属性、带原卡 4 技能）：
+ * 怪物不另开数值表，"关卡难度"只由站位、等级与阵容组合决定，
+ * 调难度时改的是这里的 level 与 slot，而不是另一套怪物属性（铁律 2）。
+ *
+ * @param order          章内顺序，从 1 开始且不重复
+ * @param plotBefore     关前对白词条（PLOT 类型）；0 = 无对白
+ * @param plotAfter      关后对白词条；0 = 无对白
+ * @param stamina        胜利时扣的体力（失败不扣，00 §3.1 "失败不扣资源"）
+ * @param recommendPower 推荐战力，客户端展示用；战力计算器落地前先手填
+ * @param maxRounds      回合上限；不超过 {@code const.battle.max_rounds}
+ * @param firstDropId    首通奖励 drop id；0 = 无
+ * @param dropId         每次通关奖励 drop id；0 = 无
+ */
+public record StageDef(
+        int id,
+        int chapterId,
+        int order,
+        int nameTerm,
+        int plotBefore,
+        int plotAfter,
+        int stamina,
+        long recommendPower,
+        int maxRounds,
+        int firstDropId,
+        int dropId,
+        List<Monster> monsters) {
+
+    /** 无对白 / 无掉落的占位值。 */
+    public static final int NONE = 0;
+
+    /** 一个怪物：九宫格 slot + 引用的卡 + 等级。 */
+    public record Monster(int slot, int roleId, int level) {
+    }
+}

@@ -25,7 +25,8 @@ public record TermDef(
 
     /** 词条类型。新增类型要同时更新导出脚本与客户端的图标/样式映射。 */
     public static final Set<String> TYPES = Set.of(
-            "NAME", "SKILL_NAME", "SKILL_DESC", "BUFF_NAME", "BUFF_DESC", "BIO");
+            "NAME", "SKILL_NAME", "SKILL_DESC", "BUFF_NAME", "BUFF_DESC", "BIO",
+            "CHAPTER_NAME", "STAGE_NAME", "PLOT");
 
     /** 显示文本。exZh 有值时用它（异体优先），否则回退 zh。 */
     public String text() {

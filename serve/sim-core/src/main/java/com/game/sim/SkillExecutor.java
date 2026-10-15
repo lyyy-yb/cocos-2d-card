@@ -607,8 +607,11 @@ public final class SkillExecutor {
         return -1;
     }
 
-    /** 战报单位 id：side + slot，如 {@code p4} / {@code e0}。见 {@link Context#unitIds}。 */
-    static String unitIdOf(UnitDef u) {
+    /**
+     * 战报单位 id：side + slot，如 {@code p4} / {@code e0}。<b>全项目唯一的生成处</b>——
+     * game-server 出战报快照也调它，不另拼字符串。见 {@link Context#unitIds}。
+     */
+    public static String unitIdOf(UnitDef u) {
         return (u.side == 1 ? "p" : "e") + u.slot;
     }
 

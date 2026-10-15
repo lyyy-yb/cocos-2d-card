@@ -126,11 +126,19 @@ public record RoleDef(
      */
     public static final Set<String> FICTIONAL_VERSIONS = Set.of(V_GOD, V_DEMON, V_SOUL);
 
-    /** 君主模板行用的 personId 占位值。校验器显式排除。 */
+    /**
+     * 怪物行：关卡里的原创小兵（黄巾兵、董卓军士卒……，00 §8 第 3 条「原创小兵标虚构」）。
+     *
+     * <p>它<b>不是人物</b>（没有 person、不进图鉴），<b>不进卡池</b>，只被 {@code stage.monsters} 引用。
+     * 名字与君主模板一样自己带 {@code nameTerm}。名将当 Boss（虎牢关吕布）直接引用 HERO 行，不另建怪物。
+     */
+    public static final String TYPE_MONSTER = "MONSTER";
+
+    /** 君主模板行与怪物行用的 personId 占位值。校验器显式排除。 */
     public static final int NO_PERSON = 0;
 
     /** roleType 的全部合法取值。 */
-    public static final Set<String> ROLE_TYPES = Set.of(TYPE_HERO, TYPE_LORD);
+    public static final Set<String> ROLE_TYPES = Set.of(TYPE_HERO, TYPE_LORD, TYPE_MONSTER);
 
     public boolean isLord() {
         return TYPE_LORD.equals(roleType);
@@ -138,6 +146,10 @@ public record RoleDef(
 
     public boolean isHero() {
         return TYPE_HERO.equals(roleType);
+    }
+
+    public boolean isMonster() {
+        return TYPE_MONSTER.equals(roleType);
     }
 
     /**

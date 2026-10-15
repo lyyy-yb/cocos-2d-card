@@ -26,6 +26,11 @@ public final class SharedConfig {
     private final Map<Integer, TermDef> terms;
     private final Map<String, ConstDef> consts;
     private final List<CampDef> camps;
+    private final Map<Integer, ChapterDef> chapters;
+    private final Map<Integer, StageDef> stages;
+    private final Map<Integer, DropDef> drops;
+    /** 全部关卡按推关顺序（章节 order → 章内 order）排好，一次算完。 */
+    private final List<StageDef> stageOrder;
 
     SharedConfig(ConfigVersion version,
                  Map<Integer, PersonDef> persons,
@@ -35,6 +40,21 @@ public final class SharedConfig {
                  Map<Integer, TermDef> terms,
                  Map<String, ConstDef> consts,
                  List<CampDef> camps) {
+        this(version, persons, roles, skills, buffs, terms, consts, camps,
+                Map.of(), Map.of(), Map.of());
+    }
+
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps,
+                 Map<Integer, ChapterDef> chapters,
+                 Map<Integer, StageDef> stages,
+                 Map<Integer, DropDef> drops) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -44,6 +64,18 @@ public final class SharedConfig {
         this.consts = Collections.unmodifiableMap(new LinkedHashMap<>(consts));
         // 顺序即表内顺序：定数性要求同一份配置每次遍历顺序一致
         this.camps = Collections.unmodifiableList(new ArrayList<>(camps));
+        this.chapters = Collections.unmodifiableMap(new LinkedHashMap<>(chapters));
+        this.stages = Collections.unmodifiableMap(new LinkedHashMap<>(stages));
+        this.drops = Collections.unmodifiableMap(new LinkedHashMap<>(drops));
+        List<StageDef> order = new ArrayList<>(stages.values());
+        order.sort(java.util.Comparator
+                .comparingInt((StageDef st) -> {
+                    ChapterDef c = chapters.get(st.chapterId());
+                    return c == null ? Integer.MAX_VALUE : c.order();
+                })
+                .thenComparingInt(StageDef::order)
+                .thenComparingInt(StageDef::id));
+        this.stageOrder = Collections.unmodifiableList(order);
     }
 
     /**
@@ -241,5 +273,73 @@ public final class SharedConfig {
 
     public Map<String, ConstDef> consts() {
         return consts;
+    }
+
+    public Map<Integer, ChapterDef> chapters() {
+        return chapters;
+    }
+
+    public Map<Integer, StageDef> stages() {
+        return stages;
+    }
+
+    public Map<Integer, DropDef> drops() {
+        return drops;
+    }
+
+    /** 取关卡；不存在直接抛，不返回 null。 */
+    public StageDef requireStage(int id) {
+        StageDef s = stages.get(id);
+        if (s == null) {
+            throw new ConfigValidationException("stage id 不存在: " + id);
+        }
+        return s;
+    }
+
+    /**
+     * 全部关卡按推关顺序（章节 order → 章内 order）。
+     *
+     * <p>"下一关是哪关"只认这个顺序，不认 id 大小——id 是给人和外键用的，
+     * 中途插一关时不该被迫改后面所有关卡的 id。
+     */
+    public List<StageDef> stagesInOrder() {
+        return stageOrder;
+    }
+
+    /** 推关顺序里的前一关；第一关返回 null。 */
+    public StageDef previousStage(int stageId) {
+        for (int i = 0; i < stageOrder.size(); i++) {
+            if (stageOrder.get(i).id() == stageId) {
+                return i == 0 ? null : stageOrder.get(i - 1);
+            }
+        }
+        throw new ConfigValidationException("stage id 不存在: " + stageId);
+    }
+
+    /** 掉落；id=0 表示无掉落，返回空列表。id 非 0 但不存在直接抛（校验器已保证不会发生）。 */
+    public List<DropDef.Item> dropItems(int dropId) {
+        if (dropId == StageDef.NONE) {
+            return List.of();
+        }
+        DropDef d = drops.get(dropId);
+        if (d == null) {
+            throw new ConfigValidationException("drop id 不存在: " + dropId);
+        }
+        return d.items();
+    }
+
+    /**
+     * 某职业的君主属性模板（role.json 里 roleType=LORD 的那一行）。
+     *
+     * <p>君主卡的属性"按链接职业取用"（00 §2.3）：换链接到别的职业，
+     * 模板跟着换。校验器保证四职业各恰好一行，这里查不到就是配置坏了，直接抛。
+     */
+    public RoleDef lordTemplate(String profession) {
+        for (RoleDef r : roles.values()) {
+            if (r.isLord() && r.profession().equals(profession)) {
+                return r;
+            }
+        }
+        throw new ConfigValidationException("role.json 缺少职业 " + profession + " 的君主模板行");
     }
 }

@@ -45,13 +45,21 @@ public final class ConfigLoader {
                     ConstDef::key);
             // 阵营加成没有主键，按表内顺序保序即可
             List<CampDef> camps = readTable(dir, "camp.json", CampDef.class).rows();
+            Map<Integer, ChapterDef> chapters = byInt(
+                    readTable(dir, "chapter.json", ChapterDef.class).rows(), ChapterDef::id);
+            Map<Integer, StageDef> stages = byInt(
+                    readTable(dir, "stage.json", StageDef.class).rows(), StageDef::id);
+            Map<Integer, DropDef> drops = byInt(
+                    readTable(dir, "drop.json", DropDef.class).rows(), DropDef::id);
 
             // TreeMap 保证按 key 升序；LinkedHashMap 保持这个顺序，遍历顺序稳定。
             SharedConfig config = new SharedConfig(version,
                     new LinkedHashMap<>(persons), new LinkedHashMap<>(roles),
                     new LinkedHashMap<>(skills),
                     new LinkedHashMap<>(buffs), new LinkedHashMap<>(terms),
-                    new LinkedHashMap<>(consts), camps);
+                    new LinkedHashMap<>(consts), camps,
+                    new LinkedHashMap<>(chapters), new LinkedHashMap<>(stages),
+                    new LinkedHashMap<>(drops));
 
             List<String> errors = validator.validate(config, version);
             if (!errors.isEmpty()) {

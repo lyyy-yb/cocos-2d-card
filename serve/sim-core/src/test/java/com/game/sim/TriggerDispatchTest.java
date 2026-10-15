@@ -239,6 +239,19 @@ class TriggerDispatchTest {
     }
 
     @Test
+    @DisplayName("回合耗尽血线相同：drawWinnerIsDefender 时判发起方 LOSE，否则 DRAW")
+    void drawGoesToDefender() {
+        // 镜像对局 + 零浮动零暴击：双方每下伤害完全相同，1 回合后血线必然相等
+        List<UnitDef> units = List.of(unit(1, 0, 100000, 100, 100), unit(2, 0, 100000, 100, 100));
+        BattleInput in = new BattleInput("D", 1L, "t", 1, units);
+        BattleTuning defender = new BattleTuning(20000L, 0L, 3, 20000, 1L, 0L, true);
+        BattleTuning neutral = new BattleTuning(20000L, 0L, 3, 20000, 1L, 0L, false);
+
+        assertEquals(BattleResult.Outcome.LOSE, BattleEngine.simulate(in, defender).outcome);
+        assertEquals(BattleResult.Outcome.DRAW, BattleEngine.simulate(in, neutral).outcome);
+    }
+
+    @Test
     @DisplayName("同侧重复 slot、越界 slot 拒绝构造")
     void inputRejectsBadSlots() {
         assertThrows(IllegalArgumentException.class, () -> new BattleInput("T", 1L, "t", 3,
