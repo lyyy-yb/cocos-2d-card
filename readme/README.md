@@ -65,7 +65,9 @@
 
 **客户端已接通**（Cocos 3.8.8，见 [app/README.md](../app/README.md)）：web-mobile 构建在浏览器里跑通登录 → 建君主 → 五 Tab → 推关 → 战报播放，战报 checksum 客户端重算一致。
 
-**未完成（按优先级）**：Android 出包（需 Android SDK / NDK）→ 第 2~4 章与卡关墙 →
+**Android 已出包**：`app/build/android/publish/debug/sanguo-debug.apk`（22 MB），步骤见 app/README「Android 出包」。
+
+**未完成（按优先级）**：APK 真机验证 → 第 2~4 章与卡关墙 →
 战力计算器 → 扫荡/挂机 → Excel 导表工具 → Redis 会话。
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。

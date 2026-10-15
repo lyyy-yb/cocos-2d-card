@@ -8,7 +8,7 @@ Cocos Creator **3.8.8**，TypeScript，竖屏 750×1334。`app/` 本身就是工
 - ✅ 登录 → 首次建君主（选职业 / 阵营）→ 大厅五 Tab → 关卡列表 → 挑战 → 战报播放（1x / 2x / 跳过）→ 结算
 - ✅ 战报播完重算 checksum 与服务端比对（浏览器实测「战报校验通过」）
 - ✅ 全部界面为代码搭建的占位色块（决策 #9），美术就绪后按同名资源替换
-- ⬜ Android 构建（需装 Android SDK / NDK 并在编辑器里配好路径）
+- ✅ Android 构建：`sanguo-debug.apk` 22 MB（arm64-v8a，minSdk 21 / targetSdk 36，调试签名）；**尚未在真机上运行验证**
 - ⬜ 布阵拖拽、背包、商店（M2 / M4）
 
 ## 目录
@@ -28,6 +28,7 @@ app/
 ├─ tools/
 │  ├─ sync-config.cjs         同步配置表
 │  └─ check-ts.cjs            TypeScript 编译门禁（用编辑器自带 tsc）
+├─ native/engine/            原生工程模板（AndroidManifest、Activity、图标；改应用名/权限在这里，进 git）
 └─ settings/                  工程设置（进 git）；profiles/ 是个人偏好（不进 git）
 ```
 
@@ -43,6 +44,27 @@ node app/tools/check-ts.cjs
 # 3. 命令行构建 web-mobile（退出码 36 表示构建成功）
 "C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe" --project E:/youxi/sanguo/app --build "platform=web-mobile;debug=true;orientation=portrait"
 ```
+
+## Android 出包
+
+环境（2026-10-15 已装在本机 `C:\Android\sdk`）：platform-tools、platforms;android-36、build-tools;36.0.0、
+cmake;3.22.1、ndk;23.2.8568313（r23c）；JDK 17。版本取自 Cocos 3.8.8 自带 Android 模板（compile/target SDK 36、AGP 8.10.1、Gradle 8.11.1）。
+
+```bash
+# 1. 同步配置，并把服务端地址写进包里（真机不能用 127.0.0.1——那是手机自己；填电脑的局域网 IP）
+SG_SERVER_URL=http://192.168.1.47:8080 node app/tools/sync-config.cjs
+
+# 2. 生成原生工程（stage=build）后编译 APK（stage=make）；参数在 tools/android-build.json（含本机 SDK/NDK 路径）
+"C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe" --project E:/youxi/sanguo/app --build "configPath=E:/youxi/sanguo/app/tools/android-build.json;stage=build"
+"C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe" --project E:/youxi/sanguo/app --build "configPath=E:/youxi/sanguo/app/tools/android-build.json;stage=make"
+```
+
+产物：`app/build/android/publish/debug/sanguo-debug.apk`。真机联调还需要：手机与电脑在同一局域网；
+服务端以 `db` profile 启动；Windows 防火墙放行 8080 入站（首次启动 java 时系统会弹窗询问）。
+
+> 坑：若环境变量里有 `NoDefaultCurrentDirectoryInExePath=1`（某些自动化终端会设），
+> Cocos 的 make 阶段会报「'gradlew.bat' 不是内部或外部命令」——cmd 不再搜当前目录。
+> 去掉该变量再执行，或进 `build/android/proj` 用 `.\gradlew.bat sanguo:assembleDebug` 手动编译。
 
 本地联调：服务端用 `db` profile 启动（它允许 `localhost` / `127.0.0.1` 任意端口跨域），
 再用任意静态服务器托管 `app/build/web-mobile`，或直接用编辑器的「预览」。服务端地址在 `net/HttpClient.ts` 的 `NetworkConfig.baseUrl`。

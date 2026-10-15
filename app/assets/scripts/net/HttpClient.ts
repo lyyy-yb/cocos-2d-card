@@ -1,7 +1,7 @@
 import { ApiError, ApiResponse, ErrorCode } from './ApiEnvelope';
 import { EventBus, GameEvents } from '../core/EventBus';
 
-/** 服务端地址。发布前由构建脚本替换成正式环境地址。 */
+/** 服务端地址。启动时由 Boot 用随包的 client.json（tools/sync-config.cjs 生成）覆盖。 */
 export const NetworkConfig = {
     baseUrl: 'http://127.0.0.1:8080',
     timeoutMs: 10000,

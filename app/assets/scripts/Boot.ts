@@ -1,5 +1,6 @@
 import { _decorator, Camera, Canvas, Color, Component, director, JsonAsset, Layers, Node,
     ResolutionPolicy, resources, UITransform, view } from 'cc';
+import { NetworkConfig } from './net/HttpClient';
 import { App } from './ui/App';
 import { make, Palette } from './ui/Ui';
 
@@ -23,7 +24,11 @@ export class Boot extends Component {
     start(): void {
         view.setDesignResolutionSize(DESIGN_W, DESIGN_H, ResolutionPolicy.SHOW_ALL);
         const root = this.createCanvas();
-        new App(root, loadTable).start();
+        // 服务端地址由 sync-config 随包写入（真机不能用 127.0.0.1：那是手机自己）
+        loadTable('client')
+            .then((c) => { NetworkConfig.baseUrl = (c as { serverUrl: string }).serverUrl; })
+            .catch(() => console.warn('[Boot] 缺少 client.json，使用默认服务端地址 ' + NetworkConfig.baseUrl))
+            .then(() => new App(root, loadTable).start());
     }
 
     private createCanvas(): Node {
