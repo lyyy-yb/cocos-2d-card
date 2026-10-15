@@ -2,6 +2,8 @@
   "table": "chapter",
   "rows": [
     {"id": 1, "order": 1, "nameTerm": 12001},
-    {"id": 2, "order": 2, "nameTerm": 12002}
+    {"id": 2, "order": 2, "nameTerm": 12002},
+    {"id": 3, "order": 3, "nameTerm": 12003},
+    {"id": 4, "order": 4, "nameTerm": 12004}
   ]
 }

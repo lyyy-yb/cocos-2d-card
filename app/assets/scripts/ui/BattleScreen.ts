@@ -158,18 +158,28 @@ export class BattleScreen {
             const mine = this.result.playerPower;
             const enemy = this.result.enemyPower;
             label(panel, `我方战力 ${mine}  ·  敌方战力 ${enemy}`, 24, Palette.gold, 0, 20);
-            label(panel, mine < enemy ? '战力不足：去「武将」升级' : '战力已够：试试调整站位或阵营', 22,
-                Palette.dim, 0, -14);
+            // 归因由服务端判定（BattleService#lossHints），客户端只把码翻成文案，最多显示两条
+            this.result.hints.slice(0, 2).forEach((h, i) => {
+                label(panel, HINT_TEXT[h] ?? h, 22, i === 0 ? Palette.text : Palette.dim, 0, -14 - i * 30);
+            });
         }
         if (win && this.result.firstClear) {
             label(panel, '首次通关', 26, Palette.gold, 0, 20);
         }
         // 校验不一致不影响结算（服务端已结算），但必须让人看见——它说明两端配置或实现分叉了
         label(panel, checksumOk ? '战报校验通过' : '战报校验不一致（已上报）', 22,
-            checksumOk ? Palette.dim : Palette.accent, 0, -50);
+            checksumOk ? Palette.dim : Palette.accent, 0, -90);
         button(panel, '返回', 260, 90, 0, -170, () => this.onExit(), Palette.accent);
     }
 }
+
+/** 失败归因文案。码与服务端 BattleService.HINT_* 一一对应。 */
+const HINT_TEXT: Record<string, string> = {
+    POWER: '战力不足：去「武将」升级',
+    NEED_MAGIC: '敌方物防极高：多带谋士 / 辅助（法术伤害）',
+    NEED_PHYSICAL: '敌方法防极高：多带武将 / 护卫（物理伤害）',
+    LINEUP: '战力已够：试试调整站位或阵营',
+};
 
 function rewardName(key: string): string {
     return ({ coin: '元宝', silver: '银两', stamina: '体力', diamond: '钻石' } as Record<string, string>)[key] ?? key;

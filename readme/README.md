@@ -67,6 +67,8 @@
 
 **Android 已出包**：`app/build/android/publish/debug/sanguo-debug.apk`（22 MB），步骤见 app/README「Android 出包」。
 
+**第 3、4 章 + 第二道墙**：「官渡决战」考阵容——全物理阵容战力够也打不过，结算页提示「多带谋士 / 辅助」。
+
 **抽卡**：常驻池单抽 / 十连、90 抽保底、十连必出 ★5、概率公示；抽到的卡一键布阵上场（同人物去重、按职业前后排）。
 
 **第 2 章 + 战力 + 升级**：新号在「三英战吕布」前失败、结算页提示战力差，去「武将」升级后通关（Android 模拟器实测）。
@@ -79,9 +81,9 @@
 
 > 工程已纳入 git（2026-10-15），尚未配置远程仓库。
 
-**全量测试 222 项全绿**（sim-core 59 + config-loader 66 + game-server 真库集成 97）。
+**全量测试 227 项全绿**（sim-core 59 + config-loader 66 + game-server 真库集成 102）。
 
-当前版本：`configVersion=0.13.0`、`clientVersion=0.10.0`、`minClientVersion=0.1.0`、`sqlVersion=8`。
+当前版本：`configVersion=0.14.0`、`clientVersion=0.11.0`、`minClientVersion=0.1.0`、`sqlVersion=8`。
 
 ---
 
@@ -92,7 +94,7 @@
 $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-17.0.17.10-hotspot'
 Set-Location E:\youxi\sanguo\serve
 
-mvn test                              # 全量测试（222 项：sim-core 59 + 配置 66 + 真库集成 97）
+mvn test                              # 全量测试（227 项：sim-core 59 + 配置 66 + 真库集成 102）
 mvn -DskipTests package               # 打包，出 game-server\target\game-server.jar（改完代码要重新打包才进 jar）
 mvn -q -DskipTests install            # 装到本地仓库（tools 需要用到 sim-core）
 

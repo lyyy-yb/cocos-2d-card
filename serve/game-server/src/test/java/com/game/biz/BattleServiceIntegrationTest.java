@@ -88,6 +88,84 @@ class BattleServiceIntegrationTest {
         return "WIN".equals(battle.challenge(playerId, stageId, rid()).get("result"));
     }
 
+    /** 代表阵容：全物理（武将 / 护卫）。 */
+    static final int[] TEAM_PHYS = {10001, 10002, 10003, 10005, 10006};
+    /** 代表阵容：抽卡常见结果，三名法术（谋士 / 辅助）。 */
+    static final int[] TEAM_MIXED = {10001, 10006, 10009, 10010, 10004};
+
+    /**
+     * 指定 5 张卡、统一等级打某关（新玩家 = 新种子）。站位与客户端一键布阵同一口径：
+     * 护卫 / 武将前排（1,0,2 → 3,5），谋士 / 辅助后排（7,6,8），君主中排中路。
+     */
+    Map<String, Object> teamChallenge(int stageId, int[] roleIds, int level) {
+        long playerId = newInitializedPlayer();
+        long serverId = jdbc.queryForObject("SELECT server_id FROM player WHERE id = ?", Long.class, playerId);
+        for (int roleId : roleIds) {
+            if (roleId != 10001) {
+                jdbc.update("INSERT INTO player_card (player_id, server_id, role_id) VALUES (?, ?, ?)",
+                        playerId, serverId, roleId);
+            }
+        }
+        jdbc.update("UPDATE player_card SET level = ? WHERE player_id = ?", level, playerId);
+        jdbc.update("UPDATE wallet SET stamina = 9999 WHERE player_id = ?", playerId);
+        List<Object> slots = empty();
+        slots.set(4, FormationService.LORD_MARK);
+        int[] front = {1, 0, 2, 3, 5};
+        int[] back = {7, 6, 8, 3, 5};
+        java.util.Set<Integer> used = new java.util.HashSet<>(List.of(4));
+        for (Map<String, Object> c : jdbc.queryForList(
+                "SELECT card_uid, role_id FROM player_card WHERE player_id = ? ORDER BY card_uid", playerId)) {
+            String prof = config.requireRole(((Number) c.get("role_id")).intValue()).profession();
+            boolean isFront = "GUARD".equals(prof) || "WARRIOR".equals(prof);
+            int[] order = isFront ? new int[] {1, 0, 2, 3, 5, 7, 6, 8} : new int[] {7, 6, 8, 3, 5, 1, 0, 2};
+            for (int slot : order) {
+                if (used.add(slot)) {
+                    slots.set(slot, ((Number) c.get("card_uid")).longValue());
+                    break;
+                }
+            }
+        }
+        formation.save(playerId, FormationService.TYPE_MAIN, slots);
+        for (com.game.config.StageDef s : config.stagesInOrder()) {
+            if (s.id() == stageId) {
+                break;
+            }
+            jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                    + "SELECT id, server_id, ?, 1 FROM player WHERE id = ?", s.id(), playerId);
+        }
+        return battle.challenge(playerId, stageId, rid());
+    }
+
+    /** 某阵容在某等级下 n 个种子里赢了几场。 */
+    int teamWins(int stageId, int[] team, int level, int seeds) {
+        int w = 0;
+        for (int i = 0; i < seeds; i++) {
+            if ("WIN".equals(teamChallenge(stageId, team, level).get("result"))) {
+                w++;
+            }
+        }
+        return w;
+    }
+
+    @Test
+    @DisplayName("第二道墙「官渡决战」：全物理阵容 40 级也打不过并提示缺法术；三法术阵容 35 级稳过")
+    void secondWallNeedsMagic() {
+        assertTrue(teamWins(403, TEAM_PHYS, 40, 6) <= 1, "全物理阵容靠堆等级就能过，墙没有考到阵容");
+        Map<String, Object> lose = teamChallenge(403, TEAM_PHYS, 40);
+        assertTrue(((List<?>) lose.get("hints")).contains(BattleService.HINT_NEED_MAGIC),
+                "全物理打重甲输了，提示里必须有「缺法术」：" + lose.get("hints"));
+        assertTrue(teamWins(403, TEAM_MIXED, 35, 6) >= 5, "带三名法术的阵容 35 级还打不过，墙成了数值墙");
+    }
+
+    @Test
+    @DisplayName("第 3 章不考阵容：两种代表阵容在 30 级都能打通（只考等级）")
+    void chapterThreeIsAboutLevel() {
+        for (int stage : new int[] {301, 302, 303}) {
+            assertTrue(teamWins(stage, TEAM_PHYS, 30, 3) >= 2, "全物理阵容 30 级打不过 " + stage);
+            assertTrue(teamWins(stage, TEAM_MIXED, 35, 3) >= 2, "三法术阵容 35 级打不过 " + stage);
+        }
+    }
+
     /** 最低能打过的等级（扫 1~60），打不过返回 -1。 */
     private int minWinningLevel(int stageId) {
         // 逐级扫：每一级都是新玩家（新种子），近似"玩家每升一级重打一次"。
@@ -106,6 +184,9 @@ class BattleServiceIntegrationTest {
         StringBuilder report = new StringBuilder("MIN_WIN_LEVEL ");
         java.util.Map<Integer, Integer> min = new java.util.LinkedHashMap<>();
         for (com.game.config.StageDef s : config.stagesInOrder()) {
+            if (s.chapterId() > 2) {
+                break; // 第 3 章起按抽卡后的满编阵容设计，新手两人组的曲线由 teamChallenge 用例覆盖
+            }
             int lv = minWinningLevel(s.id());
             min.put(s.id(), lv);
             report.append(s.id()).append("=").append(lv).append("  ");
@@ -222,7 +303,8 @@ class BattleServiceIntegrationTest {
         battle.challenge(playerId, 101, rid());
 
         List<Map<String, Object>> list = battle.stageList(playerId);
-        assertEquals(List.of(101, 102, 103, 201, 202, 203), list.stream().map(m -> m.get("stageId")).toList());
+        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403),
+                list.stream().map(m -> m.get("stageId")).toList());
         assertEquals(true, list.get(0).get("cleared"));
         assertEquals(true, list.get(1).get("unlocked"));
         assertEquals(false, list.get(2).get("unlocked"));

@@ -40,12 +40,12 @@ class SkillAssemblerIntegrationTest {
     private SharedConfig config;
 
     @Test
-    @DisplayName("41 个技能全部转换成功，没有一条被跳过")
+    @DisplayName("46 个技能全部转换成功，没有一条被跳过")
     void allSkillsConvert() {
         Map<Integer, SkillSpec> specs = assembler.assemble();
         assertEquals(config.skills().size(), specs.size(),
                 "有技能没转换过来——通常意味着某个字段不认识却被悄悄放过了");
-        assertEquals(41, specs.size(), "skill.json 行数变了，同步更新断言");
+        assertEquals(46, specs.size(), "skill.json 行数变了，同步更新断言");
         assertNotEquals(0L, specs.get(20001).id);
     }
 

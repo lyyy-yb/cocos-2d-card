@@ -8,6 +8,14 @@
     {"id": 2001, "items": [{"key": "coin", "count": 80},{"key": "silver", "count": 4000}]},
     {"id": 2002, "items": [{"key": "silver", "count": 700}]},
     {"id": 2003, "items": [{"key": "coin", "count": 200},{"key": "silver", "count": 8000}]},
-    {"id": 2004, "items": [{"key": "silver", "count": 1000}]}
+    {"id": 2004, "items": [{"key": "silver", "count": 1000}]},
+    {"id": 3001, "items": [{"key": "coin", "count": 300},{"key": "silver", "count": 10000},{"key": "stamina", "count": 10}]},
+    {"id": 3002, "items": [{"key": "silver", "count": 1200}]},
+    {"id": 3003, "items": [{"key": "coin", "count": 600},{"key": "silver", "count": 15000},{"key": "stamina", "count": 10}]},
+    {"id": 3004, "items": [{"key": "silver", "count": 1500}]},
+    {"id": 4001, "items": [{"key": "coin", "count": 400},{"key": "silver", "count": 15000},{"key": "stamina", "count": 12}]},
+    {"id": 4002, "items": [{"key": "silver", "count": 1800}]},
+    {"id": 4003, "items": [{"key": "coin", "count": 1350},{"key": "silver", "count": 30000},{"key": "stamina", "count": 12}]},
+    {"id": 4004, "items": [{"key": "silver", "count": 2000}]}
   ]
 }

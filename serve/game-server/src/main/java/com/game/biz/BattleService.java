@@ -109,8 +109,12 @@ public class BattleService {
         }
         Map<String, Object> out = toResponse(stage, input, result, sides, firstClear, rewards, balances);
         // 双方战力一并返回：输了能立刻看出差的是战力还是站位/阵营（00 §3.1"挫败点必须立刻可归因"）
-        out.put("playerPower", lineups.power(mine));
-        out.put("enemyPower", lineups.power(enemy));
+        long myPower = lineups.power(mine);
+        long enemyPower = lineups.power(enemy);
+        out.put("playerPower", myPower);
+        out.put("enemyPower", enemyPower);
+        out.put("hints", result.outcome == BattleResult.Outcome.WIN ? List.of()
+                : lossHints(myPower, enemyPower, lineups.toUnits(mine), lineups.toUnits(enemy)));
         return out;
     }
 
@@ -145,6 +149,53 @@ public class BattleService {
             prevCleared = count > 0;
         }
         return out;
+    }
+
+    /** 失败提示码（客户端映射成文案）。 */
+    public static final String HINT_POWER = "POWER";
+    public static final String HINT_NEED_MAGIC = "NEED_MAGIC";
+    public static final String HINT_NEED_PHYSICAL = "NEED_PHYSICAL";
+    public static final String HINT_LINEUP = "LINEUP";
+
+    /**
+     * 失败归因（00 §3.1"挫败点必须立刻可归因"）：返回提示码，按重要性排序。
+     *
+     * <ul>
+     *   <li>{@code POWER}：我方战力低于敌方；</li>
+     *   <li>{@code NEED_MAGIC} / {@code NEED_PHYSICAL}：敌方某种防御是另一种的 2 倍以上，
+     *       而我方过半单位打的正是那种被克的伤害——战力再高也砍不动（第二道墙「官渡决战」就是这一类）；</li>
+     *   <li>{@code LINEUP}：以上都不是，问题在站位 / 阵营 / 技能搭配。</li>
+     * </ul>
+     *
+     * <p>判定只用开战快照里已有的属性，不另算数值：提示与战斗吃的是同一份数据。
+     */
+    static List<String> lossHints(long myPower, long enemyPower, List<UnitDef> mine, List<UnitDef> enemy) {
+        List<String> hints = new ArrayList<>();
+        if (myPower < enemyPower) {
+            hints.add(HINT_POWER);
+        }
+        long pdef = 0;
+        long mdef = 0;
+        for (UnitDef u : enemy) {
+            pdef += u.pdef;
+            mdef += u.mdef;
+        }
+        int physical = 0;
+        for (UnitDef u : mine) {
+            if (UnitDef.Builder.DamageType.PHYSICAL.equals(u.damageType)) {
+                physical++;
+            }
+        }
+        int magic = mine.size() - physical;
+        if (pdef >= 2 * mdef && physical > magic) {
+            hints.add(HINT_NEED_MAGIC);
+        } else if (mdef >= 2 * pdef && magic > physical) {
+            hints.add(HINT_NEED_PHYSICAL);
+        }
+        if (hints.isEmpty()) {
+            hints.add(HINT_LINEUP);
+        }
+        return hints;
     }
 
     /** 我方阵容指纹：站位、卡、开战属性、技能。只用于派生种子，任何一项变化都换一场战斗。 */

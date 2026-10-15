@@ -75,6 +75,8 @@ export interface ChallengeResult {
     balances: Record<string, number>;
     /** 双方战力：输了时用来告诉玩家差的是战力还是站位/阵营 */
     playerPower: number;
+    /** 失败归因码（服务端判定）：POWER / NEED_MAGIC / NEED_PHYSICAL / LINEUP；胜利时为空 */
+    hints: string[];
     enemyPower: number;
     report: BattlePlayableReport;
 }

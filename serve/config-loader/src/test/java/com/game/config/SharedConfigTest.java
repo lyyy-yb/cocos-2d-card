@@ -1108,7 +1108,8 @@ class SharedConfigTest {
     void stageOrder() {
         SharedConfig cfg = load();
         List<StageDef> order = cfg.stagesInOrder();
-        assertEquals(List.of(101, 102, 103, 201, 202, 203), order.stream().map(StageDef::id).toList());
+        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403),
+                order.stream().map(StageDef::id).toList());
         assertEquals(null, cfg.previousStage(101));
         assertEquals(102, cfg.previousStage(103).id());
         assertEquals(103, cfg.previousStage(201).id(), "跨章：第 2 章第 1 关的前一关是第 1 章最后一关");

@@ -65,16 +65,27 @@ export class LobbyScreen {
         }
     }
 
+    /** 当前查看的章节；未指定时停在"最新解锁的那一章"。 */
+    private chapterView = 0;
+
     private async renderStages(): Promise<void> {
         const { stages } = await GameApi.stages();
-        let chapter = -1;
-        let y = 360;
-        for (const s of stages) {
-            if (s.chapterId !== chapter) {
-                chapter = s.chapterId;
-                label(this.body, configService.chapterName(chapter), 30, Palette.dim, 0, y);
-                y -= 70;
-            }
+        // 按章分页：四章十二关一屏放不下，翻页比滚动列表更不容易误触挑战
+        const chapters = Array.from(new Set(stages.map((s) => s.chapterId)));
+        const latest = stages.filter((s) => s.unlocked).map((s) => s.chapterId).pop() ?? chapters[0];
+        if (chapters.indexOf(this.chapterView) < 0) {
+            this.chapterView = latest;
+        }
+        const idx = chapters.indexOf(this.chapterView);
+        label(this.body, configService.chapterName(this.chapterView), 30, Palette.text, 0, 360);
+        if (idx > 0) {
+            button(this.body, '◀', 90, 70, -280, 360, () => { this.chapterView = chapters[idx - 1]; this.show('stage'); });
+        }
+        if (idx < chapters.length - 1) {
+            button(this.body, '▶', 90, 70, 280, 360, () => { this.chapterView = chapters[idx + 1]; this.show('stage'); });
+        }
+        let y = 250;
+        for (const s of stages.filter((x) => x.chapterId === this.chapterView)) {
             const status = s.cleared ? `已通关 ×${s.clearCount}` : (s.unlocked ? '可挑战' : '未解锁');
             const row = rect(this.body, 660, 110, s.unlocked ? Palette.panelLight : Palette.panel, 0, y);
             label(row, configService.stageName(s.stageId), 32, Palette.text, -150, 14);
