@@ -15,6 +15,11 @@
   <description>shared-config JSON 加载与全表校验。任一表校验失败即抛异常，绝不降级运行。</description>
 
   <dependencies>
+    <!-- 只为 BattleSpecAssembler：把配置口径翻译成引擎口径。sim-core 零依赖，不会反向拖入任何东西 -->
+    <dependency>
+      <groupId>com.game</groupId>
+      <artifactId>sim-core</artifactId>
+    </dependency>
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>

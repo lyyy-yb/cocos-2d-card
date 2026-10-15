@@ -48,8 +48,8 @@ public final class BattleDumpMain {
         // 验证不了"当前配置下两端确实算出同一个数"。
         com.game.config.SharedConfig cfg = new com.game.config.ConfigLoader().load(configDir);
         BattleDumpMain.cfg = cfg;
-        Map<Integer, SkillSpec> skills = assembleSkills(cfg);
-        Map<Integer, BuffSpec> buffs = assembleBuffs(cfg);
+        Map<Integer, SkillSpec> skills = new com.game.config.BattleSpecAssembler(cfg).assemble();
+        Map<Integer, BuffSpec> buffs = new com.game.config.BattleSpecAssembler(cfg).assembleBuffs();
 
         ObjectMapper mapper = JsonMapper.builder().build();
         List<Map<String, Object>> reports = new ArrayList<>();
@@ -153,38 +153,7 @@ public final class BattleDumpMain {
                 .build();
     }
 
-    /** 从真实配置装配 buff 表（全部，不挑子集）。 */
-    private static Map<Integer, BuffSpec> assembleBuffs(com.game.config.SharedConfig cfg) {
-        Map<Integer, BuffSpec> m = new LinkedHashMap<>();
-        for (com.game.config.BuffDef d : cfg.buffs().values()) {
-            m.put(d.id(), new BuffSpec(
-                    d.id(),
-                    "BUFF".equals(d.type()) ? BuffSpec.T_BUFF : BuffSpec.T_DEBUFF,
-                    d.attr(), d.value(), d.rounds(), d.stackable(), d.dispelable()));
-        }
-        return m;
-    }
 
-    /** 从真实配置装配技能表（全部）。 */
-    private static Map<Integer, SkillSpec> assembleSkills(com.game.config.SharedConfig cfg) {
-        Map<Integer, SkillSpec> m = new LinkedHashMap<>();
-        for (com.game.config.SkillDef d : cfg.skills().values()) {
-            com.game.config.SkillDef.Trigger t = d.trigger();
-            List<SkillSpec.EffectSpec> effects = new ArrayList<>();
-            for (com.game.config.SkillDef.Effect e : d.effects()) {
-                effects.add(new SkillSpec.EffectSpec(
-                        e.type(), e.attr(), e.coef(), e.crit(), e.variance(),
-                        e.buffId(), e.target(), e.rounds(), e.value(),
-                        e.penDefPct(), e.cond(), e.condCoefBonus()));
-            }
-            int pct = t.pct() == null ? -1 : (int) (t.pct() * SkillSpec.SCALE / 100L);
-            m.put(d.id(), new SkillSpec(
-                    d.id(), t.on(), pct,
-                    t.limitPerBattle() == null ? -1 : t.limitPerBattle(),
-                    d.cooldown(), d.priority(), d.damageType(), d.targetType(), effects));
-        }
-        return m;
-    }
 
     /** 由 main 写入的全局配置，供 buildSkillInput 使用。 */
     private static com.game.config.SharedConfig cfg;

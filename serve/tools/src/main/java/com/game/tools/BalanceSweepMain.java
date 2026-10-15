@@ -61,8 +61,8 @@ public final class BalanceSweepMain {
         // 所以配置有问题会在这里直接抛，而不是带着脏数据跑出一堆假结论。
         SharedConfig cfg = new ConfigLoader().load(configDir);
 
-        Map<Integer, SkillSpec> skills = assembleSkills(cfg);
-        Map<Integer, BuffSpec> buffs = assembleBuffs(cfg);
+        Map<Integer, SkillSpec> skills = new com.game.config.BattleSpecAssembler(cfg).assemble();
+        Map<Integer, BuffSpec> buffs = new com.game.config.BattleSpecAssembler(cfg).assembleBuffs();
 
         System.out.println("=== 物法防配平批量验证 ===");
         System.out.printf("卡池 %d 张，seed ×%d，等级 %d 档%n%n",
@@ -240,33 +240,5 @@ public final class BalanceSweepMain {
 
     // ------------------------------------------------------------ 装配
 
-    private static Map<Integer, SkillSpec> assembleSkills(SharedConfig cfg) {
-        Map<Integer, SkillSpec> out = new LinkedHashMap<>();
-        for (SkillDef d : cfg.skills().values()) {
-            SkillDef.Trigger t = d.trigger();
-            List<SkillSpec.EffectSpec> effects = new ArrayList<>();
-            for (SkillDef.Effect e : d.effects()) {
-                effects.add(new SkillSpec.EffectSpec(
-                        e.type(), e.attr(), e.coef(), e.crit(), e.variance(),
-                        e.buffId(), e.target(), e.rounds(), e.value(),
-                        e.penDefPct(), e.cond(), e.condCoefBonus()));
-            }
-            int pct = t.pct() == null ? -1 : (int) (t.pct() * SkillSpec.SCALE / 100L);
-            out.put(d.id(), new SkillSpec(
-                    d.id(), t.on(), pct,
-                    t.limitPerBattle() == null ? -1 : t.limitPerBattle(),
-                    d.cooldown(), d.priority(), d.damageType(), d.targetType(), effects));
-        }
-        return out;
-    }
 
-    private static Map<Integer, BuffSpec> assembleBuffs(SharedConfig cfg) {
-        Map<Integer, BuffSpec> out = new LinkedHashMap<>();
-        for (var d : cfg.buffs().values()) {
-            out.put(d.id(), new BuffSpec(
-                    d.id(), "BUFF".equals(d.type()) ? BuffSpec.T_BUFF : BuffSpec.T_DEBUFF,
-                    d.attr(), d.value(), d.rounds(), d.stackable(), d.dispelable()));
-        }
-        return out;
-    }
 }
