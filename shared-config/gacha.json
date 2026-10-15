@@ -1,0 +1,6 @@
+{
+  "table": "gacha",
+  "rows": [
+    {"id": 1, "nameTerm": 14001, "costKey": "coin", "costSingle": 150, "costTen": 1350, "pityRarity": 6, "pityCount": 90, "tenRarity": 5, "items": [{"roleId": 10006, "weight": 2667},{"roleId": 10009, "weight": 2667},{"roleId": 10010, "weight": 2666},{"roleId": 10001, "weight": 309},{"roleId": 10002, "weight": 309},{"roleId": 10003, "weight": 308},{"roleId": 10004, "weight": 308},{"roleId": 10005, "weight": 308},{"roleId": 10007, "weight": 308},{"roleId": 10008, "weight": 150}]}
+  ]
+}

@@ -4,9 +4,9 @@ import { configService } from '../config/ConfigService';
 import { ChallengeResult } from '../net/GameApi';
 import { button, CampColor, fillRect, label, make, Palette, rect } from './Ui';
 
-const CELL = 200;
-const UNIT = 170;
-const BAR_W = 150;
+const CELL = 165;
+const UNIT = 150;
+const BAR_W = 130;
 
 /** 一个单位在画面上的表现节点。只存表现状态，不存任何战斗数值的"推算值"。 */
 interface UnitView {
@@ -60,8 +60,9 @@ export class BattleScreen {
         const row = Math.floor(u.slot / 3);
         const lane = u.slot % 3;
         const x = (lane - 1) * CELL;
-        // 我方 side=1 在下：前排靠近中线（y 越小越靠后）；敌方相反
-        const y = u.side === 1 ? -130 - row * CELL : 130 + row * CELL;
+        // 我方 side=1 在下：前排靠近中线（y 越小越靠后）；敌方相反。
+        // 三排都站满时后排要让出底部的 1x / 2x / 跳过按钮（y ≈ -600），所以格距收紧到 165
+        const y = u.side === 1 ? -100 - row * CELL : 100 + row * CELL;
         const color = CampColor[u.camp] ?? Palette.panelLight;
         const node = rect(this.root, UNIT, UNIT, color, x, y, u.unitId);
         node.addComponent(UIOpacity);

@@ -48,6 +48,25 @@ export interface StageRow {
     unlocked: boolean;
 }
 
+/** 卡池与公示概率（服务端按 gacha.json 权重给出，公示与实际同源）。 */
+export interface GachaPool {
+    poolId: number;
+    nameTerm: number;
+    costKey: string;
+    costSingle: number;
+    costTen: number;
+    pityRarity: number;
+    pityCount: number;
+    tenRarity: number;
+    pityRemaining: number;
+    items: { roleId: number; rarity: number; weight: number; percent: string }[];
+}
+
+export interface GachaResult {
+    results: { roleId: number; rarity: number; cardUid: number; guarantee: string | null }[];
+    pityRemaining: number;
+}
+
 export interface ChallengeResult {
     stageId: number;
     result: 'WIN' | 'LOSE' | 'DRAW';
@@ -100,6 +119,14 @@ export const GameApi = {
 
     cards(): Promise<CardRow[]> {
         return HttpClient.get('/api/card/list', { token: Session.token });
+    },
+
+    gachaPools(): Promise<GachaPool[]> {
+        return HttpClient.get('/api/gacha/pools', { token: Session.token });
+    },
+
+    gachaDraw(poolId: number, count: 1 | 10): Promise<GachaResult> {
+        return HttpClient.post('/api/gacha/draw', { poolId, count }, { token: Session.token });
     },
 
     upgradeCard(cardUid: number): Promise<{ level: number; cost: number; power: number }> {

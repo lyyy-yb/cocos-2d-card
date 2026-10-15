@@ -151,6 +151,7 @@
     {"id": 12002, "zh": "讨董卓·虎牢关", "exZh": "", "type": "CHAPTER_NAME"},
     {"id": 13004, "zh": "汜水关", "exZh": "", "type": "STAGE_NAME"},
     {"id": 13005, "zh": "虎牢关前", "exZh": "", "type": "STAGE_NAME"},
-    {"id": 13006, "zh": "三英战吕布", "exZh": "", "type": "STAGE_NAME"}
+    {"id": 13006, "zh": "三英战吕布", "exZh": "", "type": "STAGE_NAME"},
+    {"id": 14001, "zh": "常驻招募", "exZh": "", "type": "GACHA_NAME"}
   ]
 }

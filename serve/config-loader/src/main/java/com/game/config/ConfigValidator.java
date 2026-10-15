@@ -98,6 +98,7 @@ public final class ConfigValidator {
         checkRowCount(errors, version, "chapter", cfg.chapters().size());
         checkRowCount(errors, version, "stage", cfg.stages().size());
         checkRowCount(errors, version, "drop", cfg.drops().size());
+        checkRowCount(errors, version, "gacha", cfg.gachas().size());
 
         validateConsts(errors, cfg);
         validateTerms(errors, cfg);
@@ -110,6 +111,7 @@ public final class ConfigValidator {
         validateDrops(errors, cfg);
         validateChapters(errors, cfg);
         validateStages(errors, cfg);
+        validateGachas(errors, cfg);
 
         if (cfg.roles().isEmpty()) {
             errors.add("role.json: 至少要有 1 个武将");
@@ -1014,6 +1016,62 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
     }
 
+    /**
+     * 卡池校验。抽卡概率是合规公示项（00 §5.1），这里的每一条都对应一种"公示与实际不符"：
+     * 权重不足 10000（公示百分比加起来不是 100%）、池里混进君主模板或小兵、
+     * 保底稀有度在池里根本不存在（保底永远触发不了，或触发时无卡可出）。
+     */
+    private void validateGachas(List<String> errors, SharedConfig cfg) {
+        for (GachaDef g : cfg.gachas().values()) {
+            String at = "gacha id=" + g.id();
+            checkTermRef(errors, at, "nameTerm", g.nameTerm(), "GACHA_NAME", cfg);
+            if (!oneOf(ItemKeys.CURRENCIES, g.costKey())) {
+                errors.add(at + ": costKey=" + g.costKey() + " 不是货币");
+            }
+            if (g.costSingle() <= 0 || g.costTen() <= 0 || g.costTen() > g.costSingle() * 10) {
+                errors.add(at + ": 价格必须为正，且十连不得贵于 10 次单抽（单抽 " + g.costSingle()
+                        + "，十连 " + g.costTen() + "）");
+            }
+            if (g.pityCount() <= 0) {
+                errors.add(at + ": pityCount 必须为正");
+            }
+            if (g.items() == null || g.items().isEmpty()) {
+                errors.add(at + ": items 不能为空");
+                continue;
+            }
+            long total = 0;
+            boolean hasPity = false;
+            boolean hasTen = false;
+            Set<Integer> seen = new HashSet<>();
+            for (GachaDef.Item it : g.items()) {
+                RoleDef r = cfg.roles().get(it.roleId());
+                if (r == null || !r.isHero()) {
+                    errors.add(at + ": roleId=" + it.roleId() + " 不是武将卡（君主模板与小兵不进卡池）");
+                    continue;
+                }
+                if (it.weight() <= 0) {
+                    errors.add(at + ": roleId=" + it.roleId() + " 的 weight 必须为正（不想出就别放进池）");
+                }
+                if (!seen.add(it.roleId())) {
+                    errors.add(at + ": roleId=" + it.roleId() + " 重复出现，公示时会显示两行");
+                }
+                total += it.weight();
+                hasPity |= r.rarity() >= g.pityRarity();
+                hasTen |= r.rarity() >= g.tenRarity();
+            }
+            if (total != GachaDef.TOTAL_WEIGHT) {
+                errors.add(at + ": 权重合计必须恰好 " + GachaDef.TOTAL_WEIGHT + "（万分比），实际 " + total
+                        + "——否则公示的百分比加起来不是 100%");
+            }
+            if (!hasPity) {
+                errors.add(at + ": 池中没有 ≥" + g.pityRarity() + " 星的卡，硬保底触发时无卡可出");
+            }
+            if (!hasTen) {
+                errors.add(at + ": 池中没有 ≥" + g.tenRarity() + " 星的卡，十连保底触发时无卡可出");
+            }
+        }
+    }
+
     private void validateChapters(List<String> errors, SharedConfig cfg) {
         Set<Integer> orders = new java.util.HashSet<>();
         for (ChapterDef c : cfg.chapters().values()) {
@@ -1137,6 +1195,9 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
         for (ChapterDef c : cfg.chapters().values()) {
             used.add(c.nameTerm());
+        }
+        for (GachaDef g : cfg.gachas().values()) {
+            used.add(g.nameTerm());
         }
         for (StageDef st : cfg.stages().values()) {
             used.add(st.nameTerm());

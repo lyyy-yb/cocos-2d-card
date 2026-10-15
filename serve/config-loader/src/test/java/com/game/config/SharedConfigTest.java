@@ -111,7 +111,7 @@ class SharedConfigTest {
     void newTableRequiresClientVersionBump() {
         ConfigVersion current = load().version();
         Map<String, ConfigVersion.TableEntry> tables = new LinkedHashMap<>(current.tables());
-        tables.put("gacha", new ConfigVersion.TableEntry("gacha.json", 12));
+        tables.put("task", new ConfigVersion.TableEntry("task.json", 12));
         ConfigVersion baseline = new ConfigVersion(3, current.configVersion(),
                 current.sqlVersion(), current.clientVersion(), current.minClientVersion(),
                 "", "", current.tables());
@@ -1082,6 +1082,25 @@ class SharedConfigTest {
                 errors.toString());
         assertTrue(errors.stream().anyMatch(m -> m.contains("role id=80001") && m.contains("personId")),
                 errors.toString());
+    }
+
+    @Test
+    @DisplayName("卡池：权重合计不是 10000、混进小兵、保底稀有度不在池里，全部被拦")
+    void gachaRulesAreEnforced() {
+        SharedConfig real = load();
+        GachaDef g = real.gachas().get(1);
+        List<GachaDef.Item> items = new ArrayList<>(g.items());
+        items.set(0, new GachaDef.Item(items.get(0).roleId(), items.get(0).weight() + 1));
+        items.add(new GachaDef.Item(80001, 1));
+        GachaDef bad = new GachaDef(9, g.nameTerm(), g.costKey(), g.costSingle(), g.costTen(),
+                7, g.pityCount(), g.tenRarity(), items);
+        SharedConfig c = new SharedConfig(real.version(), real.persons(), real.roles(), real.skills(),
+                real.buffs(), real.terms(), real.consts(), real.camps(), real.chapters(), real.stages(),
+                real.drops(), Map.of(9, bad));
+        List<String> errors = new ConfigValidator().validate(c, real.version());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("gacha id=9") && m.contains("10000")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("gacha id=9") && m.contains("80001")), errors.toString());
+        assertTrue(errors.stream().anyMatch(m -> m.contains("gacha id=9") && m.contains("硬保底")), errors.toString());
     }
 
     @Test

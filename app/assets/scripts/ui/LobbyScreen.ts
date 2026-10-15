@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { configService } from '../config/ConfigService';
-import { CardRow, GameApi } from '../net/GameApi';
+import { CardRow, GachaResult, GameApi } from '../net/GameApi';
 import { button, CampColor, clear, label, make, Palette, rect } from './Ui';
 
 const TABS: [string, string][] = [
@@ -40,8 +40,12 @@ export class LobbyScreen {
             case 'formation':
                 this.renderFormation();
                 break;
+            case 'shop':
+                // 商城（充值 / 礼包）属于 M4；M2 先在这里放招募
+                this.renderGacha();
+                break;
             default:
-                // 背包 / 商店属于 M2、M4，入口先留着（不能点了没反应，也不能假装有内容）
+                // 背包属于 M2 后段，入口先留着（不能点了没反应，也不能假装有内容）
                 label(this.body, '暂未开放', 32, Palette.dim, 0, 0);
         }
     }
@@ -87,12 +91,17 @@ export class LobbyScreen {
     }
 
     private async renderCards(): Promise<void> {
-        const cards = await GameApi.cards();
+        const all = await GameApi.cards();
+        // 卡多了一屏放不下：按稀有度、等级排序只列前 7 张（完整卡包分页属于 M2 后段）
+        const cards = all.slice().sort((a, b) => rarityOf(b.role_id) - rarityOf(a.role_id) || b.level - a.level)
+            .slice(0, 7);
+        label(this.body, `共 ${all.length} 张`, 22, Palette.dim, 0, 400);
         cards.forEach((c, i) => {
             const role = configService.role(c.role_id);
             const color = CampColor[role?.camp ?? ''] ?? Palette.panelLight;
             const row = rect(this.body, 660, 110, color, 0, 360 - i * 130);
-            label(row, `${configService.roleName(c.role_id)}  Lv.${c.level}`, 30, Palette.text, -160, 14);
+            label(row, `${configService.roleName(c.role_id)} ${'★'.repeat(rarityOf(c.role_id))} Lv.${c.level}`,
+                28, Palette.text, -150, 14);
             label(row, role ? `${role.profession}  ${role.historyTag}` : '', 20, Palette.text, -160, -26);
             // 升级花费由服务端给；链接给君主的卡升级时君主一起变强（00 §2.3）
             button(row, `升级 ${c.upgradeCost ?? ''}银`, 220, 76, 200, 0, async () => {
@@ -103,6 +112,50 @@ export class LobbyScreen {
                     label(this.body, String((e as Error).message), 26, Palette.accent, 0, -400);
                 }
             }, Palette.accent, 24);
+        });
+    }
+
+    /** 招募：卡池、保底进度、公示概率；抽完在本页展示结果。 */
+    private async renderGacha(lastResult?: GachaResult): Promise<void> {
+        const pools = await GameApi.gachaPools();
+        if (pools.length === 0) {
+            label(this.body, '暂无卡池', 30, Palette.dim, 0, 0);
+            return;
+        }
+        const p = pools[0];
+        label(this.body, configService.term(p.nameTerm), 34, Palette.text, 0, 370);
+        label(this.body, `${p.pityRemaining} 抽内必出 ★${p.pityRarity}   十连必出 ★${p.tenRarity} 及以上`,
+            22, Palette.dim, 0, 325);
+        const draw = async (count: 1 | 10) => {
+            try {
+                const r = await GameApi.gachaDraw(p.poolId, count);
+                await this.renderHeader();
+                clear(this.body);
+                label(this.body, '商店', 40, Palette.gold, 0, 440);
+                this.renderGacha(r);
+            } catch (e) {
+                label(this.body, String((e as Error).message), 24, Palette.accent, 0, -480);
+            }
+        };
+        button(this.body, `单抽 ${p.costSingle}元宝`, 300, 90, -165, 240, () => draw(1));
+        button(this.body, `十连 ${p.costTen}元宝`, 300, 90, 165, 240, () => draw(10), Palette.accent);
+
+        if (lastResult) {
+            // 抽卡结果：两行各 5 张，★ 数与阵营色一眼可见
+            lastResult.results.forEach((r, i) => {
+                const role = configService.role(r.roleId);
+                const box = rect(this.body, 130, 110, CampColor[role?.camp ?? ''] ?? Palette.panelLight,
+                    -280 + (i % 5) * 140, 120 - Math.floor(i / 5) * 125);
+                label(box, configService.roleName(r.roleId), 22, Palette.text, 0, 18);
+                label(box, '★'.repeat(r.rarity), 20, r.rarity >= 6 ? Palette.crit : Palette.gold, 0, -20);
+            });
+        }
+
+        // 概率公示（合规要求，00 §5.1）：直接用服务端给的百分比，不在客户端换算
+        label(this.body, '概率公示', 26, Palette.dim, 0, -150);
+        p.items.slice().sort((a, b) => b.rarity - a.rarity).forEach((it, i) => {
+            label(this.body, `${configService.roleName(it.roleId)} ★${it.rarity}  ${it.percent}`, 20, Palette.text,
+                i % 2 === 0 ? -170 : 170, -190 - Math.floor(i / 2) * 30);
         });
     }
 
@@ -124,13 +177,51 @@ export class LobbyScreen {
                 label(box, card ? configService.roleName(card.role_id) : `#${cell}`, 28, Palette.text);
             }
         }
-        // 一键布阵：君主中排中路，其余卡从前排依次排开。完整拖拽布阵属于 M2。
+        // 一键布阵：君主中排中路，其余卡按稀有度、等级挑，从前排依次排开。完整拖拽布阵属于 M2。
+        // 同一人物只上一张（服务端硬约束：蜀赵云 + 神赵云不能同阵；抽到的重复卡也是同一人物）
         button(this.body, '一键布阵', 320, 90, 0, -420, async () => {
             const auto: (number | string | null)[] = [null, null, null, null, 'LORD', null, null, null, null];
-            const order = [1, 0, 2, 3, 5];
-            cards.slice(0, order.length).forEach((c, i) => { auto[order[i]] = c.card_uid; });
-            await GameApi.saveFormation(auto);
+            const persons = new Set<number>();
+            const picked = cards.slice()
+                .sort((a, b) => rarityOf(b.role_id) - rarityOf(a.role_id) || b.level - a.level)
+                .filter((c) => {
+                    const pid = configService.role(c.role_id)?.personId ?? -c.role_id;
+                    if (persons.has(pid)) {
+                        return false;
+                    }
+                    persons.add(pid);
+                    return true;
+                })
+                .slice(0, 5);
+            // 站位按职业：护卫 / 武将扛前排，谋士 / 辅助放后排（"前排没死后排安全"，00 §2.2）。
+            // 前排满了再往中排放，后排满了同理；只是默认站位，玩家之后可以自己调
+            const front = [1, 0, 2, 3, 5];
+            const back = [7, 6, 8, 3, 5];
+            const isFront = (c: CardRow) => {
+                const prof = configService.role(c.role_id)?.profession;
+                return prof === 'GUARD' || prof === 'WARRIOR';
+            };
+            const used = new Set<number>([4]);
+            const place = (c: CardRow, prefer: number[], fallback: number[]) => {
+                const slot = [...prefer, ...fallback].find((x) => !used.has(x));
+                if (slot !== undefined) {
+                    used.add(slot);
+                    auto[slot] = c.card_uid;
+                }
+            };
+            picked.filter(isFront).forEach((c) => place(c, front, back));
+            picked.filter((c) => !isFront(c)).forEach((c) => place(c, back, front));
+            try {
+                await GameApi.saveFormation(auto);
+            } catch (e) {
+                label(this.body, String((e as Error).message), 24, Palette.accent, 0, -500);
+                return;
+            }
             this.show('formation');
         }, Palette.accent);
     }
+}
+
+function rarityOf(roleId: number): number {
+    return configService.role(roleId)?.rarity ?? 0;
 }

@@ -26,8 +26,6 @@
     { "key": "session.ttl_seconds", "value": 604800, "type": "int", "desc": "会话有效期 7 天，配合滑动过期" },
     { "key": "session.slide_refresh_ratio", "value": 2, "type": "int", "desc": "剩余寿命低于一半时滑动续期" },
 
-    { "key": "gacha.pity_hard", "value": 90, "type": "int", "desc": "硬保底抽数，必出指定稀有度" },
-    { "key": "gacha.pity_soft", "value": 10, "type": "int", "desc": "软保底：第 10 抽起必出 UP 卡" },
 
     { "key": "payment.enabled", "value": 0, "type": "int", "desc": "支付总开关。0=关闭（版号与支付资质到位后改 1），关闭期间游戏必须完整可玩" },
     { "key": "minor.daily_recharge_limit", "value": 0, "type": "int", "desc": "未成年人单日充值限额（元）。0 表示按国家规定动态下发" },
