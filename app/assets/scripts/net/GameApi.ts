@@ -32,6 +32,8 @@ export interface CardRow {
     level: number;
     star: number;
     chosen_camp: string | null;
+    /** 从当前等级升 1 级的银两花费（服务端按 const 表算，客户端不自算） */
+    upgradeCost?: number;
 }
 
 export interface StageRow {
@@ -39,6 +41,7 @@ export interface StageRow {
     chapterId: number;
     nameTerm: number;
     stamina: number;
+    /** 推荐战力 = 敌方战力（服务端现算），与战斗同一份属性 */
     recommendPower: number;
     clearCount: number;
     cleared: boolean;
@@ -51,6 +54,9 @@ export interface ChallengeResult {
     firstClear: boolean;
     rewards: { key: string; count: number }[];
     balances: Record<string, number>;
+    /** 双方战力：输了时用来告诉玩家差的是战力还是站位/阵营 */
+    playerPower: number;
+    enemyPower: number;
     report: BattlePlayableReport;
 }
 
@@ -80,7 +86,7 @@ export const GameApi = {
         return r;
     },
 
-    profile(): Promise<{ wallet?: Record<string, number>; [k: string]: unknown }> {
+    profile(): Promise<{ wallet?: Record<string, number>; power?: number; [k: string]: unknown }> {
         return HttpClient.get('/api/player/profile', { token: Session.token });
     },
 
@@ -93,7 +99,11 @@ export const GameApi = {
     },
 
     cards(): Promise<CardRow[]> {
-        return HttpClient.post('/api/player/cards', {}, { token: Session.token });
+        return HttpClient.get('/api/card/list', { token: Session.token });
+    },
+
+    upgradeCard(cardUid: number): Promise<{ level: number; cost: number; power: number }> {
+        return HttpClient.post('/api/card/upgrade', { cardUid }, { token: Session.token });
     },
 
     formation(): Promise<{ slots: (number | string | null)[] }> {

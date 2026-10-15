@@ -79,7 +79,6 @@ export interface StageDef {
     plotBefore: number;
     plotAfter: number;
     stamina: number;
-    recommendPower: number;
     monsters: { slot: number; roleId: number; level: number }[];
 }
 

@@ -1027,7 +1027,7 @@ class SharedConfigTest {
     }
 
     private static StageDef stage(int id, int dropId, List<StageDef.Monster> monsters) {
-        return new StageDef(id, 1, 1, 13001, 0, 0, 6, 0L, 30, 0, dropId, monsters);
+        return new StageDef(id, 1, 1, 13001, 0, 0, 6, 30, 0, dropId, monsters);
     }
 
     @Test
@@ -1036,9 +1036,9 @@ class SharedConfigTest {
         SharedConfig real = load();
         Map<Integer, StageDef> stages = new LinkedHashMap<>();
         stages.put(901, stage(901, 4242, List.of(new StageDef.Monster(0, 80001, 1))));
-        stages.put(902, new StageDef(902, 1, 2, 13002, 0, 0, 6, 0L, 30, 0, 0,
+        stages.put(902, new StageDef(902, 1, 2, 13002, 0, 0, 6, 30, 0, 0,
                 List.of(new StageDef.Monster(3, 80001, 1), new StageDef.Monster(3, 80002, 1))));
-        stages.put(903, new StageDef(903, 1, 3, 13003, 0, 0, 6, 0L, 30, 0, 0,
+        stages.put(903, new StageDef(903, 1, 3, 13003, 0, 0, 6, 30, 0, 0,
                 List.of(new StageDef.Monster(0, 90001, 1))));
 
         List<String> errors = validateStageTables(null, real.chapters(), stages, real.drops());
@@ -1092,9 +1092,10 @@ class SharedConfigTest {
     void stageOrder() {
         SharedConfig cfg = load();
         List<StageDef> order = cfg.stagesInOrder();
-        assertEquals(List.of(101, 102, 103), order.stream().map(StageDef::id).toList());
+        assertEquals(List.of(101, 102, 103, 201, 202, 203), order.stream().map(StageDef::id).toList());
         assertEquals(null, cfg.previousStage(101));
         assertEquals(102, cfg.previousStage(103).id());
+        assertEquals(103, cfg.previousStage(201).id(), "跨章：第 2 章第 1 关的前一关是第 1 章最后一关");
     }
 
     private static String label(SharedConfig cfg, RoleDef r) {

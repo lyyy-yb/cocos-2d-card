@@ -13,7 +13,7 @@ import java.util.List;
  * @param plotBefore     关前对白词条（PLOT 类型）；0 = 无对白
  * @param plotAfter      关后对白词条；0 = 无对白
  * @param stamina        胜利时扣的体力（失败不扣，00 §3.1 "失败不扣资源"）
- * @param recommendPower 推荐战力，客户端展示用；战力计算器落地前先手填
+ *                       （推荐战力不在这里：由服务端按怪物现算 = 敌方战力，见 BattleService#stageList）
  * @param maxRounds      回合上限；不超过 {@code const.battle.max_rounds}
  * @param firstDropId    首通奖励 drop id；0 = 无
  * @param dropId         每次通关奖励 drop id；0 = 无
@@ -26,7 +26,6 @@ public record StageDef(
         int plotBefore,
         int plotAfter,
         int stamina,
-        long recommendPower,
         int maxRounds,
         int firstDropId,
         int dropId,

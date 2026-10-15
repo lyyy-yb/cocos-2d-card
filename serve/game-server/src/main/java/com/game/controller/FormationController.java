@@ -3,6 +3,7 @@ package com.game.controller;
 import com.game.biz.AuthService;
 import com.game.biz.FormationService;
 import com.game.biz.IdempotentService;
+import com.game.biz.LineupService;
 import com.game.common.ApiResponse;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
@@ -31,13 +32,15 @@ public class FormationController {
     private final IdempotentService idem;
     private final FormationService formation;
     private final IdempotentCodec codec;
+    private final LineupService lineups;
 
     public FormationController(AuthService auth, IdempotentService idem,
-                               FormationService formation, IdempotentCodec codec) {
+                               FormationService formation, IdempotentCodec codec, LineupService lineups) {
         this.auth = auth;
         this.idem = idem;
         this.formation = formation;
         this.codec = codec;
+        this.lineups = lineups;
     }
 
     /** 保存阵容：整段覆盖 9 格。带 rid 走幂等。 */
@@ -64,6 +67,8 @@ public class FormationController {
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("type", type);
             data.put("slots", slots);
+            // 换阵容会改变阵营人头与上阵单位，战力跟着变；顺带回给客户端，省一次请求
+            data.put("power", lineups.refreshPlayerPower(s.playerId()));
             idem.complete(rid, "formation.save", codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {

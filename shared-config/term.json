@@ -145,6 +145,12 @@
     {"id": 12001, "zh": "桃园结义·破黄巾", "exZh": "", "type": "CHAPTER_NAME"},
     {"id": 13001, "zh": "涿郡誓师", "exZh": "", "type": "STAGE_NAME"},
     {"id": 13002, "zh": "大兴山破敌", "exZh": "", "type": "STAGE_NAME"},
-    {"id": 13003, "zh": "青州解围", "exZh": "", "type": "STAGE_NAME"}
+    {"id": 13003, "zh": "青州解围", "exZh": "", "type": "STAGE_NAME"},
+    {"id": 11004, "zh": "西凉铁骑", "exZh": "", "type": "NAME"},
+    {"id": 11005, "zh": "西凉盾卫", "exZh": "", "type": "NAME"},
+    {"id": 12002, "zh": "讨董卓·虎牢关", "exZh": "", "type": "CHAPTER_NAME"},
+    {"id": 13004, "zh": "汜水关", "exZh": "", "type": "STAGE_NAME"},
+    {"id": 13005, "zh": "虎牢关前", "exZh": "", "type": "STAGE_NAME"},
+    {"id": 13006, "zh": "三英战吕布", "exZh": "", "type": "STAGE_NAME"}
   ]
 }

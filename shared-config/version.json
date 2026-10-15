@@ -1,10 +1,10 @@
 {
-  "version": 11,
-  "configVersion": "0.10.0",
+  "version": 12,
+  "configVersion": "0.11.0",
   "sqlVersion": 7,
-  "clientVersion": "0.7.0",
+  "clientVersion": "0.8.0",
   "minClientVersion": "0.1.0",
-  "generatedAt": "2026-10-15T12:00:00+08:00",
+  "generatedAt": "2026-10-15T16:00:00+08:00",
   "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。",
   "tables": {
     "person": {
@@ -13,7 +13,7 @@
     },
     "role": {
       "file": "role.json",
-      "rows": 17
+      "rows": 19
     },
     "skill": {
       "file": "skill.json",
@@ -29,23 +29,23 @@
     },
     "term": {
       "file": "term.json",
-      "rows": 145
+      "rows": 151
     },
     "const": {
       "file": "const.json",
-      "rows": 34
+      "rows": 43
     },
     "chapter": {
       "file": "chapter.json",
-      "rows": 1
+      "rows": 2
     },
     "stage": {
       "file": "stage.json",
-      "rows": 3
+      "rows": 6
     },
     "drop": {
       "file": "drop.json",
-      "rows": 4
+      "rows": 8
     }
   }
 }

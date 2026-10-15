@@ -152,7 +152,15 @@ export class BattleScreen {
         label(panel, win ? '胜利' : '失败', 60, win ? Palette.gold : Palette.accent, 0, 180);
         const rewards = this.result.rewards.map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
         label(panel, win ? (rewards || '无奖励') : '失败不消耗体力', 26, Palette.text, 0, 70);
-        if (this.result.firstClear) {
+        if (!win) {
+            // 可归因（00 §3.1）：战力差摆出来，再给方向——数字都来自服务端，客户端只做比较与文案
+            const mine = this.result.playerPower;
+            const enemy = this.result.enemyPower;
+            label(panel, `我方战力 ${mine}  ·  敌方战力 ${enemy}`, 24, Palette.gold, 0, 20);
+            label(panel, mine < enemy ? '战力不足：去「武将」升级' : '战力已够：试试调整站位或阵营', 22,
+                Palette.dim, 0, -14);
+        }
+        if (win && this.result.firstClear) {
             label(panel, '首次通关', 26, Palette.gold, 0, 20);
         }
         // 校验不一致不影响结算（服务端已结算），但必须让人看见——它说明两端配置或实现分叉了

@@ -70,6 +70,65 @@ class BattleServiceIntegrationTest {
         }
     }
 
+    /**
+     * 新手阵容（君主 + 初始卡）在等级 L 时能否打过某关。等级直接改库：这里只量数值曲线，
+     * 不量升级接口（升级有自己的用例）。体力拉满，避免被体力卡住而误判为"打不过"。
+     */
+    private boolean starterWinsAt(int stageId, int level) {
+        long playerId = readyPlayer();
+        jdbc.update("UPDATE player_card SET level = ? WHERE player_id = ?", level, playerId);
+        jdbc.update("UPDATE wallet SET stamina = 9999 WHERE player_id = ?", playerId);
+        for (com.game.config.StageDef s : config.stagesInOrder()) {
+            if (s.id() == stageId) {
+                break;
+            }
+            jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                    + "SELECT id, server_id, ?, 1 FROM player WHERE id = ?", s.id(), playerId);
+        }
+        return "WIN".equals(battle.challenge(playerId, stageId, rid()).get("result"));
+    }
+
+    /** 最低能打过的等级（扫 1~60），打不过返回 -1。 */
+    private int minWinningLevel(int stageId) {
+        // 逐级扫：每一级都是新玩家（新种子），近似"玩家每升一级重打一次"。
+        // 墙附近胜负受暴击影响大，跳着扫会把运气差当成"这一级打不过"，测试就变得时好时坏
+        for (int lv = 1; lv <= 60; lv++) {
+            if (starterWinsAt(stageId, lv)) {
+                return lv;
+            }
+        }
+        return -1;
+    }
+
+    @Test
+    @DisplayName("卡关曲线：第 1 章 1 级可过；第 2 章逐关抬高；三英战吕布是第一道墙（1 级打不过、可升级打过）")
+    void difficultyCurve() {
+        StringBuilder report = new StringBuilder("MIN_WIN_LEVEL ");
+        java.util.Map<Integer, Integer> min = new java.util.LinkedHashMap<>();
+        for (com.game.config.StageDef s : config.stagesInOrder()) {
+            int lv = minWinningLevel(s.id());
+            min.put(s.id(), lv);
+            report.append(s.id()).append("=").append(lv).append("  ");
+        }
+        System.out.println(report);
+        assertEquals(1, min.get(103), "第 1 章是教学章，1 级就该打通：" + report);
+        assertTrue(min.get(203) > 1, "三英战吕布是第一道墙，1 级不该打得过：" + report);
+        assertTrue(min.get(203) > 0 && min.get(203) <= WALL_MAX_LEVEL,
+                "墙必须能靠升级打过（初始银两 + 前两章收益能升到的等级以内）：" + report);
+        assertTrue(min.get(201) <= min.get(202) && min.get(202) <= min.get(203),
+                "第 2 章难度应逐关不降：" + report);
+    }
+
+    /**
+     * 初始银两 + 第 1、2 章收益够升到的等级（升级花费见 const card.upgrade_silver_*，约 40 级）。
+     * 等级成长目前是线性且平缓的（02 §2.5 设计的是 lv^1.35 曲线，尚未实现），
+     * 墙附近胜负受暴击影响大，所以上限留到 40。
+     */
+    private static final int WALL_MAX_LEVEL = 40;
+
+    @Autowired
+    private com.game.config.SharedConfig config;
+
     @Test
     @DisplayName("再次通关不再发首通奖励，只发常规那份")
     void firstClearRewardOnlyOnce() {
@@ -163,7 +222,7 @@ class BattleServiceIntegrationTest {
         battle.challenge(playerId, 101, rid());
 
         List<Map<String, Object>> list = battle.stageList(playerId);
-        assertEquals(List.of(101, 102, 103), list.stream().map(m -> m.get("stageId")).toList());
+        assertEquals(List.of(101, 102, 103, 201, 202, 203), list.stream().map(m -> m.get("stageId")).toList());
         assertEquals(true, list.get(0).get("cleared"));
         assertEquals(true, list.get(1).get("unlocked"));
         assertEquals(false, list.get(2).get("unlocked"));

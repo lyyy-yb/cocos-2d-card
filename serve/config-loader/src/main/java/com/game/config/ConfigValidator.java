@@ -1006,9 +1006,6 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             if (st.stamina() < 0) {
                 errors.add(at + ": stamina 不能为负");
             }
-            if (st.recommendPower() < 0) {
-                errors.add(at + ": recommendPower 不能为负");
-            }
             if (st.maxRounds() <= 0 || st.maxRounds() > roundCap) {
                 errors.add(at + ": maxRounds 必须在 1~" + roundCap + "（const.battle.max_rounds），实际 "
                         + st.maxRounds());

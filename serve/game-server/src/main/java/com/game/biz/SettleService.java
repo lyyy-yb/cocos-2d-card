@@ -45,6 +45,7 @@ public class SettleService {
     public static final String REASON_GM_GRANT = "GM_GRANT";
     public static final String REASON_BATTLE_REWARD = "BATTLE_REWARD";
     public static final String REASON_SHOP_BUY = "SHOP_BUY";
+    public static final String REASON_CARD_UPGRADE = "CARD_UPGRADE";
 
     private final JdbcTemplate jdbc;
     private final SharedConfig config;

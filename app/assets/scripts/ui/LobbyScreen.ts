@@ -15,6 +15,7 @@ const TABS: [string, string][] = [
 export class LobbyScreen {
     private readonly header: Node;
     private readonly body: Node;
+    private teamPower = 0;
 
     constructor(private readonly root: Node, private readonly nav: { onChallenge: (stageId: number) => void }) {
         rect(root, 750, 1334, Palette.bg);
@@ -25,8 +26,8 @@ export class LobbyScreen {
         });
     }
 
-    show(tab: string): void {
-        this.renderHeader();
+    async show(tab: string): Promise<void> {
+        await this.renderHeader();
         clear(this.body);
         label(this.body, TABS.find(([c]) => c === tab)?.[1] ?? tab, 40, Palette.gold, 0, 440);
         switch (tab) {
@@ -51,8 +52,10 @@ export class LobbyScreen {
         try {
             const p = await GameApi.profile();
             const w = (p.wallet ?? {}) as Record<string, number>;
+            this.teamPower = Number(p.power ?? 0);
+            label(this.header, `战力 ${this.teamPower}`, 30, Palette.gold, 0, 22);
             label(this.header, `元宝 ${w.coin ?? 0}    银两 ${w.silver ?? 0}    体力 ${w.stamina ?? 0}`,
-                26, Palette.text, 0, 0);
+                24, Palette.text, 0, -24);
         } catch (e) {
             label(this.header, '读取资产失败', 26, Palette.accent, 0, 0);
         }
@@ -71,7 +74,10 @@ export class LobbyScreen {
             const status = s.cleared ? `已通关 ×${s.clearCount}` : (s.unlocked ? '可挑战' : '未解锁');
             const row = rect(this.body, 660, 110, s.unlocked ? Palette.panelLight : Palette.panel, 0, y);
             label(row, configService.stageName(s.stageId), 32, Palette.text, -150, 14);
-            label(row, `体力 ${s.stamina}`, 22, Palette.dim, -150, -26);
+            // 推荐战力高于我方时标红：卡关时玩家第一眼就知道差的是不是战力
+            const short = s.recommendPower > this.teamPower && !s.cleared;
+            label(row, `体力 ${s.stamina}   推荐战力 ${s.recommendPower}`, 22,
+                short ? Palette.accent : Palette.dim, -110, -26);
             label(row, status, 26, s.cleared ? Palette.hp : Palette.gold, 200, 0);
             if (s.unlocked) {
                 row.on(Node.EventType.TOUCH_END, () => this.nav.onChallenge(s.stageId));
@@ -85,9 +91,18 @@ export class LobbyScreen {
         cards.forEach((c, i) => {
             const role = configService.role(c.role_id);
             const color = CampColor[role?.camp ?? ''] ?? Palette.panelLight;
-            const row = rect(this.body, 660, 100, color, 0, 360 - i * 120);
-            label(row, `${configService.roleName(c.role_id)}  Lv.${c.level}`, 30, Palette.text, -120, 0);
-            label(row, role ? `${role.profession}  ${role.historyTag}` : '', 22, Palette.text, 200, 0);
+            const row = rect(this.body, 660, 110, color, 0, 360 - i * 130);
+            label(row, `${configService.roleName(c.role_id)}  Lv.${c.level}`, 30, Palette.text, -160, 14);
+            label(row, role ? `${role.profession}  ${role.historyTag}` : '', 20, Palette.text, -160, -26);
+            // 升级花费由服务端给；链接给君主的卡升级时君主一起变强（00 §2.3）
+            button(row, `升级 ${c.upgradeCost ?? ''}银`, 220, 76, 200, 0, async () => {
+                try {
+                    await GameApi.upgradeCard(c.card_uid);
+                    this.show('hero');
+                } catch (e) {
+                    label(this.body, String((e as Error).message), 26, Palette.accent, 0, -400);
+                }
+            }, Palette.accent, 24);
         });
     }
 

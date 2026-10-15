@@ -41,6 +41,15 @@
     { "key": "player.name_max_length", "value": 12, "type": "int", "desc": "角色名最大长度" },
     { "key": "player.initial_card_role_id", "value": 10001, "type": "int", "desc": "新角色赠送的初始人物卡 roleId（武将关羽）：必须是一张真实存在的 HERO 卡" },
     {"key": "battle.base_crit", "value": 1500, "type": "int", "desc": "单位基础暴击率（万分比）。role 表加暴击属性之前所有单位统一取这个值"},
-    {"key": "battle.base_crit_dmg", "value": 5000, "type": "int", "desc": "暴击额外伤害（万分比，5000 = 暴击伤害 150%）。同上，role 表加属性前统一取值"}
+    {"key": "battle.base_crit_dmg", "value": 5000, "type": "int", "desc": "暴击额外伤害（万分比，5000 = 暴击伤害 150%）。同上，role 表加属性前统一取值"},
+    {"key": "power.w_atk", "value": 529000, "type": "long", "desc": "战力权重：攻击（万分比，10000 = ×1）。由 tools/PowerCalibrationMain 用模拟对战反推（2026-10-15：4000 场（一半为玩家阵容 vs 关卡怪物），战力高者胜 83.1%），改属性曲线后要重新校准"},
+    {"key": "power.w_pdef", "value": 750, "type": "long", "desc": "战力权重：物防（万分比），校准同上"},
+    {"key": "power.w_mdef", "value": 2500, "type": "long", "desc": "战力权重：法防（万分比），校准同上"},
+    {"key": "power.w_hp", "value": 10000, "type": "long", "desc": "战力权重：生命（万分比）。校准时的锚点，固定 1 点血 = 1 战力，其余权重相对它调"},
+    {"key": "power.w_spd", "value": 68600, "type": "long", "desc": "战力权重：速度（万分比），校准同上"},
+    {"key": "power.w_skill", "value": 896000000, "type": "long", "desc": "战力权重：每个技能（万分比，即每技能 89600 战力：技能是玩家对小兵的主要优势），校准同上"},
+    {"key": "card.max_level", "value": 100, "type": "int", "desc": "卡牌等级上限（MVP）。君主等级取自链接卡，同受此限"},
+    {"key": "card.upgrade_silver_base", "value": 400, "type": "long", "desc": "卡牌升级银两：从 L 升到 L+1 花 base + step × (L-1)"},
+    {"key": "card.upgrade_silver_step", "value": 80, "type": "long", "desc": "卡牌升级银两的逐级增量，见 card.upgrade_silver_base"}
   ]
 }
