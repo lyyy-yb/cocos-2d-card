@@ -23,6 +23,7 @@
   </modules>
 
   <properties>
+    <surefire.excludedGroups>acceptance</surefire.excludedGroups>
     <java.version>17</java.version>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
@@ -90,6 +91,9 @@
           <version>3.2.5</version>
           <configuration>
             <argLine>-Dfile.encoding=UTF-8</argLine>
+            <!-- 验收机器人（M3AcceptanceTest，抽卡真随机、跑十几秒）不进默认构建；
+                 单独跑：mvn -pl game-server test -Dsurefire.excludedGroups= -Dtest=M3AcceptanceTest -->
+            <excludedGroups>${surefire.excludedGroups}</excludedGroups>
           </configuration>
         </plugin>
         <plugin>

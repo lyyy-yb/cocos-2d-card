@@ -40,6 +40,8 @@ class TaskIntegrationTest {
     @Autowired
     private SharedConfig config;
     @Autowired
+    private FormationService formation;
+    @Autowired
     private JdbcTemplate jdbc;
 
     private static final AtomicLong SEQ = new AtomicLong();
@@ -89,13 +91,12 @@ class TaskIntegrationTest {
         assertEquals(7, progress(p, TaskDef.LORD_LEVEL), "君主等级实时取自链接卡");
 
         assertEquals(0, progress(p, TaskDef.GACHA_DRAWS));
-        clear(p, 103); // 招募开放
+        clear(p, 203); // 招募、快速挂机都在第一道墙之后开放
         gacha.draw(p, 1, 1, rid());
         assertEquals(1, progress(p, TaskDef.GACHA_DRAWS));
 
         clear(p, 101);
         clear(p, 201); // 扫荡开放
-        clear(p, 202); // 快速挂机开放
         assertEquals(0, progress(p, TaskDef.IDLE_CLAIM));
         idle.quick(p, rid());
         idle.quick(p, rid());
@@ -105,8 +106,13 @@ class TaskIntegrationTest {
         battle.sweep(p, 101, 3, rid());
         assertEquals(1, progress(p, TaskDef.SWEEP), "一次扫荡 3 遍算一次操作");
 
-        jdbc.update("UPDATE player SET power = 123 WHERE id = ?", p);
-        assertEquals(123, progress(p, TaskDef.POWER));
+        long linked = jdbc.queryForObject("SELECT linked_card_uid FROM player_lord WHERE player_id = ?", Long.class, p);
+        java.util.List<Object> slots = new java.util.ArrayList<>(java.util.Collections.nCopies(9, null));
+        slots.set(1, linked);
+        slots.set(4, FormationService.LORD_MARK);
+        formation.save(p, FormationService.TYPE_MAIN, slots);
+        jdbc.update("UPDATE player SET power = 0 WHERE id = ?", p); // 库里是旧值
+        assertTrue(progress(p, TaskDef.POWER) > 0, "战力按当前阵容现算，不读库里的旧值");
     }
 
     // ------------------------------------------------------------ 辅助

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 升级与战力（连真库、真实配置）。
  *
- * <p>最重要的一条是 {@link #levelUpBreaksTheWall}：用真实接口、只花初始银两，
+ * <p>最重要的一条是 {@link #levelUpBreaksTheWall}：用真实接口、花掉初始银两加半天挂机的量，
  * 证明第一道墙"卡得住且能靠养成过"——缺了它，墙就可能是死路，而单测各自都绿。
  */
 @SpringBootTest(properties = "game.config-dir=../../shared-config")
@@ -128,7 +128,10 @@ class CardPowerIntegrationTest {
         assertTrue(((Number) first.get("playerPower")).longValue() < ((Number) first.get("enemyPower")).longValue(),
                 "输的时候我方战力应低于敌方——否则战力解释不了这场输赢");
 
-        // 把银两全部花在升级上（初始 + 前五关收益），中途每 5 级试一次
+        // 第一道墙按设计要靠挂机 / 扫荡攒银两再升级（M3 验收：卡 3~12 小时游戏内时间），
+        // 这里直接补一份约半天挂机 + 扫荡的银两，然后全部花在升级上
+        settle.settle(playerId, List.of(new SettleService.Change(SettleService.SILVER, 60000)),
+                SettleService.REASON_GM_GRANT, rid());
         long uid = cardOf(playerId);
         String result = "LOSE";
         int level = 1;
@@ -143,7 +146,7 @@ class CardPowerIntegrationTest {
                 result = (String) battle.challenge(playerId, 203, rid()).get("result");
             }
         }
-        assertEquals("WIN", result, "只靠初始银两 + 前五关收益升级（到 " + level + " 级）仍打不过吕布：墙成了死路");
+        assertEquals("WIN", result, "补足半天挂机的银两升级（到 " + level + " 级）仍打不过吕布：墙成了死路");
     }
 
     // ------------------------------------------------------------ 辅助

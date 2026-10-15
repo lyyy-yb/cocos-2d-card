@@ -30,6 +30,17 @@ class SettleServiceIntegrationTest {
     private SettleService settle;
 
     @Autowired
+    private com.game.config.SharedConfig config;
+
+    private long initialCoin() {
+        return config.requireConst("player.initial_coin");
+    }
+
+    private long initialSilver() {
+        return config.requireConst("player.initial_silver");
+    }
+
+    @Autowired
     private AuthService auth;
 
     @Autowired
@@ -49,8 +60,8 @@ class SettleServiceIntegrationTest {
         long playerId = newPlayer();
         Map<String, Long> wallet = settle.walletOf(playerId);
 
-        assertEquals(3000L, wallet.get(SettleService.COIN), "元宝初始值应取自 const.player.initial_coin");
-        assertEquals(50000L, wallet.get(SettleService.SILVER));
+        assertEquals(initialCoin(), wallet.get(SettleService.COIN), "元宝初始值应取自 const.player.initial_coin");
+        assertEquals(initialSilver(), wallet.get(SettleService.SILVER));
         assertEquals(120L, wallet.get(SettleService.STAMINA));
 
         List<Map<String, Object>> logs = settle.logsOf(playerId, SettleService.SILVER, 10);
@@ -58,7 +69,7 @@ class SettleServiceIntegrationTest {
         Map<String, Object> init = logs.get(0);
         assertEquals(SettleService.REASON_INIT, init.get("reason"));
         assertEquals(0L, ((Number) init.get("balance_before")).longValue(), "首笔流水变动前应为 0");
-        assertEquals(50000L, ((Number) init.get("balance")).longValue());
+        assertEquals(initialSilver(), ((Number) init.get("balance")).longValue());
     }
 
     @Test
@@ -71,7 +82,7 @@ class SettleServiceIntegrationTest {
                 SettleService.REASON_GM_GRANT, null));
 
         assertTrue(e.getMessage().contains("余额不足"), "报错要说清是余额不足，实际: " + e.getMessage());
-        assertEquals(50000L, balance(playerId, SettleService.SILVER), "失败的结算不能改变余额");
+        assertEquals(initialSilver(), balance(playerId, SettleService.SILVER), "失败的结算不能改变余额");
     }
 
     @Test
@@ -87,7 +98,7 @@ class SettleServiceIntegrationTest {
 
         assertEquals(logsBefore, countLogs(playerId),
                 "整笔结算要么全成要么全不成：一条流水都不该留下");
-        assertEquals(3000L, balance(playerId, SettleService.COIN));
+        assertEquals(initialCoin(), balance(playerId, SettleService.COIN));
     }
 
     @Test

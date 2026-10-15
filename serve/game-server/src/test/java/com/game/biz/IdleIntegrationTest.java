@@ -84,8 +84,8 @@ class IdleIntegrationTest {
     void quickIdle() {
         long p = newPlayer();
         clear(p, 101);
-        assertThrows(BizException.class, () -> idle.quick(p, rid()), "快速挂机通关第 5 关才开放");
-        clear(p, 202); // 挂机产出按最远通关关卡：202 = 每小时 10 元宝，4 小时 40
+        assertThrows(BizException.class, () -> idle.quick(p, rid()), "快速挂机通关第一道墙后才开放");
+        clear(p, 203); // 挂机产出按最远通关关卡：203 = 每小时 10 元宝，4 小时 40
         long coin = settle.walletOf(p).get("coin");
         for (int i = 0; i < 3; i++) {
             assertEquals(true, idle.quick(p, rid()).get("free"));

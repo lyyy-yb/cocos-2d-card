@@ -1,6 +1,6 @@
 {
-  "version": 18,
-  "configVersion": "0.17.0",
+  "version": 19,
+  "configVersion": "0.18.0",
   "sqlVersion": 11,
   "clientVersion": "0.14.0",
   "minClientVersion": "0.1.0",

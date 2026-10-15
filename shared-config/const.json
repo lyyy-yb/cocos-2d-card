@@ -32,8 +32,8 @@
     { "key": "minor.playtime_window_start", "value": 20, "type": "int", "desc": "未成年人仅允许游戏时段：起始小时" },
     { "key": "minor.playtime_window_end", "value": 21, "type": "int", "desc": "未成年人仅允许游戏时段：结束小时" },
 
-    { "key": "player.initial_silver", "value": 50000, "type": "long", "desc": "新角色初始银两" },
-    { "key": "player.initial_coin", "value": 3000, "type": "long", "desc": "新角色初始元宝（软货币）" },
+    { "key": "player.initial_silver", "value": 5000, "type": "long", "desc": "新角色初始银两" },
+    { "key": "player.initial_coin", "value": 1500, "type": "long", "desc": "新角色初始元宝（软货币）" },
     { "key": "player.initial_stamina", "value": 120, "type": "int", "desc": "新角色初始体力" },
     { "key": "player.max_stamina", "value": 240, "type": "int", "desc": "体力上限" },
     { "key": "player.name_max_length", "value": 12, "type": "int", "desc": "角色名最大长度" },

@@ -56,7 +56,7 @@ class BattleServiceIntegrationTest {
         // 101：体力 6；首通 drop 1001（元宝 50 / 银两 2000）+ 常规 drop 1002（银两 300）
         assertEquals(before.get("stamina") - 6, after.get("stamina"));
         assertEquals(before.get("coin") + 50, after.get("coin"));
-        assertEquals(before.get("silver") + 2300, after.get("silver"));
+        assertEquals(before.get("silver") + 1300, after.get("silver"), "首通 1000 + 常规 300（drop 1001 / 1002）");
         assertEquals(1, clearCount(playerId, 101));
     }
 
@@ -154,7 +154,10 @@ class BattleServiceIntegrationTest {
         Map<String, Object> lose = teamChallenge(403, TEAM_PHYS, 40);
         assertTrue(((List<?>) lose.get("hints")).contains(BattleService.HINT_NEED_MAGIC),
                 "全物理打重甲输了，提示里必须有「缺法术」：" + lose.get("hints"));
-        assertTrue(teamWins(403, TEAM_MIXED, 35, 6) >= 5, "带三名法术的阵容 35 级还打不过，墙成了数值墙");
+        // 2026-10-15 M3 验收后第 4 章敌人抬到 28 / 31 / 38 级（原 22 / 24 / 26 低于第 3 章，等级曲线是倒的）：
+        // 三法术阵容约 45~50 级可过，全物理要到 55~60 级
+        assertTrue(teamWins(403, TEAM_MIXED, 35, 6) <= 1, "三法术阵容 35 级就能过，第二道墙卡不住（M3 验收）");
+        assertTrue(teamWins(403, TEAM_MIXED, 50, 6) >= 5, "带三名法术的阵容 50 级还打不过，墙成了数值墙");
     }
 
     @Test
@@ -165,6 +168,7 @@ class BattleServiceIntegrationTest {
             assertTrue(teamWins(stage, TEAM_MIXED, 35, 3) >= 2, "三法术阵容 35 级打不过 " + stage);
         }
     }
+
 
     /** 最低能打过的等级（扫 1~60），打不过返回 -1。 */
     private int minWinningLevel(int stageId) {

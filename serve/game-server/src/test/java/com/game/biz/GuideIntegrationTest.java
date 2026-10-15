@@ -47,13 +47,13 @@ class GuideIntegrationTest {
         long p = newPlayer();
         BizException e = assertThrows(BizException.class, () -> gacha.draw(p, 1, 1, rid()));
         assertEquals(ErrorCode.FEATURE_LOCKED, e.code());
-        assertTrue(e.getMessage().contains("青州解围"), "提示要说清通关哪一关：" + e.getMessage());
+        assertTrue(e.getMessage().contains("三英战吕布"), "提示要说清通关哪一关：" + e.getMessage());
         long uid = jdbc.queryForObject("SELECT linked_card_uid FROM player_lord WHERE player_id = ?", Long.class, p);
         assertThrows(BizException.class, () -> cards.upgrade(p, uid, rid()));
 
         clear(p, 102);
         assertEquals(2, cards.upgrade(p, uid, rid()).get("level"), "通关第 2 关后升级开放");
-        clear(p, 103);
+        clear(p, 203); // 招募在第一道墙之后开放
         gacha.draw(p, 1, 1, rid());
     }
 

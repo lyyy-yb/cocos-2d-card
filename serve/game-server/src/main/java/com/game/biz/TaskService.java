@@ -30,8 +30,11 @@ public class TaskService {
     private final SharedConfig config;
     private final SettleService settle;
     private final FormationService formations;
+    private final LineupService lineups;
 
-    public TaskService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, FormationService formations) {
+    public TaskService(JdbcTemplate jdbc, SharedConfig config, SettleService settle, FormationService formations,
+                       LineupService lineups) {
+        this.lineups = lineups;
         this.jdbc = jdbc;
         this.config = config;
         this.settle = settle;
@@ -110,7 +113,8 @@ public class TaskService {
                     + "WHERE player_id = ? AND stage_id = ? AND clear_count > 0", playerId, t.target()) > 0 ? 1 : 0;
             case TaskDef.LORD_LEVEL -> count("SELECT COALESCE(MAX(c.level), 0) FROM player_lord l "
                     + "JOIN player_card c ON c.card_uid = l.linked_card_uid WHERE l.player_id = ?", playerId);
-            case TaskDef.POWER -> count("SELECT power FROM player WHERE id = ?", playerId);
+            // 现算并落库：player.power 只在升级时刷新，抽卡 / 换阵后读库会是旧值（M3 验收机器人发现，新号甚至是 0）
+            case TaskDef.POWER -> lineups.refreshPlayerPower(playerId);
             case TaskDef.GACHA_DRAWS -> count("SELECT COALESCE(SUM(total_draws), 0) FROM player_gacha "
                     + "WHERE player_id = ?", playerId);
             case TaskDef.LINEUP_SIZE -> formations.load(playerId, FormationService.TYPE_MAIN).stream()
