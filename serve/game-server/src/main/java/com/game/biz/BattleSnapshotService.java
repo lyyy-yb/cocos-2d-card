@@ -102,7 +102,7 @@ public class BattleSnapshotService {
         if (r == null) {
             throw new IllegalArgumentException("role 不存在: " + roleId);
         }
-        RoleDef.Stats stats = r.statsAt(level);
+        RoleDef.Stats stats = config.statsAt(r, level);
         return CampDef.apply(stats.atk(), config.campBonus(camp, sameCampCount).atkPct());
     }
 }

@@ -167,7 +167,7 @@ public class LineupService {
 
     private Member member(int slot, RoleDef role, int cardId, int level, String camp,
                           int[] skills, boolean lord) {
-        RoleDef.Stats st = role.statsAt(level);
+        RoleDef.Stats st = config.statsAt(role, level);
         BattleSnapshotService.RawUnit raw = new BattleSnapshotService.RawUnit(slot, cardId,
                 st.hp(), st.atk(), st.pdef(), st.mdef(), st.spd(),
                 config.requireConst("battle.base_crit"), config.requireConst("battle.base_crit_dmg"),

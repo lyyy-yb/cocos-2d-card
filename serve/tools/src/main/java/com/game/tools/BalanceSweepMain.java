@@ -205,7 +205,7 @@ public final class BalanceSweepMain {
         List<UnitDef> out = new ArrayList<>();
         int i = 0;
         for (RoleDef r : roles) {
-            RoleDef.Stats s = r.statsAt(level);
+            RoleDef.Stats s = cfg.statsAt(r, level);
             int[] skillIds = r.skills().stream().mapToInt(Integer::intValue).toArray();
             out.add(UnitDef.builder()
                     .side(side)
@@ -231,7 +231,7 @@ public final class BalanceSweepMain {
         System.out.printf("  %-6s %-11s %-8s %8s %8s %8s%n",
                 "id", "职业", "伤害类型", "pdef", "mdef", "合计");
         for (RoleDef r : cfg.roles().values()) {
-            RoleDef.Stats s = r.statsAt(1);
+            RoleDef.Stats s = cfg.statsAt(r, 1);
             System.out.printf("  %-6d %-11s %-8s %8d %8d %8d%n",
                     r.id(), r.profession(), r.defaultDamageType(),
                     s.pdef(), s.mdef(), s.pdef() + s.mdef());

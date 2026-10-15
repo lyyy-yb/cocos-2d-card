@@ -120,11 +120,11 @@ class BattleServiceIntegrationTest {
     }
 
     /**
-     * 初始银两 + 第 1、2 章收益够升到的等级（升级花费见 const card.upgrade_silver_*，约 40 级）。
-     * 等级成长目前是线性且平缓的（02 §2.5 设计的是 lv^1.35 曲线，尚未实现），
-     * 墙附近胜负受暴击影响大，所以上限留到 40。
+     * 初始银两 + 墙前各关首通收益够升到的等级（升级花费见 const card.upgrade_silver_*，约 37 级）。
+     * 等级成长已换成 02 §2.5 的 (lv−1)^1.35 曲线：墙在 20 级还打不过、37 级约 95%（200 种子实测），
+     * 胜负主要由等级而不是暴击运气决定，所以上限收紧到预算本身——超过它，墙就成了只能刷的死路。
      */
-    private static final int WALL_MAX_LEVEL = 40;
+    private static final int WALL_MAX_LEVEL = 37;
 
     @Autowired
     private com.game.config.SharedConfig config;

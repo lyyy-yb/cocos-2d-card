@@ -138,7 +138,7 @@ public final class PowerCalibrationMain {
         for (int i = 0; i < count; i++) {
             RoleDef r = left.remove(gen.nextInt(left.size()));
             int level = Math.max(1, baseLevel + gen.nextInt(11) - 5);
-            RoleDef.Stats s = r.statsAt(level);
+            RoleDef.Stats s = cfg.statsAt(r, level);
             out.add(UnitDef.builder().side(side).slot(slots.remove(gen.nextInt(slots.size()))).cardId(r.id())
                     .maxHp(s.hp()).atk(s.atk()).pdef(s.pdef()).mdef(s.mdef()).spd(s.spd())
                     .crit(cfg.requireConst("battle.base_crit")).critDmg(cfg.requireConst("battle.base_crit_dmg"))

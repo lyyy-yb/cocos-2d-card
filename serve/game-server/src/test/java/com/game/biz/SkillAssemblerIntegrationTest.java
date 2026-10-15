@@ -202,7 +202,7 @@ class SkillAssemblerIntegrationTest {
                 for (int k = 0; k < count; k++) {
                     com.game.config.RoleDef r = pool.remove(gen.nextInt(pool.size()));
                     int slot = slots.remove(gen.nextInt(slots.size()));
-                    com.game.config.RoleDef.Stats s = r.statsAt(1 + gen.nextInt(60));
+                    com.game.config.RoleDef.Stats s = config.statsAt(r, 1 + gen.nextInt(60));
                     units.add(UnitDef.builder().side(side).slot(slot).cardId(r.id())
                             .maxHp(s.hp()).atk(s.atk()).pdef(s.pdef()).mdef(s.mdef()).spd(s.spd())
                             .crit(1500).critDmg(5000).atkCoef(10000)

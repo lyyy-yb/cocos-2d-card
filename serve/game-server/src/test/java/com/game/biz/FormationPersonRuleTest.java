@@ -44,7 +44,7 @@ class FormationPersonRuleTest {
                 10111, base.personId(), RoleDef.V_GOD,
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 "HERO", base.rarity(), "GOD", base.profession(), "虚构",
-                base.base(), base.growth(), base.skills(),
+                base.base(), base.skills(),
                 0, null, base.rarityColor(), base.art());
 
         Map<Integer, RoleDef> roles = new LinkedHashMap<>(real.roles());

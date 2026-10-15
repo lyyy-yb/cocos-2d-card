@@ -105,6 +105,7 @@ public final class ConfigValidator {
         validateSkills(errors, cfg);
         validatePersons(errors, cfg);
         validateRoles(errors, cfg);
+        validateGrowthCurve(errors, cfg);
         validateCamps(errors, cfg);
         validateDrops(errors, cfg);
         validateChapters(errors, cfg);
@@ -247,6 +248,58 @@ public final class ConfigValidator {
             }
             if (isBlank(c.desc())) {
                 errors.add(at + ": desc 不能为空。常量半年后没人敢改就是因为没写为什么是这个数");
+            }
+        }
+    }
+
+    /**
+     * 等级成长曲线（02 §2.5）。
+     *
+     * <p>在这里把曲线真的建一遍，并把每张卡从 1 级算到满级：缺 key、指数不合理、
+     * 满级溢出都在启动时炸，而不是在某个玩家升到 90 级那天炸。
+     * const 表整张为空只出现在单测夹具里（线上有行数校验兜着），那时跳过。
+     */
+    private void validateGrowthCurve(List<String> errors, SharedConfig cfg) {
+        if (cfg.consts().isEmpty()) {
+            return;
+        }
+        GrowthCurve curve;
+        try {
+            int num = cfg.requireConstInt("growth.exp_num");
+            int den = cfg.requireConstInt("growth.exp_den");
+            // 指数限定在 [1, 2]：小于 1 是「前期陡后期平」，与设计相反；大于 2 后期会爆数值
+            if (den <= 0 || num < den || num > 2 * den || den > 100) {
+                errors.add("const growth.exp_num/exp_den: 指数必须在 1~2 之间且分母 ≤100，实际 "
+                        + num + "/" + den);
+                return;
+            }
+            for (String k : new String[] {"growth.k_hp", "growth.k_atk", "growth.k_pdef", "growth.k_mdef"}) {
+                if (cfg.requireConst(k) <= 0) {
+                    errors.add("const " + k + ": 必须为正，否则这项属性永远不随等级成长");
+                }
+            }
+            curve = cfg.growthCurve();
+        } catch (RuntimeException e) {
+            errors.add("成长曲线（const growth.*）无法构造：" + e.getMessage());
+            return;
+        }
+        for (RoleDef r : cfg.roles().values()) {
+            if (r.base() == null) {
+                continue;
+            }
+            try {
+                RoleDef.Stats prev = r.statsAt(1, curve);
+                for (int lv = 2; lv <= curve.maxLevel(); lv++) {
+                    RoleDef.Stats s = r.statsAt(lv, curve);
+                    if (s.hp() < prev.hp() || s.atk() < prev.atk() || s.pdef() < prev.pdef()
+                            || s.mdef() < prev.mdef() || s.spd() < prev.spd()) {
+                        errors.add("role id=" + r.id() + ": " + lv + " 级属性低于 " + (lv - 1) + " 级（成长曲线非单调）");
+                        break;
+                    }
+                    prev = s;
+                }
+            } catch (ArithmeticException e) {
+                errors.add("role id=" + r.id() + ": 满级属性溢出 long（base 或 growth.k_* 过大）");
             }
         }
     }
@@ -618,9 +671,6 @@ private void validateRoleVersion(List<String> errors, String at, String who,
                         + "（防御已拆成物防/法防，缺一个就等于某类伤害完全不受减免）");
             }
             validateDefenseSpread(errors, at, who, r);
-            if (r.growth() == null || r.growth().hp() <= 0 || r.growth().atk() <= 0) {
-                errors.add(at + " (" + who + "): growth.hp 与 growth.atk 必须为正数");
-            }
             if (r.art() == null || isBlank(r.art().icon())) {
                 errors.add(at + " (" + who + "): art.icon 不能为空");
             }

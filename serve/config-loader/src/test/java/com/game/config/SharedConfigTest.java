@@ -261,7 +261,7 @@ class SharedConfigTest {
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 leaky.roleType(), leaky.rarity(),
                 "蜀国阵营", leaky.profession(), leaky.historyTag(),
-                leaky.base(), leaky.growth(), leaky.skills(),
+                leaky.base(), leaky.skills(),
                 leaky.pointsPerLevel(), leaky.pointValue(), leaky.rarityColor(), leaky.art());
 
         List<String> errors = validateOnly(broken);
@@ -310,7 +310,7 @@ class SharedConfigTest {
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 ghost.roleType(), ghost.rarity(), ghost.camp(),
                 ghost.profession(), ghost.historyTag(),
-                ghost.base(), ghost.growth(), ghost.skills(),
+                ghost.base(), ghost.skills(),
                 ghost.pointsPerLevel(), ghost.pointValue(), ghost.rarityColor(), ghost.art());
 
         List<String> errors = validateOnly(broken);
@@ -328,7 +328,7 @@ class SharedConfigTest {
         return new RoleDef(b.id(), personId, version,
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 b.roleType(), b.rarity(), b.camp(), b.profession(), historyTag,
-                b.base(), b.growth(), b.skills(),
+                b.base(), b.skills(),
                 b.pointsPerLevel(), b.pointValue(), b.rarityColor(), b.art());
     }
 
@@ -337,7 +337,7 @@ class SharedConfigTest {
         RoleDef b = lordRow("WARRIOR");
         return new RoleDef(b.id(), b.personId(), b.version(), nameTerm, bioTerm,
                 b.roleType(), b.rarity(), b.camp(), b.profession(), b.historyTag(),
-                b.base(), b.growth(), b.skills(), b.pointsPerLevel(), b.pointValue(),
+                b.base(), b.skills(), b.pointsPerLevel(), b.pointValue(),
                 b.rarityColor(), b.art());
     }
 
@@ -401,7 +401,7 @@ class SharedConfigTest {
         RoleDef broken = new RoleDef(b.id(), b.personId(), b.version(),
                 10001, 40001,
                 b.roleType(), b.rarity(), b.camp(), b.profession(), b.historyTag(),
-                b.base(), b.growth(), b.skills(),
+                b.base(), b.skills(),
                 b.pointsPerLevel(), b.pointValue(), b.rarityColor(), b.art());
 
         List<String> errors = validateOnly(broken);
@@ -529,7 +529,7 @@ class SharedConfigTest {
                 src.nameTerm(), src.bioTerm(),
                 src.roleType(), rarity, camp,
                 src.profession(), src.historyTag(),
-                src.base(), src.growth(), skills, pointsPerLevel, pv,
+                src.base(), skills, pointsPerLevel, pv,
                 src.rarityColor(), src.art());
     }
 
@@ -599,7 +599,7 @@ class SharedConfigTest {
         RoleDef broken = new RoleDef(src.id(), src.personId(), src.version(),
                 src.nameTerm(), src.bioTerm(), "KING",
                 src.rarity(), src.camp(), src.profession(), src.historyTag(),
-                src.base(), src.growth(), src.skills(), src.pointsPerLevel(), src.pointValue(),
+                src.base(), src.skills(), src.pointsPerLevel(), src.pointValue(),
                 src.rarityColor(), src.art());
 
         List<String> errors = validateWithRoles(Map.of(src.id(), broken));
@@ -616,7 +616,7 @@ class SharedConfigTest {
         RoleDef broken = new RoleDef(ok.id(), ok.personId(), ok.version(),
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 ok.roleType(), ok.rarity(), ok.camp(), ok.profession(), ok.historyTag(),
-                ok.base(), ok.growth(), ok.skills(), 5,
+                ok.base(), ok.skills(), 5,
                 new RoleDef.PointValue(120, 12, 10, 10, 1), ok.rarityColor(), ok.art());
 
         List<String> errors = validateOnly(broken);
@@ -636,7 +636,7 @@ class SharedConfigTest {
                 ok.roleType(), ok.rarity(), ok.camp(), ok.profession(), ok.historyTag(),
                 new RoleDef.Stats(ok.base().hp(), ok.base().atk(), ok.base().pdef(), 0L,
                         ok.base().spd()),
-                ok.growth(), ok.skills(), 0, null, ok.rarityColor(), ok.art());
+                ok.skills(), 0, null, ok.rarityColor(), ok.art());
 
         List<String> errors = validateOnly(zeroMdef);
 
@@ -863,7 +863,7 @@ class SharedConfigTest {
         RoleDef broken = new RoleDef(ok.id(), ok.personId(), ok.version(),
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 ok.roleType(), ok.rarity(), ok.camp(), ok.profession(), null,
-                ok.base(), ok.growth(), ok.skills(),
+                ok.base(), ok.skills(),
                 ok.pointsPerLevel(), ok.pointValue(), ok.rarityColor(), ok.art());
 
         List<String> errors = validateOnly(broken);
@@ -879,13 +879,11 @@ class SharedConfigTest {
         RoleDef noTag = new RoleDef(90010, 10001, "HERO", RoleDef.NO_TERM, RoleDef.NO_TERM,
                 "HERO", 9, "", "NOPE",
                 null, new RoleDef.Stats(0, 0, 0, 0, 0),
-                new RoleDef.Growth(0, 0, 0, 0, 0),
                 List.of(), 0, null, "#FFFFFF",
                 null);
         RoleDef noTag2 = new RoleDef(90011, 10003, "HERO", RoleDef.NO_TERM, RoleDef.NO_TERM,
                 "HERO", 2, "SHU", "WARRIOR",
                 "胡说", new RoleDef.Stats(100, 100, 1, 1, 0),
-                new RoleDef.Growth(1, 1, 1, 1, 0),
                 List.of(88888, 0, 88888, 88888), 0, null, "#FFFFFF",
                 new RoleDef.Art("", "", true));
 
@@ -952,7 +950,6 @@ class SharedConfigTest {
                 "HERO", 5, camp, profession,
                 "正史",
                 new RoleDef.Stats(10000, 2000, pdef, 1600 - pdef, 100),
-                new RoleDef.Growth(50, 30, 12, 12, 2),
                 skills, 0, null, "#FFFFFF",
                 new RoleDef.Art("t", "t", true));
     }
@@ -974,7 +971,7 @@ class SharedConfigTest {
         return new RoleDef(b.id(), b.personId(), b.version(),
                 RoleDef.NO_TERM, RoleDef.NO_TERM,
                 b.roleType(), b.rarity(), b.camp(), b.profession(), b.historyTag(),
-                base, b.growth(), b.skills(),
+                base, b.skills(),
                 b.pointsPerLevel(), b.pointValue(), b.rarityColor(), b.art());
     }
 
@@ -1073,7 +1070,7 @@ class SharedConfigTest {
         RoleDef mob = real.requireRole(80001);
         RoleDef bad = new RoleDef(mob.id(), 501, mob.version(), mob.nameTerm(), mob.bioTerm(),
                 mob.roleType(), mob.rarity(), "ANY", mob.profession(), "演义", mob.base(),
-                mob.growth(), mob.skills(), mob.pointsPerLevel(), mob.pointValue(),
+                mob.skills(), mob.pointsPerLevel(), mob.pointValue(),
                 mob.rarityColor(), mob.art());
         Map<Integer, RoleDef> roles = new LinkedHashMap<>(real.roles());
         roles.put(bad.id(), bad);

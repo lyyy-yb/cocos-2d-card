@@ -31,6 +31,8 @@ public final class SharedConfig {
     private final Map<Integer, DropDef> drops;
     /** 全部关卡按推关顺序（章节 order → 章内 order）排好，一次算完。 */
     private final List<StageDef> stageOrder;
+    /** 惰性构造；不可变对象，多线程下重复构造一次也无害，所以不加锁。 */
+    private volatile GrowthCurve growthCurve;
 
     SharedConfig(ConfigVersion version,
                  Map<Integer, PersonDef> persons,
@@ -269,6 +271,26 @@ public final class SharedConfig {
                     "常量 " + key + " 声明类型为 " + c.type() + "，调用方按 int 使用");
         }
         return Math.toIntExact(c.value());
+    }
+
+    /**
+     * 等级成长曲线（02 §2.5），首次取用时由 const 表构造。
+     *
+     * <p>不在构造器里建：单测会造不带 const 表的配置，而它们大多用不到等级成长。
+     * 线上配置由校验器在启动时就建一次（缺 key / 溢出都在那里炸），不会拖到第一场战斗。
+     */
+    public GrowthCurve growthCurve() {
+        GrowthCurve c = growthCurve;
+        if (c == null) {
+            c = GrowthCurve.from(this);
+            growthCurve = c;
+        }
+        return c;
+    }
+
+    /** 某张卡在某等级的属性。全项目算等级属性只走这一个入口。 */
+    public RoleDef.Stats statsAt(RoleDef role, int level) {
+        return role.statsAt(level, growthCurve());
     }
 
     public Map<String, ConstDef> consts() {

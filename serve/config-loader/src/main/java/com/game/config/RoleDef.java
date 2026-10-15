@@ -66,7 +66,6 @@ public record RoleDef(
         String profession,
         String historyTag,
         Stats base,
-        Growth growth,
         List<Integer> skills,
         int pointsPerLevel,
         PointValue pointValue,
@@ -177,9 +176,6 @@ public record RoleDef(
     public record Stats(long hp, long atk, long pdef, long mdef, long spd) {
     }
 
-    public record Growth(long hp, long atk, long pdef, long mdef, long spd) {
-    }
-
     /**
      * 潜能点单价（仅君主模板行用）。
      *
@@ -201,19 +197,14 @@ public record RoleDef(
     }
 
     /**
-     * 按等级计算属性：base + growth * (level - 1)。
+     * 按等级计算属性，曲线见 {@link GrowthCurve}（02 §2.5）。曲线参数在 const 表，
+     * 所以这里必须传进来——业务代码走 {@link SharedConfig#statsAt}。
      *
      * <p>防御已拆成 {@code pdef} 物防 / {@code mdef} 法防（02 §2.1）：
      * 打哪种防御由**技能的伤害类型**决定，不由这张卡的职业决定——
      * 同一张武将卡完全可能带一个法术技能。职业只提供默认口径，供配表自检用。
      */
-    public Stats statsAt(int level) {
-        long lv = level - 1L;
-        return new Stats(
-                base.hp() + growth.hp() * lv,
-                base.atk() + growth.atk() * lv,
-                base.pdef() + growth.pdef() * lv,
-                base.mdef() + growth.mdef() * lv,
-                base.spd() + growth.spd() * lv);
+    public Stats statsAt(int level, GrowthCurve curve) {
+        return curve.statsAt(base, level);
     }
 }

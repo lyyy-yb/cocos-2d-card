@@ -36,7 +36,6 @@ export interface RoleDef {
     /** 出处标注（正史/演义/虚构），图鉴与文案必须展示 */
     historyTag: string;
     base: { hp: number; atk: number; pdef: number; mdef: number; spd: number };
-    growth: { hp: number; atk: number; pdef: number; mdef: number; spd: number };
     /** 固定 4 槽，下标即装配位置：0/1 主动技，2/3 被动技；0 = 空槽 */
     skills: number[];
     rarityColor: string;

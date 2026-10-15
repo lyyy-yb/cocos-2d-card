@@ -143,7 +143,7 @@ public final class BattleDumpMain {
     private static UnitDef fromRole(com.game.config.SharedConfig cfg, int side, int slot,
                                     int roleId, int cardId, int[] skillIds) {
         com.game.config.RoleDef r = cfg.requireRole(roleId);
-        com.game.config.RoleDef.Stats s = r.statsAt(1);
+        com.game.config.RoleDef.Stats s = cfg.statsAt(r, 1);
         return UnitDef.builder()
                 .side(side).slot(slot).cardId(cardId)
                 .maxHp(s.hp()).atk(s.atk()).pdef(s.pdef()).mdef(s.mdef()).spd(s.spd())

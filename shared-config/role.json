@@ -15,13 +15,6 @@
         "mdef": 1105,
         "spd": 100
       },
-      "growth": {
-        "hp": 95,
-        "atk": 32,
-        "pdef": 25,
-        "mdef": 19,
-        "spd": 2
-      },
       "skills": [
         20001,
         20101,
@@ -50,13 +43,6 @@
         "pdef": 1035,
         "mdef": 765,
         "spd": 95
-      },
-      "growth": {
-        "hp": 80,
-        "atk": 40,
-        "pdef": 17,
-        "mdef": 13,
-        "spd": 2
       },
       "skills": [
         20002,
@@ -87,13 +73,6 @@
         "mdef": 807,
         "spd": 125
       },
-      "growth": {
-        "hp": 72,
-        "atk": 46,
-        "pdef": 18,
-        "mdef": 14,
-        "spd": 3
-      },
       "skills": [
         20003,
         20121,
@@ -122,13 +101,6 @@
         "pdef": 723,
         "mdef": 977,
         "spd": 110
-      },
-      "growth": {
-        "hp": 65,
-        "atk": 38,
-        "pdef": 12,
-        "mdef": 16,
-        "spd": 3
       },
       "skills": [
         20004,
@@ -159,13 +131,6 @@
         "mdef": 977,
         "spd": 105
       },
-      "growth": {
-        "hp": 88,
-        "atk": 35,
-        "pdef": 23,
-        "mdef": 17,
-        "spd": 2
-      },
       "skills": [
         20005,
         20141,
@@ -194,13 +159,6 @@
         "pdef": 1667,
         "mdef": 1233,
         "spd": 88
-      },
-      "growth": {
-        "hp": 100,
-        "atk": 26,
-        "pdef": 29,
-        "mdef": 21,
-        "spd": 1
       },
       "skills": [
         20151,
@@ -231,13 +189,6 @@
         "mdef": 1035,
         "spd": 108
       },
-      "growth": {
-        "hp": 68,
-        "atk": 41,
-        "pdef": 13,
-        "mdef": 17,
-        "spd": 3
-      },
       "skills": [
         20007,
         20161,
@@ -266,13 +217,6 @@
         "pdef": 1150,
         "mdef": 850,
         "spd": 115
-      },
-      "growth": {
-        "hp": 90,
-        "atk": 52,
-        "pdef": 20,
-        "mdef": 14,
-        "spd": 3
       },
       "skills": [
         20008,
@@ -303,13 +247,6 @@
         "mdef": 943,
         "spd": 120
       },
-      "growth": {
-        "hp": 63,
-        "atk": 33,
-        "pdef": 11,
-        "mdef": 15,
-        "spd": 4
-      },
       "skills": [
         20009,
         20181,
@@ -339,13 +276,6 @@
         "mdef": 1012,
         "spd": 105
       },
-      "growth": {
-        "hp": 70,
-        "atk": 29,
-        "pdef": 13,
-        "mdef": 17,
-        "spd": 2
-      },
       "skills": [
         20010,
         20191,
@@ -374,13 +304,6 @@
         "pdef": 1380,
         "mdef": 1020,
         "spd": 100
-      },
-      "growth": {
-        "hp": 80,
-        "atk": 30,
-        "pdef": 21,
-        "mdef": 15,
-        "spd": 2
       },
       "skills": [
         0,
@@ -421,13 +344,6 @@
         "mdef": 1035,
         "spd": 110
       },
-      "growth": {
-        "hp": 65,
-        "atk": 36,
-        "pdef": 12,
-        "mdef": 16,
-        "spd": 3
-      },
       "skills": [
         0,
         0,
@@ -466,13 +382,6 @@
         "pdef": 808,
         "mdef": 1092,
         "spd": 115
-      },
-      "growth": {
-        "hp": 66,
-        "atk": 28,
-        "pdef": 13,
-        "mdef": 17,
-        "spd": 3
       },
       "skills": [
         0,
@@ -513,13 +422,6 @@
         "mdef": 1275,
         "spd": 92
       },
-      "growth": {
-        "hp": 95,
-        "atk": 22,
-        "pdef": 30,
-        "mdef": 22,
-        "spd": 2
-      },
       "skills": [
         0,
         0,
@@ -545,10 +447,10 @@
       "nameTerm": 90004,
       "bioTerm": 40014
     },
-    {"id": 80001, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 7000, "atk": 1100, "pdef": 600, "mdef": 450, "spd": 90}, "growth": {"hp": 70, "atk": 11, "pdef": 6, "mdef": 4, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80001", "battle": "mob_80001_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0},
-    {"id": 80002, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 5200, "atk": 1250, "pdef": 380, "mdef": 560, "spd": 95}, "growth": {"hp": 52, "atk": 13, "pdef": 4, "mdef": 6, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80002", "battle": "mob_80002_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0},
-    {"id": 80003, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 12000, "atk": 1300, "pdef": 900, "mdef": 700, "spd": 85}, "growth": {"hp": 120, "atk": 13, "pdef": 9, "mdef": 7, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80003", "battle": "mob_80003_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0},
-    {"id": 80004, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 9000, "atk": 1500, "pdef": 760, "mdef": 560, "spd": 105}, "growth": {"hp": 90, "atk": 15, "pdef": 8, "mdef": 6, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80004", "battle": "mob_80004_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0},
-    {"id": 80005, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 15000, "atk": 1200, "pdef": 1150, "mdef": 850, "spd": 80}, "growth": {"hp": 150, "atk": 12, "pdef": 12, "mdef": 8, "spd": 1}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80005", "battle": "mob_80005_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0}
+    {"id": 80001, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 7000, "atk": 1100, "pdef": 600, "mdef": 450, "spd": 90}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80001", "battle": "mob_80001_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0},
+    {"id": 80002, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 5200, "atk": 1250, "pdef": 380, "mdef": 560, "spd": 95}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80002", "battle": "mob_80002_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0},
+    {"id": 80003, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 12000, "atk": 1300, "pdef": 900, "mdef": 700, "spd": 85}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80003", "battle": "mob_80003_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0},
+    {"id": 80004, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 9000, "atk": 1500, "pdef": 760, "mdef": 560, "spd": 105}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80004", "battle": "mob_80004_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0},
+    {"id": 80005, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 15000, "atk": 1200, "pdef": 1150, "mdef": 850, "spd": 80}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80005", "battle": "mob_80005_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0}
   ]
 }

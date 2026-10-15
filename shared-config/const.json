@@ -6,7 +6,7 @@
     { "key": "battle.trigger_depth_limit", "value": 3, "type": "int", "desc": "触发链深度上限：反击不能再触发反击" },
     { "key": "battle.scale", "value": 10000, "type": "int", "desc": "万分比基数" },
 
-    { "key": "battle.def_const", "value": 20000, "type": "long", "desc": "防御常数 K：减伤 = def/(def+K)。K 越大越难堆高减伤（物防法防共用同一个 K；拆分防御只是让两者能分别成长，减伤模型不变）" },
+    { "key": "battle.def_const", "value": 20000, "type": "long", "desc": "防御常数 K：减伤 = def/(def+K)。K 越大越难堆高减伤（物防法防共用同一个 K；拆分防御只是让两者能分别成长，减伤模型不变）。2026-10-15 评估：典型防御下减伤仅 3%~8%，防御几乎不影响胜负；改小会动全部伤害节奏，留待物法防配平下一轮（04 §9）" },
     { "key": "battle.damage_variance_pct", "value": 500, "type": "int", "desc": "伤害浮动上限，万分比（500 = ±5%）" },
     { "key": "battle.crit_variance_pct", "value": 300, "type": "int", "desc": "暴击倍率浮动，万分比" },
     { "key": "battle.min_damage", "value": 1, "type": "long", "desc": "伤害下限，保证溢防时也能掉血" },
@@ -42,7 +42,7 @@
     { "key": "player.initial_card_role_id", "value": 10001, "type": "int", "desc": "新角色赠送的初始人物卡 roleId（武将关羽）：必须是一张真实存在的 HERO 卡" },
     {"key": "battle.base_crit", "value": 1500, "type": "int", "desc": "单位基础暴击率（万分比）。role 表加暴击属性之前所有单位统一取这个值"},
     {"key": "battle.base_crit_dmg", "value": 5000, "type": "int", "desc": "暴击额外伤害（万分比，5000 = 暴击伤害 150%）。同上，role 表加属性前统一取值"},
-    {"key": "power.w_atk", "value": 529000, "type": "long", "desc": "战力权重：攻击（万分比，10000 = ×1）。由 tools/PowerCalibrationMain 用模拟对战反推（2026-10-15：4000 场（一半为玩家阵容 vs 关卡怪物），战力高者胜 83.1%），改属性曲线后要重新校准"},
+    {"key": "power.w_atk", "value": 608350, "type": "long", "desc": "战力权重：攻击（万分比，10000 = ×1）。由 tools/PowerCalibrationMain 用模拟对战反推（2026-10-15 换成 lv^1.35 成长曲线后重校：4000 场（一半为玩家阵容 vs 关卡怪物），战力高者胜 83.9%；只有攻击权重有变化，其余权重搜索不动），改属性曲线后要重新校准"},
     {"key": "power.w_pdef", "value": 750, "type": "long", "desc": "战力权重：物防（万分比），校准同上"},
     {"key": "power.w_mdef", "value": 2500, "type": "long", "desc": "战力权重：法防（万分比），校准同上"},
     {"key": "power.w_hp", "value": 10000, "type": "long", "desc": "战力权重：生命（万分比）。校准时的锚点，固定 1 点血 = 1 战力，其余权重相对它调"},
@@ -50,6 +50,13 @@
     {"key": "power.w_skill", "value": 896000000, "type": "long", "desc": "战力权重：每个技能（万分比，即每技能 89600 战力：技能是玩家对小兵的主要优势），校准同上"},
     {"key": "card.max_level", "value": 100, "type": "int", "desc": "卡牌等级上限（MVP）。君主等级取自链接卡，同受此限"},
     {"key": "card.upgrade_silver_base", "value": 400, "type": "long", "desc": "卡牌升级银两：从 L 升到 L+1 花 base + step × (L-1)"},
-    {"key": "card.upgrade_silver_step", "value": 80, "type": "long", "desc": "卡牌升级银两的逐级增量，见 card.upgrade_silver_base"}
+    {"key": "card.upgrade_silver_step", "value": 80, "type": "long", "desc": "卡牌升级银两的逐级增量，见 card.upgrade_silver_base"},
+    {"key": "growth.exp_num", "value": 27, "type": "int", "desc": "等级成长指数的分子：属性 = base × (1 + k × (lv−1)^(exp_num/exp_den))，27/20 = 1.35（02 §2.5）。用分数而不是小数：幂表按整数开方算，战斗与战力里不出现浮点"},
+    {"key": "growth.exp_den", "value": 20, "type": "int", "desc": "等级成长指数的分母，见 growth.exp_num。校验器要求指数在 1~2、分母 ≤100"},
+    {"key": "growth.k_hp", "value": 50, "type": "long", "desc": "生命成长系数 k（万分比）：50 → 30 级 +47%、60 级 +123%。全卡共用一份，卡与卡的差异只在 role.base"},
+    {"key": "growth.k_atk", "value": 60, "type": "long", "desc": "攻击成长系数 k（万分比），见 growth.k_hp：60 → 30 级 +57%、60 级 +147%"},
+    {"key": "growth.k_pdef", "value": 50, "type": "long", "desc": "物防成长系数 k（万分比），见 growth.k_hp"},
+    {"key": "growth.k_mdef", "value": 50, "type": "long", "desc": "法防成长系数 k（万分比），见 growth.k_hp"},
+    {"key": "growth.k_spd", "value": 15, "type": "long", "desc": "速度成长系数 k（万分比）：刻意比其他属性小。速度只决定出手顺序，长太快会让「等级高一点」直接变成「永远先手」"}
   ]
 }
