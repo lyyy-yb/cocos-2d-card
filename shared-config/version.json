@@ -17,11 +17,11 @@
     },
     "skill": {
       "file": "skill.json",
-      "rows": 46
+      "rows": 68
     },
     "buff": {
       "file": "buff.json",
-      "rows": 14
+      "rows": 37
     },
     "camp": {
       "file": "camp.json",
