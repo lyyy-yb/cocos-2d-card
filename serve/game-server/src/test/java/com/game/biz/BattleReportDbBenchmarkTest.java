@@ -71,7 +71,14 @@ class BattleReportDbBenchmarkTest {
         }
 
         List<Long> queryMs = new ArrayList<>();
-        for (String id : ids) {
+        // 只查**库里实际还在的**那些：保留策略裁掉了超出 KEEP_PER_PLAYER 的旧战报，
+        // 去查被裁掉的 id 必然报「不存在」——那不是查询慢，是数据被删了。
+        // 直接问数据库要保留下来的是哪几条，不猜。
+        List<String> kept = jdbc.queryForList(
+                "SELECT battle_id FROM battle_report WHERE player_id = ? ORDER BY created_at DESC, battle_id DESC",
+                String.class, playerId);
+        assertTrue(!kept.isEmpty(), "保留策略之后应该还有战报");
+        for (String id : kept) {
             long t0 = System.nanoTime();
             reports.find(playerId, id);
             queryMs.add((System.nanoTime() - t0) / 1_000_000);

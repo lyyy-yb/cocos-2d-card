@@ -188,6 +188,44 @@ v1 的 `durationMs` 实际是 **CTB 逻辑 tick 数**，不是毫秒。v2 统一
 
 ---
 
+## 2.5 v2 事件词表与附加字段
+
+v1 的 10 种事件类型**一字未改**（BATTLE_START / ROUND_START / SKILL_CAST / DAMAGE /
+HEAL / BUFF_ADD / BUFF_REMOVE / UNIT_DEAD / POSITION_SHIFT / BATTLE_END）。
+v2 只**追加**了一个新事件类型：
+
+| 事件类型 | 何时出现 | 字段 |
+|---|---|---|
+| `ENERGY_CHANGE` | 能量增减 | `unitId` / `energy`（变化后的值）/ `energyDelta` / `hurtType`（= 5） |
+
+> **为什么不用 BUFF_ADD 承载能量**：客户端的加 buff 分支会把 `buffId=0` 当成真 buff
+> 加进图标集，玩家看到「状态×1」的幻影。所以开专属事件类型；
+> `hurtType` 仍按 HURT_TYPE 表记 5，契约口径不变。
+
+### v2 模式下**追加**在既有事件上的字段
+
+这些字段**只在对应 v2 机制真的触发时**才出现。兼容模式（v1 口径）下它们一个都不出现，
+所以事件流与 v1 逐字节相同、checksum 不变。
+
+| 字段 | 出现在 | 含义 |
+|---|---|---|
+| `hurtType` | DAMAGE / HEAL / BUFF_ADD / BUFF_REMOVE / POSITION_SHIFT / ENERGY_CHANGE | HURT_TYPE 值，见 §3 |
+| `params` | 同上 | 逗号分隔的附加参数（§3.2 的布局） |
+| `update` | DAMAGE / HEAL | 0 不更新 / 1 更新 dst 血量 / 2 更新 src 血量 |
+| `stacks` | BUFF_ADD | 层数（>1 时才有） |
+| `shield` | BUFF_ADD | 护盾值（SHIELD 效果） |
+| `guardFor` | DAMAGE | 代伤目标（GUARD state） |
+| `lifesteal` | DAMAGE | 吸血量（type=7） |
+| `swappedWith` | POSITION_SHIFT | 与谁换了位 |
+| `barBefore` / `barAfter` / `barDeltaPct` | POSITION_SHIFT | 行动条推移前后（PUSH_BAR） |
+| `wakeUp` | BUFF_ADD | 被唤醒（SLEEP 解除） |
+| `warn` | 任意 | WARN 级说明（触发次数超限等） |
+
+### 客户端要做的两件事
+
+1. 战报页按 `events` 播放时，**多认一个 `ENERGY_CHANGE`**（画能量条）。
+2. **复算 checksum 仍然只吃扁平 `events`**，不要改 canonical 的拼法——
+追加字段会改变该条事件的 canonical 串，那是**预期**的（v2 机制本来就该改结果）。
 ## 3. HURT_TYPE 全表（28 种）
 
 引擎归属列指明这个 type 由哪个机制产生。

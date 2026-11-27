@@ -114,6 +114,9 @@ class BattleReportIntegrationTest {
     @DisplayName("保留策略：只留最近 N 条，超出的旧战报被裁掉")
     void retentionKeepsOnlyRecent() {
         long playerId = readyPlayer();
+        // 体力拉满：这场用例要打 53 场，不拉体力会被「体力不足」卡住，
+        // 而那条异常跟战报保留策略毫无关系，混在一起会让人查错方向。
+        jdbc.update("UPDATE wallet SET stamina = 9999 WHERE player_id = ?", playerId);
         for (int i = 0; i < BattleReportService.KEEP_PER_PLAYER + 3; i++) {
             battle.challenge(playerId, 101, rid());
         }
