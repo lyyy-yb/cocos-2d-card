@@ -33,19 +33,19 @@ import org.springframework.test.context.ActiveProfiles;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * M3 验收（00 §6：新号跟着引导推到第二道墙，卡得住且可归因）。
+ * 验收基线（00 §6：新号跟着引导推到第二道墙，卡得住且可归因）。
  *
  * <p>一个"照着主线任务和引导玩"的机器人，走真实业务服务、真库、真实配置，时间用可拨动的时钟模拟：
  * 每次上线把能做的做完（领挂机、免费快速挂机、领主线奖励、攒够就十连、重新布阵、银两全部升级、推关），
  * 卡住或没体力就下线 {@link #SESSION_GAP}，下次再来。输了按服务端给的归因码调整（NEED_MAGIC → 多上谋士 / 辅助）。
  *
  * <p>机器人刻意"中等认真"：不氪金、不花元宝买快速挂机、只十连不单抽。验收的不是最优解，而是普通玩家能不能走通。
- * 报告写到 {@code target/m3-acceptance.txt}，同时作为断言：两道墙都要先卡住、再能靠养成 / 调阵容打过。
+ * 报告写到 {@code target/acceptance.txt}，同时作为断言：两道墙都要先卡住、再能靠养成 / 调阵容打过。
  */
 @SpringBootTest(properties = "game.config-dir=../../shared-config")
 @ActiveProfiles("db")
 @Tag("acceptance")
-class M3AcceptanceTest {
+class AcceptanceTest {
 
     /** 两次上线之间隔多久（放置游戏的典型节奏：一天上线几次）。 */
     static final Duration SESSION_GAP = Duration.ofHours(3);
@@ -129,7 +129,7 @@ class M3AcceptanceTest {
     private final Map<Integer, Integer> firstTryWins = new LinkedHashMap<>();
 
     @Test
-    @DisplayName("M3 验收：新号照主线 + 引导推到第二道墙并打过；两道墙都先卡住、再靠养成 / 调阵容打过")
+    @DisplayName("验收基线：新号照主线 + 引导推到第二道墙并打过；两道墙都先卡住、再靠养成 / 调阵容打过")
     void newPlayerReachesAndBreaksSecondWall() throws Exception {
         StringBuilder summary = new StringBuilder();
         summary.append("| 号 | 到第一道墙 | 首战 | 打过第一道墙 | 到第二道墙 | 首战 | 打过第二道墙 | 总耗时 |\n");
@@ -171,11 +171,11 @@ class M3AcceptanceTest {
                 problems.add(wall + "：" + RUNS + " 个号里 " + wins + " 个首战就赢了，墙卡不住");
             }
         }
-        String out = "M3 验收（机器人照主线 + 引导玩新号，游戏内时间；上线间隔 " + SESSION_GAP.toHours() + " 小时）\n\n"
+        String out = "验收基线（机器人照主线 + 引导玩新号，游戏内时间；上线间隔 " + SESSION_GAP.toHours() + " 小时）\n\n"
                 + summary + "\n" + (problems.isEmpty() ? "全部通过\n" : "问题：\n- " + String.join("\n- ", problems) + "\n")
                 + "\n—— 号 1 逐关明细 ——\n" + runOne;
         System.out.println(out);
-        Files.writeString(Path.of("target/m3-acceptance.txt"), out, StandardCharsets.UTF_8);
+        Files.writeString(Path.of("target/acceptance.txt"), out, StandardCharsets.UTF_8);
         assertTrue(problems.isEmpty(), out);
     }
 
