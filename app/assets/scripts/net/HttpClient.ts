@@ -4,17 +4,43 @@ import { EventBus, GameEvents } from '../core/EventBus';
 /** 服务端地址。启动时由 Boot 用随包的 client.json（tools/sync-config.cjs 生成）覆盖。 */
 export const NetworkConfig = {
     baseUrl: 'http://127.0.0.1:8080',
-    timeoutMs: 10000,
-    maxRetry: 2,
+    timeoutMs: 8000,
+    // 业务请求最多重试 1 次：服务端幂等保证不重复扣资源，但 10s×3 的最坏等待（≈32s）玩家等不了。
+    maxRetry: 1,
     retryDelayMs: 800,
+};
+
+/**
+ * 登录态令牌。由 GameApi 登录成功后写入；send() 把它放进 X-Auth-Token 请求头。
+ *
+ * <p>0b 安全改造：旧实现把 token 拼在 URL query 里，会进服务端 access log 与代理日志。
+ * 现在统一走请求头；query/body 里携带的旧 token 字段保留一个过渡期，
+ * 待服务端 0a-2 全部改读 header 后由 GameApi 移除。
+ */
+export const AuthToken = {
+    token: '',
 };
 
 let ridSeq = 0;
 
+/** UUID v4（优先 crypto.randomUUID；JSB 老内核没有时退回 Math.random 拼装）。 */
+export function uuidV4(): string {
+    const c = globalThis.crypto as Crypto | undefined;
+    if (c && typeof c.randomUUID === 'function') {
+        return c.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+        const r = (Math.random() * 16) | 0;
+        const v = ch === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+    });
+}
+
 /** 生成请求号。服务端按 rid 做幂等，所以同一次请求重发是安全的。 */
 export function nextRid(): string {
     ridSeq = (ridSeq + 1) % 1000000;
-    return `r${Date.now().toString(36)}${('0000' + ridSeq.toString(36)).slice(-4)}`;
+    // 纯时间戳+自增可被猜测（跨玩家同 rid 会撞别人的幂等缓存）；加随机熵。
+    return `r${Date.now().toString(36)}${('0000' + ridSeq.toString(36)).slice(-4)}-${uuidV4()}`;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -106,6 +132,9 @@ export class HttpClient {
             const xhr = new XMLHttpRequest();
             xhr.open(method, url, true);
             xhr.timeout = NetworkConfig.timeoutMs;
+            if (AuthToken.token) {
+                xhr.setRequestHeader('X-Auth-Token', AuthToken.token);
+            }
             if (method === 'POST') {
                 xhr.setRequestHeader('Content-Type', 'application/json');
             }

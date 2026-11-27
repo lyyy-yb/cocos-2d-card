@@ -22,7 +22,9 @@ const DESIGN_H = 1334;
 @ccclass('Boot')
 export class Boot extends Component {
     start(): void {
-        view.setDesignResolutionSize(DESIGN_W, DESIGN_H, ResolutionPolicy.SHOW_ALL);
+        // FIXED_WIDTH：固定设计宽 750，高度随屏幕比例拉伸——20:9/19.5:9 长屏不留黑边（对比 SHOW_ALL）。
+        // 工程级设置（项目设置面板）待编辑器手工步骤统一做，此处运行时兜底保持行为确定。
+        view.setDesignResolutionSize(DESIGN_W, DESIGN_H, ResolutionPolicy.FIXED_WIDTH);
         const root = this.createCanvas();
         // 服务端地址由 sync-config 随包写入（真机不能用 127.0.0.1：那是手机自己）
         loadTable('client')

@@ -3,5 +3,11 @@
   "uuid": "483c4c60-61b3-4092-9851-da0b123dbbd9",
   "creator": {
     "version": "3.8.8"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "test": "vitest run"
   }
 }

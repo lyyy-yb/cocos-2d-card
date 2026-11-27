@@ -1,9 +1,17 @@
 {
-  "extends": "./temp/tsconfig.cocos.json",
+  "_comment": "自包含，不 extends temp/tsconfig.cocos.json——temp/ 是编辑器生成物，clone 与 CI 里都不存在（0b-3 踩坑记录）。被测模块全部不 import 'cc'，所以 types 留空也能跑 vitest；编辑器会自己生成 cc 声明供 IDE 用。",
   "compilerOptions": {
+    "target": "ES2015",
+    "module": "ES2015",
+    "moduleResolution": "bundler",
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
-    "skipLibCheck": true
-  }
+    "experimentalDecorators": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["assets/scripts/**/*.ts", "tests/**/*.ts"]
 }

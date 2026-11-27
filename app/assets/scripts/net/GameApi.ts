@@ -1,4 +1,4 @@
-import { HttpClient } from './HttpClient';
+import { AuthToken, HttpClient } from './HttpClient';
 import { BattlePlayableReport } from '../battle/BattleReport';
 
 /** 登录返回（不走外壳）。 */
@@ -151,6 +151,8 @@ export const GameApi = {
         const r = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', { phone, serverId });
         Session.token = r.token;
         Session.playerId = r.playerId;
+        // 后续请求统一走 X-Auth-Token 头（HttpClient.send 注入）；query 里的 token 是过渡期兼容字段
+        AuthToken.token = r.token;
         return r;
     },
 
