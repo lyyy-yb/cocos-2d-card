@@ -45,6 +45,28 @@
 | 1104 | POST /api/player/cards | player.PlayerCardsRequest / PlayerCardsResponse | 卡包 |
 | 1105 | GET /api/player/lord | player.PlayerLordRequest / PlayerLordResponse | 君主 |
 
+## 推送（0a-7 补齐，定义在 protocol/push.proto）
+
+| cmd | 消息 | 触发时机 |
+|---|---|---|
+| 10001 | net.Push.PushSessionKicked | 账号在其它设备登录 -> 当前连接被顶下线 |
+| 10002 | net.Push.PushSessionExpired | 会话过期 |
+| 10010 | net.Push.PushBalanceChanged | 资产余额变了（战斗 / 扫荡结算后推给该玩家的其它连接） |
+
+> 号段与客户端 app/assets/scripts/net/protocol/Cmd.ts 现值一致。
+> 10000+ 仍是预留段：**未定义前不得占用**。
+
+## WS 端点
+
+| 项 | 值 |
+|---|---|
+| 地址 | ws://<host>:8080/ws（同进程主端口；将来拆独立网关才换 8081，协议不变） |
+| 帧 | 二进制 protobuf net.Frame（seq / cmd / code / trace_id / rid / body） |
+| 握手 | 一次性 ticket 走 Sec-WebSocket-Protocol: sanguo-v1, ticket.<b64>（**不进 URL**） |
+| 心跳 | cmd 1003，30 秒一次 |
+| 重连 | seq 换新、rid 不变（服务端按 rid 幂等） |
+| 票据 | POST /api/ws/ticket（带 X-Auth-Token 头），30 秒有效、用一次即焚 |
+
 ## 留给推送的号段
 
 | cmd | 用途 |
