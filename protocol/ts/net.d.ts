@@ -11579,4 +11579,649 @@ export namespace battle {
         /** Shape of a BattleSweepResponse. */
         type $Shape = battle.BattleSweepResponse.$Properties;
     }
+
+    /**
+     * Properties of a BattleReplayRequest.
+     * @deprecated Use battle.BattleReplayRequest.$Properties instead.
+     */
+    interface IBattleReplayRequest extends battle.BattleReplayRequest.$Properties {
+    }
+
+    /** Represents a BattleReplayRequest. */
+    class BattleReplayRequest {
+
+        /**
+         * Constructs a new BattleReplayRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: battle.BattleReplayRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** BattleReplayRequest battleId. */
+        battleId: string;
+
+        /**
+         * Creates a new BattleReplayRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns BattleReplayRequest instance
+         */
+        static create(properties: battle.BattleReplayRequest.$Shape): battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape;
+        static create(properties?: battle.BattleReplayRequest.$Properties): battle.BattleReplayRequest;
+
+        /**
+         * Encodes the specified BattleReplayRequest message. Does not implicitly {@link battle.BattleReplayRequest.verify|verify} messages.
+         * @param message BattleReplayRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: battle.BattleReplayRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified BattleReplayRequest message, length delimited. Does not implicitly {@link battle.BattleReplayRequest.verify|verify} messages.
+         * @param message BattleReplayRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: battle.BattleReplayRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a BattleReplayRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape} BattleReplayRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape;
+
+        /**
+         * Decodes a BattleReplayRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape} BattleReplayRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape;
+
+        /**
+         * Verifies a BattleReplayRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a BattleReplayRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns BattleReplayRequest
+         */
+        static fromObject(object: { [k: string]: any }): battle.BattleReplayRequest;
+
+        /**
+         * Creates a plain object from a BattleReplayRequest message. Also converts values to other types if specified.
+         * @param message BattleReplayRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: battle.BattleReplayRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this BattleReplayRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for BattleReplayRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace BattleReplayRequest {
+
+        /** Properties of a BattleReplayRequest. */
+        interface $Properties {
+
+            /** BattleReplayRequest battleId */
+            battleId?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a BattleReplayRequest. */
+        type $Shape = battle.BattleReplayRequest.$Properties;
+    }
+
+    /**
+     * Properties of a BattleReplayResponse.
+     * @deprecated Use battle.BattleReplayResponse.$Properties instead.
+     */
+    interface IBattleReplayResponse extends battle.BattleReplayResponse.$Properties {
+    }
+
+    /** Represents a BattleReplayResponse. */
+    class BattleReplayResponse {
+
+        /**
+         * Constructs a new BattleReplayResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: battle.BattleReplayResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** BattleReplayResponse report. */
+        report?: (battle.BattleReport.$Properties|null);
+
+        /** BattleReplayResponse found. */
+        found: boolean;
+
+        /**
+         * Creates a new BattleReplayResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns BattleReplayResponse instance
+         */
+        static create(properties: battle.BattleReplayResponse.$Shape): battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape;
+        static create(properties?: battle.BattleReplayResponse.$Properties): battle.BattleReplayResponse;
+
+        /**
+         * Encodes the specified BattleReplayResponse message. Does not implicitly {@link battle.BattleReplayResponse.verify|verify} messages.
+         * @param message BattleReplayResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: battle.BattleReplayResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified BattleReplayResponse message, length delimited. Does not implicitly {@link battle.BattleReplayResponse.verify|verify} messages.
+         * @param message BattleReplayResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: battle.BattleReplayResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a BattleReplayResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape} BattleReplayResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape;
+
+        /**
+         * Decodes a BattleReplayResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape} BattleReplayResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape;
+
+        /**
+         * Verifies a BattleReplayResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a BattleReplayResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns BattleReplayResponse
+         */
+        static fromObject(object: { [k: string]: any }): battle.BattleReplayResponse;
+
+        /**
+         * Creates a plain object from a BattleReplayResponse message. Also converts values to other types if specified.
+         * @param message BattleReplayResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: battle.BattleReplayResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this BattleReplayResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for BattleReplayResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace BattleReplayResponse {
+
+        /** Properties of a BattleReplayResponse. */
+        interface $Properties {
+
+            /** BattleReplayResponse report */
+            report?: (battle.BattleReport.$Properties|null);
+
+            /** BattleReplayResponse found */
+            found?: (boolean|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a BattleReplayResponse. */
+        type $Shape = battle.BattleReplayResponse.$Properties;
+    }
+
+    /**
+     * Properties of a BattleRecentRequest.
+     * @deprecated Use battle.BattleRecentRequest.$Properties instead.
+     */
+    interface IBattleRecentRequest extends battle.BattleRecentRequest.$Properties {
+    }
+
+    /** Represents a BattleRecentRequest. */
+    class BattleRecentRequest {
+
+        /**
+         * Constructs a new BattleRecentRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: battle.BattleRecentRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** BattleRecentRequest limit. */
+        limit: number;
+
+        /**
+         * Creates a new BattleRecentRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns BattleRecentRequest instance
+         */
+        static create(properties: battle.BattleRecentRequest.$Shape): battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape;
+        static create(properties?: battle.BattleRecentRequest.$Properties): battle.BattleRecentRequest;
+
+        /**
+         * Encodes the specified BattleRecentRequest message. Does not implicitly {@link battle.BattleRecentRequest.verify|verify} messages.
+         * @param message BattleRecentRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: battle.BattleRecentRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified BattleRecentRequest message, length delimited. Does not implicitly {@link battle.BattleRecentRequest.verify|verify} messages.
+         * @param message BattleRecentRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: battle.BattleRecentRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a BattleRecentRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape} BattleRecentRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape;
+
+        /**
+         * Decodes a BattleRecentRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape} BattleRecentRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape;
+
+        /**
+         * Verifies a BattleRecentRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a BattleRecentRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns BattleRecentRequest
+         */
+        static fromObject(object: { [k: string]: any }): battle.BattleRecentRequest;
+
+        /**
+         * Creates a plain object from a BattleRecentRequest message. Also converts values to other types if specified.
+         * @param message BattleRecentRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: battle.BattleRecentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this BattleRecentRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for BattleRecentRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace BattleRecentRequest {
+
+        /** Properties of a BattleRecentRequest. */
+        interface $Properties {
+
+            /** BattleRecentRequest limit */
+            limit?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a BattleRecentRequest. */
+        type $Shape = battle.BattleRecentRequest.$Properties;
+    }
+
+    /**
+     * Properties of a BattleReportMeta.
+     * @deprecated Use battle.BattleReportMeta.$Properties instead.
+     */
+    interface IBattleReportMeta extends battle.BattleReportMeta.$Properties {
+    }
+
+    /** Represents a BattleReportMeta. */
+    class BattleReportMeta {
+
+        /**
+         * Constructs a new BattleReportMeta.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: battle.BattleReportMeta.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** BattleReportMeta battleId. */
+        battleId: string;
+
+        /** BattleReportMeta stageId. */
+        stageId: number;
+
+        /** BattleReportMeta battleMode. */
+        battleMode: number;
+
+        /** BattleReportMeta result. */
+        result: string;
+
+        /** BattleReportMeta createdAt. */
+        createdAt: (number|Long);
+
+        /** BattleReportMeta checksum. */
+        checksum: string;
+
+        /** BattleReportMeta seed. */
+        seed: string;
+
+        /** BattleReportMeta configVersion. */
+        configVersion: string;
+
+        /** BattleReportMeta rounds. */
+        rounds: number;
+
+        /** BattleReportMeta elapsedTicks. */
+        elapsedTicks: (number|Long);
+
+        /**
+         * Creates a new BattleReportMeta instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns BattleReportMeta instance
+         */
+        static create(properties: battle.BattleReportMeta.$Shape): battle.BattleReportMeta & battle.BattleReportMeta.$Shape;
+        static create(properties?: battle.BattleReportMeta.$Properties): battle.BattleReportMeta;
+
+        /**
+         * Encodes the specified BattleReportMeta message. Does not implicitly {@link battle.BattleReportMeta.verify|verify} messages.
+         * @param message BattleReportMeta message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: battle.BattleReportMeta.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified BattleReportMeta message, length delimited. Does not implicitly {@link battle.BattleReportMeta.verify|verify} messages.
+         * @param message BattleReportMeta message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: battle.BattleReportMeta.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a BattleReportMeta message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {battle.BattleReportMeta & battle.BattleReportMeta.$Shape} BattleReportMeta
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): battle.BattleReportMeta & battle.BattleReportMeta.$Shape;
+
+        /**
+         * Decodes a BattleReportMeta message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {battle.BattleReportMeta & battle.BattleReportMeta.$Shape} BattleReportMeta
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): battle.BattleReportMeta & battle.BattleReportMeta.$Shape;
+
+        /**
+         * Verifies a BattleReportMeta message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a BattleReportMeta message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns BattleReportMeta
+         */
+        static fromObject(object: { [k: string]: any }): battle.BattleReportMeta;
+
+        /**
+         * Creates a plain object from a BattleReportMeta message. Also converts values to other types if specified.
+         * @param message BattleReportMeta
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: battle.BattleReportMeta, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this BattleReportMeta to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for BattleReportMeta
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace BattleReportMeta {
+
+        /** Properties of a BattleReportMeta. */
+        interface $Properties {
+
+            /** BattleReportMeta battleId */
+            battleId?: (string|null);
+
+            /** BattleReportMeta stageId */
+            stageId?: (number|null);
+
+            /** BattleReportMeta battleMode */
+            battleMode?: (number|null);
+
+            /** BattleReportMeta result */
+            result?: (string|null);
+
+            /** BattleReportMeta createdAt */
+            createdAt?: (number|Long|null);
+
+            /** BattleReportMeta checksum */
+            checksum?: (string|null);
+
+            /** BattleReportMeta seed */
+            seed?: (string|null);
+
+            /** BattleReportMeta configVersion */
+            configVersion?: (string|null);
+
+            /** BattleReportMeta rounds */
+            rounds?: (number|null);
+
+            /** BattleReportMeta elapsedTicks */
+            elapsedTicks?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a BattleReportMeta. */
+        type $Shape = battle.BattleReportMeta.$Properties;
+    }
+
+    /**
+     * Properties of a BattleRecentResponse.
+     * @deprecated Use battle.BattleRecentResponse.$Properties instead.
+     */
+    interface IBattleRecentResponse extends battle.BattleRecentResponse.$Properties {
+    }
+
+    /** Represents a BattleRecentResponse. */
+    class BattleRecentResponse {
+
+        /**
+         * Constructs a new BattleRecentResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: battle.BattleRecentResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** BattleRecentResponse items. */
+        items: battle.BattleReportMeta.$Properties[];
+
+        /**
+         * Creates a new BattleRecentResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns BattleRecentResponse instance
+         */
+        static create(properties: battle.BattleRecentResponse.$Shape): battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape;
+        static create(properties?: battle.BattleRecentResponse.$Properties): battle.BattleRecentResponse;
+
+        /**
+         * Encodes the specified BattleRecentResponse message. Does not implicitly {@link battle.BattleRecentResponse.verify|verify} messages.
+         * @param message BattleRecentResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: battle.BattleRecentResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified BattleRecentResponse message, length delimited. Does not implicitly {@link battle.BattleRecentResponse.verify|verify} messages.
+         * @param message BattleRecentResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: battle.BattleRecentResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a BattleRecentResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape} BattleRecentResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape;
+
+        /**
+         * Decodes a BattleRecentResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape} BattleRecentResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape;
+
+        /**
+         * Verifies a BattleRecentResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a BattleRecentResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns BattleRecentResponse
+         */
+        static fromObject(object: { [k: string]: any }): battle.BattleRecentResponse;
+
+        /**
+         * Creates a plain object from a BattleRecentResponse message. Also converts values to other types if specified.
+         * @param message BattleRecentResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: battle.BattleRecentResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this BattleRecentResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for BattleRecentResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace BattleRecentResponse {
+
+        /** Properties of a BattleRecentResponse. */
+        interface $Properties {
+
+            /** BattleRecentResponse items */
+            items?: (battle.BattleReportMeta.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a BattleRecentResponse. */
+        type $Shape = battle.BattleRecentResponse.$Properties;
+    }
 }
