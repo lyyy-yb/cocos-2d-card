@@ -246,7 +246,12 @@ describe.skipIf(!RUN_E2E)('B1~B5 REST/WS 对照', () => {
         // （TaskClaim 的完整幂等链路由 MiniMax WsGatewayIntegrationTest 覆盖。）
         const restIdle = await HttpClient.get<IdleInfo>('/api/idle');
         const wsIdle = await protoWs.request<IdleInfo>(Cmd.IDLE_INFO, {});
-        expect(wsIdle).toEqual(restIdle);
+        // elapsedSeconds/nextInSeconds 是时间敏感字段，两次真实请求之间会变化；只深比稳定字段。
+        const { elapsedSeconds: _restElapsed, nextInSeconds: _restNext, ...restIdleStable } = restIdle;
+        const { elapsedSeconds: _wsElapsed, nextInSeconds: _wsNext, ...wsIdleStable } = wsIdle;
+        expect(wsIdleStable).toEqual(restIdleStable);
+        expect(wsIdle.elapsedSeconds).toBeGreaterThanOrEqual(0);
+        expect(wsIdle.nextInSeconds).toBeGreaterThanOrEqual(0);
 
         const restGuide = await HttpClient.get<GuideState>('/api/guide');
         const wsGuide = await protoWs.request<GuideState>(Cmd.GUIDE_STATE, {});

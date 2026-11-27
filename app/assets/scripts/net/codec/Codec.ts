@@ -614,12 +614,13 @@ interface ProtoLord {
     linkedLevel: number;
 }
 
-/** proto 传毫秒；REST/Jackson 的 LocalDateTime 是本地 ISO 字符串（无时区），迁移期间保持旧形状。 */
+/**
+ * proto 传毫秒；REST/Jackson 的 LocalDateTime 是无时区 ISO 字符串。
+ * 公网服务端 JVM 输出为 UTC（操作系统是 Asia/Shanghai，Java 时区并非同值），
+ * 迁移期间保持同一 instant 的 UTC 文本；UI 正式展示再转设备本地时区。
+ */
 function millisToLocalIso(ms: number): string {
-    const d = new Date(ms);
-    const pad = (n: number, size = 2): string => String(n).padStart(size, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-        + `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    return new Date(ms).toISOString().slice(0, 19);
 }
 
 /** MiniMax 0a-7 的阶段 0 战报 proto 形状（动态字段行，保序）。 */
