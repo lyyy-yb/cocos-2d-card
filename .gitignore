@@ -40,3 +40,7 @@ serve/build/
 app/profiles/v2/editor/
 app/profiles/v2/packages/*
 !app/profiles/v2/packages/scene.json
+
+# 导表工具的 Excel 临时文件（Office 打开时生成的锁文件、导出中途文件）
+config-excel/~$*
+*.xlsx.tmp
