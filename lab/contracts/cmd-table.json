@@ -1,0 +1,41 @@
+{
+  "source": "doc/reports/0a-5-cmd-分配表.md + protocol/*.proto + app/assets/scripts/net/codec/Codec.ts",
+  "frozenAt": "2026-11-28",
+  "rule": "cmd 是路由键；新增消息/字段只能追加，不改旧字段号。",
+  "channels": {
+    "ws": [1003, 1010, 1013, 1020, 1021, 1030, 1031, 1040, 1041, 1042, 1050, 1051, 1060, 1061, 1070, 1080, 1081, 1090, 1091, 1100, 1101, 1102, 1103, 1104, 1105],
+    "restOnly": [1001, 1002, 1011, 1012, 1014]
+  },
+  "commands": [
+    {"cmd":1001,"name":"VERSION_INFO","ns":"net","request":"VersionRequest","response":"VersionResponse","channel":"REST","restPath":"GET /api/version","batch":"rest-only"},
+    {"cmd":1002,"name":"HEALTH","ns":"net","request":"HealthRequest","response":"HealthResponse","channel":"REST","restPath":"GET /health","batch":"rest-only"},
+    {"cmd":1003,"name":"SYS_PING","ns":"net","request":"PingRequest","response":"PingResponse","channel":"WS","restPath":"POST /api/ping","batch":1},
+    {"cmd":1010,"name":"SERVER_LIST","ns":"net","request":"ServerListRequest","response":"ServerListResponse","channel":"WS","restPath":"GET /api/server/list","batch":1},
+    {"cmd":1011,"name":"AUTH_LOGIN","ns":"net","request":"LoginRequest","response":"LoginResponse","channel":"REST","restPath":"POST /api/auth/login","batch":"rest-only"},
+    {"cmd":1012,"name":"AUTH_REALNAME","ns":"net","request":"RealnameRequest","response":"RealnameResponse","channel":"REST","restPath":"POST /api/auth/realname","batch":"rest-only"},
+    {"cmd":1013,"name":"PLAYER_PROFILE","ns":"net","request":"ProfileRequest","response":"ProfileResponse","channel":"WS","restPath":"GET /api/player/profile","batch":1},
+    {"cmd":1014,"name":"AUTH_LOGOUT","ns":"net","request":"LogoutRequest","response":"LogoutResponse","channel":"REST","restPath":"POST /api/auth/logout","batch":"rest-only"},
+    {"cmd":1020,"name":"TASK_MAIN","ns":"net","request":"TaskMainRequest","response":"TaskMainResponse","channel":"WS","restPath":"GET /api/task/main","batch":3},
+    {"cmd":1021,"name":"TASK_MAIN_CLAIM","ns":"net","request":"TaskClaimRequest","response":"TaskClaimResponse","channel":"WS","restPath":"POST /api/task/main/claim","batch":3},
+    {"cmd":1030,"name":"GACHA_POOLS","ns":"net","request":"GachaPoolsRequest","response":"GachaPoolsResponse","channel":"WS","restPath":"GET /api/gacha/pools","batch":2},
+    {"cmd":1031,"name":"GACHA_DRAW","ns":"net","request":"GachaDrawRequest","response":"GachaDrawResponse","channel":"WS","restPath":"POST /api/gacha/draw","batch":2},
+    {"cmd":1040,"name":"IDLE_INFO","ns":"net","request":"IdleInfoRequest","response":"IdleInfoResponse","channel":"WS","restPath":"GET /api/idle","batch":3},
+    {"cmd":1041,"name":"IDLE_CLAIM","ns":"net","request":"IdleClaimRequest","response":"IdleClaimResponse","channel":"WS","restPath":"POST /api/idle/claim","batch":3},
+    {"cmd":1042,"name":"IDLE_QUICK","ns":"net","request":"IdleQuickRequest","response":"IdleQuickResponse","channel":"WS","restPath":"POST /api/idle/quick","batch":3},
+    {"cmd":1050,"name":"CARD_LIST","ns":"net","request":"CardListRequest","response":"CardListResponse","channel":"WS","restPath":"GET /api/card/list","batch":2},
+    {"cmd":1051,"name":"CARD_UPGRADE","ns":"net","request":"CardUpgradeRequest","response":"CardUpgradeResponse","channel":"WS","restPath":"POST /api/card/upgrade","batch":2},
+    {"cmd":1060,"name":"BATTLE_CHALLENGE","ns":"battle","request":"BattleChallengeRequest","response":"BattleChallengeResponse","channel":"WS","restPath":"POST /api/battle/challenge","batch":1},
+    {"cmd":1061,"name":"BATTLE_SWEEP","ns":"battle","request":"BattleSweepRequest","response":"BattleSweepResponse","channel":"WS","restPath":"POST /api/battle/sweep","batch":1},
+    {"cmd":1070,"name":"STAGE_LIST","ns":"net","request":"StageListRequest","response":"StageListResponse","channel":"WS","restPath":"GET /api/stage/list","batch":1},
+    {"cmd":1080,"name":"FORMATION_SAVE","ns":"net","request":"FormationSaveRequest","response":"FormationSaveResponse","channel":"WS","restPath":"POST /api/formation/save","batch":4},
+    {"cmd":1081,"name":"FORMATION_GET","ns":"net","request":"FormationLoadRequest","response":"FormationLoadResponse","channel":"WS","restPath":"GET /api/formation","batch":4},
+    {"cmd":1090,"name":"GUIDE_STATE","ns":"net","request":"GuideStateRequest","response":"GuideStateResponse","channel":"WS","restPath":"GET /api/guide","batch":3},
+    {"cmd":1091,"name":"GUIDE_STEP","ns":"net","request":"GuideStepRequest","response":"GuideStepResponse","channel":"WS","restPath":"POST /api/guide/step","batch":3},
+    {"cmd":1100,"name":"TRACK","ns":"net","request":"TrackRequest","response":"TrackResponse","channel":"WS","restPath":"POST /api/track","batch":5},
+    {"cmd":1101,"name":"BAG_QUERY","ns":"net","request":"BagQueryRequest","response":"BagQueryResponse","channel":"WS","restPath":"POST /api/bag/query","batch":5},
+    {"cmd":1102,"name":"ASSET_LOG","ns":"net","request":"AssetLogRequest","response":"AssetLogResponse","channel":"WS","restPath":"POST /api/asset/log","batch":5},
+    {"cmd":1103,"name":"PLAYER_INIT","ns":"net","request":"PlayerInitRequest","response":"PlayerInitResponse","channel":"WS","restPath":"POST /api/player/init","batch":4},
+    {"cmd":1104,"name":"PLAYER_CARDS","ns":"net","request":"PlayerCardsRequest","response":"PlayerCardsResponse","channel":"WS","restPath":"POST /api/player/cards","batch":4},
+    {"cmd":1105,"name":"PLAYER_LORD","ns":"net","request":"PlayerLordRequest","response":"PlayerLordResponse","channel":"WS","restPath":"GET /api/player/lord","batch":4}
+  ]
+}

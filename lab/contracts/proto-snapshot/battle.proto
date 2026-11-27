@@ -1,0 +1,128 @@
+// battle.proto
+//
+// 战斗与战报。战报语义以 doc/10-战斗引擎扩展设计.md 为准。
+//
+// 硬性规则：**禁用 map 字段**（Java protobuf map 的序列化顺序不确定，
+// 跨语言 checksum 对拍必红）。需要键值集合用 repeated XxxEntry { key; value }，
+// 生成后按 key 排序。
+//
+// 注意：本文件由任务书给定，**原样落盘**，字段号/类型不许改。
+syntax = "proto3";
+package battle;
+
+import "player.proto";
+message UnitSnapshot {
+  string unit_id = 1; int32 side = 2; int32 slot = 3; int32 card_id = 4;
+  int64 hp = 5; int64 max_hp = 6; int64 atk = 7; int64 pdef = 8; int64 mdef = 9;
+  int32 spd = 10; int32 crit = 11; int32 crit_dmg = 12; int32 camp = 13;
+  int32 unit_type = 14;   // 0武将 1君主 2怪 3神兵 4神龙 5美人
+  string icon = 15; repeated int32 skill_ids = 16; int64 shield = 17; int32 energy = 18;
+}
+message Hurt {
+  int32 type = 1;         // HURT_TYPE 枚举（见设计稿 §6.2）
+  string src = 2; string dst = 3;
+  int64 value = 4; int64 hp = 5; int32 update = 6; int32 crit = 7;
+  repeated int64 params = 8;
+}
+message BattleLog {
+  int32 round = 1; string caster = 2; int32 skill_id = 3; string targets = 4;
+  repeated Hurt hurt_list = 5; int64 elapsed_ticks = 6;
+}
+message BattleReport {
+  string battle_id = 1; string seed = 2; string config_version = 3;
+  int32 result = 4; int32 max_round = 5; int64 elapsed_ticks = 6;
+  repeated UnitSnapshot element_list = 7; repeated BattleLog log_list = 8;
+  string checksum = 9; int32 mode = 10;
+}
+// ---------------------------------------------------------------------
+// 阶段 0 追加（0a-7）：1060 挑战 / 1061 扫荡 的请求与响应。
+// 任务书给定的 UnitSnapshot / Hurt / BattleLog / BattleReport 四个 message
+// 与全部字段号**一字未动**；这里是按 cmd 补的请求/响应壳。
+//
+// 战报里的 events 仍用**动态字段行**（BattleEventRow）：
+// 引擎 v1 产出的是扁平事件行（t/type + 各自字段），字段随事件类型而变，
+// 固定字段的消息装不下。引擎升到 v2（设计稿 §8 的结构化 BattleLog）后，
+// 再换成固定消息——届时按迁移步骤追加新 message，不改旧字段号。
+// 动态字段行保序（repeated），两端才能复算出同一个 canonical 与 checksum。
+// ---------------------------------------------------------------------
+
+// 对应旧 REST：POST /api/battle/challenge（cmd=1060）
+message BattleChallengeRequest {
+  int32 stage_id = 1;
+  string config_version = 2; // 客户端上报的数值表版本；与服务端不一致直接拒（铁律 6）
+}
+
+// 战报里的一个单位快照（与 battle.proto 的 UnitSnapshot 不同：
+// 这个是**阶段 0 引擎 v1 实际产出的**字段集，别与 v2 的 UnitSnapshot 混用）。
+message BattleUnitRow {
+  string unit_id = 1;
+  int32 card_id = 2;
+  int32 side = 3;
+  int32 slot = 4;
+  bool is_lord = 5;
+  int64 hp = 6;
+  int64 max_hp = 7;
+  int64 atk = 8;
+  int64 pdef = 9;
+  int64 mdef = 10;
+  int32 spd = 11;
+  // 阵营是**字符串**（WEI / SHU / WU / GOD / DEMON），不是数字：
+  // 引擎快照里的 camp 来自 role 表的字符串阵营，按 int 映射会全变成 0（0a-7 缺陷）。
+  string camp = 12;
+  repeated int32 skills = 13;
+  string icon = 14;
+}
+
+// 战报里的一条事件行：字段随事件类型而变，所以是 key + 值的动态列表。
+// 值用 num / value / nums 三选一承载（is_num 区分）。
+message BattleEventValue {
+  string key = 1;
+  int32 kind = 2;   // 1=数值 2=文本 3=布尔 4=数值数组（类型不能丢：canonical 串靠它）
+  int64 num = 3;
+  string value = 4;
+  repeated int64 nums = 5;
+}
+
+message BattleEventRow {
+  int64 t = 1;        // CTB 逻辑 tick（不是毫秒）
+  string type = 2;    // 事件类型名：SKILL_CAST / HURT / BUFF_ADD …
+  repeated BattleEventValue fields = 3;
+}
+
+// 阶段 0 的战报（引擎 v1 口径）。
+message BattleReportV1 {
+  string battle_id = 1;
+  string seed = 2;
+  string config_version = 3;
+  string result = 4;   // WIN / LOSE / DRAW
+  int32 rounds = 5;
+  int64 elapsed_ticks = 6;
+  repeated BattleUnitRow units = 7;
+  repeated BattleEventRow events = 8;
+  string checksum = 9;
+}
+
+message BattleChallengeResponse {
+  int32 stage_id = 1;
+  string result = 2;
+  bool first_clear = 3;
+  repeated net.RewardItem rewards = 4;
+  repeated net.BalanceItem balances = 5;
+  int64 player_power = 6;
+  int64 enemy_power = 7;
+  repeated string hints = 8; // 失败归因：POWER / LINEUP / NEED_MAGIC
+  BattleReportV1 report = 9;
+}
+
+// 对应旧 REST：POST /api/battle/sweep（cmd=1061）
+message BattleSweepRequest {
+  int32 stage_id = 1;
+  int32 times = 2;
+}
+
+message BattleSweepResponse {
+  int32 stage_id = 1;
+  int32 times = 2;
+  repeated net.RewardItem rewards = 3;
+  repeated net.BalanceItem balances = 4;
+}

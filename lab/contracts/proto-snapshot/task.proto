@@ -1,0 +1,38 @@
+// task.proto
+//
+// 主线任务。
+//
+// cmd 分配：1020 当前主线 / 1021 领取主线奖励
+//
+// 字段与 REST 的 /api/task/main 一一对应。
+syntax = "proto3";
+package net;
+
+import "player.proto";
+
+// 对应旧 REST：GET /api/task/main（cmd=1020）
+message TaskMainRequest {}
+message TaskMainResponse {
+  bool all_done = 1;      // 整条主线都领完了
+  int32 task_id = 2;      // 当前任务 id；all_done 时为 -1
+  int32 order = 3;        // 主线顺序
+  int32 total = 4;        // 主线任务总数
+  int32 desc_term = 5;    // 任务描述词条 id
+  string cond = 6;        // 完成条件：CLEAR_STAGE / LORD_LEVEL / POWER / GACHA_DRAWS / LINEUP_SIZE / IDLE_CLAIM / SWEEP
+  int64 target = 7;       // 条件对象：通关类填关卡 id，其它填 0
+  int64 progress = 8;     // 当前进度
+  int64 goal = 9;         // 目标值
+  bool completed = 10;
+  repeated RewardItem rewards = 11; // 未领取时的预览奖励
+}
+
+// 对应旧 REST：POST /api/task/main/claim（cmd=1021）
+message TaskClaimRequest {
+  string rid = 1; // 幂等键
+}
+message TaskClaimResponse {
+  int32 task_id = 1;
+  repeated RewardItem rewards = 2;
+  repeated BalanceItem balances = 3;
+  TaskMainResponse next = 4; // 领完之后的下一个任务
+}
