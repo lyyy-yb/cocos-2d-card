@@ -1,0 +1,27 @@
+package com.game.ws;
+
+/**
+ * WS 的 cmd 号（与 protocol/*.proto 的注释、doc/reports/0a-5-cmd-分配表.md 同源）。
+ *
+ * <p>请求类 1xxx；服务端推送 &gt;= 10000。改号必须先改 proto 注释并知会客户端。
+ */
+public final class WsCmd {
+
+    private WsCmd() {
+    }
+
+    public static final int VERSION_INFO = 1001;
+    public static final int HEALTH = 1002;
+    public static final int SYS_PING = 1003;
+
+    public static final int SERVER_LIST = 1010;
+    public static final int PLAYER_PROFILE = 1013;
+
+    public static final int BATTLE_CHALLENGE = 1060;
+    public static final int BATTLE_SWEEP = 1061;
+    public static final int STAGE_LIST = 1070;
+
+    public static final int PUSH_SESSION_KICKED = 10001;
+    public static final int PUSH_SESSION_EXPIRED = 10002;
+    public static final int PUSH_BALANCE_CHANGED = 10010;
+}

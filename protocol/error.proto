@@ -16,6 +16,7 @@ enum ErrorCode {
   ERR_FEATURE_LOCKED = 40300;        // 功能未开放
   ERR_NOT_FOUND = 40400;             // 资源不存在
   ERR_BIZ_ERROR = 50000;             // 业务处理失败
+  ERR_NOT_MIGRATED = 50100;          // 该 cmd 还没迁到 WS，请走 REST
   ERR_CONFIG_VERSION_MISMATCH = 50010; // 配置版本不一致，需热更
   ERR_CLIENT_VERSION_TOO_OLD = 50011;  // 客户端资源包过旧，需重下
   ERR_SQL_VERSION_MISMATCH = 50012;    // 数据库结构版本不一致

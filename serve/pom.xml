@@ -81,6 +81,11 @@
         <artifactId>config-loader</artifactId>
         <version>${project.version}</version>
       </dependency>
+      <dependency>
+        <groupId>com.game</groupId>
+        <artifactId>protocol</artifactId>
+        <version>${project.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
