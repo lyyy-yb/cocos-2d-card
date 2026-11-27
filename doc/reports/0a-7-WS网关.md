@@ -336,3 +336,41 @@ TS 产物已随本次提交重新生成（`scripts/gen-proto.sh` 跑的）。
 - WS 集成测试：**11 项**（1 验收链路 + 6 负向 + 2 批次覆盖 + 2 回归断言）；
 - 全量：**272 项全绿**（game-server 135）；
 - `scripts/check-proto.sh`：**14 个 proto 全过**。
+
+---
+
+## 十三、第四批：0b 对照（B2~B5）抓出的四处契约/网关问题
+
+0b 把 B2~B5 全量切到 WS 后，REST/WS 对照又抓到四处问题，**都在服务端**，已全部修掉：
+
+| # | 现象 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | 抽卡结果的 `guarantee` 丢信息 | 协议写的是 bool，而服务层给的是字符串 `"HARD"` / `"TEN"` / null | `GachaResult.guarantee` 改 **string**（字段号不变），网关按字符串映射 |
+| 2 | WS 的引导 `pending` 永远为空 | 服务层给的是**一个 guideId**（单个数），网关按数组解析 | 网关在 features 里按 guideId 找出那一条，放进 pending 数组 |
+| 3 | 引导步骤的响应缺 pending | `GuideStepResponse` 只有 features | 补 `repeated GuideFeature pending = 2` |
+| 4 | 存阵容时空位变成空串 | proto 的 `repeated string` 没有 null，而业务层与 DB 认的是 null | 网关保存前把 `""` 还原成 null |
+
+### 一个重要的确认：契约已对齐到**字节级**
+
+修完后把两侧生成的声明文件做了哈希比对：
+
+```
+455359  CF273A43C2733E986E9D12815A8F5BBC454C08C0A004AC789F38A097A8C1BD62  game/protocol/ts/net.d.ts
+455359  CF273A43C2733E986E9D12815A8F5BBC454C08C0A004AC789F38A097A8C1BD62  game-client/app/assets/scripts/net/proto/net.d.ts
+```
+
+**SHA256 完全相同**：我这边用 `protobufjs-cli 2.7.1` 生成，0b 用同一版本生成，
+契约改完两边产物一致——合并时 `net.js` / `net.d.ts` 不会再撞车。
+
+### 回归断言
+
+新增两条，针对的就是这次抓到的问题：
+
+- 引导的 pending 必须是 features 里的那一条（且新号恰好有一条）；
+- 存阵容后 **DB 里的空位是 null 而不是空串**（直接查 `formation.slots_json` 断言）。
+
+### 测试与门禁
+
+- WS 集成测试：**13 项**（1 验收链路 + 6 负向 + 3 批次覆盖 + 3 回归断言）；
+- 全量：**274 项全绿**（game-server 137）；
+- `scripts/check-proto.sh`：**14 个 proto 全过**。

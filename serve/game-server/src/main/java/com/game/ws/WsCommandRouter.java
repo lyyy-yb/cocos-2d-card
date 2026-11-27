@@ -355,6 +355,7 @@ public class WsCommandRouter {
                                     .setRoleId(intOf(m.get("roleId")))
                                     .setRarity(intOf(m.get("rarity")))
                                     .setCardUid(longOf(m.get("cardUid")))
+                                    // guarantee 是字符串："HARD" / "TEN" / 空串（没触发）
                                     .setGuarantee(str(m.get("guarantee")))
                                     .build());
                         }
@@ -368,11 +369,12 @@ public class WsCommandRouter {
         return idempotent(playerId, "ws.formation.save", req.getRid(),
                 net.Formation.FormationSaveResponse::parseFrom,
                 () -> {
-                    // proto repeated string 没有 null；service/DB 仍以 null 表示空位，
-                    // 必须在进入业务层前还原，否则后续战力计算 Long.parseLong("") 会炸。
-                    List<Object> slots = body.getSlotsList().stream()
-                            .<Object>map(cell -> cell == null || cell.isBlank() ? null : cell)
-                            .toList();
+                    // proto 里空位是 ""（repeated string 没有 null），
+                    // 但业务层与 DB 认的是 null：存成 "" 会在读阵容时多出一格空位。
+                    List<Object> slots = new ArrayList<>();
+                    for (String cell : body.getSlotsList()) {
+                        slots.add(cell == null || cell.isEmpty() ? null : cell);
+                    }
                     List<Object> saved = formation.save(playerId, body.getType(), slots);
                     return net.Formation.FormationSaveResponse.newBuilder()
                             .setType(body.getType())
@@ -486,40 +488,40 @@ public class WsCommandRouter {
 
     private Message guideState(long playerId) {
         Map<String, Object> data = guide.state(playerId);
-        return guideStateResponse(data);
+        List<net.Guide.GuideFeature> features = guides(data.get("features"));
+        return net.Guide.GuideStateResponse.newBuilder()
+                .addAllFeatures(features)
+                .addAllPending(pendingGuides(features, data.get("pending")))
+                .build();
     }
 
     private Message guideStep(long playerId, Frame req) {
         net.Guide.GuideStepRequest body = parse(req, net.Guide.GuideStepRequest::parseFrom);
         Map<String, Object> data = guide.ack(playerId, body.getGuideId());
-        return guideStepResponse(data);
-    }
-
-    /** REST GuideService.state 的 pending 是“下一个 guideId 或 null”；proto 用 repeated 携带同一条。 */
-    private net.Guide.GuideStateResponse guideStateResponse(Map<String, Object> data) {
-        return net.Guide.GuideStateResponse.newBuilder()
-                .addAllFeatures(guides(data.get("features")))
-                .addAllPending(pendingGuides(data))
-                .build();
-    }
-
-    private net.Guide.GuideStepResponse guideStepResponse(Map<String, Object> data) {
+        List<net.Guide.GuideFeature> features = guides(data.get("features"));
         return net.Guide.GuideStepResponse.newBuilder()
-                .addAllFeatures(guides(data.get("features")))
-                .addAllPending(pendingGuides(data))
+                .addAllFeatures(features)
+                .addAllPending(pendingGuides(features, data.get("pending")))
                 .build();
     }
 
-    /** pending 在 service Map 里是 Integer（不是 List）；从 features 里还原同一条。 */
-    private List<net.Guide.GuideFeature> pendingGuides(Map<String, Object> data) {
-        Object pending = data.get("pending");
-        if (!(pending instanceof Number)) {
+    /**
+     * 「下一个该弹的引导」。
+     *
+     * <p>服务层返回的是**一个 guideId**（REST 就直接给这个数），
+     * 而 proto 里 pending 是引导数组——所以要在 features 里按 guideId 找出那一条，
+     * 放进 pending 数组。按数组直接解析会永远得到空数组（0b 的对照抓到过）。
+     */
+    private List<net.Guide.GuideFeature> pendingGuides(List<net.Guide.GuideFeature> features, Object pendingId) {
+        if (!(pendingId instanceof Number n)) {
             return List.of();
         }
-        int guideId = intOf(pending);
-        return guides(data.get("features")).stream()
-                .filter(g -> g.getGuideId() == guideId)
-                .toList();
+        for (net.Guide.GuideFeature f : features) {
+            if (f.getGuideId() == n.intValue()) {
+                return List.of(f);
+            }
+        }
+        return List.of();
     }
 
     private List<net.Guide.GuideFeature> guides(Object raw) {
