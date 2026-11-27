@@ -1,0 +1,53 @@
+﻿=== 物法防配平批量验证 ===
+卡池 32 张，seed ×40，等级 3 档
+
+--- 0. 基础属性一览（配平后）---
+  id     职业          伤害类型         pdef     mdef       合计
+  10001  GUARD       PHYSICAL     1495     1105     2600
+  10002  WARRIOR     PHYSICAL     1035      765     1800
+  10003  WARRIOR     PHYSICAL     1093      807     1900
+  10004  STRATEGIST  MAGIC         723      977     1700
+  10005  WARRIOR     PHYSICAL     1323      977     2300
+  10006  GUARD       PHYSICAL     1667     1233     2900
+  10007  STRATEGIST  MAGIC         765     1035     1800
+  10008  WARRIOR     PHYSICAL     1150      850     2000
+  10009  SUPPORT     MAGIC         697      943     1640
+  10010  SUPPORT     MAGIC         748     1012     1760
+  80001  WARRIOR     PHYSICAL      600      450     1050
+  80002  STRATEGIST  MAGIC         380      560      940
+  80003  GUARD       PHYSICAL      900      700     1600
+  80004  WARRIOR     PHYSICAL      760      560     1320
+  80005  GUARD       PHYSICAL     1150      850     2000
+  80006  WARRIOR     PHYSICAL     1500     1100     2600
+  80007  STRATEGIST  MAGIC         900     1300     2200
+  80008  WARRIOR     PHYSICAL     1700     1200     2900
+  80009  GUARD       PHYSICAL    40000     1200    41200
+  80010  STRATEGIST  MAGIC        1000     1500     2500
+  80011  WARRIOR     PHYSICAL      900      700     1600
+  80012  STRATEGIST  MAGIC         600      900     1500
+  80013  SUPPORT     MAGIC         800     1000     1800
+  80014  GUARD       PHYSICAL     1300      900     2200
+  80015  WARRIOR     PHYSICAL      900      800     1700
+  80016  WARRIOR     PHYSICAL      800      700     1500
+  80017  SUPPORT     MAGIC         900     1100     2000
+  80018  STRATEGIST  MAGIC         700     1000     1700
+  90001  WARRIOR     PHYSICAL     1380     1020     2400
+  90002  STRATEGIST  MAGIC         765     1035     1800
+  90003  SUPPORT     MAGIC         808     1092     1900
+  90004  GUARD       PHYSICAL     1725     1275     3000
+
+--- 1. 物攻队 vs 物防队 ---
+  攻方胜率 0.0%
+
+--- 2. 法攻队 vs 法防队 ---
+  攻方胜率 0.0%
+
+--- 3. 混合队 vs 同一个敌人（配平的核心命题）---
+  同一支敌人，分别对上「物法混合」与「全物攻」两种我方阵容
+  我方混合队 vs 物防敌：89.2%
+  我方物攻队 vs 物防敌：0.0%
+
+--- 4. 结论判据 ---
+  [PASS] 配平让物防真的有用（物攻队打物防敌 < 50%）
+  [PASS] 配平让法防真的有用（法攻队打法防敌 < 50%）
+  [PASS] 混合队不弱于纯物攻队（凑物法有意义）

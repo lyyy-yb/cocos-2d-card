@@ -1,0 +1,61 @@
+# ==============================================================================
+# 三国游戏服务端 systemd 单元（1a-server-battle M4）
+#
+# 放到服务器：/etc/systemd/system/sanguo-server.service
+# 然后：systemctl daemon-reload && systemctl enable sanguo-server
+#
+# 为什么用 systemd 而不是 docker：
+# 这个服务只有一个进程 + 一个 MySQL 依赖，没有横向扩容需求（战斗结算在进程内完成，
+# 状态不跨实例），所以容器化带来的镜像层、卷管理、日志轮转复杂度换不来任何好处。
+# 需要横向扩容时再换——那时真正要解决的是「战斗结算要能路由到同一实例」，
+# 不是「怎么把 jar 装进容器」。
+#
+# JVM 参数的取值理由见 doc/reports/1a-4-性能与运维.md §3。
+# ==============================================================================
+[Unit]
+Description=Sanguo Game Server
+Documentation=file:/opt/sanguo/current/doc/deploy.md
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sanguo
+Group=sanguo
+WorkingDirectory=/opt/sanguo/current
+
+# JVM：G1 + 固定堆。堆固定是因为堆大小随容器内存浮动会让 GC 行为随机器变，
+# 同一场战斗在不同机器上的结算耗时对不上，基准数据也就没了参考价值。
+Environment="JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
+Environment="GAME_CONFIG_DIR=/opt/sanguo/current/shared-config"
+Environment="JAVA_OPTS=-Xms2g -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/sanguo/dumps"
+
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/sanguo/current/game-server.jar --spring.profiles.active=db --game.config-dir=$GAME_CONFIG_DIR
+
+# 重启策略：异常退出就拉起来。正常停机（systemctl stop）不会触发 Restart。
+Restart=on-failure
+RestartSec=5s
+
+# 优雅停机：先给 SIGTERM，等 30 秒让在途请求做完；超时才 SIGKILL。
+# 战斗结算在进程内，没有外部状态要清，但正在写库的战报不能被硬杀截断。
+KillSignal=SIGTERM
+TimeoutStopSec=30s
+
+# 资源限制：防止一次异常把整台机器拖垮。
+MemoryMax=3g
+MemoryHigh=2.5g
+TasksMax=256
+
+# 加固：服务进程不需要写系统目录。
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/sanguo
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sanguo-server
+
+[Install]
+WantedBy=multi-user.target
