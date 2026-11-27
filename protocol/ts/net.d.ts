@@ -3023,17 +3023,20 @@ export namespace net {
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
 
-        /** AssetLogRow id. */
-        id: (number|Long);
-
         /** AssetLogRow itemKey. */
         itemKey: string;
 
         /** AssetLogRow delta. */
         delta: (number|Long);
 
+        /** AssetLogRow balanceBefore. */
+        balanceBefore: (number|Long);
+
         /** AssetLogRow balance. */
         balance: (number|Long);
+
+        /** AssetLogRow reason. */
+        reason: string;
 
         /** AssetLogRow rid. */
         rid: string;
@@ -3125,17 +3128,20 @@ export namespace net {
         /** Properties of an AssetLogRow. */
         interface $Properties {
 
-            /** AssetLogRow id */
-            id?: (number|Long|null);
-
             /** AssetLogRow itemKey */
             itemKey?: (string|null);
 
             /** AssetLogRow delta */
             delta?: (number|Long|null);
 
+            /** AssetLogRow balanceBefore */
+            balanceBefore?: (number|Long|null);
+
             /** AssetLogRow balance */
             balance?: (number|Long|null);
+
+            /** AssetLogRow reason */
+            reason?: (string|null);
 
             /** AssetLogRow rid */
             rid?: (string|null);
@@ -3422,6 +3428,9 @@ export namespace net {
         /** PlayerInitResponse linkedCardUid. */
         linkedCardUid: (number|Long);
 
+        /** PlayerInitResponse initialCardRoleId. */
+        initialCardRoleId: number;
+
         /**
          * Creates a new PlayerInitResponse instance using the specified properties.
          * @param [properties] Properties to set
@@ -3517,6 +3526,9 @@ export namespace net {
 
             /** PlayerInitResponse linkedCardUid */
             linkedCardUid?: (number|Long|null);
+
+            /** PlayerInitResponse initialCardRoleId */
+            initialCardRoleId?: (number|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
@@ -3884,14 +3896,26 @@ export namespace net {
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
 
-        /** PlayerLordResponse roleId. */
-        roleId: number;
+        /** PlayerLordResponse lookId. */
+        lookId: number;
 
         /** PlayerLordResponse linkedCardUid. */
         linkedCardUid: (number|Long);
 
-        /** PlayerLordResponse level. */
-        level: number;
+        /** PlayerLordResponse camp. */
+        camp: string;
+
+        /** PlayerLordResponse breakthrough. */
+        breakthrough: number;
+
+        /** PlayerLordResponse resetCount. */
+        resetCount: number;
+
+        /** PlayerLordResponse linkedProfession. */
+        linkedProfession: string;
+
+        /** PlayerLordResponse linkedLevel. */
+        linkedLevel: number;
 
         /**
          * Creates a new PlayerLordResponse instance using the specified properties.
@@ -3977,14 +4001,26 @@ export namespace net {
         /** Properties of a PlayerLordResponse. */
         interface $Properties {
 
-            /** PlayerLordResponse roleId */
-            roleId?: (number|null);
+            /** PlayerLordResponse lookId */
+            lookId?: (number|null);
 
             /** PlayerLordResponse linkedCardUid */
             linkedCardUid?: (number|Long|null);
 
-            /** PlayerLordResponse level */
-            level?: (number|null);
+            /** PlayerLordResponse camp */
+            camp?: (string|null);
+
+            /** PlayerLordResponse breakthrough */
+            breakthrough?: (number|null);
+
+            /** PlayerLordResponse resetCount */
+            resetCount?: (number|null);
+
+            /** PlayerLordResponse linkedProfession */
+            linkedProfession?: (string|null);
+
+            /** PlayerLordResponse linkedLevel */
+            linkedLevel?: (number|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];

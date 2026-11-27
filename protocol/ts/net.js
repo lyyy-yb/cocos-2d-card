@@ -7888,10 +7888,11 @@ $root.net = (function() {
         /**
          * Properties of an AssetLogRow.
          * @typedef {Object} net.AssetLogRow.$Properties
-         * @property {number|Long|null} [id] AssetLogRow id
          * @property {string|null} [itemKey] AssetLogRow itemKey
          * @property {number|Long|null} [delta] AssetLogRow delta
+         * @property {number|Long|null} [balanceBefore] AssetLogRow balanceBefore
          * @property {number|Long|null} [balance] AssetLogRow balance
+         * @property {string|null} [reason] AssetLogRow reason
          * @property {string|null} [rid] AssetLogRow rid
          * @property {number|Long|null} [createdAt] AssetLogRow createdAt
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
@@ -7926,14 +7927,6 @@ $root.net = (function() {
         };
 
         /**
-         * AssetLogRow id.
-         * @member {number|Long} id
-         * @memberof net.AssetLogRow
-         * @instance
-         */
-        AssetLogRow.prototype.id = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
          * AssetLogRow itemKey.
          * @member {string} itemKey
          * @memberof net.AssetLogRow
@@ -7950,12 +7943,28 @@ $root.net = (function() {
         AssetLogRow.prototype.delta = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
+         * AssetLogRow balanceBefore.
+         * @member {number|Long} balanceBefore
+         * @memberof net.AssetLogRow
+         * @instance
+         */
+        AssetLogRow.prototype.balanceBefore = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
          * AssetLogRow balance.
          * @member {number|Long} balance
          * @memberof net.AssetLogRow
          * @instance
          */
         AssetLogRow.prototype.balance = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * AssetLogRow reason.
+         * @member {string} reason
+         * @memberof net.AssetLogRow
+         * @instance
+         */
+        AssetLogRow.prototype.reason = "";
 
         /**
          * AssetLogRow rid.
@@ -8005,18 +8014,20 @@ $root.net = (function() {
                 _depth = 0;
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
-            if (message.id != null && $Object.hasOwnProperty.call(message, "id") && (typeof message.id === "object" ? message.id.low || message.id.high : message.id !== 0))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.id);
             if (message.itemKey != null && $Object.hasOwnProperty.call(message, "itemKey") && message.itemKey !== "")
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.itemKey);
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.itemKey);
             if (message.delta != null && $Object.hasOwnProperty.call(message, "delta") && (typeof message.delta === "object" ? message.delta.low || message.delta.high : message.delta !== 0))
-                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.delta);
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.delta);
+            if (message.balanceBefore != null && $Object.hasOwnProperty.call(message, "balanceBefore") && (typeof message.balanceBefore === "object" ? message.balanceBefore.low || message.balanceBefore.high : message.balanceBefore !== 0))
+                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.balanceBefore);
             if (message.balance != null && $Object.hasOwnProperty.call(message, "balance") && (typeof message.balance === "object" ? message.balance.low || message.balance.high : message.balance !== 0))
                 writer.uint32(/* id 4, wireType 0 =*/32).int64(message.balance);
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason") && message.reason !== "")
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.reason);
             if (message.rid != null && $Object.hasOwnProperty.call(message, "rid") && message.rid !== "")
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.rid);
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.rid);
             if (message.createdAt != null && $Object.hasOwnProperty.call(message, "createdAt") && (typeof message.createdAt === "object" ? message.createdAt.low || message.createdAt.high : message.createdAt !== 0))
-                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.createdAt);
+                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.createdAt);
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                 for (var i = 0; i < message.$unknowns.length; ++i)
                     writer.raw(message.$unknowns[i]);
@@ -8075,15 +8086,6 @@ $root.net = (function() {
                 var wireType = tag & 7;
                 switch (tag >>>= 3) {
                 case 1: {
-                        if (wireType !== 0)
-                            break;
-                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
-                            message.id = value;
-                        else
-                            delete message.id;
-                        continue;
-                    }
-                case 2: {
                         if (wireType !== 2)
                             break;
                         if ((value = reader.stringVerify()).length)
@@ -8092,13 +8094,22 @@ $root.net = (function() {
                             delete message.itemKey;
                         continue;
                     }
-                case 3: {
+                case 2: {
                         if (wireType !== 0)
                             break;
                         if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
                             message.delta = value;
                         else
                             delete message.delta;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.balanceBefore = value;
+                        else
+                            delete message.balanceBefore;
                         continue;
                     }
                 case 4: {
@@ -8114,12 +8125,21 @@ $root.net = (function() {
                         if (wireType !== 2)
                             break;
                         if ((value = reader.stringVerify()).length)
+                            message.reason = value;
+                        else
+                            delete message.reason;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
                             message.rid = value;
                         else
                             delete message.rid;
                         continue;
                     }
-                case 6: {
+                case 7: {
                         if (wireType !== 0)
                             break;
                         if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
@@ -8176,18 +8196,21 @@ $root.net = (function() {
                 _depth = 0;
             if (_depth > $util.recursionLimit)
                 return "max depth exceeded";
-            if (message.id != null && $Object.hasOwnProperty.call(message, "id"))
-                if (!$util.isInteger(message.id) && !(message.id && $util.isInteger(message.id.low) && $util.isInteger(message.id.high)))
-                    return "id: integer|Long expected";
             if (message.itemKey != null && $Object.hasOwnProperty.call(message, "itemKey"))
                 if (!$util.isString(message.itemKey))
                     return "itemKey: string expected";
             if (message.delta != null && $Object.hasOwnProperty.call(message, "delta"))
                 if (!$util.isInteger(message.delta) && !(message.delta && $util.isInteger(message.delta.low) && $util.isInteger(message.delta.high)))
                     return "delta: integer|Long expected";
+            if (message.balanceBefore != null && $Object.hasOwnProperty.call(message, "balanceBefore"))
+                if (!$util.isInteger(message.balanceBefore) && !(message.balanceBefore && $util.isInteger(message.balanceBefore.low) && $util.isInteger(message.balanceBefore.high)))
+                    return "balanceBefore: integer|Long expected";
             if (message.balance != null && $Object.hasOwnProperty.call(message, "balance"))
                 if (!$util.isInteger(message.balance) && !(message.balance && $util.isInteger(message.balance.low) && $util.isInteger(message.balance.high)))
                     return "balance: integer|Long expected";
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                if (!$util.isString(message.reason))
+                    return "reason: string expected";
             if (message.rid != null && $Object.hasOwnProperty.call(message, "rid"))
                 if (!$util.isString(message.rid))
                     return "rid: string expected";
@@ -8215,16 +8238,6 @@ $root.net = (function() {
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
             var message = new $root.net.AssetLogRow();
-            if (object.id != null)
-                if (typeof object.id === "object" ? object.id.low || object.id.high : $Number(object.id) !== 0)
-                    if ($util.Long)
-                        message.id = $util.Long.fromValue(object.id, false);
-                    else if (typeof object.id === "string")
-                        message.id = $parseInt(object.id, 10);
-                    else if (typeof object.id === "number")
-                        message.id = object.id;
-                    else if (typeof object.id === "object")
-                        message.id = new $util.LongBits(object.id.low >>> 0, object.id.high >>> 0).toNumber();
             if (object.itemKey != null)
                 if (typeof object.itemKey !== "string" || object.itemKey.length)
                     message.itemKey = $String(object.itemKey);
@@ -8238,6 +8251,16 @@ $root.net = (function() {
                         message.delta = object.delta;
                     else if (typeof object.delta === "object")
                         message.delta = new $util.LongBits(object.delta.low >>> 0, object.delta.high >>> 0).toNumber();
+            if (object.balanceBefore != null)
+                if (typeof object.balanceBefore === "object" ? object.balanceBefore.low || object.balanceBefore.high : $Number(object.balanceBefore) !== 0)
+                    if ($util.Long)
+                        message.balanceBefore = $util.Long.fromValue(object.balanceBefore, false);
+                    else if (typeof object.balanceBefore === "string")
+                        message.balanceBefore = $parseInt(object.balanceBefore, 10);
+                    else if (typeof object.balanceBefore === "number")
+                        message.balanceBefore = object.balanceBefore;
+                    else if (typeof object.balanceBefore === "object")
+                        message.balanceBefore = new $util.LongBits(object.balanceBefore.low >>> 0, object.balanceBefore.high >>> 0).toNumber();
             if (object.balance != null)
                 if (typeof object.balance === "object" ? object.balance.low || object.balance.high : $Number(object.balance) !== 0)
                     if ($util.Long)
@@ -8248,6 +8271,9 @@ $root.net = (function() {
                         message.balance = object.balance;
                     else if (typeof object.balance === "object")
                         message.balance = new $util.LongBits(object.balance.low >>> 0, object.balance.high >>> 0).toNumber();
+            if (object.reason != null)
+                if (typeof object.reason !== "string" || object.reason.length)
+                    message.reason = $String(object.reason);
             if (object.rid != null)
                 if (typeof object.rid !== "string" || object.rid.length)
                     message.rid = $String(object.rid);
@@ -8282,11 +8308,6 @@ $root.net = (function() {
                 throw $Error("max depth exceeded");
             var object = {};
             if (options.defaults) {
-                if ($util.Long) {
-                    var long = new $util.Long(0, 0, false);
-                    object.id = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
-                } else
-                    object.id = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
                 object.itemKey = "";
                 if ($util.Long) {
                     var long = new $util.Long(0, 0, false);
@@ -8295,9 +8316,15 @@ $root.net = (function() {
                     object.delta = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
                 if ($util.Long) {
                     var long = new $util.Long(0, 0, false);
+                    object.balanceBefore = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.balanceBefore = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
                     object.balance = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
                 } else
                     object.balance = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.reason = "";
                 object.rid = "";
                 if ($util.Long) {
                     var long = new $util.Long(0, 0, false);
@@ -8305,13 +8332,6 @@ $root.net = (function() {
                 } else
                     object.createdAt = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
             }
-            if (message.id != null && $Object.hasOwnProperty.call(message, "id"))
-                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
-                    object.id = typeof message.id === "number" ? $BigInt(message.id) : $util.Long.fromBits(message.id.low >>> 0, message.id.high >>> 0, false).toBigInt();
-                else if (typeof message.id === "number")
-                    object.id = options.longs === $String ? $String(message.id) : message.id;
-                else
-                    object.id = options.longs === $String ? $util.Long.prototype.toString.call(message.id) : options.longs === $Number ? new $util.LongBits(message.id.low >>> 0, message.id.high >>> 0).toNumber() : message.id;
             if (message.itemKey != null && $Object.hasOwnProperty.call(message, "itemKey"))
                 object.itemKey = message.itemKey;
             if (message.delta != null && $Object.hasOwnProperty.call(message, "delta"))
@@ -8321,6 +8341,13 @@ $root.net = (function() {
                     object.delta = options.longs === $String ? $String(message.delta) : message.delta;
                 else
                     object.delta = options.longs === $String ? $util.Long.prototype.toString.call(message.delta) : options.longs === $Number ? new $util.LongBits(message.delta.low >>> 0, message.delta.high >>> 0).toNumber() : message.delta;
+            if (message.balanceBefore != null && $Object.hasOwnProperty.call(message, "balanceBefore"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.balanceBefore = typeof message.balanceBefore === "number" ? $BigInt(message.balanceBefore) : $util.Long.fromBits(message.balanceBefore.low >>> 0, message.balanceBefore.high >>> 0, false).toBigInt();
+                else if (typeof message.balanceBefore === "number")
+                    object.balanceBefore = options.longs === $String ? $String(message.balanceBefore) : message.balanceBefore;
+                else
+                    object.balanceBefore = options.longs === $String ? $util.Long.prototype.toString.call(message.balanceBefore) : options.longs === $Number ? new $util.LongBits(message.balanceBefore.low >>> 0, message.balanceBefore.high >>> 0).toNumber() : message.balanceBefore;
             if (message.balance != null && $Object.hasOwnProperty.call(message, "balance"))
                 if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
                     object.balance = typeof message.balance === "number" ? $BigInt(message.balance) : $util.Long.fromBits(message.balance.low >>> 0, message.balance.high >>> 0, false).toBigInt();
@@ -8328,6 +8355,8 @@ $root.net = (function() {
                     object.balance = options.longs === $String ? $String(message.balance) : message.balance;
                 else
                     object.balance = options.longs === $String ? $util.Long.prototype.toString.call(message.balance) : options.longs === $Number ? new $util.LongBits(message.balance.low >>> 0, message.balance.high >>> 0).toNumber() : message.balance;
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                object.reason = message.reason;
             if (message.rid != null && $Object.hasOwnProperty.call(message, "rid"))
                 object.rid = message.rid;
             if (message.createdAt != null && $Object.hasOwnProperty.call(message, "createdAt"))
@@ -8974,6 +9003,7 @@ $root.net = (function() {
          * @property {string|null} [lordProfession] PlayerInitResponse lordProfession
          * @property {string|null} [camp] PlayerInitResponse camp
          * @property {number|Long|null} [linkedCardUid] PlayerInitResponse linkedCardUid
+         * @property {number|null} [initialCardRoleId] PlayerInitResponse initialCardRoleId
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
          */
 
@@ -9038,6 +9068,14 @@ $root.net = (function() {
         PlayerInitResponse.prototype.linkedCardUid = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
+         * PlayerInitResponse initialCardRoleId.
+         * @member {number} initialCardRoleId
+         * @memberof net.PlayerInitResponse
+         * @instance
+         */
+        PlayerInitResponse.prototype.initialCardRoleId = 0;
+
+        /**
          * Creates a new PlayerInitResponse instance using the specified properties.
          * @function create
          * @memberof net.PlayerInitResponse
@@ -9077,6 +9115,8 @@ $root.net = (function() {
                 writer.uint32(/* id 3, wireType 2 =*/26).string(message.camp);
             if (message.linkedCardUid != null && $Object.hasOwnProperty.call(message, "linkedCardUid") && (typeof message.linkedCardUid === "object" ? message.linkedCardUid.low || message.linkedCardUid.high : message.linkedCardUid !== 0))
                 writer.uint32(/* id 4, wireType 0 =*/32).int64(message.linkedCardUid);
+            if (message.initialCardRoleId != null && $Object.hasOwnProperty.call(message, "initialCardRoleId") && message.initialCardRoleId !== 0)
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.initialCardRoleId);
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                 for (var i = 0; i < message.$unknowns.length; ++i)
                     writer.raw(message.$unknowns[i]);
@@ -9170,6 +9210,15 @@ $root.net = (function() {
                             delete message.linkedCardUid;
                         continue;
                     }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.initialCardRoleId = value;
+                        else
+                            delete message.initialCardRoleId;
+                        continue;
+                    }
                 }
                 reader.skipType(wireType, _depth, tag);
                 if (!reader.discardUnknown) {
@@ -9230,6 +9279,9 @@ $root.net = (function() {
             if (message.linkedCardUid != null && $Object.hasOwnProperty.call(message, "linkedCardUid"))
                 if (!$util.isInteger(message.linkedCardUid) && !(message.linkedCardUid && $util.isInteger(message.linkedCardUid.low) && $util.isInteger(message.linkedCardUid.high)))
                     return "linkedCardUid: integer|Long expected";
+            if (message.initialCardRoleId != null && $Object.hasOwnProperty.call(message, "initialCardRoleId"))
+                if (!$util.isInteger(message.initialCardRoleId))
+                    return "initialCardRoleId: integer expected";
             return null;
         };
 
@@ -9270,6 +9322,9 @@ $root.net = (function() {
                         message.linkedCardUid = object.linkedCardUid;
                     else if (typeof object.linkedCardUid === "object")
                         message.linkedCardUid = new $util.LongBits(object.linkedCardUid.low >>> 0, object.linkedCardUid.high >>> 0).toNumber();
+            if (object.initialCardRoleId != null)
+                if ($Number(object.initialCardRoleId) !== 0)
+                    message.initialCardRoleId = object.initialCardRoleId | 0;
             return message;
         };
 
@@ -9299,6 +9354,7 @@ $root.net = (function() {
                     object.linkedCardUid = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
                 } else
                     object.linkedCardUid = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.initialCardRoleId = 0;
             }
             if (message.lordRoleId != null && $Object.hasOwnProperty.call(message, "lordRoleId"))
                 object.lordRoleId = message.lordRoleId;
@@ -9313,6 +9369,8 @@ $root.net = (function() {
                     object.linkedCardUid = options.longs === $String ? $String(message.linkedCardUid) : message.linkedCardUid;
                 else
                     object.linkedCardUid = options.longs === $String ? $util.Long.prototype.toString.call(message.linkedCardUid) : options.longs === $Number ? new $util.LongBits(message.linkedCardUid.low >>> 0, message.linkedCardUid.high >>> 0).toNumber() : message.linkedCardUid;
+            if (message.initialCardRoleId != null && $Object.hasOwnProperty.call(message, "initialCardRoleId"))
+                object.initialCardRoleId = message.initialCardRoleId;
             return object;
         };
 
@@ -10109,9 +10167,13 @@ $root.net = (function() {
         /**
          * Properties of a PlayerLordResponse.
          * @typedef {Object} net.PlayerLordResponse.$Properties
-         * @property {number|null} [roleId] PlayerLordResponse roleId
+         * @property {number|null} [lookId] PlayerLordResponse lookId
          * @property {number|Long|null} [linkedCardUid] PlayerLordResponse linkedCardUid
-         * @property {number|null} [level] PlayerLordResponse level
+         * @property {string|null} [camp] PlayerLordResponse camp
+         * @property {number|null} [breakthrough] PlayerLordResponse breakthrough
+         * @property {number|null} [resetCount] PlayerLordResponse resetCount
+         * @property {string|null} [linkedProfession] PlayerLordResponse linkedProfession
+         * @property {number|null} [linkedLevel] PlayerLordResponse linkedLevel
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
          */
 
@@ -10144,12 +10206,12 @@ $root.net = (function() {
         };
 
         /**
-         * PlayerLordResponse roleId.
-         * @member {number} roleId
+         * PlayerLordResponse lookId.
+         * @member {number} lookId
          * @memberof net.PlayerLordResponse
          * @instance
          */
-        PlayerLordResponse.prototype.roleId = 0;
+        PlayerLordResponse.prototype.lookId = 0;
 
         /**
          * PlayerLordResponse linkedCardUid.
@@ -10160,12 +10222,44 @@ $root.net = (function() {
         PlayerLordResponse.prototype.linkedCardUid = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * PlayerLordResponse level.
-         * @member {number} level
+         * PlayerLordResponse camp.
+         * @member {string} camp
          * @memberof net.PlayerLordResponse
          * @instance
          */
-        PlayerLordResponse.prototype.level = 0;
+        PlayerLordResponse.prototype.camp = "";
+
+        /**
+         * PlayerLordResponse breakthrough.
+         * @member {number} breakthrough
+         * @memberof net.PlayerLordResponse
+         * @instance
+         */
+        PlayerLordResponse.prototype.breakthrough = 0;
+
+        /**
+         * PlayerLordResponse resetCount.
+         * @member {number} resetCount
+         * @memberof net.PlayerLordResponse
+         * @instance
+         */
+        PlayerLordResponse.prototype.resetCount = 0;
+
+        /**
+         * PlayerLordResponse linkedProfession.
+         * @member {string} linkedProfession
+         * @memberof net.PlayerLordResponse
+         * @instance
+         */
+        PlayerLordResponse.prototype.linkedProfession = "";
+
+        /**
+         * PlayerLordResponse linkedLevel.
+         * @member {number} linkedLevel
+         * @memberof net.PlayerLordResponse
+         * @instance
+         */
+        PlayerLordResponse.prototype.linkedLevel = 0;
 
         /**
          * Creates a new PlayerLordResponse instance using the specified properties.
@@ -10199,12 +10293,20 @@ $root.net = (function() {
                 _depth = 0;
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
-            if (message.roleId != null && $Object.hasOwnProperty.call(message, "roleId") && message.roleId !== 0)
-                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.roleId);
+            if (message.lookId != null && $Object.hasOwnProperty.call(message, "lookId") && message.lookId !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.lookId);
             if (message.linkedCardUid != null && $Object.hasOwnProperty.call(message, "linkedCardUid") && (typeof message.linkedCardUid === "object" ? message.linkedCardUid.low || message.linkedCardUid.high : message.linkedCardUid !== 0))
                 writer.uint32(/* id 2, wireType 0 =*/16).int64(message.linkedCardUid);
-            if (message.level != null && $Object.hasOwnProperty.call(message, "level") && message.level !== 0)
-                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.level);
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp") && message.camp !== "")
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.camp);
+            if (message.breakthrough != null && $Object.hasOwnProperty.call(message, "breakthrough") && message.breakthrough !== 0)
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.breakthrough);
+            if (message.resetCount != null && $Object.hasOwnProperty.call(message, "resetCount") && message.resetCount !== 0)
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.resetCount);
+            if (message.linkedProfession != null && $Object.hasOwnProperty.call(message, "linkedProfession") && message.linkedProfession !== "")
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.linkedProfession);
+            if (message.linkedLevel != null && $Object.hasOwnProperty.call(message, "linkedLevel") && message.linkedLevel !== 0)
+                writer.uint32(/* id 7, wireType 0 =*/56).int32(message.linkedLevel);
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                 for (var i = 0; i < message.$unknowns.length; ++i)
                     writer.raw(message.$unknowns[i]);
@@ -10266,9 +10368,9 @@ $root.net = (function() {
                         if (wireType !== 0)
                             break;
                         if (value = reader.int32())
-                            message.roleId = value;
+                            message.lookId = value;
                         else
-                            delete message.roleId;
+                            delete message.lookId;
                         continue;
                     }
                 case 2: {
@@ -10281,12 +10383,48 @@ $root.net = (function() {
                         continue;
                     }
                 case 3: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.camp = value;
+                        else
+                            delete message.camp;
+                        continue;
+                    }
+                case 4: {
                         if (wireType !== 0)
                             break;
                         if (value = reader.int32())
-                            message.level = value;
+                            message.breakthrough = value;
                         else
-                            delete message.level;
+                            delete message.breakthrough;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.resetCount = value;
+                        else
+                            delete message.resetCount;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.linkedProfession = value;
+                        else
+                            delete message.linkedProfession;
+                        continue;
+                    }
+                case 7: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.linkedLevel = value;
+                        else
+                            delete message.linkedLevel;
                         continue;
                     }
                 }
@@ -10337,15 +10475,27 @@ $root.net = (function() {
                 _depth = 0;
             if (_depth > $util.recursionLimit)
                 return "max depth exceeded";
-            if (message.roleId != null && $Object.hasOwnProperty.call(message, "roleId"))
-                if (!$util.isInteger(message.roleId))
-                    return "roleId: integer expected";
+            if (message.lookId != null && $Object.hasOwnProperty.call(message, "lookId"))
+                if (!$util.isInteger(message.lookId))
+                    return "lookId: integer expected";
             if (message.linkedCardUid != null && $Object.hasOwnProperty.call(message, "linkedCardUid"))
                 if (!$util.isInteger(message.linkedCardUid) && !(message.linkedCardUid && $util.isInteger(message.linkedCardUid.low) && $util.isInteger(message.linkedCardUid.high)))
                     return "linkedCardUid: integer|Long expected";
-            if (message.level != null && $Object.hasOwnProperty.call(message, "level"))
-                if (!$util.isInteger(message.level))
-                    return "level: integer expected";
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp"))
+                if (!$util.isString(message.camp))
+                    return "camp: string expected";
+            if (message.breakthrough != null && $Object.hasOwnProperty.call(message, "breakthrough"))
+                if (!$util.isInteger(message.breakthrough))
+                    return "breakthrough: integer expected";
+            if (message.resetCount != null && $Object.hasOwnProperty.call(message, "resetCount"))
+                if (!$util.isInteger(message.resetCount))
+                    return "resetCount: integer expected";
+            if (message.linkedProfession != null && $Object.hasOwnProperty.call(message, "linkedProfession"))
+                if (!$util.isString(message.linkedProfession))
+                    return "linkedProfession: string expected";
+            if (message.linkedLevel != null && $Object.hasOwnProperty.call(message, "linkedLevel"))
+                if (!$util.isInteger(message.linkedLevel))
+                    return "linkedLevel: integer expected";
             return null;
         };
 
@@ -10367,9 +10517,9 @@ $root.net = (function() {
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
             var message = new $root.net.PlayerLordResponse();
-            if (object.roleId != null)
-                if ($Number(object.roleId) !== 0)
-                    message.roleId = object.roleId | 0;
+            if (object.lookId != null)
+                if ($Number(object.lookId) !== 0)
+                    message.lookId = object.lookId | 0;
             if (object.linkedCardUid != null)
                 if (typeof object.linkedCardUid === "object" ? object.linkedCardUid.low || object.linkedCardUid.high : $Number(object.linkedCardUid) !== 0)
                     if ($util.Long)
@@ -10380,9 +10530,21 @@ $root.net = (function() {
                         message.linkedCardUid = object.linkedCardUid;
                     else if (typeof object.linkedCardUid === "object")
                         message.linkedCardUid = new $util.LongBits(object.linkedCardUid.low >>> 0, object.linkedCardUid.high >>> 0).toNumber();
-            if (object.level != null)
-                if ($Number(object.level) !== 0)
-                    message.level = object.level | 0;
+            if (object.camp != null)
+                if (typeof object.camp !== "string" || object.camp.length)
+                    message.camp = $String(object.camp);
+            if (object.breakthrough != null)
+                if ($Number(object.breakthrough) !== 0)
+                    message.breakthrough = object.breakthrough | 0;
+            if (object.resetCount != null)
+                if ($Number(object.resetCount) !== 0)
+                    message.resetCount = object.resetCount | 0;
+            if (object.linkedProfession != null)
+                if (typeof object.linkedProfession !== "string" || object.linkedProfession.length)
+                    message.linkedProfession = $String(object.linkedProfession);
+            if (object.linkedLevel != null)
+                if ($Number(object.linkedLevel) !== 0)
+                    message.linkedLevel = object.linkedLevel | 0;
             return message;
         };
 
@@ -10404,16 +10566,20 @@ $root.net = (function() {
                 throw $Error("max depth exceeded");
             var object = {};
             if (options.defaults) {
-                object.roleId = 0;
+                object.lookId = 0;
                 if ($util.Long) {
                     var long = new $util.Long(0, 0, false);
                     object.linkedCardUid = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
                 } else
                     object.linkedCardUid = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
-                object.level = 0;
+                object.camp = "";
+                object.breakthrough = 0;
+                object.resetCount = 0;
+                object.linkedProfession = "";
+                object.linkedLevel = 0;
             }
-            if (message.roleId != null && $Object.hasOwnProperty.call(message, "roleId"))
-                object.roleId = message.roleId;
+            if (message.lookId != null && $Object.hasOwnProperty.call(message, "lookId"))
+                object.lookId = message.lookId;
             if (message.linkedCardUid != null && $Object.hasOwnProperty.call(message, "linkedCardUid"))
                 if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
                     object.linkedCardUid = typeof message.linkedCardUid === "number" ? $BigInt(message.linkedCardUid) : $util.Long.fromBits(message.linkedCardUid.low >>> 0, message.linkedCardUid.high >>> 0, false).toBigInt();
@@ -10421,8 +10587,16 @@ $root.net = (function() {
                     object.linkedCardUid = options.longs === $String ? $String(message.linkedCardUid) : message.linkedCardUid;
                 else
                     object.linkedCardUid = options.longs === $String ? $util.Long.prototype.toString.call(message.linkedCardUid) : options.longs === $Number ? new $util.LongBits(message.linkedCardUid.low >>> 0, message.linkedCardUid.high >>> 0).toNumber() : message.linkedCardUid;
-            if (message.level != null && $Object.hasOwnProperty.call(message, "level"))
-                object.level = message.level;
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp"))
+                object.camp = message.camp;
+            if (message.breakthrough != null && $Object.hasOwnProperty.call(message, "breakthrough"))
+                object.breakthrough = message.breakthrough;
+            if (message.resetCount != null && $Object.hasOwnProperty.call(message, "resetCount"))
+                object.resetCount = message.resetCount;
+            if (message.linkedProfession != null && $Object.hasOwnProperty.call(message, "linkedProfession"))
+                object.linkedProfession = message.linkedProfession;
+            if (message.linkedLevel != null && $Object.hasOwnProperty.call(message, "linkedLevel"))
+                object.linkedLevel = message.linkedLevel;
             return object;
         };
 

@@ -17,7 +17,9 @@ import com.game.biz.GuideService;
 import com.game.biz.IdleService;
 import com.game.biz.LineupService;
 import com.game.biz.PlayerInitService;
+import com.game.biz.SettleService;
 import com.game.biz.TaskService;
+import com.game.biz.TrackService;
 
 import com.game.biz.IdempotentService;
 import com.game.biz.ServerService;
@@ -26,8 +28,10 @@ import com.game.config.ConfigVersionGuard;
 import com.game.config.SharedConfig;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Message;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import net.Auth.ProfileResponse;
@@ -78,6 +82,8 @@ public class WsCommandRouter {
     private final FormationService formation;
     private final PlayerInitService players;
     private final LineupService lineups;
+    private final SettleService settle;
+    private final TrackService trackService;
     private final IdempotentService idem;
     private final ConfigVersionGuard versionGuard;
 
@@ -85,6 +91,7 @@ public class WsCommandRouter {
                           CardService cards, GachaService gacha, IdleService idle,
                           TaskService tasks, GuideService guide, FormationService formation,
                           PlayerInitService players, LineupService lineups,
+                          SettleService settle, TrackService trackService,
                           IdempotentService idem, ConfigVersionGuard versionGuard) {
         this.auth = auth;
         this.servers = servers;
@@ -97,6 +104,8 @@ public class WsCommandRouter {
         this.formation = formation;
         this.players = players;
         this.lineups = lineups;
+        this.settle = settle;
+        this.trackService = trackService;
         this.idem = idem;
         this.versionGuard = versionGuard;
     }
@@ -133,6 +142,13 @@ public class WsCommandRouter {
                 case WsCmd.TASK_CLAIM -> reply(req, taskClaim(playerId, req));
                 case WsCmd.GUIDE_STATE -> reply(req, guideState(playerId));
                 case WsCmd.GUIDE_STEP -> reply(req, guideStep(playerId, req));
+                case WsCmd.TRACK -> reply(req, track(playerId, serverId(session), req));
+                case WsCmd.BAG_QUERY -> reply(req, bagQuery(playerId));
+                case WsCmd.ASSET_LOG -> reply(req, assetLog(playerId, req));
+                case WsCmd.PLAYER_INIT -> reply(req, playerInit(playerId, req));
+                case WsCmd.PLAYER_CARDS -> reply(req, playerCards(playerId));
+                case WsCmd.PLAYER_LORD -> reply(req, playerLord(playerId));
+
                 default -> error(req, ErrorCode.NOT_MIGRATED,
                         "cmd " + req.getCmd() + " 尚未迁移到 WS，请走 REST");
             };
@@ -262,16 +278,7 @@ public class WsCommandRouter {
     private Message cardList(long playerId) {
         net.Card.CardListResponse.Builder b = net.Card.CardListResponse.newBuilder();
         for (Map<String, Object> row : players.cardsOf(playerId)) {
-            b.addCards(net.Player.CardInstance.newBuilder()
-                    .setCardUid(longOf(row.get("card_uid")))
-                    .setRoleId(intOf(row.get("role_id")))
-                    .setLevel(intOf(row.get("level")))
-                    .setStar(intOf(row.get("star")))
-                    .setBreakthrough(intOf(row.get("breakthrough")))
-                    .setChosenCamp(str(row.get("chosen_camp")))
-                    .setLocked(boolOf(row.get("locked")))
-                    .setUpgradeCost(cards.upgradeCost(intOf(row.get("level"))))
-                    .build());
+            b.addCards(cardInstance(row, cards.upgradeCost(intOf(row.get("level")))));
         }
         return b.build();
     }
@@ -512,6 +519,115 @@ public class WsCommandRouter {
         return out;
     }
 
+    // ---------------------------------------------------------------- 第三批：玩家侧（埋点 / 背包 / 流水 / 建号 / 卡包 / 君主）
+
+    private Message track(long playerId, long serverId, Frame req) {
+        net.Player.TrackRequest body = parse(req, net.Player.TrackRequest::parseFrom);
+        List<com.game.biz.TrackService.Event> events = new ArrayList<>();
+        for (net.Player.TrackEvent e : body.getEventsList()) {
+            events.add(new com.game.biz.TrackService.Event(e.getName(), e.getPayload()));
+        }
+        long accepted = trackService.track(playerId, serverId, body.getClientVersion(), events);
+        return net.Player.TrackResponse.newBuilder().setAccepted(accepted).build();
+    }
+
+    private Message bagQuery(long playerId) {
+        Map<String, Long> wallet = settle.walletOf(playerId);
+        net.Player.BagQueryResponse.Builder b = net.Player.BagQueryResponse.newBuilder()
+                .setWallet(net.Player.Wallet.newBuilder()
+                        .setCoin(longOf(wallet.get("coin")))
+                        .setSilver(longOf(wallet.get("silver")))
+                        .setStamina(longOf(wallet.get("stamina")))
+                        .setDiamond(longOf(wallet.get("diamond")))
+                        .build());
+        for (Map<String, Object> row : settle.itemsOf(playerId)) {
+            b.addItems(net.Player.ItemEntry.newBuilder()
+                    .setItemKey(str(row.get("item_key")))
+                    .setCount(longOf(row.get("count")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    private Message assetLog(long playerId, Frame req) {
+        net.Player.AssetLogRequest body = parse(req, net.Player.AssetLogRequest::parseFrom);
+        net.Player.AssetLogResponse.Builder b = net.Player.AssetLogResponse.newBuilder();
+        for (Map<String, Object> row : settle.logsOf(playerId, body.getItemKey(), body.getLimit())) {
+            b.addRows(net.Player.AssetLogRow.newBuilder()
+                    .setItemKey(str(row.get("item_key")))
+                    .setDelta(longOf(row.get("delta")))
+                    .setBalanceBefore(longOf(row.get("balance_before")))
+                    .setBalance(longOf(row.get("balance")))
+                    .setReason(str(row.get("reason")))
+                    .setRid(str(row.get("rid")))
+                    .setCreatedAt(millis(row.get("created_at")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    private Message playerInit(long playerId, Frame req) {
+        net.Player.PlayerInitRequest body = parse(req, net.Player.PlayerInitRequest::parseFrom);
+        return idempotent(playerId, "ws.player.init", req.getRid(),
+                net.Player.PlayerInitResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = players.init(playerId, body.getProfession(), body.getCamp());
+                    return net.Player.PlayerInitResponse.newBuilder()
+                            .setLordRoleId(intOf(data.get("lordRoleId")))
+                            .setLordProfession(str(data.get("lordProfession")))
+                            .setCamp(str(data.get("camp")))
+                            .setLinkedCardUid(longOf(data.get("linkedCardUid")))
+                            .setInitialCardRoleId(intOf(data.get("initialCardRoleId")))
+                            .build();
+                });
+    }
+
+    private Message playerCards(long playerId) {
+        net.Player.PlayerCardsResponse.Builder b = net.Player.PlayerCardsResponse.newBuilder();
+        for (Map<String, Object> row : players.cardsOf(playerId)) {
+            b.addCards(cardInstance(row, 0L));
+        }
+        return b.build();
+    }
+
+    private Message playerLord(long playerId) {
+        Map<String, Object> row = players.lordOf(playerId);
+        return net.Player.PlayerLordResponse.newBuilder()
+                .setLookId(intOf(row.get("look_id")))
+                .setLinkedCardUid(longOf(row.get("linked_card_uid")))
+                .setCamp(str(row.get("camp")))
+                .setBreakthrough(intOf(row.get("breakthrough")))
+                .setResetCount(intOf(row.get("reset_count")))
+                .setLinkedProfession(str(row.get("linkedProfession")))
+                .setLinkedLevel(row.get("linkedLevel") == null ? -1 : intOf(row.get("linkedLevel")))
+                .build();
+    }
+
+    /** 卡牌实例：卡牌列表给「升下一级的花费」，卡包接口不给（0 = 未知）。 */
+    private net.Player.CardInstance cardInstance(Map<String, Object> row, long upgradeCost) {
+        return net.Player.CardInstance.newBuilder()
+                .setCardUid(longOf(row.get("card_uid")))
+                .setRoleId(intOf(row.get("role_id")))
+                .setLevel(intOf(row.get("level")))
+                .setStar(intOf(row.get("star")))
+                .setBreakthrough(intOf(row.get("breakthrough")))
+                .setChosenCamp(str(row.get("chosen_camp")))
+                .setLocked(boolOf(row.get("locked")))
+                .setUpgradeCost(upgradeCost)
+                .build();
+    }
+
+    /** 时间列：DB 给的是 Timestamp，proto 用毫秒。 */
+    private static long millis(Object v) {
+        if (v instanceof java.util.Date d) {
+            return d.getTime();
+        }
+        if (v instanceof java.time.LocalDateTime dt) {
+            return dt.atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        }
+        return longOf(v);
+    }
+
     // ---------------------------------------------------------------- 小工具
 
     /** 挂机收益行（REST 是 {key, count}）。 */
@@ -676,9 +792,9 @@ public class WsCommandRouter {
         if (value instanceof Number n) {
             return b.setKind(1).setNum(n.longValue()).build();
         }
-        if (value instanceof List<?> list) {
+        if (value instanceof Collection<?> || (value != null && value.getClass().isArray())) {
             BattleEventValue.Builder arr = b.setKind(4);
-            for (Object item : list) {
+            for (Object item : objects(value)) {
                 if (item instanceof Number num) {
                     arr.addNums(num.longValue());
                 }
@@ -719,11 +835,31 @@ public class WsCommandRouter {
 
     private List<Integer> ints(Object raw) {
         List<Integer> out = new ArrayList<>();
-        if (raw instanceof List<?> list) {
-            for (Object o : list) {
-                if (o instanceof Number n) {
-                    out.add(n.intValue());
-                }
+        for (Object o : objects(raw)) {
+            if (o instanceof Number n) {
+                out.add(n.intValue());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 摊平一个「数组-ish」的值。
+     *
+     * <p>服务层的 Map 里同一件事可能是 {@code List}、也可能是 {@code int[]} / {@r
+     * {@code long[]}（战报的单位技能就是 int[]）。只认 List 的话，技能数组会整个变成空——
+     * 0b 的 REST/WS 对照就是在这儿抓到的。
+     */
+    private static List<Object> objects(Object raw) {
+        List<Object> out = new ArrayList<>();
+        if (raw instanceof Collection<?> c) {
+            out.addAll(c);
+            return out;
+        }
+        if (raw != null && raw.getClass().isArray()) {
+            int len = Array.getLength(raw);
+            for (int i = 0; i < len; i++) {
+                out.add(Array.get(raw, i));
             }
         }
         return out;
@@ -794,6 +930,11 @@ public class WsCommandRouter {
         }
     }
 
+    /** 当前连接所属区服（握手时记下的）。 */
+    private static long serverId(WebSocketSession session) {
+        Object v = session.getAttributes().get(WsHandshakeInterceptor.ATTR_SERVER_ID);
+        return v instanceof Long l ? l : 0L;
+    }
     private static long playerId(WebSocketSession session) {
         Object v = session.getAttributes().get(WsHandshakeInterceptor.ATTR_PLAYER_ID);
         return v instanceof Long l ? l : 0L;

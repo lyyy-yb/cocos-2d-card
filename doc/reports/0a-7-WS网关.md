@@ -283,3 +283,56 @@ mvn test -pl game-server -am '-Dtest=WsGatewayIntegrationTest' '-Dsurefire.failI
 - WS 集成测试：**8 项**（1 条验收链路 + 6 条负向 + 1 条第二批迁移覆盖）；
 - 全量：**269 项全绿**（sim-core 59 + config-loader 69 + config-pipeline 7 + protocol 2 + game-server 132）；
 - `scripts/check-proto.sh`：**14 个 proto 全过**。
+
+---
+
+## 十二、第三批 + 0b 对照抓出的三处缺陷
+
+### 1. 0b 的 REST/WS 对照抓出的三处真 bug（都在服务端）
+
+| # | 现象 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | WS 的玩家档案里 `accountId` 变成 0 | 网关只拿得到 playerId，`auth.profile(0L, playerId)` 把 0 当账号 id 传了进去 | `AuthService.profile` 的 accountId **以 DB 为准**（查询里带上 `p.account_id`），调用方传什么都不影响 |
+| 2 | 战报单位的 `skills` 全是空数组 | service Map 里技能是 `int[]`，网关只认 `List` | 网关统一用反射摊平：**List / int[] / long[] / Number[] 都认** |
+| 3 | 战报事件里的数值数组可能丢 | 同上，事件字段值也可能是数组 | 事件值同样走统一的摊平 |
+
+前两条现在都有**回归断言**兜着：
+
+- 档案的 accountId 必须 > 0；
+- 战报里至少有一个单位的技能数组非空。
+
+### 2. 第三批：玩家侧 6 个 cmd
+
+| cmd | 接口 | 备注 |
+|---|---|---|
+| 1100 | 埋点 | 需要 serverId → **握手时就把账号 / 玩家 / 区服一起记进连接属性** |
+| 1101 | 背包 | 钱包 + 道具 |
+| 1102 | 资产流水 | 行字段按 REST 对齐（item_key / delta / balance_before / balance / reason / rid / created_at） |
+| 1103 | 建号（君主初始化） | 带幂等 |
+| 1104 | 卡包 | |
+| 1105 | 君主 | |
+
+### 3. 现在的 WS 覆盖：**25 个 cmd**
+
+| 走 WS（25） | 走 REST（5） |
+|---|---|---|
+| 1003 心跳 / 1010 区服 / 1013 档案 / 1020 主线 / 1021 领奖 / 1030 卡池 / 1031 抽卡 / 1040 挂机 / 1041 领挂机 / 1042 快速挂机 / 1050 卡牌 / 1051 升级 / 1060 挑战 / 1061 扫荡 / 1070 关卡 / 1080 存阵容 / 1081 读阵容 / 1090 引导 / 1091 引导步骤 / 1100 埋点 / 1101 背包 / 1102 流水 / 1103 建号 / 1104 卡包 / 1105 君主 | 1001 版本 / 1002 健康 / 1011 登录 / 1012 实名 / 1014 登出 |
+
+留在 REST 的 5 个都有理由：**登录**要发 token、**版本 / 健康**是 HTTP 探针、
+**实名 / 登出**是会话生命周期操作（登出还要终止 WS 连接，放在 REST 更清楚）。
+
+### 4. 契约又变了一次（客户端要重新生成）
+
+`protocol/player.proto` 的三处消息按 REST 的真实行重新对齐了：
+
+- `AssetLogRow`：去掉 id，补 balance_before / reason；
+- `PlayerLordResponse`：按 lordOf 的真实行（look_id / camp / breakthrough / reset_count / linked_profession / linked_level）；
+- `PlayerInitResponse`：补 initial_card_role_id。
+
+TS 产物已随本次提交重新生成（`scripts/gen-proto.sh` 跑的）。
+
+### 5. 测试与门禁
+
+- WS 集成测试：**11 项**（1 验收链路 + 6 负向 + 2 批次覆盖 + 2 回归断言）；
+- 全量：**272 项全绿**（game-server 135）；
+- `scripts/check-proto.sh`：**14 个 proto 全过**。

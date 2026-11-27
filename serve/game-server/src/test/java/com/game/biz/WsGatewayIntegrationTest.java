@@ -301,6 +301,87 @@ class WsGatewayIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("档案的 accountId 必须来自 DB（曾被网关传 0 抹成 0）")
+    void profileAccountIdComesFromDb() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            Frame frame = ws.request(WsCmd.PLAYER_PROFILE, ByteString.EMPTY, rid());
+            assertEquals(0, frame.getCode());
+            ProfileResponse profile = ProfileResponse.parseFrom(frame.getBody());
+            assertTrue(profile.getAccountId() > 0, "accountId 不能是 0");
+            assertEquals(s.playerId, profile.getPlayerId(), "档案必须是自己的");
+        }
+    }
+
+    @Test
+    @DisplayName("战报单位的技能数组不能丢（service 给的是 int[]，曾被丢成空数组）")
+    void battleUnitsKeepSkillArray() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            BattleChallengeRequest request = BattleChallengeRequest.newBuilder()
+                    .setStageId(101)
+                    .setConfigVersion(configVersion())
+                    .build();
+            Frame frame = ws.request(WsCmd.BATTLE_CHALLENGE, request.toByteString(), rid());
+            assertEquals(0, frame.getCode());
+            BattleReportV1 report = BattleChallengeResponse.parseFrom(frame.getBody()).getReport();
+            assertFalse(report.getUnitsList().isEmpty());
+            boolean anySkill = false;
+            for (battle.Battle.BattleUnitRow unit : report.getUnitsList()) {
+                anySkill |= !unit.getSkillsList().isEmpty();
+            }
+            assertTrue(anySkill, "战报单位的技能数组不能是空的");
+        }
+    }
+
+    @Test
+    @DisplayName("第三批：埋点 / 背包 / 流水 / 卡包 / 君主都走得通")
+    void playerSideCmdsWorkOverWebSocket() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            // 埋点
+            net.Player.TrackRequest track = net.Player.TrackRequest.newBuilder()
+                    .setClientVersion("0.15.0")
+                    .addEvents(net.Player.TrackEvent.newBuilder()
+                            .setName("ws_probe")
+                            .setPayload("{}")
+                            .build())
+                    .build();
+            Frame t = ws.request(WsCmd.TRACK, track.toByteString(), rid());
+            assertEquals(0, t.getCode(), "埋点应当成功");
+
+            // 背包
+            Frame bag = ws.request(WsCmd.BAG_QUERY, ByteString.EMPTY, rid());
+            assertEquals(0, bag.getCode(), "背包应当成功");
+            net.Player.BagQueryResponse bagResp = net.Player.BagQueryResponse.parseFrom(bag.getBody());
+            assertTrue(bagResp.getWallet().getSilver() > 0, "新号有初始银两");
+
+            // 资产流水（建号时的初始发放会留一条）
+            net.Player.AssetLogRequest logReq = net.Player.AssetLogRequest.newBuilder()
+                    .setItemKey("silver")
+                    .setLimit(10)
+                    .build();
+            Frame log = ws.request(WsCmd.ASSET_LOG, logReq.toByteString(), rid());
+            assertEquals(0, log.getCode(), "资产流水应当成功");
+            net.Player.AssetLogResponse logResp = net.Player.AssetLogResponse.parseFrom(log.getBody());
+            assertFalse(logResp.getRowsList().isEmpty(), "初始发放应当留有流水");
+
+            // 卡包
+            Frame cards = ws.request(WsCmd.PLAYER_CARDS, ByteString.EMPTY, rid());
+            assertEquals(0, cards.getCode(), "卡包应当成功");
+            assertFalse(net.Player.PlayerCardsResponse.parseFrom(cards.getBody()).getCardsList().isEmpty(),
+                    "新号至少有初始卡");
+
+            // 君主
+            Frame lord = ws.request(WsCmd.PLAYER_LORD, ByteString.EMPTY, rid());
+            assertEquals(0, lord.getCode(), "君主应当成功");
+            net.Player.PlayerLordResponse lordResp = net.Player.PlayerLordResponse.parseFrom(lord.getBody());
+            assertTrue(lordResp.getLinkedCardUid() > 0, "新号已有君主");
+            assertTrue(lordResp.getLinkedLevel() > 0, "君主等级应当带出来");
+        }
+    }
+
     // ---------------------------------------------------------------- 辅助
 
     /** 一个测试会话（登录 + 建号 + 布阵）。 */

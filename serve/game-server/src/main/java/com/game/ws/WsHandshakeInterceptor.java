@@ -32,13 +32,20 @@ public class WsHandshakeInterceptor implements HandshakeInterceptor {
     public static final String ATTR_TOKEN = "ws.token";
     /** 玩家 id。 */
     public static final String ATTR_PLAYER_ID = "ws.playerId";
+    /** 账号 id。 */
+    public static final String ATTR_ACCOUNT_ID = "ws.accountId";
+    /** 区服 id（埋点要写进流水）。 */
+    public static final String ATTR_SERVER_ID = "ws.serverId";
 
     private final WsTicketService tickets;
     private final WsProperties props;
+    private final com.game.biz.AuthService auth;
 
-    public WsHandshakeInterceptor(WsTicketService tickets, WsProperties props) {
+    public WsHandshakeInterceptor(WsTicketService tickets, WsProperties props,
+                                com.game.biz.AuthService auth) {
         this.tickets = tickets;
         this.props = props;
+        this.auth = auth;
     }
 
     @Override
@@ -65,8 +72,18 @@ public class WsHandshakeInterceptor implements HandshakeInterceptor {
             return false;
         }
 
+        // 握手时就把会话校验一遍：票据是 30 秒前的旧会话的话，
+        // 这一下就能挡住（否则连上了才发现会话早就被踢了）。
+        java.util.Optional<com.game.biz.AuthService.Session> session = auth.authenticate(found.get().token());
+        if (session.isEmpty()) {
+            log.warn("WS 握手被拒：票据对应的会话已失效");
+            response.setStatusCode(HttpStatus.UNAUTHORIZED);
+            return false;
+        }
         attributes.put(ATTR_TOKEN, found.get().token());
-        attributes.put(ATTR_PLAYER_ID, found.get().playerId());
+        attributes.put(ATTR_PLAYER_ID, session.get().playerId());
+        attributes.put(ATTR_ACCOUNT_ID, session.get().accountId());
+        attributes.put(ATTR_SERVER_ID, session.get().serverId());
         return true;
     }
 
