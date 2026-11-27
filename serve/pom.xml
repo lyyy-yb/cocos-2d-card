@@ -31,8 +31,10 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
     <spring-boot.version>3.2.5</spring-boot.version>
-    <mybatis-plus.version>3.5.7</mybatis-plus.version>
     <flyway.version>10.10.0</flyway.version>
+    <!-- exec-maven-plugin：CI 门禁要单独跑 BattleDumpMain 生成对拍样例，
+         用它才能拿到「模块自己那份 classpath」，不用手拼 -cp。 -->
+    <exec-maven-plugin.version>3.2.0</exec-maven-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -43,11 +45,6 @@
         <version>${spring-boot.version}</version>
         <type>pom</type>
         <scope>import</scope>
-      </dependency>
-      <dependency>
-        <groupId>com.baomidou</groupId>
-        <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
-        <version>${mybatis-plus.version}</version>
       </dependency>
       <dependency>
         <groupId>org.flywaydb</groupId>
@@ -100,6 +97,11 @@
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-maven-plugin</artifactId>
           <version>${spring-boot.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>${exec-maven-plugin.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>

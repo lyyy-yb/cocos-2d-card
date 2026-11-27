@@ -32,14 +32,19 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
+    <!-- JDBC：原来是**被 MyBatis-Plus 的 starter 顺带带进来的**。
+         删掉 MyBatis-Plus 之后必须显式声明，否则整个 service 层没有 JdbcTemplate，
+         编译直接失败（CI 门禁第一次跑就抓到了这一条）。 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+
+    <!-- Redis：P1 启用。当前会话走 session 表（第一天就要落库，后补时正在登录的玩家会掉线，
+         见 AuthService 的说明）。Redis 是多实例与高并发下的优化项，不是前置依赖，先不启用。 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-redis</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>com.baomidou</groupId>
-      <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
     </dependency>
 
     <dependency>

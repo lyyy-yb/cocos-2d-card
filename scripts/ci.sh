@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# CI 门禁：把机器能替人把关的事一次跑完，任何一步失败就 exit 1。
+#
+# 门禁清单（任务书 0a-3.5）：
+#   1. 编译零告警   —— javac 出的 warning 一条都不许有
+#   2. 全量测试     —— sim-core + config-loader + game-server（连真库的集成测试）
+#   3. 确定性       —— 同 seed 必同结果（DeterminismTest，含在全量测试内）
+#   4. 对拍正向     —— Java 与 TypeScript 的战报校验和逐场一致
+#   5. 对拍负向     —— 故意改坏战报，校验脚本必须 FAIL（证明它不是在空跑）
+#   6. 配置全表校验 —— 启动期 ConfigValidator 全量校验（覆盖在全量测试内）
+#   7. 版本对齐     —— 三版本号规则（覆盖在全量测试内）
+#
+# 用法：
+#   bash scripts/ci.sh          # Windows Git Bash / Linux 均可
+#   pwsh -File scripts/ci.ps1   # Windows PowerShell 版（同一套门禁）
+#
+# 前置条件：本机 MySQL 在跑。集成测试连真库，
+# 连不上数据库时第 2 步会红——这是故意的。
+# ==============================================================================
+set -euo pipefail
+
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/.." && pwd)
+SERVE_DIR="$REPO_ROOT/serve"
+
+STEP=0
+step() {
+  STEP=$((STEP + 1))
+  echo ""
+  echo "=============================================================================="
+  echo "[CI][$STEP] $1"
+  echo "=============================================================================="
+}
+fail() {
+  echo ""
+  echo "[CI][FAIL] $1"
+  exit 1
+}
+
+if [ -z "${JAVA_HOME:-}" ]; then
+  for candidate in "/c/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot" "/usr/lib/jvm/temurin-17-jdk-amd64" "/usr/lib/jvm/java-17-openjdk-amd64"; do
+    if [ -d "$candidate" ]; then
+      export JAVA_HOME="$candidate"
+      break
+    fi
+  done
+fi
+[ -n "${JAVA_HOME:-}" ] || fail "没有 JAVA_HOME：请先设置 JDK 17"
+
+LOG_DIR="${TMPDIR:-/tmp}/sanguo-ci"
+mkdir -p "$LOG_DIR"
+TEST_LOG="$LOG_DIR/mvn-test.log"
+
+step "环境自检（JDK / Maven / Node）"
+"$JAVA_HOME/bin/java" -version 2>&1 | head -3
+mvn -v | head -2
+node -v
+echo "[CI] 仓库根目录：$REPO_ROOT"
+
+step "编译 + 全量测试（连真库的集成测试）"
+cd "$SERVE_DIR"
+set +e
+mvn clean test -B 2>&1 | tee "$TEST_LOG"
+MVN_RC=${PIPESTATUS[0]}
+set -e
+[ "$MVN_RC" -eq 0 ] || fail "mvn clean test 失败（退出码 $MVN_RC），日志：$TEST_LOG"
+
+step "编译零告警（javac 的 warning 一条都不许有）"
+if grep -nE '\.java:[0-9]+: warning' "$TEST_LOG" > "$LOG_DIR/warnings.txt"; then
+  cat "$LOG_DIR/warnings.txt"
+  fail "编译有告警，见上"
+fi
+echo "[CI] 编译零告警 OK"
+
+step "对拍正向：重新生成战报样例，Java 与 TypeScript 的校验和逐场一致"
+mvn -q -pl tools -am install -DskipTests
+# 用绝对路径：exec:java 的工作目录在不同 Maven 版本下不一致，相对路径会踩空
+mvn -q -pl tools exec:java -Dexec.mainClass=com.game.tools.BattleDumpMain -Dexec.args="$SERVE_DIR/build $REPO_ROOT/shared-config"
+cd "$REPO_ROOT"
+node serve/tools/verify-checksum.mjs serve/build/battle-report.json
+
+step "对拍负向：故意改坏战报，校验脚本必须 FAIL"
+node serve/tools/verify-negative.mjs
+
+
+echo ""
+echo "=============================================================================="
+echo "[CI] 全部门禁通过"
+echo "  1. 编译零告警   OK"
+echo "  2. 全量测试     OK"
+echo "  3. 确定性       OK（在全量测试内）"
+echo "  4. 对拍正向     OK"
+echo "  5. 对拍负向     OK"
+echo "  6. 配置全表校验 OK（在全量测试内）"
+echo "  7. 版本对齐     OK（在全量测试内）"
+echo "=============================================================================="
