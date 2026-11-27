@@ -1,5 +1,7 @@
 import { AuthToken, HttpClient } from './HttpClient';
+import { protoWs } from './ProtoWsTransport';
 import { BattlePlayableReport } from '../battle/BattleReport';
+import { Cmd } from './protocol/Cmd';
 
 /** 登录返回（不走外壳）。 */
 export interface LoginResult {
@@ -144,6 +146,10 @@ export const GameApi = {
     },
 
     serverList(): Promise<ServerInfo[]> {
+        // 1010 WS 已迁移；登录前 token/ws 不可用，自动落回 REST。
+        if (protoWs.connected) {
+            return protoWs.request<ServerInfo[]>(Cmd.SERVER_LIST, {});
+        }
         return HttpClient.raw('GET', '/api/server/list');
     },
 
@@ -151,12 +157,17 @@ export const GameApi = {
         const r = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', { phone, serverId });
         Session.token = r.token;
         Session.playerId = r.playerId;
-        // 后续请求只走 X-Auth-Token 请求头（HttpClient.send 注入）；token 不进 query/body
+        // 后续请求只走 X-Auth-Token 请求头；token 不进 query/body。
+        // WS 握手票据也依赖这个 token，失败不阻断 HTTP 过渡期。
         AuthToken.token = r.token;
+        void protoWs.connect().catch((e) => console.warn('[GameApi] WS 连接失败，继续 HTTP', e));
         return r;
     },
 
     profile(): Promise<{ wallet?: Record<string, number>; power?: number; [k: string]: unknown }> {
+        if (protoWs.connected) {
+            return protoWs.request<Record<string, unknown>>(Cmd.PLAYER_PROFILE, {});
+        }
         return HttpClient.get('/api/player/profile');
     },
 
@@ -225,11 +236,17 @@ export const GameApi = {
     },
 
     stages(): Promise<{ stages: StageRow[] }> {
+        if (protoWs.connected) {
+            return protoWs.request<{ stages: StageRow[] }>(Cmd.STAGE_LIST, {});
+        }
         return HttpClient.get('/api/stage/list');
     },
 
     /** 带 configVersion：服务端版本闸门据此拒绝"旧表打新仗"（铁律 6）。 */
     challenge(stageId: number, configVersion: string): Promise<ChallengeResult> {
+        if (protoWs.connected) {
+            return protoWs.request<ChallengeResult>(Cmd.BATTLE_CHALLENGE, { stageId, configVersion });
+        }
         return HttpClient.post('/api/battle/challenge', { stageId, configVersion });
     },
 };

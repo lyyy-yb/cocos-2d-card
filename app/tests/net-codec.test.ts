@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as protoNet from '../assets/scripts/net/proto/net';
-import { JsonCodec, ProtobufCodec, encodeProtoBody, decodeProtoBody } from '../assets/scripts/net/codec/Codec';
+import { JsonCodec, ProtobufCodec, encodeProtoBody, decodeProtoBody, unwrapProtoFrame } from '../assets/scripts/net/codec/Codec';
 import { Cmd, isPush } from '../assets/scripts/net/protocol/Cmd';
 
 describe('JsonCodec', () => {
@@ -58,11 +58,11 @@ describe('ProtobufCodec（0a-5 产物）', () => {
         expect(Array.from(decoded.body as Uint8Array)).toEqual(Array.from(business));
     });
 
-    it('body 必须按 cmd 预编码；未登记的 1060 显式失败，不退回 JSON', () => {
+    it('body 必须按 cmd 预编码；未登记 cmd 显式失败，不退回 JSON', () => {
         const codec = new ProtobufCodec();
         expect(() => codec.encode({ seq: 1, cmd: 1, code: 0, traceId: '', rid: '', body: { echo: 'x' } }))
             .toThrow(/必须先按 cmd 编成 bytes/);
-        expect(() => encodeProtoBody(Cmd.BATTLE_CHALLENGE, {})).toThrow(/protobuf 契约未登记/);
+        expect(() => encodeProtoBody(9999, {})).toThrow(/protobuf 契约未登记/);
     });
 
     it('业务消息按 cmd 编解码（Ping Request/Response）', () => {
@@ -84,5 +84,58 @@ describe('ProtobufCodec（0a-5 产物）', () => {
         const resp = decodeProtoBody(Cmd.SYS_PING, respFrame.body) as { echo: string; serverTimeMs?: number };
         expect(resp.echo).toBe('hello');
         expect(resp.serverTimeMs ?? 0).toBe(123);
+    });
+
+    it('battle 响应适配回 HTTP 界面形状；事件字段顺序与类型保留', () => {
+        const reportMessage = protoNet.battle.BattleReportV1.fromObject({
+            battleId: 'BR_x',
+            seed: '123',
+            configVersion: '0.19.0',
+            result: 'WIN',
+            rounds: 2,
+            elapsedTicks: 1800,
+            units: [{
+                unitId: 'p0', cardId: 10001, side: 1, slot: 0, isLord: true,
+                hp: 120, maxHp: 130, atk: 21, pdef: 10, mdef: 8, spd: 100,
+                camp: 'SHU', skills: [20011], icon: 'role_10001',
+            }],
+            events: [
+                { t: 0, type: 'BATTLE_START', fields: [{ key: 'seed', kind: 2, value: '123', num: 0, nums: [] }] },
+                { t: 10, type: 'DAMAGE', fields: [
+                    { key: 'src', kind: 2, value: 'p0', num: 0, nums: [] },
+                    { key: 'dst', kind: 2, value: 'e0', num: 0, nums: [] },
+                    { key: 'value', kind: 1, num: 7, value: '', nums: [] },
+                    { key: 'hpAfter', kind: 1, num: 113, value: '', nums: [] },
+                    { key: 'crit', kind: 3, value: 'false', num: 0, nums: [] },
+                ] },
+            ],
+            checksum: 'abc',
+        });
+        const respBody = new Uint8Array(protoNet.battle.BattleChallengeResponse.encode(
+            protoNet.battle.BattleChallengeResponse.fromObject({
+                stageId: 1001,
+                result: 'WIN',
+                firstClear: true,
+                rewards: [{ itemKey: 'coin', amount: 3 }],
+                balances: [{ key: 'coin', value: 103 }],
+                playerPower: 10,
+                enemyPower: 9,
+                hints: [],
+                report: reportMessage,
+            }),
+        ).finish());
+
+        const codec = new ProtobufCodec();
+        const frame = codec.decode(codec.encode({
+            seq: 1, cmd: Cmd.BATTLE_CHALLENGE, code: 0, traceId: 't', rid: 'r', body: respBody,
+        }));
+        const result = unwrapProtoFrame<any>(Cmd.BATTLE_CHALLENGE, frame);
+        expect(result.rewards).toEqual([{ key: 'coin', count: 3 }]);
+        expect(result.balances).toEqual({ coin: 103 });
+        expect(result.report.durationMs).toBe(1800);
+        expect(result.report.units[0].camp).toBe('SHU');
+        expect(result.report.events[1]).toEqual({
+            t: 10, type: 'DAMAGE', src: 'p0', dst: 'e0', value: 7, hpAfter: 113, crit: false,
+        });
     });
 });

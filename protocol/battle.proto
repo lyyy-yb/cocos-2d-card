@@ -66,7 +66,7 @@ message BattleUnitRow {
   int64 pdef = 9;
   int64 mdef = 10;
   int32 spd = 11;
-  int32 camp = 12;
+  string camp = 12; // WEI / SHU / WU / GOD / DEMON；阶段 0 引擎快照本来就是字符串，不能转枚举丢类型
   repeated int32 skills = 13;
   string icon = 14;
 }

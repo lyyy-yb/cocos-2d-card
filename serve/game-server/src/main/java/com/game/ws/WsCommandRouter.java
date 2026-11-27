@@ -270,7 +270,7 @@ public class WsCommandRouter {
                         .setPdef(longOf(u.get("pdef")))
                         .setMdef(longOf(u.get("mdef")))
                         .setSpd(intOf(u.get("spd")))
-                        .setCamp(intOf(u.get("camp")))
+                        .setCamp(str(u.get("camp")))
                         .addAllSkills(ints(u.get("skills")))
                         .setIcon(str(u.get("icon")))
                         .build());

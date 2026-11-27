@@ -3,19 +3,18 @@ import { Codec, Frame, JsonCodec } from './codec/Codec';
 import { Cmd, isPush } from './protocol/Cmd';
 
 /**
- * WebSocket 客户端（0b-4）。
+ * WebSocket 客户端（0b-4 / 0a-7 联调版）。
  *
- * 职责：连接/心跳/指数退避重连/请求队列/seq 配对/推送分发。业务模块只允许通过
- * {@link WsClient.request} 发请求——直接持 socket 写帧与"自己 new XMLHttpRequest"是同类禁手。
+ * 职责：ticket 握手参数、心跳、指数退避重连、请求队列、seq 配对、推送分发。
+ * 业务模块只允许通过 {@link WsClient.request} 发请求；直连 socket 与裸写 XHR 是同类禁手。
  *
  * 设计口径：
- * - 心跳 30s（SYS_PING）；发出后 HEARTBEAT_TIMEOUT 内未见任何下行帧即主动断开重连。
- * - 重连退避 1/2/4/8/16/30（封顶 30s），连上后退避归零；重连成功后按序重发未响应请求
- *   （**seq 换新、rid 不变**——服务端按 rid 幂等去重，所以重发不会重复扣资源）。
- * - 请求超时 8s：Promise reject，不自动重试业务请求，由调用方决定。
- * - 推送：cmd >= 10000，按 cmd 派发；SESSION_KICKED/EXPIRED 同时广播既有事件，
- *   复用"被顶不自动重登"口径。
- * - 断线期间 request() 入队（保留完整 Frame，重发不丢 rid/body），上限 64。
+ * - 心跳 30s（SYS_PING）；心跳帧同样登记 seq，服务端回帧消费 pending，不打“无主响应”。
+ * - 发出心跳后 10s 内未见任何下行帧即主动断开重连。
+ * - 重连退避 1/2/4/8/16/30s；连上后退避归零；未响应请求按序重发
+ *   （**seq 换新、rid/body 不变**——服务端按 `(player_id, rid)` 幂等）。
+ * - 请求超时 8s Promise reject；断线期间 request() 入队，上限 64。
+ * - 推送 cmd >= 10000；顶号/过期同时广播既有事件，复用“被顶不自动重登”。
  */
 
 const HEARTBEAT_MS = 30000;
@@ -35,6 +34,8 @@ export class WsClient {
     private codec: Codec = new JsonCodec();
     private seq = 0;
     private url = '';
+    private protocols: string[] = [];
+    private backoffIndex = 0;
     private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
     private heartbeatTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -74,22 +75,25 @@ export class WsClient {
         };
     }
 
-    connect(url: string): Promise<void> {
+    /** 建立连接。protocols 用于 0a-7 一次性 ticket：['sanguo-v1', 'ticket.xxx']。 */
+    connect(url: string, protocols: string[] = []): Promise<void> {
         this.url = url;
+        this.protocols = [...protocols];
         this.manualClose = false;
+        this.backoffIndex = 0;
+        this.cancelReconnect();
+        this.closeSocket();
         return this.open();
     }
 
     close(): void {
         this.manualClose = true;
-        this.cleanup();
-        if (this.ws) {
-            this.ws.close();
-            this.ws = null;
-        }
+        this.cancelReconnect();
+        this.closeSocket();
+        this.rejectQueue(new Error('连接已手动关闭'));
     }
 
-    /** 发请求并等响应帧。断线时入队，重连后按序重发（rid 不变，服务端幂等）。 */
+    /** 发请求并等响应帧。断线时入队，重连后按序重发（rid/body 不变）。 */
     request(cmd: number, body: unknown, rid: string): Promise<Frame> {
         const seq = ++this.seq;
         const frame: Frame = { seq, cmd, code: 0, traceId: '', rid, body };
@@ -102,6 +106,80 @@ export class WsClient {
         }
         return new Promise<Frame>((resolve, reject) => {
             this.queue.push({ frame, cmd, resolve, reject });
+        });
+    }
+
+    private open(): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            let socket: WebSocket;
+            try {
+                socket = new WebSocket(this.url, this.protocols);
+            } catch (e) {
+                this.scheduleReconnect();
+                reject(e instanceof Error ? e : new Error(String(e)));
+                return;
+            }
+            socket.binaryType = 'arraybuffer';
+            let settled = false;
+            const settle = (fn: () => void): void => {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                fn();
+            };
+
+            socket.onopen = () => {
+                this.ws = socket;
+                this.backoffIndex = 0;
+                for (const cb of this.statusListeners) {
+                    cb(true);
+                }
+                this.startHeartbeat();
+                this.flushQueue();
+                settle(resolve);
+            };
+
+            socket.onmessage = (event: MessageEvent) => {
+                const data = event.data;
+                if (data instanceof ArrayBuffer) {
+                    this.onMessage(data);
+                    return;
+                }
+                if (ArrayBuffer.isView(data)) {
+                    const view = data as ArrayBufferView;
+                    this.onMessage(new Uint8Array(
+                        data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+                    ));
+                    void view;
+                    return;
+                }
+                if (typeof Blob !== 'undefined' && data instanceof Blob) {
+                    void data.arrayBuffer().then((buf) => this.onMessage(buf));
+                    return;
+                }
+                this.onMessage(new TextEncoder().encode(String(data)).buffer as ArrayBuffer);
+            };
+
+            socket.onerror = () => {
+                settle(() => reject(new Error('WebSocket 连接失败')));
+            };
+
+            socket.onclose = () => {
+                const wasCurrent = this.ws === socket;
+                if (wasCurrent) {
+                    this.ws = null;
+                    this.stopHeartbeat();
+                    this.rejectPending(new Error('连接已关闭'));
+                }
+                settle(() => reject(new Error('WebSocket 连接已关闭')));
+                if (wasCurrent && !this.manualClose) {
+                    for (const cb of this.statusListeners) {
+                        cb(false);
+                    }
+                    this.scheduleReconnect();
+                }
+            };
         });
     }
 
@@ -181,9 +259,11 @@ export class WsClient {
             if (!this.connected) {
                 return;
             }
-            const ping = this.codec.encode({ seq: ++this.seq, cmd: Cmd.SYS_PING, code: 0, traceId: '', rid: '', body: null });
+            const seq = ++this.seq;
+            const ping = this.codec.encode({ seq, cmd: Cmd.SYS_PING, code: 0, traceId: '', rid: '', body: null });
             try {
-                this.ws!.send(ping);
+                // 心跳响应也走 pending：既消帧，又让请求超时兜底发现半开连接
+                void this.dispatch(ping, seq, Cmd.SYS_PING).catch(() => { /* watchdog 会断线 */ });
             } catch {
                 return;
             }
@@ -210,13 +290,7 @@ export class WsClient {
 
     private scheduleReconnect(): void {
         this.stopHeartbeat();
-        for (const cb of this.statusListeners) {
-            cb(false);
-        }
-        if (this.manualClose) {
-            return;
-        }
-        if (this.reconnectTimer) {
+        if (this.manualClose || this.reconnectTimer) {
             return;
         }
         const delay = BACKOFF_STEPS_MS[Math.min(this.backoffIndex, BACKOFF_STEPS_MS.length - 1)];
@@ -228,19 +302,38 @@ export class WsClient {
         }, delay);
     }
 
-    private cleanup(): void {
-        this.stopHeartbeat();
+    private cancelReconnect(): void {
         if (this.reconnectTimer) {
             clearTimeout(this.reconnectTimer);
             this.reconnectTimer = null;
         }
+    }
+
+    private closeSocket(): void {
+        this.stopHeartbeat();
+        this.rejectPending(new Error('连接已关闭'));
+        if (this.ws) {
+            const old = this.ws;
+            this.ws = null;
+            try {
+                old.close();
+            } catch {
+                // 旧 socket 已死时可忽略
+            }
+        }
+    }
+
+    private rejectPending(err: Error): void {
         for (const [, p] of this.pending) {
             clearTimeout(p.timer);
-            p.reject(new Error('连接已关闭'));
+            p.reject(err);
         }
         this.pending.clear();
+    }
+
+    private rejectQueue(err: Error): void {
         for (const item of this.queue) {
-            item.reject(new Error('连接已关闭'));
+            item.reject(err);
         }
         this.queue = [];
     }

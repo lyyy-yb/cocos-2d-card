@@ -10601,7 +10601,7 @@ export namespace battle {
         spd: number;
 
         /** BattleUnitRow camp. */
-        camp: number;
+        camp: string;
 
         /** BattleUnitRow skills. */
         skills: number[];
@@ -10727,7 +10727,7 @@ export namespace battle {
             spd?: (number|null);
 
             /** BattleUnitRow camp */
-            camp?: (number|null);
+            camp?: (string|null);
 
             /** BattleUnitRow skills */
             skills?: (number[]|null);
