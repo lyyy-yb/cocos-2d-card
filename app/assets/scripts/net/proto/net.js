@@ -28467,7 +28467,7 @@ $root.battle = (function() {
          * @property {number|Long|null} [pdef] BattleUnitRow pdef
          * @property {number|Long|null} [mdef] BattleUnitRow mdef
          * @property {number|null} [spd] BattleUnitRow spd
-         * @property {number|null} [camp] BattleUnitRow camp
+         * @property {string|null} [camp] BattleUnitRow camp
          * @property {Array.<number>|null} [skills] BattleUnitRow skills
          * @property {string|null} [icon] BattleUnitRow icon
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
@@ -28592,11 +28592,11 @@ $root.battle = (function() {
 
         /**
          * BattleUnitRow camp.
-         * @member {number} camp
+         * @member {string} camp
          * @memberof battle.BattleUnitRow
          * @instance
          */
-        BattleUnitRow.prototype.camp = 0;
+        BattleUnitRow.prototype.camp = "";
 
         /**
          * BattleUnitRow skills.
@@ -28668,8 +28668,8 @@ $root.battle = (function() {
                 writer.uint32(/* id 10, wireType 0 =*/80).int64(message.mdef);
             if (message.spd != null && $Object.hasOwnProperty.call(message, "spd") && message.spd !== 0)
                 writer.uint32(/* id 11, wireType 0 =*/88).int32(message.spd);
-            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp") && message.camp !== 0)
-                writer.uint32(/* id 12, wireType 0 =*/96).int32(message.camp);
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp") && message.camp !== "")
+                writer.uint32(/* id 12, wireType 2 =*/98).string(message.camp);
             if (message.skills != null && message.skills.length)
                 writer.uint32(/* id 13, wireType 2 =*/106).int32s(message.skills);
             if (message.icon != null && $Object.hasOwnProperty.call(message, "icon") && message.icon !== "")
@@ -28831,9 +28831,9 @@ $root.battle = (function() {
                         continue;
                     }
                 case 12: {
-                        if (wireType !== 0)
+                        if (wireType !== 2)
                             break;
-                        if (value = reader.int32())
+                        if ((value = reader.stringVerify()).length)
                             message.camp = value;
                         else
                             delete message.camp;
@@ -28944,8 +28944,8 @@ $root.battle = (function() {
                 if (!$util.isInteger(message.spd))
                     return "spd: integer expected";
             if (message.camp != null && $Object.hasOwnProperty.call(message, "camp"))
-                if (!$util.isInteger(message.camp))
-                    return "camp: integer expected";
+                if (!$util.isString(message.camp))
+                    return "camp: string expected";
             if (message.skills != null && $Object.hasOwnProperty.call(message, "skills")) {
                 if (!$Array.isArray(message.skills))
                     return "skills: array expected";
@@ -29046,8 +29046,8 @@ $root.battle = (function() {
                 if ($Number(object.spd) !== 0)
                     message.spd = object.spd | 0;
             if (object.camp != null)
-                if ($Number(object.camp) !== 0)
-                    message.camp = object.camp | 0;
+                if (typeof object.camp !== "string" || object.camp.length)
+                    message.camp = $String(object.camp);
             if (object.skills) {
                 if (!$Array.isArray(object.skills))
                     throw $TypeError(".battle.BattleUnitRow.skills: array expected");
@@ -29112,7 +29112,7 @@ $root.battle = (function() {
                 } else
                     object.mdef = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
                 object.spd = 0;
-                object.camp = 0;
+                object.camp = "";
                 object.icon = "";
             }
             if (message.unitId != null && $Object.hasOwnProperty.call(message, "unitId"))

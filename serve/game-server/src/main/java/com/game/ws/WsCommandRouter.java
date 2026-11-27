@@ -270,7 +270,8 @@ public class WsCommandRouter {
                         .setPdef(longOf(u.get("pdef")))
                         .setMdef(longOf(u.get("mdef")))
                         .setSpd(intOf(u.get("spd")))
-                        .setCamp(intOf(u.get("camp")))
+                        // camp 是字符串阵营（WEI/SHU/WU/GOD/DEMON），按 int 映射会全变成 0
+                        .setCamp(str(u.get("camp")))
                         .addAllSkills(ints(u.get("skills")))
                         .setIcon(str(u.get("icon")))
                         .build());

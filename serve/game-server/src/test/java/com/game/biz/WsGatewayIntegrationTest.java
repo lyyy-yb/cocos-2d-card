@@ -134,6 +134,12 @@ class WsGatewayIntegrationTest {
             assertFalse(report.getChecksum().isEmpty(), "战报要有 checksum");
             assertFalse(report.getEventsList().isEmpty(), "战报要有事件流");
             assertFalse(report.getUnitsList().isEmpty(), "战报要有单位快照");
+            // 阵营是字符串（WEI/SHU/WU/GOD/DEMON）：曾被按 int 映射成 0，
+            // 客户端拿到的阵营色会全错——这条断言就是为它留的。
+            for (battle.Battle.BattleUnitRow unit : report.getUnitsList()) {
+                assertFalse(unit.getCamp().isEmpty(),
+                        "战报单位的阵营不能为空（曾被 int 映射成 0）");
+            }
         }
     }
 
