@@ -536,6 +536,94 @@
         { "type": "ADD_BUFF", "buffId": 518, "target": "ALLY_ALL", "rounds": 3,
           "attr": "MAX_HP", "coef": 800 }
       ]
+    },
+    {
+      "id": 21023, "nameTerm": 20001, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 92, "damageType": "PHYSICAL", "targetType": "ENEMY_BACK_RANK",
+      "descTerm": 30001,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 12000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21024, "nameTerm": 20002, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 91, "damageType": "PHYSICAL", "targetType": "ENEMY_CROSS",
+      "descTerm": 30002,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 11000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21025, "nameTerm": 20003, "slotType": "PASSIVE", "trigger": { "on": "ON_STRUCK" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "STRUCK_BY",
+      "descTerm": 30003,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 9000, "crit": false, "variance": 300 }
+      ]
+    },
+    {
+      "id": 21026, "nameTerm": 20004, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 90, "damageType": "PHYSICAL", "targetType": "ENEMY_RANDOM_N",
+      "descTerm": 30004,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 10000, "crit": true, "variance": 500, "value": 2 }
+      ]
+    },
+    {
+      "id": 21027, "nameTerm": 20005, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 89, "damageType": "PHYSICAL", "targetType": "ENEMY_FRONT_N",
+      "descTerm": 30005,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 10000, "crit": true, "variance": 500, "value": 2 }
+      ]
+    },
+    {
+      "id": 21028, "nameTerm": 20006, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 93, "damageType": "PHYSICAL", "targetType": "ENEMY_HIGHEST_ATK",
+      "descTerm": 30006,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 13000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21029, "nameTerm": 20007, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 93, "damageType": "PHYSICAL", "targetType": "ENEMY_LOWEST_ATK",
+      "descTerm": 30007,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 13000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21030, "nameTerm": 20008, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 92, "damageType": "PHYSICAL", "targetType": "ENEMY_FURTHEST",
+      "descTerm": 30008,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 12000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21031, "nameTerm": 20009, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 4, "priority": 90, "damageType": "MAGIC", "targetType": "ADJACENT_ALL",
+      "descTerm": 30009,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 9000, "crit": true, "variance": 500 }
+      ]
+    },
+    {
+      "id": 21032, "nameTerm": 20010, "slotType": "PASSIVE", "trigger": { "on": "ON_KILL" },
+      "cooldown": 0, "priority": 0, "damageType": "PHYSICAL", "targetType": "DEAD_ALL",
+      "descTerm": 30010,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 5000, "crit": false, "variance": 300 }
+      ]
+    },
+    {
+      "id": 21033, "nameTerm": 20011, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" },
+      "cooldown": 3, "priority": 94, "damageType": "PHYSICAL", "targetType": "TAUNT_TARGET",
+      "descTerm": 30011,
+      "effects": [
+        { "type": "DAMAGE", "attr": "ATTACK", "coef": 14000, "crit": true, "variance": 500 }
+      ]
     }
   ]
 }

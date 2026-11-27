@@ -100,10 +100,15 @@ public final class BattleCoverageMatrixMain {
         sb.append("> 口径：一个机制「有覆盖」= 配置里**真的有**用到它的行（技能 / buff id）。\n");
         sb.append("> 「有代码没配置」是纯负债——看起来在工作，实际从未被跑过。\n\n");
 
-        appendTable(sb, "效果类型（10 种）", SkillSpec.EFFECT_TYPES, effects);
-        appendTable(sb, "触发事件（15 种）", SkillSpec.TRIGGERS, triggers);
-        appendTable(sb, "目标类型（22 种）", SkillSpec.TARGET_TYPES, targets);
-        appendTable(sb, "Buff 状态标记（12 种）", BuffSpec.STATES, states);
+        // 别名条目：v1 的旧名归一化后不会出现新名字面量，
+        // 所以它们的「无覆盖」是预期的，不是缺口——单独标出来，别混进缺口清单。
+        java.util.Set<String> aliases = new java.util.HashSet<>(java.util.List.of(
+                SkillSpec.E_BUFF, SkillSpec.E_DEBUFF, SkillSpec.ON_HIT));
+
+        appendTable(sb, "效果类型（10 种）", SkillSpec.EFFECT_TYPES, effects, aliases);
+        appendTable(sb, "触发事件（15 种）", SkillSpec.TRIGGERS, triggers, aliases);
+        appendTable(sb, "目标类型（22 种）", SkillSpec.TARGET_TYPES, targets, aliases);
+        appendTable(sb, "Buff 状态标记（12 种）", BuffSpec.STATES, states, aliases);
 
         Path out = Path.of(outPath);
         if (out.getParent() != null) {
@@ -115,15 +120,19 @@ public final class BattleCoverageMatrixMain {
     }
 
     private static void appendTable(StringBuilder sb, String title,
-                                    List<String> names, Map<String, List<Integer>> used) {
+                                    List<String> names, Map<String, List<Integer>> used,
+                                    java.util.Set<String> aliases) {
         sb.append("## ").append(title).append("\n\n");
         sb.append("| # | 机制 | 覆盖 | 真实配置行 |\n");
         sb.append("|---|---|---|---|\n");
         int i = 0;
         for (String name : names) {
             List<Integer> ids = used.getOrDefault(name, List.of());
+            String cover = ids.isEmpty()
+                    ? (aliases.contains(name) ? "别名（预期无）" : "**无**")
+                    : "有";
             sb.append("| ").append(++i).append(" | `").append(name).append("` | ")
-                    .append(ids.isEmpty() ? "**无**" : "有")
+                    .append(cover)
                     .append(" | ").append(ids.isEmpty() ? "-" : String.join(", ", ids.stream()
                             .map(String::valueOf).toList()))
                     .append(" |\n");

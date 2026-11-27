@@ -39,6 +39,19 @@ public record SkillDef(
         Integer energyCost) {
 
     /**
+     * v1 口径的构造器（11 个参数，energyCost 缺省为 null = 不耗能量）。
+     *
+     * <p>老调用方按 v1 的形状 new 一个 SkillDef；这里补一个 energyCost 走完整构造器，
+     * 语义完全一致。
+     */
+    public SkillDef(int id, int nameTerm, String slotType, Trigger trigger, int cooldown,
+                    int priority, String damageType, String targetType, boolean builtIn,
+                    int descTerm, List<Effect> effects) {
+        this(id, nameTerm, slotType, trigger, cooldown, priority, damageType, targetType,
+                builtIn, descTerm, effects, null);
+    }
+
+    /**
      * 触发条件。字段按触发类型取用，没用的留空。
      *
      * @param on              TURN_READY / BATTLE_START / ROUND_START / ROUND_END /
@@ -101,6 +114,20 @@ public record SkillDef(
             Long barDeltaPct,
             Integer reservePos,
             Cond condTree) {
+
+        /**
+         * v1 口径的构造器（12 个参数）：v2 的 14 个新字段全部补成默认值。
+         *
+         * <p>老调用方按 v1 的形状 new 一个 Effect；语义完全一致。
+         */
+        public Effect(String type, String attr, long coef, boolean crit, long variance,
+                      int buffId, String target, int rounds, long value, long penDefPct,
+                      String cond, long condCoefBonus) {
+            this(type, attr, coef, crit, variance, buffId, target, rounds, value, penDefPct,
+                    cond, condCoefBonus,
+                    null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null);
+        }
 
         /**
          * 条件表达式树（v2）。组合节点用 {@code op} + {@code children}，

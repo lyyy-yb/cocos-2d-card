@@ -247,6 +247,15 @@ public final class TargetSelector {
                 // 普攻也走这里——"前排没死光后排就安全"是站位有意义的根本，
                 // 普攻是出手最多的动作，它若随机挑人，整套站位设计就失效了。
                 // 引擎不做"玩家点选目标"：自动战斗，客户端不参与任何战斗判定（铁律 1）。
+                //
+                // **嘲讽优先**：带 TAUNT 状态的敌人强制成为单体目标。
+                // 多个嘲讽者时取下标最小——同样要有个稳定结果，否则重放会打中不同的人。
+                // 兼容模式下 extra.hasState 为 null，这段整体跳过，行为与 v1 逐位相同。
+                int taunt = pickTaunt(units, alive, enemySide, extra);
+                if (taunt >= 0) {
+                    out.add(taunt);
+                    return out;
+                }
                 int first = pickSingle(units, alive, actor, enemySide);
                 if (first >= 0) {
                     out.add(first);
@@ -600,6 +609,27 @@ public final class TargetSelector {
             }
         }
         return hit;
+    }
+
+    /**
+     * 嘲讽者：带 TAUNT 状态的存活敌人。多个时取下标最小；没有则 -1。
+     *
+     * <p>状态由调用方通过 {@link Extra#hasState} 注入——本类读不到 buff。
+     * 兼容模式下 {@code extra.hasState == null}，直接返回 -1，行为与 v1 一致。
+     */
+    private static int pickTaunt(List<UnitDef> units, boolean[] alive, int enemySide, Extra extra) {
+        if (extra == null || extra.hasState == null) {
+            return -1;
+        }
+        for (int i = 0; i < units.size(); i++) {
+            if (!alive[i] || units.get(i).side != enemySide) {
+                continue;
+            }
+            if (extra.hasState.test(i)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** 某一路里 row 最小（最靠前）的存活敌人；该路无人返回 -1。 */

@@ -13,11 +13,11 @@
     },
     "role": {
       "file": "role.json",
-      "rows": 24
+      "rows": 32
     },
     "skill": {
       "file": "skill.json",
-      "rows": 68
+      "rows": 79
     },
     "buff": {
       "file": "buff.json",

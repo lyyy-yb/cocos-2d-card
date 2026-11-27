@@ -81,13 +81,13 @@ class BattleReportIntegrationTest {
         long other = readyPlayer();
         BizException e = assertThrows(BizException.class, () -> reports.find(other, battleId),
                 "查别人的战报必须被拒");
-        assertEquals(ErrorCode.BATTLE_REPORT_NOT_FOUND.code(), e.getCode());
+        assertEquals(ErrorCode.BATTLE_REPORT_NOT_FOUND.code(), e.code().code());
 
         // 存在但不属于我 与 根本不存在：同一个错误码。
         // 否则攻击者能用错误码把「某场战报存在」这件事枚举出来。
         BizException e2 = assertThrows(BizException.class,
                 () -> reports.find(other, "BR_NOT_EXIST_" + System.nanoTime()));
-        assertEquals(e.getCode(), e2.getCode(),
+        assertEquals(e.code().code(), e2.code().code(),
                 "存在但不属于我 与 不存在 必须返回同一个错误码，否则战报存在性可被枚举");
     }
 

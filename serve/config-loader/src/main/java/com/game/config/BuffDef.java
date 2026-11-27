@@ -70,6 +70,20 @@ public record BuffDef(
                 ? List.of() : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(states));
     }
 
+    /**
+     * v1 口径的构造器（10 个参数）。
+     *
+     * <p>老调用方（单测、临时构造坏数据）按 v1 的形状 new 一个 BuffDef；
+     * v2 的 12 个新字段在这里补成默认值。新老两条构造器给出**同样的语义**，
+     * 所以调用方不需要关心数据是哪个年代的。
+     */
+    public BuffDef(int id, int nameTerm, String type, String attr, long value, String target,
+                   int rounds, boolean stackable, boolean dispelable, int descTerm) {
+        this(id, nameTerm, type, attr, value, target, rounds, stackable, dispelable, descTerm,
+                stackable ? 5 : 1, "MAX", List.of(), List.of(), null, null,
+                null, null, null, null, null, null);
+    }
+
     /** 一条属性修正。{@code mode} 只能是 FLAT（平加）或 PCT（百分比，万分比）。 */
     public record Modifier(String attr, String mode, long value) {
     }
