@@ -252,10 +252,9 @@ public final class TriggerContext {
     public final int attacker;    // 攻击方下标，-1 = 无
     public final int victim;      // 受击 / 被治疗方下标，-1 = 无
     public final int source;      // 触发源（如被击杀者），-1 = 无
-    public final long damage;
+    public final long amount;     // 伤害量 / 治疗量（同一字段，按触发类型含义不同）
     public final boolean crit;
     public final int skillId;
-    public final long amount;     // 治疗量等
 }
 ```
 

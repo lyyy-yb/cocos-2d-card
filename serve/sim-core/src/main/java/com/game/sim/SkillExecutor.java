@@ -34,6 +34,36 @@ public final class SkillExecutor {
         public final java.util.List<SkillSpec>[] owned;
         /** buff 配置表：id → 规格。属性取值与能否驱散都要查它。 */
         public final java.util.Map<Integer, BuffSpec> buffSpecs;
+        /**
+         * v2: shield value. Damage eats shield before HP; hitting zero fires ON_SHIELD_BREAK.
+         *
+         * <p>v1 has no shield, so this array is all-zero in compat mode and behavior
+         * is bit-identical to v1.
+         */
+        public final long[] shield;
+        /** v2: energy 0~10000. Constant zero in compat mode. */
+        public final int[] energy;
+        /**
+         * v2: per-unit v2 buff states (coexists with {@link #buffs}).
+         *
+         * <p>Compat mode only uses {@link #buffs}; the v2 list is used only when new
+         * mechanics are on. The two are never mixed, so a value cannot be counted twice.
+         */
+        public final java.util.List<BuffState>[] buffStates;
+        /** v2: current round number (starts at 1). Used by ROUND_GE / ROUND_LT. */
+        public int round;
+        /** v2: current event context (attacker / victim / damage). Used by ATTACKER / STRUCK_BY. */
+        private TriggerContext triggerContext = TriggerContext.NONE;
+
+        /** Sets the current event context. The engine writes it before dispatching triggers. */
+        public void setTriggerContext(TriggerContext ctx) {
+            this.triggerContext = ctx == null ? TriggerContext.NONE : ctx;
+        }
+
+        /** Current event context; {@link TriggerContext#NONE} when there is none. */
+        public TriggerContext triggerContext() {
+            return triggerContext;
+        }
         public final DeterministicRandom random;
         public final BattleTuning tuning;
         /**
@@ -51,6 +81,19 @@ public final class SkillExecutor {
                        java.util.List<SkillSpec>[] owned,
                        java.util.Map<Integer, BuffSpec> buffSpecs,
                        DeterministicRandom random, BattleTuning tuning) {
+            this(units, hp, alive, buffs, cooldowns, fireCount, owned, buffSpecs,
+                    random, tuning, null, null, null);
+        }
+
+        /** v2 full constructor: with shield, energy and v2 buff states. */
+        @SuppressWarnings("checkstyle:ParameterNumber")
+        public Context(List<UnitDef> units, long[] hp, boolean[] alive,
+                       java.util.List<BuffStack>[] buffs, int[][] cooldowns, int[][] fireCount,
+                       java.util.List<SkillSpec>[] owned,
+                       java.util.Map<Integer, BuffSpec> buffSpecs,
+                       DeterministicRandom random, BattleTuning tuning,
+                       long[] shield, int[] energy,
+                       java.util.List<BuffState>[] buffStates) {
             this.units = units;
             this.hp = hp;
             this.alive = alive;
@@ -61,6 +104,9 @@ public final class SkillExecutor {
             this.buffSpecs = buffSpecs;
             this.random = random;
             this.tuning = tuning;
+            this.shield = shield;
+            this.energy = energy;
+            this.buffStates = buffStates;
             this.unitIds = new String[units.size()];
             for (int i = 0; i < unitIds.length; i++) {
                 unitIds[i] = unitIdOf(units.get(i));
