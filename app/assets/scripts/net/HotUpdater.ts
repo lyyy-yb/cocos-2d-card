@@ -6,13 +6,13 @@ import { NetworkConfig } from './HttpClient';
  * - 原生端：Cocos 官方 AssetsManager（jsb_hotupdate）。清单由 tools/gen-hotupdate-manifest.cjs
  *   生成 project.manifest / version.manifest。下载目录 hotUpdate/ 优先于包内路径；保留上一版本可回滚。
  * - Web 端：自实现清单比对——远端 hotupdate-manifest.json 与本地（localStorage）diff，
- *   差异文件走 assetManager.loadBundle(remoteBase) 远程加载（bundle 勾选后端到端）。
+ *   只重载发生变化的业务 bundle；主包 / resources / internal 变化时显式标记 blocked，不假装热更成功。
  *
  * 铁律关联：configVersion 不一致 → 禁止进战斗（Boot 闸门），本模块只负责"把新版拿到本地"。
  *
- * R10 教训前置：`src/` 下的公共 chunk 与主包脚本**不可热更**（它们不在任何 bundle 清单里），
+ * R10 教训前置：`src/` 下的公共 chunk、`assets/main`、resources/internal **不可热更**。
  * 业务代码必须放独立 bundle 目录。哪些文件不可热更以 tools/gen-hotupdate-manifest.cjs
- * 对构建产物的扫描为准——凡是不在构建产物 assets/ 清单里的 js，改了就必须整包重下。
+ * 对构建产物的扫描为准——凡是不在可热更 bundle 清单里的文件，改了就必须整包重下。
  */
 
 export interface HotUpdateManifest {
@@ -32,7 +32,38 @@ export interface HotUpdateDiff {
     needsUpdate: boolean;
 }
 
+export interface HotUpdateCheckResult {
+    remote: HotUpdateManifest;
+    diff: HotUpdateDiff;
+    /** 发生变化的可热更 bundle */
+    changedBundles: string[];
+    /** 不可热更文件（主包 / resources / internal / src 等）；非空说明需要整包更新 */
+    blockedFiles: string[];
+    /** 本次是否成功把远端状态应用到当前会话 */
+    applied: boolean;
+}
+
+/** 可热更业务 bundle。main/resources/internal 是主包契约，不在这里。 */
+export const HOT_UPDATE_BUNDLES = ['audio', 'common', 'config', 'preload', 'role', 'skill', 'stage', 'ui'] as const;
+
 const LOCAL_KEY = 'hotupdate:local-manifest';
+
+/** 把 changed 文件归类到 bundle；bundle 外的文件原样进 blocked。 */
+export function classifyChangedFiles(changed: string[]): { changedBundles: string[]; blockedFiles: string[] } {
+    const bundles = new Set<string>();
+    const blocked: string[] = [];
+    for (const file of changed) {
+        const m = file.match(/^assets\/([^/]+)\//);
+        const name = m?.[1];
+        if (name && (HOT_UPDATE_BUNDLES as readonly string[]).includes(name)) {
+            bundles.add(name);
+        } else {
+            blocked.push(file);
+        }
+    }
+    // 用 Array.from 而不是展开：Cocos 下探到 ES5 后，展开 Set 会被错误编译成 [].concat(Set)
+    return { changedBundles: Array.from(bundles).sort(), blockedFiles: blocked.sort() };
+}
 
 export class HotUpdater {
     /** 拉远端清单。 */
@@ -86,6 +117,82 @@ export class HotUpdater {
     /** 下载完成后把远端清单记为本地（Web 端；原生端由 AssetsManager 管理）。 */
     static markApplied(remote: HotUpdateManifest): void {
         HotUpdater.saveLocal(remote);
+    }
+
+    /**
+     * 启动一体化入口：拉清单 → diff → Web 只重载变化 bundle。
+     * 首次启动没有本地基线：远端清单只作为基线记录，不做“全量热更”（包本身就是当前基线）。
+     * blocked 非空时 bundle 照常应用，但 `applied=false`；Boot 需要把这个状态展示出来。
+     */
+    static async checkAndApply(manifestUrl: string): Promise<HotUpdateCheckResult> {
+        const remote = await HotUpdater.fetchRemoteManifest(manifestUrl);
+        const local = HotUpdater.getLocal();
+        if (!local) {
+            HotUpdater.markApplied(remote);
+            return {
+                remote,
+                diff: { changed: [], removed: [], needsUpdate: true },
+                changedBundles: [],
+                blockedFiles: [],
+                applied: true,
+            };
+        }
+
+        const diff = HotUpdater.diff(local, remote);
+        const grouped = classifyChangedFiles(diff.changed);
+        if (!diff.needsUpdate) {
+            return { remote, diff, changedBundles: [], blockedFiles: [], applied: true };
+        }
+        if (grouped.blockedFiles.length > 0) {
+            return {
+                remote,
+                diff,
+                changedBundles: grouped.changedBundles,
+                blockedFiles: grouped.blockedFiles,
+                applied: false,
+            };
+        }
+
+        await HotUpdater.applyWebBundles(remote, grouped.changedBundles);
+        HotUpdater.markApplied(remote);
+        return { remote, diff, changedBundles: grouped.changedBundles, blockedFiles: [], applied: true };
+    }
+
+    /** 远端 bundle 根 URL：manifest.remoteBase 通常已带尾斜杠；不依赖清单路径反推。 */
+    private static async applyWebBundles(remote: HotUpdateManifest, bundles: string[]): Promise<void> {
+        if (bundles.length === 0) {
+            return;
+        }
+        const cc = await import('cc') as typeof import('cc') & { assetManager?: AssetManagerLike };
+        const assetManager = cc.assetManager;
+        if (!assetManager) {
+            throw new Error('assetManager 不可用');
+        }
+        const base = remote.remoteBase.endsWith('/') ? remote.remoteBase : `${remote.remoteBase}/`;
+        // 不传 manifest version：Cocos 的 options.version 是 bundle 构建文件的 md5 后缀，
+        // 不是业务包版本；当前构建 md5Cache=false，必须请求 config.json / index.js 原名。
+        await Promise.all(bundles.map((name) => HotUpdater.reloadBundle(assetManager, `${base}assets/${name}`, name)));
+    }
+
+    private static reloadBundle(assetManager: AssetManagerLike, url: string, name: string): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const local = assetManager.getBundle(name);
+            if (local) {
+                local.releaseAll();
+                assetManager.removeBundle(local);
+            }
+            assetManager.loadBundle(url, {}, (err, bundle) => {
+                if (err) {
+                    reject(err instanceof Error ? err : new Error(String(err)));
+                    return;
+                }
+                if (!bundle || bundle.name !== name) {
+                    reject(new Error(`远端 bundle 名不一致：期望 ${name}，实际 ${bundle?.name ?? 'null'}`));
+                    return;
+                }
+                resolve();
+            });
+        });
     }
 
     /**
@@ -161,4 +268,20 @@ interface JsbAssetsManager {
     update?: () => void;
     getProgress?: () => number;
     getPercentByFile?: () => number;
+}
+
+/** Web assetManager 的最小形状（动态 import cc，避免 Node 单测引入引擎）。 */
+interface HotBundle {
+    name: string;
+    releaseAll(): void;
+}
+
+interface AssetManagerLike {
+    getBundle(name: string): HotBundle | null;
+    removeBundle(bundle: HotBundle): void;
+    loadBundle(
+        url: string,
+        options: { version?: string },
+        onComplete: (err: Error | null, bundle?: HotBundle) => void,
+    ): void;
 }

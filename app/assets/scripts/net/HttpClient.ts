@@ -4,6 +4,8 @@ import { EventBus, GameEvents } from '../core/EventBus';
 /** 服务端地址。启动时由 Boot 用随包的 client.json（tools/sync-config.cjs 生成）覆盖。 */
 export const NetworkConfig = {
     baseUrl: 'http://127.0.0.1:8080',
+    /** WS 网关地址（0a-7 就绪后由 Boot 覆盖；空串表示还不允许 connect）。 */
+    wsUrl: '',
     timeoutMs: 8000,
     // 业务请求最多重试 1 次：服务端幂等保证不重复扣资源，但 10s×3 的最坏等待（≈32s）玩家等不了。
     maxRetry: 1,

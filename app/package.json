@@ -8,7 +8,8 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:android": "node tools/build-android.cjs"
   },
   "description": "",
   "dependencies": {

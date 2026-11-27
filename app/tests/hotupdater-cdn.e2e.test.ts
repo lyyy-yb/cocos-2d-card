@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { HotUpdater, HotUpdateManifest } from '../assets/scripts/net/HotUpdater';
+import { classifyChangedFiles, HotUpdater, HotUpdateManifest } from '../assets/scripts/net/HotUpdater';
 
 /**
  * 热更 CDN 端到端（0b-2）。走真实网络访问 8.145.55.171:8090 的 nginx CDN。
@@ -38,6 +38,29 @@ beforeAll(() => {
             }
         }
     };
+});
+
+describe('HotUpdater bundle 分类（R10：主包不可热更）', () => {
+    it('业务 bundle 变化归类为可热更；主包/resources/internal 显式 blocked', () => {
+        const result = classifyChangedFiles([
+            'index.html',
+            'src/chunks/bundle.js',
+            'assets/main/index.js',
+            'assets/internal/index.js',
+            'assets/resources/index.js',
+            'assets/ui/config.json',
+            'assets/role/index.js',
+            'assets/stage/import/xx.json',
+        ]);
+        expect(result.changedBundles).toEqual(['role', 'stage', 'ui']);
+        expect(result.blockedFiles).toEqual([
+            'assets/internal/index.js',
+            'assets/main/index.js',
+            'assets/resources/index.js',
+            'index.html',
+            'src/chunks/bundle.js',
+        ]);
+    });
 });
 
 describe.skipIf(!RUN_E2E)('HotUpdater × 真实 CDN 端到端', () => {
