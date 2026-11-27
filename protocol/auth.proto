@@ -64,3 +64,14 @@ message ProfileResponse {
 // 对应旧 REST：POST /api/auth/logout（cmd=1014）
 message LogoutRequest {}
 message LogoutResponse {}
+// 对应旧 REST：POST /api/ws/ticket（cmd 不走 WS：这是 HTTPS 上的**握手凭据签发**）
+//
+// 为什么要 ticket 而不是直接把会话 token 放进 WS 握手：
+// 浏览器的 WebSocket 握手**不能自定义请求头**，能带 token 的地方只有 URL / Cookie / 子协议。
+// 长效 token 一旦进了 URL，就会进 access log、代理日志、浏览器历史。
+// 所以这里换一张短时效、一次性的 ticket，握手时走 Sec-WebSocket-Protocol（不进 URL）。
+message WsTicketRequest {}
+message WsTicketResponse {
+  string ticket = 1;      // 一次性凭据：握手时放 Sec-WebSocket-Protocol: sanguo-v1, ticket.<b64>
+  int64 expires_in = 2;   // 剩余有效秒数（30）
+}

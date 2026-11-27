@@ -3647,6 +3647,561 @@ $root.net = (function() {
         return LogoutResponse;
     })();
 
+    net.WsTicketRequest = (function() {
+
+        /**
+         * Properties of a WsTicketRequest.
+         * @typedef {Object} net.WsTicketRequest.$Properties
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a WsTicketRequest.
+         * @memberof net
+         * @interface IWsTicketRequest
+         * @augments net.WsTicketRequest.$Properties
+         * @deprecated Use net.WsTicketRequest.$Properties instead.
+         */
+
+        /**
+         * Shape of a WsTicketRequest.
+         * @typedef {net.WsTicketRequest.$Properties} net.WsTicketRequest.$Shape
+         */
+
+        /**
+         * Constructs a new WsTicketRequest.
+         * @memberof net
+         * @classdesc Represents a WsTicketRequest.
+         * @constructor
+         * @param {net.WsTicketRequest.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var WsTicketRequest = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * Creates a new WsTicketRequest instance using the specified properties.
+         * @function create
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {net.WsTicketRequest.$Properties=} [properties] Properties to set
+         * @returns {net.WsTicketRequest} WsTicketRequest instance
+         * @type {{
+         *   (properties: net.WsTicketRequest.$Shape): net.WsTicketRequest & net.WsTicketRequest.$Shape;
+         *   (properties?: net.WsTicketRequest.$Properties): net.WsTicketRequest;
+         * }}
+         */
+        WsTicketRequest.create = function(properties) {
+            return new WsTicketRequest(properties);
+        };
+
+        /**
+         * Encodes the specified WsTicketRequest message. Does not implicitly {@link net.WsTicketRequest.verify|verify} messages.
+         * @function encode
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {net.WsTicketRequest.$Properties} message WsTicketRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        WsTicketRequest.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified WsTicketRequest message, length delimited. Does not implicitly {@link net.WsTicketRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {net.WsTicketRequest.$Properties} message WsTicketRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        WsTicketRequest.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a WsTicketRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {net.WsTicketRequest & net.WsTicketRequest.$Shape} WsTicketRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        WsTicketRequest.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.net.WsTicketRequest();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                reader.skipType(tag & 7, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a WsTicketRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {net.WsTicketRequest & net.WsTicketRequest.$Shape} WsTicketRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        WsTicketRequest.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a WsTicketRequest message.
+         * @function verify
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        WsTicketRequest.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            return null;
+        };
+
+        /**
+         * Creates a WsTicketRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {net.WsTicketRequest} WsTicketRequest
+         */
+        WsTicketRequest.fromObject = function (object, _depth) {
+            if (object instanceof $root.net.WsTicketRequest)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".net.WsTicketRequest: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            return new $root.net.WsTicketRequest();
+        };
+
+        /**
+         * Creates a plain object from a WsTicketRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {net.WsTicketRequest} message WsTicketRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        WsTicketRequest.toObject = function () {
+            return {};
+        };
+
+        /**
+         * Converts this WsTicketRequest to JSON.
+         * @function toJSON
+         * @memberof net.WsTicketRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        WsTicketRequest.prototype.toJSON = function() {
+            return WsTicketRequest.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for WsTicketRequest
+         * @function getTypeUrl
+         * @memberof net.WsTicketRequest
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        WsTicketRequest.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/net.WsTicketRequest";
+        };
+
+        return WsTicketRequest;
+    })();
+
+    net.WsTicketResponse = (function() {
+
+        /**
+         * Properties of a WsTicketResponse.
+         * @typedef {Object} net.WsTicketResponse.$Properties
+         * @property {string|null} [ticket] WsTicketResponse ticket
+         * @property {number|Long|null} [expiresIn] WsTicketResponse expiresIn
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a WsTicketResponse.
+         * @memberof net
+         * @interface IWsTicketResponse
+         * @augments net.WsTicketResponse.$Properties
+         * @deprecated Use net.WsTicketResponse.$Properties instead.
+         */
+
+        /**
+         * Shape of a WsTicketResponse.
+         * @typedef {net.WsTicketResponse.$Properties} net.WsTicketResponse.$Shape
+         */
+
+        /**
+         * Constructs a new WsTicketResponse.
+         * @memberof net
+         * @classdesc Represents a WsTicketResponse.
+         * @constructor
+         * @param {net.WsTicketResponse.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var WsTicketResponse = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * WsTicketResponse ticket.
+         * @member {string} ticket
+         * @memberof net.WsTicketResponse
+         * @instance
+         */
+        WsTicketResponse.prototype.ticket = "";
+
+        /**
+         * WsTicketResponse expiresIn.
+         * @member {number|Long} expiresIn
+         * @memberof net.WsTicketResponse
+         * @instance
+         */
+        WsTicketResponse.prototype.expiresIn = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * Creates a new WsTicketResponse instance using the specified properties.
+         * @function create
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {net.WsTicketResponse.$Properties=} [properties] Properties to set
+         * @returns {net.WsTicketResponse} WsTicketResponse instance
+         * @type {{
+         *   (properties: net.WsTicketResponse.$Shape): net.WsTicketResponse & net.WsTicketResponse.$Shape;
+         *   (properties?: net.WsTicketResponse.$Properties): net.WsTicketResponse;
+         * }}
+         */
+        WsTicketResponse.create = function(properties) {
+            return new WsTicketResponse(properties);
+        };
+
+        /**
+         * Encodes the specified WsTicketResponse message. Does not implicitly {@link net.WsTicketResponse.verify|verify} messages.
+         * @function encode
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {net.WsTicketResponse.$Properties} message WsTicketResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        WsTicketResponse.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.ticket != null && $Object.hasOwnProperty.call(message, "ticket") && message.ticket !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.ticket);
+            if (message.expiresIn != null && $Object.hasOwnProperty.call(message, "expiresIn") && (typeof message.expiresIn === "object" ? message.expiresIn.low || message.expiresIn.high : message.expiresIn !== 0))
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.expiresIn);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified WsTicketResponse message, length delimited. Does not implicitly {@link net.WsTicketResponse.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {net.WsTicketResponse.$Properties} message WsTicketResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        WsTicketResponse.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a WsTicketResponse message from the specified reader or buffer.
+         * @function decode
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {net.WsTicketResponse & net.WsTicketResponse.$Shape} WsTicketResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        WsTicketResponse.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.net.WsTicketResponse();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.ticket = value;
+                        else
+                            delete message.ticket;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.expiresIn = value;
+                        else
+                            delete message.expiresIn;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a WsTicketResponse message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {net.WsTicketResponse & net.WsTicketResponse.$Shape} WsTicketResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        WsTicketResponse.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a WsTicketResponse message.
+         * @function verify
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        WsTicketResponse.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.ticket != null && $Object.hasOwnProperty.call(message, "ticket"))
+                if (!$util.isString(message.ticket))
+                    return "ticket: string expected";
+            if (message.expiresIn != null && $Object.hasOwnProperty.call(message, "expiresIn"))
+                if (!$util.isInteger(message.expiresIn) && !(message.expiresIn && $util.isInteger(message.expiresIn.low) && $util.isInteger(message.expiresIn.high)))
+                    return "expiresIn: integer|Long expected";
+            return null;
+        };
+
+        /**
+         * Creates a WsTicketResponse message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {net.WsTicketResponse} WsTicketResponse
+         */
+        WsTicketResponse.fromObject = function (object, _depth) {
+            if (object instanceof $root.net.WsTicketResponse)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".net.WsTicketResponse: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.net.WsTicketResponse();
+            if (object.ticket != null)
+                if (typeof object.ticket !== "string" || object.ticket.length)
+                    message.ticket = $String(object.ticket);
+            if (object.expiresIn != null)
+                if (typeof object.expiresIn === "object" ? object.expiresIn.low || object.expiresIn.high : $Number(object.expiresIn) !== 0)
+                    if ($util.Long)
+                        message.expiresIn = $util.Long.fromValue(object.expiresIn, false);
+                    else if (typeof object.expiresIn === "string")
+                        message.expiresIn = $parseInt(object.expiresIn, 10);
+                    else if (typeof object.expiresIn === "number")
+                        message.expiresIn = object.expiresIn;
+                    else if (typeof object.expiresIn === "object")
+                        message.expiresIn = new $util.LongBits(object.expiresIn.low >>> 0, object.expiresIn.high >>> 0).toNumber();
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a WsTicketResponse message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {net.WsTicketResponse} message WsTicketResponse
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        WsTicketResponse.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults) {
+                object.ticket = "";
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.expiresIn = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.expiresIn = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+            }
+            if (message.ticket != null && $Object.hasOwnProperty.call(message, "ticket"))
+                object.ticket = message.ticket;
+            if (message.expiresIn != null && $Object.hasOwnProperty.call(message, "expiresIn"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.expiresIn = typeof message.expiresIn === "number" ? $BigInt(message.expiresIn) : $util.Long.fromBits(message.expiresIn.low >>> 0, message.expiresIn.high >>> 0, false).toBigInt();
+                else if (typeof message.expiresIn === "number")
+                    object.expiresIn = options.longs === $String ? $String(message.expiresIn) : message.expiresIn;
+                else
+                    object.expiresIn = options.longs === $String ? $util.Long.prototype.toString.call(message.expiresIn) : options.longs === $Number ? new $util.LongBits(message.expiresIn.low >>> 0, message.expiresIn.high >>> 0).toNumber() : message.expiresIn;
+            return object;
+        };
+
+        /**
+         * Converts this WsTicketResponse to JSON.
+         * @function toJSON
+         * @memberof net.WsTicketResponse
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        WsTicketResponse.prototype.toJSON = function() {
+            return WsTicketResponse.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for WsTicketResponse
+         * @function getTypeUrl
+         * @memberof net.WsTicketResponse
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        WsTicketResponse.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/net.WsTicketResponse";
+        };
+
+        return WsTicketResponse;
+    })();
+
     net.Wallet = (function() {
 
         /**
@@ -11202,6 +11757,7 @@ $root.net = (function() {
      * @property {number} ERR_FEATURE_LOCKED=40300 ERR_FEATURE_LOCKED value
      * @property {number} ERR_NOT_FOUND=40400 ERR_NOT_FOUND value
      * @property {number} ERR_BIZ_ERROR=50000 ERR_BIZ_ERROR value
+     * @property {number} ERR_NOT_MIGRATED=50100 ERR_NOT_MIGRATED value
      * @property {number} ERR_CONFIG_VERSION_MISMATCH=50010 ERR_CONFIG_VERSION_MISMATCH value
      * @property {number} ERR_CLIENT_VERSION_TOO_OLD=50011 ERR_CLIENT_VERSION_TOO_OLD value
      * @property {number} ERR_SQL_VERSION_MISMATCH=50012 ERR_SQL_VERSION_MISMATCH value
@@ -11216,6 +11772,7 @@ $root.net = (function() {
         values[valuesById[40300] = "ERR_FEATURE_LOCKED"] = 40300;
         values[valuesById[40400] = "ERR_NOT_FOUND"] = 40400;
         values[valuesById[50000] = "ERR_BIZ_ERROR"] = 50000;
+        values[valuesById[50100] = "ERR_NOT_MIGRATED"] = 50100;
         values[valuesById[50010] = "ERR_CONFIG_VERSION_MISMATCH"] = 50010;
         values[valuesById[50011] = "ERR_CLIENT_VERSION_TOO_OLD"] = 50011;
         values[valuesById[50012] = "ERR_SQL_VERSION_MISMATCH"] = 50012;
@@ -21622,6 +22179,848 @@ $root.net = (function() {
         return PingResponse;
     })();
 
+    net.PushSessionKicked = (function() {
+
+        /**
+         * Properties of a PushSessionKicked.
+         * @typedef {Object} net.PushSessionKicked.$Properties
+         * @property {string|null} [reason] PushSessionKicked reason
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a PushSessionKicked.
+         * @memberof net
+         * @interface IPushSessionKicked
+         * @augments net.PushSessionKicked.$Properties
+         * @deprecated Use net.PushSessionKicked.$Properties instead.
+         */
+
+        /**
+         * Shape of a PushSessionKicked.
+         * @typedef {net.PushSessionKicked.$Properties} net.PushSessionKicked.$Shape
+         */
+
+        /**
+         * Constructs a new PushSessionKicked.
+         * @memberof net
+         * @classdesc Represents a PushSessionKicked.
+         * @constructor
+         * @param {net.PushSessionKicked.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var PushSessionKicked = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * PushSessionKicked reason.
+         * @member {string} reason
+         * @memberof net.PushSessionKicked
+         * @instance
+         */
+        PushSessionKicked.prototype.reason = "";
+
+        /**
+         * Creates a new PushSessionKicked instance using the specified properties.
+         * @function create
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {net.PushSessionKicked.$Properties=} [properties] Properties to set
+         * @returns {net.PushSessionKicked} PushSessionKicked instance
+         * @type {{
+         *   (properties: net.PushSessionKicked.$Shape): net.PushSessionKicked & net.PushSessionKicked.$Shape;
+         *   (properties?: net.PushSessionKicked.$Properties): net.PushSessionKicked;
+         * }}
+         */
+        PushSessionKicked.create = function(properties) {
+            return new PushSessionKicked(properties);
+        };
+
+        /**
+         * Encodes the specified PushSessionKicked message. Does not implicitly {@link net.PushSessionKicked.verify|verify} messages.
+         * @function encode
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {net.PushSessionKicked.$Properties} message PushSessionKicked message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushSessionKicked.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason") && message.reason !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.reason);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified PushSessionKicked message, length delimited. Does not implicitly {@link net.PushSessionKicked.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {net.PushSessionKicked.$Properties} message PushSessionKicked message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushSessionKicked.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a PushSessionKicked message from the specified reader or buffer.
+         * @function decode
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {net.PushSessionKicked & net.PushSessionKicked.$Shape} PushSessionKicked
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushSessionKicked.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.net.PushSessionKicked();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.reason = value;
+                        else
+                            delete message.reason;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a PushSessionKicked message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {net.PushSessionKicked & net.PushSessionKicked.$Shape} PushSessionKicked
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushSessionKicked.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a PushSessionKicked message.
+         * @function verify
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        PushSessionKicked.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                if (!$util.isString(message.reason))
+                    return "reason: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a PushSessionKicked message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {net.PushSessionKicked} PushSessionKicked
+         */
+        PushSessionKicked.fromObject = function (object, _depth) {
+            if (object instanceof $root.net.PushSessionKicked)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".net.PushSessionKicked: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.net.PushSessionKicked();
+            if (object.reason != null)
+                if (typeof object.reason !== "string" || object.reason.length)
+                    message.reason = $String(object.reason);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a PushSessionKicked message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {net.PushSessionKicked} message PushSessionKicked
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        PushSessionKicked.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults)
+                object.reason = "";
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                object.reason = message.reason;
+            return object;
+        };
+
+        /**
+         * Converts this PushSessionKicked to JSON.
+         * @function toJSON
+         * @memberof net.PushSessionKicked
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        PushSessionKicked.prototype.toJSON = function() {
+            return PushSessionKicked.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for PushSessionKicked
+         * @function getTypeUrl
+         * @memberof net.PushSessionKicked
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        PushSessionKicked.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/net.PushSessionKicked";
+        };
+
+        return PushSessionKicked;
+    })();
+
+    net.PushSessionExpired = (function() {
+
+        /**
+         * Properties of a PushSessionExpired.
+         * @typedef {Object} net.PushSessionExpired.$Properties
+         * @property {string|null} [reason] PushSessionExpired reason
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a PushSessionExpired.
+         * @memberof net
+         * @interface IPushSessionExpired
+         * @augments net.PushSessionExpired.$Properties
+         * @deprecated Use net.PushSessionExpired.$Properties instead.
+         */
+
+        /**
+         * Shape of a PushSessionExpired.
+         * @typedef {net.PushSessionExpired.$Properties} net.PushSessionExpired.$Shape
+         */
+
+        /**
+         * Constructs a new PushSessionExpired.
+         * @memberof net
+         * @classdesc Represents a PushSessionExpired.
+         * @constructor
+         * @param {net.PushSessionExpired.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var PushSessionExpired = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * PushSessionExpired reason.
+         * @member {string} reason
+         * @memberof net.PushSessionExpired
+         * @instance
+         */
+        PushSessionExpired.prototype.reason = "";
+
+        /**
+         * Creates a new PushSessionExpired instance using the specified properties.
+         * @function create
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {net.PushSessionExpired.$Properties=} [properties] Properties to set
+         * @returns {net.PushSessionExpired} PushSessionExpired instance
+         * @type {{
+         *   (properties: net.PushSessionExpired.$Shape): net.PushSessionExpired & net.PushSessionExpired.$Shape;
+         *   (properties?: net.PushSessionExpired.$Properties): net.PushSessionExpired;
+         * }}
+         */
+        PushSessionExpired.create = function(properties) {
+            return new PushSessionExpired(properties);
+        };
+
+        /**
+         * Encodes the specified PushSessionExpired message. Does not implicitly {@link net.PushSessionExpired.verify|verify} messages.
+         * @function encode
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {net.PushSessionExpired.$Properties} message PushSessionExpired message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushSessionExpired.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason") && message.reason !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.reason);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified PushSessionExpired message, length delimited. Does not implicitly {@link net.PushSessionExpired.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {net.PushSessionExpired.$Properties} message PushSessionExpired message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushSessionExpired.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a PushSessionExpired message from the specified reader or buffer.
+         * @function decode
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {net.PushSessionExpired & net.PushSessionExpired.$Shape} PushSessionExpired
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushSessionExpired.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.net.PushSessionExpired();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.reason = value;
+                        else
+                            delete message.reason;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a PushSessionExpired message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {net.PushSessionExpired & net.PushSessionExpired.$Shape} PushSessionExpired
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushSessionExpired.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a PushSessionExpired message.
+         * @function verify
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        PushSessionExpired.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                if (!$util.isString(message.reason))
+                    return "reason: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a PushSessionExpired message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {net.PushSessionExpired} PushSessionExpired
+         */
+        PushSessionExpired.fromObject = function (object, _depth) {
+            if (object instanceof $root.net.PushSessionExpired)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".net.PushSessionExpired: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.net.PushSessionExpired();
+            if (object.reason != null)
+                if (typeof object.reason !== "string" || object.reason.length)
+                    message.reason = $String(object.reason);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a PushSessionExpired message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {net.PushSessionExpired} message PushSessionExpired
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        PushSessionExpired.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults)
+                object.reason = "";
+            if (message.reason != null && $Object.hasOwnProperty.call(message, "reason"))
+                object.reason = message.reason;
+            return object;
+        };
+
+        /**
+         * Converts this PushSessionExpired to JSON.
+         * @function toJSON
+         * @memberof net.PushSessionExpired
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        PushSessionExpired.prototype.toJSON = function() {
+            return PushSessionExpired.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for PushSessionExpired
+         * @function getTypeUrl
+         * @memberof net.PushSessionExpired
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        PushSessionExpired.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/net.PushSessionExpired";
+        };
+
+        return PushSessionExpired;
+    })();
+
+    net.PushBalanceChanged = (function() {
+
+        /**
+         * Properties of a PushBalanceChanged.
+         * @typedef {Object} net.PushBalanceChanged.$Properties
+         * @property {Array.<net.BalanceItem.$Properties>|null} [balances] PushBalanceChanged balances
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a PushBalanceChanged.
+         * @memberof net
+         * @interface IPushBalanceChanged
+         * @augments net.PushBalanceChanged.$Properties
+         * @deprecated Use net.PushBalanceChanged.$Properties instead.
+         */
+
+        /**
+         * Shape of a PushBalanceChanged.
+         * @typedef {net.PushBalanceChanged.$Properties} net.PushBalanceChanged.$Shape
+         */
+
+        /**
+         * Constructs a new PushBalanceChanged.
+         * @memberof net
+         * @classdesc Represents a PushBalanceChanged.
+         * @constructor
+         * @param {net.PushBalanceChanged.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var PushBalanceChanged = function (properties) {
+            this.balances = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * PushBalanceChanged balances.
+         * @member {Array.<net.BalanceItem.$Properties>} balances
+         * @memberof net.PushBalanceChanged
+         * @instance
+         */
+        PushBalanceChanged.prototype.balances = $util.emptyArray;
+
+        /**
+         * Creates a new PushBalanceChanged instance using the specified properties.
+         * @function create
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {net.PushBalanceChanged.$Properties=} [properties] Properties to set
+         * @returns {net.PushBalanceChanged} PushBalanceChanged instance
+         * @type {{
+         *   (properties: net.PushBalanceChanged.$Shape): net.PushBalanceChanged & net.PushBalanceChanged.$Shape;
+         *   (properties?: net.PushBalanceChanged.$Properties): net.PushBalanceChanged;
+         * }}
+         */
+        PushBalanceChanged.create = function(properties) {
+            return new PushBalanceChanged(properties);
+        };
+
+        /**
+         * Encodes the specified PushBalanceChanged message. Does not implicitly {@link net.PushBalanceChanged.verify|verify} messages.
+         * @function encode
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {net.PushBalanceChanged.$Properties} message PushBalanceChanged message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushBalanceChanged.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.balances != null && message.balances.length)
+                for (var i = 0; i < message.balances.length; ++i)
+                    $root.net.BalanceItem.encode(message.balances[i], writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified PushBalanceChanged message, length delimited. Does not implicitly {@link net.PushBalanceChanged.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {net.PushBalanceChanged.$Properties} message PushBalanceChanged message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        PushBalanceChanged.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a PushBalanceChanged message from the specified reader or buffer.
+         * @function decode
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {net.PushBalanceChanged & net.PushBalanceChanged.$Shape} PushBalanceChanged
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushBalanceChanged.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.net.PushBalanceChanged();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.balances && message.balances.length))
+                            message.balances = [];
+                        message.balances.push($root.net.BalanceItem.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a PushBalanceChanged message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {net.PushBalanceChanged & net.PushBalanceChanged.$Shape} PushBalanceChanged
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        PushBalanceChanged.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a PushBalanceChanged message.
+         * @function verify
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        PushBalanceChanged.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.balances != null && $Object.hasOwnProperty.call(message, "balances")) {
+                if (!$Array.isArray(message.balances))
+                    return "balances: array expected";
+                for (var i = 0; i < message.balances.length; ++i) {
+                    var error = $root.net.BalanceItem.verify(message.balances[i], _depth + 1);
+                    if (error)
+                        return "balances." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a PushBalanceChanged message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {net.PushBalanceChanged} PushBalanceChanged
+         */
+        PushBalanceChanged.fromObject = function (object, _depth) {
+            if (object instanceof $root.net.PushBalanceChanged)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".net.PushBalanceChanged: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.net.PushBalanceChanged();
+            if (object.balances) {
+                if (!$Array.isArray(object.balances))
+                    throw $TypeError(".net.PushBalanceChanged.balances: array expected");
+                message.balances = $Array(object.balances.length);
+                for (var i = 0; i < object.balances.length; ++i) {
+                    if (!$util.isObject(object.balances[i]))
+                        throw $TypeError(".net.PushBalanceChanged.balances: object expected");
+                    message.balances[i] = $root.net.BalanceItem.fromObject(object.balances[i], _depth + 1);
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a PushBalanceChanged message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {net.PushBalanceChanged} message PushBalanceChanged
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        PushBalanceChanged.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.balances = [];
+            if (message.balances && message.balances.length) {
+                object.balances = $Array(message.balances.length);
+                for (var j = 0; j < message.balances.length; ++j)
+                    object.balances[j] = $root.net.BalanceItem.toObject(message.balances[j], options, _depth + 1);
+            }
+            return object;
+        };
+
+        /**
+         * Converts this PushBalanceChanged to JSON.
+         * @function toJSON
+         * @memberof net.PushBalanceChanged
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        PushBalanceChanged.prototype.toJSON = function() {
+            return PushBalanceChanged.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for PushBalanceChanged
+         * @function getTypeUrl
+         * @memberof net.PushBalanceChanged
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        PushBalanceChanged.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/net.PushBalanceChanged";
+        };
+
+        return PushBalanceChanged;
+    })();
+
     net.StageListRequest = (function() {
 
         /**
@@ -26745,6 +28144,3721 @@ $root.battle = (function() {
         };
 
         return BattleReport;
+    })();
+
+    battle.BattleChallengeRequest = (function() {
+
+        /**
+         * Properties of a BattleChallengeRequest.
+         * @typedef {Object} battle.BattleChallengeRequest.$Properties
+         * @property {number|null} [stageId] BattleChallengeRequest stageId
+         * @property {string|null} [configVersion] BattleChallengeRequest configVersion
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleChallengeRequest.
+         * @memberof battle
+         * @interface IBattleChallengeRequest
+         * @augments battle.BattleChallengeRequest.$Properties
+         * @deprecated Use battle.BattleChallengeRequest.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleChallengeRequest.
+         * @typedef {battle.BattleChallengeRequest.$Properties} battle.BattleChallengeRequest.$Shape
+         */
+
+        /**
+         * Constructs a new BattleChallengeRequest.
+         * @memberof battle
+         * @classdesc Represents a BattleChallengeRequest.
+         * @constructor
+         * @param {battle.BattleChallengeRequest.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleChallengeRequest = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleChallengeRequest stageId.
+         * @member {number} stageId
+         * @memberof battle.BattleChallengeRequest
+         * @instance
+         */
+        BattleChallengeRequest.prototype.stageId = 0;
+
+        /**
+         * BattleChallengeRequest configVersion.
+         * @member {string} configVersion
+         * @memberof battle.BattleChallengeRequest
+         * @instance
+         */
+        BattleChallengeRequest.prototype.configVersion = "";
+
+        /**
+         * Creates a new BattleChallengeRequest instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {battle.BattleChallengeRequest.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleChallengeRequest} BattleChallengeRequest instance
+         * @type {{
+         *   (properties: battle.BattleChallengeRequest.$Shape): battle.BattleChallengeRequest & battle.BattleChallengeRequest.$Shape;
+         *   (properties?: battle.BattleChallengeRequest.$Properties): battle.BattleChallengeRequest;
+         * }}
+         */
+        BattleChallengeRequest.create = function(properties) {
+            return new BattleChallengeRequest(properties);
+        };
+
+        /**
+         * Encodes the specified BattleChallengeRequest message. Does not implicitly {@link battle.BattleChallengeRequest.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {battle.BattleChallengeRequest.$Properties} message BattleChallengeRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleChallengeRequest.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId") && message.stageId !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.stageId);
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion") && message.configVersion !== "")
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.configVersion);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleChallengeRequest message, length delimited. Does not implicitly {@link battle.BattleChallengeRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {battle.BattleChallengeRequest.$Properties} message BattleChallengeRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleChallengeRequest.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleChallengeRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleChallengeRequest & battle.BattleChallengeRequest.$Shape} BattleChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleChallengeRequest.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleChallengeRequest();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.stageId = value;
+                        else
+                            delete message.stageId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.configVersion = value;
+                        else
+                            delete message.configVersion;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleChallengeRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleChallengeRequest & battle.BattleChallengeRequest.$Shape} BattleChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleChallengeRequest.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleChallengeRequest message.
+         * @function verify
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleChallengeRequest.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                if (!$util.isInteger(message.stageId))
+                    return "stageId: integer expected";
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                if (!$util.isString(message.configVersion))
+                    return "configVersion: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleChallengeRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleChallengeRequest} BattleChallengeRequest
+         */
+        BattleChallengeRequest.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleChallengeRequest)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleChallengeRequest: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleChallengeRequest();
+            if (object.stageId != null)
+                if ($Number(object.stageId) !== 0)
+                    message.stageId = object.stageId | 0;
+            if (object.configVersion != null)
+                if (typeof object.configVersion !== "string" || object.configVersion.length)
+                    message.configVersion = $String(object.configVersion);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleChallengeRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {battle.BattleChallengeRequest} message BattleChallengeRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleChallengeRequest.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults) {
+                object.stageId = 0;
+                object.configVersion = "";
+            }
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                object.stageId = message.stageId;
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                object.configVersion = message.configVersion;
+            return object;
+        };
+
+        /**
+         * Converts this BattleChallengeRequest to JSON.
+         * @function toJSON
+         * @memberof battle.BattleChallengeRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleChallengeRequest.prototype.toJSON = function() {
+            return BattleChallengeRequest.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleChallengeRequest
+         * @function getTypeUrl
+         * @memberof battle.BattleChallengeRequest
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleChallengeRequest.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleChallengeRequest";
+        };
+
+        return BattleChallengeRequest;
+    })();
+
+    battle.BattleUnitRow = (function() {
+
+        /**
+         * Properties of a BattleUnitRow.
+         * @typedef {Object} battle.BattleUnitRow.$Properties
+         * @property {string|null} [unitId] BattleUnitRow unitId
+         * @property {number|null} [cardId] BattleUnitRow cardId
+         * @property {number|null} [side] BattleUnitRow side
+         * @property {number|null} [slot] BattleUnitRow slot
+         * @property {boolean|null} [isLord] BattleUnitRow isLord
+         * @property {number|Long|null} [hp] BattleUnitRow hp
+         * @property {number|Long|null} [maxHp] BattleUnitRow maxHp
+         * @property {number|Long|null} [atk] BattleUnitRow atk
+         * @property {number|Long|null} [pdef] BattleUnitRow pdef
+         * @property {number|Long|null} [mdef] BattleUnitRow mdef
+         * @property {number|null} [spd] BattleUnitRow spd
+         * @property {number|null} [camp] BattleUnitRow camp
+         * @property {Array.<number>|null} [skills] BattleUnitRow skills
+         * @property {string|null} [icon] BattleUnitRow icon
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleUnitRow.
+         * @memberof battle
+         * @interface IBattleUnitRow
+         * @augments battle.BattleUnitRow.$Properties
+         * @deprecated Use battle.BattleUnitRow.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleUnitRow.
+         * @typedef {battle.BattleUnitRow.$Properties} battle.BattleUnitRow.$Shape
+         */
+
+        /**
+         * Constructs a new BattleUnitRow.
+         * @memberof battle
+         * @classdesc Represents a BattleUnitRow.
+         * @constructor
+         * @param {battle.BattleUnitRow.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleUnitRow = function (properties) {
+            this.skills = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleUnitRow unitId.
+         * @member {string} unitId
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.unitId = "";
+
+        /**
+         * BattleUnitRow cardId.
+         * @member {number} cardId
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.cardId = 0;
+
+        /**
+         * BattleUnitRow side.
+         * @member {number} side
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.side = 0;
+
+        /**
+         * BattleUnitRow slot.
+         * @member {number} slot
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.slot = 0;
+
+        /**
+         * BattleUnitRow isLord.
+         * @member {boolean} isLord
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.isLord = false;
+
+        /**
+         * BattleUnitRow hp.
+         * @member {number|Long} hp
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.hp = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleUnitRow maxHp.
+         * @member {number|Long} maxHp
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.maxHp = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleUnitRow atk.
+         * @member {number|Long} atk
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.atk = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleUnitRow pdef.
+         * @member {number|Long} pdef
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.pdef = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleUnitRow mdef.
+         * @member {number|Long} mdef
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.mdef = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleUnitRow spd.
+         * @member {number} spd
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.spd = 0;
+
+        /**
+         * BattleUnitRow camp.
+         * @member {number} camp
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.camp = 0;
+
+        /**
+         * BattleUnitRow skills.
+         * @member {Array.<number>} skills
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.skills = $util.emptyArray;
+
+        /**
+         * BattleUnitRow icon.
+         * @member {string} icon
+         * @memberof battle.BattleUnitRow
+         * @instance
+         */
+        BattleUnitRow.prototype.icon = "";
+
+        /**
+         * Creates a new BattleUnitRow instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {battle.BattleUnitRow.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleUnitRow} BattleUnitRow instance
+         * @type {{
+         *   (properties: battle.BattleUnitRow.$Shape): battle.BattleUnitRow & battle.BattleUnitRow.$Shape;
+         *   (properties?: battle.BattleUnitRow.$Properties): battle.BattleUnitRow;
+         * }}
+         */
+        BattleUnitRow.create = function(properties) {
+            return new BattleUnitRow(properties);
+        };
+
+        /**
+         * Encodes the specified BattleUnitRow message. Does not implicitly {@link battle.BattleUnitRow.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {battle.BattleUnitRow.$Properties} message BattleUnitRow message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleUnitRow.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.unitId != null && $Object.hasOwnProperty.call(message, "unitId") && message.unitId !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.unitId);
+            if (message.cardId != null && $Object.hasOwnProperty.call(message, "cardId") && message.cardId !== 0)
+                writer.uint32(/* id 2, wireType 0 =*/16).int32(message.cardId);
+            if (message.side != null && $Object.hasOwnProperty.call(message, "side") && message.side !== 0)
+                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.side);
+            if (message.slot != null && $Object.hasOwnProperty.call(message, "slot") && message.slot !== 0)
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.slot);
+            if (message.isLord != null && $Object.hasOwnProperty.call(message, "isLord") && message.isLord !== false)
+                writer.uint32(/* id 5, wireType 0 =*/40).bool(message.isLord);
+            if (message.hp != null && $Object.hasOwnProperty.call(message, "hp") && (typeof message.hp === "object" ? message.hp.low || message.hp.high : message.hp !== 0))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.hp);
+            if (message.maxHp != null && $Object.hasOwnProperty.call(message, "maxHp") && (typeof message.maxHp === "object" ? message.maxHp.low || message.maxHp.high : message.maxHp !== 0))
+                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.maxHp);
+            if (message.atk != null && $Object.hasOwnProperty.call(message, "atk") && (typeof message.atk === "object" ? message.atk.low || message.atk.high : message.atk !== 0))
+                writer.uint32(/* id 8, wireType 0 =*/64).int64(message.atk);
+            if (message.pdef != null && $Object.hasOwnProperty.call(message, "pdef") && (typeof message.pdef === "object" ? message.pdef.low || message.pdef.high : message.pdef !== 0))
+                writer.uint32(/* id 9, wireType 0 =*/72).int64(message.pdef);
+            if (message.mdef != null && $Object.hasOwnProperty.call(message, "mdef") && (typeof message.mdef === "object" ? message.mdef.low || message.mdef.high : message.mdef !== 0))
+                writer.uint32(/* id 10, wireType 0 =*/80).int64(message.mdef);
+            if (message.spd != null && $Object.hasOwnProperty.call(message, "spd") && message.spd !== 0)
+                writer.uint32(/* id 11, wireType 0 =*/88).int32(message.spd);
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp") && message.camp !== 0)
+                writer.uint32(/* id 12, wireType 0 =*/96).int32(message.camp);
+            if (message.skills != null && message.skills.length)
+                writer.uint32(/* id 13, wireType 2 =*/106).int32s(message.skills);
+            if (message.icon != null && $Object.hasOwnProperty.call(message, "icon") && message.icon !== "")
+                writer.uint32(/* id 14, wireType 2 =*/114).string(message.icon);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleUnitRow message, length delimited. Does not implicitly {@link battle.BattleUnitRow.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {battle.BattleUnitRow.$Properties} message BattleUnitRow message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleUnitRow.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleUnitRow message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleUnitRow & battle.BattleUnitRow.$Shape} BattleUnitRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleUnitRow.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleUnitRow();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.unitId = value;
+                        else
+                            delete message.unitId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.cardId = value;
+                        else
+                            delete message.cardId;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.side = value;
+                        else
+                            delete message.side;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.slot = value;
+                        else
+                            delete message.slot;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.bool())
+                            message.isLord = value;
+                        else
+                            delete message.isLord;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.hp = value;
+                        else
+                            delete message.hp;
+                        continue;
+                    }
+                case 7: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.maxHp = value;
+                        else
+                            delete message.maxHp;
+                        continue;
+                    }
+                case 8: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.atk = value;
+                        else
+                            delete message.atk;
+                        continue;
+                    }
+                case 9: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.pdef = value;
+                        else
+                            delete message.pdef;
+                        continue;
+                    }
+                case 10: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.mdef = value;
+                        else
+                            delete message.mdef;
+                        continue;
+                    }
+                case 11: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.spd = value;
+                        else
+                            delete message.spd;
+                        continue;
+                    }
+                case 12: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.camp = value;
+                        else
+                            delete message.camp;
+                        continue;
+                    }
+                case 13: {
+                        if (wireType === 2) {
+                            if (!(message.skills && message.skills.length))
+                                message.skills = [];
+                            reader.int32s(message.skills);
+                            continue;
+                        }
+                        if (wireType !== 0)
+                            break;
+                        if (!(message.skills && message.skills.length))
+                            message.skills = [];
+                        message.skills.push(reader.int32());
+                        continue;
+                    }
+                case 14: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.icon = value;
+                        else
+                            delete message.icon;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleUnitRow message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleUnitRow & battle.BattleUnitRow.$Shape} BattleUnitRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleUnitRow.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleUnitRow message.
+         * @function verify
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleUnitRow.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.unitId != null && $Object.hasOwnProperty.call(message, "unitId"))
+                if (!$util.isString(message.unitId))
+                    return "unitId: string expected";
+            if (message.cardId != null && $Object.hasOwnProperty.call(message, "cardId"))
+                if (!$util.isInteger(message.cardId))
+                    return "cardId: integer expected";
+            if (message.side != null && $Object.hasOwnProperty.call(message, "side"))
+                if (!$util.isInteger(message.side))
+                    return "side: integer expected";
+            if (message.slot != null && $Object.hasOwnProperty.call(message, "slot"))
+                if (!$util.isInteger(message.slot))
+                    return "slot: integer expected";
+            if (message.isLord != null && $Object.hasOwnProperty.call(message, "isLord"))
+                if (typeof message.isLord !== "boolean")
+                    return "isLord: boolean expected";
+            if (message.hp != null && $Object.hasOwnProperty.call(message, "hp"))
+                if (!$util.isInteger(message.hp) && !(message.hp && $util.isInteger(message.hp.low) && $util.isInteger(message.hp.high)))
+                    return "hp: integer|Long expected";
+            if (message.maxHp != null && $Object.hasOwnProperty.call(message, "maxHp"))
+                if (!$util.isInteger(message.maxHp) && !(message.maxHp && $util.isInteger(message.maxHp.low) && $util.isInteger(message.maxHp.high)))
+                    return "maxHp: integer|Long expected";
+            if (message.atk != null && $Object.hasOwnProperty.call(message, "atk"))
+                if (!$util.isInteger(message.atk) && !(message.atk && $util.isInteger(message.atk.low) && $util.isInteger(message.atk.high)))
+                    return "atk: integer|Long expected";
+            if (message.pdef != null && $Object.hasOwnProperty.call(message, "pdef"))
+                if (!$util.isInteger(message.pdef) && !(message.pdef && $util.isInteger(message.pdef.low) && $util.isInteger(message.pdef.high)))
+                    return "pdef: integer|Long expected";
+            if (message.mdef != null && $Object.hasOwnProperty.call(message, "mdef"))
+                if (!$util.isInteger(message.mdef) && !(message.mdef && $util.isInteger(message.mdef.low) && $util.isInteger(message.mdef.high)))
+                    return "mdef: integer|Long expected";
+            if (message.spd != null && $Object.hasOwnProperty.call(message, "spd"))
+                if (!$util.isInteger(message.spd))
+                    return "spd: integer expected";
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp"))
+                if (!$util.isInteger(message.camp))
+                    return "camp: integer expected";
+            if (message.skills != null && $Object.hasOwnProperty.call(message, "skills")) {
+                if (!$Array.isArray(message.skills))
+                    return "skills: array expected";
+                for (var i = 0; i < message.skills.length; ++i)
+                    if (!$util.isInteger(message.skills[i]))
+                        return "skills: integer[] expected";
+            }
+            if (message.icon != null && $Object.hasOwnProperty.call(message, "icon"))
+                if (!$util.isString(message.icon))
+                    return "icon: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleUnitRow message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleUnitRow} BattleUnitRow
+         */
+        BattleUnitRow.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleUnitRow)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleUnitRow: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleUnitRow();
+            if (object.unitId != null)
+                if (typeof object.unitId !== "string" || object.unitId.length)
+                    message.unitId = $String(object.unitId);
+            if (object.cardId != null)
+                if ($Number(object.cardId) !== 0)
+                    message.cardId = object.cardId | 0;
+            if (object.side != null)
+                if ($Number(object.side) !== 0)
+                    message.side = object.side | 0;
+            if (object.slot != null)
+                if ($Number(object.slot) !== 0)
+                    message.slot = object.slot | 0;
+            if (object.isLord != null)
+                if (object.isLord)
+                    message.isLord = $Boolean(object.isLord);
+            if (object.hp != null)
+                if (typeof object.hp === "object" ? object.hp.low || object.hp.high : $Number(object.hp) !== 0)
+                    if ($util.Long)
+                        message.hp = $util.Long.fromValue(object.hp, false);
+                    else if (typeof object.hp === "string")
+                        message.hp = $parseInt(object.hp, 10);
+                    else if (typeof object.hp === "number")
+                        message.hp = object.hp;
+                    else if (typeof object.hp === "object")
+                        message.hp = new $util.LongBits(object.hp.low >>> 0, object.hp.high >>> 0).toNumber();
+            if (object.maxHp != null)
+                if (typeof object.maxHp === "object" ? object.maxHp.low || object.maxHp.high : $Number(object.maxHp) !== 0)
+                    if ($util.Long)
+                        message.maxHp = $util.Long.fromValue(object.maxHp, false);
+                    else if (typeof object.maxHp === "string")
+                        message.maxHp = $parseInt(object.maxHp, 10);
+                    else if (typeof object.maxHp === "number")
+                        message.maxHp = object.maxHp;
+                    else if (typeof object.maxHp === "object")
+                        message.maxHp = new $util.LongBits(object.maxHp.low >>> 0, object.maxHp.high >>> 0).toNumber();
+            if (object.atk != null)
+                if (typeof object.atk === "object" ? object.atk.low || object.atk.high : $Number(object.atk) !== 0)
+                    if ($util.Long)
+                        message.atk = $util.Long.fromValue(object.atk, false);
+                    else if (typeof object.atk === "string")
+                        message.atk = $parseInt(object.atk, 10);
+                    else if (typeof object.atk === "number")
+                        message.atk = object.atk;
+                    else if (typeof object.atk === "object")
+                        message.atk = new $util.LongBits(object.atk.low >>> 0, object.atk.high >>> 0).toNumber();
+            if (object.pdef != null)
+                if (typeof object.pdef === "object" ? object.pdef.low || object.pdef.high : $Number(object.pdef) !== 0)
+                    if ($util.Long)
+                        message.pdef = $util.Long.fromValue(object.pdef, false);
+                    else if (typeof object.pdef === "string")
+                        message.pdef = $parseInt(object.pdef, 10);
+                    else if (typeof object.pdef === "number")
+                        message.pdef = object.pdef;
+                    else if (typeof object.pdef === "object")
+                        message.pdef = new $util.LongBits(object.pdef.low >>> 0, object.pdef.high >>> 0).toNumber();
+            if (object.mdef != null)
+                if (typeof object.mdef === "object" ? object.mdef.low || object.mdef.high : $Number(object.mdef) !== 0)
+                    if ($util.Long)
+                        message.mdef = $util.Long.fromValue(object.mdef, false);
+                    else if (typeof object.mdef === "string")
+                        message.mdef = $parseInt(object.mdef, 10);
+                    else if (typeof object.mdef === "number")
+                        message.mdef = object.mdef;
+                    else if (typeof object.mdef === "object")
+                        message.mdef = new $util.LongBits(object.mdef.low >>> 0, object.mdef.high >>> 0).toNumber();
+            if (object.spd != null)
+                if ($Number(object.spd) !== 0)
+                    message.spd = object.spd | 0;
+            if (object.camp != null)
+                if ($Number(object.camp) !== 0)
+                    message.camp = object.camp | 0;
+            if (object.skills) {
+                if (!$Array.isArray(object.skills))
+                    throw $TypeError(".battle.BattleUnitRow.skills: array expected");
+                message.skills = $Array(object.skills.length);
+                for (var i = 0; i < object.skills.length; ++i)
+                    message.skills[i] = object.skills[i] | 0;
+            }
+            if (object.icon != null)
+                if (typeof object.icon !== "string" || object.icon.length)
+                    message.icon = $String(object.icon);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleUnitRow message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {battle.BattleUnitRow} message BattleUnitRow
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleUnitRow.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.skills = [];
+            if (options.defaults) {
+                object.unitId = "";
+                object.cardId = 0;
+                object.side = 0;
+                object.slot = 0;
+                object.isLord = false;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.hp = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.hp = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.maxHp = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.maxHp = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.atk = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.atk = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.pdef = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.pdef = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.mdef = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.mdef = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.spd = 0;
+                object.camp = 0;
+                object.icon = "";
+            }
+            if (message.unitId != null && $Object.hasOwnProperty.call(message, "unitId"))
+                object.unitId = message.unitId;
+            if (message.cardId != null && $Object.hasOwnProperty.call(message, "cardId"))
+                object.cardId = message.cardId;
+            if (message.side != null && $Object.hasOwnProperty.call(message, "side"))
+                object.side = message.side;
+            if (message.slot != null && $Object.hasOwnProperty.call(message, "slot"))
+                object.slot = message.slot;
+            if (message.isLord != null && $Object.hasOwnProperty.call(message, "isLord"))
+                object.isLord = message.isLord;
+            if (message.hp != null && $Object.hasOwnProperty.call(message, "hp"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.hp = typeof message.hp === "number" ? $BigInt(message.hp) : $util.Long.fromBits(message.hp.low >>> 0, message.hp.high >>> 0, false).toBigInt();
+                else if (typeof message.hp === "number")
+                    object.hp = options.longs === $String ? $String(message.hp) : message.hp;
+                else
+                    object.hp = options.longs === $String ? $util.Long.prototype.toString.call(message.hp) : options.longs === $Number ? new $util.LongBits(message.hp.low >>> 0, message.hp.high >>> 0).toNumber() : message.hp;
+            if (message.maxHp != null && $Object.hasOwnProperty.call(message, "maxHp"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.maxHp = typeof message.maxHp === "number" ? $BigInt(message.maxHp) : $util.Long.fromBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0, false).toBigInt();
+                else if (typeof message.maxHp === "number")
+                    object.maxHp = options.longs === $String ? $String(message.maxHp) : message.maxHp;
+                else
+                    object.maxHp = options.longs === $String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === $Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
+            if (message.atk != null && $Object.hasOwnProperty.call(message, "atk"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.atk = typeof message.atk === "number" ? $BigInt(message.atk) : $util.Long.fromBits(message.atk.low >>> 0, message.atk.high >>> 0, false).toBigInt();
+                else if (typeof message.atk === "number")
+                    object.atk = options.longs === $String ? $String(message.atk) : message.atk;
+                else
+                    object.atk = options.longs === $String ? $util.Long.prototype.toString.call(message.atk) : options.longs === $Number ? new $util.LongBits(message.atk.low >>> 0, message.atk.high >>> 0).toNumber() : message.atk;
+            if (message.pdef != null && $Object.hasOwnProperty.call(message, "pdef"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.pdef = typeof message.pdef === "number" ? $BigInt(message.pdef) : $util.Long.fromBits(message.pdef.low >>> 0, message.pdef.high >>> 0, false).toBigInt();
+                else if (typeof message.pdef === "number")
+                    object.pdef = options.longs === $String ? $String(message.pdef) : message.pdef;
+                else
+                    object.pdef = options.longs === $String ? $util.Long.prototype.toString.call(message.pdef) : options.longs === $Number ? new $util.LongBits(message.pdef.low >>> 0, message.pdef.high >>> 0).toNumber() : message.pdef;
+            if (message.mdef != null && $Object.hasOwnProperty.call(message, "mdef"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.mdef = typeof message.mdef === "number" ? $BigInt(message.mdef) : $util.Long.fromBits(message.mdef.low >>> 0, message.mdef.high >>> 0, false).toBigInt();
+                else if (typeof message.mdef === "number")
+                    object.mdef = options.longs === $String ? $String(message.mdef) : message.mdef;
+                else
+                    object.mdef = options.longs === $String ? $util.Long.prototype.toString.call(message.mdef) : options.longs === $Number ? new $util.LongBits(message.mdef.low >>> 0, message.mdef.high >>> 0).toNumber() : message.mdef;
+            if (message.spd != null && $Object.hasOwnProperty.call(message, "spd"))
+                object.spd = message.spd;
+            if (message.camp != null && $Object.hasOwnProperty.call(message, "camp"))
+                object.camp = message.camp;
+            if (message.skills && message.skills.length) {
+                object.skills = $Array(message.skills.length);
+                for (var j = 0; j < message.skills.length; ++j)
+                    object.skills[j] = message.skills[j];
+            }
+            if (message.icon != null && $Object.hasOwnProperty.call(message, "icon"))
+                object.icon = message.icon;
+            return object;
+        };
+
+        /**
+         * Converts this BattleUnitRow to JSON.
+         * @function toJSON
+         * @memberof battle.BattleUnitRow
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleUnitRow.prototype.toJSON = function() {
+            return BattleUnitRow.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleUnitRow
+         * @function getTypeUrl
+         * @memberof battle.BattleUnitRow
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleUnitRow.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleUnitRow";
+        };
+
+        return BattleUnitRow;
+    })();
+
+    battle.BattleEventValue = (function() {
+
+        /**
+         * Properties of a BattleEventValue.
+         * @typedef {Object} battle.BattleEventValue.$Properties
+         * @property {string|null} [key] BattleEventValue key
+         * @property {number|null} [kind] BattleEventValue kind
+         * @property {number|Long|null} [num] BattleEventValue num
+         * @property {string|null} [value] BattleEventValue value
+         * @property {Array.<number|Long>|null} [nums] BattleEventValue nums
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleEventValue.
+         * @memberof battle
+         * @interface IBattleEventValue
+         * @augments battle.BattleEventValue.$Properties
+         * @deprecated Use battle.BattleEventValue.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleEventValue.
+         * @typedef {battle.BattleEventValue.$Properties} battle.BattleEventValue.$Shape
+         */
+
+        /**
+         * Constructs a new BattleEventValue.
+         * @memberof battle
+         * @classdesc Represents a BattleEventValue.
+         * @constructor
+         * @param {battle.BattleEventValue.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleEventValue = function (properties) {
+            this.nums = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleEventValue key.
+         * @member {string} key
+         * @memberof battle.BattleEventValue
+         * @instance
+         */
+        BattleEventValue.prototype.key = "";
+
+        /**
+         * BattleEventValue kind.
+         * @member {number} kind
+         * @memberof battle.BattleEventValue
+         * @instance
+         */
+        BattleEventValue.prototype.kind = 0;
+
+        /**
+         * BattleEventValue num.
+         * @member {number|Long} num
+         * @memberof battle.BattleEventValue
+         * @instance
+         */
+        BattleEventValue.prototype.num = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleEventValue value.
+         * @member {string} value
+         * @memberof battle.BattleEventValue
+         * @instance
+         */
+        BattleEventValue.prototype.value = "";
+
+        /**
+         * BattleEventValue nums.
+         * @member {Array.<number|Long>} nums
+         * @memberof battle.BattleEventValue
+         * @instance
+         */
+        BattleEventValue.prototype.nums = $util.emptyArray;
+
+        /**
+         * Creates a new BattleEventValue instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {battle.BattleEventValue.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleEventValue} BattleEventValue instance
+         * @type {{
+         *   (properties: battle.BattleEventValue.$Shape): battle.BattleEventValue & battle.BattleEventValue.$Shape;
+         *   (properties?: battle.BattleEventValue.$Properties): battle.BattleEventValue;
+         * }}
+         */
+        BattleEventValue.create = function(properties) {
+            return new BattleEventValue(properties);
+        };
+
+        /**
+         * Encodes the specified BattleEventValue message. Does not implicitly {@link battle.BattleEventValue.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {battle.BattleEventValue.$Properties} message BattleEventValue message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleEventValue.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.key != null && $Object.hasOwnProperty.call(message, "key") && message.key !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.key);
+            if (message.kind != null && $Object.hasOwnProperty.call(message, "kind") && message.kind !== 0)
+                writer.uint32(/* id 2, wireType 0 =*/16).int32(message.kind);
+            if (message.num != null && $Object.hasOwnProperty.call(message, "num") && (typeof message.num === "object" ? message.num.low || message.num.high : message.num !== 0))
+                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.num);
+            if (message.value != null && $Object.hasOwnProperty.call(message, "value") && message.value !== "")
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.value);
+            if (message.nums != null && message.nums.length)
+                writer.uint32(/* id 5, wireType 2 =*/42).int64s(message.nums);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleEventValue message, length delimited. Does not implicitly {@link battle.BattleEventValue.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {battle.BattleEventValue.$Properties} message BattleEventValue message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleEventValue.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleEventValue message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleEventValue & battle.BattleEventValue.$Shape} BattleEventValue
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleEventValue.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleEventValue();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.key = value;
+                        else
+                            delete message.key;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.kind = value;
+                        else
+                            delete message.kind;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.num = value;
+                        else
+                            delete message.num;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.value = value;
+                        else
+                            delete message.value;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType === 2) {
+                            if (!(message.nums && message.nums.length))
+                                message.nums = [];
+                            reader.int64s(message.nums);
+                            continue;
+                        }
+                        if (wireType !== 0)
+                            break;
+                        if (!(message.nums && message.nums.length))
+                            message.nums = [];
+                        message.nums.push(reader.int64());
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleEventValue message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleEventValue & battle.BattleEventValue.$Shape} BattleEventValue
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleEventValue.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleEventValue message.
+         * @function verify
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleEventValue.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.key != null && $Object.hasOwnProperty.call(message, "key"))
+                if (!$util.isString(message.key))
+                    return "key: string expected";
+            if (message.kind != null && $Object.hasOwnProperty.call(message, "kind"))
+                if (!$util.isInteger(message.kind))
+                    return "kind: integer expected";
+            if (message.num != null && $Object.hasOwnProperty.call(message, "num"))
+                if (!$util.isInteger(message.num) && !(message.num && $util.isInteger(message.num.low) && $util.isInteger(message.num.high)))
+                    return "num: integer|Long expected";
+            if (message.value != null && $Object.hasOwnProperty.call(message, "value"))
+                if (!$util.isString(message.value))
+                    return "value: string expected";
+            if (message.nums != null && $Object.hasOwnProperty.call(message, "nums")) {
+                if (!$Array.isArray(message.nums))
+                    return "nums: array expected";
+                for (var i = 0; i < message.nums.length; ++i)
+                    if (!$util.isInteger(message.nums[i]) && !(message.nums[i] && $util.isInteger(message.nums[i].low) && $util.isInteger(message.nums[i].high)))
+                        return "nums: integer|Long[] expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a BattleEventValue message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleEventValue} BattleEventValue
+         */
+        BattleEventValue.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleEventValue)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleEventValue: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleEventValue();
+            if (object.key != null)
+                if (typeof object.key !== "string" || object.key.length)
+                    message.key = $String(object.key);
+            if (object.kind != null)
+                if ($Number(object.kind) !== 0)
+                    message.kind = object.kind | 0;
+            if (object.num != null)
+                if (typeof object.num === "object" ? object.num.low || object.num.high : $Number(object.num) !== 0)
+                    if ($util.Long)
+                        message.num = $util.Long.fromValue(object.num, false);
+                    else if (typeof object.num === "string")
+                        message.num = $parseInt(object.num, 10);
+                    else if (typeof object.num === "number")
+                        message.num = object.num;
+                    else if (typeof object.num === "object")
+                        message.num = new $util.LongBits(object.num.low >>> 0, object.num.high >>> 0).toNumber();
+            if (object.value != null)
+                if (typeof object.value !== "string" || object.value.length)
+                    message.value = $String(object.value);
+            if (object.nums) {
+                if (!$Array.isArray(object.nums))
+                    throw $TypeError(".battle.BattleEventValue.nums: array expected");
+                message.nums = $Array(object.nums.length);
+                for (var i = 0; i < object.nums.length; ++i)
+                    if ($util.Long)
+                        message.nums[i] = $util.Long.fromValue(object.nums[i], false);
+                    else if (typeof object.nums[i] === "string")
+                        message.nums[i] = $parseInt(object.nums[i], 10);
+                    else if (typeof object.nums[i] === "number")
+                        message.nums[i] = object.nums[i];
+                    else if (typeof object.nums[i] === "object")
+                        message.nums[i] = new $util.LongBits(object.nums[i].low >>> 0, object.nums[i].high >>> 0).toNumber();
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleEventValue message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {battle.BattleEventValue} message BattleEventValue
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleEventValue.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.nums = [];
+            if (options.defaults) {
+                object.key = "";
+                object.kind = 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.num = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.num = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.value = "";
+            }
+            if (message.key != null && $Object.hasOwnProperty.call(message, "key"))
+                object.key = message.key;
+            if (message.kind != null && $Object.hasOwnProperty.call(message, "kind"))
+                object.kind = message.kind;
+            if (message.num != null && $Object.hasOwnProperty.call(message, "num"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.num = typeof message.num === "number" ? $BigInt(message.num) : $util.Long.fromBits(message.num.low >>> 0, message.num.high >>> 0, false).toBigInt();
+                else if (typeof message.num === "number")
+                    object.num = options.longs === $String ? $String(message.num) : message.num;
+                else
+                    object.num = options.longs === $String ? $util.Long.prototype.toString.call(message.num) : options.longs === $Number ? new $util.LongBits(message.num.low >>> 0, message.num.high >>> 0).toNumber() : message.num;
+            if (message.value != null && $Object.hasOwnProperty.call(message, "value"))
+                object.value = message.value;
+            if (message.nums && message.nums.length) {
+                object.nums = $Array(message.nums.length);
+                for (var j = 0; j < message.nums.length; ++j)
+                    if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                        object.nums[j] = typeof message.nums[j] === "number" ? $BigInt(message.nums[j]) : $util.Long.fromBits(message.nums[j].low >>> 0, message.nums[j].high >>> 0, false).toBigInt();
+                    else if (typeof message.nums[j] === "number")
+                        object.nums[j] = options.longs === $String ? $String(message.nums[j]) : message.nums[j];
+                    else
+                        object.nums[j] = options.longs === $String ? $util.Long.prototype.toString.call(message.nums[j]) : options.longs === $Number ? new $util.LongBits(message.nums[j].low >>> 0, message.nums[j].high >>> 0).toNumber() : message.nums[j];
+            }
+            return object;
+        };
+
+        /**
+         * Converts this BattleEventValue to JSON.
+         * @function toJSON
+         * @memberof battle.BattleEventValue
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleEventValue.prototype.toJSON = function() {
+            return BattleEventValue.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleEventValue
+         * @function getTypeUrl
+         * @memberof battle.BattleEventValue
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleEventValue.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleEventValue";
+        };
+
+        return BattleEventValue;
+    })();
+
+    battle.BattleEventRow = (function() {
+
+        /**
+         * Properties of a BattleEventRow.
+         * @typedef {Object} battle.BattleEventRow.$Properties
+         * @property {number|Long|null} [t] BattleEventRow t
+         * @property {string|null} [type] BattleEventRow type
+         * @property {Array.<battle.BattleEventValue.$Properties>|null} [fields] BattleEventRow fields
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleEventRow.
+         * @memberof battle
+         * @interface IBattleEventRow
+         * @augments battle.BattleEventRow.$Properties
+         * @deprecated Use battle.BattleEventRow.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleEventRow.
+         * @typedef {battle.BattleEventRow.$Properties} battle.BattleEventRow.$Shape
+         */
+
+        /**
+         * Constructs a new BattleEventRow.
+         * @memberof battle
+         * @classdesc Represents a BattleEventRow.
+         * @constructor
+         * @param {battle.BattleEventRow.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleEventRow = function (properties) {
+            this.fields = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleEventRow t.
+         * @member {number|Long} t
+         * @memberof battle.BattleEventRow
+         * @instance
+         */
+        BattleEventRow.prototype.t = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleEventRow type.
+         * @member {string} type
+         * @memberof battle.BattleEventRow
+         * @instance
+         */
+        BattleEventRow.prototype.type = "";
+
+        /**
+         * BattleEventRow fields.
+         * @member {Array.<battle.BattleEventValue.$Properties>} fields
+         * @memberof battle.BattleEventRow
+         * @instance
+         */
+        BattleEventRow.prototype.fields = $util.emptyArray;
+
+        /**
+         * Creates a new BattleEventRow instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {battle.BattleEventRow.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleEventRow} BattleEventRow instance
+         * @type {{
+         *   (properties: battle.BattleEventRow.$Shape): battle.BattleEventRow & battle.BattleEventRow.$Shape;
+         *   (properties?: battle.BattleEventRow.$Properties): battle.BattleEventRow;
+         * }}
+         */
+        BattleEventRow.create = function(properties) {
+            return new BattleEventRow(properties);
+        };
+
+        /**
+         * Encodes the specified BattleEventRow message. Does not implicitly {@link battle.BattleEventRow.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {battle.BattleEventRow.$Properties} message BattleEventRow message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleEventRow.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.t != null && $Object.hasOwnProperty.call(message, "t") && (typeof message.t === "object" ? message.t.low || message.t.high : message.t !== 0))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.t);
+            if (message.type != null && $Object.hasOwnProperty.call(message, "type") && message.type !== "")
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.type);
+            if (message.fields != null && message.fields.length)
+                for (var i = 0; i < message.fields.length; ++i)
+                    $root.battle.BattleEventValue.encode(message.fields[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleEventRow message, length delimited. Does not implicitly {@link battle.BattleEventRow.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {battle.BattleEventRow.$Properties} message BattleEventRow message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleEventRow.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleEventRow message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleEventRow & battle.BattleEventRow.$Shape} BattleEventRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleEventRow.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleEventRow();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.t = value;
+                        else
+                            delete message.t;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.type = value;
+                        else
+                            delete message.type;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.fields && message.fields.length))
+                            message.fields = [];
+                        message.fields.push($root.battle.BattleEventValue.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleEventRow message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleEventRow & battle.BattleEventRow.$Shape} BattleEventRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleEventRow.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleEventRow message.
+         * @function verify
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleEventRow.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.t != null && $Object.hasOwnProperty.call(message, "t"))
+                if (!$util.isInteger(message.t) && !(message.t && $util.isInteger(message.t.low) && $util.isInteger(message.t.high)))
+                    return "t: integer|Long expected";
+            if (message.type != null && $Object.hasOwnProperty.call(message, "type"))
+                if (!$util.isString(message.type))
+                    return "type: string expected";
+            if (message.fields != null && $Object.hasOwnProperty.call(message, "fields")) {
+                if (!$Array.isArray(message.fields))
+                    return "fields: array expected";
+                for (var i = 0; i < message.fields.length; ++i) {
+                    var error = $root.battle.BattleEventValue.verify(message.fields[i], _depth + 1);
+                    if (error)
+                        return "fields." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a BattleEventRow message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleEventRow} BattleEventRow
+         */
+        BattleEventRow.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleEventRow)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleEventRow: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleEventRow();
+            if (object.t != null)
+                if (typeof object.t === "object" ? object.t.low || object.t.high : $Number(object.t) !== 0)
+                    if ($util.Long)
+                        message.t = $util.Long.fromValue(object.t, false);
+                    else if (typeof object.t === "string")
+                        message.t = $parseInt(object.t, 10);
+                    else if (typeof object.t === "number")
+                        message.t = object.t;
+                    else if (typeof object.t === "object")
+                        message.t = new $util.LongBits(object.t.low >>> 0, object.t.high >>> 0).toNumber();
+            if (object.type != null)
+                if (typeof object.type !== "string" || object.type.length)
+                    message.type = $String(object.type);
+            if (object.fields) {
+                if (!$Array.isArray(object.fields))
+                    throw $TypeError(".battle.BattleEventRow.fields: array expected");
+                message.fields = $Array(object.fields.length);
+                for (var i = 0; i < object.fields.length; ++i) {
+                    if (!$util.isObject(object.fields[i]))
+                        throw $TypeError(".battle.BattleEventRow.fields: object expected");
+                    message.fields[i] = $root.battle.BattleEventValue.fromObject(object.fields[i], _depth + 1);
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleEventRow message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {battle.BattleEventRow} message BattleEventRow
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleEventRow.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.fields = [];
+            if (options.defaults) {
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.t = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.t = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.type = "";
+            }
+            if (message.t != null && $Object.hasOwnProperty.call(message, "t"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.t = typeof message.t === "number" ? $BigInt(message.t) : $util.Long.fromBits(message.t.low >>> 0, message.t.high >>> 0, false).toBigInt();
+                else if (typeof message.t === "number")
+                    object.t = options.longs === $String ? $String(message.t) : message.t;
+                else
+                    object.t = options.longs === $String ? $util.Long.prototype.toString.call(message.t) : options.longs === $Number ? new $util.LongBits(message.t.low >>> 0, message.t.high >>> 0).toNumber() : message.t;
+            if (message.type != null && $Object.hasOwnProperty.call(message, "type"))
+                object.type = message.type;
+            if (message.fields && message.fields.length) {
+                object.fields = $Array(message.fields.length);
+                for (var j = 0; j < message.fields.length; ++j)
+                    object.fields[j] = $root.battle.BattleEventValue.toObject(message.fields[j], options, _depth + 1);
+            }
+            return object;
+        };
+
+        /**
+         * Converts this BattleEventRow to JSON.
+         * @function toJSON
+         * @memberof battle.BattleEventRow
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleEventRow.prototype.toJSON = function() {
+            return BattleEventRow.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleEventRow
+         * @function getTypeUrl
+         * @memberof battle.BattleEventRow
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleEventRow.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleEventRow";
+        };
+
+        return BattleEventRow;
+    })();
+
+    battle.BattleReportV1 = (function() {
+
+        /**
+         * Properties of a BattleReportV1.
+         * @typedef {Object} battle.BattleReportV1.$Properties
+         * @property {string|null} [battleId] BattleReportV1 battleId
+         * @property {string|null} [seed] BattleReportV1 seed
+         * @property {string|null} [configVersion] BattleReportV1 configVersion
+         * @property {string|null} [result] BattleReportV1 result
+         * @property {number|null} [rounds] BattleReportV1 rounds
+         * @property {number|Long|null} [elapsedTicks] BattleReportV1 elapsedTicks
+         * @property {Array.<battle.BattleUnitRow.$Properties>|null} [units] BattleReportV1 units
+         * @property {Array.<battle.BattleEventRow.$Properties>|null} [events] BattleReportV1 events
+         * @property {string|null} [checksum] BattleReportV1 checksum
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleReportV1.
+         * @memberof battle
+         * @interface IBattleReportV1
+         * @augments battle.BattleReportV1.$Properties
+         * @deprecated Use battle.BattleReportV1.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleReportV1.
+         * @typedef {battle.BattleReportV1.$Properties} battle.BattleReportV1.$Shape
+         */
+
+        /**
+         * Constructs a new BattleReportV1.
+         * @memberof battle
+         * @classdesc Represents a BattleReportV1.
+         * @constructor
+         * @param {battle.BattleReportV1.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleReportV1 = function (properties) {
+            this.units = [];
+            this.events = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleReportV1 battleId.
+         * @member {string} battleId
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.battleId = "";
+
+        /**
+         * BattleReportV1 seed.
+         * @member {string} seed
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.seed = "";
+
+        /**
+         * BattleReportV1 configVersion.
+         * @member {string} configVersion
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.configVersion = "";
+
+        /**
+         * BattleReportV1 result.
+         * @member {string} result
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.result = "";
+
+        /**
+         * BattleReportV1 rounds.
+         * @member {number} rounds
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.rounds = 0;
+
+        /**
+         * BattleReportV1 elapsedTicks.
+         * @member {number|Long} elapsedTicks
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.elapsedTicks = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleReportV1 units.
+         * @member {Array.<battle.BattleUnitRow.$Properties>} units
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.units = $util.emptyArray;
+
+        /**
+         * BattleReportV1 events.
+         * @member {Array.<battle.BattleEventRow.$Properties>} events
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.events = $util.emptyArray;
+
+        /**
+         * BattleReportV1 checksum.
+         * @member {string} checksum
+         * @memberof battle.BattleReportV1
+         * @instance
+         */
+        BattleReportV1.prototype.checksum = "";
+
+        /**
+         * Creates a new BattleReportV1 instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {battle.BattleReportV1.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleReportV1} BattleReportV1 instance
+         * @type {{
+         *   (properties: battle.BattleReportV1.$Shape): battle.BattleReportV1 & battle.BattleReportV1.$Shape;
+         *   (properties?: battle.BattleReportV1.$Properties): battle.BattleReportV1;
+         * }}
+         */
+        BattleReportV1.create = function(properties) {
+            return new BattleReportV1(properties);
+        };
+
+        /**
+         * Encodes the specified BattleReportV1 message. Does not implicitly {@link battle.BattleReportV1.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {battle.BattleReportV1.$Properties} message BattleReportV1 message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReportV1.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId") && message.battleId !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.battleId);
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed") && message.seed !== "")
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.seed);
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion") && message.configVersion !== "")
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.configVersion);
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result") && message.result !== "")
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.result);
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds") && message.rounds !== 0)
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.rounds);
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks") && (typeof message.elapsedTicks === "object" ? message.elapsedTicks.low || message.elapsedTicks.high : message.elapsedTicks !== 0))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.elapsedTicks);
+            if (message.units != null && message.units.length)
+                for (var i = 0; i < message.units.length; ++i)
+                    $root.battle.BattleUnitRow.encode(message.units[i], writer.uint32(/* id 7, wireType 2 =*/58).fork(), _depth + 1).ldelim();
+            if (message.events != null && message.events.length)
+                for (var i = 0; i < message.events.length; ++i)
+                    $root.battle.BattleEventRow.encode(message.events[i], writer.uint32(/* id 8, wireType 2 =*/66).fork(), _depth + 1).ldelim();
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum") && message.checksum !== "")
+                writer.uint32(/* id 9, wireType 2 =*/74).string(message.checksum);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleReportV1 message, length delimited. Does not implicitly {@link battle.BattleReportV1.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {battle.BattleReportV1.$Properties} message BattleReportV1 message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReportV1.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleReportV1 message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleReportV1 & battle.BattleReportV1.$Shape} BattleReportV1
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReportV1.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleReportV1();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.battleId = value;
+                        else
+                            delete message.battleId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.seed = value;
+                        else
+                            delete message.seed;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.configVersion = value;
+                        else
+                            delete message.configVersion;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.result = value;
+                        else
+                            delete message.result;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.rounds = value;
+                        else
+                            delete message.rounds;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.elapsedTicks = value;
+                        else
+                            delete message.elapsedTicks;
+                        continue;
+                    }
+                case 7: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.units && message.units.length))
+                            message.units = [];
+                        message.units.push($root.battle.BattleUnitRow.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                case 8: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.events && message.events.length))
+                            message.events = [];
+                        message.events.push($root.battle.BattleEventRow.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                case 9: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.checksum = value;
+                        else
+                            delete message.checksum;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleReportV1 message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleReportV1 & battle.BattleReportV1.$Shape} BattleReportV1
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReportV1.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleReportV1 message.
+         * @function verify
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleReportV1.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                if (!$util.isString(message.battleId))
+                    return "battleId: string expected";
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed"))
+                if (!$util.isString(message.seed))
+                    return "seed: string expected";
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                if (!$util.isString(message.configVersion))
+                    return "configVersion: string expected";
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                if (!$util.isString(message.result))
+                    return "result: string expected";
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds"))
+                if (!$util.isInteger(message.rounds))
+                    return "rounds: integer expected";
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks"))
+                if (!$util.isInteger(message.elapsedTicks) && !(message.elapsedTicks && $util.isInteger(message.elapsedTicks.low) && $util.isInteger(message.elapsedTicks.high)))
+                    return "elapsedTicks: integer|Long expected";
+            if (message.units != null && $Object.hasOwnProperty.call(message, "units")) {
+                if (!$Array.isArray(message.units))
+                    return "units: array expected";
+                for (var i = 0; i < message.units.length; ++i) {
+                    var error = $root.battle.BattleUnitRow.verify(message.units[i], _depth + 1);
+                    if (error)
+                        return "units." + error;
+                }
+            }
+            if (message.events != null && $Object.hasOwnProperty.call(message, "events")) {
+                if (!$Array.isArray(message.events))
+                    return "events: array expected";
+                for (var i = 0; i < message.events.length; ++i) {
+                    var error = $root.battle.BattleEventRow.verify(message.events[i], _depth + 1);
+                    if (error)
+                        return "events." + error;
+                }
+            }
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum"))
+                if (!$util.isString(message.checksum))
+                    return "checksum: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleReportV1 message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleReportV1} BattleReportV1
+         */
+        BattleReportV1.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleReportV1)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleReportV1: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleReportV1();
+            if (object.battleId != null)
+                if (typeof object.battleId !== "string" || object.battleId.length)
+                    message.battleId = $String(object.battleId);
+            if (object.seed != null)
+                if (typeof object.seed !== "string" || object.seed.length)
+                    message.seed = $String(object.seed);
+            if (object.configVersion != null)
+                if (typeof object.configVersion !== "string" || object.configVersion.length)
+                    message.configVersion = $String(object.configVersion);
+            if (object.result != null)
+                if (typeof object.result !== "string" || object.result.length)
+                    message.result = $String(object.result);
+            if (object.rounds != null)
+                if ($Number(object.rounds) !== 0)
+                    message.rounds = object.rounds | 0;
+            if (object.elapsedTicks != null)
+                if (typeof object.elapsedTicks === "object" ? object.elapsedTicks.low || object.elapsedTicks.high : $Number(object.elapsedTicks) !== 0)
+                    if ($util.Long)
+                        message.elapsedTicks = $util.Long.fromValue(object.elapsedTicks, false);
+                    else if (typeof object.elapsedTicks === "string")
+                        message.elapsedTicks = $parseInt(object.elapsedTicks, 10);
+                    else if (typeof object.elapsedTicks === "number")
+                        message.elapsedTicks = object.elapsedTicks;
+                    else if (typeof object.elapsedTicks === "object")
+                        message.elapsedTicks = new $util.LongBits(object.elapsedTicks.low >>> 0, object.elapsedTicks.high >>> 0).toNumber();
+            if (object.units) {
+                if (!$Array.isArray(object.units))
+                    throw $TypeError(".battle.BattleReportV1.units: array expected");
+                message.units = $Array(object.units.length);
+                for (var i = 0; i < object.units.length; ++i) {
+                    if (!$util.isObject(object.units[i]))
+                        throw $TypeError(".battle.BattleReportV1.units: object expected");
+                    message.units[i] = $root.battle.BattleUnitRow.fromObject(object.units[i], _depth + 1);
+                }
+            }
+            if (object.events) {
+                if (!$Array.isArray(object.events))
+                    throw $TypeError(".battle.BattleReportV1.events: array expected");
+                message.events = $Array(object.events.length);
+                for (var i = 0; i < object.events.length; ++i) {
+                    if (!$util.isObject(object.events[i]))
+                        throw $TypeError(".battle.BattleReportV1.events: object expected");
+                    message.events[i] = $root.battle.BattleEventRow.fromObject(object.events[i], _depth + 1);
+                }
+            }
+            if (object.checksum != null)
+                if (typeof object.checksum !== "string" || object.checksum.length)
+                    message.checksum = $String(object.checksum);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleReportV1 message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {battle.BattleReportV1} message BattleReportV1
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleReportV1.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults) {
+                object.units = [];
+                object.events = [];
+            }
+            if (options.defaults) {
+                object.battleId = "";
+                object.seed = "";
+                object.configVersion = "";
+                object.result = "";
+                object.rounds = 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.elapsedTicks = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.elapsedTicks = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.checksum = "";
+            }
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                object.battleId = message.battleId;
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed"))
+                object.seed = message.seed;
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                object.configVersion = message.configVersion;
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                object.result = message.result;
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds"))
+                object.rounds = message.rounds;
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.elapsedTicks = typeof message.elapsedTicks === "number" ? $BigInt(message.elapsedTicks) : $util.Long.fromBits(message.elapsedTicks.low >>> 0, message.elapsedTicks.high >>> 0, false).toBigInt();
+                else if (typeof message.elapsedTicks === "number")
+                    object.elapsedTicks = options.longs === $String ? $String(message.elapsedTicks) : message.elapsedTicks;
+                else
+                    object.elapsedTicks = options.longs === $String ? $util.Long.prototype.toString.call(message.elapsedTicks) : options.longs === $Number ? new $util.LongBits(message.elapsedTicks.low >>> 0, message.elapsedTicks.high >>> 0).toNumber() : message.elapsedTicks;
+            if (message.units && message.units.length) {
+                object.units = $Array(message.units.length);
+                for (var j = 0; j < message.units.length; ++j)
+                    object.units[j] = $root.battle.BattleUnitRow.toObject(message.units[j], options, _depth + 1);
+            }
+            if (message.events && message.events.length) {
+                object.events = $Array(message.events.length);
+                for (var j = 0; j < message.events.length; ++j)
+                    object.events[j] = $root.battle.BattleEventRow.toObject(message.events[j], options, _depth + 1);
+            }
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum"))
+                object.checksum = message.checksum;
+            return object;
+        };
+
+        /**
+         * Converts this BattleReportV1 to JSON.
+         * @function toJSON
+         * @memberof battle.BattleReportV1
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleReportV1.prototype.toJSON = function() {
+            return BattleReportV1.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleReportV1
+         * @function getTypeUrl
+         * @memberof battle.BattleReportV1
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleReportV1.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleReportV1";
+        };
+
+        return BattleReportV1;
+    })();
+
+    battle.BattleChallengeResponse = (function() {
+
+        /**
+         * Properties of a BattleChallengeResponse.
+         * @typedef {Object} battle.BattleChallengeResponse.$Properties
+         * @property {number|null} [stageId] BattleChallengeResponse stageId
+         * @property {string|null} [result] BattleChallengeResponse result
+         * @property {boolean|null} [firstClear] BattleChallengeResponse firstClear
+         * @property {Array.<net.RewardItem.$Properties>|null} [rewards] BattleChallengeResponse rewards
+         * @property {Array.<net.BalanceItem.$Properties>|null} [balances] BattleChallengeResponse balances
+         * @property {number|Long|null} [playerPower] BattleChallengeResponse playerPower
+         * @property {number|Long|null} [enemyPower] BattleChallengeResponse enemyPower
+         * @property {Array.<string>|null} [hints] BattleChallengeResponse hints
+         * @property {battle.BattleReportV1.$Properties|null} [report] BattleChallengeResponse report
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleChallengeResponse.
+         * @memberof battle
+         * @interface IBattleChallengeResponse
+         * @augments battle.BattleChallengeResponse.$Properties
+         * @deprecated Use battle.BattleChallengeResponse.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleChallengeResponse.
+         * @typedef {battle.BattleChallengeResponse.$Properties} battle.BattleChallengeResponse.$Shape
+         */
+
+        /**
+         * Constructs a new BattleChallengeResponse.
+         * @memberof battle
+         * @classdesc Represents a BattleChallengeResponse.
+         * @constructor
+         * @param {battle.BattleChallengeResponse.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleChallengeResponse = function (properties) {
+            this.rewards = [];
+            this.balances = [];
+            this.hints = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleChallengeResponse stageId.
+         * @member {number} stageId
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.stageId = 0;
+
+        /**
+         * BattleChallengeResponse result.
+         * @member {string} result
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.result = "";
+
+        /**
+         * BattleChallengeResponse firstClear.
+         * @member {boolean} firstClear
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.firstClear = false;
+
+        /**
+         * BattleChallengeResponse rewards.
+         * @member {Array.<net.RewardItem.$Properties>} rewards
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.rewards = $util.emptyArray;
+
+        /**
+         * BattleChallengeResponse balances.
+         * @member {Array.<net.BalanceItem.$Properties>} balances
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.balances = $util.emptyArray;
+
+        /**
+         * BattleChallengeResponse playerPower.
+         * @member {number|Long} playerPower
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.playerPower = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleChallengeResponse enemyPower.
+         * @member {number|Long} enemyPower
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.enemyPower = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleChallengeResponse hints.
+         * @member {Array.<string>} hints
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.hints = $util.emptyArray;
+
+        /**
+         * BattleChallengeResponse report.
+         * @member {battle.BattleReportV1.$Properties|null|undefined} report
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         */
+        BattleChallengeResponse.prototype.report = null;
+
+        /**
+         * Creates a new BattleChallengeResponse instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {battle.BattleChallengeResponse.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleChallengeResponse} BattleChallengeResponse instance
+         * @type {{
+         *   (properties: battle.BattleChallengeResponse.$Shape): battle.BattleChallengeResponse & battle.BattleChallengeResponse.$Shape;
+         *   (properties?: battle.BattleChallengeResponse.$Properties): battle.BattleChallengeResponse;
+         * }}
+         */
+        BattleChallengeResponse.create = function(properties) {
+            return new BattleChallengeResponse(properties);
+        };
+
+        /**
+         * Encodes the specified BattleChallengeResponse message. Does not implicitly {@link battle.BattleChallengeResponse.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {battle.BattleChallengeResponse.$Properties} message BattleChallengeResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleChallengeResponse.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId") && message.stageId !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.stageId);
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result") && message.result !== "")
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.result);
+            if (message.firstClear != null && $Object.hasOwnProperty.call(message, "firstClear") && message.firstClear !== false)
+                writer.uint32(/* id 3, wireType 0 =*/24).bool(message.firstClear);
+            if (message.rewards != null && message.rewards.length)
+                for (var i = 0; i < message.rewards.length; ++i)
+                    $root.net.RewardItem.encode(message.rewards[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+            if (message.balances != null && message.balances.length)
+                for (var i = 0; i < message.balances.length; ++i)
+                    $root.net.BalanceItem.encode(message.balances[i], writer.uint32(/* id 5, wireType 2 =*/42).fork(), _depth + 1).ldelim();
+            if (message.playerPower != null && $Object.hasOwnProperty.call(message, "playerPower") && (typeof message.playerPower === "object" ? message.playerPower.low || message.playerPower.high : message.playerPower !== 0))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.playerPower);
+            if (message.enemyPower != null && $Object.hasOwnProperty.call(message, "enemyPower") && (typeof message.enemyPower === "object" ? message.enemyPower.low || message.enemyPower.high : message.enemyPower !== 0))
+                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.enemyPower);
+            if (message.hints != null && message.hints.length)
+                for (var i = 0; i < message.hints.length; ++i)
+                    writer.uint32(/* id 8, wireType 2 =*/66).string(message.hints[i]);
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
+                $root.battle.BattleReportV1.encode(message.report, writer.uint32(/* id 9, wireType 2 =*/74).fork(), _depth + 1).ldelim();
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleChallengeResponse message, length delimited. Does not implicitly {@link battle.BattleChallengeResponse.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {battle.BattleChallengeResponse.$Properties} message BattleChallengeResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleChallengeResponse.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleChallengeResponse message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleChallengeResponse & battle.BattleChallengeResponse.$Shape} BattleChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleChallengeResponse.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleChallengeResponse();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.stageId = value;
+                        else
+                            delete message.stageId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.result = value;
+                        else
+                            delete message.result;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.bool())
+                            message.firstClear = value;
+                        else
+                            delete message.firstClear;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.rewards && message.rewards.length))
+                            message.rewards = [];
+                        message.rewards.push($root.net.RewardItem.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.balances && message.balances.length))
+                            message.balances = [];
+                        message.balances.push($root.net.BalanceItem.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.playerPower = value;
+                        else
+                            delete message.playerPower;
+                        continue;
+                    }
+                case 7: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.enemyPower = value;
+                        else
+                            delete message.enemyPower;
+                        continue;
+                    }
+                case 8: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.hints && message.hints.length))
+                            message.hints = [];
+                        message.hints.push(reader.stringVerify());
+                        continue;
+                    }
+                case 9: {
+                        if (wireType !== 2)
+                            break;
+                        message.report = $root.battle.BattleReportV1.decode(reader, reader.size(), $undefined, _depth + 1, message.report);
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleChallengeResponse message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleChallengeResponse & battle.BattleChallengeResponse.$Shape} BattleChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleChallengeResponse.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleChallengeResponse message.
+         * @function verify
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleChallengeResponse.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                if (!$util.isInteger(message.stageId))
+                    return "stageId: integer expected";
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                if (!$util.isString(message.result))
+                    return "result: string expected";
+            if (message.firstClear != null && $Object.hasOwnProperty.call(message, "firstClear"))
+                if (typeof message.firstClear !== "boolean")
+                    return "firstClear: boolean expected";
+            if (message.rewards != null && $Object.hasOwnProperty.call(message, "rewards")) {
+                if (!$Array.isArray(message.rewards))
+                    return "rewards: array expected";
+                for (var i = 0; i < message.rewards.length; ++i) {
+                    var error = $root.net.RewardItem.verify(message.rewards[i], _depth + 1);
+                    if (error)
+                        return "rewards." + error;
+                }
+            }
+            if (message.balances != null && $Object.hasOwnProperty.call(message, "balances")) {
+                if (!$Array.isArray(message.balances))
+                    return "balances: array expected";
+                for (var i = 0; i < message.balances.length; ++i) {
+                    var error = $root.net.BalanceItem.verify(message.balances[i], _depth + 1);
+                    if (error)
+                        return "balances." + error;
+                }
+            }
+            if (message.playerPower != null && $Object.hasOwnProperty.call(message, "playerPower"))
+                if (!$util.isInteger(message.playerPower) && !(message.playerPower && $util.isInteger(message.playerPower.low) && $util.isInteger(message.playerPower.high)))
+                    return "playerPower: integer|Long expected";
+            if (message.enemyPower != null && $Object.hasOwnProperty.call(message, "enemyPower"))
+                if (!$util.isInteger(message.enemyPower) && !(message.enemyPower && $util.isInteger(message.enemyPower.low) && $util.isInteger(message.enemyPower.high)))
+                    return "enemyPower: integer|Long expected";
+            if (message.hints != null && $Object.hasOwnProperty.call(message, "hints")) {
+                if (!$Array.isArray(message.hints))
+                    return "hints: array expected";
+                for (var i = 0; i < message.hints.length; ++i)
+                    if (!$util.isString(message.hints[i]))
+                        return "hints: string[] expected";
+            }
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report")) {
+                var error = $root.battle.BattleReportV1.verify(message.report, _depth + 1);
+                if (error)
+                    return "report." + error;
+            }
+            return null;
+        };
+
+        /**
+         * Creates a BattleChallengeResponse message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleChallengeResponse} BattleChallengeResponse
+         */
+        BattleChallengeResponse.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleChallengeResponse)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleChallengeResponse: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleChallengeResponse();
+            if (object.stageId != null)
+                if ($Number(object.stageId) !== 0)
+                    message.stageId = object.stageId | 0;
+            if (object.result != null)
+                if (typeof object.result !== "string" || object.result.length)
+                    message.result = $String(object.result);
+            if (object.firstClear != null)
+                if (object.firstClear)
+                    message.firstClear = $Boolean(object.firstClear);
+            if (object.rewards) {
+                if (!$Array.isArray(object.rewards))
+                    throw $TypeError(".battle.BattleChallengeResponse.rewards: array expected");
+                message.rewards = $Array(object.rewards.length);
+                for (var i = 0; i < object.rewards.length; ++i) {
+                    if (!$util.isObject(object.rewards[i]))
+                        throw $TypeError(".battle.BattleChallengeResponse.rewards: object expected");
+                    message.rewards[i] = $root.net.RewardItem.fromObject(object.rewards[i], _depth + 1);
+                }
+            }
+            if (object.balances) {
+                if (!$Array.isArray(object.balances))
+                    throw $TypeError(".battle.BattleChallengeResponse.balances: array expected");
+                message.balances = $Array(object.balances.length);
+                for (var i = 0; i < object.balances.length; ++i) {
+                    if (!$util.isObject(object.balances[i]))
+                        throw $TypeError(".battle.BattleChallengeResponse.balances: object expected");
+                    message.balances[i] = $root.net.BalanceItem.fromObject(object.balances[i], _depth + 1);
+                }
+            }
+            if (object.playerPower != null)
+                if (typeof object.playerPower === "object" ? object.playerPower.low || object.playerPower.high : $Number(object.playerPower) !== 0)
+                    if ($util.Long)
+                        message.playerPower = $util.Long.fromValue(object.playerPower, false);
+                    else if (typeof object.playerPower === "string")
+                        message.playerPower = $parseInt(object.playerPower, 10);
+                    else if (typeof object.playerPower === "number")
+                        message.playerPower = object.playerPower;
+                    else if (typeof object.playerPower === "object")
+                        message.playerPower = new $util.LongBits(object.playerPower.low >>> 0, object.playerPower.high >>> 0).toNumber();
+            if (object.enemyPower != null)
+                if (typeof object.enemyPower === "object" ? object.enemyPower.low || object.enemyPower.high : $Number(object.enemyPower) !== 0)
+                    if ($util.Long)
+                        message.enemyPower = $util.Long.fromValue(object.enemyPower, false);
+                    else if (typeof object.enemyPower === "string")
+                        message.enemyPower = $parseInt(object.enemyPower, 10);
+                    else if (typeof object.enemyPower === "number")
+                        message.enemyPower = object.enemyPower;
+                    else if (typeof object.enemyPower === "object")
+                        message.enemyPower = new $util.LongBits(object.enemyPower.low >>> 0, object.enemyPower.high >>> 0).toNumber();
+            if (object.hints) {
+                if (!$Array.isArray(object.hints))
+                    throw $TypeError(".battle.BattleChallengeResponse.hints: array expected");
+                message.hints = $Array(object.hints.length);
+                for (var i = 0; i < object.hints.length; ++i)
+                    message.hints[i] = $String(object.hints[i]);
+            }
+            if (object.report != null) {
+                if (!$util.isObject(object.report))
+                    throw $TypeError(".battle.BattleChallengeResponse.report: object expected");
+                message.report = $root.battle.BattleReportV1.fromObject(object.report, _depth + 1);
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleChallengeResponse message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {battle.BattleChallengeResponse} message BattleChallengeResponse
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleChallengeResponse.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults) {
+                object.rewards = [];
+                object.balances = [];
+                object.hints = [];
+            }
+            if (options.defaults) {
+                object.stageId = 0;
+                object.result = "";
+                object.firstClear = false;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.playerPower = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.playerPower = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.enemyPower = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.enemyPower = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.report = null;
+            }
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                object.stageId = message.stageId;
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                object.result = message.result;
+            if (message.firstClear != null && $Object.hasOwnProperty.call(message, "firstClear"))
+                object.firstClear = message.firstClear;
+            if (message.rewards && message.rewards.length) {
+                object.rewards = $Array(message.rewards.length);
+                for (var j = 0; j < message.rewards.length; ++j)
+                    object.rewards[j] = $root.net.RewardItem.toObject(message.rewards[j], options, _depth + 1);
+            }
+            if (message.balances && message.balances.length) {
+                object.balances = $Array(message.balances.length);
+                for (var j = 0; j < message.balances.length; ++j)
+                    object.balances[j] = $root.net.BalanceItem.toObject(message.balances[j], options, _depth + 1);
+            }
+            if (message.playerPower != null && $Object.hasOwnProperty.call(message, "playerPower"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.playerPower = typeof message.playerPower === "number" ? $BigInt(message.playerPower) : $util.Long.fromBits(message.playerPower.low >>> 0, message.playerPower.high >>> 0, false).toBigInt();
+                else if (typeof message.playerPower === "number")
+                    object.playerPower = options.longs === $String ? $String(message.playerPower) : message.playerPower;
+                else
+                    object.playerPower = options.longs === $String ? $util.Long.prototype.toString.call(message.playerPower) : options.longs === $Number ? new $util.LongBits(message.playerPower.low >>> 0, message.playerPower.high >>> 0).toNumber() : message.playerPower;
+            if (message.enemyPower != null && $Object.hasOwnProperty.call(message, "enemyPower"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.enemyPower = typeof message.enemyPower === "number" ? $BigInt(message.enemyPower) : $util.Long.fromBits(message.enemyPower.low >>> 0, message.enemyPower.high >>> 0, false).toBigInt();
+                else if (typeof message.enemyPower === "number")
+                    object.enemyPower = options.longs === $String ? $String(message.enemyPower) : message.enemyPower;
+                else
+                    object.enemyPower = options.longs === $String ? $util.Long.prototype.toString.call(message.enemyPower) : options.longs === $Number ? new $util.LongBits(message.enemyPower.low >>> 0, message.enemyPower.high >>> 0).toNumber() : message.enemyPower;
+            if (message.hints && message.hints.length) {
+                object.hints = $Array(message.hints.length);
+                for (var j = 0; j < message.hints.length; ++j)
+                    object.hints[j] = message.hints[j];
+            }
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
+                object.report = $root.battle.BattleReportV1.toObject(message.report, options, _depth + 1);
+            return object;
+        };
+
+        /**
+         * Converts this BattleChallengeResponse to JSON.
+         * @function toJSON
+         * @memberof battle.BattleChallengeResponse
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleChallengeResponse.prototype.toJSON = function() {
+            return BattleChallengeResponse.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleChallengeResponse
+         * @function getTypeUrl
+         * @memberof battle.BattleChallengeResponse
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleChallengeResponse.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleChallengeResponse";
+        };
+
+        return BattleChallengeResponse;
+    })();
+
+    battle.BattleSweepRequest = (function() {
+
+        /**
+         * Properties of a BattleSweepRequest.
+         * @typedef {Object} battle.BattleSweepRequest.$Properties
+         * @property {number|null} [stageId] BattleSweepRequest stageId
+         * @property {number|null} [times] BattleSweepRequest times
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleSweepRequest.
+         * @memberof battle
+         * @interface IBattleSweepRequest
+         * @augments battle.BattleSweepRequest.$Properties
+         * @deprecated Use battle.BattleSweepRequest.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleSweepRequest.
+         * @typedef {battle.BattleSweepRequest.$Properties} battle.BattleSweepRequest.$Shape
+         */
+
+        /**
+         * Constructs a new BattleSweepRequest.
+         * @memberof battle
+         * @classdesc Represents a BattleSweepRequest.
+         * @constructor
+         * @param {battle.BattleSweepRequest.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleSweepRequest = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleSweepRequest stageId.
+         * @member {number} stageId
+         * @memberof battle.BattleSweepRequest
+         * @instance
+         */
+        BattleSweepRequest.prototype.stageId = 0;
+
+        /**
+         * BattleSweepRequest times.
+         * @member {number} times
+         * @memberof battle.BattleSweepRequest
+         * @instance
+         */
+        BattleSweepRequest.prototype.times = 0;
+
+        /**
+         * Creates a new BattleSweepRequest instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {battle.BattleSweepRequest.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleSweepRequest} BattleSweepRequest instance
+         * @type {{
+         *   (properties: battle.BattleSweepRequest.$Shape): battle.BattleSweepRequest & battle.BattleSweepRequest.$Shape;
+         *   (properties?: battle.BattleSweepRequest.$Properties): battle.BattleSweepRequest;
+         * }}
+         */
+        BattleSweepRequest.create = function(properties) {
+            return new BattleSweepRequest(properties);
+        };
+
+        /**
+         * Encodes the specified BattleSweepRequest message. Does not implicitly {@link battle.BattleSweepRequest.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {battle.BattleSweepRequest.$Properties} message BattleSweepRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleSweepRequest.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId") && message.stageId !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.stageId);
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times") && message.times !== 0)
+                writer.uint32(/* id 2, wireType 0 =*/16).int32(message.times);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleSweepRequest message, length delimited. Does not implicitly {@link battle.BattleSweepRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {battle.BattleSweepRequest.$Properties} message BattleSweepRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleSweepRequest.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleSweepRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleSweepRequest & battle.BattleSweepRequest.$Shape} BattleSweepRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleSweepRequest.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleSweepRequest();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.stageId = value;
+                        else
+                            delete message.stageId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.times = value;
+                        else
+                            delete message.times;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleSweepRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleSweepRequest & battle.BattleSweepRequest.$Shape} BattleSweepRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleSweepRequest.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleSweepRequest message.
+         * @function verify
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleSweepRequest.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                if (!$util.isInteger(message.stageId))
+                    return "stageId: integer expected";
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times"))
+                if (!$util.isInteger(message.times))
+                    return "times: integer expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleSweepRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleSweepRequest} BattleSweepRequest
+         */
+        BattleSweepRequest.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleSweepRequest)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleSweepRequest: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleSweepRequest();
+            if (object.stageId != null)
+                if ($Number(object.stageId) !== 0)
+                    message.stageId = object.stageId | 0;
+            if (object.times != null)
+                if ($Number(object.times) !== 0)
+                    message.times = object.times | 0;
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleSweepRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {battle.BattleSweepRequest} message BattleSweepRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleSweepRequest.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults) {
+                object.stageId = 0;
+                object.times = 0;
+            }
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                object.stageId = message.stageId;
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times"))
+                object.times = message.times;
+            return object;
+        };
+
+        /**
+         * Converts this BattleSweepRequest to JSON.
+         * @function toJSON
+         * @memberof battle.BattleSweepRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleSweepRequest.prototype.toJSON = function() {
+            return BattleSweepRequest.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleSweepRequest
+         * @function getTypeUrl
+         * @memberof battle.BattleSweepRequest
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleSweepRequest.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleSweepRequest";
+        };
+
+        return BattleSweepRequest;
+    })();
+
+    battle.BattleSweepResponse = (function() {
+
+        /**
+         * Properties of a BattleSweepResponse.
+         * @typedef {Object} battle.BattleSweepResponse.$Properties
+         * @property {number|null} [stageId] BattleSweepResponse stageId
+         * @property {number|null} [times] BattleSweepResponse times
+         * @property {Array.<net.RewardItem.$Properties>|null} [rewards] BattleSweepResponse rewards
+         * @property {Array.<net.BalanceItem.$Properties>|null} [balances] BattleSweepResponse balances
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleSweepResponse.
+         * @memberof battle
+         * @interface IBattleSweepResponse
+         * @augments battle.BattleSweepResponse.$Properties
+         * @deprecated Use battle.BattleSweepResponse.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleSweepResponse.
+         * @typedef {battle.BattleSweepResponse.$Properties} battle.BattleSweepResponse.$Shape
+         */
+
+        /**
+         * Constructs a new BattleSweepResponse.
+         * @memberof battle
+         * @classdesc Represents a BattleSweepResponse.
+         * @constructor
+         * @param {battle.BattleSweepResponse.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleSweepResponse = function (properties) {
+            this.rewards = [];
+            this.balances = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleSweepResponse stageId.
+         * @member {number} stageId
+         * @memberof battle.BattleSweepResponse
+         * @instance
+         */
+        BattleSweepResponse.prototype.stageId = 0;
+
+        /**
+         * BattleSweepResponse times.
+         * @member {number} times
+         * @memberof battle.BattleSweepResponse
+         * @instance
+         */
+        BattleSweepResponse.prototype.times = 0;
+
+        /**
+         * BattleSweepResponse rewards.
+         * @member {Array.<net.RewardItem.$Properties>} rewards
+         * @memberof battle.BattleSweepResponse
+         * @instance
+         */
+        BattleSweepResponse.prototype.rewards = $util.emptyArray;
+
+        /**
+         * BattleSweepResponse balances.
+         * @member {Array.<net.BalanceItem.$Properties>} balances
+         * @memberof battle.BattleSweepResponse
+         * @instance
+         */
+        BattleSweepResponse.prototype.balances = $util.emptyArray;
+
+        /**
+         * Creates a new BattleSweepResponse instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {battle.BattleSweepResponse.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleSweepResponse} BattleSweepResponse instance
+         * @type {{
+         *   (properties: battle.BattleSweepResponse.$Shape): battle.BattleSweepResponse & battle.BattleSweepResponse.$Shape;
+         *   (properties?: battle.BattleSweepResponse.$Properties): battle.BattleSweepResponse;
+         * }}
+         */
+        BattleSweepResponse.create = function(properties) {
+            return new BattleSweepResponse(properties);
+        };
+
+        /**
+         * Encodes the specified BattleSweepResponse message. Does not implicitly {@link battle.BattleSweepResponse.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {battle.BattleSweepResponse.$Properties} message BattleSweepResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleSweepResponse.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId") && message.stageId !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.stageId);
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times") && message.times !== 0)
+                writer.uint32(/* id 2, wireType 0 =*/16).int32(message.times);
+            if (message.rewards != null && message.rewards.length)
+                for (var i = 0; i < message.rewards.length; ++i)
+                    $root.net.RewardItem.encode(message.rewards[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+            if (message.balances != null && message.balances.length)
+                for (var i = 0; i < message.balances.length; ++i)
+                    $root.net.BalanceItem.encode(message.balances[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleSweepResponse message, length delimited. Does not implicitly {@link battle.BattleSweepResponse.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {battle.BattleSweepResponse.$Properties} message BattleSweepResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleSweepResponse.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleSweepResponse message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleSweepResponse & battle.BattleSweepResponse.$Shape} BattleSweepResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleSweepResponse.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleSweepResponse();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.stageId = value;
+                        else
+                            delete message.stageId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.times = value;
+                        else
+                            delete message.times;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.rewards && message.rewards.length))
+                            message.rewards = [];
+                        message.rewards.push($root.net.RewardItem.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.balances && message.balances.length))
+                            message.balances = [];
+                        message.balances.push($root.net.BalanceItem.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleSweepResponse message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleSweepResponse & battle.BattleSweepResponse.$Shape} BattleSweepResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleSweepResponse.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleSweepResponse message.
+         * @function verify
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleSweepResponse.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                if (!$util.isInteger(message.stageId))
+                    return "stageId: integer expected";
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times"))
+                if (!$util.isInteger(message.times))
+                    return "times: integer expected";
+            if (message.rewards != null && $Object.hasOwnProperty.call(message, "rewards")) {
+                if (!$Array.isArray(message.rewards))
+                    return "rewards: array expected";
+                for (var i = 0; i < message.rewards.length; ++i) {
+                    var error = $root.net.RewardItem.verify(message.rewards[i], _depth + 1);
+                    if (error)
+                        return "rewards." + error;
+                }
+            }
+            if (message.balances != null && $Object.hasOwnProperty.call(message, "balances")) {
+                if (!$Array.isArray(message.balances))
+                    return "balances: array expected";
+                for (var i = 0; i < message.balances.length; ++i) {
+                    var error = $root.net.BalanceItem.verify(message.balances[i], _depth + 1);
+                    if (error)
+                        return "balances." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a BattleSweepResponse message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleSweepResponse} BattleSweepResponse
+         */
+        BattleSweepResponse.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleSweepResponse)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleSweepResponse: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleSweepResponse();
+            if (object.stageId != null)
+                if ($Number(object.stageId) !== 0)
+                    message.stageId = object.stageId | 0;
+            if (object.times != null)
+                if ($Number(object.times) !== 0)
+                    message.times = object.times | 0;
+            if (object.rewards) {
+                if (!$Array.isArray(object.rewards))
+                    throw $TypeError(".battle.BattleSweepResponse.rewards: array expected");
+                message.rewards = $Array(object.rewards.length);
+                for (var i = 0; i < object.rewards.length; ++i) {
+                    if (!$util.isObject(object.rewards[i]))
+                        throw $TypeError(".battle.BattleSweepResponse.rewards: object expected");
+                    message.rewards[i] = $root.net.RewardItem.fromObject(object.rewards[i], _depth + 1);
+                }
+            }
+            if (object.balances) {
+                if (!$Array.isArray(object.balances))
+                    throw $TypeError(".battle.BattleSweepResponse.balances: array expected");
+                message.balances = $Array(object.balances.length);
+                for (var i = 0; i < object.balances.length; ++i) {
+                    if (!$util.isObject(object.balances[i]))
+                        throw $TypeError(".battle.BattleSweepResponse.balances: object expected");
+                    message.balances[i] = $root.net.BalanceItem.fromObject(object.balances[i], _depth + 1);
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleSweepResponse message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {battle.BattleSweepResponse} message BattleSweepResponse
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleSweepResponse.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults) {
+                object.rewards = [];
+                object.balances = [];
+            }
+            if (options.defaults) {
+                object.stageId = 0;
+                object.times = 0;
+            }
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                object.stageId = message.stageId;
+            if (message.times != null && $Object.hasOwnProperty.call(message, "times"))
+                object.times = message.times;
+            if (message.rewards && message.rewards.length) {
+                object.rewards = $Array(message.rewards.length);
+                for (var j = 0; j < message.rewards.length; ++j)
+                    object.rewards[j] = $root.net.RewardItem.toObject(message.rewards[j], options, _depth + 1);
+            }
+            if (message.balances && message.balances.length) {
+                object.balances = $Array(message.balances.length);
+                for (var j = 0; j < message.balances.length; ++j)
+                    object.balances[j] = $root.net.BalanceItem.toObject(message.balances[j], options, _depth + 1);
+            }
+            return object;
+        };
+
+        /**
+         * Converts this BattleSweepResponse to JSON.
+         * @function toJSON
+         * @memberof battle.BattleSweepResponse
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleSweepResponse.prototype.toJSON = function() {
+            return BattleSweepResponse.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleSweepResponse
+         * @function getTypeUrl
+         * @memberof battle.BattleSweepResponse
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleSweepResponse.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleSweepResponse";
+        };
+
+        return BattleSweepResponse;
     })();
 
     return battle;

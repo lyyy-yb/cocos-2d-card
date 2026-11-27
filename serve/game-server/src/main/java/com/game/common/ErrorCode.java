@@ -32,6 +32,9 @@ public enum ErrorCode {
     SQL_VERSION_MISMATCH(50012, "数据库结构版本不一致，请执行迁移"),
 
     BIZ_ERROR(50000, "业务处理失败"),
+
+    /** 该 cmd 还没迁到 WS：客户端应改走 REST（迁移是逐个 cmd 推进的）。 */
+    NOT_MIGRATED(50100, "接口尚未迁移到 WS，请走 REST"),
     INTERNAL_ERROR(99999, "服务器内部错误");
 
     private final int code;

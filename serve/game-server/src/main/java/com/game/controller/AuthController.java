@@ -86,8 +86,11 @@ public class AuthController {
      * 本项目没开，所以每个 {@code @RequestParam} 都必须显式写 {@code name}。
      */
     @PostMapping("/auth/realname")
-    public ApiResponse<Void> realname(@RequestBody Map<String, Object> body) {
-        String token = requireString(body, "token");
+    public ApiResponse<Void> realname(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        // token 只走请求头：放 body 里等于「业务参数里夹着凭据」，
+        // 客户端已经在 0a-2 之后统一改成请求头了，这里跟着对齐（0a-7）。
         String realnameId = requireString(body, "realnameId");
         String birthYm = requireString(body, "birthYm");
 
@@ -108,8 +111,9 @@ public class AuthController {
 
     /** 登出。 */
     @PostMapping("/auth/logout")
-    public ApiResponse<Void> logout(@RequestBody Map<String, Object> body) {
-        auth.logout(requireString(body, "token"));
+    public ApiResponse<Void> logout(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token) {
+        auth.logout(token);
         return ApiResponse.ok("", null);
     }
 
