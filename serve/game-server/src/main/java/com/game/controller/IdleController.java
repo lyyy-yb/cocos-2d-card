@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 挂机接口：挂机面板 / 领取离线收益 / 快速挂机。 */
@@ -34,13 +34,13 @@ public class IdleController {
     }
 
     @GetMapping("/api/idle")
-    public ApiResponse<Map<String, Object>> info(@RequestParam(name = "token") String token) {
+    public ApiResponse<Map<String, Object>> info(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         return ApiResponse.ok("", idle.info(session(token).playerId()));
     }
 
     /** 领取离线收益。请求体 {@code {rid}}；同 rid 重放返回同一份结果，不会领两次。 */
     @PostMapping("/api/idle/claim")
-    public ApiResponse<Map<String, Object>> claim(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> claim(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                  @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         return idempotent(body, "idle.claim", s, () -> idle.claim(s.playerId(), rid(body)));
@@ -48,7 +48,7 @@ public class IdleController {
 
     /** 快速挂机。请求体 {@code {rid}}。 */
     @PostMapping("/api/idle/quick")
-    public ApiResponse<Map<String, Object>> quick(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> quick(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                  @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         return idempotent(body, "idle.quick", s, () -> idle.quick(s.playerId(), rid(body)));
@@ -66,10 +66,10 @@ public class IdleController {
         }
         try {
             Map<String, Object> data = work.get();
-            idem.complete(rid, endpoint, codec.write(data));
+            idem.complete(rid, endpoint, s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
-            idem.release(rid, endpoint);
+            idem.release(rid, endpoint, s.playerId());
             throw e;
         }
     }

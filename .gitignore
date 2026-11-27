@@ -10,6 +10,8 @@ target/
 serve/tools/cp.txt
 serve/tools/tools/
 serve/tools/out/
+# 对拍负向脚本的产物：每次跑都会被重写，不该进仓库
+serve/tools/build/battle-report.tampered.json
 serve/sim-core/build/dbg/
 
 # 手工备份（有 git 之后不再需要）
@@ -40,3 +42,10 @@ serve/build/
 app/profiles/v2/editor/
 app/profiles/v2/packages/*
 !app/profiles/v2/packages/scene.json
+
+# 导表工具的 Excel 临时文件（Office 打开时生成的锁文件、导出中途文件）
+config-excel/~$*
+*.xlsx.tmp
+
+# proto 生成用的 npm 依赖（产物 protocol/ts/ 是要进仓库的）
+protocol/node_modules/

@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,7 +47,7 @@ public class FormationController {
     /** 保存阵容：整段覆盖 9 格。带 rid 走幂等。 */
     @PostMapping("/save")
     public ApiResponse<Map<String, Object>> save(
-            @RequestParam(name = "token") String token,
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestBody Map<String, Object> body) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
@@ -69,11 +70,11 @@ public class FormationController {
             data.put("slots", slots);
             // 换阵容会改变阵营人头与上阵单位，战力跟着变；顺带回给客户端，省一次请求
             data.put("power", lineups.refreshPlayerPower(s.playerId()));
-            idem.complete(rid, "formation.save", codec.write(data));
+            idem.complete(rid, "formation.save", s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
             // 业务失败必须 release，否则这个 rid 会被永久占住、客户端再也重试不了
-            idem.release(rid, "formation.save");
+            idem.release(rid, "formation.save", s.playerId());
             throw e;
         }
     }
@@ -81,7 +82,7 @@ public class FormationController {
     /** 查询阵容；没存过返回全空九宫格。 */
     @GetMapping
     public ApiResponse<Map<String, Object>> load(
-            @RequestParam(name = "token") String token,
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestParam(name = "type", defaultValue = FormationService.TYPE_MAIN) String type) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));

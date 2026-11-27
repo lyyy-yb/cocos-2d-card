@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -49,7 +49,7 @@ public class BattleController {
      */
     @PostMapping("/api/battle/challenge")
     public ApiResponse<Map<String, Object>> challenge(
-            @RequestParam(name = "token") String token,
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestBody Map<String, Object> body) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
@@ -69,17 +69,17 @@ public class BattleController {
         }
         try {
             Map<String, Object> data = battle.challenge(s.playerId(), stageId, rid);
-            idem.complete(rid, EP_CHALLENGE, codec.write(data));
+            idem.complete(rid, EP_CHALLENGE, s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
-            idem.release(rid, EP_CHALLENGE);
+            idem.release(rid, EP_CHALLENGE, s.playerId());
             throw e;
         }
     }
 
     /** 扫荡。请求体 {@code {rid, stageId, times}}；同 rid 重放返回同一结果，不会重复扣体力、重复发奖。 */
     @PostMapping("/api/battle/sweep")
-    public ApiResponse<Map<String, Object>> sweep(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> sweep(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                  @RequestBody Map<String, Object> body) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
@@ -95,17 +95,17 @@ public class BattleController {
         }
         try {
             Map<String, Object> data = battle.sweep(s.playerId(), stageId, times, rid);
-            idem.complete(rid, EP_SWEEP, codec.write(data));
+            idem.complete(rid, EP_SWEEP, s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
-            idem.release(rid, EP_SWEEP);
+            idem.release(rid, EP_SWEEP, s.playerId());
             throw e;
         }
     }
 
     /** 关卡列表：推关顺序 + 已通关 / 可挑战。 */
     @GetMapping("/api/stage/list")
-    public ApiResponse<Map<String, Object>> stages(@RequestParam(name = "token") String token) {
+    public ApiResponse<Map<String, Object>> stages(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
         List<Map<String, Object>> list = battle.stageList(s.playerId());

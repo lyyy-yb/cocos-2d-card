@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -99,7 +99,7 @@ public class AuthController {
     /** 玩家档案：登录后一次性下发。 */
     @GetMapping("/player/profile")
     public ApiResponse<Map<String, Object>> profile(
-            @RequestParam(name = "token") String token) {
+            @RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = requireSession(token);
         // 先结算体力恢复再出档案：否则大厅显示的体力永远停在上次操作时
         idle.regenStamina(s.playerId());

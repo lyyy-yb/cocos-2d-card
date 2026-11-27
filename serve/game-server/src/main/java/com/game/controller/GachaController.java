@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 抽卡接口：卡池与公示概率 / 单抽十连。 */
@@ -36,7 +36,7 @@ public class GachaController {
     }
 
     @GetMapping("/api/gacha/pools")
-    public ApiResponse<List<Map<String, Object>>> pools(@RequestParam(name = "token") String token) {
+    public ApiResponse<List<Map<String, Object>>> pools(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         return ApiResponse.ok("", gacha.pools(session(token).playerId()));
     }
 
@@ -45,7 +45,7 @@ public class GachaController {
      * 同 rid 重放返回同一批结果——网络超时重发不会再扣一次元宝、再抽一次。
      */
     @PostMapping("/api/gacha/draw")
-    public ApiResponse<Map<String, Object>> draw(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> draw(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                 @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         Object rid = body == null ? null : body.get("rid");
@@ -65,10 +65,10 @@ public class GachaController {
         try {
             Map<String, Object> data = gacha.draw(s.playerId(), ((Number) pool).intValue(),
                     ((Number) count).intValue(), r);
-            idem.complete(r, EP_DRAW, codec.write(data));
+            idem.complete(r, EP_DRAW, s.playerId(), codec.write(data));
             return ApiResponse.ok(r, data);
         } catch (RuntimeException e) {
-            idem.release(r, EP_DRAW);
+            idem.release(r, EP_DRAW, s.playerId());
             throw e;
         }
     }

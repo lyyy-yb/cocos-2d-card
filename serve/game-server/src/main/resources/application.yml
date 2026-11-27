@@ -9,8 +9,11 @@ spring:
   application:
     name: sanguo-game-server
   profiles:
-    # local = 无外部依赖即可启动，用于开发期与 M0 验收；prod 见 application-prod.yml
-    active: local
+    # 默认走 db：跑业务必须连真库。local 排除了数据源与 Flyway，
+    # 拿它当默认值会让人拿着一个假的环境以为数据库通了。
+    # local 只保留给「无外部依赖的骨架冒烟」，用 --spring.profiles.active=local 显式切。
+    # prod 见 application-prod.yml
+    active: db
   mvc:
     problemdetails:
       enabled: false

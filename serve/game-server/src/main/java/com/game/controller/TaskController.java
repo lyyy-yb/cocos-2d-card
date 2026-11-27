@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 任务接口：当前主线任务 / 领取主线奖励。 */
@@ -34,13 +34,13 @@ public class TaskController {
     }
 
     @GetMapping("/api/task/main")
-    public ApiResponse<Map<String, Object>> main(@RequestParam(name = "token") String token) {
+    public ApiResponse<Map<String, Object>> main(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         return ApiResponse.ok("", tasks.main(session(token).playerId()));
     }
 
     /** 领取当前主线任务奖励。请求体 {@code {rid}}；同 rid 重放返回同一份结果。 */
     @PostMapping("/api/task/main/claim")
-    public ApiResponse<Map<String, Object>> claim(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> claim(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                  @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         return idempotent(body, "task.main.claim", s, () -> tasks.claimMain(s.playerId(), rid(body)));
@@ -58,10 +58,10 @@ public class TaskController {
         }
         try {
             Map<String, Object> data = work.get();
-            idem.complete(rid, endpoint, codec.write(data));
+            idem.complete(rid, endpoint, s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
-            idem.release(rid, endpoint);
+            idem.release(rid, endpoint, s.playerId());
             throw e;
         }
     }

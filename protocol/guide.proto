@@ -1,0 +1,35 @@
+// guide.proto
+//
+// 新手引导与功能开放。
+//
+// cmd 分配：1090 引导状态 / 1091 引导步骤
+syntax = "proto3";
+package net;
+
+// 一个功能项（功能随通关逐个解锁）。
+message GuideFeature {
+  int32 guide_id = 1;
+  string feature = 2; // 功能键：IDLE / QUICK_IDLE / GACHA / UPGRADE / SWEEP …
+  bool open = 3;      // 是否已开放
+  int32 stage_id = 4; // 开放条件：通关哪一关
+  int32 name_term = 5;
+  int32 desc_term = 6;
+  string tab = 7;
+  bool acked = 8;     // 是否已看过引导
+}
+
+// 对应旧 REST：GET /api/guide（cmd=1090）
+message GuideStateRequest {}
+message GuideStateResponse {
+  repeated GuideFeature features = 1;
+  repeated GuideFeature pending = 2; // 还没走完的引导
+}
+
+// 对应旧 REST：POST /api/guide/step（cmd=1091）
+message GuideStepRequest {
+  int32 guide_id = 1;
+  string rid = 2;
+}
+message GuideStepResponse {
+  repeated GuideFeature features = 1;
+}

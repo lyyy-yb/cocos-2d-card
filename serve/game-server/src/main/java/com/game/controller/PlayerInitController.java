@@ -14,8 +14,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -47,7 +47,7 @@ public class PlayerInitController {
      */
     @PostMapping("/init")
     public ApiResponse<Map<String, Object>> initPlayer(
-            @RequestParam(name = "token") String token,
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestBody(required = false) Map<String, Object> body) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
@@ -68,18 +68,18 @@ public class PlayerInitController {
         }
         try {
             Map<String, Object> data = init.init(s.playerId(), profession, camp);
-            idem.complete(rid, "player.init", codec.write(data));
+            idem.complete(rid, "player.init", s.playerId(), codec.write(data));
             return ApiResponse.ok(rid, data);
         } catch (RuntimeException e) {
             // 业务失败必须 release，否则这个 rid 会被永久占住、客户端再也重试不了
-            idem.release(rid, "player.init");
+            idem.release(rid, "player.init", s.playerId());
             throw e;
         }
     }
 
     /** 卡牌列表。 */
     @PostMapping("/cards")
-    public ApiResponse<List<Map<String, Object>>> cards(@RequestParam(name = "token") String token) {
+    public ApiResponse<List<Map<String, Object>>> cards(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
         return ApiResponse.ok("", init.cardsOf(s.playerId()));
@@ -87,7 +87,7 @@ public class PlayerInitController {
 
     /** 君主卡；等级与职业由链接卡实时带出。 */
     @GetMapping("/lord")
-    public ApiResponse<Map<String, Object>> lord(@RequestParam(name = "token") String token) {
+    public ApiResponse<Map<String, Object>> lord(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
         return ApiResponse.ok("", init.lordOf(s.playerId()));

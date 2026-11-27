@@ -1,0 +1,23 @@
+// stage.proto
+//
+// 关卡列表（推关顺序）。
+//
+// cmd 分配：1070 关卡列表
+syntax = "proto3";
+package net;
+
+// 对应旧 REST：GET /api/stage/list（cmd=1070）
+message StageListRequest {}
+message StageInfo {
+  int32 stage_id = 1;
+  int32 chapter_id = 2;
+  int32 name_term = 3;   // 关卡名词条 id（文案走 term 表）
+  int32 stamina = 4;     // 消耗体力
+  int64 recommend_power = 5; // 推荐战力
+  int32 clear_count = 6; // 已通关次数
+  bool cleared = 7;      // 是否已通关
+  bool unlocked = 8;     // 是否已解锁
+}
+message StageListResponse {
+  repeated StageInfo stages = 1;
+}

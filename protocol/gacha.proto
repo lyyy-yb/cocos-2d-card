@@ -1,0 +1,55 @@
+// gacha.proto
+//
+// 抽卡：卡池公示与十连。
+//
+// cmd 分配：1030 卡池列表 / 1031 抽卡
+syntax = "proto3";
+package net;
+
+import "player.proto";
+
+// 卡池里的一项公示（概率公示是合规要求）。
+message GachaPoolItem {
+  int32 role_id = 1;
+  int32 rarity = 2;
+  int32 weight = 3;      // 权重
+  string percent = 4;    // 展示用百分比文本，如 "1.20%"
+}
+
+// 对应旧 REST：GET /api/gacha/pools（cmd=1030）
+message GachaPoolsRequest {}
+message GachaPool {
+  int32 pool_id = 1;
+  int32 name_term = 2;
+  string cost_key = 3;     // 消耗的资源类型
+  int64 cost_single = 4;   // 单抽花费
+  int64 cost_ten = 5;      // 十连花费
+  int32 pity_rarity = 6;   // 保底稀有度
+  int32 pity_count = 7;    // 保底次数
+  int32 ten_rarity = 8;    // 十连必出的稀有度
+  int32 pity_remaining = 9;// 距离保底还差几次
+  repeated GachaPoolItem items = 10;
+}
+message GachaPoolsResponse {
+  repeated GachaPool pools = 1;
+}
+
+// 对应旧 REST：POST /api/gacha/draw（cmd=1031）
+message GachaDrawRequest {
+  int32 pool_id = 1;
+  int32 count = 2;   // 1 或 10
+  string rid = 3;    // 幂等键
+}
+message GachaResult {
+  int32 role_id = 1;
+  int32 rarity = 2;
+  int64 card_uid = 3;
+  bool guarantee = 4; // 本次是否触发保底
+}
+message GachaDrawResponse {
+  int32 pool_id = 1;
+  repeated GachaResult results = 2;
+  repeated BalanceItem balances = 3;
+  int32 pity_counter = 4;   // 抽完后的保底计数
+  int32 pity_remaining = 5;
+}
