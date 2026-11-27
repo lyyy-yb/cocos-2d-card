@@ -44,6 +44,16 @@ public final class BattleInput {
     /** 战斗 id，客户端展示与战报查询用。 */
     public final String battleId;
 
+    /**
+     * 战斗模式（v2）。
+     *
+     * <p>为 {@code null} 表示<b>兼容模式</b>：引擎用 {@link BattleMode#compat}，
+     * 行为与 v1 逐位一致（无能量条、无替补、无助战、无天平）。
+     * 兼容模式是 M1 的硬验收项之一：旧 46 条技能在兼容模式下算出的 checksum
+     * 必须与 v1 基线完全相同。
+     */
+    public final BattleMode mode;
+
     public BattleInput(String battleId, long seed, String configVersion,
                        int maxRounds, List<UnitDef> units) {
         this(battleId, seed, configVersion, maxRounds, units, Map.of(), Map.of());
@@ -57,6 +67,13 @@ public final class BattleInput {
     public BattleInput(String battleId, long seed, String configVersion,
                        int maxRounds, List<UnitDef> units,
                        Map<Integer, SkillSpec> skills, Map<Integer, BuffSpec> buffs) {
+        this(battleId, seed, configVersion, maxRounds, units, skills, buffs, null);
+    }
+
+    public BattleInput(String battleId, long seed, String configVersion,
+                       int maxRounds, List<UnitDef> units,
+                       Map<Integer, SkillSpec> skills, Map<Integer, BuffSpec> buffs,
+                       BattleMode mode) {
         if (units == null || units.isEmpty()) {
             throw new IllegalArgumentException("units must not be empty");
         }
@@ -69,6 +86,7 @@ public final class BattleInput {
         this.maxRounds = maxRounds;
         this.skills = Collections.unmodifiableMap(new LinkedHashMap<>(skills));
         this.buffs = Collections.unmodifiableMap(new LinkedHashMap<>(buffs));
+        this.mode = mode;
         // 拷贝 + 按 (side, slot) 排序：输入顺序不能影响结果。
         List<UnitDef> sorted = new ArrayList<>(units);
         sorted.sort((a, b) -> {
@@ -105,5 +123,10 @@ public final class BattleInput {
             }
         }
         return s1 && s2;
+    }
+
+    /** 兼容模式下的模式对象；由引擎结合 tuning 解析。 */
+    public BattleMode compatMode(BattleTuning tuning) {
+        return BattleMode.compat(maxRounds, tuning.drawWinnerIsDefender, tuning.drawMargin);
     }
 }
