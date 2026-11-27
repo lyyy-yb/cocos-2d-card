@@ -355,7 +355,7 @@ public class WsCommandRouter {
                                     .setRoleId(intOf(m.get("roleId")))
                                     .setRarity(intOf(m.get("rarity")))
                                     .setCardUid(longOf(m.get("cardUid")))
-                                    .setGuarantee(boolOf(m.get("guarantee")))
+                                    .setGuarantee(str(m.get("guarantee")))
                                     .build());
                         }
                     }
@@ -368,7 +368,11 @@ public class WsCommandRouter {
         return idempotent(playerId, "ws.formation.save", req.getRid(),
                 net.Formation.FormationSaveResponse::parseFrom,
                 () -> {
-                    List<Object> slots = new ArrayList<>(body.getSlotsList());
+                    // proto repeated string 没有 null；service/DB 仍以 null 表示空位，
+                    // 必须在进入业务层前还原，否则后续战力计算 Long.parseLong("") 会炸。
+                    List<Object> slots = body.getSlotsList().stream()
+                            .<Object>map(cell -> cell == null || cell.isBlank() ? null : cell)
+                            .toList();
                     List<Object> saved = formation.save(playerId, body.getType(), slots);
                     return net.Formation.FormationSaveResponse.newBuilder()
                             .setType(body.getType())
@@ -482,18 +486,40 @@ public class WsCommandRouter {
 
     private Message guideState(long playerId) {
         Map<String, Object> data = guide.state(playerId);
-        return net.Guide.GuideStateResponse.newBuilder()
-                .addAllFeatures(guides(data.get("features")))
-                .addAllFeatures(guides(data.get("pending")))
-                .build();
+        return guideStateResponse(data);
     }
 
     private Message guideStep(long playerId, Frame req) {
         net.Guide.GuideStepRequest body = parse(req, net.Guide.GuideStepRequest::parseFrom);
         Map<String, Object> data = guide.ack(playerId, body.getGuideId());
+        return guideStepResponse(data);
+    }
+
+    /** REST GuideService.state 的 pending 是“下一个 guideId 或 null”；proto 用 repeated 携带同一条。 */
+    private net.Guide.GuideStateResponse guideStateResponse(Map<String, Object> data) {
+        return net.Guide.GuideStateResponse.newBuilder()
+                .addAllFeatures(guides(data.get("features")))
+                .addAllPending(pendingGuides(data))
+                .build();
+    }
+
+    private net.Guide.GuideStepResponse guideStepResponse(Map<String, Object> data) {
         return net.Guide.GuideStepResponse.newBuilder()
                 .addAllFeatures(guides(data.get("features")))
+                .addAllPending(pendingGuides(data))
                 .build();
+    }
+
+    /** pending 在 service Map 里是 Integer（不是 List）；从 features 里还原同一条。 */
+    private List<net.Guide.GuideFeature> pendingGuides(Map<String, Object> data) {
+        Object pending = data.get("pending");
+        if (!(pending instanceof Number)) {
+            return List.of();
+        }
+        int guideId = intOf(pending);
+        return guides(data.get("features")).stream()
+                .filter(g -> g.getGuideId() == guideId)
+                .toList();
     }
 
     private List<net.Guide.GuideFeature> guides(Object raw) {

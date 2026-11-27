@@ -44,7 +44,7 @@ message GachaResult {
   int32 role_id = 1;
   int32 rarity = 2;
   int64 card_uid = 3;
-  bool guarantee = 4; // 本次是否触发保底
+  string guarantee = 4; // REST 真实口径："HARD" / "TEN"；空串 = 未触发。用 bool 会丢掉保底类型
 }
 message GachaDrawResponse {
   int32 pool_id = 1;

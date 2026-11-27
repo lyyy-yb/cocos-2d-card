@@ -35,6 +35,7 @@ export class WsClient {
     private seq = 0;
     private url = '';
     private protocols: string[] = [];
+    private protocolProvider: (() => Promise<string[]>) | null = null;
     private backoffIndex = 0;
     private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
     private heartbeatTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
@@ -75,15 +76,21 @@ export class WsClient {
         };
     }
 
-    /** 建立连接。protocols 用于 0a-7 一次性 ticket：['sanguo-v1', 'ticket.xxx']。 */
-    connect(url: string, protocols: string[] = []): Promise<void> {
+    /**
+     * 建立连接。
+     *
+     * `onProtocols` 是重连换票回调：一次性 ticket 第一次握手时已被消费，
+     * 断线重连前必须重新 HTTPS 换票。省略时沿用初始 protocols（仅测试用）。
+     */
+    connect(url: string, protocols: string[] = [], onProtocols?: () => Promise<string[]>): Promise<void> {
         this.url = url;
-        this.protocols = [...protocols];
+        this.protocolProvider = onProtocols ?? null;
         this.manualClose = false;
         this.backoffIndex = 0;
         this.cancelReconnect();
         this.closeSocket();
-        return this.open();
+        const initial = onProtocols ? onProtocols() : Promise.resolve(protocols);
+        return initial.then((resolved) => this.openWithProtocols(resolved));
     }
 
     close(): void {
@@ -107,6 +114,12 @@ export class WsClient {
         return new Promise<Frame>((resolve, reject) => {
             this.queue.push({ frame, cmd, resolve, reject });
         });
+    }
+
+    /** 初始连接使用传入 protocols；自动重连必须经 provider 换新票。 */
+    private openWithProtocols(protocols: string[]): Promise<void> {
+        this.protocols = [...protocols];
+        return this.open();
     }
 
     private open(): Promise<void> {
@@ -298,8 +311,23 @@ export class WsClient {
         console.warn(`[WsClient] ${delay}ms 后第 ${this.backoffIndex} 次重连 ${this.url}`);
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null;
-            this.open().catch(() => { /* onclose 会再排下一次 */ });
+            void this.openWithFreshProtocols().catch(() => { /* onclose 会再排下一次 */ });
         }, delay);
+    }
+
+    /** 重连前刷新协议参数；ticket 一次性，不能沿用旧子协议。 */
+    private async openWithFreshProtocols(): Promise<void> {
+        let protocols = this.protocols;
+        if (this.protocolProvider) {
+            try {
+                protocols = await this.protocolProvider();
+            } catch (e) {
+                console.warn('[WsClient] 重连换票失败，按退避重试', e);
+                this.scheduleReconnect();
+                return;
+            }
+        }
+        await this.openWithProtocols(protocols);
     }
 
     private cancelReconnect(): void {

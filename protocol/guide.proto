@@ -32,4 +32,5 @@ message GuideStepRequest {
 }
 message GuideStepResponse {
   repeated GuideFeature features = 1;
+  repeated GuideFeature pending = 2; // ack 返回的还是完整 GuideState；REST 是 {features, pending}
 }

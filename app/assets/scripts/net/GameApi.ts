@@ -66,6 +66,8 @@ export interface GachaPool {
 
 export interface GachaResult {
     results: { roleId: number; rarity: number; cardUid: number; guarantee: string | null }[];
+    balances: Record<string, number>;
+    pityCounter: number;
     pityRemaining: number;
 }
 
@@ -121,6 +123,77 @@ export interface SweepResult {
     times: number;
     rewards: { key: string; count: number }[];
     balances: Record<string, number>;
+}
+
+export interface UpgradeCardResult {
+    cardUid: number;
+    level: number;
+    cost: number;
+    nextCost: number | null;
+    balances: Record<string, number>;
+    power: number;
+}
+
+export interface LordInfo {
+    look_id: number;
+    linked_card_uid: number;
+    camp: string;
+    reset_count: number;
+    linkedProfession: string | null;
+    linkedLevel: number | null;
+    linkedRoleId?: number;
+}
+
+export interface InitLordResult {
+    lordRoleId: number;
+    lordProfession: string;
+    camp: string;
+    linkedCardUid: number;
+    initialCardRoleId: number;
+}
+
+export interface FormationResult {
+    type?: string;
+    slots: (number | string | null)[];
+    power?: number;
+}
+
+export interface TaskClaimResult {
+    taskId: number;
+    rewards: { key: string; count: number }[];
+    balances: Record<string, number>;
+    next: MainTask;
+}
+
+export interface IdleResult {
+    free: boolean;
+    seconds: number;
+    rewards: { key: string; count: number }[];
+    balances: Record<string, number>;
+}
+
+export interface TrackEvent {
+    name: string;
+    payload?: string;
+}
+
+export interface TrackResult {
+    accepted: number;
+}
+
+export interface BagResult {
+    wallet: Record<string, number>;
+    items: { item_key: string; count: number }[];
+}
+
+export interface AssetLogRow {
+    item_key: string;
+    delta: number;
+    balance_before: number;
+    balance: number;
+    reason: string;
+    rid: string;
+    created_at: number;
 }
 
 export interface ChallengeResult {
@@ -182,64 +255,93 @@ export const GameApi = {
         return viaWsOrRest(Cmd.PLAYER_PROFILE, {}, () => HttpClient.get('/api/player/profile'));
     },
 
-    lord(): Promise<{ camp: string; linked_card_uid: number; linkedProfession: string; linkedLevel: number }> {
-        return HttpClient.get('/api/player/lord');
+    lord(): Promise<LordInfo> {
+        return viaWsOrRest(Cmd.PLAYER_LORD, {}, () => HttpClient.get('/api/player/lord'));
     },
 
-    initLord(profession: string, camp: string): Promise<{ linkedCardUid: number }> {
-        return HttpClient.post('/api/player/init', { profession, camp });
+    initLord(profession: string, camp: string): Promise<InitLordResult> {
+        return viaWsOrRest(Cmd.PLAYER_INIT, { profession, camp }, () =>
+            HttpClient.post('/api/player/init', { profession, camp }));
     },
 
     cards(): Promise<CardRow[]> {
-        return HttpClient.get('/api/card/list');
+        return viaWsOrRest(Cmd.CARD_LIST, {}, () => HttpClient.get('/api/card/list'));
+    },
+
+    /** 1104 卡包：只给持有实例，不带升级花费。 */
+    playerCards(): Promise<CardRow[]> {
+        return viaWsOrRest(Cmd.PLAYER_CARDS, {}, () => HttpClient.post('/api/player/cards', {}));
     },
 
     gachaPools(): Promise<GachaPool[]> {
-        return HttpClient.get('/api/gacha/pools');
+        return viaWsOrRest(Cmd.GACHA_POOLS, {}, () => HttpClient.get('/api/gacha/pools'));
     },
 
     gachaDraw(poolId: number, count: 1 | 10): Promise<GachaResult> {
-        return HttpClient.post('/api/gacha/draw', { poolId, count });
+        return viaWsOrRest(Cmd.GACHA_DRAW, { poolId, count }, () =>
+            HttpClient.post('/api/gacha/draw', { poolId, count }));
     },
 
-    upgradeCard(cardUid: number): Promise<{ level: number; cost: number; power: number }> {
-        return HttpClient.post('/api/card/upgrade', { cardUid });
+    upgradeCard(cardUid: number): Promise<UpgradeCardResult> {
+        return viaWsOrRest(Cmd.CARD_UPGRADE, { cardUid }, () =>
+            HttpClient.post('/api/card/upgrade', { cardUid }));
     },
 
-    formation(): Promise<{ slots: (number | string | null)[] }> {
-        return HttpClient.get('/api/formation', { type: 'MAIN' });
+    formation(): Promise<FormationResult> {
+        return viaWsOrRest(Cmd.FORMATION_GET, { type: 'MAIN' }, () =>
+            HttpClient.get('/api/formation', { type: 'MAIN' }));
     },
 
-    saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
-        return HttpClient.post('/api/formation/save', { type: 'MAIN', slots });
+    saveFormation(slots: (number | string | null)[]): Promise<FormationResult> {
+        return viaWsOrRest(Cmd.FORMATION_SAVE, { type: 'MAIN', slots }, () =>
+            HttpClient.post('/api/formation/save', { type: 'MAIN', slots }));
     },
 
     guide(): Promise<GuideState> {
-        return HttpClient.get('/api/guide');
+        return viaWsOrRest(Cmd.GUIDE_STATE, {}, () => HttpClient.get('/api/guide'));
     },
 
     guideStep(guideId: number): Promise<GuideState> {
-        return HttpClient.post('/api/guide/step', { guideId });
+        return viaWsOrRest(Cmd.GUIDE_STEP, { guideId }, () =>
+            HttpClient.post('/api/guide/step', { guideId }));
     },
 
     mainTask(): Promise<MainTask> {
-        return HttpClient.get('/api/task/main');
+        return viaWsOrRest(Cmd.TASK_MAIN, {}, () => HttpClient.get('/api/task/main'));
     },
 
-    claimMainTask(): Promise<{ rewards: { key: string; count: number }[]; next: MainTask }> {
-        return HttpClient.post('/api/task/main/claim', {});
+    claimMainTask(): Promise<TaskClaimResult> {
+        return viaWsOrRest(Cmd.TASK_MAIN_CLAIM, {}, () =>
+            HttpClient.post('/api/task/main/claim', {}));
     },
 
     idle(): Promise<IdleInfo> {
-        return HttpClient.get('/api/idle');
+        return viaWsOrRest(Cmd.IDLE_INFO, {}, () => HttpClient.get('/api/idle'));
     },
 
-    idleClaim(): Promise<{ rewards: { key: string; count: number }[] }> {
-        return HttpClient.post('/api/idle/claim', {});
+    idleClaim(): Promise<IdleResult> {
+        return viaWsOrRest(Cmd.IDLE_CLAIM, {}, () => HttpClient.post('/api/idle/claim', {}));
     },
 
-    idleQuick(): Promise<{ rewards: { key: string; count: number }[]; free: boolean }> {
-        return HttpClient.post('/api/idle/quick', {});
+    idleQuick(): Promise<IdleResult> {
+        return viaWsOrRest(Cmd.IDLE_QUICK, {}, () => HttpClient.post('/api/idle/quick', {}));
+    },
+
+    /** 1100 埋点：WS 从握手属性补 player/server；REST 仍按旧契约显式带 token。 */
+    track(events: TrackEvent[], clientVersion: string): Promise<TrackResult> {
+        return viaWsOrRest(Cmd.TRACK, { events, clientVersion }, () =>
+            HttpClient.post('/api/track', { events, clientVersion, token: Session.token }));
+    },
+
+    /** 1101 背包：货币 + 道具。 */
+    bag(): Promise<BagResult> {
+        return viaWsOrRest(Cmd.BAG_QUERY, {}, () => HttpClient.post('/api/bag/query', {}));
+    },
+
+    /** 1102 资产流水：客诉排查入口。 */
+    assetLog(itemKey: string, limit = 50): Promise<AssetLogRow[]> {
+        return viaWsOrRest(Cmd.ASSET_LOG, { itemKey, limit }, () =>
+            HttpClient.post('/api/asset/log', {}, { itemKey, limit }));
     },
 
     sweep(stageId: number, times: number): Promise<SweepResult> {

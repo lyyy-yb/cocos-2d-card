@@ -165,7 +165,16 @@ export function encodeProtoBody(cmd: number, body: unknown): Uint8Array {
         throw new Error(`cmd=${cmd} 的 protobuf 契约未登记`);
     }
     const m = message(pair, 'request');
-    return new Uint8Array(m.encode(m.fromObject(body ?? {})).finish());
+    return new Uint8Array(m.encode(m.fromObject(adaptProtoRequest(cmd, body ?? {}))).finish());
+}
+
+/** 请求侧形状转换：九宫格在 proto 里是 repeated string，空位必须用 ''，不能用 null/number。 */
+function adaptProtoRequest(cmd: number, body: Record<string, unknown>): Record<string, unknown> {
+    if (cmd === 1080) {
+        const slots = Array.isArray(body.slots) ? body.slots : [];
+        return { ...body, slots: slots.map((slot) => (slot === null || slot === undefined ? '' : String(slot))) };
+    }
+    return body;
 }
 
 const TO_OBJECT_OPTIONS = { defaults: true, longs: Number, bytes: Uint8Array };
@@ -203,30 +212,229 @@ export function unwrapProtoFrame<T>(cmd: number, frame: Frame): T {
  * 只做“形状换算”，不做任何数值/资产/战斗计算。
  */
 function adaptProtoResponse(cmd: number, data: unknown): unknown {
-    if (cmd === 1010) {
-        return (data as { servers?: unknown[] }).servers ?? [];
-    }
-    if (cmd === 1013) {
-        const p = data as { wallet?: Record<string, number> };
-        return { ...p, wallet: p.wallet ?? {} };
-    }
-    if (cmd === 1060) {
-        return adaptChallenge(data as ProtoChallengeResponse);
-    }
-    if (cmd === 1061) {
-        const s = data as ProtoSweepResponse;
-        const balances: Record<string, number> = {};
-        for (const item of s.balances) {
-            balances[item.key] = item.value;
+    switch (cmd) {
+        case 1010:
+            return (data as { servers?: unknown[] }).servers ?? [];
+        case 1013: {
+            const p = data as { wallet?: Record<string, number> };
+            return { ...p, wallet: p.wallet ?? {} };
         }
-        return {
-            stageId: s.stageId,
-            times: s.times,
-            rewards: s.rewards.map((r) => ({ key: r.itemKey, count: r.amount })),
-            balances,
-        };
+        case 1020:
+            return adaptMainTask(data as ProtoTaskMain);
+        case 1021: {
+            const r = data as ProtoTaskClaim;
+            return {
+                taskId: r.taskId,
+                rewards: protoRewards(r.rewards),
+                balances: protoBalances(r.balances),
+                next: adaptMainTask(r.next),
+            };
+        }
+        case 1030:
+            return (data as { pools?: ProtoGachaPool[] }).pools?.map(adaptGachaPool) ?? [];
+        case 1031: {
+            const r = data as ProtoGachaDraw;
+            return {
+                poolId: r.poolId,
+                results: r.results.map((row) => ({
+                    roleId: row.roleId,
+                    rarity: row.rarity,
+                    cardUid: row.cardUid,
+                    guarantee: row.guarantee === '' ? null : row.guarantee,
+                })),
+                balances: protoBalances(r.balances),
+                pityCounter: r.pityCounter,
+                pityRemaining: r.pityRemaining,
+            };
+        }
+        case 1040:
+            return adaptIdleInfo(data as ProtoIdleInfo);
+        case 1041:
+        case 1042: {
+            const r = data as ProtoIdleResult;
+            return {
+                free: r.free,
+                seconds: r.seconds,
+                rewards: protoRewards(r.rewards),
+                balances: protoBalances(r.balances),
+            };
+        }
+        case 1050:
+            return (data as { cards?: ProtoCard[] }).cards?.map((row) => adaptCard(row, true)) ?? [];
+        case 1051: {
+            const r = data as ProtoCardUpgrade;
+            return {
+                cardUid: r.cardUid,
+                level: r.level,
+                cost: r.cost,
+                nextCost: r.nextCost === -1 ? null : r.nextCost,
+                balances: protoBalances(r.balances),
+                power: r.power,
+            };
+        }
+        case 1060:
+            return adaptChallenge(data as ProtoChallengeResponse);
+        case 1061: {
+            const s = data as ProtoSweepResponse;
+            return {
+                stageId: s.stageId,
+                times: s.times,
+                rewards: protoRewards(s.rewards),
+                balances: protoBalances(s.balances),
+            };
+        }
+        case 1080:
+        case 1081: {
+            const r = data as ProtoFormation;
+            return { type: r.type, slots: r.slots.map(protoSlot), power: r.power };
+        }
+        case 1090: {
+            const r = data as ProtoGuideState;
+            return { features: r.features, pending: firstGuideId(r.pending) };
+        }
+        case 1091: {
+            const r = data as ProtoGuideState;
+            return { features: r.features, pending: firstGuideId(r.pending) };
+        }
+        case 1100:
+            return { accepted: (data as { accepted: number }).accepted };
+        case 1101: {
+            const r = data as ProtoBag;
+            return {
+                wallet: protoWallet(r.wallet),
+                items: (r.items ?? []).map((row) => ({ item_key: row.itemKey, count: row.count })),
+            };
+        }
+        case 1102:
+            return (data as { rows?: ProtoAssetLogRow[] }).rows?.map((row) => ({
+                item_key: row.itemKey,
+                delta: row.delta,
+                balance_before: row.balanceBefore,
+                balance: row.balance,
+                reason: row.reason,
+                rid: row.rid === '' ? null : row.rid,
+                created_at: millisToLocalIso(row.createdAt),
+            })) ?? [];
+        case 1103: {
+            const r = data as Record<string, number | string>;
+            return { ...r };
+        }
+        case 1104:
+            return (data as { cards?: ProtoCard[] }).cards?.map((row) => adaptCard(row, false)) ?? [];
+        case 1105:
+            return adaptLord(data as ProtoLord);
+        default:
+            return data;
     }
-    return data;
+}
+
+type AnyRec = Record<string, any>;
+
+function protoRewards(rows: ProtoReward[] = []): { key: string; count: number }[] {
+    return rows.map((row) => ({ key: row.itemKey, count: row.amount }));
+}
+
+function protoBalances(rows: ProtoBalance[] = []): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const row of rows) {
+        out[row.key] = row.value;
+    }
+    return out;
+}
+
+function protoWallet(row?: ProtoWallet): Record<string, number> {
+    return row ? { coin: row.coin, silver: row.silver, stamina: row.stamina, diamond: row.diamond } : {};
+}
+
+function adaptMainTask(raw: ProtoTaskMain): unknown {
+    return {
+        allDone: raw.allDone,
+        // proto 用 -1 表示 allDone；REST 的 allDone=true 时 taskId 是 null
+        taskId: raw.allDone || raw.taskId === -1 ? null : raw.taskId,
+        order: raw.order,
+        total: raw.total,
+        descTerm: raw.descTerm,
+        cond: raw.cond,
+        target: raw.target,
+        progress: raw.progress,
+        goal: raw.goal,
+        completed: raw.completed,
+        rewards: protoRewards(raw.rewards),
+    };
+}
+
+function adaptGachaPool(raw: ProtoGachaPool): unknown {
+    return {
+        poolId: raw.poolId,
+        nameTerm: raw.nameTerm,
+        costKey: raw.costKey,
+        costSingle: raw.costSingle,
+        costTen: raw.costTen,
+        pityRarity: raw.pityRarity,
+        pityCount: raw.pityCount,
+        tenRarity: raw.tenRarity,
+        pityRemaining: raw.pityRemaining,
+        items: raw.items,
+    };
+}
+
+function adaptIdleInfo(raw: ProtoIdleInfo): unknown {
+    return {
+        rateStageId: raw.rateStageId === -1 ? null : raw.rateStageId,
+        perHour: protoRewards(raw.perHour),
+        elapsedSeconds: raw.elapsedSeconds,
+        capSeconds: raw.capSeconds,
+        pending: protoRewards(raw.pending),
+        quickHours: raw.quickHours,
+        quickFreeLeft: raw.quickFreeLeft,
+        quickPaidLeft: raw.quickPaidLeft,
+        quickCoinCost: raw.quickCoinCost,
+        stamina: raw.stamina,
+        maxStamina: raw.maxStamina,
+        nextInSeconds: raw.nextInSeconds,
+    };
+}
+
+/** 卡包不给 upgrade_cost（proto 默认 0）；卡列表 REST/WS 都会给。 */
+function adaptCard(raw: ProtoCard, withUpgradeCost: boolean): unknown {
+    const out: AnyRec = {
+        card_uid: raw.cardUid,
+        role_id: raw.roleId,
+        level: raw.level,
+        star: raw.star,
+        chosen_camp: raw.chosenCamp === '' ? null : raw.chosenCamp,
+    };
+    if (withUpgradeCost) {
+        out.upgradeCost = raw.upgradeCost;
+    }
+    return out;
+}
+
+/** proto 阵容格子只能是 string：''=空位、'LORD'=君主、其它是 cardUid 文本。 */
+function protoSlot(value: string): number | string | null {
+    if (value === '') {
+        return null;
+    }
+    if (value === 'LORD') {
+        return value;
+    }
+    const uid = Number(value);
+    return Number.isSafeInteger(uid) ? uid : value;
+}
+
+function firstGuideId(rows: ProtoGuideFeature[] = []): number | null {
+    return rows.length > 0 ? rows[0].guideId : null;
+}
+
+function adaptLord(raw: ProtoLord): unknown {
+    return {
+        look_id: raw.lookId,
+        linked_card_uid: raw.linkedCardUid,
+        camp: raw.camp,
+        reset_count: raw.resetCount,
+        linkedProfession: raw.linkedProfession === '' ? null : raw.linkedProfession,
+        linkedLevel: raw.linkedLevel === -1 ? null : raw.linkedLevel,
+    };
 }
 
 interface ProtoReward {
@@ -237,6 +445,167 @@ interface ProtoReward {
 interface ProtoBalance {
     key: string;
     value: number;
+}
+
+interface ProtoWallet {
+    coin: number;
+    silver: number;
+    stamina: number;
+    diamond: number;
+}
+
+interface ProtoTaskMain {
+    allDone: boolean;
+    taskId: number;
+    order: number;
+    total: number;
+    descTerm: number;
+    cond: string;
+    target: number;
+    progress: number;
+    goal: number;
+    completed: boolean;
+    rewards: ProtoReward[];
+}
+
+interface ProtoTaskClaim {
+    taskId: number;
+    rewards: ProtoReward[];
+    balances: ProtoBalance[];
+    next: ProtoTaskMain;
+}
+
+interface ProtoGachaPoolItem {
+    roleId: number;
+    rarity: number;
+    weight: number;
+    percent: string;
+}
+
+interface ProtoGachaPool {
+    poolId: number;
+    nameTerm: number;
+    costKey: string;
+    costSingle: number;
+    costTen: number;
+    pityRarity: number;
+    pityCount: number;
+    tenRarity: number;
+    pityRemaining: number;
+    items: ProtoGachaPoolItem[];
+}
+
+interface ProtoGachaDraw {
+    poolId: number;
+    results: {
+        roleId: number;
+        rarity: number;
+        cardUid: number;
+        guarantee: string;
+    }[];
+    balances: ProtoBalance[];
+    pityCounter: number;
+    pityRemaining: number;
+}
+
+interface ProtoIdleReward {
+    itemKey: string;
+    amount: number;
+}
+
+interface ProtoIdleInfo {
+    stamina: number;
+    maxStamina: number;
+    nextInSeconds: number;
+    rateStageId: number;
+    perHour: ProtoIdleReward[];
+    elapsedSeconds: number;
+    capSeconds: number;
+    pending: ProtoIdleReward[];
+    quickHours: number;
+    quickFreeLeft: number;
+    quickPaidLeft: number;
+    quickCoinCost: number;
+}
+
+interface ProtoIdleResult {
+    free: boolean;
+    seconds: number;
+    rewards: ProtoReward[];
+    balances: ProtoBalance[];
+}
+
+interface ProtoCard {
+    cardUid: number;
+    roleId: number;
+    level: number;
+    star: number;
+    chosenCamp: string;
+    upgradeCost: number;
+}
+
+interface ProtoCardUpgrade {
+    cardUid: number;
+    level: number;
+    cost: number;
+    nextCost: number;
+    balances: ProtoBalance[];
+    power: number;
+}
+
+interface ProtoFormation {
+    type: string;
+    slots: string[];
+    power?: number;
+}
+
+interface ProtoGuideFeature {
+    guideId: number;
+    feature: string;
+    open: boolean;
+    stageId: number;
+    nameTerm: number;
+    descTerm: number;
+    tab: string;
+    acked: boolean;
+}
+
+interface ProtoGuideState {
+    features: ProtoGuideFeature[];
+    pending: ProtoGuideFeature[];
+}
+
+interface ProtoBag {
+    wallet: ProtoWallet;
+    items: { itemKey: string; count: number }[];
+}
+
+interface ProtoAssetLogRow {
+    itemKey: string;
+    delta: number;
+    balanceBefore: number;
+    balance: number;
+    reason: string;
+    rid: string;
+    createdAt: number;
+}
+
+interface ProtoLord {
+    lookId: number;
+    linkedCardUid: number;
+    camp: string;
+    breakthrough: number;
+    resetCount: number;
+    linkedProfession: string;
+    linkedLevel: number;
+}
+
+/** proto 传毫秒；REST/Jackson 的 LocalDateTime 是本地 ISO 字符串（无时区），迁移期间保持旧形状。 */
+function millisToLocalIso(ms: number): string {
+    const d = new Date(ms);
+    const pad = (n: number, size = 2): string => String(n).padStart(size, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+        + `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 /** MiniMax 0a-7 的阶段 0 战报 proto 形状（动态字段行，保序）。 */

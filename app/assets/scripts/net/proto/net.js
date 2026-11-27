@@ -15562,7 +15562,7 @@ $root.net = (function() {
          * @property {number|null} [roleId] GachaResult roleId
          * @property {number|null} [rarity] GachaResult rarity
          * @property {number|Long|null} [cardUid] GachaResult cardUid
-         * @property {boolean|null} [guarantee] GachaResult guarantee
+         * @property {string|null} [guarantee] GachaResult guarantee
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
          */
 
@@ -15620,11 +15620,11 @@ $root.net = (function() {
 
         /**
          * GachaResult guarantee.
-         * @member {boolean} guarantee
+         * @member {string} guarantee
          * @memberof net.GachaResult
          * @instance
          */
-        GachaResult.prototype.guarantee = false;
+        GachaResult.prototype.guarantee = "";
 
         /**
          * Creates a new GachaResult instance using the specified properties.
@@ -15664,8 +15664,8 @@ $root.net = (function() {
                 writer.uint32(/* id 2, wireType 0 =*/16).int32(message.rarity);
             if (message.cardUid != null && $Object.hasOwnProperty.call(message, "cardUid") && (typeof message.cardUid === "object" ? message.cardUid.low || message.cardUid.high : message.cardUid !== 0))
                 writer.uint32(/* id 3, wireType 0 =*/24).int64(message.cardUid);
-            if (message.guarantee != null && $Object.hasOwnProperty.call(message, "guarantee") && message.guarantee !== false)
-                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.guarantee);
+            if (message.guarantee != null && $Object.hasOwnProperty.call(message, "guarantee") && message.guarantee !== "")
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.guarantee);
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                 for (var i = 0; i < message.$unknowns.length; ++i)
                     writer.raw(message.$unknowns[i]);
@@ -15751,9 +15751,9 @@ $root.net = (function() {
                         continue;
                     }
                 case 4: {
-                        if (wireType !== 0)
+                        if (wireType !== 2)
                             break;
-                        if (value = reader.bool())
+                        if ((value = reader.stringVerify()).length)
                             message.guarantee = value;
                         else
                             delete message.guarantee;
@@ -15817,8 +15817,8 @@ $root.net = (function() {
                 if (!$util.isInteger(message.cardUid) && !(message.cardUid && $util.isInteger(message.cardUid.low) && $util.isInteger(message.cardUid.high)))
                     return "cardUid: integer|Long expected";
             if (message.guarantee != null && $Object.hasOwnProperty.call(message, "guarantee"))
-                if (typeof message.guarantee !== "boolean")
-                    return "guarantee: boolean expected";
+                if (!$util.isString(message.guarantee))
+                    return "guarantee: string expected";
             return null;
         };
 
@@ -15857,8 +15857,8 @@ $root.net = (function() {
                     else if (typeof object.cardUid === "object")
                         message.cardUid = new $util.LongBits(object.cardUid.low >>> 0, object.cardUid.high >>> 0).toNumber();
             if (object.guarantee != null)
-                if (object.guarantee)
-                    message.guarantee = $Boolean(object.guarantee);
+                if (typeof object.guarantee !== "string" || object.guarantee.length)
+                    message.guarantee = $String(object.guarantee);
             return message;
         };
 
@@ -15887,7 +15887,7 @@ $root.net = (function() {
                     object.cardUid = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
                 } else
                     object.cardUid = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
-                object.guarantee = false;
+                object.guarantee = "";
             }
             if (message.roleId != null && $Object.hasOwnProperty.call(message, "roleId"))
                 object.roleId = message.roleId;
@@ -17724,6 +17724,7 @@ $root.net = (function() {
          * Properties of a GuideStepResponse.
          * @typedef {Object} net.GuideStepResponse.$Properties
          * @property {Array.<net.GuideFeature.$Properties>|null} [features] GuideStepResponse features
+         * @property {Array.<net.GuideFeature.$Properties>|null} [pending] GuideStepResponse pending
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
          */
 
@@ -17750,6 +17751,7 @@ $root.net = (function() {
          */
         var GuideStepResponse = function (properties) {
             this.features = [];
+            this.pending = [];
             if (properties)
                 for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -17763,6 +17765,14 @@ $root.net = (function() {
          * @instance
          */
         GuideStepResponse.prototype.features = $util.emptyArray;
+
+        /**
+         * GuideStepResponse pending.
+         * @member {Array.<net.GuideFeature.$Properties>} pending
+         * @memberof net.GuideStepResponse
+         * @instance
+         */
+        GuideStepResponse.prototype.pending = $util.emptyArray;
 
         /**
          * Creates a new GuideStepResponse instance using the specified properties.
@@ -17799,6 +17809,9 @@ $root.net = (function() {
             if (message.features != null && message.features.length)
                 for (var i = 0; i < message.features.length; ++i)
                     $root.net.GuideFeature.encode(message.features[i], writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+            if (message.pending != null && message.pending.length)
+                for (var i = 0; i < message.pending.length; ++i)
+                    $root.net.GuideFeature.encode(message.pending[i], writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                 for (var i = 0; i < message.$unknowns.length; ++i)
                     writer.raw(message.$unknowns[i]);
@@ -17864,6 +17877,14 @@ $root.net = (function() {
                         message.features.push($root.net.GuideFeature.decode(reader, reader.size(), $undefined, _depth + 1));
                         continue;
                     }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.pending && message.pending.length))
+                            message.pending = [];
+                        message.pending.push($root.net.GuideFeature.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
                 }
                 reader.skipType(wireType, _depth, tag);
                 if (!reader.discardUnknown) {
@@ -17921,6 +17942,15 @@ $root.net = (function() {
                         return "features." + error;
                 }
             }
+            if (message.pending != null && $Object.hasOwnProperty.call(message, "pending")) {
+                if (!$Array.isArray(message.pending))
+                    return "pending: array expected";
+                for (var i = 0; i < message.pending.length; ++i) {
+                    var error = $root.net.GuideFeature.verify(message.pending[i], _depth + 1);
+                    if (error)
+                        return "pending." + error;
+                }
+            }
             return null;
         };
 
@@ -17952,6 +17982,16 @@ $root.net = (function() {
                     message.features[i] = $root.net.GuideFeature.fromObject(object.features[i], _depth + 1);
                 }
             }
+            if (object.pending) {
+                if (!$Array.isArray(object.pending))
+                    throw $TypeError(".net.GuideStepResponse.pending: array expected");
+                message.pending = $Array(object.pending.length);
+                for (var i = 0; i < object.pending.length; ++i) {
+                    if (!$util.isObject(object.pending[i]))
+                        throw $TypeError(".net.GuideStepResponse.pending: object expected");
+                    message.pending[i] = $root.net.GuideFeature.fromObject(object.pending[i], _depth + 1);
+                }
+            }
             return message;
         };
 
@@ -17972,12 +18012,19 @@ $root.net = (function() {
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
             var object = {};
-            if (options.arrays || options.defaults)
+            if (options.arrays || options.defaults) {
                 object.features = [];
+                object.pending = [];
+            }
             if (message.features && message.features.length) {
                 object.features = $Array(message.features.length);
                 for (var j = 0; j < message.features.length; ++j)
                     object.features[j] = $root.net.GuideFeature.toObject(message.features[j], options, _depth + 1);
+            }
+            if (message.pending && message.pending.length) {
+                object.pending = $Array(message.pending.length);
+                for (var j = 0; j < message.pending.length; ++j)
+                    object.pending[j] = $root.net.GuideFeature.toObject(message.pending[j], options, _depth + 1);
             }
             return object;
         };

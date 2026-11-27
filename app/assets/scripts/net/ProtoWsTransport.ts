@@ -11,11 +11,7 @@ const TICKET_PREFIX = 'ticket.';
 
 /**
  * WS 迁移批次。这里是**客户端路由表**，不是“proto 里有没有 message”。
- * 只有服务端网关真正接入的 cmd 才允许走 WS；否则 proto 可编解码但会收到 50100。
- *
- * - B1（live）：0a-7 已上线的读接口 + 战斗链路。
- * - B2~B5：契约已备，等 0a 网关逐批上线；上线后把状态改成 live，再把 GameApi
- *   对应方法的 fallback 换成 viaWsOrRest（或直接通过 helper 自动启用）。
+ * 服务端 0a-7 已完成除 5 个有意留 REST 外的全部业务 cmd；每批都可以翻 live。
  */
 export interface WsMigrationBatch {
     id: number;
@@ -40,13 +36,13 @@ export const WS_MIGRATION_BATCHES: WsMigrationBatch[] = [
     {
         id: 2,
         name: '卡牌 + 招募',
-        status: 'ready',
+        status: 'live',
         cmds: [Cmd.CARD_LIST, Cmd.CARD_UPGRADE, Cmd.GACHA_POOLS, Cmd.GACHA_DRAW],
     },
     {
         id: 3,
         name: '任务 + 挂机 + 引导',
-        status: 'ready',
+        status: 'live',
         cmds: [
             Cmd.TASK_MAIN,
             Cmd.TASK_MAIN_CLAIM,
@@ -60,16 +56,19 @@ export const WS_MIGRATION_BATCHES: WsMigrationBatch[] = [
     {
         id: 4,
         name: '建号 + 君主 + 阵容',
-        status: 'ready',
-        cmds: [Cmd.PLAYER_INIT, Cmd.PLAYER_LORD, Cmd.FORMATION_SAVE, Cmd.FORMATION_GET],
+        status: 'live',
+        cmds: [Cmd.PLAYER_INIT, Cmd.PLAYER_LORD, Cmd.FORMATION_SAVE, Cmd.FORMATION_GET, Cmd.PLAYER_CARDS],
     },
     {
         id: 5,
         name: '背包 + 流水 + 埋点',
-        status: 'pending',
+        status: 'live',
         cmds: [Cmd.TRACK, Cmd.BAG_QUERY, Cmd.ASSET_LOG],
     },
 ];
+
+/** 有意留 REST 的 5 个：1001 版本 / 1002 健康 / 1011 登录 / 1012 实名 / 1014 登出。 */
+export const REST_ONLY_CMDS = [1001, 1002, 1011, 1012, 1014] as const;
 
 const LIVE_WS_CMDS = new Set<number>(
     WS_MIGRATION_BATCHES.filter((b) => b.status === 'live').flatMap((b) => b.cmds),
@@ -100,20 +99,19 @@ interface WsTicketEnvelope {
  * 长效 token 不进 URL；ticket 用后即焚。未迁移 cmd 由服务端回 50100，客户端显式抛错。
  */
 export class ProtoWsTransport {
-    /** 换票并建立连接；重复调用会关闭旧连接。 */
+    /** 每次建连/重连都换新票；重复调用会关闭旧连接。 */
     async connect(url = NetworkConfig.wsUrl): Promise<void> {
         if (!url) {
             throw new Error('缺少 wsUrl（client.json / SG_WS_URL）');
         }
-        const ticket = await this.ticket();
         wsClient.configure(new ProtobufCodec());
-        await wsClient.connect(url, [WS_SUBPROTOCOL, TICKET_PREFIX + ticket]);
+        await wsClient.connect(url, [], async () => this.protocolsWithTicket());
     }
 
     /** 不换票直连，仅测试/调试使用；生产/联调入口用 {@link connect}。 */
     async connectWithTicket(url: string, ticket: string): Promise<void> {
         wsClient.configure(new ProtobufCodec());
-        await wsClient.connect(url, [WS_SUBPROTOCOL, TICKET_PREFIX + ticket]);
+        await wsClient.connect(url, await this.protocolsWithTicket(ticket));
     }
 
     request<T>(cmd: number, body: unknown): Promise<T> {
@@ -135,6 +133,12 @@ export class ProtoWsTransport {
 
     get connected(): boolean {
         return wsClient.connected;
+    }
+
+    /** 初始握手与每次重连都用新的子协议参数。 */
+    private async protocolsWithTicket(explicitTicket?: string): Promise<string[]> {
+        const ticket = explicitTicket ?? await this.ticket();
+        return [WS_SUBPROTOCOL, TICKET_PREFIX + ticket];
     }
 
     /** HTTPS 换一次性票据；必须已通过 GameApi.login 写入 AuthToken。 */
