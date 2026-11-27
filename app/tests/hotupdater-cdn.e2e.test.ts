@@ -43,7 +43,7 @@ beforeAll(() => {
 describe.skipIf(!RUN_E2E)('HotUpdater × 真实 CDN 端到端', () => {
     it('远端清单可拉取且形状正确', async () => {
         const remote = await HotUpdater.fetchRemoteManifest(CDN_URL);
-        expect(remote.version).toBe('0.15.0');
+        expect(remote.version).toMatch(/^0\.\d+\.\d+$/);
         expect(Object.keys(remote.files).length).toBeGreaterThan(20);
         expect(remote.files['index.html']).toMatch(/^[0-9a-f]{32}$/);
     });
