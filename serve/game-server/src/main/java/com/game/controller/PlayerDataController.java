@@ -13,6 +13,7 @@ import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -88,7 +89,7 @@ public class PlayerDataController {
 
     /** 玩家背包：货币 + 道具。 */
     @PostMapping("/bag/query")
-    public ApiResponse<Map<String, Object>> bag(@RequestParam(name = "token") String token) {
+    public ApiResponse<Map<String, Object>> bag(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(
                 () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
 
@@ -101,7 +102,7 @@ public class PlayerDataController {
     /** 资产流水：客诉排查入口，倒序返回。 */
     @PostMapping("/asset/log")
     public ApiResponse<List<Map<String, Object>>> assetLog(
-            @RequestParam(name = "token") String token,
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestParam(name = "itemKey") String itemKey,
             @RequestParam(name = "limit", defaultValue = "50") int limit) {
         AuthService.Session s = auth.authenticate(token).orElseThrow(

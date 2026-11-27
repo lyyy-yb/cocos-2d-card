@@ -93,6 +93,9 @@ public class AuthService {
         // 那个窗口里两个设备能同时操作同一个号。
         kickOldSessions(playerId);
         String token = issueToken(accountId, playerId, serverId);
+        // 会话起点必须在这里落一次：没有它，在线时长永远不会被累计，
+        // 防沉迷的每日配额也就永远触发不了（详见 PlaytimeGuardService）。
+        playtime.beginSession(playerId);
         return Map.of(
                 "accountId", accountId,
                 "playerId", playerId,
@@ -164,22 +167,11 @@ public class AuthService {
             return;
         }
         session.ifPresent(s -> {
-            long minutes = minutesSinceSessionStart(s.playerId());
-            playtime.endSession(s.playerId(), minutes);
+            // 时长由防沉迷服务自己按业务时钟算，调用方不再自己算一遍
+            // （两套口径差几分钟没人说得清，最后谁也说不清超时那会儿玩了多久）。
+            playtime.endSession(s.playerId());
             jdbc.update("DELETE FROM session WHERE token = ?", token);
         });
-    }
-
-    private long minutesSinceSessionStart(long playerId) {
-        // 同上：0 行时 queryForObject 会抛异常，"没开过会话"是正常情况
-        java.sql.Timestamp start = jdbc.query(
-                "SELECT session_start FROM player_playtime WHERE player_id = ? AND stat_date = CURDATE()",
-                rs -> rs.next() ? rs.getTimestamp(1) : null, playerId);
-        if (start == null) {
-            return 0;
-        }
-        return Math.max(0, java.time.Duration.between(
-                start.toLocalDateTime(), LocalDateTime.now()).toMinutes());
     }
 
     /**

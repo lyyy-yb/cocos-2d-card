@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -46,7 +46,7 @@ public class CardController {
     }
 
     @GetMapping("/api/card/list")
-    public ApiResponse<List<Map<String, Object>>> list(@RequestParam(name = "token") String token) {
+    public ApiResponse<List<Map<String, Object>>> list(@RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = session(token);
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> row : players.cardsOf(s.playerId())) {
@@ -59,7 +59,7 @@ public class CardController {
 
     /** 升 1 级。请求体 {@code {rid, cardUid}}；同 rid 重放返回同一结果，不会重复扣银两。 */
     @PostMapping("/api/card/upgrade")
-    public ApiResponse<Map<String, Object>> upgrade(@RequestParam(name = "token") String token,
+    public ApiResponse<Map<String, Object>> upgrade(@RequestHeader(name = "X-Auth-Token", required = false) String token,
                                                    @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         Object rid = body == null ? null : body.get("rid");
@@ -77,10 +77,10 @@ public class CardController {
         }
         try {
             Map<String, Object> data = cards.upgrade(s.playerId(), ((Number) uid).longValue(), r);
-            idem.complete(r, EP_UPGRADE, codec.write(data));
+            idem.complete(r, EP_UPGRADE, s.playerId(), codec.write(data));
             return ApiResponse.ok(r, data);
         } catch (RuntimeException e) {
-            idem.release(r, EP_UPGRADE);
+            idem.release(r, EP_UPGRADE, s.playerId());
             throw e;
         }
     }

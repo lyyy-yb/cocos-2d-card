@@ -2,6 +2,7 @@ package com.game.biz;
 
 import com.game.common.BizException;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>对应 S0 验收项：「同一 rid 连发 10 次，资产只变一次」。
  *
+ * <p><b>幂等键是 (player_id, rid)</b>：所以这里的每一笔都必须挂在某个真实玩家下，
+ * 不能再传 {@code null}。跨玩家复复复用的负向用例见 {@link IdempotentNegativeTest}。
+ *
  * <p>{@code game.config-dir} 必须显式给：默认的 {@code ../shared-config} 是相对
  * 打包后的启动目录算的，而测试的工作目录是 {@code serve/game-server}，会找不到表。
  */
@@ -40,6 +44,14 @@ class IdempotentIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    /** 本次测试用的玩家：幂等必须挂在真实玩家下。 */
+    private long player;
+
+    @BeforeEach
+    void loginPlayer() {
+        player = newPlayer();
+    }
+
     // ------------------------------------------------------------ 幂等
 
     @Test
@@ -48,15 +60,15 @@ class IdempotentIntegrationTest {
         String rid = newRid("once");
         String endpoint = "/api/test/echo";
 
-        IdempotentService.Claim first = idem.claim(rid, endpoint, null);
+        IdempotentService.Claim first = idem.claim(rid, endpoint, player);
         assertTrue(first.fresh(), "第一次必须是 fresh");
 
-        IdempotentService.Claim second = idem.claim(rid, endpoint, null);
+        IdempotentService.Claim second = idem.claim(rid, endpoint, player);
         assertFalse(second.fresh(), "同一 rid 第二次不能再是 fresh，否则就是重复执行");
 
-        idem.complete(rid, endpoint, "{\"ok\":1}");
+        idem.complete(rid, endpoint, player, "{\"ok\":1}");
 
-        IdempotentService.Claim third = idem.claim(rid, endpoint, null);
+        IdempotentService.Claim third = idem.claim(rid, endpoint, player);
         assertFalse(third.fresh(), "完成后重放仍应是 fresh=false");
         assertEquals("{\"ok\":1}", third.cachedResponse(), "应回放上次响应，而不是重新执行");
     }
@@ -65,7 +77,7 @@ class IdempotentIntegrationTest {
     @DisplayName("rid 为空直接拒绝，不自动生成")
     void emptyRidIsRejected() {
         BizException e = assertThrows(BizException.class,
-                () -> idem.claim(null, "/api/test/echo", null));
+                () -> idem.claim(null, "/api/test/echo", player));
         assertTrue(e.getMessage().contains("rid"),
                 "报错要说清是 rid 的问题，实际: " + e.getMessage());
     }
@@ -76,24 +88,24 @@ class IdempotentIntegrationTest {
         String rid = newRid("retry");
         String endpoint = "/api/test/echo";
 
-        assertTrue(idem.claim(rid, endpoint, null).fresh());
-        idem.release(rid, endpoint);
-        assertTrue(idem.claim(rid, endpoint, null).fresh(),
+        assertTrue(idem.claim(rid, endpoint, player).fresh());
+        idem.release(rid, endpoint, player);
+        assertTrue(idem.claim(rid, endpoint, player).fresh(),
                 "释放后应能重新占用，否则失败的请求永远重试不了");
-        idem.release(rid, endpoint);
+        idem.release(rid, endpoint, player);
     }
 
     @Test
-    @DisplayName("同 rid 打到不同接口视为不同请求")
-    void sameRidDifferentEndpoint() {
+    @DisplayName("同一 rid 打到不同接口算同一笔请求（rid 是请求号，不含接口名）")
+    void sameRidDifferentEndpointIsSameRequest() {
         String rid = newRid("ep");
 
-        assertTrue(idem.claim(rid, "/api/test/a", null).fresh());
-        assertTrue(idem.claim(rid, "/api/test/b", null).fresh(),
-                "不同接口用同一个 rid 不该互相阻塞");
+        assertTrue(idem.claim(rid, "/api/test/a", player).fresh());
+        IdempotentService.Claim second = idem.claim(rid, "/api/test/b", player);
+        assertFalse(second.fresh(),
+                "同一 rid 换接口仍是同一笔请求，不能再拿到执行权");
 
-        idem.release(rid, "/api/test/a");
-        idem.release(rid, "/api/test/b");
+        idem.release(rid, "/api/test/a", player);
     }
 
     @Test
@@ -104,12 +116,12 @@ class IdempotentIntegrationTest {
 
         int freshCount = 0;
         for (int i = 0; i < 10; i++) {
-            if (idem.claim(rid, endpoint, null).fresh()) {
+            if (idem.claim(rid, endpoint, player).fresh()) {
                 freshCount++;
             }
         }
         assertEquals(1, freshCount, "连发 10 次只能有 1 次拿到执行权，实际 " + freshCount + " 次");
-        idem.release(rid, endpoint);
+        idem.release(rid, endpoint, player);
     }
 
     // ------------------------------------------------------------ 登录
@@ -180,6 +192,11 @@ class IdempotentIntegrationTest {
     }
 
     // ------------------------------------------------------------ 辅助
+
+    private long newPlayer() {
+        Map<String, Object> r = auth.login(null, seedServer(), true);
+        return ((Number) r.get("playerId")).longValue();
+    }
 
     private static String newRid(String prefix) {
         return "itest_" + prefix + "_" + System.nanoTime();

@@ -1,10 +1,10 @@
 {
-  "version": 19,
-  "configVersion": "0.18.0",
-  "sqlVersion": 11,
-  "clientVersion": "0.14.0",
+  "version": 20,
+  "configVersion": "0.19.0",
+  "sqlVersion": 12,
+  "clientVersion": "0.15.0",
   "minClientVersion": "0.1.0",
-  "generatedAt": "2026-10-15T22:00:00+08:00",
+  "generatedAt": "2026-11-27T15:30:00+08:00",
   "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。",
   "tables": {
     "person": {
@@ -33,7 +33,7 @@
     },
     "const": {
       "file": "const.json",
-      "rows": 52
+      "rows": 55
     },
     "chapter": {
       "file": "chapter.json",

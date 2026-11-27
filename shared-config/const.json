@@ -23,6 +23,7 @@
     { "key": "formation.lord_must_present", "value": 1, "type": "int", "desc": "君主是否必上阵（1=是）" },
 
     { "key": "idempotency.ttl_seconds", "value": 600, "type": "int", "desc": "rid 幂等记录保留时长，覆盖客户端重试窗口即可" },
+    { "key": "idempotency.processing_timeout_seconds", "value": 600, "type": "int", "desc": "幂等记录停在「处理中」超过这个秒数即视为上一笔已崩，允许新请求接管" },
     { "key": "session.ttl_seconds", "value": 604800, "type": "int", "desc": "会话有效期 7 天，配合滑动过期" },
     { "key": "session.slide_refresh_ratio", "value": 2, "type": "int", "desc": "剩余寿命低于一半时滑动续期" },
 
@@ -31,6 +32,8 @@
     { "key": "minor.daily_recharge_limit", "value": 0, "type": "int", "desc": "未成年人单日充值限额（元）。0 表示按国家规定动态下发" },
     { "key": "minor.playtime_window_start", "value": 20, "type": "int", "desc": "未成年人仅允许游戏时段：起始小时" },
     { "key": "minor.playtime_window_end", "value": 21, "type": "int", "desc": "未成年人仅允许游戏时段：结束小时" },
+    { "key": "compliance.daily_minutes_adult", "value": 60, "type": "int", "desc": "成年人单日在线时长上限（分钟）。国家规定 1 小时，这里取同量级；接入国家防沉迷系统后以下发值为准" },
+    { "key": "compliance.daily_minutes_minor", "value": 30, "type": "int", "desc": "未成年人单日在线时长上限（分钟）" },
 
     { "key": "player.initial_silver", "value": 5000, "type": "long", "desc": "新角色初始银两" },
     { "key": "player.initial_coin", "value": 1500, "type": "long", "desc": "新角色初始元宝（软货币）" },
