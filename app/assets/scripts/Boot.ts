@@ -2,6 +2,7 @@ import { _decorator, Camera, Canvas, Color, Component, director, JsonAsset, Laye
     ResolutionPolicy, resources, UITransform, view } from 'cc';
 import { NetworkConfig } from './net/HttpClient';
 import { App } from './ui/App';
+import { installUiDemo } from './ui/demo/UiDemo';
 import { make, Palette } from './ui/Ui';
 
 const { ccclass } = _decorator;
@@ -26,11 +27,22 @@ export class Boot extends Component {
         // 工程级设置（项目设置面板）待编辑器手工步骤统一做，此处运行时兜底保持行为确定。
         view.setDesignResolutionSize(DESIGN_W, DESIGN_H, ResolutionPolicy.FIXED_WIDTH);
         const root = this.createCanvas();
+        // 0b-5 灰模验收：?demo=ui（浏览器 query / 原生可写 application.js 的 window.__UI_DEMO__）
+        // 直接进框架演示页，绕过登录与服务端——验收不阻塞在 0a 服务端上。
+        if (this.demoMode()) {
+            installUiDemo(root);
+            return;
+        }
         // 服务端地址由 sync-config 随包写入（真机不能用 127.0.0.1：那是手机自己）
         loadTable('client')
             .then((c) => { NetworkConfig.baseUrl = (c as { serverUrl: string }).serverUrl; })
             .catch(() => console.warn('[Boot] 缺少 client.json，使用默认服务端地址 ' + NetworkConfig.baseUrl))
             .then(() => new App(root, loadTable).start());
+    }
+
+    private demoMode(): boolean {
+        const g = globalThis as { __UI_DEMO__?: boolean; location?: { search: string } };
+        return g.__UI_DEMO__ === true || /(?:^|[?&])demo=ui(?:[&#]|$)/.test(g.location?.search ?? '');
     }
 
     private createCanvas(): Node {

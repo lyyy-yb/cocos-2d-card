@@ -1,0 +1,217 @@
+import { BlockInputEvents, Color, EventTouch, Node, UITransform } from 'cc';
+import { label, make, Palette, rect } from '../Ui';
+import { UIBase } from './UIBase';
+
+/**
+ * UI 层级与管理器（0b-5）。
+ *
+ * 层级（自下而上）：scene < main < full < popup < tip < guide < net
+ * - main 同时只显示一个（打开新的关旧的）——主界面是"一页 + 常驻 HUD"的形态；
+ * - full（功能页）是栈：closeTop 逐层回退，对应安卓返回键；
+ * - popup 弹模态遮罩，点遮罩 = closeTop；
+ * - tip 自动消失；guide/net 常驻最高层。
+ *
+ * 缓存策略：none（关即毁）/ visible（隐藏保活，复显走 onShow）/ always（常驻不卸）。
+ *
+ * 灰模阶段视图全部代码构建（ViewDef.build 直接建根节点）；Prefab 化后 build 里 load，
+ * 本管理器不感知差异。
+ */
+
+export type UILayer = 'scene' | 'main' | 'full' | 'popup' | 'tip' | 'guide' | 'net';
+
+const LAYER_ORDER: UILayer[] = ['scene', 'main', 'full', 'popup', 'tip', 'guide', 'net'];
+
+export interface ViewDef {
+    layer: UILayer;
+    /** none 关即毁；visible 隐藏保活；always 常驻 */
+    cache?: 'none' | 'visible' | 'always';
+    /** popup 层专用：模态遮罩，点遮罩关本页 */
+    modal?: boolean;
+    /** 构建页面：建根节点（建议铺满层）、挂到 root 上、返回 UIBase 实例（attachRoot 已调）。 */
+    build(root: Node, params: unknown): UIBase;
+}
+
+interface ViewInst {
+    route: string;
+    def: ViewDef;
+    view: UIBase;
+    hidden: boolean;
+}
+
+class UIManagerImpl {
+    private root: Node | null = null;
+    private layers = new Map<UILayer, Node>();
+    private defs = new Map<string, ViewDef>();
+    private opened = new Map<string, ViewInst>();
+    /** full/popup 的打开顺序栈（route），closeTop 用 */
+    private stack: string[] = [];
+    private currentMain: string | null = null;
+    private masks = new Map<string, Node>();
+
+    /** 引导/网络等全局层的可见性开关（演示/调试用）。 */
+    setLayerVisible(layer: UILayer, v: boolean): void {
+        const node = this.layers.get(layer);
+        if (node) {
+            node.active = v;
+        }
+    }
+
+    init(root: Node): void {
+        this.root = root;
+        const h = root.getComponent(UITransform)?.contentSize.height ?? 1334;
+        const w = root.getComponent(UITransform)?.contentSize.width ?? 750;
+        for (const layer of LAYER_ORDER) {
+            const n = make(`layer:${layer}`, root, w, h);
+            this.layers.set(layer, n);
+        }
+    }
+
+    register(route: string, def: ViewDef): void {
+        if (this.defs.has(route)) {
+            throw new Error(`UI 路由重复注册: ${route}`);
+        }
+        this.defs.set(route, def);
+    }
+
+    has(route: string): boolean {
+        return this.defs.has(route);
+    }
+
+    async open(route: string, params?: unknown): Promise<UIBase> {
+        const def = this.defs.get(route);
+        if (!def) {
+            throw new Error(`UI 路由未注册: ${route}`);
+        }
+        // 已打开：缓存复显或原样返回
+        const existing = this.opened.get(route);
+        if (existing && !existing.hidden) {
+            if (def.cache === 'visible' || def.cache === 'always') {
+                existing.view.onShow(params ?? null);
+            }
+            return existing.view;
+        }
+        if (existing && existing.hidden) {
+            existing.hidden = false;
+            existing.view.root.active = true;
+            existing.view.onShow(params ?? null);
+            return existing.view;
+        }
+
+        // main 层互斥：开新的关旧的
+        if (def.layer === 'main' && this.currentMain && this.currentMain !== route) {
+            this.close(this.currentMain);
+        }
+
+        const layerNode = this.layers.get(def.layer)!;
+        const viewRoot = make(`ui:${route}`, layerNode);
+        const t = viewRoot.addComponent(UITransform);
+        const lt = layerNode.getComponent(UITransform)!;
+        t.setContentSize(lt.contentSize.width, lt.contentSize.height);
+
+        const view = def.build(viewRoot, params ?? null);
+        if (!view.root) {
+            view.attachRoot(viewRoot);
+        }
+        view.openParams = params ?? null;
+        view.init(params ?? null);
+
+        const inst: ViewInst = { route, def, view, hidden: false };
+        this.opened.set(route, inst);
+
+        if (def.layer === 'main') {
+            this.currentMain = route;
+        }
+        if (def.layer === 'full' || def.layer === 'popup') {
+            this.stack.push(route);
+        }
+        if (def.modal) {
+            this.showMask(route, layerNode, viewRoot.getSiblingIndex());
+        }
+        return view;
+    }
+
+    close(route: string): void {
+        const inst = this.opened.get(route);
+        if (!inst) {
+            return;
+        }
+        const cache = inst.def.cache ?? 'none';
+        this.opened.delete(route);
+        this.stack = this.stack.filter((r) => r !== route);
+        this.hideMask(route);
+
+        if (inst.def.layer === 'main' && this.currentMain === route) {
+            this.currentMain = null;
+        }
+        if (cache === 'visible') {
+            inst.hidden = true;
+            inst.view.onHide();
+            inst.view.root.active = false;
+            this.opened.set(route, inst); // 留在表里等复显
+        } else if (cache === 'always') {
+            inst.hidden = true;
+            inst.view.onHide();
+            inst.view.root.active = false;
+            this.opened.set(route, inst);
+        } else {
+            inst.view.destroy();
+        }
+    }
+
+    /** 关闭最上层功能页/弹窗（安卓返回键）。返回是否消费了（还有可关的）。 */
+    closeTop(): boolean {
+        const top = this.stack[this.stack.length - 1];
+        if (!top) {
+            return false;
+        }
+        this.close(top);
+        return true;
+    }
+
+    getOpened(route: string): UIBase | undefined {
+        const inst = this.opened.get(route);
+        return inst && !inst.hidden ? inst.view : undefined;
+    }
+
+    /** Toast：tip 层自动 2s 销毁（对象池 P1 再做）。 */
+    toast(msg: string): void {
+        const layer = this.layers.get('tip');
+        if (!layer) {
+            console.warn('[UI] toast 需要先 init：', msg);
+            return;
+        }
+        const n = rect(layer, 460, 88, new Color(20, 20, 24, 230), 0, -420, `toast:${msg}`);
+        n.addComponent(BlockInputEvents);
+        label(n, msg, 26, Palette.text);
+        setTimeout(() => {
+            if (n.isValid) {
+                n.destroy();
+            }
+        }, 2000);
+    }
+
+    private showMask(route: string, layerNode: Node, belowSibling: number): void {
+        const mask = make(`mask:${route}`, layerNode);
+        mask.setSiblingIndex(Math.max(0, belowSibling - 1));
+        const t = mask.addComponent(UITransform);
+        const lt = layerNode.getComponent(UITransform)!;
+        t.setContentSize(lt.contentSize.width, lt.contentSize.height);
+        rect(mask, lt.contentSize.width, lt.contentSize.height, new Color(0, 0, 0, 150));
+        mask.addComponent(BlockInputEvents);
+        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.closeTop();
+        });
+        this.masks.set(route, mask);
+    }
+
+    private hideMask(route: string): void {
+        const mask = this.masks.get(route);
+        if (mask && mask.isValid) {
+            mask.destroy();
+        }
+        this.masks.delete(route);
+    }
+}
+
+export const uiManager = new UIManagerImpl();
