@@ -306,12 +306,12 @@ public class WsCommandRouter {
         if (value instanceof Number n) {
             return b.setKind(1).setNum(n.longValue()).build();
         }
-        if (value instanceof List<?> list) {
+        // 战斗引擎在 service Map 里可能放 int[]/long[]/Number[]，不是 List；
+        // Jackson 会把数组序列化成数组，但 proto 直连时必须自己识别原始数组。
+        if (value.getClass().isArray() || value instanceof java.util.Collection<?>) {
             BattleEventValue.Builder arr = b.setKind(4);
-            for (Object item : list) {
-                if (item instanceof Number num) {
-                    arr.addNums(num.longValue());
-                }
+            for (Number num : numbers(value)) {
+                arr.addNums(num.longValue());
             }
             return arr.build();
         }
@@ -349,12 +349,37 @@ public class WsCommandRouter {
 
     private List<Integer> ints(Object raw) {
         List<Integer> out = new ArrayList<>();
-        if (raw instanceof List<?> list) {
-            for (Object o : list) {
+        for (Number n : numbers(raw)) {
+            out.add(n.intValue());
+        }
+        return out;
+    }
+
+    /** Map 里可能是 Collection、int[]、long[]、Number[]；统一转 Number，避免 int[] 被当成空。 */
+    private static java.util.List<Number> numbers(Object raw) {
+        java.util.List<Number> out = new ArrayList<>();
+        if (raw instanceof java.util.Collection<?> collection) {
+            for (Object o : collection) {
                 if (o instanceof Number n) {
-                    out.add(n.intValue());
+                    out.add(n);
                 }
             }
+            return out;
+        }
+        if (raw instanceof int[] values) {
+            for (int value : values) {
+                out.add(value);
+            }
+            return out;
+        }
+        if (raw instanceof long[] values) {
+            for (long value : values) {
+                out.add(value);
+            }
+            return out;
+        }
+        if (raw instanceof Number[] values) {
+            out.addAll(java.util.Arrays.asList(values));
         }
         return out;
     }

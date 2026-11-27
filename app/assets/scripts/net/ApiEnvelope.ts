@@ -9,6 +9,8 @@ export enum ErrorCode {
     FEATURE_LOCKED = 40300,
     NOT_FOUND = 40400,
     BIZ_ERROR = 50000,
+    /** cmd 的 REST 已有、WS 网关尚未迁移；客户端应走 REST fallback（0a-7）。 */
+    NOT_MIGRATED = 50100,
     /** 数值表与服务端不一致：热更配置 */
     CONFIG_VERSION_MISMATCH = 50010,
     /** 客户端包过旧：整包重下（与 50010 处置不同） */

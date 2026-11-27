@@ -48,15 +48,19 @@ class PlaytimeGuardIntegrationTest {
         @Bean
         @Primary
         MutableClock testClock() {
-            return new MutableClock(Instant.now());
+            // 固定在当天中午：如果用 Instant.now()，23 点后跑测试，+61 分钟会跨到第二天，
+            // 配额按“今天”口径只统计跨零点后的分钟，测试就会从“大概率过”变成“零点前必挂”。
+            return new MutableClock(LocalDate.now().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant());
         }
     }
 
     /** 可拨动的时钟：在线时长、年龄判定、时段判定全部按它算。 */
     static final class MutableClock extends Clock {
+        private final Instant base;
         private Instant now;
 
         MutableClock(Instant start) {
+            this.base = start;
             this.now = start;
         }
 
@@ -65,7 +69,7 @@ class PlaytimeGuardIntegrationTest {
         }
 
         void reset() {
-            now = Instant.now();
+            now = base;
         }
 
         @Override

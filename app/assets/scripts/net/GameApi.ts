@@ -1,5 +1,5 @@
 import { AuthToken, HttpClient } from './HttpClient';
-import { protoWs } from './ProtoWsTransport';
+import { canUseWs, protoWs } from './ProtoWsTransport';
 import { BattlePlayableReport } from '../battle/BattleReport';
 import { Cmd } from './protocol/Cmd';
 
@@ -116,6 +116,13 @@ export interface MainTask {
     rewards?: { key: string; count: number }[];
 }
 
+export interface SweepResult {
+    stageId: number;
+    times: number;
+    rewards: { key: string; count: number }[];
+    balances: Record<string, number>;
+}
+
 export interface ChallengeResult {
     stageId: number;
     result: 'WIN' | 'LOSE' | 'DRAW';
@@ -139,18 +146,25 @@ export const Session = {
 /**
  * 业务接口的唯一出口：路径、参数名、返回结构都集中在这里，界面层不拼 URL。
  * 字段口径以服务端 Controller 为准（04 §6）。
+ *
+ * WS 迁移规则：只有 {@link canUseWs} 判定“已连接 + 服务端已迁移”才走 WS；
+ * 否则必须走 REST。不要只看 `protoWs.connected`——proto 有 message 不代表网关已接。
  */
+function viaWsOrRest<T>(cmd: number, body: unknown, rest: () => Promise<T>): Promise<T> {
+    if (canUseWs(cmd)) {
+        return protoWs.request<T>(cmd, body);
+    }
+    return rest();
+}
+
 export const GameApi = {
     version(clientVersion: string): Promise<VersionInfo> {
         return HttpClient.raw('GET', '/api/version', undefined, { clientVersion });
     },
 
     serverList(): Promise<ServerInfo[]> {
-        // 1010 WS 已迁移；登录前 token/ws 不可用，自动落回 REST。
-        if (protoWs.connected) {
-            return protoWs.request<ServerInfo[]>(Cmd.SERVER_LIST, {});
-        }
-        return HttpClient.raw('GET', '/api/server/list');
+        // B1：1010 已迁移；登录前 token/ws 不可用，自动 REST。
+        return viaWsOrRest(Cmd.SERVER_LIST, {}, () => HttpClient.raw('GET', '/api/server/list'));
     },
 
     async login(phone: string, serverId: number): Promise<LoginResult> {
@@ -165,10 +179,7 @@ export const GameApi = {
     },
 
     profile(): Promise<{ wallet?: Record<string, number>; power?: number; [k: string]: unknown }> {
-        if (protoWs.connected) {
-            return protoWs.request<Record<string, unknown>>(Cmd.PLAYER_PROFILE, {});
-        }
-        return HttpClient.get('/api/player/profile');
+        return viaWsOrRest(Cmd.PLAYER_PROFILE, {}, () => HttpClient.get('/api/player/profile'));
     },
 
     lord(): Promise<{ camp: string; linked_card_uid: number; linkedProfession: string; linkedLevel: number }> {
@@ -231,22 +242,19 @@ export const GameApi = {
         return HttpClient.post('/api/idle/quick', {});
     },
 
-    sweep(stageId: number, times: number): Promise<{ rewards: { key: string; count: number }[] }> {
-        return HttpClient.post('/api/battle/sweep', { stageId, times });
+    sweep(stageId: number, times: number): Promise<SweepResult> {
+        // B1：1061 已迁移；响应适配层把 RewardItem 还原成 key/count。
+        return viaWsOrRest(Cmd.BATTLE_SWEEP, { stageId, times }, () =>
+            HttpClient.post('/api/battle/sweep', { stageId, times }));
     },
 
     stages(): Promise<{ stages: StageRow[] }> {
-        if (protoWs.connected) {
-            return protoWs.request<{ stages: StageRow[] }>(Cmd.STAGE_LIST, {});
-        }
-        return HttpClient.get('/api/stage/list');
+        return viaWsOrRest(Cmd.STAGE_LIST, {}, () => HttpClient.get('/api/stage/list'));
     },
 
     /** 带 configVersion：服务端版本闸门据此拒绝"旧表打新仗"（铁律 6）。 */
     challenge(stageId: number, configVersion: string): Promise<ChallengeResult> {
-        if (protoWs.connected) {
-            return protoWs.request<ChallengeResult>(Cmd.BATTLE_CHALLENGE, { stageId, configVersion });
-        }
-        return HttpClient.post('/api/battle/challenge', { stageId, configVersion });
+        return viaWsOrRest(Cmd.BATTLE_CHALLENGE, { stageId, configVersion }, () =>
+            HttpClient.post('/api/battle/challenge', { stageId, configVersion }));
     },
 };

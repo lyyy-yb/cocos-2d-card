@@ -183,7 +183,17 @@ export function decodeProtoBody(cmd: number, body: unknown): unknown {
 /** WS 响应外壳：code 非 0 抛 ApiError；成功按 cmd 解码并适配现有界面数据形状。 */
 export function unwrapProtoFrame<T>(cmd: number, frame: Frame): T {
     if (frame.code !== ErrorCode.OK) {
-        throw new ApiError(frame.code, `WS 业务错误 code=${frame.code}`, frame.traceId);
+        // 错误帧的 body 是 UTF-8 文本，不是 response message；保留服务端定位信息
+        let msg = `WS 业务错误 code=${frame.code}`;
+        try {
+            const text = new TextDecoder().decode(bytes(frame.body));
+            if (text) {
+                msg = text;
+            }
+        } catch {
+            // 保留默认文案
+        }
+        throw new ApiError(frame.code, msg, frame.traceId);
     }
     return adaptProtoResponse(cmd, decodeProtoBody(cmd, frame.body)) as T;
 }
@@ -205,10 +215,15 @@ function adaptProtoResponse(cmd: number, data: unknown): unknown {
     }
     if (cmd === 1061) {
         const s = data as ProtoSweepResponse;
+        const balances: Record<string, number> = {};
+        for (const item of s.balances) {
+            balances[item.key] = item.value;
+        }
         return {
             stageId: s.stageId,
             times: s.times,
             rewards: s.rewards.map((r) => ({ key: r.itemKey, count: r.amount })),
+            balances,
         };
     }
     return data;
