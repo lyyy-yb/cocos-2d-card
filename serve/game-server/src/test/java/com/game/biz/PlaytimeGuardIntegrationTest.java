@@ -48,19 +48,22 @@ class PlaytimeGuardIntegrationTest {
         @Bean
         @Primary
         MutableClock testClock() {
-            // 固定在当天中午：如果用 Instant.now()，23 点后跑测试，+61 分钟会跨到第二天，
-            // 配额按“今天”口径只统计跨零点后的分钟，测试就会从“大概率过”变成“零点前必挂”。
-            return new MutableClock(LocalDate.now().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant());
+            // 从**当天中午**开始：往后拨 61 分钟不会跨零点。
+            //
+            // 为什么要钉死起点：每日配额是按自然日算的（跨零点的那一段
+            // 算到第二天）。用例从「此刻」开始拨，23 点多跑就会跨零点，
+            // 于是「在线 61 分钟」只剩 27 分钟落在当天——测试会莫名其妙地红，
+            // 而线上行为其实是对的。用例不能依赖墙上时间。
+            return new MutableClock(MutableClock.noonToday());
         }
+
     }
 
     /** 可拨动的时钟：在线时长、年龄判定、时段判定全部按它算。 */
     static final class MutableClock extends Clock {
-        private final Instant base;
         private Instant now;
 
         MutableClock(Instant start) {
-            this.base = start;
             this.now = start;
         }
 
@@ -69,7 +72,12 @@ class PlaytimeGuardIntegrationTest {
         }
 
         void reset() {
-            now = base;
+            now = noonToday();
+        }
+
+        static Instant noonToday() {
+            LocalDate today = LocalDate.now(ZoneId.systemDefault());
+            return today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant();
         }
 
         @Override

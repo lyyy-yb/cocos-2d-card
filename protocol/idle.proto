@@ -20,7 +20,7 @@ message IdleInfoResponse {
   int64 stamina = 1;
   int64 max_stamina = 2;
   int64 next_in_seconds = 3; // 距离下一次体力恢复的秒数
-  int32 rate_stage_id = 4;   // 挂机按哪张关卡的产出算
+  int32 rate_stage_id = 4;   // 挂机按哪张关卡的产出算；-1 = 还没开启挂机
   repeated IdleRewardRow per_hour = 5;
   int64 elapsed_seconds = 6;
   int64 cap_seconds = 7;     // 离线累计上限
@@ -36,9 +36,10 @@ message IdleClaimRequest {
   string rid = 1;
 }
 message IdleClaimResponse {
-  int64 seconds = 1; // 本次结算的挂机秒数
-  repeated RewardItem rewards = 2;
-  repeated BalanceItem balances = 3;
+  bool free = 1;
+  int64 seconds = 2;
+  repeated RewardItem rewards = 3;
+  repeated BalanceItem balances = 4;
 }
 
 // 对应旧 REST：POST /api/idle/quick（cmd=1042）

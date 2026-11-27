@@ -66,7 +66,9 @@ message BattleUnitRow {
   int64 pdef = 9;
   int64 mdef = 10;
   int32 spd = 11;
-  string camp = 12; // WEI / SHU / WU / GOD / DEMON；阶段 0 引擎快照本来就是字符串，不能转枚举丢类型
+  // 阵营是**字符串**（WEI / SHU / WU / GOD / DEMON），不是数字：
+  // 引擎快照里的 camp 来自 role 表的字符串阵营，按 int 映射会全变成 0（0a-7 缺陷）。
+  string camp = 12;
   repeated int32 skills = 13;
   string icon = 14;
 }

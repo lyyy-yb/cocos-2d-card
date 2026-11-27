@@ -134,6 +134,12 @@ class WsGatewayIntegrationTest {
             assertFalse(report.getChecksum().isEmpty(), "战报要有 checksum");
             assertFalse(report.getEventsList().isEmpty(), "战报要有事件流");
             assertFalse(report.getUnitsList().isEmpty(), "战报要有单位快照");
+            // 阵营是字符串（WEI/SHU/WU/GOD/DEMON）：曾被按 int 映射成 0，
+            // 客户端拿到的阵营色会全错——这条断言就是为它留的。
+            for (battle.Battle.BattleUnitRow unit : report.getUnitsList()) {
+                assertFalse(unit.getCamp().isEmpty(),
+                        "战报单位的阵营不能为空（曾被 int 映射成 0）");
+            }
         }
     }
 
@@ -243,6 +249,136 @@ class WsGatewayIntegrationTest {
             Frame push = ws.nextPush(3);
             assertNotNull(push, "顶号必须推一条 PUSH_SESSION_KICKED");
             assertEquals(WsCmd.PUSH_SESSION_KICKED, push.getCmd());
+        }
+    }
+
+    @Test
+    @DisplayName("第二批迁移的 cmd：卡牌 / 招募 / 阵容 / 挂机 / 任务 / 引导都走得通")
+    void migratedBusinessCmdsWorkOverWebSocket() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            // 卡牌列表
+            Frame cards = ws.request(WsCmd.CARD_LIST, ByteString.EMPTY, rid());
+            assertEquals(0, cards.getCode(), "卡牌列表应当成功");
+            net.Card.CardListResponse cardList = net.Card.CardListResponse.parseFrom(cards.getBody());
+            assertFalse(cardList.getCardsList().isEmpty(), "新号至少有一张初始卡");
+            assertTrue(cardList.getCards(0).getRoleId() > 0, "卡牌要有 roleId");
+
+            // 阵容（九宫格）
+            Frame formation = ws.request(WsCmd.FORMATION_GET,
+                    net.Formation.FormationLoadRequest.newBuilder().setType("MAIN").build().toByteString(),
+                    rid());
+            assertEquals(0, formation.getCode(), "阵容读取应当成功");
+            net.Formation.FormationLoadResponse load = net.Formation.FormationLoadResponse.parseFrom(formation.getBody());
+            assertEquals(9, load.getSlotsList().size(), "阵容是九宫格");
+
+            // 引导状态
+            Frame guide = ws.request(WsCmd.GUIDE_STATE, ByteString.EMPTY, rid());
+            assertEquals(0, guide.getCode(), "引导状态应当成功");
+            net.Guide.GuideStateResponse guideState = net.Guide.GuideStateResponse.parseFrom(guide.getBody());
+            assertFalse(guideState.getFeaturesList().isEmpty(), "引导功能项不该是空的");
+
+            // 主线任务
+            Frame task = ws.request(WsCmd.TASK_MAIN, ByteString.EMPTY, rid());
+            assertEquals(0, task.getCode(), "主线任务应当成功");
+            net.Task.TaskMainResponse taskMain = net.Task.TaskMainResponse.parseFrom(task.getBody());
+            assertFalse(taskMain.getAllDone(), "新号的主线不可能全领完");
+            assertTrue(taskMain.getTaskId() > 0, "新号应有一条主线任务");
+            assertTrue(taskMain.getGoal() > 0, "任务要有目标值");
+
+            // 招募卡池
+            Frame pools = ws.request(WsCmd.GACHA_POOLS, ByteString.EMPTY, rid());
+            assertEquals(0, pools.getCode(), "卡池应当成功");
+            net.Gacha.GachaPoolsResponse poolResp = net.Gacha.GachaPoolsResponse.parseFrom(pools.getBody());
+            assertFalse(poolResp.getPoolsList().isEmpty(), "应当有卡池");
+
+            // 挂机信息：新号还没通关第一关，挂机未开启（rate_stage_id = -1）
+            Frame idle = ws.request(WsCmd.IDLE_INFO, ByteString.EMPTY, rid());
+            assertEquals(0, idle.getCode(), "挂机信息应当成功");
+            net.Idle.IdleInfoResponse idleInfo = net.Idle.IdleInfoResponse.parseFrom(idle.getBody());
+            assertEquals(-1, idleInfo.getRateStageId(), "没通关第一关时挂机未开启");
+            assertTrue(idleInfo.getMaxStamina() > 0, "体力上限不该是 0");
+        }
+    }
+
+    @Test
+    @DisplayName("档案的 accountId 必须来自 DB（曾被网关传 0 抹成 0）")
+    void profileAccountIdComesFromDb() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            Frame frame = ws.request(WsCmd.PLAYER_PROFILE, ByteString.EMPTY, rid());
+            assertEquals(0, frame.getCode());
+            ProfileResponse profile = ProfileResponse.parseFrom(frame.getBody());
+            assertTrue(profile.getAccountId() > 0, "accountId 不能是 0");
+            assertEquals(s.playerId, profile.getPlayerId(), "档案必须是自己的");
+        }
+    }
+
+    @Test
+    @DisplayName("战报单位的技能数组不能丢（service 给的是 int[]，曾被丢成空数组）")
+    void battleUnitsKeepSkillArray() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            BattleChallengeRequest request = BattleChallengeRequest.newBuilder()
+                    .setStageId(101)
+                    .setConfigVersion(configVersion())
+                    .build();
+            Frame frame = ws.request(WsCmd.BATTLE_CHALLENGE, request.toByteString(), rid());
+            assertEquals(0, frame.getCode());
+            BattleReportV1 report = BattleChallengeResponse.parseFrom(frame.getBody()).getReport();
+            assertFalse(report.getUnitsList().isEmpty());
+            boolean anySkill = false;
+            for (battle.Battle.BattleUnitRow unit : report.getUnitsList()) {
+                anySkill |= !unit.getSkillsList().isEmpty();
+            }
+            assertTrue(anySkill, "战报单位的技能数组不能是空的");
+        }
+    }
+
+    @Test
+    @DisplayName("第三批：埋点 / 背包 / 流水 / 卡包 / 君主都走得通")
+    void playerSideCmdsWorkOverWebSocket() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            // 埋点
+            net.Player.TrackRequest track = net.Player.TrackRequest.newBuilder()
+                    .setClientVersion("0.15.0")
+                    .addEvents(net.Player.TrackEvent.newBuilder()
+                            .setName("ws_probe")
+                            .setPayload("{}")
+                            .build())
+                    .build();
+            Frame t = ws.request(WsCmd.TRACK, track.toByteString(), rid());
+            assertEquals(0, t.getCode(), "埋点应当成功");
+
+            // 背包
+            Frame bag = ws.request(WsCmd.BAG_QUERY, ByteString.EMPTY, rid());
+            assertEquals(0, bag.getCode(), "背包应当成功");
+            net.Player.BagQueryResponse bagResp = net.Player.BagQueryResponse.parseFrom(bag.getBody());
+            assertTrue(bagResp.getWallet().getSilver() > 0, "新号有初始银两");
+
+            // 资产流水（建号时的初始发放会留一条）
+            net.Player.AssetLogRequest logReq = net.Player.AssetLogRequest.newBuilder()
+                    .setItemKey("silver")
+                    .setLimit(10)
+                    .build();
+            Frame log = ws.request(WsCmd.ASSET_LOG, logReq.toByteString(), rid());
+            assertEquals(0, log.getCode(), "资产流水应当成功");
+            net.Player.AssetLogResponse logResp = net.Player.AssetLogResponse.parseFrom(log.getBody());
+            assertFalse(logResp.getRowsList().isEmpty(), "初始发放应当留有流水");
+
+            // 卡包
+            Frame cards = ws.request(WsCmd.PLAYER_CARDS, ByteString.EMPTY, rid());
+            assertEquals(0, cards.getCode(), "卡包应当成功");
+            assertFalse(net.Player.PlayerCardsResponse.parseFrom(cards.getBody()).getCardsList().isEmpty(),
+                    "新号至少有初始卡");
+
+            // 君主
+            Frame lord = ws.request(WsCmd.PLAYER_LORD, ByteString.EMPTY, rid());
+            assertEquals(0, lord.getCode(), "君主应当成功");
+            net.Player.PlayerLordResponse lordResp = net.Player.PlayerLordResponse.parseFrom(lord.getBody());
+            assertTrue(lordResp.getLinkedCardUid() > 0, "新号已有君主");
+            assertTrue(lordResp.getLinkedLevel() > 0, "君主等级应当带出来");
         }
     }
 

@@ -3,26 +3,30 @@
 // 阵容（九宫格）。
 //
 // cmd 分配：1080 保存阵容 / 1081 读取阵容
+//
+// **格子是混合类型**：空位=""，君主格="LORD"，其余为 card_uid 的十进制文本。
+// 服务端刻意用字符串 LORD 标记君主，避免和 card_uid 的数字哨兵混淆
+// （见 FormationService.LORD_MARK）。
 syntax = "proto3";
 package net;
 
 // 对应旧 REST：POST /api/formation/save（cmd=1080）
 message FormationSaveRequest {
-  int32 type = 1;        // 阵型类型：1=主阵
-  repeated int64 slots = 2; // 九个格子，按 0~8 顺序；空位用 -1；君主格用 LORD_MARK
-  string rid = 3;        // 幂等键
+  string type = 1;          // 阵型类型：MAIN / LADDER / GUILD_WAR
+  repeated string slots = 2; // 九个格子，按 0~8 顺序
+  string rid = 3;           // 幂等键
 }
 message FormationSaveResponse {
-  int32 type = 1;
-  repeated int64 slots = 2;
-  int64 power = 3;       // 换阵后玩家的战力
+  string type = 1;
+  repeated string slots = 2;
+  int64 power = 3;          // 换阵后玩家的战力
 }
 
 // 对应旧 REST：GET /api/formation（cmd=1081）
 message FormationLoadRequest {
-  int32 type = 1;
+  string type = 1;
 }
 message FormationLoadResponse {
-  int32 type = 1;
-  repeated int64 slots = 2;
+  string type = 1;
+  repeated string slots = 2;
 }

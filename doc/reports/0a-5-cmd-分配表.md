@@ -64,6 +64,9 @@
 | 帧 | 二进制 protobuf net.Frame（seq / cmd / code / trace_id / rid / body） |
 | 握手 | 一次性 ticket 走 Sec-WebSocket-Protocol: sanguo-v1, ticket.<b64>（**不进 URL**） |
 | 心跳 | cmd 1003，30 秒一次 |
+| 已走 WS 的 cmd | 1003 / 1010 / 1013 / 1020 / 1021 / 1030 / 1031 / 1040 / 1041 / 1042 / 1050 / 1051 / 1060 / 1061 / 1070 / 1080 / 1081 / 1090 / 1091 / 1100 / 1101 / 1102 / 1103 / 1104 / 1105（共 25 个） |
+| 仍走 REST 的 cmd | 1001 版本 / 1002 健康 / 1011 登录 / 1012 实名 / 1014 登出（WS 返回 50100） |
+
 | 重连 | seq 换新、rid 不变（服务端按 rid 幂等） |
 | 票据 | POST /api/ws/ticket（带 X-Auth-Token 头），30 秒有效、用一次即焚 |
 

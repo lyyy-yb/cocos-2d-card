@@ -216,8 +216,8 @@ public class AuthService {
 
     public Map<String, Object> profile(long accountId, long playerId) {
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT a.id AS account_id, a.realname_status, a.birth_ym, p.name, p.level, p.exp, p.power, "
-                        + "p.server_id, p.config_version, w.coin, w.silver, w.stamina, w.diamond "
+                "SELECT a.realname_status, a.birth_ym, p.name, p.level, p.exp, p.power, "
+                        + "p.server_id, p.config_version, p.account_id, w.coin, w.silver, w.stamina, w.diamond "
                         + "FROM player p JOIN account a ON a.id = p.account_id "
                         + "LEFT JOIN wallet w ON w.player_id = p.id WHERE p.id = ?", playerId);
         if (rows.isEmpty()) {
@@ -235,8 +235,9 @@ public class AuthService {
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("playerId", playerId);
-        // accountId 以 DB 为准：WS 网关只有 playerId 时不应传 0 丢掉账号 id
-        out.put("accountId", accountId > 0 ? accountId : asLong(p.get("account_id")));
+        // accountId 以 DB 为准：调用方传的可能是 0（WS 路由只拿得到 playerId），
+        // 用参数会把玩家档案里的账号抹成 0，客户端拿它去对账就对不上了。
+        out.put("accountId", asLong(p.get("account_id")));
         out.put("name", p.get("name"));
         out.put("level", p.get("level"));
         out.put("exp", p.get("exp"));

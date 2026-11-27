@@ -1,8 +1,11 @@
 // card.proto
 //
-// 卡牌实例与升级。
+// 卡牌列表与升级。
 //
 // cmd 分配：1050 卡牌列表 / 1051 卡牌升级
+//
+// CardInstance 定义在 player.proto（公共值类型集中一处，避免循环 import），
+// 字段与 REST 的 /api/card/list 行一一对应。
 syntax = "proto3";
 package net;
 
@@ -21,9 +24,9 @@ message CardUpgradeRequest {
 }
 message CardUpgradeResponse {
   int64 card_uid = 1;
-  int32 level = 2;        // 升级后的等级
-  int64 cost = 3;         // 本次花费的银两
-  int64 next_cost = 4;    // 下一级花费；已满级为 -1
+  int32 level = 2;         // 升级后的等级
+  int64 cost = 3;          // 本次花费的银两
+  int64 next_cost = 4;     // 下一级花费；已满级为 -1
   repeated BalanceItem balances = 5;
-  int64 power = 6;        // 升级后玩家的战力
+  int64 power = 6;         // 升级后玩家的战力
 }

@@ -1,8 +1,12 @@
 // player.proto
 //
-// 玩家侧通用结构：钱包、卡牌实例、道具、建号、 lord。
+// 玩家侧通用结构（钱包 / 奖励 / 道具 / 卡牌实例）+ 玩家相关接口。
 //
 // cmd 分配：1100 埋点 / 1101 背包 / 1102 资产流水 / 1103 建号 / 1104 卡包 / 1105 君主
+//
+// **公共值类型放在这里**：Wallet / RewardItem / BalanceItem / ItemEntry / CardInstance
+// 被 auth / card / gacha / idle / task / battle / push 共同引用。
+// 集中在一处才不会让 card <-> player 互相 import（protobuf 不允许循环 import）。
 syntax = "proto3";
 package net;
 
@@ -12,18 +16,6 @@ message Wallet {
   int64 silver = 2;   // 银两
   int64 stamina = 3;  // 体力
   int64 diamond = 4;  // 钻石
-}
-
-// 一张卡牌实例（玩家持有的一份，不是配置表里的一张）。
-// 放在 player.proto 而不是 card.proto：钱包 / 奖励 / 卡实例都是公共值类型，
-// 集中在一处才不会让 card <-> player 互相 import（protobuf 不允许循环 import）。
-message CardInstance {
-  int64 card_uid = 1;   // 卡牌实例 id（服务端生成，全局唯一）
-  int32 role_id = 2;    // 配置表 role.id
-  int32 person_id = 3;  // 所属人物 id（决定同人物只能上阵一张）
-  int32 level = 4;
-  int32 rarity = 5;     // 稀有度
-  int64 power = 6;      // 这张卡的战力
 }
 
 // 一条奖励（掉落 / 任务 / 抽卡共用）。
@@ -42,6 +34,21 @@ message BalanceItem {
 message ItemEntry {
   string item_key = 1;
   int64 count = 2;
+}
+
+// 一张卡牌实例（玩家持有的一份，不是配置表里的一张）。
+//
+// 字段与 REST 的卡牌行**一一对应**，客户端在 REST / WS 两条通道
+// 之间切换时不用改数据形状。
+message CardInstance {
+  int64 card_uid = 1;      // 卡牌实例 id（服务端生成，全局唯一）
+  int32 role_id = 2;       // 配置表 role.id
+  int32 level = 3;
+  int32 star = 4;
+  int32 breakthrough = 5;  // 突破阶段
+  string chosen_camp = 6;  // 已选阵营；空串 = 未选
+  bool locked = 7;
+  int64 upgrade_cost = 8;  // 升到下一级的银两花费（卡包接口不给，0 表示未知）
 }
 
 // 对应旧 REST：POST /api/track（cmd=1100）
@@ -70,12 +77,13 @@ message AssetLogRequest {
   int32 limit = 2;     // 条数上限
 }
 message AssetLogRow {
-  int64 id = 1;
-  string item_key = 2;
-  int64 delta = 3;      // 变化量，正入负出
-  int64 balance = 4;    // 变化后余额
-  string rid = 5;       // 幂等键
-  int64 created_at = 6; // 毫秒时间戳
+  string item_key = 1;
+  int64 delta = 2;         // 变化量，正入负出
+  int64 balance_before = 3; // 变化前余额
+  int64 balance = 4;        // 变化后余额
+  string reason = 5;        // 变动原因
+  string rid = 6;           // 幂等键
+  int64 created_at = 7;     // 毫秒时间戳
 }
 message AssetLogResponse {
   repeated AssetLogRow rows = 1;
@@ -91,6 +99,7 @@ message PlayerInitResponse {
   string lord_profession = 2;
   string camp = 3;
   int64 linked_card_uid = 4; // 君主与卡牌绑定后的 card_uid
+  int32 initial_card_role_id = 5; // 赠送的初始武将卡
 }
 
 // 对应旧 REST：POST /api/player/cards（cmd=1104）
@@ -102,7 +111,11 @@ message PlayerCardsResponse {
 // 对应旧 REST：GET /api/player/lord（cmd=1105）
 message PlayerLordRequest {}
 message PlayerLordResponse {
-  int32 role_id = 1;
-  int64 linked_card_uid = 2;
-  int32 level = 3;
+  int32 look_id = 1;            // 君主立绘 id
+  int64 linked_card_uid = 2;     // 链接的卡
+  string camp = 3;              // 君主所属阵营
+  int32 breakthrough = 4;       // 突破阶段
+  int32 reset_count = 5;        // 重置次数
+  string linked_profession = 6;  // 链接卡的职业；空串 = 还没初始化
+  int32 linked_level = 7;       // 链接卡的等级；-1 = 还没初始化
 }
