@@ -4,11 +4,17 @@ import battle.Battle.BattleChallengeRequest;
 import battle.Battle.BattleChallengeResponse;
 import battle.Battle.BattleEventRow;
 import battle.Battle.BattleEventValue;
+import battle.Battle.BattleRecentRequest;
+import battle.Battle.BattleRecentResponse;
+import battle.Battle.BattleReplayRequest;
+import battle.Battle.BattleReplayResponse;
+import battle.Battle.BattleReportMeta;
 import battle.Battle.BattleReportV1;
 import battle.Battle.BattleSweepRequest;
 import battle.Battle.BattleSweepResponse;
 import battle.Battle.BattleUnitRow;
 import com.game.biz.AuthService;
+import com.game.biz.BattleReportService;
 import com.game.biz.BattleService;
 import com.game.biz.CardService;
 import com.game.biz.FormationService;
@@ -74,6 +80,8 @@ public class WsCommandRouter {
     private final AuthService auth;
     private final ServerService servers;
     private final BattleService battle;
+    /** 战报落库与查询（1a-server-battle M2）：replay / recent 接口的数据源。 */
+    private final BattleReportService battleReports;
     private final CardService cards;
     private final GachaService gacha;
     private final IdleService idle;
@@ -88,6 +96,7 @@ public class WsCommandRouter {
     private final ConfigVersionGuard versionGuard;
 
     public WsCommandRouter(AuthService auth, ServerService servers, BattleService battle,
+                          BattleReportService battleReports,
                           CardService cards, GachaService gacha, IdleService idle,
                           TaskService tasks, GuideService guide, FormationService formation,
                           PlayerInitService players, LineupService lineups,
@@ -96,6 +105,7 @@ public class WsCommandRouter {
         this.auth = auth;
         this.servers = servers;
         this.battle = battle;
+        this.battleReports = battleReports;
         this.cards = cards;
         this.gacha = gacha;
         this.idle = idle;
@@ -129,6 +139,8 @@ public class WsCommandRouter {
                 case WsCmd.STAGE_LIST -> reply(req, stageList(playerId));
                 case WsCmd.BATTLE_CHALLENGE -> reply(req, challenge(playerId, req));
                 case WsCmd.BATTLE_SWEEP -> reply(req, sweep(playerId, req));
+                case WsCmd.BATTLE_REPLAY -> reply(req, replay(playerId, req));
+                case WsCmd.BATTLE_RECENT -> reply(req, recent(playerId, req));
                 case WsCmd.CARD_LIST -> reply(req, cardList(playerId));
                 case WsCmd.CARD_UPGRADE -> reply(req, cardUpgrade(playerId, req));
                 case WsCmd.GACHA_POOLS -> reply(req, gachaPools(playerId));
@@ -212,6 +224,43 @@ public class WsCommandRouter {
                     .setClearCount(intOf(row.get("clearCount")))
                     .setCleared(boolOf(row.get("cleared")))
                     .setUnlocked(boolOf(row.get("unlocked")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /**
+     * 按 battle_id 取回完整战报（cmd 1071）。
+     *
+     * <p>回的是**扁平**战报：它是 checksum 的计算源，客户端复算与回放都以它为准。
+     * 权限由 {@link BattleReportService#find} 兜底——只能查自己的战报，
+     * 查别人的与查不存在的返回同一个错误码。
+     */
+    private Message replay(long playerId, Frame req) {
+        BattleReplayRequest body = parseReplay(req);
+        Map<String, Object> report = battleReports.find(playerId, body.getBattleId());
+        return BattleReplayResponse.newBuilder()
+                .setReport(report(report))
+                .setFound(true)
+                .build();
+    }
+
+    /** 本玩家最近 N 场战斗的元信息列表（cmd 1072）。不含完整战报。 */
+    private Message recent(long playerId, Frame req) {
+        BattleRecentRequest body = parseRecent(req);
+        BattleRecentResponse.Builder b = BattleRecentResponse.newBuilder();
+        for (Map<String, Object> row : battleReports.recent(playerId, body.getLimit())) {
+            b.addItems(BattleReportMeta.newBuilder()
+                    .setBattleId(str(row.get("battleId")))
+                    .setStageId(intOf(row.get("stageId")))
+                    .setBattleMode(intOf(row.get("battleMode")))
+                    .setResult(str(row.get("result")))
+                    .setCreatedAt(longOf(row.get("createdAt")))
+                    .setChecksum(str(row.get("checksum")))
+                    .setSeed(str(row.get("seed")))
+                    .setConfigVersion(str(row.get("configVersion")))
+                    .setRounds(intOf(row.get("rounds")))
+                    .setElapsedTicks(longOf(row.get("elapsedTicks")))
                     .build());
         }
         return b.build();
@@ -918,6 +967,24 @@ public class WsCommandRouter {
     private static BattleChallengeRequest parseChallenge(Frame req) {
         try {
             return BattleChallengeRequest.parseFrom(req.getBody());
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+            throw new com.game.common.BizException(ErrorCode.PARAM_INVALID,
+                    "请求体解码失败：" + e.getMessage());
+        }
+    }
+
+    private static BattleReplayRequest parseReplay(Frame req) {
+        try {
+            return BattleReplayRequest.parseFrom(req.getBody());
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+            throw new com.game.common.BizException(ErrorCode.PARAM_INVALID,
+                    "请求体解码失败：" + e.getMessage());
+        }
+    }
+
+    private static BattleRecentRequest parseRecent(Frame req) {
+        try {
+            return BattleRecentRequest.parseFrom(req.getBody());
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
             throw new com.game.common.BizException(ErrorCode.PARAM_INVALID,
                     "请求体解码失败：" + e.getMessage());

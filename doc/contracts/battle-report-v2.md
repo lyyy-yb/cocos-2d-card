@@ -73,7 +73,10 @@ message BattleReplayRequest {
   string battle_id = 1;
 }
 message BattleReplayResponse {
-  battle.BattleReport report = 1;  // v2 结构化战报；老 battle_id 返回 v1 兼容体
+  // 回的是**扁平**战报（BattleReportV1）：它是 checksum 的计算源，
+  // 客户端复算与回放都以它为准。
+  // 结构化视图（M1 的 BattleLog）以后作为**新字段 3** 追加，不替换本字段。
+  battle.BattleReportV1 report = 1;
   bool found = 2;
 }
 
