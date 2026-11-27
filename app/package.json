@@ -10,5 +10,9 @@
   "scripts": {
     "test": "vitest run"
   },
-  "description": ""
+  "description": "",
+  "dependencies": {
+    "long": "^5.3.2",
+    "protobufjs": "^8.8.1"
+  }
 }

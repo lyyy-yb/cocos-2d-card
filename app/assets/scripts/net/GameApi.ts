@@ -151,85 +151,85 @@ export const GameApi = {
         const r = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', { phone, serverId });
         Session.token = r.token;
         Session.playerId = r.playerId;
-        // 后续请求统一走 X-Auth-Token 头（HttpClient.send 注入）；query 里的 token 是过渡期兼容字段
+        // 后续请求只走 X-Auth-Token 请求头（HttpClient.send 注入）；token 不进 query/body
         AuthToken.token = r.token;
         return r;
     },
 
     profile(): Promise<{ wallet?: Record<string, number>; power?: number; [k: string]: unknown }> {
-        return HttpClient.get('/api/player/profile', { token: Session.token });
+        return HttpClient.get('/api/player/profile');
     },
 
     lord(): Promise<{ camp: string; linked_card_uid: number; linkedProfession: string; linkedLevel: number }> {
-        return HttpClient.get('/api/player/lord', { token: Session.token });
+        return HttpClient.get('/api/player/lord');
     },
 
     initLord(profession: string, camp: string): Promise<{ linkedCardUid: number }> {
-        return HttpClient.post('/api/player/init', { profession, camp }, { token: Session.token });
+        return HttpClient.post('/api/player/init', { profession, camp });
     },
 
     cards(): Promise<CardRow[]> {
-        return HttpClient.get('/api/card/list', { token: Session.token });
+        return HttpClient.get('/api/card/list');
     },
 
     gachaPools(): Promise<GachaPool[]> {
-        return HttpClient.get('/api/gacha/pools', { token: Session.token });
+        return HttpClient.get('/api/gacha/pools');
     },
 
     gachaDraw(poolId: number, count: 1 | 10): Promise<GachaResult> {
-        return HttpClient.post('/api/gacha/draw', { poolId, count }, { token: Session.token });
+        return HttpClient.post('/api/gacha/draw', { poolId, count });
     },
 
     upgradeCard(cardUid: number): Promise<{ level: number; cost: number; power: number }> {
-        return HttpClient.post('/api/card/upgrade', { cardUid }, { token: Session.token });
+        return HttpClient.post('/api/card/upgrade', { cardUid });
     },
 
     formation(): Promise<{ slots: (number | string | null)[] }> {
-        return HttpClient.get('/api/formation', { token: Session.token, type: 'MAIN' });
+        return HttpClient.get('/api/formation', { type: 'MAIN' });
     },
 
     saveFormation(slots: (number | string | null)[]): Promise<{ slots: (number | string | null)[] }> {
-        return HttpClient.post('/api/formation/save', { type: 'MAIN', slots }, { token: Session.token });
+        return HttpClient.post('/api/formation/save', { type: 'MAIN', slots });
     },
 
     guide(): Promise<GuideState> {
-        return HttpClient.get('/api/guide', { token: Session.token });
+        return HttpClient.get('/api/guide');
     },
 
     guideStep(guideId: number): Promise<GuideState> {
-        return HttpClient.post('/api/guide/step', { guideId }, { token: Session.token });
+        return HttpClient.post('/api/guide/step', { guideId });
     },
 
     mainTask(): Promise<MainTask> {
-        return HttpClient.get('/api/task/main', { token: Session.token });
+        return HttpClient.get('/api/task/main');
     },
 
     claimMainTask(): Promise<{ rewards: { key: string; count: number }[]; next: MainTask }> {
-        return HttpClient.post('/api/task/main/claim', {}, { token: Session.token });
+        return HttpClient.post('/api/task/main/claim', {});
     },
 
     idle(): Promise<IdleInfo> {
-        return HttpClient.get('/api/idle', { token: Session.token });
+        return HttpClient.get('/api/idle');
     },
 
     idleClaim(): Promise<{ rewards: { key: string; count: number }[] }> {
-        return HttpClient.post('/api/idle/claim', {}, { token: Session.token });
+        return HttpClient.post('/api/idle/claim', {});
     },
 
     idleQuick(): Promise<{ rewards: { key: string; count: number }[]; free: boolean }> {
-        return HttpClient.post('/api/idle/quick', {}, { token: Session.token });
+        return HttpClient.post('/api/idle/quick', {});
     },
 
     sweep(stageId: number, times: number): Promise<{ rewards: { key: string; count: number }[] }> {
-        return HttpClient.post('/api/battle/sweep', { stageId, times }, { token: Session.token });
+        return HttpClient.post('/api/battle/sweep', { stageId, times });
     },
 
     stages(): Promise<{ stages: StageRow[] }> {
-        return HttpClient.get('/api/stage/list', { token: Session.token });
+        return HttpClient.get('/api/stage/list');
     },
 
     /** 带 configVersion：服务端版本闸门据此拒绝"旧表打新仗"（铁律 6）。 */
     challenge(stageId: number, configVersion: string): Promise<ChallengeResult> {
-        return HttpClient.post('/api/battle/challenge', { stageId, configVersion }, { token: Session.token });
+        return HttpClient.post('/api/battle/challenge', { stageId, configVersion });
     },
 };

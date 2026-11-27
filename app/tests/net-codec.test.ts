@@ -11,7 +11,7 @@ describe('JsonCodec', () => {
             code: 0,
             traceId: 'abc',
             rid: 'r123-uuid',
-            body: { stageId: 1001, configVersion: '0.18.0' },
+            body: { stageId: 1001, configVersion: '0.19.0' },
         };
         const decoded = codec.decode(codec.encode(frame));
         expect(decoded).toEqual(frame);

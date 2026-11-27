@@ -13,15 +13,12 @@ export const NetworkConfig = {
 /**
  * 登录态令牌。由 GameApi 登录成功后写入；send() 把它放进 X-Auth-Token 请求头。
  *
- * <p>0b 安全改造：旧实现把 token 拼在 URL query 里，会进服务端 access log 与代理日志。
- * 现在统一走请求头；query/body 里携带的旧 token 字段保留一个过渡期，
- * 待服务端 0a-2 全部改读 header 后由 GameApi 移除。
+ * <p>0b 安全改造：token 绝不进 URL/query（会进服务端 access log 与代理日志）。
+ * 业务接口统一读请求头；客户端其它网络代码也不允许手工携带 token 字段。
  */
 export const AuthToken = {
     token: '',
 };
-
-let ridSeq = 0;
 
 /** UUID v4（优先 crypto.randomUUID；JSB 老内核没有时退回 Math.random 拼装）。 */
 export function uuidV4(): string {
@@ -36,11 +33,9 @@ export function uuidV4(): string {
     });
 }
 
-/** 生成请求号。服务端按 rid 做幂等，所以同一次请求重发是安全的。 */
+/** 生成请求号：每次新请求一个 UUID v4；重试/断线重发必须复用同一个 rid。 */
 export function nextRid(): string {
-    ridSeq = (ridSeq + 1) % 1000000;
-    // 纯时间戳+自增可被猜测（跨玩家同 rid 会撞别人的幂等缓存）；加随机熵。
-    return `r${Date.now().toString(36)}${('0000' + ridSeq.toString(36)).slice(-4)}-${uuidV4()}`;
+    return uuidV4();
 }
 
 function sleep(ms: number): Promise<void> {
@@ -53,7 +48,7 @@ class TransportError extends Error {}
 /**
  * 网络层。业务模块**只允许**通过它发请求，不允许自己 new XMLHttpRequest 或 fetch。
  *
- * <p>协议是服务端的 REST 路径（{@code /api/battle/challenge?token=...}），
+ * <p>协议是服务端的 REST 路径；登录态只走 {@code X-Auth-Token} 请求头，
  * 带状态变动的请求在 body 里带 {@code rid}。早先这里按 {@code POST /api {cmd, rid, body}}
  * 写，而服务端从来没有那样的入口——客户端与服务端从未真正接通过。
  *

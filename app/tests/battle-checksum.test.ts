@@ -33,7 +33,7 @@ describe('BattleChecksum', () => {
 
     it('与 BigInt 参考实现一致（纯普攻样例）', () => {
         const events = [
-            ev(0, 'BATTLE_START', { configVersion: '0.18.0' }),
+            ev(0, 'BATTLE_START', { configVersion: '0.19.0' }),
             ev(0, 'ROUND_START', { round: 1 }),
             ev(240, 'SKILL_CAST', { caster: 'p1', targets: 'e1,e4', skillId: 0 }),
             ev(240, 'DAMAGE', { src: 'p1', dst: 'e1', value: 4210, crit: true, hpAfter: 8300, skillId: 0 }),

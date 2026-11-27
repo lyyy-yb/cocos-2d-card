@@ -1,6 +1,6 @@
 # 0b-5 UI 框架 完成报告
 
-- 结论：**主体完成**；代码层验收通过（单测 40 passed / 5 skipped，web-mobile 构建成功）。浏览器交互人工验收页已备好（`?demo=ui`），需在浏览器/真机点一遍确认视觉与手势；Prefab 序列化文件按任务书列为编辑器手工项。
+- 结论：**主体完成**；代码层验收通过（0b-5 时单测 40 passed / 5 skipped，web-mobile 构建成功）。浏览器 `?demo=ui` 已在 375×812 视口实测渲染通过：标题、红点=2、页签、开关、进度、倒计时、虚拟列表第 1~4 项与底部按钮均可见；浏览器实测抓出并修复了 `UiDemo` 漏 import `Label` 的运行时错误。逐个手势/层级栈人工点验仍待做；Prefab 序列化文件按任务书列为编辑器手工项。
 - 执行人：Claude（代 Codex）；分支 `0b-client`。
 
 ## 改动清单
@@ -34,7 +34,7 @@
 | 2 | UIBase lifecycle/bindText/bindRedDot/安全区/自动解绑 | ✅ 代码 + 单测覆盖红点绑定；bindText 当前只 zh-CN 预留钩子 |
 | 3 | 10 个灰模组件 | ✅ button/text/image 在 `Ui.ts`，rich/progress/toggle/tab/reddot/countdown/list 在 widgets；纯色 Graphics + Label |
 | 4 | RedDotTree 脏标记/服务端优先 | ✅ 10/10 单测 |
-| 5 | 浏览器 demo 页演示全部交互 | ⏳ 页面已就绪：`http://localhost:8099/?demo=ui`（本地静态服务）；需人工逐个点击/滚动确认。Android 同页等 0b-6 出包后点验 |
+| 5 | 浏览器 demo 页演示全部交互 | 🟡 375×812 视口 `?demo=ui` 渲染通过（标题/红点/页签/进度/倒计时/列表/底部入口可见，无运行时报错）；手势与层级栈仍需人工点验。Android 同页等 0b-6 出包后点验 |
 | 6 | Prefab 手工清单 | 见下 |
 
 ### 负向用例

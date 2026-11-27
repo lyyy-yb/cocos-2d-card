@@ -1,4 +1,4 @@
-import { EventTouch, Graphics, Node } from 'cc';
+import { EventTouch, Graphics, Label, Node } from 'cc';
 import { redDotTree } from '../../reddot/RedDotTree';
 import { button, fillRect, label, Palette, rect } from '../Ui';
 import { UIBase } from '../framework/UIBase';

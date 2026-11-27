@@ -51,7 +51,7 @@ function makeTables(opts?: { danglingStageTerm?: number; roleWithoutPerson?: boo
     const stages: StageDef[] = [{ id: 1001, chapterId: 1, order: 1, nameTerm: 71001, plotBefore: 0, plotAfter: 0, stamina: 6, monsters: [{ slot: 0, roleId: 90002, level: 1 }] }];
     const chapters: ChapterDef[] = [{ id: 1, order: 1, nameTerm: 70001 }];
     const tables: Record<string, unknown> = {
-        version: { configVersion: '0.18.0', clientVersion: '0.14.0' },
+        version: { configVersion: '0.19.0', clientVersion: '0.15.0' },
         term: { table: 'term', rows: terms },
         person: { table: 'person', rows: persons },
         role: { table: 'role', rows: roles },
@@ -79,9 +79,9 @@ beforeEach(() => {
 describe('ConfigService', () => {
     it('加载后版本与索引正确，版本比对通过', async () => {
         await configService.load(makeTables());
-        expect(configService.configVersion).toBe('0.18.0');
-        expect(configService.clientPackageVersion).toBe('0.14.0');
-        expect(configService.verifyAgainstServer('0.18.0')).toBe(true);
+        expect(configService.configVersion).toBe('0.19.0');
+        expect(configService.clientPackageVersion).toBe('0.15.0');
+        expect(configService.verifyAgainstServer('0.19.0')).toBe(true);
         expect(configService.stage(1001)).toBeDefined();
         expect(configService.role(10001)?.camp).toBe('SHU');
     });
@@ -90,7 +90,7 @@ describe('ConfigService', () => {
         await configService.load(makeTables());
         const fired: unknown[] = [];
         EventBus.on(GameEvents.CONFIG_NEED_UPDATE, (p) => fired.push(p));
-        expect(configService.verifyAgainstServer('0.19.0')).toBe(false);
+        expect(configService.verifyAgainstServer('0.20.0')).toBe(false);
         expect(fired.length).toBe(1);
     });
 
