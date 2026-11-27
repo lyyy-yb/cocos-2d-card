@@ -124,6 +124,16 @@ Invoke-NativeIn { node serve/tools/verify-checksum.mjs serve/build/battle-report
 Step '对拍负向：故意改坏战报，校验脚本必须 FAIL'
 Invoke-NativeIn { node serve/tools/verify-negative.mjs } 'verify-negative.mjs（对拍负向）' $RepoRoot
 
+Step '导表幂等：重新导出 person/term，配置表不得有任何变化'
+$ExcelDir = Join-Path $RepoRoot 'config-excel'
+Invoke-NativeIn { mvn -q -pl config-pipeline exec:java '-Dexec.mainClass=com.game.pipeline.ExportMain' "-Dexec.args=$ExcelDir $ConfigDir" } 'ExportMain（导表）' $ServeDir
+$Diff = & git -C $RepoRoot diff --exit-code -- shared-config 2>&1
+if ($LASTEXITCODE -ne 0) {
+    $Diff | ForEach-Object { Write-Output $_ }
+    Fail '导表后配置表变了：导表必须幂等，且 shared-config 只能由导表产出'
+}
+Write-Output '[CI] 导表幂等 OK'
+
 Write-Output ''
 Write-Output ('=' * 78)
 Write-Output '[CI] 全部门禁通过'

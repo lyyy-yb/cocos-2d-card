@@ -10,6 +10,8 @@ target/
 serve/tools/cp.txt
 serve/tools/tools/
 serve/tools/out/
+# 对拍负向脚本的产物：每次跑都会被重写，不该进仓库
+serve/tools/build/battle-report.tampered.json
 serve/sim-core/build/dbg/
 
 # 手工备份（有 git 之后不再需要）

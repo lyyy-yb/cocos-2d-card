@@ -83,6 +83,15 @@ node serve/tools/verify-checksum.mjs serve/build/battle-report.json
 step "对拍负向：故意改坏战报，校验脚本必须 FAIL"
 node serve/tools/verify-negative.mjs
 
+step "导表幂等：重新导出 person/term，配置表不得有任何变化"
+mvn -q -pl config-pipeline exec:java -Dexec.mainClass=com.game.pipeline.ExportMain -Dexec.args="$REPO_ROOT/config-excel $REPO_ROOT/shared-config"
+cd "$REPO_ROOT"
+if ! git diff --exit-code -- shared-config > "$LOG_DIR/export-diff.txt"; then
+  cat "$LOG_DIR/export-diff.txt"
+  fail "导表后配置表变了：导表必须幂等，且 shared-config 只能由导表产出"
+fi
+echo "[CI] 导表幂等 OK"
+
 
 echo ""
 echo "=============================================================================="

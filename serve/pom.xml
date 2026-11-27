@@ -16,6 +16,8 @@
     <module>sim-core</module>
     <!-- shared-config JSON -> 配置 POJO + 启动全表校验 -->
     <module>config-loader</module>
+    <!-- Excel -> shared-config JSON 导表管线（阶段 0 只接 person / term 两张表） -->
+    <module>config-pipeline</module>
     <!-- 导表工具（Excel -> JSON）与数值计算工具 -->
     <module>tools</module>
     <!-- Spring Boot 应用：鉴权、业务、持久化 -->
