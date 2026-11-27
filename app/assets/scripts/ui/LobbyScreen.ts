@@ -72,15 +72,25 @@ export class LobbyScreen {
         rect(this.header, 750, 120, Palette.panel);
         try {
             const p = await GameApi.profile();
-            const w = (p.wallet ?? {}) as Record<string, number>;
-            this.teamPower = Number(p.power ?? 0);
-            this.stamina = Number(w.stamina ?? 0);
-            label(this.header, `战力 ${this.teamPower}`, 30, Palette.gold, 0, 22);
-            label(this.header, `元宝 ${w.coin ?? 0}    银两 ${w.silver ?? 0}    体力 ${w.stamina ?? 0}`,
-                24, Palette.text, 0, -24);
+            this.renderWallet(p.power ?? 0, p.wallet ?? {});
         } catch (e) {
             label(this.header, '读取资产失败', 26, Palette.accent, 0, 0);
         }
+    }
+
+    /** 10010 推送直接刷新钱包；不重拉 profile，也不重绘当前页签。 */
+    applyBalances(balances: Record<string, number>): void {
+        this.renderWallet(this.teamPower, { ...balances });
+    }
+
+    private renderWallet(power: number, wallet: Record<string, number>): void {
+        this.teamPower = Number(power ?? 0);
+        this.stamina = Number(wallet.stamina ?? 0);
+        clear(this.header);
+        rect(this.header, 750, 120, Palette.panel);
+        label(this.header, `战力 ${this.teamPower}`, 30, Palette.gold, 0, 22);
+        label(this.header, `元宝 ${wallet.coin ?? 0}    银两 ${wallet.silver ?? 0}    体力 ${this.stamina}`,
+            24, Palette.text, 0, -24);
     }
 
     /** 当前查看的章节；未指定时停在"最新解锁的那一章"。 */

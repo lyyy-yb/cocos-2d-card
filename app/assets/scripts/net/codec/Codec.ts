@@ -189,6 +189,20 @@ export function decodeProtoBody(cmd: number, body: unknown): unknown {
     return m.toObject(m.decode(bytes(body)), TO_OBJECT_OPTIONS);
 }
 
+/** 解码 10010 余额推送；推送不是 request/response 契约，单独从 net.Push 取。 */
+export function decodePushBalance(body: unknown): Record<string, number> {
+    const m = namespace('net').PushBalanceChanged;
+    if (!m) {
+        throw new Error('proto 消息不存在: net.PushBalanceChanged');
+    }
+    const raw = m.toObject(m.decode(bytes(body)), TO_OBJECT_OPTIONS) as { balances?: { key: string; value: number }[] };
+    const out: Record<string, number> = {};
+    for (const item of raw.balances ?? []) {
+        out[item.key] = item.value;
+    }
+    return out;
+}
+
 /** WS 响应外壳：code 非 0 抛 ApiError；成功按 cmd 解码并适配现有界面数据形状。 */
 export function unwrapProtoFrame<T>(cmd: number, frame: Frame): T {
     if (frame.code !== ErrorCode.OK) {

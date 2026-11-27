@@ -3,6 +3,7 @@ import { configService } from '../config/ConfigService';
 import { EventBus, GameEvents } from '../core/EventBus';
 import { ApiError, ErrorCode } from '../net/ApiEnvelope';
 import { GameApi } from '../net/GameApi';
+import { protoWs } from '../net/ProtoWsTransport';
 import { BattleScreen } from './BattleScreen';
 import { LobbyScreen } from './LobbyScreen';
 import { playPlot } from './PlotScreen';
@@ -22,9 +23,13 @@ const CAMPS: [string, string][] = [
  * 统一由这里切换：每个界面只拿到一个根节点和"去别处"的回调。
  */
 export class App {
+    private lobby: LobbyScreen | null = null;
+
     constructor(private readonly root: Node, private readonly loadTable: (name: string) => Promise<unknown>) {
         EventBus.on(GameEvents.SESSION_KICKED, () => this.fatal('账号已在其它设备登录', true));
         EventBus.on(GameEvents.AUTH_EXPIRED, () => this.fatal('登录已失效，请重新登录', true));
+        // 服务端战斗/扫荡结算后推给“其它连接”；本连接收到也直接刷钱包，避免再拉 profile。
+        protoWs.subscribeBalances((balances) => this.lobby?.applyBalances(balances));
     }
 
     async start(): Promise<void> {
@@ -54,6 +59,7 @@ export class App {
     }
 
     private async showLogin(): Promise<void> {
+        this.lobby = null;
         clear(this.root);
         label(this.root, '三国 · 放置卡牌', 56, Palette.gold, 0, 300);
         const phone = devPhone();
@@ -92,6 +98,7 @@ export class App {
 
     /** 首次进入：选君主职业与阵营（00 §2.3；职业决定君主模板，阵营随时可免费切换）。 */
     private showCreateLord(): void {
+        this.lobby = null;
         clear(this.root);
         label(this.root, '创建君主', 48, Palette.gold, 0, 480);
         let profession = 'WARRIOR';
@@ -125,9 +132,10 @@ export class App {
 
     private showLobby(tab = 'stage'): void {
         clear(this.root);
-        new LobbyScreen(this.root, {
+        this.lobby = new LobbyScreen(this.root, {
             onChallenge: (stageId, cleared) => this.challenge(stageId, cleared),
-        }).show(tab);
+        });
+        this.lobby.show(tab);
     }
 
     /** 关前对白只在没通关时播（重打 / 扫荡不重复播）；关后对白只在首通时播。 */
@@ -143,6 +151,7 @@ export class App {
     private async fight(stageId: number): Promise<void> {
         try {
             const r = await GameApi.challenge(stageId, configService.configVersion);
+            this.lobby = null;
             clear(this.root);
             new BattleScreen(this.root, r, () => {
                 const after = configService.stage(stageId)?.plotAfter ?? 0;
@@ -160,6 +169,7 @@ export class App {
     }
 
     private message(text: string): void {
+        this.lobby = null;
         clear(this.root);
         label(this.root, text, 32, Palette.dim, 0, 0);
     }
@@ -170,6 +180,7 @@ export class App {
     }
 
     private fatal(text: string, canRetry = false): void {
+        this.lobby = null;
         clear(this.root);
         label(this.root, text, 30, Palette.accent, 0, 80);
         if (canRetry) {

@@ -1,6 +1,6 @@
 import { HttpClient, NetworkConfig, nextRid } from './HttpClient';
 import { wsClient } from './WebSocketClient';
-import { Frame, ProtobufCodec, encodeProtoBody, unwrapProtoFrame } from './codec/Codec';
+import { decodePushBalance, Frame, ProtobufCodec, encodeProtoBody, unwrapProtoFrame } from './codec/Codec';
 import { Cmd } from './protocol/Cmd';
 
 /** 服务端协商的子协议名（WsProperties.subprotocol）。 */
@@ -121,6 +121,13 @@ export class ProtoWsTransport {
 
     subscribePush(cmd: number, cb: (frame: Frame) => void): () => void {
         return wsClient.subscribe(cmd, cb);
+    }
+
+    /** 订阅余额推送；body 是 protobuf，先还原成旧 REST 的 wallet 对象形状。 */
+    subscribeBalances(cb: (balances: Record<string, number>) => void): () => void {
+        return this.subscribePush(Cmd.PUSH_BALANCE_CHANGED, (frame) => {
+            cb(decodePushBalance(frame.body));
+        });
     }
 
     onStatus(cb: (connected: boolean) => void): () => void {

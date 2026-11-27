@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as protoNet from '../assets/scripts/net/proto/net';
-import { JsonCodec, ProtobufCodec, encodeProtoBody, decodeProtoBody, unwrapProtoFrame } from '../assets/scripts/net/codec/Codec';
+import { JsonCodec, ProtobufCodec, decodePushBalance, encodeProtoBody, decodeProtoBody, unwrapProtoFrame } from '../assets/scripts/net/codec/Codec';
 import { Cmd, isPush } from '../assets/scripts/net/protocol/Cmd';
 
 describe('JsonCodec', () => {
@@ -137,5 +137,16 @@ describe('ProtobufCodec（0a-5 产物）', () => {
         expect(result.report.events[1]).toEqual({
             t: 10, type: 'DAMAGE', src: 'p0', dst: 'e0', value: 7, hpAfter: 113, crit: false,
         });
+    });
+
+    it('10010 余额推送解码成旧 wallet 形状', () => {
+        const message = protoNet.net.PushBalanceChanged.fromObject({
+            balances: [
+                { key: 'coin', value: 120 },
+                { key: 'stamina', value: 98 },
+            ],
+        });
+        const body = new Uint8Array(protoNet.net.PushBalanceChanged.encode(message).finish());
+        expect(decodePushBalance(body)).toEqual({ coin: 120, stamina: 98 });
     });
 });
