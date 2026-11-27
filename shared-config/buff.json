@@ -3,59 +3,237 @@
   "rows": [
     {
       "id": 501, "nameTerm": 50001, "type": "BUFF", "attr": "def", "value": 3000,
-      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60001
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60001,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "def", "mode": "FLAT", "value": 3000 } ]
     },
     {
       "id": 502, "nameTerm": 50002, "type": "DEBUFF", "attr": "atk", "value": -2000,
-      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60002
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60002,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -2000 } ]
     },
     {
       "id": 503, "nameTerm": 50003, "type": "BUFF", "attr": "atk", "value": 2500,
-      "target": "ALLY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60003
+      "target": "ALLY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60003,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": 2500 } ]
     },
     {
       "id": 504, "nameTerm": 50004, "type": "BUFF", "attr": "atk", "value": 2000,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60004
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60004,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": 2000 } ]
     },
     {
       "id": 505, "nameTerm": 50005, "type": "DEBUFF", "attr": "spd", "value": -3000,
-      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60005
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60005,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "spd", "mode": "FLAT", "value": -3000 } ]
     },
     {
       "id": 506, "nameTerm": 50006, "type": "DEBUFF", "attr": "atk", "value": -2500,
-      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60006
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60006,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -2500 } ]
     },
     {
       "id": 507, "nameTerm": 50007, "type": "BUFF", "attr": "atk", "value": 1500,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60007
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60007,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": 1500 } ]
     },
     {
       "id": 508, "nameTerm": 50008, "type": "DEBUFF", "attr": "def", "value": -2000,
-      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60008
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60008,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "def", "mode": "FLAT", "value": -2000 } ]
     },
     {
       "id": 509, "nameTerm": 50009, "type": "BUFF", "attr": "spd", "value": 2000,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60009
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60009,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "spd", "mode": "FLAT", "value": 2000 } ]
     },
     {
       "id": 510, "nameTerm": 50010, "type": "BUFF", "attr": "def", "value": 2000,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60010
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60010,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "def", "mode": "FLAT", "value": 2000 } ]
     },
     {
       "id": 511, "nameTerm": 50011, "type": "BUFF", "attr": "atk", "value": 2500,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60011
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60011,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": 2500 } ]
     },
     {
       "id": 512, "nameTerm": 50012, "type": "BUFF", "attr": "hp", "value": 1500,
-      "target": "ALLY_ALL", "rounds": 99, "stackable": false, "dispelable": false, "descTerm": 60012
+      "target": "ALLY_ALL", "rounds": 99, "stackable": false, "dispelable": false, "descTerm": 60012,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "hp", "mode": "FLAT", "value": 1500 } ]
     },
     {
       "id": 513, "nameTerm": 50013, "type": "DEBUFF", "attr": "atk", "value": -1500,
-      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60013
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60013,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -1500 } ]
     },
     {
       "id": 514, "nameTerm": 50014, "type": "BUFF", "attr": "crit", "value": 500,
-      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60014
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60014,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "crit", "mode": "FLAT", "value": 500 } ]
+    },
+
+    {
+      "id": 515, "nameTerm": 50013, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60013,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "tick": { "effectId": 9001, "onRound": "OWNER_END", "canCrit": false },
+      "dotSchool": "BURN"
+    },
+    {
+      "id": 516, "nameTerm": 50013, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60013,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "tick": { "effectId": 9001, "onRound": "OWNER_END", "canCrit": false },
+      "dotSchool": "POISON"
+    },
+    {
+      "id": 517, "nameTerm": 50002, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60002,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "tick": { "effectId": 9001, "onRound": "OWNER_END", "canCrit": false },
+      "dotSchool": "BLEED"
+    },
+    {
+      "id": 518, "nameTerm": 50012, "type": "BUFF",
+      "target": "ALLY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60012,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "tick": { "effectId": 9002, "onRound": "OWNER_END", "canCrit": false }
+    },
+    {
+      "id": 519, "nameTerm": 50005, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60005,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "STUN" ]
+    },
+    {
+      "id": 520, "nameTerm": 50005, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60005,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "SILENCE" ]
+    },
+    {
+      "id": 521, "nameTerm": 50014, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60014,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "FREEZE" ]
+    },
+    {
+      "id": 522, "nameTerm": 50014, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60014,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "SLEEP" ],
+      "wakeChance": 3000
+    },
+    {
+      "id": 523, "nameTerm": 50006, "type": "DEBUFF",
+      "target": "ENEMY_SINGLE", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60006,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "TAUNT" ]
+    },
+    {
+      "id": 524, "nameTerm": 50010, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60010,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "def", "mode": "FLAT", "value": 2000 } ],
+      "state": [ "BARRIER" ],
+      "absorbPct": 3000
+    },
+    {
+      "id": 525, "nameTerm": 50010, "type": "BUFF",
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60010,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "def", "mode": "FLAT", "value": 1500 } ],
+      "state": [ "BLOCK" ],
+      "blockRate": 2500,
+      "blockPct": 3000
+    },
+    {
+      "id": 526, "nameTerm": 50003, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60003,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "CRIT_IMMUNE" ]
+    },
+    {
+      "id": 527, "nameTerm": 50001, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60001,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "SPELL_EAT" ],
+      "eatPct": 2000
+    },
+    {
+      "id": 528, "nameTerm": 50001, "type": "BUFF",
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60001,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "GUARD" ],
+      "guardTargetId": -1
+    },
+    {
+      "id": 529, "nameTerm": 50003, "type": "BUFF",
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60003,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "INVINCIBLE" ]
+    },
+    {
+      "id": 530, "nameTerm": 50011, "type": "BUFF",
+      "target": "SELF", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60011,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "state": [ "IMMUNE_CONTROL" ]
+    },
+    {
+      "id": 531, "nameTerm": 50011, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": true, "dispelable": true, "descTerm": 60011,
+      "maxStacks": 5, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": 1500 } ]
+    },
+    {
+      "id": 532, "nameTerm": 50007, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60007,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "dmgDealt", "mode": "PCT", "value": 1500 } ]
+    },
+    {
+      "id": 533, "nameTerm": 50008, "type": "DEBUFF",
+      "target": "ENEMY_ALL", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60008,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "dmgTaken", "mode": "PCT", "value": -1000 } ]
+    },
+    {
+      "id": 534, "nameTerm": 50004, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60004,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "critDmg", "mode": "FLAT", "value": 3000 } ]
+    },
+    {
+      "id": 535, "nameTerm": 50009, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": false, "dispelable": true, "descTerm": 60009,
+      "maxStacks": 1, "refreshPolicy": "MAX",
+      "modifiers": [ { "attr": "healDealt", "mode": "PCT", "value": 1000 } ]
+    },
+    {
+      "id": 536, "nameTerm": 50009, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": true, "dispelable": true, "descTerm": 60009,
+      "maxStacks": 3, "refreshPolicy": "REPLACE",
+      "modifiers": [ { "attr": "spd", "mode": "FLAT", "value": 1000 } ]
+    },
+    {
+      "id": 537, "nameTerm": 50007, "type": "BUFF",
+      "target": "SELF", "rounds": 3, "stackable": true, "dispelable": true, "descTerm": 60007,
+      "maxStacks": 3, "refreshPolicy": "INDEPENDENT",
+      "modifiers": [ { "attr": "hit", "mode": "FLAT", "value": 500 } ]
     }
   ]
 }
