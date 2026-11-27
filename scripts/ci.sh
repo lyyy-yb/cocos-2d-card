@@ -83,6 +83,9 @@ node serve/tools/verify-checksum.mjs serve/build/battle-report.json
 step "对拍负向：故意改坏战报，校验脚本必须 FAIL"
 node serve/tools/verify-negative.mjs
 
+step "proto 契约检查：禁 map / 必须是 proto3 / 契约文件完好"
+bash "$SCRIPT_DIR/check-proto.sh"
+
 step "导表幂等：重新导出 person/term，配置表不得有任何变化"
 mvn -q -pl config-pipeline exec:java -Dexec.mainClass=com.game.pipeline.ExportMain -Dexec.args="$REPO_ROOT/config-excel $REPO_ROOT/shared-config"
 cd "$REPO_ROOT"

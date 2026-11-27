@@ -18,6 +18,8 @@
     <module>config-loader</module>
     <!-- Excel -> shared-config JSON 导表管线（阶段 0 只接 person / term 两张表） -->
     <module>config-pipeline</module>
+    <!-- protobuf 契约生成：protocol/*.proto -> Java 类 -->
+    <module>protocol</module>
     <!-- 导表工具（Excel -> JSON）与数值计算工具 -->
     <module>tools</module>
     <!-- Spring Boot 应用：鉴权、业务、持久化 -->
@@ -37,6 +39,10 @@
     <!-- exec-maven-plugin：CI 门禁要单独跑 BattleDumpMain 生成对拍样例，
          用它才能拿到「模块自己那份 classpath」，不用手拼 -cp。 -->
     <exec-maven-plugin.version>3.2.0</exec-maven-plugin.version>
+    <!-- protobuf：契约编译（protoc 按平台下载可执行文件） -->
+    <protobuf.version>3.25.3</protobuf.version>
+    <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
+    <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -60,6 +66,11 @@
       </dependency>
 
       <!-- 内部模块 -->
+      <dependency>
+        <groupId>com.google.protobuf</groupId>
+        <artifactId>protobuf-java</artifactId>
+        <version>${protobuf.version}</version>
+      </dependency>
       <dependency>
         <groupId>com.game</groupId>
         <artifactId>sim-core</artifactId>

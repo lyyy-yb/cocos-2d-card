@@ -46,3 +46,6 @@ app/profiles/v2/packages/*
 # 导表工具的 Excel 临时文件（Office 打开时生成的锁文件、导出中途文件）
 config-excel/~$*
 *.xlsx.tmp
+
+# proto 生成用的 npm 依赖（产物 protocol/ts/ 是要进仓库的）
+protocol/node_modules/

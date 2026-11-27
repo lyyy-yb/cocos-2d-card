@@ -124,6 +124,9 @@ Invoke-NativeIn { node serve/tools/verify-checksum.mjs serve/build/battle-report
 Step '对拍负向：故意改坏战报，校验脚本必须 FAIL'
 Invoke-NativeIn { node serve/tools/verify-negative.mjs } 'verify-negative.mjs（对拍负向）' $RepoRoot
 
+Step 'proto 契约检查：禁 map / 必须是 proto3 / 契约文件完好'
+Invoke-NativeIn { & 'C:\Program Files\Git\bin\bash.exe' (Join-Path $RepoRoot 'scripts\check-proto.sh') } 'check-proto.sh（proto 契约检查）' $RepoRoot
+
 Step '导表幂等：重新导出 person/term，配置表不得有任何变化'
 $ExcelDir = Join-Path $RepoRoot 'config-excel'
 Invoke-NativeIn { mvn -q -pl config-pipeline exec:java '-Dexec.mainClass=com.game.pipeline.ExportMain' "-Dexec.args=$ExcelDir $ConfigDir" } 'ExportMain（导表）' $ServeDir
