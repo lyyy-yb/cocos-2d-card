@@ -5905,7 +5905,7 @@ export namespace net {
         cardUid: (number|Long);
 
         /** GachaResult guarantee. */
-        guarantee: boolean;
+        guarantee: string;
 
         /**
          * Creates a new GachaResult instance using the specified properties.
@@ -6001,7 +6001,7 @@ export namespace net {
             cardUid?: (number|Long|null);
 
             /** GachaResult guarantee */
-            guarantee?: (boolean|null);
+            guarantee?: (string|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
@@ -6690,6 +6690,9 @@ export namespace net {
         /** GuideStepResponse features. */
         features: net.GuideFeature.$Properties[];
 
+        /** GuideStepResponse pending. */
+        pending: net.GuideFeature.$Properties[];
+
         /**
          * Creates a new GuideStepResponse instance using the specified properties.
          * @param [properties] Properties to set
@@ -6776,6 +6779,9 @@ export namespace net {
 
             /** GuideStepResponse features */
             features?: (net.GuideFeature.$Properties[]|null);
+
+            /** GuideStepResponse pending */
+            pending?: (net.GuideFeature.$Properties[]|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];

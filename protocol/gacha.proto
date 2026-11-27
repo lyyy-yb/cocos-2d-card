@@ -44,7 +44,9 @@ message GachaResult {
   int32 role_id = 1;
   int32 rarity = 2;
   int64 card_uid = 3;
-  bool guarantee = 4; // 本次是否触发保底
+  // 保底类型："HARD"（硬保底）/ "TEN"（十连必出）/ 空串 = 没触发。
+  // 原来写成 bool 会把 HARD/TEN 压成 true/false，信息丢了。
+  string guarantee = 4;
 }
 message GachaDrawResponse {
   int32 pool_id = 1;

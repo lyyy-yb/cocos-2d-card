@@ -382,6 +382,52 @@ class WsGatewayIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("引导的 pending 要还原成那一条引导（服务层给的是 guideId，proto 里是数组）")
+    void guidePendingIsRestoredAsFeature() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            Frame frame = ws.request(WsCmd.GUIDE_STATE, ByteString.EMPTY, rid());
+            assertEquals(0, frame.getCode());
+            net.Guide.GuideStateResponse state = net.Guide.GuideStateResponse.parseFrom(frame.getBody());
+            assertFalse(state.getFeaturesList().isEmpty(), "引导功能项不该是空的");
+            assertEquals(1, state.getPendingList().size(), "新号应当有一条待弹的引导");
+            assertEquals(state.getFeatures(0).getGuideId(), state.getPending(0).getGuideId(),
+                    "pending 必须是 features 里的那一条");
+        }
+    }
+
+    @Test
+    @DisplayName("存阵容：proto 的空位要还原成 null（存成空串会在读阵容时多出空位）")
+    void formationEmptySlotsStayNull() throws Exception {
+        Session s = newSession();
+        Long cardUid = jdbc.queryForObject(
+                "SELECT card_uid FROM player_card WHERE player_id = ? ORDER BY card_uid LIMIT 1",
+                Long.class, s.playerId);
+        assertNotNull(cardUid, "新号至少有一张卡");
+        try (TestWs ws = connect(ticket(s.token))) {
+            List<String> slots = new ArrayList<>();
+            for (int i = 0; i < 9; i++) {
+                slots.add("");
+            }
+            slots.set(1, String.valueOf(cardUid));
+            slots.set(4, "LORD");
+            net.Formation.FormationSaveRequest req = net.Formation.FormationSaveRequest.newBuilder()
+                    .setType("MAIN")
+                    .addAllSlots(slots)
+                    .setRid(rid())
+                    .build();
+            Frame frame = ws.request(WsCmd.FORMATION_SAVE, req.toByteString(), rid());
+            assertEquals(0, frame.getCode(), "保存阵容应当成功");
+
+            String json = jdbc.queryForObject(
+                    "SELECT slots_json FROM formation WHERE player_id = ? AND type = 'MAIN'",
+                    String.class, s.playerId);
+            assertNotNull(json, "阵容应当落库");
+            assertTrue(json.contains("null"), "空位必须存成 null 而不是空串：" + json);
+        }
+    }
+
     // ---------------------------------------------------------------- 辅助
 
     /** 一个测试会话（登录 + 建号 + 布阵）。 */
