@@ -198,6 +198,13 @@ mvn test -pl game-server -am '-Dtest=WsGatewayIntegrationTest' '-Dsurefire.failI
 
 ---
 
+### 0b 侧一个小提示（不影响联调）
+
+服务端对心跳（cmd 1003）会回一帧（同 seq）。客户端的 `WsClient` 目前只把
+`request()` 发出的帧登记进 pending，所以心跳的回帧会被判成「收到无主响应」
+并打一条 `console.warn`。**功能不受影响**（任何下行帧都会复位心跳看门狗），
+但日志里会有一条噪音。建议 0b 把心跳的 seq 也登记进 pending，或对 cmd=1003 静默。
+
 ## 十、未决问题 / 需要协调的点
 
 1. **cmd 号表要补 push 的三个号**：`protocol/push.proto` 已定义 10001 / 10002 / 10010，
