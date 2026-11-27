@@ -252,6 +252,55 @@ class WsGatewayIntegrationTest {
         }
     }
 
+    @Test
+    @DisplayName("第二批迁移的 cmd：卡牌 / 招募 / 阵容 / 挂机 / 任务 / 引导都走得通")
+    void migratedBusinessCmdsWorkOverWebSocket() throws Exception {
+        Session s = newSession();
+        try (TestWs ws = connect(ticket(s.token))) {
+            // 卡牌列表
+            Frame cards = ws.request(WsCmd.CARD_LIST, ByteString.EMPTY, rid());
+            assertEquals(0, cards.getCode(), "卡牌列表应当成功");
+            net.Card.CardListResponse cardList = net.Card.CardListResponse.parseFrom(cards.getBody());
+            assertFalse(cardList.getCardsList().isEmpty(), "新号至少有一张初始卡");
+            assertTrue(cardList.getCards(0).getRoleId() > 0, "卡牌要有 roleId");
+
+            // 阵容（九宫格）
+            Frame formation = ws.request(WsCmd.FORMATION_GET,
+                    net.Formation.FormationLoadRequest.newBuilder().setType("MAIN").build().toByteString(),
+                    rid());
+            assertEquals(0, formation.getCode(), "阵容读取应当成功");
+            net.Formation.FormationLoadResponse load = net.Formation.FormationLoadResponse.parseFrom(formation.getBody());
+            assertEquals(9, load.getSlotsList().size(), "阵容是九宫格");
+
+            // 引导状态
+            Frame guide = ws.request(WsCmd.GUIDE_STATE, ByteString.EMPTY, rid());
+            assertEquals(0, guide.getCode(), "引导状态应当成功");
+            net.Guide.GuideStateResponse guideState = net.Guide.GuideStateResponse.parseFrom(guide.getBody());
+            assertFalse(guideState.getFeaturesList().isEmpty(), "引导功能项不该是空的");
+
+            // 主线任务
+            Frame task = ws.request(WsCmd.TASK_MAIN, ByteString.EMPTY, rid());
+            assertEquals(0, task.getCode(), "主线任务应当成功");
+            net.Task.TaskMainResponse taskMain = net.Task.TaskMainResponse.parseFrom(task.getBody());
+            assertFalse(taskMain.getAllDone(), "新号的主线不可能全领完");
+            assertTrue(taskMain.getTaskId() > 0, "新号应有一条主线任务");
+            assertTrue(taskMain.getGoal() > 0, "任务要有目标值");
+
+            // 招募卡池
+            Frame pools = ws.request(WsCmd.GACHA_POOLS, ByteString.EMPTY, rid());
+            assertEquals(0, pools.getCode(), "卡池应当成功");
+            net.Gacha.GachaPoolsResponse poolResp = net.Gacha.GachaPoolsResponse.parseFrom(pools.getBody());
+            assertFalse(poolResp.getPoolsList().isEmpty(), "应当有卡池");
+
+            // 挂机信息：新号还没通关第一关，挂机未开启（rate_stage_id = -1）
+            Frame idle = ws.request(WsCmd.IDLE_INFO, ByteString.EMPTY, rid());
+            assertEquals(0, idle.getCode(), "挂机信息应当成功");
+            net.Idle.IdleInfoResponse idleInfo = net.Idle.IdleInfoResponse.parseFrom(idle.getBody());
+            assertEquals(-1, idleInfo.getRateStageId(), "没通关第一关时挂机未开启");
+            assertTrue(idleInfo.getMaxStamina() > 0, "体力上限不该是 0");
+        }
+    }
+
     // ---------------------------------------------------------------- 辅助
 
     /** 一个测试会话（登录 + 建号 + 布阵）。 */

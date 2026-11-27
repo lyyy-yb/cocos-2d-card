@@ -215,3 +215,71 @@ mvn test -pl game-server -am '-Dtest=WsGatewayIntegrationTest' '-Dsurefire.failI
 4. **Origin 白名单默认不校验**：生产必须显式配 `game.ws.allowed-origins`。
 5. **WS 目前在 8080 的 /ws**，不是 8081：等有独立扩缩容需求再拆端口（协议不变）。
 6. **票据存内存**：多实例部署要换共享存储。
+
+---
+
+## 十一、第二批迁移（0b 联调后的续作）
+
+### 1. 修掉 0b 发现的契约缺陷：`BattleUnitRow.camp`
+
+0b 在浏览器真实联调时发现：**阶段 0 引擎的阵营是字符串**（WEI / SHU / WU / GOD / DEMON，
+来自 role 表），而我把它在 proto 里写成了 `int32`，网关又用 `intOf(camp)` 映射——
+于是所有阵营都变成 0，客户端的阵营色全错。
+
+修正：
+
+- `protocol/battle.proto`：`BattleUnitRow.camp` 改为 `string`（字段号 12 不变）；
+- 网关映射改成 `.setCamp(str(u.get("camp")))`；
+- **加了一条回归断言**：战报里每个单位的阵营必须是非空字符串。
+  这条断言就是为这个缺陷留的——下一次谁再把某个字符串字段按 int 映射，
+  测试会当场抓住。
+
+### 2. 形状修正：另外三处 proto 原本对不上真实返回
+
+迁移过程中逐个核对了服务端的真实返回形状，发现三处我原先写的 proto 与实现不符
+（都是"照着想象写"而不是"照着代码写"）：
+
+| 契约 | 原来的问题 | 现在 |
+|---|---|---|
+| `card.CardInstance` | 我自己编的字段（person_id / rarity / power），**和 REST 的行完全对不上** | 按 REST 行改：card_uid / role_id / level / star / breakthrough / chosen_camp / locked / upgrade_cost |
+| `task.TaskMainResponse` | 我套了一层 `TaskInfo`，而服务返回的是**平铺的一层** | 按服务改：all_done / task_id / order / total / desc_term / cond / target / progress / goal / completed / rewards |
+| `formation` 的 type 与 slots | type 写成 int32（实际是 `MAIN` 字符串）、slots 写成 int64 | type 改 string；slots 改 `repeated string`（格子是**混合类型**：空位=""、君主="LORD"、其余 card_uid 的十进制文本） |
+| `idle.rate_stage_id` | REST 返回 null，proto 的 int32 会变成 0 | 约定：**可空字段一律用 -1 表示空**（0 是合法值，不能拿来做空值） |
+
+**教训**：proto 必须照着**代码的真实返回**写，不能照着想象写。
+每迁一个 cmd，先把服务方法的返回 map 逐字段核一遍，再写 proto。
+
+### 3. 已迁移的 cmd（19 个）
+
+| 域 | cmd |
+|---|---|
+| 基础 | 1003 心跳 / 1010 区服 / 1013 档案 / 1070 关卡 |
+| 战斗 | 1060 挑战 / 1061 扫荡 |
+| 卡牌 | 1050 列表 / 1051 升级 |
+| 招募 | 1030 卡池 / 1031 抽卡 |
+| 阵容 | 1080 保存 / 1081 读取 |
+| 挂机 | 1040 信息 / 1041 领取 / 1042 快速 |
+| 任务 | 1020 主线 / 1021 领奖 |
+| 引导 | 1090 状态 / 1091 步骤 |
+| 未迁移 | 1100 埋点 / 1101 背包 / 1102 流水 / 1103 建号 / 1104 卡包 / 1105 君主 → 回 50100 |
+
+会改资产的 cmd（升级 / 抽卡 / 保存阵容 / 领取挂机 / 快速挂机 / 领任务奖励）
+全部走 `IdempotentService`，endpoint 标签用 `ws.*` 前缀，与 REST 的缓存互不串味。
+
+### 4. 顺手修掉的一处**测试脆弱**
+
+全量回归在 23:26 跑时，`PlaytimeGuardIntegrationTest` 红了一条：
+「在线满 60 分钟必须被拦住」没拦住。
+
+查下来是**行为对的、测试不对**：每日配额按自然日算，
+而用例从「此刻」开始拨 61 分钟——23 点多跑就跨了零点，
+于是「在线 61 分钟」里只有 27 分钟落在当天，自然没超配额。
+
+修法：用例的时钟**钉到当天中午**再开始拨（用例不该依赖墙上时间）。
+顺带把这条语义写进了注释：跨零点的那一段算到第二天。
+
+### 5. 测试与门禁
+
+- WS 集成测试：**8 项**（1 条验收链路 + 6 条负向 + 1 条第二批迁移覆盖）；
+- 全量：**269 项全绿**（sim-core 59 + config-loader 69 + config-pipeline 7 + protocol 2 + game-server 132）；
+- `scripts/check-proto.sh`：**14 个 proto 全过**。

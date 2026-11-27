@@ -19,7 +19,21 @@ public final class WsCmd {
 
     public static final int BATTLE_CHALLENGE = 1060;
     public static final int BATTLE_SWEEP = 1061;
+    public static final int TASK_MAIN = 1020;
+    public static final int TASK_CLAIM = 1021;
+    public static final int GACHA_POOLS = 1030;
+    public static final int GACHA_DRAW = 1031;
+    public static final int IDLE_INFO = 1040;
+    public static final int IDLE_CLAIM = 1041;
+    public static final int IDLE_QUICK = 1042;
+    public static final int CARD_LIST = 1050;
+    public static final int CARD_UPGRADE = 1051;
     public static final int STAGE_LIST = 1070;
+    public static final int FORMATION_SAVE = 1080;
+    public static final int FORMATION_GET = 1081;
+    public static final int GUIDE_STATE = 1090;
+    public static final int GUIDE_STEP = 1091;
+
 
     public static final int PUSH_SESSION_KICKED = 10001;
     public static final int PUSH_SESSION_EXPIRED = 10002;

@@ -1757,153 +1757,6 @@ export namespace net {
     }
 
     /**
-     * Properties of a CardInstance.
-     * @deprecated Use net.CardInstance.$Properties instead.
-     */
-    interface ICardInstance extends net.CardInstance.$Properties {
-    }
-
-    /** Represents a CardInstance. */
-    class CardInstance {
-
-        /**
-         * Constructs a new CardInstance.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: net.CardInstance.$Properties);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-
-        /** CardInstance cardUid. */
-        cardUid: (number|Long);
-
-        /** CardInstance roleId. */
-        roleId: number;
-
-        /** CardInstance personId. */
-        personId: number;
-
-        /** CardInstance level. */
-        level: number;
-
-        /** CardInstance rarity. */
-        rarity: number;
-
-        /** CardInstance power. */
-        power: (number|Long);
-
-        /**
-         * Creates a new CardInstance instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns CardInstance instance
-         */
-        static create(properties: net.CardInstance.$Shape): net.CardInstance & net.CardInstance.$Shape;
-        static create(properties?: net.CardInstance.$Properties): net.CardInstance;
-
-        /**
-         * Encodes the specified CardInstance message. Does not implicitly {@link net.CardInstance.verify|verify} messages.
-         * @param message CardInstance message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        static encode(message: net.CardInstance.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified CardInstance message, length delimited. Does not implicitly {@link net.CardInstance.verify|verify} messages.
-         * @param message CardInstance message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        static encodeDelimited(message: net.CardInstance.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a CardInstance message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns {net.CardInstance & net.CardInstance.$Shape} CardInstance
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.CardInstance & net.CardInstance.$Shape;
-
-        /**
-         * Decodes a CardInstance message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns {net.CardInstance & net.CardInstance.$Shape} CardInstance
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.CardInstance & net.CardInstance.$Shape;
-
-        /**
-         * Verifies a CardInstance message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a CardInstance message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns CardInstance
-         */
-        static fromObject(object: { [k: string]: any }): net.CardInstance;
-
-        /**
-         * Creates a plain object from a CardInstance message. Also converts values to other types if specified.
-         * @param message CardInstance
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        static toObject(message: net.CardInstance, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this CardInstance to JSON.
-         * @returns JSON object
-         */
-        toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the type url for CardInstance
-         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-         * @returns The type url
-         */
-        static getTypeUrl(prefix?: string): string;
-    }
-
-    namespace CardInstance {
-
-        /** Properties of a CardInstance. */
-        interface $Properties {
-
-            /** CardInstance cardUid */
-            cardUid?: (number|Long|null);
-
-            /** CardInstance roleId */
-            roleId?: (number|null);
-
-            /** CardInstance personId */
-            personId?: (number|null);
-
-            /** CardInstance level */
-            level?: (number|null);
-
-            /** CardInstance rarity */
-            rarity?: (number|null);
-
-            /** CardInstance power */
-            power?: (number|Long|null);
-
-            /** Unknown fields preserved while decoding when enabled */
-            $unknowns?: Uint8Array[];
-        }
-
-        /** Shape of a CardInstance. */
-        type $Shape = net.CardInstance.$Properties;
-    }
-
-    /**
      * Properties of a RewardItem.
      * @deprecated Use net.RewardItem.$Properties instead.
      */
@@ -2270,6 +2123,165 @@ export namespace net {
 
         /** Shape of an ItemEntry. */
         type $Shape = net.ItemEntry.$Properties;
+    }
+
+    /**
+     * Properties of a CardInstance.
+     * @deprecated Use net.CardInstance.$Properties instead.
+     */
+    interface ICardInstance extends net.CardInstance.$Properties {
+    }
+
+    /** Represents a CardInstance. */
+    class CardInstance {
+
+        /**
+         * Constructs a new CardInstance.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.CardInstance.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** CardInstance cardUid. */
+        cardUid: (number|Long);
+
+        /** CardInstance roleId. */
+        roleId: number;
+
+        /** CardInstance level. */
+        level: number;
+
+        /** CardInstance star. */
+        star: number;
+
+        /** CardInstance breakthrough. */
+        breakthrough: number;
+
+        /** CardInstance chosenCamp. */
+        chosenCamp: string;
+
+        /** CardInstance locked. */
+        locked: boolean;
+
+        /** CardInstance upgradeCost. */
+        upgradeCost: (number|Long);
+
+        /**
+         * Creates a new CardInstance instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns CardInstance instance
+         */
+        static create(properties: net.CardInstance.$Shape): net.CardInstance & net.CardInstance.$Shape;
+        static create(properties?: net.CardInstance.$Properties): net.CardInstance;
+
+        /**
+         * Encodes the specified CardInstance message. Does not implicitly {@link net.CardInstance.verify|verify} messages.
+         * @param message CardInstance message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.CardInstance.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified CardInstance message, length delimited. Does not implicitly {@link net.CardInstance.verify|verify} messages.
+         * @param message CardInstance message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.CardInstance.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a CardInstance message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.CardInstance & net.CardInstance.$Shape} CardInstance
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.CardInstance & net.CardInstance.$Shape;
+
+        /**
+         * Decodes a CardInstance message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.CardInstance & net.CardInstance.$Shape} CardInstance
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.CardInstance & net.CardInstance.$Shape;
+
+        /**
+         * Verifies a CardInstance message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a CardInstance message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns CardInstance
+         */
+        static fromObject(object: { [k: string]: any }): net.CardInstance;
+
+        /**
+         * Creates a plain object from a CardInstance message. Also converts values to other types if specified.
+         * @param message CardInstance
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.CardInstance, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this CardInstance to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for CardInstance
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace CardInstance {
+
+        /** Properties of a CardInstance. */
+        interface $Properties {
+
+            /** CardInstance cardUid */
+            cardUid?: (number|Long|null);
+
+            /** CardInstance roleId */
+            roleId?: (number|null);
+
+            /** CardInstance level */
+            level?: (number|null);
+
+            /** CardInstance star */
+            star?: (number|null);
+
+            /** CardInstance breakthrough */
+            breakthrough?: (number|null);
+
+            /** CardInstance chosenCamp */
+            chosenCamp?: (string|null);
+
+            /** CardInstance locked */
+            locked?: (boolean|null);
+
+            /** CardInstance upgradeCost */
+            upgradeCost?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a CardInstance. */
+        type $Shape = net.CardInstance.$Properties;
     }
 
     /**
@@ -4540,10 +4552,10 @@ export namespace net {
         $unknowns?: Uint8Array[];
 
         /** FormationSaveRequest type. */
-        type: number;
+        type: string;
 
         /** FormationSaveRequest slots. */
-        slots: (number|Long)[];
+        slots: string[];
 
         /** FormationSaveRequest rid. */
         rid: string;
@@ -4633,10 +4645,10 @@ export namespace net {
         interface $Properties {
 
             /** FormationSaveRequest type */
-            type?: (number|null);
+            type?: (string|null);
 
             /** FormationSaveRequest slots */
-            slots?: ((number|Long)[]|null);
+            slots?: (string[]|null);
 
             /** FormationSaveRequest rid */
             rid?: (string|null);
@@ -4669,10 +4681,10 @@ export namespace net {
         $unknowns?: Uint8Array[];
 
         /** FormationSaveResponse type. */
-        type: number;
+        type: string;
 
         /** FormationSaveResponse slots. */
-        slots: (number|Long)[];
+        slots: string[];
 
         /** FormationSaveResponse power. */
         power: (number|Long);
@@ -4762,10 +4774,10 @@ export namespace net {
         interface $Properties {
 
             /** FormationSaveResponse type */
-            type?: (number|null);
+            type?: (string|null);
 
             /** FormationSaveResponse slots */
-            slots?: ((number|Long)[]|null);
+            slots?: (string[]|null);
 
             /** FormationSaveResponse power */
             power?: (number|Long|null);
@@ -4798,7 +4810,7 @@ export namespace net {
         $unknowns?: Uint8Array[];
 
         /** FormationLoadRequest type. */
-        type: number;
+        type: string;
 
         /**
          * Creates a new FormationLoadRequest instance using the specified properties.
@@ -4885,7 +4897,7 @@ export namespace net {
         interface $Properties {
 
             /** FormationLoadRequest type */
-            type?: (number|null);
+            type?: (string|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
@@ -4915,10 +4927,10 @@ export namespace net {
         $unknowns?: Uint8Array[];
 
         /** FormationLoadResponse type. */
-        type: number;
+        type: string;
 
         /** FormationLoadResponse slots. */
-        slots: (number|Long)[];
+        slots: string[];
 
         /**
          * Creates a new FormationLoadResponse instance using the specified properties.
@@ -5005,10 +5017,10 @@ export namespace net {
         interface $Properties {
 
             /** FormationLoadResponse type */
-            type?: (number|null);
+            type?: (string|null);
 
             /** FormationLoadResponse slots */
-            slots?: ((number|Long)[]|null);
+            slots?: (string[]|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
@@ -7290,6 +7302,9 @@ export namespace net {
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
 
+        /** IdleClaimResponse free. */
+        free: boolean;
+
         /** IdleClaimResponse seconds. */
         seconds: (number|Long);
 
@@ -7382,6 +7397,9 @@ export namespace net {
 
         /** Properties of an IdleClaimResponse. */
         interface $Properties {
+
+            /** IdleClaimResponse free */
+            free?: (boolean|null);
 
             /** IdleClaimResponse seconds */
             seconds?: (number|Long|null);
@@ -9216,153 +9234,6 @@ export namespace net {
     }
 
     /**
-     * Properties of a TaskInfo.
-     * @deprecated Use net.TaskInfo.$Properties instead.
-     */
-    interface ITaskInfo extends net.TaskInfo.$Properties {
-    }
-
-    /** Represents a TaskInfo. */
-    class TaskInfo {
-
-        /**
-         * Constructs a new TaskInfo.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: net.TaskInfo.$Properties);
-
-        /** Unknown fields preserved while decoding when enabled */
-        $unknowns?: Uint8Array[];
-
-        /** TaskInfo taskId. */
-        taskId: number;
-
-        /** TaskInfo descTerm. */
-        descTerm: number;
-
-        /** TaskInfo targetType. */
-        targetType: number;
-
-        /** TaskInfo targetValue. */
-        targetValue: (number|Long);
-
-        /** TaskInfo progress. */
-        progress: (number|Long);
-
-        /** TaskInfo completed. */
-        completed: boolean;
-
-        /**
-         * Creates a new TaskInfo instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns TaskInfo instance
-         */
-        static create(properties: net.TaskInfo.$Shape): net.TaskInfo & net.TaskInfo.$Shape;
-        static create(properties?: net.TaskInfo.$Properties): net.TaskInfo;
-
-        /**
-         * Encodes the specified TaskInfo message. Does not implicitly {@link net.TaskInfo.verify|verify} messages.
-         * @param message TaskInfo message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        static encode(message: net.TaskInfo.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified TaskInfo message, length delimited. Does not implicitly {@link net.TaskInfo.verify|verify} messages.
-         * @param message TaskInfo message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        static encodeDelimited(message: net.TaskInfo.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a TaskInfo message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns {net.TaskInfo & net.TaskInfo.$Shape} TaskInfo
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TaskInfo & net.TaskInfo.$Shape;
-
-        /**
-         * Decodes a TaskInfo message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns {net.TaskInfo & net.TaskInfo.$Shape} TaskInfo
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TaskInfo & net.TaskInfo.$Shape;
-
-        /**
-         * Verifies a TaskInfo message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a TaskInfo message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns TaskInfo
-         */
-        static fromObject(object: { [k: string]: any }): net.TaskInfo;
-
-        /**
-         * Creates a plain object from a TaskInfo message. Also converts values to other types if specified.
-         * @param message TaskInfo
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        static toObject(message: net.TaskInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this TaskInfo to JSON.
-         * @returns JSON object
-         */
-        toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the type url for TaskInfo
-         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
-         * @returns The type url
-         */
-        static getTypeUrl(prefix?: string): string;
-    }
-
-    namespace TaskInfo {
-
-        /** Properties of a TaskInfo. */
-        interface $Properties {
-
-            /** TaskInfo taskId */
-            taskId?: (number|null);
-
-            /** TaskInfo descTerm */
-            descTerm?: (number|null);
-
-            /** TaskInfo targetType */
-            targetType?: (number|null);
-
-            /** TaskInfo targetValue */
-            targetValue?: (number|Long|null);
-
-            /** TaskInfo progress */
-            progress?: (number|Long|null);
-
-            /** TaskInfo completed */
-            completed?: (boolean|null);
-
-            /** Unknown fields preserved while decoding when enabled */
-            $unknowns?: Uint8Array[];
-        }
-
-        /** Shape of a TaskInfo. */
-        type $Shape = net.TaskInfo.$Properties;
-    }
-
-    /**
      * Properties of a TaskMainResponse.
      * @deprecated Use net.TaskMainResponse.$Properties instead.
      */
@@ -9381,8 +9252,35 @@ export namespace net {
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
 
-        /** TaskMainResponse task. */
-        task?: (net.TaskInfo.$Properties|null);
+        /** TaskMainResponse allDone. */
+        allDone: boolean;
+
+        /** TaskMainResponse taskId. */
+        taskId: number;
+
+        /** TaskMainResponse order. */
+        order: number;
+
+        /** TaskMainResponse total. */
+        total: number;
+
+        /** TaskMainResponse descTerm. */
+        descTerm: number;
+
+        /** TaskMainResponse cond. */
+        cond: string;
+
+        /** TaskMainResponse target. */
+        target: (number|Long);
+
+        /** TaskMainResponse progress. */
+        progress: (number|Long);
+
+        /** TaskMainResponse goal. */
+        goal: (number|Long);
+
+        /** TaskMainResponse completed. */
+        completed: boolean;
 
         /** TaskMainResponse rewards. */
         rewards: net.RewardItem.$Properties[];
@@ -9471,8 +9369,35 @@ export namespace net {
         /** Properties of a TaskMainResponse. */
         interface $Properties {
 
-            /** TaskMainResponse task */
-            task?: (net.TaskInfo.$Properties|null);
+            /** TaskMainResponse allDone */
+            allDone?: (boolean|null);
+
+            /** TaskMainResponse taskId */
+            taskId?: (number|null);
+
+            /** TaskMainResponse order */
+            order?: (number|null);
+
+            /** TaskMainResponse total */
+            total?: (number|null);
+
+            /** TaskMainResponse descTerm */
+            descTerm?: (number|null);
+
+            /** TaskMainResponse cond */
+            cond?: (string|null);
+
+            /** TaskMainResponse target */
+            target?: (number|Long|null);
+
+            /** TaskMainResponse progress */
+            progress?: (number|Long|null);
+
+            /** TaskMainResponse goal */
+            goal?: (number|Long|null);
+
+            /** TaskMainResponse completed */
+            completed?: (boolean|null);
 
             /** TaskMainResponse rewards */
             rewards?: (net.RewardItem.$Properties[]|null);
@@ -9621,11 +9546,17 @@ export namespace net {
         /** Unknown fields preserved while decoding when enabled */
         $unknowns?: Uint8Array[];
 
+        /** TaskClaimResponse taskId. */
+        taskId: number;
+
         /** TaskClaimResponse rewards. */
         rewards: net.RewardItem.$Properties[];
 
         /** TaskClaimResponse balances. */
         balances: net.BalanceItem.$Properties[];
+
+        /** TaskClaimResponse next. */
+        next?: (net.TaskMainResponse.$Properties|null);
 
         /**
          * Creates a new TaskClaimResponse instance using the specified properties.
@@ -9711,11 +9642,17 @@ export namespace net {
         /** Properties of a TaskClaimResponse. */
         interface $Properties {
 
+            /** TaskClaimResponse taskId */
+            taskId?: (number|null);
+
             /** TaskClaimResponse rewards */
             rewards?: (net.RewardItem.$Properties[]|null);
 
             /** TaskClaimResponse balances */
             balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** TaskClaimResponse next */
+            next?: (net.TaskMainResponse.$Properties|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
