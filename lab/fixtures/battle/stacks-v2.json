@@ -1,0 +1,48 @@
+{
+  "name": "stacks-v2",
+  "version": "v2",
+  "synthetic": true,
+  "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+  "covers": "叠层：BUFF_ADD 追加 stacks（>1）",
+  "battleId": "FX_STACKS-V2",
+  "configVersion": "0.20.0",
+  "result": "WIN",
+  "rounds": 1,
+  "durationMs": 3000,
+  "checksum": "489c8d4b768e091e",
+  "units": [],
+  "events": [
+    {
+      "t": 0,
+      "type": "BATTLE_START",
+      "configVersion": "0.20.0"
+    },
+    {
+      "t": 0,
+      "type": "ROUND_START",
+      "round": 1
+    },
+    {
+      "t": 1000,
+      "type": "SKILL_CAST",
+      "caster": "p1",
+      "targets": "e1",
+      "skillId": 20005
+    },
+    {
+      "t": 1000,
+      "type": "BUFF_ADD",
+      "src": "p1",
+      "dst": "e1",
+      "buffId": 30002,
+      "rounds": 3,
+      "stacks": 3,
+      "hurtType": 5
+    },
+    {
+      "t": 2000,
+      "type": "BATTLE_END",
+      "result": "WIN"
+    }
+  ]
+}

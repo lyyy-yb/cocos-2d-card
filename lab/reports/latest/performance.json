@@ -1,13 +1,26 @@
 {
-  "checkedAt": "2026-11-28T03:19:18.162Z",
+  "checkedAt": "2026-11-28T04:10:04.832Z",
   "ok": true,
   "note": "ok=true 表示演练与采样完成，不代表游戏性能达标；客户端数据未到位时 verdict=NO_DATA。",
   "labPerf": {
-    "scene": "checksumHex over 3 battle fixtures",
-    "iterations": 150,
-    "avgMs": 0.2877,
-    "p95Ms": 0.5194,
-    "maxMs": 1.6955
+    "scene": "checksumHex over battle fixtures（v1 + v2 扩展事件）",
+    "fixtures": [
+      "energy-v2.json",
+      "lose-v1.json",
+      "multi-target-v1.json",
+      "push-bar-v2.json",
+      "shield-v2.json",
+      "stacks-v2.json",
+      "swap-pos-v2.json",
+      "win-v1.json"
+    ],
+    "v1Count": 3,
+    "v2Count": 5,
+    "iterations": 400,
+    "avgMs": 0.0862,
+    "p95Ms": 0.3107,
+    "maxMs": 1.7655,
+    "note": "v2 样例当前为契约合成（synthetic=true）；真实战报到位后自动纳入，不改动 runner。"
   },
   "clientPerf": {
     "data": null,

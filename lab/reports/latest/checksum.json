@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T03:19:17.167Z",
+  "checkedAt": "2026-11-28T04:10:03.844Z",
   "ok": true,
   "cases": [
     {
@@ -8,6 +8,14 @@
       "events": 67,
       "expected": "c1070b39365879b4",
       "actual": "c1070b39365879b4",
+      "ok": true
+    },
+    {
+      "fixture": "energy-v2.json",
+      "battleId": "FX_ENERGY-V2",
+      "events": 6,
+      "expected": "1ca4a061f841e03e",
+      "actual": "1ca4a061f841e03e",
       "ok": true
     },
     {
@@ -24,6 +32,38 @@
       "events": 83,
       "expected": "2889191569911f7f",
       "actual": "2889191569911f7f",
+      "ok": true
+    },
+    {
+      "fixture": "push-bar-v2.json",
+      "battleId": "FX_PUSH-BAR-V2",
+      "events": 5,
+      "expected": "f6e99f94a3cb5049",
+      "actual": "f6e99f94a3cb5049",
+      "ok": true
+    },
+    {
+      "fixture": "shield-v2.json",
+      "battleId": "FX_SHIELD-V2",
+      "events": 6,
+      "expected": "27c1a23825d2496d",
+      "actual": "27c1a23825d2496d",
+      "ok": true
+    },
+    {
+      "fixture": "stacks-v2.json",
+      "battleId": "FX_STACKS-V2",
+      "events": 5,
+      "expected": "489c8d4b768e091e",
+      "actual": "489c8d4b768e091e",
+      "ok": true
+    },
+    {
+      "fixture": "swap-pos-v2.json",
+      "battleId": "FX_SWAP-POS-V2",
+      "events": 5,
+      "expected": "61c6c34075c533aa",
+      "actual": "61c6c34075c533aa",
       "ok": true
     },
     {
