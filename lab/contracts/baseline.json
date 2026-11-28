@@ -1,23 +1,33 @@
 {
   "lab": {
-    "branch": "2c-lab-v2",
+    "branch": "integration/phase1-closeout",
     "createdAt": "2026-11-28T00:40:00+08:00",
-    "refreshedAt": "2026-11-28T11:58:00+08:00",
-    "refreshReason": "阶段 1 三线集成（main aed78b3）后刷新：configVersion 0.19.0 -> 0.20.0，origin 改为 GitHub",
-    "baselineRef": "origin/main",
-    "baselineCommit": "aed78b3740b4666126ef93cd840652e94aae215e",
+    "refreshedAt": "2026-11-28T13:20:00+08:00",
+    "refreshReason": "阶段1收尾 W3+W4 两线合入 1f-battle-close(MiniMax) 与 2c-lab-v2(WorkBuddy)；行尾归一后重取指纹",
+    "baselineRef": "main",
+    "baselineCommit": "dcf38a11d062ef43177f67ea2d445163beb1b1fc",
     "baselineNote": "阶段 1 收尾基线：main 已合入内容 v1（0.20.0）、资产 255 张灰模与客户端 1b-1~1b-3，三线门禁全绿。",
     "previousBaseline": {
-      "branch": "1c-quality-lab",
-      "baselineRef": "origin/0b-client",
-      "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
-      "configVersion": "0.19.0",
-      "note": "首次建实验室时的基线；此后集成中 13 项契约源发生变化，manifest 指纹已随之刷新。"
+      "branch": "2c-lab-v2",
+      "baselineRef": "origin/main",
+      "baselineCommit": "aed78b3740b4666126ef93cd840652e94aae215e"
     }
   },
   "originReality": {
     "url": "https://github.com/lyyy-yb/cocos-2d-card.git",
-    "branches": ["main", "0a-gateway", "0a-server", "0b-client", "1a-content-v1", "1a-server-battle", "1b-client-shell", "1c-quality-lab", "1d-art-pipeline", "integration/phase1-content-assets", "integration/phase1-emulator"],
+    "branches": [
+      "main",
+      "0a-gateway",
+      "0a-server",
+      "0b-client",
+      "1a-content-v1",
+      "1a-server-battle",
+      "1b-client-shell",
+      "1c-quality-lab",
+      "1d-art-pipeline",
+      "integration/phase1-content-assets",
+      "integration/phase1-emulator"
+    ],
     "legacyRemote": "legacy-sanguo -> E:/youxi/sanguo（只读旧项目，禁止推送）",
     "note": "仓库已迁移到 GitHub；建议设为 Private（测试与报告含服务器 IP）。旧 origin 已改名 legacy-sanguo。"
   },
@@ -33,7 +43,10 @@
   "contractSources": {
     "protoCount": 14,
     "protoDir": "protocol/",
-    "tsGenerated": ["protocol/ts/net.js", "protocol/ts/net.d.ts"],
+    "tsGenerated": [
+      "protocol/ts/net.js",
+      "protocol/ts/net.d.ts"
+    ],
     "javaGenerated": "serve/protocol/target/generated-sources/protobuf/java（构建产物，未纳入快照；以 proto + TS 产物为准）",
     "tsSnapshotSha256": {
       "net.js": "见 lab/contracts/manifest.json",
