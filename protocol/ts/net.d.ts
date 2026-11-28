@@ -11717,7 +11717,7 @@ export namespace battle {
         $unknowns?: Uint8Array[];
 
         /** BattleReplayResponse report. */
-        report?: (battle.BattleReport.$Properties|null);
+        report?: (battle.BattleReportV1.$Properties|null);
 
         /** BattleReplayResponse found. */
         found: boolean;
@@ -11807,7 +11807,7 @@ export namespace battle {
         interface $Properties {
 
             /** BattleReplayResponse report */
-            report?: (battle.BattleReport.$Properties|null);
+            report?: (battle.BattleReportV1.$Properties|null);
 
             /** BattleReplayResponse found */
             found?: (boolean|null);

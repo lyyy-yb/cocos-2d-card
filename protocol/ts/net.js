@@ -32316,7 +32316,7 @@ $root.battle = (function() {
         /**
          * Properties of a BattleReplayResponse.
          * @typedef {Object} battle.BattleReplayResponse.$Properties
-         * @property {battle.BattleReport.$Properties|null} [report] BattleReplayResponse report
+         * @property {battle.BattleReportV1.$Properties|null} [report] BattleReplayResponse report
          * @property {boolean|null} [found] BattleReplayResponse found
          * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
          */
@@ -32351,7 +32351,7 @@ $root.battle = (function() {
 
         /**
          * BattleReplayResponse report.
-         * @member {battle.BattleReport.$Properties|null|undefined} report
+         * @member {battle.BattleReportV1.$Properties|null|undefined} report
          * @memberof battle.BattleReplayResponse
          * @instance
          */
@@ -32398,7 +32398,7 @@ $root.battle = (function() {
             if (_depth > $util.recursionLimit)
                 throw $Error("max depth exceeded");
             if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
-                $root.battle.BattleReport.encode(message.report, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+                $root.battle.BattleReportV1.encode(message.report, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
             if (message.found != null && $Object.hasOwnProperty.call(message, "found") && message.found !== false)
                 writer.uint32(/* id 2, wireType 0 =*/16).bool(message.found);
             if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
@@ -32461,7 +32461,7 @@ $root.battle = (function() {
                 case 1: {
                         if (wireType !== 2)
                             break;
-                        message.report = $root.battle.BattleReport.decode(reader, reader.size(), $undefined, _depth + 1, message.report);
+                        message.report = $root.battle.BattleReportV1.decode(reader, reader.size(), $undefined, _depth + 1, message.report);
                         continue;
                     }
                 case 2: {
@@ -32522,7 +32522,7 @@ $root.battle = (function() {
             if (_depth > $util.recursionLimit)
                 return "max depth exceeded";
             if (message.report != null && $Object.hasOwnProperty.call(message, "report")) {
-                var error = $root.battle.BattleReport.verify(message.report, _depth + 1);
+                var error = $root.battle.BattleReportV1.verify(message.report, _depth + 1);
                 if (error)
                     return "report." + error;
             }
@@ -32553,7 +32553,7 @@ $root.battle = (function() {
             if (object.report != null) {
                 if (!$util.isObject(object.report))
                     throw $TypeError(".battle.BattleReplayResponse.report: object expected");
-                message.report = $root.battle.BattleReport.fromObject(object.report, _depth + 1);
+                message.report = $root.battle.BattleReportV1.fromObject(object.report, _depth + 1);
             }
             if (object.found != null)
                 if (object.found)
@@ -32583,7 +32583,7 @@ $root.battle = (function() {
                 object.found = false;
             }
             if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
-                object.report = $root.battle.BattleReport.toObject(message.report, options, _depth + 1);
+                object.report = $root.battle.BattleReportV1.toObject(message.report, options, _depth + 1);
             if (message.found != null && $Object.hasOwnProperty.call(message, "found"))
                 object.found = message.found;
             return object;

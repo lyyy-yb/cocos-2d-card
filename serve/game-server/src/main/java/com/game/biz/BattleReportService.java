@@ -7,6 +7,9 @@ import com.game.common.ErrorCode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -123,7 +126,7 @@ public class BattleReportService {
             m.put("stageId", intOf(row.get("stage_id")));
             m.put("battleMode", intOf(row.get("battle_mode")));
             m.put("result", String.valueOf(row.get("result")));
-            m.put("createdAt", longOf(row.get("created_at")));
+            m.put("createdAt", millisOf(row.get("created_at")));
             m.put("checksum", String.valueOf(row.get("checksum")));
             m.put("seed", String.valueOf(row.get("seed")));
             m.put("configVersion", String.valueOf(row.get("config_version")));
@@ -167,6 +170,33 @@ public class BattleReportService {
             return Integer.parseInt(String.valueOf(v));
         } catch (NumberFormatException e) {
             return 0;
+        }
+    }
+
+    /**
+     * DB 里的 TIMESTAMP 经 JDBC 常见为 LocalDateTime；REST/WS 契约统一给毫秒。
+     * 只处理 Date 是不够的：MySQL 9 + Spring JDBC 实测拿到 LocalDateTime，结果 createdAt=0。
+     */
+    private static long millisOf(Object v) {
+        if (v == null) {
+            return 0L;
+        }
+        if (v instanceof Number n) {
+            return n.longValue();
+        }
+        if (v instanceof java.util.Date date) {
+            return date.getTime();
+        }
+        if (v instanceof LocalDateTime localDateTime) {
+            return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        }
+        if (v instanceof Instant instant) {
+            return instant.toEpochMilli();
+        }
+        try {
+            return Long.parseLong(String.valueOf(v));
+        } catch (NumberFormatException e) {
+            return 0L;
         }
     }
 

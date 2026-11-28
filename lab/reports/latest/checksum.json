@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-27T16:49:35.384Z",
+  "checkedAt": "2026-11-28T00:05:27.778Z",
   "ok": true,
   "cases": [
     {
@@ -40,7 +40,7 @@
     "status": 0,
     "tail": [
       "",
-      "全部 9 场一致：跨语言校验和契约成立。"
+      "全部 18 场一致：跨语言校验和契约成立。"
     ]
   },
   "reproduce": "node lab/runners/checksum/checksum-runner.cjs"

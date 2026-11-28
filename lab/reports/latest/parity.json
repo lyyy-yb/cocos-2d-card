@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-11-27T16:49:35.931Z",
+  "checkedAt": "2026-11-28T00:05:28.301Z",
   "ok": true,
-  "total": 31,
-  "passed": 31,
+  "total": 33,
+  "passed": 33,
   "cases": [
     {
       "cmd": 1003,
@@ -134,6 +134,24 @@
       "cmd": 1070,
       "name": "STAGE_LIST",
       "restPath": "GET /api/stage/list",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1071,
+      "name": "BATTLE_REPLAY",
+      "restPath": "GET /api/battle/report",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1072,
+      "name": "BATTLE_RECENT",
+      "restPath": "GET /api/battle/reports",
       "ok": true,
       "restCode": 0,
       "wsCode": 0,

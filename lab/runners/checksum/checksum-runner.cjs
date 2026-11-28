@@ -17,8 +17,9 @@ async function main() {
     const local = checksumHex(f.events);
     cases.push({ fixture: name, battleId: f.battleId, events: f.events.length, expected: f.checksum, actual: local, ok: local === f.checksum });
   }
+  // 用仓库内契约 fixtures，而不是要求先手工生成 serve/build/battle-report.json。
   const cross = execCapture(process.execPath, [
-    'serve/tools/verify-checksum.mjs', 'serve/build/battle-report.json',
+    'serve/tools/verify-checksum.mjs', 'doc/fixtures/battle-report-v1.json',
   ], ROOT);
   const result = {
     checkedAt: new Date().toISOString(),

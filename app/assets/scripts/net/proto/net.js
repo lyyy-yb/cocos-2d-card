@@ -32036,6 +32036,1723 @@ $root.battle = (function() {
         return BattleSweepResponse;
     })();
 
+    battle.BattleReplayRequest = (function() {
+
+        /**
+         * Properties of a BattleReplayRequest.
+         * @typedef {Object} battle.BattleReplayRequest.$Properties
+         * @property {string|null} [battleId] BattleReplayRequest battleId
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleReplayRequest.
+         * @memberof battle
+         * @interface IBattleReplayRequest
+         * @augments battle.BattleReplayRequest.$Properties
+         * @deprecated Use battle.BattleReplayRequest.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleReplayRequest.
+         * @typedef {battle.BattleReplayRequest.$Properties} battle.BattleReplayRequest.$Shape
+         */
+
+        /**
+         * Constructs a new BattleReplayRequest.
+         * @memberof battle
+         * @classdesc Represents a BattleReplayRequest.
+         * @constructor
+         * @param {battle.BattleReplayRequest.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleReplayRequest = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleReplayRequest battleId.
+         * @member {string} battleId
+         * @memberof battle.BattleReplayRequest
+         * @instance
+         */
+        BattleReplayRequest.prototype.battleId = "";
+
+        /**
+         * Creates a new BattleReplayRequest instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {battle.BattleReplayRequest.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleReplayRequest} BattleReplayRequest instance
+         * @type {{
+         *   (properties: battle.BattleReplayRequest.$Shape): battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape;
+         *   (properties?: battle.BattleReplayRequest.$Properties): battle.BattleReplayRequest;
+         * }}
+         */
+        BattleReplayRequest.create = function(properties) {
+            return new BattleReplayRequest(properties);
+        };
+
+        /**
+         * Encodes the specified BattleReplayRequest message. Does not implicitly {@link battle.BattleReplayRequest.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {battle.BattleReplayRequest.$Properties} message BattleReplayRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReplayRequest.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId") && message.battleId !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.battleId);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleReplayRequest message, length delimited. Does not implicitly {@link battle.BattleReplayRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {battle.BattleReplayRequest.$Properties} message BattleReplayRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReplayRequest.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleReplayRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape} BattleReplayRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReplayRequest.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleReplayRequest();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.battleId = value;
+                        else
+                            delete message.battleId;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleReplayRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleReplayRequest & battle.BattleReplayRequest.$Shape} BattleReplayRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReplayRequest.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleReplayRequest message.
+         * @function verify
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleReplayRequest.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                if (!$util.isString(message.battleId))
+                    return "battleId: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleReplayRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleReplayRequest} BattleReplayRequest
+         */
+        BattleReplayRequest.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleReplayRequest)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleReplayRequest: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleReplayRequest();
+            if (object.battleId != null)
+                if (typeof object.battleId !== "string" || object.battleId.length)
+                    message.battleId = $String(object.battleId);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleReplayRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {battle.BattleReplayRequest} message BattleReplayRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleReplayRequest.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults)
+                object.battleId = "";
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                object.battleId = message.battleId;
+            return object;
+        };
+
+        /**
+         * Converts this BattleReplayRequest to JSON.
+         * @function toJSON
+         * @memberof battle.BattleReplayRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleReplayRequest.prototype.toJSON = function() {
+            return BattleReplayRequest.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleReplayRequest
+         * @function getTypeUrl
+         * @memberof battle.BattleReplayRequest
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleReplayRequest.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleReplayRequest";
+        };
+
+        return BattleReplayRequest;
+    })();
+
+    battle.BattleReplayResponse = (function() {
+
+        /**
+         * Properties of a BattleReplayResponse.
+         * @typedef {Object} battle.BattleReplayResponse.$Properties
+         * @property {battle.BattleReportV1.$Properties|null} [report] BattleReplayResponse report
+         * @property {boolean|null} [found] BattleReplayResponse found
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleReplayResponse.
+         * @memberof battle
+         * @interface IBattleReplayResponse
+         * @augments battle.BattleReplayResponse.$Properties
+         * @deprecated Use battle.BattleReplayResponse.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleReplayResponse.
+         * @typedef {battle.BattleReplayResponse.$Properties} battle.BattleReplayResponse.$Shape
+         */
+
+        /**
+         * Constructs a new BattleReplayResponse.
+         * @memberof battle
+         * @classdesc Represents a BattleReplayResponse.
+         * @constructor
+         * @param {battle.BattleReplayResponse.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleReplayResponse = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleReplayResponse report.
+         * @member {battle.BattleReportV1.$Properties|null|undefined} report
+         * @memberof battle.BattleReplayResponse
+         * @instance
+         */
+        BattleReplayResponse.prototype.report = null;
+
+        /**
+         * BattleReplayResponse found.
+         * @member {boolean} found
+         * @memberof battle.BattleReplayResponse
+         * @instance
+         */
+        BattleReplayResponse.prototype.found = false;
+
+        /**
+         * Creates a new BattleReplayResponse instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {battle.BattleReplayResponse.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleReplayResponse} BattleReplayResponse instance
+         * @type {{
+         *   (properties: battle.BattleReplayResponse.$Shape): battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape;
+         *   (properties?: battle.BattleReplayResponse.$Properties): battle.BattleReplayResponse;
+         * }}
+         */
+        BattleReplayResponse.create = function(properties) {
+            return new BattleReplayResponse(properties);
+        };
+
+        /**
+         * Encodes the specified BattleReplayResponse message. Does not implicitly {@link battle.BattleReplayResponse.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {battle.BattleReplayResponse.$Properties} message BattleReplayResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReplayResponse.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
+                $root.battle.BattleReportV1.encode(message.report, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+            if (message.found != null && $Object.hasOwnProperty.call(message, "found") && message.found !== false)
+                writer.uint32(/* id 2, wireType 0 =*/16).bool(message.found);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleReplayResponse message, length delimited. Does not implicitly {@link battle.BattleReplayResponse.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {battle.BattleReplayResponse.$Properties} message BattleReplayResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReplayResponse.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleReplayResponse message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape} BattleReplayResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReplayResponse.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleReplayResponse();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        message.report = $root.battle.BattleReportV1.decode(reader, reader.size(), $undefined, _depth + 1, message.report);
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.bool())
+                            message.found = value;
+                        else
+                            delete message.found;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleReplayResponse message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleReplayResponse & battle.BattleReplayResponse.$Shape} BattleReplayResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReplayResponse.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleReplayResponse message.
+         * @function verify
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleReplayResponse.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report")) {
+                var error = $root.battle.BattleReportV1.verify(message.report, _depth + 1);
+                if (error)
+                    return "report." + error;
+            }
+            if (message.found != null && $Object.hasOwnProperty.call(message, "found"))
+                if (typeof message.found !== "boolean")
+                    return "found: boolean expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleReplayResponse message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleReplayResponse} BattleReplayResponse
+         */
+        BattleReplayResponse.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleReplayResponse)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleReplayResponse: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleReplayResponse();
+            if (object.report != null) {
+                if (!$util.isObject(object.report))
+                    throw $TypeError(".battle.BattleReplayResponse.report: object expected");
+                message.report = $root.battle.BattleReportV1.fromObject(object.report, _depth + 1);
+            }
+            if (object.found != null)
+                if (object.found)
+                    message.found = $Boolean(object.found);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleReplayResponse message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {battle.BattleReplayResponse} message BattleReplayResponse
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleReplayResponse.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults) {
+                object.report = null;
+                object.found = false;
+            }
+            if (message.report != null && $Object.hasOwnProperty.call(message, "report"))
+                object.report = $root.battle.BattleReportV1.toObject(message.report, options, _depth + 1);
+            if (message.found != null && $Object.hasOwnProperty.call(message, "found"))
+                object.found = message.found;
+            return object;
+        };
+
+        /**
+         * Converts this BattleReplayResponse to JSON.
+         * @function toJSON
+         * @memberof battle.BattleReplayResponse
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleReplayResponse.prototype.toJSON = function() {
+            return BattleReplayResponse.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleReplayResponse
+         * @function getTypeUrl
+         * @memberof battle.BattleReplayResponse
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleReplayResponse.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleReplayResponse";
+        };
+
+        return BattleReplayResponse;
+    })();
+
+    battle.BattleRecentRequest = (function() {
+
+        /**
+         * Properties of a BattleRecentRequest.
+         * @typedef {Object} battle.BattleRecentRequest.$Properties
+         * @property {number|null} [limit] BattleRecentRequest limit
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleRecentRequest.
+         * @memberof battle
+         * @interface IBattleRecentRequest
+         * @augments battle.BattleRecentRequest.$Properties
+         * @deprecated Use battle.BattleRecentRequest.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleRecentRequest.
+         * @typedef {battle.BattleRecentRequest.$Properties} battle.BattleRecentRequest.$Shape
+         */
+
+        /**
+         * Constructs a new BattleRecentRequest.
+         * @memberof battle
+         * @classdesc Represents a BattleRecentRequest.
+         * @constructor
+         * @param {battle.BattleRecentRequest.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleRecentRequest = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleRecentRequest limit.
+         * @member {number} limit
+         * @memberof battle.BattleRecentRequest
+         * @instance
+         */
+        BattleRecentRequest.prototype.limit = 0;
+
+        /**
+         * Creates a new BattleRecentRequest instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {battle.BattleRecentRequest.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleRecentRequest} BattleRecentRequest instance
+         * @type {{
+         *   (properties: battle.BattleRecentRequest.$Shape): battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape;
+         *   (properties?: battle.BattleRecentRequest.$Properties): battle.BattleRecentRequest;
+         * }}
+         */
+        BattleRecentRequest.create = function(properties) {
+            return new BattleRecentRequest(properties);
+        };
+
+        /**
+         * Encodes the specified BattleRecentRequest message. Does not implicitly {@link battle.BattleRecentRequest.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {battle.BattleRecentRequest.$Properties} message BattleRecentRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleRecentRequest.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.limit != null && $Object.hasOwnProperty.call(message, "limit") && message.limit !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.limit);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleRecentRequest message, length delimited. Does not implicitly {@link battle.BattleRecentRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {battle.BattleRecentRequest.$Properties} message BattleRecentRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleRecentRequest.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleRecentRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape} BattleRecentRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleRecentRequest.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleRecentRequest();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.limit = value;
+                        else
+                            delete message.limit;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleRecentRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleRecentRequest & battle.BattleRecentRequest.$Shape} BattleRecentRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleRecentRequest.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleRecentRequest message.
+         * @function verify
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleRecentRequest.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.limit != null && $Object.hasOwnProperty.call(message, "limit"))
+                if (!$util.isInteger(message.limit))
+                    return "limit: integer expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleRecentRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleRecentRequest} BattleRecentRequest
+         */
+        BattleRecentRequest.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleRecentRequest)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleRecentRequest: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleRecentRequest();
+            if (object.limit != null)
+                if ($Number(object.limit) !== 0)
+                    message.limit = object.limit | 0;
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleRecentRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {battle.BattleRecentRequest} message BattleRecentRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleRecentRequest.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults)
+                object.limit = 0;
+            if (message.limit != null && $Object.hasOwnProperty.call(message, "limit"))
+                object.limit = message.limit;
+            return object;
+        };
+
+        /**
+         * Converts this BattleRecentRequest to JSON.
+         * @function toJSON
+         * @memberof battle.BattleRecentRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleRecentRequest.prototype.toJSON = function() {
+            return BattleRecentRequest.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleRecentRequest
+         * @function getTypeUrl
+         * @memberof battle.BattleRecentRequest
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleRecentRequest.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleRecentRequest";
+        };
+
+        return BattleRecentRequest;
+    })();
+
+    battle.BattleReportMeta = (function() {
+
+        /**
+         * Properties of a BattleReportMeta.
+         * @typedef {Object} battle.BattleReportMeta.$Properties
+         * @property {string|null} [battleId] BattleReportMeta battleId
+         * @property {number|null} [stageId] BattleReportMeta stageId
+         * @property {number|null} [battleMode] BattleReportMeta battleMode
+         * @property {string|null} [result] BattleReportMeta result
+         * @property {number|Long|null} [createdAt] BattleReportMeta createdAt
+         * @property {string|null} [checksum] BattleReportMeta checksum
+         * @property {string|null} [seed] BattleReportMeta seed
+         * @property {string|null} [configVersion] BattleReportMeta configVersion
+         * @property {number|null} [rounds] BattleReportMeta rounds
+         * @property {number|Long|null} [elapsedTicks] BattleReportMeta elapsedTicks
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleReportMeta.
+         * @memberof battle
+         * @interface IBattleReportMeta
+         * @augments battle.BattleReportMeta.$Properties
+         * @deprecated Use battle.BattleReportMeta.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleReportMeta.
+         * @typedef {battle.BattleReportMeta.$Properties} battle.BattleReportMeta.$Shape
+         */
+
+        /**
+         * Constructs a new BattleReportMeta.
+         * @memberof battle
+         * @classdesc Represents a BattleReportMeta.
+         * @constructor
+         * @param {battle.BattleReportMeta.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleReportMeta = function (properties) {
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleReportMeta battleId.
+         * @member {string} battleId
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.battleId = "";
+
+        /**
+         * BattleReportMeta stageId.
+         * @member {number} stageId
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.stageId = 0;
+
+        /**
+         * BattleReportMeta battleMode.
+         * @member {number} battleMode
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.battleMode = 0;
+
+        /**
+         * BattleReportMeta result.
+         * @member {string} result
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.result = "";
+
+        /**
+         * BattleReportMeta createdAt.
+         * @member {number|Long} createdAt
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * BattleReportMeta checksum.
+         * @member {string} checksum
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.checksum = "";
+
+        /**
+         * BattleReportMeta seed.
+         * @member {string} seed
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.seed = "";
+
+        /**
+         * BattleReportMeta configVersion.
+         * @member {string} configVersion
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.configVersion = "";
+
+        /**
+         * BattleReportMeta rounds.
+         * @member {number} rounds
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.rounds = 0;
+
+        /**
+         * BattleReportMeta elapsedTicks.
+         * @member {number|Long} elapsedTicks
+         * @memberof battle.BattleReportMeta
+         * @instance
+         */
+        BattleReportMeta.prototype.elapsedTicks = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * Creates a new BattleReportMeta instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {battle.BattleReportMeta.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleReportMeta} BattleReportMeta instance
+         * @type {{
+         *   (properties: battle.BattleReportMeta.$Shape): battle.BattleReportMeta & battle.BattleReportMeta.$Shape;
+         *   (properties?: battle.BattleReportMeta.$Properties): battle.BattleReportMeta;
+         * }}
+         */
+        BattleReportMeta.create = function(properties) {
+            return new BattleReportMeta(properties);
+        };
+
+        /**
+         * Encodes the specified BattleReportMeta message. Does not implicitly {@link battle.BattleReportMeta.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {battle.BattleReportMeta.$Properties} message BattleReportMeta message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReportMeta.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId") && message.battleId !== "")
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.battleId);
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId") && message.stageId !== 0)
+                writer.uint32(/* id 2, wireType 0 =*/16).int32(message.stageId);
+            if (message.battleMode != null && $Object.hasOwnProperty.call(message, "battleMode") && message.battleMode !== 0)
+                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.battleMode);
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result") && message.result !== "")
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.result);
+            if (message.createdAt != null && $Object.hasOwnProperty.call(message, "createdAt") && (typeof message.createdAt === "object" ? message.createdAt.low || message.createdAt.high : message.createdAt !== 0))
+                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.createdAt);
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum") && message.checksum !== "")
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.checksum);
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed") && message.seed !== "")
+                writer.uint32(/* id 7, wireType 2 =*/58).string(message.seed);
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion") && message.configVersion !== "")
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.configVersion);
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds") && message.rounds !== 0)
+                writer.uint32(/* id 9, wireType 0 =*/72).int32(message.rounds);
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks") && (typeof message.elapsedTicks === "object" ? message.elapsedTicks.low || message.elapsedTicks.high : message.elapsedTicks !== 0))
+                writer.uint32(/* id 10, wireType 0 =*/80).int64(message.elapsedTicks);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleReportMeta message, length delimited. Does not implicitly {@link battle.BattleReportMeta.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {battle.BattleReportMeta.$Properties} message BattleReportMeta message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleReportMeta.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleReportMeta message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleReportMeta & battle.BattleReportMeta.$Shape} BattleReportMeta
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReportMeta.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleReportMeta();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.battleId = value;
+                        else
+                            delete message.battleId;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.stageId = value;
+                        else
+                            delete message.stageId;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.battleMode = value;
+                        else
+                            delete message.battleMode;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.result = value;
+                        else
+                            delete message.result;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.createdAt = value;
+                        else
+                            delete message.createdAt;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.checksum = value;
+                        else
+                            delete message.checksum;
+                        continue;
+                    }
+                case 7: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.seed = value;
+                        else
+                            delete message.seed;
+                        continue;
+                    }
+                case 8: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.configVersion = value;
+                        else
+                            delete message.configVersion;
+                        continue;
+                    }
+                case 9: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.rounds = value;
+                        else
+                            delete message.rounds;
+                        continue;
+                    }
+                case 10: {
+                        if (wireType !== 0)
+                            break;
+                        if (typeof (value = reader.int64()) === "object" ? value.low || value.high : value !== 0)
+                            message.elapsedTicks = value;
+                        else
+                            delete message.elapsedTicks;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleReportMeta message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleReportMeta & battle.BattleReportMeta.$Shape} BattleReportMeta
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleReportMeta.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleReportMeta message.
+         * @function verify
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleReportMeta.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                if (!$util.isString(message.battleId))
+                    return "battleId: string expected";
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                if (!$util.isInteger(message.stageId))
+                    return "stageId: integer expected";
+            if (message.battleMode != null && $Object.hasOwnProperty.call(message, "battleMode"))
+                if (!$util.isInteger(message.battleMode))
+                    return "battleMode: integer expected";
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                if (!$util.isString(message.result))
+                    return "result: string expected";
+            if (message.createdAt != null && $Object.hasOwnProperty.call(message, "createdAt"))
+                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+                    return "createdAt: integer|Long expected";
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum"))
+                if (!$util.isString(message.checksum))
+                    return "checksum: string expected";
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed"))
+                if (!$util.isString(message.seed))
+                    return "seed: string expected";
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                if (!$util.isString(message.configVersion))
+                    return "configVersion: string expected";
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds"))
+                if (!$util.isInteger(message.rounds))
+                    return "rounds: integer expected";
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks"))
+                if (!$util.isInteger(message.elapsedTicks) && !(message.elapsedTicks && $util.isInteger(message.elapsedTicks.low) && $util.isInteger(message.elapsedTicks.high)))
+                    return "elapsedTicks: integer|Long expected";
+            return null;
+        };
+
+        /**
+         * Creates a BattleReportMeta message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleReportMeta} BattleReportMeta
+         */
+        BattleReportMeta.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleReportMeta)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleReportMeta: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleReportMeta();
+            if (object.battleId != null)
+                if (typeof object.battleId !== "string" || object.battleId.length)
+                    message.battleId = $String(object.battleId);
+            if (object.stageId != null)
+                if ($Number(object.stageId) !== 0)
+                    message.stageId = object.stageId | 0;
+            if (object.battleMode != null)
+                if ($Number(object.battleMode) !== 0)
+                    message.battleMode = object.battleMode | 0;
+            if (object.result != null)
+                if (typeof object.result !== "string" || object.result.length)
+                    message.result = $String(object.result);
+            if (object.createdAt != null)
+                if (typeof object.createdAt === "object" ? object.createdAt.low || object.createdAt.high : $Number(object.createdAt) !== 0)
+                    if ($util.Long)
+                        message.createdAt = $util.Long.fromValue(object.createdAt, false);
+                    else if (typeof object.createdAt === "string")
+                        message.createdAt = $parseInt(object.createdAt, 10);
+                    else if (typeof object.createdAt === "number")
+                        message.createdAt = object.createdAt;
+                    else if (typeof object.createdAt === "object")
+                        message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+            if (object.checksum != null)
+                if (typeof object.checksum !== "string" || object.checksum.length)
+                    message.checksum = $String(object.checksum);
+            if (object.seed != null)
+                if (typeof object.seed !== "string" || object.seed.length)
+                    message.seed = $String(object.seed);
+            if (object.configVersion != null)
+                if (typeof object.configVersion !== "string" || object.configVersion.length)
+                    message.configVersion = $String(object.configVersion);
+            if (object.rounds != null)
+                if ($Number(object.rounds) !== 0)
+                    message.rounds = object.rounds | 0;
+            if (object.elapsedTicks != null)
+                if (typeof object.elapsedTicks === "object" ? object.elapsedTicks.low || object.elapsedTicks.high : $Number(object.elapsedTicks) !== 0)
+                    if ($util.Long)
+                        message.elapsedTicks = $util.Long.fromValue(object.elapsedTicks, false);
+                    else if (typeof object.elapsedTicks === "string")
+                        message.elapsedTicks = $parseInt(object.elapsedTicks, 10);
+                    else if (typeof object.elapsedTicks === "number")
+                        message.elapsedTicks = object.elapsedTicks;
+                    else if (typeof object.elapsedTicks === "object")
+                        message.elapsedTicks = new $util.LongBits(object.elapsedTicks.low >>> 0, object.elapsedTicks.high >>> 0).toNumber();
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleReportMeta message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {battle.BattleReportMeta} message BattleReportMeta
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleReportMeta.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.defaults) {
+                object.battleId = "";
+                object.stageId = 0;
+                object.battleMode = 0;
+                object.result = "";
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.createdAt = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.createdAt = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+                object.checksum = "";
+                object.seed = "";
+                object.configVersion = "";
+                object.rounds = 0;
+                if ($util.Long) {
+                    var long = new $util.Long(0, 0, false);
+                    object.elapsedTicks = options.longs === $String ? long.toString() : options.longs === $Number ? long.toNumber() : typeof $BigInt !== "undefined" && options.longs === $BigInt ? long.toBigInt() : long;
+                } else
+                    object.elapsedTicks = options.longs === $String ? "0" : typeof $BigInt !== "undefined" && options.longs === $BigInt ? $BigInt("0") : 0;
+            }
+            if (message.battleId != null && $Object.hasOwnProperty.call(message, "battleId"))
+                object.battleId = message.battleId;
+            if (message.stageId != null && $Object.hasOwnProperty.call(message, "stageId"))
+                object.stageId = message.stageId;
+            if (message.battleMode != null && $Object.hasOwnProperty.call(message, "battleMode"))
+                object.battleMode = message.battleMode;
+            if (message.result != null && $Object.hasOwnProperty.call(message, "result"))
+                object.result = message.result;
+            if (message.createdAt != null && $Object.hasOwnProperty.call(message, "createdAt"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.createdAt = typeof message.createdAt === "number" ? $BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+                else if (typeof message.createdAt === "number")
+                    object.createdAt = options.longs === $String ? $String(message.createdAt) : message.createdAt;
+                else
+                    object.createdAt = options.longs === $String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === $Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+            if (message.checksum != null && $Object.hasOwnProperty.call(message, "checksum"))
+                object.checksum = message.checksum;
+            if (message.seed != null && $Object.hasOwnProperty.call(message, "seed"))
+                object.seed = message.seed;
+            if (message.configVersion != null && $Object.hasOwnProperty.call(message, "configVersion"))
+                object.configVersion = message.configVersion;
+            if (message.rounds != null && $Object.hasOwnProperty.call(message, "rounds"))
+                object.rounds = message.rounds;
+            if (message.elapsedTicks != null && $Object.hasOwnProperty.call(message, "elapsedTicks"))
+                if (typeof $BigInt !== "undefined" && options.longs === $BigInt)
+                    object.elapsedTicks = typeof message.elapsedTicks === "number" ? $BigInt(message.elapsedTicks) : $util.Long.fromBits(message.elapsedTicks.low >>> 0, message.elapsedTicks.high >>> 0, false).toBigInt();
+                else if (typeof message.elapsedTicks === "number")
+                    object.elapsedTicks = options.longs === $String ? $String(message.elapsedTicks) : message.elapsedTicks;
+                else
+                    object.elapsedTicks = options.longs === $String ? $util.Long.prototype.toString.call(message.elapsedTicks) : options.longs === $Number ? new $util.LongBits(message.elapsedTicks.low >>> 0, message.elapsedTicks.high >>> 0).toNumber() : message.elapsedTicks;
+            return object;
+        };
+
+        /**
+         * Converts this BattleReportMeta to JSON.
+         * @function toJSON
+         * @memberof battle.BattleReportMeta
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleReportMeta.prototype.toJSON = function() {
+            return BattleReportMeta.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleReportMeta
+         * @function getTypeUrl
+         * @memberof battle.BattleReportMeta
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleReportMeta.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleReportMeta";
+        };
+
+        return BattleReportMeta;
+    })();
+
+    battle.BattleRecentResponse = (function() {
+
+        /**
+         * Properties of a BattleRecentResponse.
+         * @typedef {Object} battle.BattleRecentResponse.$Properties
+         * @property {Array.<battle.BattleReportMeta.$Properties>|null} [items] BattleRecentResponse items
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a BattleRecentResponse.
+         * @memberof battle
+         * @interface IBattleRecentResponse
+         * @augments battle.BattleRecentResponse.$Properties
+         * @deprecated Use battle.BattleRecentResponse.$Properties instead.
+         */
+
+        /**
+         * Shape of a BattleRecentResponse.
+         * @typedef {battle.BattleRecentResponse.$Properties} battle.BattleRecentResponse.$Shape
+         */
+
+        /**
+         * Constructs a new BattleRecentResponse.
+         * @memberof battle
+         * @classdesc Represents a BattleRecentResponse.
+         * @constructor
+         * @param {battle.BattleRecentResponse.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        var BattleRecentResponse = function (properties) {
+            this.items = [];
+            if (properties)
+                for (var keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * BattleRecentResponse items.
+         * @member {Array.<battle.BattleReportMeta.$Properties>} items
+         * @memberof battle.BattleRecentResponse
+         * @instance
+         */
+        BattleRecentResponse.prototype.items = $util.emptyArray;
+
+        /**
+         * Creates a new BattleRecentResponse instance using the specified properties.
+         * @function create
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {battle.BattleRecentResponse.$Properties=} [properties] Properties to set
+         * @returns {battle.BattleRecentResponse} BattleRecentResponse instance
+         * @type {{
+         *   (properties: battle.BattleRecentResponse.$Shape): battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape;
+         *   (properties?: battle.BattleRecentResponse.$Properties): battle.BattleRecentResponse;
+         * }}
+         */
+        BattleRecentResponse.create = function(properties) {
+            return new BattleRecentResponse(properties);
+        };
+
+        /**
+         * Encodes the specified BattleRecentResponse message. Does not implicitly {@link battle.BattleRecentResponse.verify|verify} messages.
+         * @function encode
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {battle.BattleRecentResponse.$Properties} message BattleRecentResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleRecentResponse.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.items != null && message.items.length)
+                for (var i = 0; i < message.items.length; ++i)
+                    $root.battle.BattleReportMeta.encode(message.items[i], writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (var i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified BattleRecentResponse message, length delimited. Does not implicitly {@link battle.BattleRecentResponse.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {battle.BattleRecentResponse.$Properties} message BattleRecentResponse message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        BattleRecentResponse.encodeDelimited = function(message, writer) {
+            return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+        };
+
+        /**
+         * Decodes a BattleRecentResponse message from the specified reader or buffer.
+         * @function decode
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape} BattleRecentResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleRecentResponse.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            var end, message;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.battle.BattleRecentResponse();
+            while (reader.pos < end) {
+                var start = reader.pos;
+                var tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                var wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 2)
+                            break;
+                        if (!(message.items && message.items.length))
+                            message.items = [];
+                        message.items.push($root.battle.BattleReportMeta.decode(reader, reader.size(), $undefined, _depth + 1));
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * Decodes a BattleRecentResponse message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {battle.BattleRecentResponse & battle.BattleRecentResponse.$Shape} BattleRecentResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        BattleRecentResponse.decodeDelimited = function(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.size());
+        };
+
+        /**
+         * Verifies a BattleRecentResponse message.
+         * @function verify
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        BattleRecentResponse.verify = function (message, _depth) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                return "max depth exceeded";
+            if (message.items != null && $Object.hasOwnProperty.call(message, "items")) {
+                if (!$Array.isArray(message.items))
+                    return "items: array expected";
+                for (var i = 0; i < message.items.length; ++i) {
+                    var error = $root.battle.BattleReportMeta.verify(message.items[i], _depth + 1);
+                    if (error)
+                        return "items." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a BattleRecentResponse message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {battle.BattleRecentResponse} BattleRecentResponse
+         */
+        BattleRecentResponse.fromObject = function (object, _depth) {
+            if (object instanceof $root.battle.BattleRecentResponse)
+                return object;
+            if (!$util.isObject(object))
+                throw $TypeError(".battle.BattleRecentResponse: object expected");
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var message = new $root.battle.BattleRecentResponse();
+            if (object.items) {
+                if (!$Array.isArray(object.items))
+                    throw $TypeError(".battle.BattleRecentResponse.items: array expected");
+                message.items = $Array(object.items.length);
+                for (var i = 0; i < object.items.length; ++i) {
+                    if (!$util.isObject(object.items[i]))
+                        throw $TypeError(".battle.BattleRecentResponse.items: object expected");
+                    message.items[i] = $root.battle.BattleReportMeta.fromObject(object.items[i], _depth + 1);
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a BattleRecentResponse message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {battle.BattleRecentResponse} message BattleRecentResponse
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        BattleRecentResponse.toObject = function (message, options, _depth) {
+            if (!options)
+                options = {};
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.items = [];
+            if (message.items && message.items.length) {
+                object.items = $Array(message.items.length);
+                for (var j = 0; j < message.items.length; ++j)
+                    object.items[j] = $root.battle.BattleReportMeta.toObject(message.items[j], options, _depth + 1);
+            }
+            return object;
+        };
+
+        /**
+         * Converts this BattleRecentResponse to JSON.
+         * @function toJSON
+         * @memberof battle.BattleRecentResponse
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        BattleRecentResponse.prototype.toJSON = function() {
+            return BattleRecentResponse.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the type url for BattleRecentResponse
+         * @function getTypeUrl
+         * @memberof battle.BattleRecentResponse
+         * @static
+         * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns {string} The type url
+         */
+        BattleRecentResponse.getTypeUrl = function(prefix) {
+            if (prefix === $undefined)
+                prefix = "type.googleapis.com";
+            return prefix + "/battle.BattleRecentResponse";
+        };
+
+        return BattleRecentResponse;
+    })();
+
     return battle;
 })();
 

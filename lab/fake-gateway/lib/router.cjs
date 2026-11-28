@@ -34,6 +34,36 @@ function envelope(code, data, tid = traceId()) {
   return { code, msg: code === 0 ? '' : `lab error ${code}`, data: data || {}, traceId: tid };
 }
 
+function battleReportProto() {
+  const f = loadBattle('win-v1.json');
+  return {
+    battleId: f.battleId,
+    seed: f.seed,
+    configVersion: f.configVersion,
+    result: f.result,
+    rounds: f.rounds,
+    elapsedTicks: f.durationMs,
+    units: f.units,
+    events: proto.toProtoEvents(f.events),
+    checksum: f.checksum,
+  };
+}
+
+function replayResponse() {
+  return { report: battleReportProto(), found: true };
+}
+
+function recentResponse() {
+  const f = loadBattle('win-v1.json');
+  return {
+    items: [{
+      battleId: f.battleId, stageId: 3, battleMode: 1, result: f.result,
+      createdAt: 1764270000000, checksum: f.checksum, seed: f.seed,
+      configVersion: f.configVersion, rounds: f.rounds, elapsedTicks: f.durationMs,
+    }],
+  };
+}
+
 function challengeResponse() {
   const f = loadBattle('win-v1.json');
   return {
@@ -62,6 +92,8 @@ function challengeResponse() {
 /** 按 cmd 取 proto 形状的响应对象。 */
 function responseFor(cmd) {
   if (cmd === 1060) return challengeResponse();
+  if (cmd === 1071) return replayResponse();
+  if (cmd === 1072) return recentResponse();
   const base = fixtures.commands[String(cmd)];
   if (!base) throw new Error(`fixture 缺失: cmd=${cmd}`);
   return JSON.parse(JSON.stringify(base));
@@ -125,6 +157,30 @@ function toRestShape(cmd, data) {
         }),
         checksum: d.report.checksum,
       },
+    };
+    case 1071: return {
+      report: {
+        battleId: d.report.battleId, seed: d.report.seed, configVersion: d.report.configVersion,
+        result: d.report.result, rounds: d.report.rounds, durationMs: d.report.elapsedTicks,
+        units: d.report.units,
+        events: (d.report.events || []).map((row) => {
+          const e = { t: Number(row.t), type: row.type };
+          for (const f of row.fields || []) {
+            e[f.key] = f.kind === 1 ? Number(f.num) : f.kind === 3 ? f.value === 'true'
+              : f.kind === 4 ? f.nums.map(Number) : f.value;
+          }
+          return e;
+        }),
+        checksum: d.report.checksum,
+      },
+    };
+    case 1072: return {
+      items: (d.items || []).map((r) => ({
+        battleId: r.battleId, stageId: r.stageId, battleMode: r.battleMode,
+        result: r.result, createdAt: Number(r.createdAt), checksum: r.checksum,
+        seed: r.seed, configVersion: r.configVersion, rounds: r.rounds,
+        elapsedTicks: Number(r.elapsedTicks),
+      })),
     };
     case 1061: return {
       stageId: d.stageId, times: d.times,

@@ -3,7 +3,7 @@
   "frozenAt": "2026-11-28",
   "rule": "cmd 是路由键；新增消息/字段只能追加，不改旧字段号。",
   "channels": {
-    "ws": [1003, 1010, 1013, 1020, 1021, 1030, 1031, 1040, 1041, 1042, 1050, 1051, 1060, 1061, 1070, 1080, 1081, 1090, 1091, 1100, 1101, 1102, 1103, 1104, 1105],
+    "ws": [1003, 1010, 1013, 1020, 1021, 1030, 1031, 1040, 1041, 1042, 1050, 1051, 1060, 1061, 1070, 1071, 1072, 1080, 1081, 1090, 1091, 1100, 1101, 1102, 1103, 1104, 1105],
     "restOnly": [1001, 1002, 1011, 1012, 1014]
   },
   "commands": [
@@ -27,6 +27,8 @@
     {"cmd":1060,"name":"BATTLE_CHALLENGE","ns":"battle","request":"BattleChallengeRequest","response":"BattleChallengeResponse","channel":"WS","restPath":"POST /api/battle/challenge","batch":1},
     {"cmd":1061,"name":"BATTLE_SWEEP","ns":"battle","request":"BattleSweepRequest","response":"BattleSweepResponse","channel":"WS","restPath":"POST /api/battle/sweep","batch":1},
     {"cmd":1070,"name":"STAGE_LIST","ns":"net","request":"StageListRequest","response":"StageListResponse","channel":"WS","restPath":"GET /api/stage/list","batch":1},
+    {"cmd":1071,"name":"BATTLE_REPLAY","ns":"battle","request":"BattleReplayRequest","response":"BattleReplayResponse","channel":"WS","restPath":"GET /api/battle/report","batch":1},
+    {"cmd":1072,"name":"BATTLE_RECENT","ns":"battle","request":"BattleRecentRequest","response":"BattleRecentResponse","channel":"WS","restPath":"GET /api/battle/reports","batch":1},
     {"cmd":1080,"name":"FORMATION_SAVE","ns":"net","request":"FormationSaveRequest","response":"FormationSaveResponse","channel":"WS","restPath":"POST /api/formation/save","batch":4},
     {"cmd":1081,"name":"FORMATION_GET","ns":"net","request":"FormationLoadRequest","response":"FormationLoadResponse","channel":"WS","restPath":"GET /api/formation","batch":4},
     {"cmd":1090,"name":"GUIDE_STATE","ns":"net","request":"GuideStateRequest","response":"GuideStateResponse","channel":"WS","restPath":"GET /api/guide","batch":3},

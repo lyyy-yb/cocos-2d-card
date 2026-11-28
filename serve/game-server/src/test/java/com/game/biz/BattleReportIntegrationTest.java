@@ -104,6 +104,9 @@ class BattleReportIntegrationTest {
             assertNotNull(it.get("battleId"));
             assertNotNull(it.get("checksum"));
             assertNotNull(it.get("result"));
+            // 公网联调抓出：LocalDateTime 只按 Date 转换会得到 createdAt=0
+            assertTrue(((Number) it.get("createdAt")).longValue() > 0,
+                    "createdAt 必须是毫秒时间戳，实际 " + it.get("createdAt"));
         }
         // limit 越界按区间夹取，不报错
         assertTrue(reports.recent(playerId, 0).size() >= 1, "limit=0 按默认处理");
