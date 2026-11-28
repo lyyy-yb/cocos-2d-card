@@ -1,9 +1,10 @@
-import { Color, EventTouch, Graphics, Label, Node } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
 import { ReplayScreen } from './ReplayScreen';
 import { UIBase } from './framework/UIBase';
 import { findByName, findByPrefix } from './framework/PrefabSupport';
+import { uiManager } from './framework/UIManager';
 import { skinBackground, skinNode } from './framework/UISkin';
 import { wrap } from './PlotScreen';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
@@ -52,6 +53,9 @@ export class LobbyView extends UIBase {
         findByName(this.root, 'btn:report')!.on(Node.EventType.TOUCH_END, () => {
             new ReplayScreen(this.root, () => {}).show();
         });
+        findByName(this.root, 'btn:task')!.on(Node.EventType.TOUCH_END, () => {
+            uiManager.open('task', { onExit: () => uiManager.close('task') });
+        });
     }
 
     /** 每次打开（UIManager 生命周期）：套参数并渲染当前页签。 */
@@ -82,7 +86,7 @@ export class LobbyView extends UIBase {
         label(this.body, TABS.find(([c]) => c === tab)?.[1] ?? tab, 40, Palette.gold, 0, 440);
         switch (tab) {
             case 'stage':
-                this.renderStages();
+                this.renderCampaign();
                 break;
             case 'hero':
                 this.renderCards();
@@ -137,6 +141,40 @@ export class LobbyView extends UIBase {
 
     /** 当前查看的章节；未指定时停在"最新解锁的那一章"。 */
     private chapterView = 0;
+
+    /** 征战子页签（波 1：主线全功能；副本/塔/Boss 等服务端契约冻结后接数据）。 */
+    private stageSub: 'main' | 'dungeon' | 'tower' | 'boss' = 'main';
+
+    private async renderCampaign(): Promise<void> {
+        this.renderHeader();
+        clear(this.body);
+        const subs: [string, string, string][] = [
+            ['main', '主线', ''], ['dungeon', '副本', '限时挑战，产出经验/金币/装备'],
+            ['tower', '试炼塔', '逐层爬塔，越爬越难'], ['boss', '世界Boss', '全服共战，按伤害结算'],
+        ];
+        // 子页签 chips
+        for (let i = 0; i < subs.length; i++) {
+            const [code, name] = subs[i];
+            const x = -240 + i * 160;
+            const chip = rect(this.body, 140, 64, this.stageSub === code ? Palette.gold : Palette.panelLight, x, 420, `chip:${code}`);
+            label(chip, name, 26, this.stageSub === code ? Palette.bg : Palette.text);
+            chip.on(Node.EventType.TOUCH_END, () => { this.stageSub = code as typeof this.stageSub; this.show('stage'); });
+        }
+        if (this.stageSub !== 'main') {
+            const [, name, desc] = subs.find(([c]) => c === this.stageSub)!;
+            const card = rect(this.body, 620, 300, Palette.panelLight, 0, 60);
+            skinNode(card, 'panel-dialog');
+            card.getComponent(UITransform)?.setContentSize(620, 300);
+            label(card, name, 34, Palette.gold, 0, 110);
+            label(card, desc, 24, Palette.text, 0, 50);
+            label(card, '服务端契约冻结后开放（MiniMax 波 1 交付）', 20, Palette.dim, 0, -20);
+            label(this.body, '入口已就位，开放时间以版本公告为准', 20, Palette.dim, 0, -280);
+            return;
+        }
+        await this.renderStages();
+        this.renderMainTask();
+        this.renderIdle();
+    }
 
     private async renderStages(): Promise<void> {
         const { stages } = await GameApi.stages();
@@ -492,7 +530,7 @@ function rarityOf(roleId: number): number {
 
 const REWARD_NAME: Record<string, string> = { coin: '元宝', silver: '银两', stamina: '体力', diamond: '钻石' };
 
-function rewardText(items: { key: string; count: number }[]): string {
+export function rewardText(items: { key: string; count: number }[]): string {
     const parts = items.filter((i) => i.count > 0).map((i) => `${REWARD_NAME[i.key] ?? i.key} ${i.count}`);
     return parts.length > 0 ? parts.join('  ') : '无';
 }
