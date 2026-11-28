@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-11-27T16:43:12.709Z",
+  "generatedAt": "2026-11-28T03:56:17.836Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+  "baselineCommit": "aed78b3740b4666126ef93cd840652e94aae215e",
+  "baselineRef": "origin/main",
+  "configVersion": "0.20.0",
   "files": [
     {
       "kind": "proto",
@@ -15,10 +17,10 @@
     {
       "kind": "proto",
       "path": "protocol/battle.proto",
-      "sha256": "c257b13f4ec2b1a79df2a2fea0256abc10ad4481e5853c756d9c2b44d3848d48",
-      "bytes": 4985,
+      "sha256": "b9b76cc43273c9d531477edaa74bce07bae9dadb055dbe7bbf4c46e719a4948f",
+      "bytes": 6928,
       "snapshot": "lab/contracts/proto-snapshot/battle.proto",
-      "snapshotSha256": "c257b13f4ec2b1a79df2a2fea0256abc10ad4481e5853c756d9c2b44d3848d48",
+      "snapshotSha256": "b9b76cc43273c9d531477edaa74bce07bae9dadb055dbe7bbf4c46e719a4948f",
       "snapshotMatches": true
     },
     {
@@ -60,19 +62,19 @@
     {
       "kind": "proto",
       "path": "protocol/gacha.proto",
-      "sha256": "2b6f7c746506ac61153158599657fba0e2fdb4eadedb2658edfc2cccb8a63e9d",
-      "bytes": 1623,
+      "sha256": "9ff205c4c697e762499a8904a5a371faf39856cce6249d0b17339bf452ce007b",
+      "bytes": 1698,
       "snapshot": "lab/contracts/proto-snapshot/gacha.proto",
-      "snapshotSha256": "2b6f7c746506ac61153158599657fba0e2fdb4eadedb2658edfc2cccb8a63e9d",
+      "snapshotSha256": "9ff205c4c697e762499a8904a5a371faf39856cce6249d0b17339bf452ce007b",
       "snapshotMatches": true
     },
     {
       "kind": "proto",
       "path": "protocol/guide.proto",
-      "sha256": "f7fe657092d355a07bfe3d905bc5eee1be30079f2dfb8cb2c68682e60533590f",
-      "bytes": 1084,
+      "sha256": "f0b9439fa2c9017e61657d318c7b893c9a571ebe5ff30cc50e9ec77c1142a78b",
+      "bytes": 1087,
       "snapshot": "lab/contracts/proto-snapshot/guide.proto",
-      "snapshotSha256": "f7fe657092d355a07bfe3d905bc5eee1be30079f2dfb8cb2c68682e60533590f",
+      "snapshotSha256": "f0b9439fa2c9017e61657d318c7b893c9a571ebe5ff30cc50e9ec77c1142a78b",
       "snapshotMatches": true
     },
     {
@@ -132,50 +134,50 @@
     {
       "kind": "generated-ts",
       "path": "protocol/ts/net.js",
-      "sha256": "4369695383267524032444e05a930d812e8c4b918ec7195e8e23268af8b7d892",
-      "bytes": 1486919,
+      "sha256": "dcb2e58ae4ec053d4cde59ed7591bf618a79b6ba4d38ef80366587f8c97a4991",
+      "bytes": 1600186,
       "snapshot": "lab/contracts/generated/ts/net.js",
-      "snapshotSha256": "4369695383267524032444e05a930d812e8c4b918ec7195e8e23268af8b7d892",
+      "snapshotSha256": "dcb2e58ae4ec053d4cde59ed7591bf618a79b6ba4d38ef80366587f8c97a4991",
       "snapshotMatches": true
     },
     {
       "kind": "generated-ts",
       "path": "protocol/ts/net.d.ts",
-      "sha256": "cf273a43c2733e986e9d12815a8f5bbc454c08c0a004ac789f38a097a8c1bd62",
-      "bytes": 455359,
+      "sha256": "86b1a26a5d7ba0fce0f3cf35b1180434059f550386a01dcfcaf87bf4030d07d0",
+      "bytes": 494507,
       "snapshot": "lab/contracts/generated/ts/net.d.ts",
-      "snapshotSha256": "cf273a43c2733e986e9d12815a8f5bbc454c08c0a004ac789f38a097a8c1bd62",
+      "snapshotSha256": "86b1a26a5d7ba0fce0f3cf35b1180434059f550386a01dcfcaf87bf4030d07d0",
       "snapshotMatches": true
     },
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/net/codec/Codec.ts",
-      "sha256": "59ffe47f382ae963f762b3c5a06aad8a2aec6900846283a2a67b66c5365f6406",
-      "bytes": 25024
+      "sha256": "42f70fd53b404f5901cff7cec012a8aadb0f19f95b8bcf5e84939fa09c4c9105",
+      "bytes": 26617
     },
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/net/protocol/Cmd.ts",
-      "sha256": "855111c540c567ddc57c7e923cead7f332435b39456a4780b521699c97339a18",
-      "bytes": 1695
+      "sha256": "fb553618fc5c1c4e7c0280e8bc3aaf82160c395f7539b3657603d9f29bb89df4",
+      "bytes": 1747
     },
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/battle/BattleChecksum.ts",
-      "sha256": "e5279e896f97ecb15d8f1c11ff703b15a7e1e8831445b8679a22b26cc99d8f8c",
-      "bytes": 4425
+      "sha256": "a19ca8478b59d911e884ccaf1cc4ff975646158d5c3f70d7242ad79344bf82e7",
+      "bytes": 4532
     },
     {
       "kind": "contract-table",
       "path": "doc/reports/0a-5-cmd-分配表.md",
-      "sha256": "dae3367c6f452f072e5d427a5aa196bb6b5d1563d9cb62f997e43a79bebe8df4",
-      "bytes": 5257
+      "sha256": "77c43cbd32c50c738660d97a94fc51f9aaa485e8433572fe1f6b71d3b8bdf756",
+      "bytes": 5589
     },
     {
       "kind": "version",
       "path": "shared-config/version.json",
-      "sha256": "73254b525da3592ee0744868ae6bfdca059946f04df2d49da5231d57933f098d",
-      "bytes": 1355
+      "sha256": "f7621cf6c69713ad6efa15cfa9e8c5d0efe12a0540e484fbdd4e888e6aa46630",
+      "bytes": 1471
     }
   ]
 }

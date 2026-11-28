@@ -1,26 +1,34 @@
 {
   "lab": {
-    "branch": "1c-quality-lab",
+    "branch": "2c-lab-v2",
     "createdAt": "2026-11-28T00:40:00+08:00",
-    "baselineRef": "origin/0b-client",
-    "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
-    "baselineNote": "0b-client 已合并 0a-gateway 第三批；第四批服务端修复 d8fd31e 尚未合入该分支。",
-    "serverLineCommit": "d8fd31ea9a5c88506bf833121119b0754a21cbad",
-    "serverLineBranch": "0a-gateway"
+    "refreshedAt": "2026-11-28T11:58:00+08:00",
+    "refreshReason": "阶段 1 三线集成（main aed78b3）后刷新：configVersion 0.19.0 -> 0.20.0，origin 改为 GitHub",
+    "baselineRef": "origin/main",
+    "baselineCommit": "aed78b3740b4666126ef93cd840652e94aae215e",
+    "baselineNote": "阶段 1 收尾基线：main 已合入内容 v1（0.20.0）、资产 255 张灰模与客户端 1b-1~1b-3，三线门禁全绿。",
+    "previousBaseline": {
+      "branch": "1c-quality-lab",
+      "baselineRef": "origin/0b-client",
+      "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+      "configVersion": "0.19.0",
+      "note": "首次建实验室时的基线；此后集成中 13 项契约源发生变化，manifest 指纹已随之刷新。"
+    }
   },
   "originReality": {
-    "url": "E:/youxi/sanguo",
-    "branches": ["main"],
-    "note": "game 仓库的 origin 实际指向只读旧项目，没有 0b-client。按任务书语义，origin/0b-client 引用从 E:/youxiworkspace/game-client 显式 fetch 得到；禁止向该 origin 推送。"
+    "url": "https://github.com/lyyy-yb/cocos-2d-card.git",
+    "branches": ["main", "0a-gateway", "0a-server", "0b-client", "1a-content-v1", "1a-server-battle", "1b-client-shell", "1c-quality-lab", "1d-art-pipeline", "integration/phase1-content-assets", "integration/phase1-emulator"],
+    "legacyRemote": "legacy-sanguo -> E:/youxi/sanguo（只读旧项目，禁止推送）",
+    "note": "仓库已迁移到 GitHub；建议设为 Private（测试与报告含服务器 IP）。旧 origin 已改名 legacy-sanguo。"
   },
   "versions": {
-    "configVersion": "0.19.0",
-    "clientVersion": "0.15.0",
-    "sqlVersion": 12,
+    "configVersion": "0.20.0",
+    "clientVersion": "0.16.0",
+    "sqlVersion": 14,
     "minClientVersion": "0.1.0",
-    "versionFileVersion": 20,
+    "versionFileVersion": 21,
     "fixtureDumpConfigVersion": "0.2.0",
-    "note": "build/battle-report.json 的战报样例由 version-baseline.json 口径生成（configVersion=0.2.0），与当前 shared-config/version.json 的 0.19.0 不同；这是实验室快照的已知差异，不作为版本闸门失败。"
+    "note": "build/battle-report.json 的战报样例由 version-baseline.json 口径生成（configVersion=0.2.0），与当前 shared-config/version.json 的 0.20.0 不同；这是实验室快照的已知差异，不作为版本闸门失败。"
   },
   "contractSources": {
     "protoCount": 14,
@@ -28,7 +36,7 @@
     "tsGenerated": ["protocol/ts/net.js", "protocol/ts/net.d.ts"],
     "javaGenerated": "serve/protocol/target/generated-sources/protobuf/java（构建产物，未纳入快照；以 proto + TS 产物为准）",
     "tsSnapshotSha256": {
-      "net.js": "cab1132d54c8e44668dfb3bdb20b89a3",
+      "net.js": "见 lab/contracts/manifest.json",
       "net.d.ts": "见 lab/contracts/manifest.json"
     }
   },
@@ -39,7 +47,8 @@
     "serverCi": "bash scripts/ci.sh",
     "clientE2e": "cd app && WS_E2E=1 npx vitest run tests/ws-rest-parity.e2e.test.ts",
     "labSnapshot": "node lab/contracts/verify-snapshot.cjs",
-    "labAll": "node lab/runners/run-all.cjs"
+    "labAll": "node lab/runners/run-all.cjs",
+    "assetValidation": "node tools/asset-pipeline/validate-assets.cjs"
   },
   "environment": {
     "node": "v22.22.2（全局 WebSocket 可用；TypeScript 类型剥离可直接 import BattleChecksum.ts）",

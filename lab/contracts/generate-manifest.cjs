@@ -46,10 +46,15 @@ const files = sourceFiles.map(({ kind, path: rel }) => {
   return entry;
 });
 
+const baseline = JSON.parse(fs.readFileSync(path.join(__dirname, 'baseline.json'), 'utf8'));
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config/version.json'), 'utf8'));
+
 const manifest = {
   generatedAt: new Date().toISOString(),
   generator: 'lab/contracts/generate-manifest.cjs',
-  baselineCommit: '74f3396f09f90edfdf3586170d2f0c095a87e53d',
+  baselineCommit: baseline.lab.baselineCommit,
+  baselineRef: baseline.lab.baselineRef,
+  configVersion: version.configVersion,
   files,
 };
 fs.writeFileSync(OUT, JSON.stringify(manifest, null, 2) + '\n');
