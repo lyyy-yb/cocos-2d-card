@@ -1,0 +1,1325 @@
+{
+  "version": "0.20.0-content",
+  "status": "provisional",
+  "statusNote": "内容线正式契约尚未产出；本契约由 shared-config 反查生成，内容线正式契约到位后以正式契约为准（ID 只能追加，不能改）。",
+  "source": "shared-config",
+  "spec": {
+    "roleIcon": {
+      "path": "role/{roleId}/icon.png",
+      "width": 128,
+      "height": 128,
+      "format": "png",
+      "required": true
+    },
+    "roleCard": {
+      "path": "role/{roleId}/card.png",
+      "width": 256,
+      "height": 340,
+      "format": "png",
+      "required": true
+    },
+    "roleBattle": {
+      "path": "role/{roleId}/battle.png",
+      "width": 256,
+      "height": 256,
+      "format": "png",
+      "required": true
+    },
+    "roleSpine": {
+      "path": "role/{roleId}/spine.json",
+      "format": "json",
+      "required": false
+    },
+    "roleAtlas": {
+      "path": "role/{roleId}/spine.atlas",
+      "format": "atlas",
+      "required": false
+    },
+    "skillIcon": {
+      "path": "skill/{skillId}/icon.png",
+      "width": 96,
+      "height": 96,
+      "format": "png",
+      "required": true
+    },
+    "skillEffect": {
+      "path": "skill/{skillId}/effect.png",
+      "width": 256,
+      "height": 256,
+      "format": "png",
+      "required": false
+    }
+  },
+  "fallback": {
+    "roleIcon": "role/_fallback/icon.png",
+    "roleCard": "role/_fallback/card.png",
+    "roleBattle": "role/_fallback/battle.png",
+    "skillIcon": "skill/_fallback/icon.png",
+    "skillEffect": "skill/_fallback/effect.png"
+  },
+  "roles": [
+    {
+      "roleId": 10001,
+      "camp": "SHU",
+      "profession": "GUARD",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10001/icon.png",
+        "card": "role/10001/card.png",
+        "battle": "role/10001/battle.png",
+        "spine": "role/10001/spine.json",
+        "atlas": "role/10001/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10002,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10002/icon.png",
+        "card": "role/10002/card.png",
+        "battle": "role/10002/battle.png",
+        "spine": "role/10002/spine.json",
+        "atlas": "role/10002/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10003,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10003/icon.png",
+        "card": "role/10003/card.png",
+        "battle": "role/10003/battle.png",
+        "spine": "role/10003/spine.json",
+        "atlas": "role/10003/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10004,
+      "camp": "SHU",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10004/icon.png",
+        "card": "role/10004/card.png",
+        "battle": "role/10004/battle.png",
+        "spine": "role/10004/spine.json",
+        "atlas": "role/10004/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10005,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10005/icon.png",
+        "card": "role/10005/card.png",
+        "battle": "role/10005/battle.png",
+        "spine": "role/10005/spine.json",
+        "atlas": "role/10005/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10006,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "rarity": 4,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10006/icon.png",
+        "card": "role/10006/card.png",
+        "battle": "role/10006/battle.png",
+        "spine": "role/10006/spine.json",
+        "atlas": "role/10006/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10007,
+      "camp": "WEI",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10007/icon.png",
+        "card": "role/10007/card.png",
+        "battle": "role/10007/battle.png",
+        "spine": "role/10007/spine.json",
+        "atlas": "role/10007/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10008,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10008/icon.png",
+        "card": "role/10008/card.png",
+        "battle": "role/10008/battle.png",
+        "spine": "role/10008/spine.json",
+        "atlas": "role/10008/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10009,
+      "camp": "GOD",
+      "profession": "SUPPORT",
+      "rarity": 4,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10009/icon.png",
+        "card": "role/10009/card.png",
+        "battle": "role/10009/battle.png",
+        "spine": "role/10009/spine.json",
+        "atlas": "role/10009/spine.atlas"
+      }
+    },
+    {
+      "roleId": 10010,
+      "camp": "GOD",
+      "profession": "SUPPORT",
+      "rarity": 4,
+      "roleType": "HERO",
+      "assets": {
+        "icon": "role/10010/icon.png",
+        "card": "role/10010/card.png",
+        "battle": "role/10010/battle.png",
+        "spine": "role/10010/spine.json",
+        "atlas": "role/10010/spine.atlas"
+      }
+    },
+    {
+      "roleId": 90001,
+      "nameTerm": 90001,
+      "camp": "ANY",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "LORD",
+      "assets": {
+        "icon": "role/90001/icon.png",
+        "card": "role/90001/card.png",
+        "battle": "role/90001/battle.png",
+        "spine": "role/90001/spine.json",
+        "atlas": "role/90001/spine.atlas"
+      }
+    },
+    {
+      "roleId": 90002,
+      "nameTerm": 90002,
+      "camp": "ANY",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "LORD",
+      "assets": {
+        "icon": "role/90002/icon.png",
+        "card": "role/90002/card.png",
+        "battle": "role/90002/battle.png",
+        "spine": "role/90002/spine.json",
+        "atlas": "role/90002/spine.atlas"
+      }
+    },
+    {
+      "roleId": 90003,
+      "nameTerm": 90003,
+      "camp": "ANY",
+      "profession": "SUPPORT",
+      "rarity": 0,
+      "roleType": "LORD",
+      "assets": {
+        "icon": "role/90003/icon.png",
+        "card": "role/90003/card.png",
+        "battle": "role/90003/battle.png",
+        "spine": "role/90003/spine.json",
+        "atlas": "role/90003/spine.atlas"
+      }
+    },
+    {
+      "roleId": 90004,
+      "nameTerm": 90004,
+      "camp": "ANY",
+      "profession": "GUARD",
+      "rarity": 0,
+      "roleType": "LORD",
+      "assets": {
+        "icon": "role/90004/icon.png",
+        "card": "role/90004/card.png",
+        "battle": "role/90004/battle.png",
+        "spine": "role/90004/spine.json",
+        "atlas": "role/90004/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80001,
+      "nameTerm": 11001,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80001/icon.png",
+        "card": "role/80001/card.png",
+        "battle": "role/80001/battle.png",
+        "spine": "role/80001/spine.json",
+        "atlas": "role/80001/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80002,
+      "nameTerm": 11002,
+      "camp": "DEMON",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80002/icon.png",
+        "card": "role/80002/card.png",
+        "battle": "role/80002/battle.png",
+        "spine": "role/80002/spine.json",
+        "atlas": "role/80002/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80003,
+      "nameTerm": 11003,
+      "camp": "DEMON",
+      "profession": "GUARD",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80003/icon.png",
+        "card": "role/80003/card.png",
+        "battle": "role/80003/battle.png",
+        "spine": "role/80003/spine.json",
+        "atlas": "role/80003/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80004,
+      "nameTerm": 11004,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80004/icon.png",
+        "card": "role/80004/card.png",
+        "battle": "role/80004/battle.png",
+        "spine": "role/80004/spine.json",
+        "atlas": "role/80004/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80005,
+      "nameTerm": 11005,
+      "camp": "DEMON",
+      "profession": "GUARD",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80005/icon.png",
+        "card": "role/80005/card.png",
+        "battle": "role/80005/battle.png",
+        "spine": "role/80005/spine.json",
+        "atlas": "role/80005/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80006,
+      "nameTerm": 11006,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80006/icon.png",
+        "card": "role/80006/card.png",
+        "battle": "role/80006/battle.png",
+        "spine": "role/80006/spine.json",
+        "atlas": "role/80006/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80007,
+      "nameTerm": 11007,
+      "camp": "DEMON",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80007/icon.png",
+        "card": "role/80007/card.png",
+        "battle": "role/80007/battle.png",
+        "spine": "role/80007/spine.json",
+        "atlas": "role/80007/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80008,
+      "nameTerm": 11008,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80008/icon.png",
+        "card": "role/80008/card.png",
+        "battle": "role/80008/battle.png",
+        "spine": "role/80008/spine.json",
+        "atlas": "role/80008/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80009,
+      "nameTerm": 11009,
+      "camp": "DEMON",
+      "profession": "GUARD",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80009/icon.png",
+        "card": "role/80009/card.png",
+        "battle": "role/80009/battle.png",
+        "spine": "role/80009/spine.json",
+        "atlas": "role/80009/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80010,
+      "nameTerm": 11010,
+      "camp": "DEMON",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80010/icon.png",
+        "card": "role/80010/card.png",
+        "battle": "role/80010/battle.png",
+        "spine": "role/80010/spine.json",
+        "atlas": "role/80010/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80011,
+      "nameTerm": 11001,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80011/icon.png",
+        "card": "role/80011/card.png",
+        "battle": "role/80011/battle.png",
+        "spine": "role/80011/spine.json",
+        "atlas": "role/80011/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80012,
+      "nameTerm": 11002,
+      "camp": "DEMON",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80012/icon.png",
+        "card": "role/80012/card.png",
+        "battle": "role/80012/battle.png",
+        "spine": "role/80012/spine.json",
+        "atlas": "role/80012/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80013,
+      "nameTerm": 11003,
+      "camp": "DEMON",
+      "profession": "SUPPORT",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80013/icon.png",
+        "card": "role/80013/card.png",
+        "battle": "role/80013/battle.png",
+        "spine": "role/80013/spine.json",
+        "atlas": "role/80013/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80014,
+      "nameTerm": 11004,
+      "camp": "DEMON",
+      "profession": "GUARD",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80014/icon.png",
+        "card": "role/80014/card.png",
+        "battle": "role/80014/battle.png",
+        "spine": "role/80014/spine.json",
+        "atlas": "role/80014/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80015,
+      "nameTerm": 11005,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80015/icon.png",
+        "card": "role/80015/card.png",
+        "battle": "role/80015/battle.png",
+        "spine": "role/80015/spine.json",
+        "atlas": "role/80015/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80016,
+      "nameTerm": 11006,
+      "camp": "DEMON",
+      "profession": "WARRIOR",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80016/icon.png",
+        "card": "role/80016/card.png",
+        "battle": "role/80016/battle.png",
+        "spine": "role/80016/spine.json",
+        "atlas": "role/80016/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80017,
+      "nameTerm": 11007,
+      "camp": "DEMON",
+      "profession": "SUPPORT",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80017/icon.png",
+        "card": "role/80017/card.png",
+        "battle": "role/80017/battle.png",
+        "spine": "role/80017/spine.json",
+        "atlas": "role/80017/spine.atlas"
+      }
+    },
+    {
+      "roleId": 80018,
+      "nameTerm": 11008,
+      "camp": "DEMON",
+      "profession": "STRATEGIST",
+      "rarity": 0,
+      "roleType": "MONSTER",
+      "assets": {
+        "icon": "role/80018/icon.png",
+        "card": "role/80018/card.png",
+        "battle": "role/80018/battle.png",
+        "spine": "role/80018/spine.json",
+        "atlas": "role/80018/spine.atlas"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "skillId": 20001,
+      "nameTerm": 20001,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20001/icon.png",
+        "effect": "skill/20001/effect.png"
+      }
+    },
+    {
+      "skillId": 20101,
+      "nameTerm": 20002,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20101/icon.png",
+        "effect": "skill/20101/effect.png"
+      }
+    },
+    {
+      "skillId": 20102,
+      "nameTerm": 20003,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20102/icon.png",
+        "effect": "skill/20102/effect.png"
+      }
+    },
+    {
+      "skillId": 20103,
+      "nameTerm": 20004,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20103/icon.png",
+        "effect": "skill/20103/effect.png"
+      }
+    },
+    {
+      "skillId": 20002,
+      "nameTerm": 20005,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20002/icon.png",
+        "effect": "skill/20002/effect.png"
+      }
+    },
+    {
+      "skillId": 20111,
+      "nameTerm": 20006,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20111/icon.png",
+        "effect": "skill/20111/effect.png"
+      }
+    },
+    {
+      "skillId": 20112,
+      "nameTerm": 20007,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20112/icon.png",
+        "effect": "skill/20112/effect.png"
+      }
+    },
+    {
+      "skillId": 20113,
+      "nameTerm": 20008,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20113/icon.png",
+        "effect": "skill/20113/effect.png"
+      }
+    },
+    {
+      "skillId": 20003,
+      "nameTerm": 20009,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20003/icon.png",
+        "effect": "skill/20003/effect.png"
+      }
+    },
+    {
+      "skillId": 20121,
+      "nameTerm": 20010,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20121/icon.png",
+        "effect": "skill/20121/effect.png"
+      }
+    },
+    {
+      "skillId": 20122,
+      "nameTerm": 20011,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20122/icon.png",
+        "effect": "skill/20122/effect.png"
+      }
+    },
+    {
+      "skillId": 20123,
+      "nameTerm": 20012,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20123/icon.png",
+        "effect": "skill/20123/effect.png"
+      }
+    },
+    {
+      "skillId": 20004,
+      "nameTerm": 20013,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20004/icon.png",
+        "effect": "skill/20004/effect.png"
+      }
+    },
+    {
+      "skillId": 20131,
+      "nameTerm": 20014,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20131/icon.png",
+        "effect": "skill/20131/effect.png"
+      }
+    },
+    {
+      "skillId": 20132,
+      "nameTerm": 20015,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20132/icon.png",
+        "effect": "skill/20132/effect.png"
+      }
+    },
+    {
+      "skillId": 20133,
+      "nameTerm": 20016,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20133/icon.png",
+        "effect": "skill/20133/effect.png"
+      }
+    },
+    {
+      "skillId": 20005,
+      "nameTerm": 20017,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20005/icon.png",
+        "effect": "skill/20005/effect.png"
+      }
+    },
+    {
+      "skillId": 20141,
+      "nameTerm": 20018,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20141/icon.png",
+        "effect": "skill/20141/effect.png"
+      }
+    },
+    {
+      "skillId": 20142,
+      "nameTerm": 20019,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20142/icon.png",
+        "effect": "skill/20142/effect.png"
+      }
+    },
+    {
+      "skillId": 20143,
+      "nameTerm": 20020,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20143/icon.png",
+        "effect": "skill/20143/effect.png"
+      }
+    },
+    {
+      "skillId": 20151,
+      "nameTerm": 20021,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20151/icon.png",
+        "effect": "skill/20151/effect.png"
+      }
+    },
+    {
+      "skillId": 20152,
+      "nameTerm": 20022,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20152/icon.png",
+        "effect": "skill/20152/effect.png"
+      }
+    },
+    {
+      "skillId": 20006,
+      "nameTerm": 20023,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20006/icon.png",
+        "effect": "skill/20006/effect.png"
+      }
+    },
+    {
+      "skillId": 20153,
+      "nameTerm": 20024,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20153/icon.png",
+        "effect": "skill/20153/effect.png"
+      }
+    },
+    {
+      "skillId": 20007,
+      "nameTerm": 20025,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20007/icon.png",
+        "effect": "skill/20007/effect.png"
+      }
+    },
+    {
+      "skillId": 20161,
+      "nameTerm": 20026,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20161/icon.png",
+        "effect": "skill/20161/effect.png"
+      }
+    },
+    {
+      "skillId": 20162,
+      "nameTerm": 20027,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20162/icon.png",
+        "effect": "skill/20162/effect.png"
+      }
+    },
+    {
+      "skillId": 20163,
+      "nameTerm": 20028,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20163/icon.png",
+        "effect": "skill/20163/effect.png"
+      }
+    },
+    {
+      "skillId": 20008,
+      "nameTerm": 20029,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20008/icon.png",
+        "effect": "skill/20008/effect.png"
+      }
+    },
+    {
+      "skillId": 20171,
+      "nameTerm": 20030,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20171/icon.png",
+        "effect": "skill/20171/effect.png"
+      }
+    },
+    {
+      "skillId": 20172,
+      "nameTerm": 20031,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20172/icon.png",
+        "effect": "skill/20172/effect.png"
+      }
+    },
+    {
+      "skillId": 20173,
+      "nameTerm": 20032,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20173/icon.png",
+        "effect": "skill/20173/effect.png"
+      }
+    },
+    {
+      "skillId": 20009,
+      "nameTerm": 20033,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20009/icon.png",
+        "effect": "skill/20009/effect.png"
+      }
+    },
+    {
+      "skillId": 20181,
+      "nameTerm": 20034,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20181/icon.png",
+        "effect": "skill/20181/effect.png"
+      }
+    },
+    {
+      "skillId": 20182,
+      "nameTerm": 20035,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20182/icon.png",
+        "effect": "skill/20182/effect.png"
+      }
+    },
+    {
+      "skillId": 20183,
+      "nameTerm": 20036,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20183/icon.png",
+        "effect": "skill/20183/effect.png"
+      }
+    },
+    {
+      "skillId": 20010,
+      "nameTerm": 20037,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20010/icon.png",
+        "effect": "skill/20010/effect.png"
+      }
+    },
+    {
+      "skillId": 20191,
+      "nameTerm": 20038,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20191/icon.png",
+        "effect": "skill/20191/effect.png"
+      }
+    },
+    {
+      "skillId": 20192,
+      "nameTerm": 20039,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20192/icon.png",
+        "effect": "skill/20192/effect.png"
+      }
+    },
+    {
+      "skillId": 20193,
+      "nameTerm": 20040,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20193/icon.png",
+        "effect": "skill/20193/effect.png"
+      }
+    },
+    {
+      "skillId": 20999,
+      "nameTerm": 20041,
+      "type": "ATTACK",
+      "stage1": false,
+      "assets": {
+        "icon": "skill/20999/icon.png",
+        "effect": "skill/20999/effect.png"
+      }
+    },
+    {
+      "skillId": 20201,
+      "nameTerm": 20042,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20201/icon.png",
+        "effect": "skill/20201/effect.png"
+      }
+    },
+    {
+      "skillId": 20202,
+      "nameTerm": 20043,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20202/icon.png",
+        "effect": "skill/20202/effect.png"
+      }
+    },
+    {
+      "skillId": 20203,
+      "nameTerm": 20044,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20203/icon.png",
+        "effect": "skill/20203/effect.png"
+      }
+    },
+    {
+      "skillId": 20204,
+      "nameTerm": 20045,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20204/icon.png",
+        "effect": "skill/20204/effect.png"
+      }
+    },
+    {
+      "skillId": 20205,
+      "nameTerm": 20046,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/20205/icon.png",
+        "effect": "skill/20205/effect.png"
+      }
+    },
+    {
+      "skillId": 21001,
+      "nameTerm": 20022,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21001/icon.png",
+        "effect": "skill/21001/effect.png"
+      }
+    },
+    {
+      "skillId": 21002,
+      "nameTerm": 20039,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21002/icon.png",
+        "effect": "skill/21002/effect.png"
+      }
+    },
+    {
+      "skillId": 21003,
+      "nameTerm": 20030,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21003/icon.png",
+        "effect": "skill/21003/effect.png"
+      }
+    },
+    {
+      "skillId": 21004,
+      "nameTerm": 20003,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21004/icon.png",
+        "effect": "skill/21004/effect.png"
+      }
+    },
+    {
+      "skillId": 21005,
+      "nameTerm": 20011,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21005/icon.png",
+        "effect": "skill/21005/effect.png"
+      }
+    },
+    {
+      "skillId": 21006,
+      "nameTerm": 20008,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21006/icon.png",
+        "effect": "skill/21006/effect.png"
+      }
+    },
+    {
+      "skillId": 21007,
+      "nameTerm": 20004,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21007/icon.png",
+        "effect": "skill/21007/effect.png"
+      }
+    },
+    {
+      "skillId": 21008,
+      "nameTerm": 20005,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21008/icon.png",
+        "effect": "skill/21008/effect.png"
+      }
+    },
+    {
+      "skillId": 21009,
+      "nameTerm": 20009,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21009/icon.png",
+        "effect": "skill/21009/effect.png"
+      }
+    },
+    {
+      "skillId": 21010,
+      "nameTerm": 20040,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21010/icon.png",
+        "effect": "skill/21010/effect.png"
+      }
+    },
+    {
+      "skillId": 21011,
+      "nameTerm": 20027,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21011/icon.png",
+        "effect": "skill/21011/effect.png"
+      }
+    },
+    {
+      "skillId": 21012,
+      "nameTerm": 20016,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21012/icon.png",
+        "effect": "skill/21012/effect.png"
+      }
+    },
+    {
+      "skillId": 21013,
+      "nameTerm": 20028,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21013/icon.png",
+        "effect": "skill/21013/effect.png"
+      }
+    },
+    {
+      "skillId": 21014,
+      "nameTerm": 20039,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21014/icon.png",
+        "effect": "skill/21014/effect.png"
+      }
+    },
+    {
+      "skillId": 21015,
+      "nameTerm": 20029,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21015/icon.png",
+        "effect": "skill/21015/effect.png"
+      }
+    },
+    {
+      "skillId": 21016,
+      "nameTerm": 20042,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21016/icon.png",
+        "effect": "skill/21016/effect.png"
+      }
+    },
+    {
+      "skillId": 21017,
+      "nameTerm": 20017,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21017/icon.png",
+        "effect": "skill/21017/effect.png"
+      }
+    },
+    {
+      "skillId": 21018,
+      "nameTerm": 20034,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21018/icon.png",
+        "effect": "skill/21018/effect.png"
+      }
+    },
+    {
+      "skillId": 21019,
+      "nameTerm": 20023,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21019/icon.png",
+        "effect": "skill/21019/effect.png"
+      }
+    },
+    {
+      "skillId": 21020,
+      "nameTerm": 20025,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21020/icon.png",
+        "effect": "skill/21020/effect.png"
+      }
+    },
+    {
+      "skillId": 21021,
+      "nameTerm": 20014,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21021/icon.png",
+        "effect": "skill/21021/effect.png"
+      }
+    },
+    {
+      "skillId": 21022,
+      "nameTerm": 20037,
+      "type": "ACTIVE",
+      "stage1": false,
+      "assets": {
+        "icon": "skill/21022/icon.png",
+        "effect": "skill/21022/effect.png"
+      }
+    },
+    {
+      "skillId": 21023,
+      "nameTerm": 20001,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21023/icon.png",
+        "effect": "skill/21023/effect.png"
+      }
+    },
+    {
+      "skillId": 21024,
+      "nameTerm": 20002,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21024/icon.png",
+        "effect": "skill/21024/effect.png"
+      }
+    },
+    {
+      "skillId": 21025,
+      "nameTerm": 20003,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21025/icon.png",
+        "effect": "skill/21025/effect.png"
+      }
+    },
+    {
+      "skillId": 21026,
+      "nameTerm": 20004,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21026/icon.png",
+        "effect": "skill/21026/effect.png"
+      }
+    },
+    {
+      "skillId": 21027,
+      "nameTerm": 20005,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21027/icon.png",
+        "effect": "skill/21027/effect.png"
+      }
+    },
+    {
+      "skillId": 21028,
+      "nameTerm": 20006,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21028/icon.png",
+        "effect": "skill/21028/effect.png"
+      }
+    },
+    {
+      "skillId": 21029,
+      "nameTerm": 20007,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21029/icon.png",
+        "effect": "skill/21029/effect.png"
+      }
+    },
+    {
+      "skillId": 21030,
+      "nameTerm": 20008,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21030/icon.png",
+        "effect": "skill/21030/effect.png"
+      }
+    },
+    {
+      "skillId": 21031,
+      "nameTerm": 20009,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21031/icon.png",
+        "effect": "skill/21031/effect.png"
+      }
+    },
+    {
+      "skillId": 21032,
+      "nameTerm": 20010,
+      "type": "PASSIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21032/icon.png",
+        "effect": "skill/21032/effect.png"
+      }
+    },
+    {
+      "skillId": 21033,
+      "nameTerm": 20011,
+      "type": "ACTIVE",
+      "stage1": true,
+      "assets": {
+        "icon": "skill/21033/icon.png",
+        "effect": "skill/21033/effect.png"
+      }
+    }
+  ],
+  "generatedAt": "2026-11-28T01:54:26.370Z"
+}
