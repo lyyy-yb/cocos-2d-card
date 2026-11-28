@@ -2,41 +2,55 @@
 
 > 分支：`1d-art-pipeline` ｜ 执行：MiniMax ｜ 日期：2026-11-28
 > 任务书：`docs/阶段1内容与资产并行任务.md` §4 / §5
+> 风格规范：`doc/assets/ART-STYLE.md`（风格的唯一出处）
 
-## 这个目录干什么
+## 一句话
 
-把「武将 / 技能需要哪些图」变成「bundle 里真的有一批图，而且每张都对得上」。
+把「武将 / 技能需要哪些图」变成「bundle 里真的有一批图，而且每张都对得上、能验、能回滚」。
 
-一条命令跑完：
-
-```bash
-node tools/asset-pipeline/build-contract.cjs      # 1. 内容-资产契约（ID 与槽位）
-node tools/asset-pipeline/gen-placeholders.cjs    # 2. 灰模占位图
-node tools/asset-pipeline/build-manifest.cjs      # 3. 资产 manifest
-node tools/asset-pipeline/size-report.cjs         # 4. 体积报告 + 缺失清单
-node tools/asset-pipeline/validate-assets.cjs     # 5. 七项校验
-```
-
-也可以一条命令跑完：
+## 跑一遍
 
 ```bash
-node tools/asset-pipeline/run-all.cjs
+# 出图（程序化灰模；额度到位后换成 AI 正式美术）
+python tools/asset-pipeline/art-render.py --mode procedural
+
+# AI 正式美术（需要付费额度；失败不动已出货的图）
+node tools/asset-pipeline/build-art-prompts.cjs
+node tools/asset-pipeline/gen-ai-art.cjs
+
+# 清单与校验
+node tools/asset-pipeline/build-manifest.cjs
+node tools/asset-pipeline/size-report.cjs
+node tools/asset-pipeline/validate-assets.cjs
 ```
+
+## 分工：Node 管逻辑，Python 管像素
+
+| 运行时 | 负责 | 为什么 |
+|---|---|---|
+| **Node**（零 npm 依赖） | 契约 / manifest / 体积报告 / 校验 | 纯逻辑，要在一台只有 Node 的机器上跑 |
+| **Python + PIL** | 解码、缩放、裁剪、合成、加字 | Node 没有现成的图像库；自己写解码器又慢又糙 |
+
+> 早期版本用 Node 自写 PNG 编码器出**纯色块**占位图（零依赖、逐字节可复现），
+> 那套仍在 `lib/png.cjs` 里，负责**校验时读 PNG 头**。
+> 但正式美术要做缩放/裁剪/合成/加字，走 PIL。
 
 ## 文件
 
 | 文件 | 作用 |
 |---|---|
-| `lib/png.cjs` | 最小 PNG 编码器 + 位图绘制（**只用 Node 内置模块**） |
-| `lib/contract.cjs` | 契约的公共口径：槽位规格、fallback、配色、契约读写 |
-| `lib/placeholder-art.cjs` | 占位图画法（阵营底色 / 职业剪影 / 稀有度边框 / ID 数字） |
+| `lib/png.cjs` | 最小 PNG 编码器 + PNG 头解析（Node 内置 zlib，零依赖） |
+| `lib/contract.cjs` | 契约口径：槽位规格、fallback、配色、美术政策、契约读写 |
+| `lib/placeholder-art.cjs` | 占位图画法（Node 侧的基线图，用于校验比对） |
 | `build-contract.cjs` | 从 shared-config 反查生成**临时**契约 |
-| `gen-placeholders.cjs` | 生成灰模占位图 |
+| `build-art-prompts.cjs` | 生成 AI 提示词与批次（12 批 / 109 张） |
+| `gen-ai-art.cjs` | 调 matrix 生成 + 下载 + 交给渲染器落盘 |
+| `art-render.py` | **画框与出图**（程序化剪影 或 AI 图，同一套画框） |
 | `build-manifest.cjs` | 生成资产 manifest |
 | `size-report.cjs` | bundle 体积报告 + 缺失清单 |
-| `validate-assets.cjs` | 七项校验 |
+| `validate-assets.cjs` | 八项校验 |
 
-## 三个关键决定
+## 五个关键决定
 
 ### 1. 临时契约与正式契约**分开文件**
 
@@ -49,23 +63,34 @@ node tools/asset-pipeline/run-all.cjs
 读取顺序见 `lib/contract.cjs` 的 `loadContract()`：
 正式契约（status 不是 provisional）→ 临时契约 → 都没有就按 shared-config 现场反查。
 
-### 2. 占位图**零依赖、确定性**
+### 2. 画框由代码画，主体由 AI 画
 
-- **零依赖**：自己写了 PNG 编码器（`lib/png.cjs`），
-  只用 Node 自带的 `zlib`。sharp / canvas / pngjs 都要装原生依赖，
-  一台只有 Node 的机器就跑不起来。
-- **确定性**：同样的输入 → 同样的字节（zlib 定级、无时间戳、不含随机数）。
-  「跑一次生成器，git diff 应该是空的」——否则每次生成都是一堆假 diff，
-  评审时根本看不出哪张图真的变了。
+109 张图分 12 批生成，模型每次调用之间没有记忆，风格一漂就是「一套拼贴」。
+所以：**边框 / 色带 / 宝石 / 底板 / 剪影全部由 `art-render.py` 统一画**，
+AI 只负责主体（武将立绘 / 技能意象）。
 
-### 3. 占位图**不画字，只画形状与数字**
+好处：即便 AI 图质量参差，构图与版式始终一致；换成人工美术，版式也不用重做。
 
-- 中央剪影按**职业**分形状（武将方块 / 护卫宽块 / 谋士三角 / 辅助圆），
-- 底色按**阵营**，边框亮度按**稀有度**，
-- 右下角用**七段数码管**画 ID。
+### 3. 美术来源进清单，进门禁
 
-为什么不写中文：环境里没有可靠的中文字体，画中文会变成豆腐块（□），
-比不写还糟。数字用矢量方块画，任何环境都一致。
+`doc/assets/art-registry.json` 记着每个文件的 **sha256 + 身份键 + 来源**。
+校验脚本据此做两件事：
+
+- 文件被手改过 → sha256 对不上 → 报错；
+- 「不同身份键却是同一张图」→ 报错（复制错了）。
+
+身份键 = 决定这张图长什么样的那组参数（武将：阵营+职业+稀有度+类型+色偏；
+技能：效果类型+主动/被动）。同一把键下的图**本来就该一样**，那是设计不是错误。
+
+### 4. 全部产物不带生成时间戳
+
+带时间戳的话每次重跑都产生假 diff，评审时根本看不出哪张图真的变了。
+「什么时候测的」记在报告里。
+
+### 5. 占位图**不画字**，正式美术才画
+
+程序化灰模用**七段数码管**画数字（环境里没有可靠中文字体，画中文会变豆腐块）；
+正式美术走 PIL + 系统字体（`msyh.ttc` 雅黑），武将名用真中文。
 
 ## 槽位规范
 
@@ -82,14 +107,11 @@ node tools/asset-pipeline/run-all.cjs
 缺图时的 fallback（**每个槽位一个通用图**，不按 ID 分）：
 
 ```
-role/_fallback/icon.png    role/_fallback/card.png    role/_fallback/battle.png
-skill/_fallback/icon.png   skill/_fallback/effect.png
+role/_fallback/{icon,card,battle}.png
+skill/_fallback/{icon,effect}.png
 ```
 
-> 按 ID 分 fallback 的话，缺一张图就要多生成一张，资源目录会被撑爆；
-> 通用 fallback 只需要生成一次，客户端拿 manifest 里的 fallback 字段就能顶上去。
-
-## 七项校验
+## 八项校验
 
 ```bash
 node tools/asset-pipeline/validate-assets.cjs
@@ -100,21 +122,18 @@ node tools/asset-pipeline/validate-assets.cjs
 | 1 | manifest 与契约一致 | ID 集合、槽位路径对不上 → 客户端「配置里有、图里没有」 |
 | 2 | 每个 ID 都有 fallback，且 fallback 文件真的存在 | 「有 fallback 字段但文件不存在」= 纸面合规 |
 | 3 | 尺寸 / 命名 / 格式 | 读 PNG 头核对宽高；路径必须符合 `role/{id}/xxx.png` |
-| 4 | 无重复 MD5 | 两张图内容一样，多半是复制错的 |
+| 4 | 内容重复 | 不同身份键却是同一张图 = 复制错了 |
 | 5 | bundle 体积在预算内 | 超了要么图太大，要么混进了多余资源 |
 | 6 | 无未登记文件 | 目录里多出来的文件没人知道是给谁用的 |
 | 7 | 无非法路径 / 外部引用 | 不能有 `..`、绝对路径、反斜杠、非 ASCII、外部 URL |
-
-第 6 项和第 4 项互相咬合：第 6 项抓「多出来的」，第 4 项抓「内容重复的」。
+| 8 | **美术来源合规 + 字节完整** | 文件被改过（sha256 不匹配）/ 来源不在政策允许列表 / manifest 与 registry 说法不一 |
 
 ## 版权
 
-**当前全部资源都是代码生成的灰模占位图**（几何图形 + 数字 ID），
-不含任何外部素材、竞品 APK 提取图或网络下载图。
-
-正式美术替换后重跑 `build-manifest.cjs`，对应条目的
-`placeholder` 会自动变成 `false`、`source` 变成 `art`
-（判定方式是**重算占位图字节再比对**，不靠文件名也不靠标记文件）。
+- 程序化灰模：**全部由代码生成**，几何图形 + 数字。
+- AI 正式美术：**已获用户授权**（2026-11-28），来源是 matrix 的 `generate_image`。
+- **禁止**：竞品 APK 提取图、网络下载图、无授权美术。
+- 正式美术接入后重跑 `build-manifest.cjs`，对应条目的 `placeholder` 会自动变 `false`。
 
 ## 与 Cocos 的关系
 

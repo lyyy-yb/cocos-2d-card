@@ -1,108 +1,108 @@
 {
   "bundles": {
     "role": {
-      "bytes": 83485,
-      "size": "81.5KB",
+      "bytes": 836032,
+      "size": "816.4KB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 1,
+      "usage": 9.97,
       "fileCount": 99,
       "largest": [
         {
-          "path": "role/_fallback/card.png",
-          "bytes": 2061
+          "path": "role/80014/card.png",
+          "bytes": 16510
         },
         {
-          "path": "role/_fallback/battle.png",
-          "bytes": 1691
+          "path": "role/80009/card.png",
+          "bytes": 15889
         },
         {
-          "path": "role/80012/card.png",
-          "bytes": 1289
+          "path": "role/80005/card.png",
+          "bytes": 15523
         },
         {
-          "path": "role/10004/card.png",
-          "bytes": 1288
+          "path": "role/80008/card.png",
+          "bytes": 15462
+        },
+        {
+          "path": "role/80016/card.png",
+          "bytes": 15455
         },
         {
           "path": "role/80018/card.png",
-          "bytes": 1277
+          "bytes": 15420
         },
         {
-          "path": "role/80010/card.png",
-          "bytes": 1276
+          "path": "role/80003/card.png",
+          "bytes": 15412
         },
         {
-          "path": "role/80002/card.png",
-          "bytes": 1274
-        },
-        {
-          "path": "role/10009/card.png",
-          "bytes": 1269
+          "path": "role/80004/card.png",
+          "bytes": 15378
         },
         {
           "path": "role/80007/card.png",
-          "bytes": 1269
+          "bytes": 15305
         },
         {
-          "path": "role/10007/card.png",
-          "bytes": 1267
+          "path": "role/10006/card.png",
+          "bytes": 15274
         }
       ]
     },
     "skill": {
-      "bytes": 112603,
-      "size": "110.0KB",
+      "bytes": 2532342,
+      "size": "2.42MB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 1.34,
+      "usage": 30.19,
       "fileCount": 156,
       "largest": [
         {
-          "path": "skill/_fallback/effect.png",
-          "bytes": 2115
+          "path": "skill/21020/effect.png",
+          "bytes": 33439
         },
         {
-          "path": "skill/20204/effect.png",
-          "bytes": 1149
+          "path": "skill/20103/effect.png",
+          "bytes": 32723
         },
         {
           "path": "skill/20143/effect.png",
-          "bytes": 1148
+          "bytes": 32723
         },
         {
-          "path": "skill/20173/effect.png",
-          "bytes": 1141
-        },
-        {
-          "path": "skill/20123/effect.png",
-          "bytes": 1140
+          "path": "skill/20192/effect.png",
+          "bytes": 32723
         },
         {
           "path": "skill/21014/effect.png",
-          "bytes": 1140
+          "bytes": 32723
         },
         {
-          "path": "skill/20113/effect.png",
-          "bytes": 1139
+          "path": "skill/21004/effect.png",
+          "bytes": 32619
         },
         {
-          "path": "skill/20133/effect.png",
-          "bytes": 1139
+          "path": "skill/20004/effect.png",
+          "bytes": 32513
         },
         {
-          "path": "skill/20162/effect.png",
-          "bytes": 1139
+          "path": "skill/21021/effect.png",
+          "bytes": 32513
         },
         {
-          "path": "skill/20142/effect.png",
-          "bytes": 1138
+          "path": "skill/20001/effect.png",
+          "bytes": 32210
+        },
+        {
+          "path": "skill/20002/effect.png",
+          "bytes": 32210
         }
       ]
     }
   },
-  "totalBytes": 196088,
-  "totalSize": "191.5KB",
+  "totalBytes": 3368374,
+  "totalSize": "3.21MB",
   "slots": {
     "total": 250,
     "placeholder": 250,

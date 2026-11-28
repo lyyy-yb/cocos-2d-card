@@ -29,11 +29,12 @@ const path = require('path');
 const crypto = require('crypto');
 
 const { readPngHeader } = require('./lib/png.cjs');
-const { loadContract } = require('./lib/contract.cjs');
+const { loadContract, ART_POLICY } = require('./lib/contract.cjs');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const bundleRoot = path.join(repoRoot, 'app', 'assets', 'bundles');
 const manifestFile = path.join(repoRoot, 'doc', 'assets', 'asset-manifest.json');
+const registryFile = path.join(repoRoot, 'doc', 'assets', 'art-registry.json');
 
 /** bundle 体积预算（字节）。占位图远低于这个数，超了说明混进了大图。 */
 const BUDGET = {
@@ -89,6 +90,10 @@ function main() {
 
     const contract = loaded.contract;
     const manifest = readJson(manifestFile);
+    // registry 要在第 4 项（重复内容）就用上，所以提前读。
+    const registry = fs.existsSync(registryFile)
+        ? JSON.parse(fs.readFileSync(registryFile, 'utf8').replace(/^\uFEFF/, ''))
+        : null;
     console.log(`契约来源：${path.relative(repoRoot, loaded.file)}`
         + (contract.status === 'provisional' ? '（临时）' : '（正式）'));
 
@@ -248,9 +253,14 @@ function main() {
     if (fs.existsSync(bundleRoot)) {
         walk(bundleRoot);
     }
+    // 重复内容检查要**按身份键**判断：同一把键下的图本来就该一样
+    // （同阵营同职业的剪影、同效果类型的图标），那是设计，不是复制错误。
+    // 真正要抓的是「不同身份键却是同一张图」——那才是复制错了。
+    const registryKeys = registry ? (registry.keys || {}) : {};
     for (const [hash, files] of byHash) {
-        if (files.length > 1) {
-            fail(`有 ${files.length} 张图内容完全相同（md5 ${hash.slice(0, 8)}）：${files.join(', ')}`);
+        const keys = new Set(files.map((f) => registryKeys[f] || ('?' + f)));
+        if (keys.size > 1) {
+            fail(`有 ${files.length} 张图内容完全相同但身份键不同（md5 ${hash.slice(0, 8)}），多半是复制错了：${files.join(', ')}`);
         }
     }
 
@@ -324,6 +334,46 @@ function main() {
         walkUnregistered(bundleRoot);
     }
 
+    // ---------------------------------------------------------- 8. 美术来源合规 + 字节完整
+    //
+    // 为什么要查 sha256：registry 里记着每个正式美术文件的哈希。
+    // 资源被手改过（或者被别的工具悄悄换掉），哈希对不上就说明
+    // 「bundle 里跑的东西」与「清单里登记的东西」不是同一份——
+    // 这正是「换了一张图没人知道」最常见的形态。
+    if (!registry) {
+        fail('缺少 doc/assets/art-registry.json：正式美术没有登记清单，无法校验来源与完整性');
+    } else {
+        if (!ART_POLICY.allowedSources.includes(registry.source)) {
+            fail('美术来源 ' + registry.source + ' 不在策略允许列表内：'
+                + ART_POLICY.allowedSources.join(', '));
+        }
+        for (const [rel, hash] of Object.entries(registry.files || {})) {
+            const abs = path.join(bundleRoot, rel);
+            if (!fs.existsSync(abs)) {
+                fail('registry 登记的文件不存在：' + rel);
+                continue;
+            }
+            const actual = crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex');
+            if (actual !== hash) {
+                fail('资源被改过（sha256 不匹配）：' + rel
+                    + ' 登记=' + hash.slice(0, 12) + ' 实际=' + actual.slice(0, 12));
+            }
+        }
+        // manifest 标的来源必须与 registry 一致，否则客户端会以为占位图是正式美术
+        for (const [key, entry] of Object.entries(manifest.roles || {})) {
+            if (entry.source !== registry.source) {
+                fail('武将 ' + key + ' 的 manifest 来源(' + entry.source
+                    + ')与 registry(' + registry.source + ')不一致');
+            }
+        }
+        for (const [key, entry] of Object.entries(manifest.skills || {})) {
+            if (entry.source !== registry.source) {
+                fail('技能 ' + key + ' 的 manifest 来源(' + entry.source
+                    + ')与 registry(' + registry.source + ')不一致');
+            }
+        }
+    }
+
     // ---------------------------------------------------------- 7. 非法路径 / 外部引用
     for (const [key, entry] of Object.entries(manifest.roles || {})) {
         for (const [slot, value] of Object.entries(entry)) {
@@ -340,12 +390,14 @@ function main() {
         }
     }
     // 版权自查：占位图必须是本地生成的文件，不许引用任何外部来源。
-    const placeholders = [
+    const entries = [
         ...Object.values(manifest.roles || {}),
         ...Object.values(manifest.skills || {}),
-    ].filter((e) => e.source === 'generated').length;
-    if (placeholders === 0) {
-        warn('manifest 里没有任何一张占位图——正式美术已全部到位？还是生成器没跑？');
+    ];
+    const placeholders = entries.filter((e) => e.placeholder).length;
+    if (placeholders === entries.length) {
+        warn('当前出货的全是占位图（来源=' + (registry ? registry.source : '?')
+            + '）：正式美术尚未接入');
     }
 
     report(bundleSize, countByBundle);

@@ -36,7 +36,7 @@
   "userData": {
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": true,
+    "hasAlpha": false,
     "redirect": "92d1a8a5-ddeb-4548-bf13-d11c127a29af@6c48a"
   }
 }

@@ -21,6 +21,57 @@
 const fs = require('fs');
 const path = require('path');
 
+/**
+ * 美术来源政策。
+ *
+ * <p><b>当前：AI 生成图**不**作为正式美术</b>，全部资源保持灰模占位。
+ *
+ * <p>为什么：AI 生成图的版权状态（训练数据授权）尚未明确，而任务书
+ * 《阶段 1 内容与资产并行任务》§8 把它列为「需确认版权与风格规范」；
+ * §8 第 4 条同时把风格定在「暂时灰模 / 简化风格，避免过早量产」。
+ * 在这两条没拍板之前，把来源不明的图放进正式资源，
+ * 风险由项目承担而不是由决策者承担——这个顺序不能反。
+ *
+ * <p>要放开 AI 生成图，需要同时满足：
+ * <ol>
+ *   <li>用户明确授权（版权与风格规范一并定）；
+ *   <li>使用的生成来源允许商用输出；</li>
+ *   <li>风格规范写进本文件（色板、构图、留白、禁止元素）；</li>
+ *   <li>把 {@code aiGeneratedAllowed} 改成 true 并重跑校验。</li>
+ * </ol>
+ *
+ * <p><b>这个开关是有牙齿的</b>：validate-assets.cjs 的第 8 项检查会
+ * 在 {@code aiGeneratedAllowed === false} 时要求**每一张图都与生成器输出逐字节相同**——
+ * 也就是说来源不明的图混不进来。放开时才放宽为「允许 source=art 的图存在」。
+ */
+const ART_POLICY = {
+    /**
+     * 当前生效的美术来源策略。
+     *
+     * <p>AI 生成图**已获用户授权**（2026-11-28）。但授权 ≠ 能生成：
+     * 生成走 matrix 的 generate_image，它有计费闸门——账号需要至少 100 credits
+     * 的可用额度才能起一张图。本次执行时账号无可用付费额度，
+     * 整批 10 张全部以 err_code 402 被拒。
+     *
+     * <p>所以现在**实际出货的仍是程序化灰模**（source=procedural），
+     * AI 图的管线已经备好（build-art-prompts.cjs + art-render.py --mode ai），
+     * 额度到位后跑 gen-ai-art.cjs 即可整体切换为 source=ai，
+     * 客户端不用改任何代码。
+     */
+    mode: 'ai-authorized',
+    aiGeneratedAllowed: true,
+    /** 允许出现在 manifest 里的来源。 */
+    allowedSources: ['generated', 'procedural', 'ai', 'art'],
+    /** 风格规范文件；换风格改这里，不改代码。 */
+    styleSpec: 'doc/assets/ART-STYLE.md',
+    /** 当前阻塞项（为空表示可以生成）。 */
+    blockedBy: {
+        code: '402',
+        reason: 'account has no purchasable credits / plan allowance for image generation',
+        remedy: '充值 purchased credits 或释放 plan allowance 后重跑 node tools/asset-pipeline/gen-ai-art.cjs',
+    },
+};
+
 /** 契约版本。与数值表版本绑定：数值表升版时契约跟着升。 */
 const CONTRACT_VERSION = '0.20.0-content';
 
@@ -178,6 +229,7 @@ function buildContract(tables) {
         statusNote: '内容线正式契约尚未产出；本契约由 shared-config 反查生成，'
             + '内容线正式契约到位后以正式契约为准（ID 只能追加，不能改）。',
         source: 'shared-config',
+        artPolicy: ART_POLICY,
         spec: SLOTS,
         fallback: FALLBACK,
         roles,
@@ -222,6 +274,7 @@ module.exports = {
     CAMP_PALETTE,
     PROFESSION_SHAPE,
     RARITY_BORDER,
+    ART_POLICY,
     readTables,
     buildContract,
     loadContract,

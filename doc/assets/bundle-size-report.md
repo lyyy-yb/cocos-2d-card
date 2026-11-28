@@ -10,14 +10,14 @@
 | 其中占位图 | 250 |
 | 正式美术 | 0 |
 | 缺失资源 | 0 |
-| 资源总体积 | 191.5KB |
+| 资源总体积 | 3.21MB |
 
 ## 分 bundle
 
 | bundle | 文件数 | 体积 | 预算 | 占用 |
 |---|---|---|---|---|
-| role | 99 | 81.5KB | 8.00MB | 1% |
-| skill | 156 | 110.0KB | 8.00MB | 1.34% |
+| role | 99 | 816.4KB | 8.00MB | 9.97% |
+| skill | 156 | 2.42MB | 8.00MB | 30.19% |
 
 ## 各 bundle 最大的 10 个文件
 
@@ -25,31 +25,31 @@
 
 | 文件 | 体积 |
 |---|---|
-| role/_fallback/card.png | 2.0KB |
-| role/_fallback/battle.png | 1.7KB |
-| role/80012/card.png | 1.3KB |
-| role/10004/card.png | 1.3KB |
-| role/80018/card.png | 1.2KB |
-| role/80010/card.png | 1.2KB |
-| role/80002/card.png | 1.2KB |
-| role/10009/card.png | 1.2KB |
-| role/80007/card.png | 1.2KB |
-| role/10007/card.png | 1.2KB |
+| role/80014/card.png | 16.1KB |
+| role/80009/card.png | 15.5KB |
+| role/80005/card.png | 15.2KB |
+| role/80008/card.png | 15.1KB |
+| role/80016/card.png | 15.1KB |
+| role/80018/card.png | 15.1KB |
+| role/80003/card.png | 15.1KB |
+| role/80004/card.png | 15.0KB |
+| role/80007/card.png | 14.9KB |
+| role/10006/card.png | 14.9KB |
 
 ### skill
 
 | 文件 | 体积 |
 |---|---|
-| skill/_fallback/effect.png | 2.1KB |
-| skill/20204/effect.png | 1.1KB |
-| skill/20143/effect.png | 1.1KB |
-| skill/20173/effect.png | 1.1KB |
-| skill/20123/effect.png | 1.1KB |
-| skill/21014/effect.png | 1.1KB |
-| skill/20113/effect.png | 1.1KB |
-| skill/20133/effect.png | 1.1KB |
-| skill/20162/effect.png | 1.1KB |
-| skill/20142/effect.png | 1.1KB |
+| skill/21020/effect.png | 32.7KB |
+| skill/20103/effect.png | 32.0KB |
+| skill/20143/effect.png | 32.0KB |
+| skill/20192/effect.png | 32.0KB |
+| skill/21014/effect.png | 32.0KB |
+| skill/21004/effect.png | 31.9KB |
+| skill/20004/effect.png | 31.8KB |
+| skill/21021/effect.png | 31.8KB |
+| skill/20001/effect.png | 31.5KB |
+| skill/20002/effect.png | 31.5KB |
 
 ## 缺失清单
 

@@ -11,10 +11,13 @@
  * 只按 manifest 里的 roleId / skillId 取路径。这样「路径规则改了」只需要改这一份文件，
  * 客户端不用跟着改。
  *
- * <p><b>placeholder 怎么判定</b>：把占位图<b>重算一遍</b>，
- * 字节与磁盘上的一致 ⇒ 还是占位图；不一致 ⇒ 已经被正式美术替换。
- * 不靠文件名也不靠标记文件——那两种都会骗人（正式美术也可能叫 icon.png；
- * 别人直接放了张图、没写标记就骗过去了）。
+ * <p><b>来源怎么标的</b>：读 doc/assets/art-registry.json（美术渲染器写出来的清单，
+ * 带每个文件的 sha256）。registry 里的 source 是整批渲染的来源：
+ * <ul>
+ *   <li>`procedural`：程序化灰模（占位，placeholder=true）</li>
+ *   <li>`ai`：AI 生成正式美术（placeholder=false）</li>
+ * </ul>
+ * 逐槽位还记下 sha256，校验脚本据此抓篡改。
  */
 
 'use strict';
@@ -24,14 +27,17 @@ const path = require('path');
 const crypto = require('crypto');
 
 const { readPngHeader } = require('./lib/png.cjs');
-const { MANIFEST_VERSION, FALLBACK, readTables, buildContract, loadContract } = require('./lib/contract.cjs');
-const art = require('./lib/placeholder-art.cjs');
+const {
+    MANIFEST_VERSION, ART_POLICY, readTables, buildContract, loadContract,
+} = require('./lib/contract.cjs');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const bundleRoot = path.join(repoRoot, 'app', 'assets', 'bundles');
 const outFile = path.join(repoRoot, 'doc', 'assets', 'asset-manifest.json');
+const registryFile = path.join(repoRoot, 'doc', 'assets', 'art-registry.json');
 
 const md5 = (buf) => crypto.createHash('md5').update(buf).digest('hex');
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 /** 读一张图的信息；不存在时返回 null。 */
 function probe(relPath) {
@@ -40,7 +46,7 @@ function probe(relPath) {
         return null;
     }
     const buf = fs.readFileSync(abs);
-    const info = { path: relPath, bytes: buf.length, md5: md5(buf) };
+    const info = { path: relPath, bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
     try {
         const h = readPngHeader(buf);
         info.width = h.width;
@@ -51,14 +57,12 @@ function probe(relPath) {
     return info;
 }
 
-/**
- * 判断某张图是不是「我们生成的占位图」。
- *
- * @param {Buffer|null} onDisk 磁盘上的字节
- * @param {Buffer} expected 重新算出来的占位图字节
- */
-function isPlaceholder(onDisk, expected) {
-    return onDisk !== null && onDisk.equals(expected);
+/** 读美术渲染器写出来的清单。 */
+function loadRegistry() {
+    if (!fs.existsSync(registryFile)) {
+        return null;
+    }
+    return JSON.parse(fs.readFileSync(registryFile, 'utf8').replace(/^\uFEFF/, ''));
 }
 
 function main() {
@@ -66,43 +70,47 @@ function main() {
     let contract = loaded ? loaded.contract : null;
     if (loaded) {
         console.log('[manifest] 契约来源：' + path.relative(repoRoot, loaded.file)
-            + (loaded.contract.status === 'provisional' ? '（临时）' : '（正式）'));
+            + (contract.status === 'provisional' ? '（临时）' : '（正式）'));
     }
     if (!contract) {
         contract = buildContract(readTables(repoRoot));
         console.log('[manifest][WARN] 找不到契约，先按 shared-config 临时生成一份。');
     }
 
+    const registry = loadRegistry();
+    const renderSource = registry ? registry.source : 'generated';
+    const isFormal = renderSource === 'ai' || renderSource === 'art';
+    console.log('[manifest] 美术来源：' + renderSource
+        + (registry ? '' : '（无 registry，按未登记处理）'));
+
     const missing = [];
     const roles = {};
     const skills = {};
 
+    const fill = (entry, rel, slot) => {
+        const info = probe(rel);
+        if (!info) {
+            missing.push(rel);
+            entry[slot] = contract.fallback[slot] || null;
+            entry[slot + 'Missing'] = true;
+            return;
+        }
+        entry[slot] = rel;
+        entry[slot + 'Bytes'] = info.bytes;
+        entry[slot + 'Sha256'] = info.sha256;
+        entry[slot + 'Placeholder'] = !isFormal;
+    };
+
     for (const role of contract.roles) {
         const entry = {};
-        const expected = {
-            icon: art.roleIcon(role).toPng(),
-            card: art.roleCard(role).toPng(),
-            battle: art.roleBattle(role).toPng(),
-        };
-        for (const slot of ['icon', 'card', 'battle']) {
-            const rel = role.assets[slot];
-            const info = probe(rel);
-            if (!info) {
-                missing.push(rel);
-                entry[slot] = contract.fallback[slot] || null;
-                entry[slot + 'Missing'] = true;
-                continue;
-            }
-            entry[slot] = rel;
-            entry[slot + 'Bytes'] = info.bytes;
-            entry[slot + 'Placeholder'] = isPlaceholder(
-                fs.readFileSync(path.join(bundleRoot, rel)), expected[slot]);
-        }
+        fill(entry, role.assets.icon, 'icon');
+        fill(entry, role.assets.card, 'card');
+        fill(entry, role.assets.battle, 'battle');
         // Spine / Atlas 是正式美术的活，占位图给不了（JSON / atlas 不是图片）。
         entry.spine = role.assets.spine;
         entry.atlas = role.assets.atlas;
-        entry.placeholder = entry.iconPlaceholder !== false;
-        entry.source = entry.iconPlaceholder ? 'generated' : 'art';
+        entry.placeholder = !isFormal;
+        entry.source = renderSource;
         roles[String(role.roleId)] = entry;
     }
 
@@ -111,38 +119,20 @@ function main() {
             continue;
         }
         const entry = {};
-        const expected = {
-            icon: art.skillIcon(skill).toPng(),
-            effect: art.skillEffect(skill).toPng(),
-        };
-        for (const slot of ['icon', 'effect']) {
-            const rel = skill.assets[slot];
-            const info = probe(rel);
-            if (!info) {
-                missing.push(rel);
-                entry[slot] = contract.fallback[slot] || null;
-                entry[slot + 'Missing'] = true;
-                continue;
-            }
-            entry[slot] = rel;
-            entry[slot + 'Bytes'] = info.bytes;
-            entry[slot + 'Placeholder'] = isPlaceholder(
-                fs.readFileSync(path.join(bundleRoot, rel)), expected[slot]);
-        }
-        entry.placeholder = entry.iconPlaceholder !== false;
-        entry.source = entry.iconPlaceholder ? 'generated' : 'art';
+        fill(entry, skill.assets.icon, 'icon');
+        fill(entry, skill.assets.effect, 'effect');
+        entry.placeholder = !isFormal;
+        entry.source = renderSource;
         skills[String(skill.skillId)] = entry;
     }
 
     const manifest = {
         version: MANIFEST_VERSION,
-        // 刻意**不写**生成时间戳：manifest 是客户端消费的机器产物，
-        // 带上时间戳的话，每次重跑管线都会产生一份假 diff，
-        // 评审时根本看不出哪张图真的变了。要看时间看 bundle-size-report.md。
         contractVersion: contract.version,
         contractStatus: contract.status || 'unknown',
+        artPolicy: ART_POLICY,
         bundleRoot: 'app/assets/bundles',
-        fallback: contract.fallback || FALLBACK,
+        fallback: contract.fallback,
         roles,
         skills,
         missing: missing.sort(),
@@ -151,10 +141,8 @@ function main() {
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-    const roleCount = Object.keys(roles).length;
-    const skillCount = Object.keys(skills).length;
     console.log(`[manifest][OK] 已写出 ${path.relative(repoRoot, outFile)}`);
-    console.log(`          武将 ${roleCount} / 技能 ${skillCount} / 缺失 ${missing.length}`);
+    console.log(`          武将 ${Object.keys(roles).length} / 技能 ${Object.keys(skills).length} / 缺失 ${missing.length}`);
     return 0;
 }
 
