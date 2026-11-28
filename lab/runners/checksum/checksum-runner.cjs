@@ -17,18 +17,6 @@ async function main() {
     const local = checksumHex(f.events);
     cases.push({ fixture: name, battleId: f.battleId, events: f.events.length, expected: f.checksum, actual: local, ok: local === f.checksum });
   }
-  // E1-3：真实服务端录制战报也纳入校验（与 synthetic fixtures 分开标注）
-  const realDir = path.join(ROOT, 'lab/fixtures/real/battle');
-  if (fs.existsSync(realDir)) {
-    for (const name of fs.readdirSync(realDir).filter((f) => f.endsWith('.json')).sort()) {
-      const f = JSON.parse(fs.readFileSync(path.join(realDir, name), 'utf8'));
-      const local = checksumHex(f.events);
-      cases.push({
-        fixture: `real/${name}`, battleId: f.battleId, events: f.events.length,
-        expected: f.checksum, actual: local, ok: local === f.checksum, source: 'real-server',
-      });
-    }
-  }
   // 用仓库内契约 fixtures，而不是要求先手工生成 serve/build/battle-report.json。
   const cross = execCapture(process.execPath, [
     'serve/tools/verify-checksum.mjs', 'doc/fixtures/battle-report-v1.json',

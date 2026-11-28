@@ -8,10 +8,10 @@
       "modifiers": [ { "attr": "def", "mode": "FLAT", "value": 3000 } ]
     },
     {
-      "id": 502, "nameTerm": 50002, "type": "DEBUFF", "attr": "atk", "value": -500,
+      "id": 502, "nameTerm": 50002, "type": "DEBUFF", "attr": "atk", "value": -2000,
       "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60002,
       "maxStacks": 1, "refreshPolicy": "MAX",
-      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -500 } ]
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -2000 } ]
     },
     {
       "id": 503, "nameTerm": 50003, "type": "BUFF", "attr": "atk", "value": 2500,
@@ -32,10 +32,10 @@
       "modifiers": [ { "attr": "spd", "mode": "FLAT", "value": -3000 } ]
     },
     {
-      "id": 506, "nameTerm": 50006, "type": "DEBUFF", "attr": "atk", "value": -600,
+      "id": 506, "nameTerm": 50006, "type": "DEBUFF", "attr": "atk", "value": -2500,
       "target": "ENEMY_ALL", "rounds": 2, "stackable": false, "dispelable": true, "descTerm": 60006,
       "maxStacks": 1, "refreshPolicy": "MAX",
-      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -600 } ]
+      "modifiers": [ { "attr": "atk", "mode": "FLAT", "value": -2500 } ]
     },
     {
       "id": 507, "nameTerm": 50007, "type": "BUFF", "attr": "atk", "value": 1500,
