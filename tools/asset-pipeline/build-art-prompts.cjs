@@ -41,6 +41,23 @@ const STYLE = [
     '\u80cc\u666f\u4e3a\u6df1\u8272\u7eaf\u51c0\u6e10\u53d8\uff0c\u4e0d\u8981\u9053\u5177\u3001\u4e0d\u8981\u6587\u5b57\u3001\u4e0d\u8981\u6c34\u5370\u3001\u4e0d\u8981 logo\u3001\u4e0d\u8981\u8fb9\u6846\u3001\u4e0d\u8981 UI \u5143\u7d20\u3002'
 ].join('');
 
+/**
+ * 技能图标专用的风格段（同样逐字复用）。
+ *
+ * <p>为什么不能复用上面的 STYLE：那段写的是「角色立绘」——
+ * 上半身取景、视线朝向观者。模型读到它就会画人，
+ * 于是技能图标会全变成人物肖像，而技能图标要的是
+ * ART-STYLE §4 那些可辨认的形状（刀锋 / 治疗环 / 符印 / 护盾）。
+ * 客户端会把技能图标裁成 96x96，人物脸裁进去就废了。
+ */
+const STYLE_ICON = [
+    '中国三国题材，写实国风手游技能图标。',
+    '厚涂质感，电影级侧逆光，低饱和冷色调，细节克制不堆砌。',
+    '画面里只有主体物，居中构图，主体占画面约七成。',
+    '不要人物，不要人脸，不要场景陈设，不要文字、不要水印、不要 logo、不要边框、不要 UI 元素。',
+    '背景为深色纯净渐变。'
+].join('');
+
 /** 职业 -> 外观与武器。 */
 const PROFESSION = {
     WARRIOR: '重甲武将，手持长柄兵器，气势凌厉',
@@ -145,11 +162,10 @@ for (const skill of contract.skills) {
     const subject = SKILL_ICON[effectType] || SKILL_ICON.DAMAGE;
     const tone = SKILL_TONE[info ? info.type : 'ACTIVE'] || SKILL_TONE.ACTIVE;
     const prompt = [
-        STYLE,
+        STYLE_ICON,
         `画的是三国题材技能「${name}」的技能图标。`,
         subject + '。',
         tone + '。',
-        '构图紧凑居中，主体占画面约七成，背景为深色纯净渐变。',
         '不要出现任何汉字、字母或数字。',
     ].join('');
     skillRequests.push({

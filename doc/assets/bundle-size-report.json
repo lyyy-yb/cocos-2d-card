@@ -1,112 +1,112 @@
 {
   "bundles": {
     "role": {
-      "bytes": 2889398,
-      "size": "2.76MB",
+      "bytes": 6569078,
+      "size": "6.26MB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 34.44,
+      "usage": 78.31,
       "fileCount": 99,
       "largest": [
         {
-          "path": "role/10004/battle.png",
-          "bytes": 117742
+          "path": "role/10001/battle.png",
+          "bytes": 107565
         },
         {
-          "path": "role/10007/battle.png",
-          "bytes": 114041
+          "path": "role/10002/battle.png",
+          "bytes": 106200
         },
         {
-          "path": "role/10003/battle.png",
-          "bytes": 111182
+          "path": "role/90001/battle.png",
+          "bytes": 105005
         },
         {
-          "path": "role/10010/battle.png",
-          "bytes": 108927
+          "path": "role/80012/battle.png",
+          "bytes": 103483
         },
         {
-          "path": "role/10009/battle.png",
-          "bytes": 108676
+          "path": "role/80006/battle.png",
+          "bytes": 102522
+        },
+        {
+          "path": "role/80018/battle.png",
+          "bytes": 101446
+        },
+        {
+          "path": "role/80008/battle.png",
+          "bytes": 101433
         },
         {
           "path": "role/10008/battle.png",
-          "bytes": 108213
+          "bytes": 100621
         },
         {
-          "path": "role/10001/battle.png",
-          "bytes": 106263
+          "path": "role/80010/battle.png",
+          "bytes": 100184
         },
         {
-          "path": "role/10006/battle.png",
-          "bytes": 104273
-        },
-        {
-          "path": "role/10004/card.png",
-          "bytes": 103278
-        },
-        {
-          "path": "role/10005/battle.png",
-          "bytes": 103268
+          "path": "role/80007/battle.png",
+          "bytes": 99898
         }
       ]
     },
     "skill": {
-      "bytes": 2532342,
-      "size": "2.42MB",
+      "bytes": 5479973,
+      "size": "5.23MB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 30.19,
+      "usage": 65.33,
       "fileCount": 156,
       "largest": [
         {
-          "path": "skill/21020/effect.png",
-          "bytes": 33439
+          "path": "skill/20133/effect.png",
+          "bytes": 78126
         },
         {
-          "path": "skill/20103/effect.png",
-          "bytes": 32723
+          "path": "skill/20173/effect.png",
+          "bytes": 67806
         },
         {
-          "path": "skill/20143/effect.png",
-          "bytes": 32723
+          "path": "skill/20112/effect.png",
+          "bytes": 66804
         },
         {
-          "path": "skill/20192/effect.png",
-          "bytes": 32723
+          "path": "skill/21026/effect.png",
+          "bytes": 66106
         },
         {
-          "path": "skill/21014/effect.png",
-          "bytes": 32723
+          "path": "skill/21017/effect.png",
+          "bytes": 65965
         },
         {
-          "path": "skill/21004/effect.png",
-          "bytes": 32619
+          "path": "skill/20003/effect.png",
+          "bytes": 65774
+        },
+        {
+          "path": "skill/21002/effect.png",
+          "bytes": 64752
         },
         {
           "path": "skill/20004/effect.png",
-          "bytes": 32513
+          "bytes": 64746
         },
         {
-          "path": "skill/21021/effect.png",
-          "bytes": 32513
+          "path": "skill/20183/effect.png",
+          "bytes": 64692
         },
         {
-          "path": "skill/20001/effect.png",
-          "bytes": 32210
-        },
-        {
-          "path": "skill/20002/effect.png",
-          "bytes": 32210
+          "path": "skill/20181/effect.png",
+          "bytes": 63801
         }
       ]
     }
   },
-  "totalBytes": 5421740,
-  "totalSize": "5.17MB",
+  "totalBytes": 12049051,
+  "totalSize": "11.49MB",
   "slots": {
     "total": 250,
-    "placeholder": 220,
-    "real": 30
+    "placeholder": 0,
+    "real": 250
   },
   "missing": []
 }
