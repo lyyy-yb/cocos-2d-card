@@ -31,13 +31,26 @@ public final class JsonTableWriter {
      */
     public static String write(String table, List<Map<String, Object>> rows,
                                boolean compactRows, String newline) {
+        return write(table, rows, compactRows, newline, null);
+    }
+
+    /**
+     * 带逐行排版信息的写出。
+     *
+     * @param rowCompact 每行是否挤在一行；为 null 时整表沿用 compactRows
+     */
+    public static String write(String table, List<Map<String, Object>> rows,
+                               boolean compactRows, String newline,
+                               List<Boolean> rowCompact) {
         StringBuilder sb = new StringBuilder();
         sb.append('{').append(newline);
         sb.append("  \"table\": ").append(quote(table)).append(',').append(newline);
         sb.append("  \"rows\": [").append(newline);
         for (int i = 0; i < rows.size(); i++) {
             sb.append("    ");
-            appendObject(sb, rows.get(i), 6, newline, compactRows);
+            boolean inline = rowCompact != null && i < rowCompact.size()
+                    ? rowCompact.get(i) : compactRows;
+            appendObject(sb, rows.get(i), 6, newline, inline);
             if (i < rows.size() - 1) {
                 sb.append(',');
             }

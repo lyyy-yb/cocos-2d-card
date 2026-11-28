@@ -35,6 +35,15 @@ public final class ExportMain {
     /** 阶段 0 只接这两张表；其余 11 张按报告里的顺序后续接入。 */
     static final List<String> DEFAULT_TABLES = List.of("person", "term");
 
+    /**
+     * 已经走过表结构评审、允许本次导表新增的列。
+     *
+     * <p>默认仍然拒绝任何新列——「表结构变了要先走评审」这条门禁不能撤。
+     * 这里只放行内容 v1 明确的 {@code skill.energyCost}：Java record 早已支持该字段，
+     * 只是历史 JSON 没有显式写出来。放行后仍然要走 {@code ConfigLoader} 全量校验。
+     */
+    static final Map<String, Set<String>> ALLOWED_NEW_COLUMNS = ContentV1Main.NEW_COLUMNS;
+
     private ExportMain() {
     }
 
@@ -87,7 +96,7 @@ public final class ExportMain {
             // 校验器要求 exZh 这类字段「没有内容就写空字符串」，写 null 会被打回。
             List<Map<String, Object>> values = normalizeBlanks(data, existing);
             rendered.put(table, JsonTableWriter.write(table, values,
-                    existing.compactRows(), existing.newline()));
+                    existing.compactRows(), existing.newline(), existing.rowCompact()));
         }
 
         if (!errors.isEmpty()) {
@@ -144,6 +153,7 @@ public final class ExportMain {
         missing.removeAll(actual);
         List<String> extra = new ArrayList<>(actual);
         extra.removeAll(expected);
+        extra.removeAll(ALLOWED_NEW_COLUMNS.getOrDefault(table, Set.of()));
         if (!missing.isEmpty()) {
             errors.add("表 " + table + " 缺少列：" + String.join(", ", missing));
         }
@@ -197,21 +207,50 @@ public final class ExportMain {
         return errors;
     }
 
-    /** 文本列里的空白格按空串处理（校验器要求写空串而不是 null）。 */
+    /**
+     * 文本列里的空白格按空串处理（校验器要求写空串而不是 null）。
+     *
+     * <p>同时保留「原本没有这个字段」与「原本就是 null」的区别：Excel 的列是全集，
+     * 每张表只有部分行会用到某个可选字段。若把空格一律写成 {@code null}/{@code ""}，
+     * 一次导表就会给所有行凭空补出几十个可选字段，JSON 字节全变，版本号白涨。
+     * 这里的存在性按行号对齐原表——新增行按「字段全集」处理。
+     */
     private static List<Map<String, Object>> normalizeBlanks(TableData data,
                                                           JsonTables.Existing existing) {
         Map<String, String> types = existing.columnTypes();
+        List<Set<String>> presence = new ArrayList<>(existing.rows().size());
+        for (Map<String, Object> row : existing.rows()) {
+            presence.add(new LinkedHashSet<>(row.keySet()));
+        }
         List<Map<String, Object>> out = new ArrayList<>(data.rows().size());
-        for (TableData.Row row : data.rows()) {
+        for (int i = 0; i < data.rows().size(); i++) {
+            TableData.Row row = data.rows().get(i);
+            Set<String> had = i < presence.size() ? presence.get(i) : null;
             Map<String, Object> values = new LinkedHashMap<>();
             for (Map.Entry<String, Object> e : row.values().entrySet()) {
                 Object v = e.getValue();
+                if (v == null && had != null && !had.contains(e.getKey())) {
+                    continue;
+                }
                 if (v == null && "string".equals(types.get(e.getKey()))) {
                     v = "";
                 }
                 values.put(e.getKey(), v);
             }
-            out.add(values);
+            // 字段顺序也是字节的一部分：先按原表这一行的顺序排，
+            // 再补本次新增的列（例如 skill.energyCost），避免「没改内容但全表重写」。
+            Map<String, Object> ordered = new LinkedHashMap<>();
+            if (had != null) {
+                for (String key : existing.rows().get(i).keySet()) {
+                    if (values.containsKey(key)) {
+                        ordered.put(key, values.get(key));
+                    }
+                }
+            }
+            for (Map.Entry<String, Object> e : values.entrySet()) {
+                ordered.putIfAbsent(e.getKey(), e.getValue());
+            }
+            out.add(ordered);
         }
         return out;
     }
