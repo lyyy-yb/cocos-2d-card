@@ -71,9 +71,57 @@ for (const r of boss.rows) {
   }
 }
 
+// 波 1-2：日常 / 活跃度 / 成就 / 签到 / 七日
+const daily = load('daily-task.json');
+const box = load('activity-box.json');
+const ach = load('achievement.json');
+const sign = load('signin.json');
+const seven = load('seven-day.json');
+
+const CONDS = new Set(['CLEAR_STAGE', 'LORD_LEVEL', 'POWER', 'GACHA_DRAWS',
+  'LINEUP_SIZE', 'IDLE_CLAIM', 'SWEEP']);
+if (daily.rows.length !== 10) errors.push(`dailyTask 行数 ${daily.rows.length} 应为 10`);
+for (const r of daily.rows) {
+  const where = `dailyTask id=${r.id}`;
+  checkTerm(r.descTerm, where);
+  checkDrop(r.dropId, where);
+  if (!CONDS.has(r.cond)) errors.push(`${where}: cond=${r.cond} 越界`);
+  if (!(r.activity > 0)) errors.push(`${where}: activity 必须为正`);
+}
+if (box.rows.length !== 5) errors.push(`activityBox 行数 ${box.rows.length} 应为 5`);
+for (const r of box.rows) {
+  const where = `activityBox id=${r.id}`;
+  checkTerm(r.nameTerm, where);
+  checkDrop(r.dropId, where);
+}
+if (ach.rows.length !== 20) errors.push(`achievement 行数 ${ach.rows.length} 应为 20`);
+for (const r of ach.rows) {
+  const where = `achievement id=${r.id}`;
+  checkTerm(r.nameTerm, where);
+  checkTerm(r.descTerm, where);
+  checkDrop(r.dropId, where);
+  if (!CONDS.has(r.cond)) errors.push(`${where}: cond=${r.cond} 越界`);
+}
+if (sign.rows.length !== 7) errors.push(`signin 行数 ${sign.rows.length} 应为 7`);
+sign.rows.forEach((r, i) => {
+  const where = `signin day=${r.day}`;
+  if (r.day !== i + 1) errors.push(`${where}: 天数不连续`);
+  checkTerm(r.nameTerm, where);
+  checkDrop(r.dropId, where);
+});
+if (seven.rows.length !== 7) errors.push(`sevenDay 行数 ${seven.rows.length} 应为 7`);
+seven.rows.forEach((r, i) => {
+  const where = `sevenDay day=${r.day}`;
+  if (r.day !== i + 1) errors.push(`${where}: 天数不连续`);
+  checkTerm(r.nameTerm, where);
+  checkTerm(r.descTerm, where);
+  checkDrop(r.dropId, where);
+  if (!CONDS.has(r.cond)) errors.push(`${where}: cond=${r.cond} 越界`);
+});
+
 if (errors.length) {
   console.error('[波1内容][FAIL] ' + errors.length + ' 个问题：');
   errors.slice(0, 30).forEach((e) => console.error('  ' + e));
   process.exit(1);
 }
-console.log('[波1内容][OK] 副本 9 / 塔 100 / Boss 3，term/drop/modeId 与数值单调性全部通过');
+console.log('[波1内容][OK] 副本 9 / 塔 100 / Boss 3 / 日常 10 / 宝箱 5 / 成就 20 / 签到 7 / 七日 7，term/drop/modeId 与数值单调性全部通过');

@@ -745,6 +745,462 @@
       "zh": "挑战虎牢战神",
       "exZh": "",
       "type": "TASK_DESC"
+    },
+    {
+      "id": 18401,
+      "zh": "每日通关3关",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18402,
+      "zh": "领取1次挂机收益",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18403,
+      "zh": "扫荡1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18404,
+      "zh": "招募1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18405,
+      "zh": "君主升级1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18406,
+      "zh": "上阵1名武将",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18407,
+      "zh": "战力提升1万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18408,
+      "zh": "通关涿郡誓师",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18409,
+      "zh": "扫荡3次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18410,
+      "zh": "领取3次挂机",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18421,
+      "zh": "活跃宝箱·一",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18422,
+      "zh": "活跃宝箱·二",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18423,
+      "zh": "活跃宝箱·三",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18424,
+      "zh": "活跃宝箱·四",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18425,
+      "zh": "活跃宝箱·五",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18431,
+      "zh": "初露锋芒",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18432,
+      "zh": "小试牛刀",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18433,
+      "zh": "声名鹊起",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18434,
+      "zh": "战力初成",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18435,
+      "zh": "威震一方",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18436,
+      "zh": "首战告捷",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18437,
+      "zh": "过关斩将",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18438,
+      "zh": "所向披靡",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18439,
+      "zh": "独当一面",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18440,
+      "zh": "扫荡千军",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18441,
+      "zh": "招募新秀",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18442,
+      "zh": "十连之运",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18443,
+      "zh": "百抽豪杰",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18444,
+      "zh": "三人成队",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18445,
+      "zh": "六骑齐出",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18446,
+      "zh": "雄兵百万",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18447,
+      "zh": "挂机初体验",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18448,
+      "zh": "挂机达人",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18449,
+      "zh": "挂机宗师",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18450,
+      "zh": "巅峰战力",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18451,
+      "zh": "达成成就：初露锋芒",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18452,
+      "zh": "达成成就：小试牛刀",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18453,
+      "zh": "达成成就：声名鹊起",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18454,
+      "zh": "达成成就：战力初成",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18455,
+      "zh": "达成成就：威震一方",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18456,
+      "zh": "达成成就：首战告捷",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18457,
+      "zh": "达成成就：过关斩将",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18458,
+      "zh": "达成成就：所向披靡",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18459,
+      "zh": "达成成就：独当一面",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18460,
+      "zh": "达成成就：扫荡千军",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18461,
+      "zh": "达成成就：招募新秀",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18462,
+      "zh": "达成成就：十连之运",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18463,
+      "zh": "达成成就：百抽豪杰",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18464,
+      "zh": "达成成就：三人成队",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18465,
+      "zh": "达成成就：六骑齐出",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18466,
+      "zh": "达成成就：雄兵百万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18467,
+      "zh": "达成成就：挂机初体验",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18468,
+      "zh": "达成成就：挂机达人",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18469,
+      "zh": "达成成就：挂机宗师",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18470,
+      "zh": "达成成就：巅峰战力",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18471,
+      "zh": "首日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18472,
+      "zh": "次日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18473,
+      "zh": "三日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18474,
+      "zh": "四日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18475,
+      "zh": "五日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18476,
+      "zh": "六日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18477,
+      "zh": "七日大奖",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18481,
+      "zh": "组建队伍",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18482,
+      "zh": "初战告捷",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18483,
+      "zh": "君主十级",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18484,
+      "zh": "招募十次",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18485,
+      "zh": "通关虎牢",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18486,
+      "zh": "战力五十万",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18487,
+      "zh": "通关青州",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18491,
+      "zh": "七日目标：组建队伍",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18492,
+      "zh": "七日目标：初战告捷",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18493,
+      "zh": "七日目标：君主十级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18494,
+      "zh": "七日目标：招募十次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18495,
+      "zh": "七日目标：通关虎牢",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18496,
+      "zh": "七日目标：战力五十万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18497,
+      "zh": "七日目标：通关青州",
+      "exZh": "",
+      "type": "TASK_DESC"
     }
   ]
 }
