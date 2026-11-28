@@ -25,7 +25,11 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const promptDir = path.join(repoRoot, 'serve', 'build', 'art-prompts');
+// 提示词批次以 doc/assets/art-prompts/ 为准（已入库，任何通道都能消费）；
+// 旧的构建目录留作兼容。
+const promptDir = fs.existsSync(path.join(repoRoot, 'doc', 'assets', 'art-prompts'))
+    ? path.join(repoRoot, 'doc', 'assets', 'art-prompts')
+    : path.join(repoRoot, 'serve', 'build', 'art-prompts');
 const aiDir = path.join(repoRoot, 'serve', 'build', 'ai-art');
 const dryRun = process.argv.includes('--dry-run');
 
