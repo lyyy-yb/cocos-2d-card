@@ -359,17 +359,29 @@ function main() {
                     + ' 登记=' + hash.slice(0, 12) + ' 实际=' + actual.slice(0, 12));
             }
         }
-        // manifest 标的来源必须与 registry 一致，否则客户端会以为占位图是正式美术
+        // manifest 标的来源必须与 registry 一致，否则客户端会以为占位图是正式美术。
+        // 逐文件来源是真相：一次 ai 渲染里可能只有部分槽位有 AI 主体图。
+        const fileSources = registry.fileSources || {};
+        const renderSource = registry.source;
+        const expectedFor = (entry, slots, hasAi) => {
+            const formal = slots.every((s) => {
+                const src = fileSources[entry[s]] || renderSource;
+                return src === 'ai' || src === 'art';
+            });
+            if (formal) return 'ai';
+            return hasAi ? 'mixed' : 'procedural';
+        };
         for (const [key, entry] of Object.entries(manifest.roles || {})) {
-            if (entry.source !== registry.source) {
-                fail('武将 ' + key + ' 的 manifest 来源(' + entry.source
-                    + ')与 registry(' + registry.source + ')不一致');
+            const expect = expectedFor(entry, ['icon', 'card', 'battle'],
+                ['icon', 'card', 'battle'].some((s) => (fileSources[entry[s]] || '') === 'ai'));
+            if (entry.source !== expect) {
+                fail('武将 ' + key + ' 的 manifest 来源(' + entry.source + ')与逐文件登记(' + expect + ')不一致');
             }
         }
         for (const [key, entry] of Object.entries(manifest.skills || {})) {
-            if (entry.source !== registry.source) {
-                fail('技能 ' + key + ' 的 manifest 来源(' + entry.source
-                    + ')与 registry(' + registry.source + ')不一致');
+            const expect = expectedFor(entry, ['icon', 'effect'], false);
+            if (entry.source !== expect) {
+                fail('技能 ' + key + ' 的 manifest 来源(' + entry.source + ')与逐文件登记(' + expect + ')不一致');
             }
         }
     }

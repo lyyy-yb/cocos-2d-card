@@ -37,8 +37,11 @@ const STEPS = [
 for (const [script, args] of STEPS) {
     console.log(`\n===== ${script} =====`);
     const isPy = script === '__py__';
+    // Windows 的 `python` 可能没装 PIL（本机 `py` 启动器才有 12.3）。
+    // 探测顺序：PY 环境变量 > py > python，避免一键管线因解释器选错而中断。
+    const pyCmd = process.env.PY || (spawnSync('py', ['-c', 'import PIL'], { stdio: 'ignore' }).status === 0 ? 'py' : 'python');
     const res = isPy
-        ? spawnSync('python', [path.join(here, 'art-render.py'), ...args], { stdio: 'inherit' })
+        ? spawnSync(pyCmd, [path.join(here, 'art-render.py'), ...args], { stdio: 'inherit' })
         : spawnSync(process.execPath, [path.join(here, script), ...args], { stdio: 'inherit' });
     if (res.status !== 0) {
         console.error(`\n[管线][FAIL] ${script} 退出码 ${res.status}，后续步骤不再执行。`);

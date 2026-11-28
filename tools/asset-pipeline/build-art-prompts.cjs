@@ -89,7 +89,11 @@ const readJson = (rel) => JSON.parse(
 
 const names = JSON.parse(
     fs.readFileSync(path.join(repoRoot, 'serve', 'build', 'art-names.json'), 'utf8'));
-const contract = readJson('doc/assets/content-asset-contract.provisional.json');
+// 正式契约已冻结，优先读它；临时契约只作为尚未冻结时的兜底。
+const contractPath = fs.existsSync(path.join(repoRoot, 'doc/assets/content-asset-contract.json'))
+    ? 'doc/assets/content-asset-contract.json'
+    : 'doc/assets/content-asset-contract.provisional.json';
+const contract = readJson(contractPath);
 
 fs.mkdirSync(path.join(outDir, 'roles'), { recursive: true });
 fs.mkdirSync(path.join(outDir, 'skills'), { recursive: true });
