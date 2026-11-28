@@ -177,3 +177,56 @@ Get-FileHash game-main\serve\game-server\target\game-server.jar -Algorithm SHA25
 1. 本次部署动作由用户侧先行完成，本报告按 §7 新口径改为**复核 + 归档**；后续每次 main 合并后按第七节流程刷公网 + 模拟器冒烟，纳入 D5 常规动作。
 2. 第五节的缺陷修复待用户决定是否部署；部署后 player 11 的脏数据会被 `load()` 自动归一。
 3. WorkBuddy 的数值修复（E3）落地后，公网 `shared-config` 需要再刷一次才生效（配置与 jar 一起走）。
+
+---
+
+## 九、第二轮部署复核（2026-11-29：公网已刷到 `db5b0e1`）
+
+> 第一轮复核的是 `ea8010e`（0.20.0 首刷）。这一轮公网刷到了 `db5b0e1`
+> （含第五节的阵容空位修复 + 数值终态），复核两件事：**部署物是不是 main 那份**、
+> **修复在公网真的生效吗**。
+
+### 9.1 部署物同源核对（逐条比对，不靠整包哈希）
+
+| 项 | 结果 |
+| --- | --- |
+| 线上 jar | sha256 `e20e1e8c8b58ec8c52a5781a4318b39dfa1f54f05c9c3bb94e2ae054fb7e347b`，40,617,441 字节，mtime 2026-11-28 16:29:29 |
+| 本地构建 | main `28162a1` 现编 `mvn -pl game-server -am package -DskipTests` → 40,617,441 字节 |
+| 整包 sha256 | **不同**——jar 内嵌构建时间戳，整包本来就不可复现，所以改用条目级比对 |
+| 条目集合 | 线上 287 条 / 本地 287 条，**完全同集合**（无多余、无缺失） |
+| 条目内容 | **286 / 287 条字节相同**；唯一不同的是 `BOOT-INF/lib/protocol-0.1.0-SNAPSHOT.jar` |
+| 嵌套 protocol jar | 内含 411 条目，**内容零差异**（集合一致），差的只是它自己的 zip 时间戳 |
+| 关键类字节码 | `FormationService` / `LineupService` / `BattleService` / `WsCommandRouter` **逐条相同** |
+| **结论** | **线上 jar 与当前 main 的服务端代码同源**，第五节的阵容空位修复确实在跑 |
+
+补充一条更硬的证据：`git diff db5b0e1..main -- serve/ shared-config/` **零差异**
+（main 之后的提交只动了 `app/assets`、`tools`、`doc`），
+所以"部署的是 `db5b0e1`"与"跑的是当前 main 的服务端"就是同一份东西。
+
+### 9.2 配置一致性
+
+服务器 `/srv/sanguo/app/shared-config` 与 main 的 `shared-config/` **16 / 16 文件 sha256 逐字节一致**，
+含本轮改过的 `const.json`（def_const=6000）、`skill.json`（HEAL coef）、`buff.json`（502 / 506）。
+
+`/health`：`configVersion=0.20.0 / clientVersion=0.16.0 / sqlVersion=14 / roles=32 / skills=79 / buffs=37 / terms=212`。
+
+### 9.3 阵容空位修复链路 REST 复现（独立复现，不复用 Claude 的号）
+
+链路：游客登录 → player-init → 保存**空串格式**阵容 → 读回 → 挑战关卡 101。
+
+| 步骤 | 结果 |
+| --- | --- |
+| ① `POST /api/auth/login {guest:true, serverId:1}` | ✅ playerId=17，token 签发 |
+| ② `POST /api/player/init {rid, profession:WARRIOR, camp:SHU}` | ✅ code=0，君主 90001，初始人物卡 10001（cardUid=10） |
+| ③ `GET /api/card/list` | ✅ 1 张卡 |
+| ④ `POST /api/formation/save`，空位传**空字符串** `["LORD","10","","","","","","",""]` | ✅ code=0，**响应 slots 已是 `["LORD","10",null×7]`** |
+| ⑤ `GET /api/formation?type=MAIN` | ✅ code=0，读回 `["LORD","10",null×7]`，**空串残留 0** |
+| ⑥ `POST /api/battle/challenge {rid, stageId:101, configVersion:0.20.0}` | ✅ code=0，**WIN**，firstClear=true，奖励 元宝+50 / 银两+1000+300 |
+
+**修复前**的第 ⑥ 步必然 500：`LineupService.playerSide` 对空串 `Long.parseLong("")` → `NumberFormatException`
+（WS cmd 1060 与 REST `/api/battle/challenge` 是同一个坑）。
+现在**落库前归一 + 读出后归一**双保险生效：写进去的是 null，读存量脏数据也会被归一。
+
+### 9.4 本轮结论
+
+第二轮复核**通过**：部署物与 main 同源、配置逐字节一致、阵容空位修复端到端可复现、数值终态已在公网生效。
