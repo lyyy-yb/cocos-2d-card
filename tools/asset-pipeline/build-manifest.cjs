@@ -136,7 +136,9 @@ function main() {
 
     const manifest = {
         version: MANIFEST_VERSION,
-        generatedAt: new Date().toISOString(),
+        // 刻意**不写**生成时间戳：manifest 是客户端消费的机器产物，
+        // 带上时间戳的话，每次重跑管线都会产生一份假 diff，
+        // 评审时根本看不出哪张图真的变了。要看时间看 bundle-size-report.md。
         contractVersion: contract.version,
         contractStatus: contract.status || 'unknown',
         bundleRoot: 'app/assets/bundles',

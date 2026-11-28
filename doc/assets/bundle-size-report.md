@@ -1,7 +1,7 @@
 # bundle 体积报告
 
 > 由 tools/asset-pipeline/size-report.cjs 生成，勿手工编辑。
-> 生成时间：2026-11-28T01:54:30.553Z
+> 生成时间：undefined
 
 ## 总体
 

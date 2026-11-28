@@ -114,7 +114,8 @@ function main() {
     }
 
     const report = {
-        generatedAt: new Date().toISOString(),
+        // JSON 不带时间戳（稳定产物，重跑不产生假 diff）；
+        // Markdown 报告里保留，看得到「这次是什么时候测的」。
         bundles,
         totalBytes: Object.values(bundles).reduce((s, b) => s + b.bytes, 0),
         totalSize: fmtSize(Object.values(bundles).reduce((s, b) => s + b.bytes, 0)),
