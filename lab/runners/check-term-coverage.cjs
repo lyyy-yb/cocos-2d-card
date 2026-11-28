@@ -13,7 +13,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TERM = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config/term.json'), 'utf8'));
-const termIds = new Set(TERM.rows.map((r) => r.id));
+const TERM_EXTRA = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config/term-wave1.json'), 'utf8'));
+const termIds = new Set([...TERM.rows, ...TERM_EXTRA.rows].map((r) => r.id));
 
 // 只扫描配置表与 fixtures；跳过带 [词条N] 兜底展示的测试断言文件。
 const SCAN_DIRS = [
