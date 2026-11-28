@@ -16,6 +16,7 @@ module.exports = {
       { name: 'tab:stage', w: 146, h: 100, x: 150, y: -610, label: { text: '关卡', size: 30 } },
       { name: 'tab:shop', w: 146, h: 100, x: 300, y: -610, label: { text: '商店', size: 30 } },
       { name: 'btn:report', w: 120, h: 56, x: 300, y: 515, label: { text: '战报', size: 24 } },
+      { name: 'btn:task', w: 60, h: 60, x: 330, y: 0, label: { text: '任', size: 24, color: [222,178,84] } },
     ],
   },
 };
