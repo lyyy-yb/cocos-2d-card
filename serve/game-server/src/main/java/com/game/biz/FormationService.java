@@ -122,10 +122,13 @@ public class FormationService {
                             + "（card_uid 见上面同一个人物的那几格）");
         }
 
+        // 落库前把空白格归一成 null：客户端把空位传成空字符串时，校验那关是按"空位"放过的，
+        // 可它一旦存进库，读出来再解析就成了"不是数字的字符串"——线上真出过这个（WS cmd 1060 开战崩）。
+        List<Object> normalized = normalizeSlots(slots);
         jdbc.update("INSERT INTO formation (player_id, type, slots_json) VALUES (?, ?, ?) "
                         + "ON DUPLICATE KEY UPDATE slots_json = VALUES(slots_json)",
-                playerId, type, writeJson(slots));
-        return slots;
+                playerId, type, writeJson(normalized));
+        return normalized;
     }
 
     /** 读阵容；没存过返回全空九宫格（而不是报错——新玩家就该是空的）。 */
@@ -139,7 +142,8 @@ public class FormationService {
         if (rows.isEmpty()) {
             return empty;
         }
-        return readJson(rows.get(0), empty.size());
+        // 存量库里可能已经躺着空字符串格（老客户端或老脚本写的），读的时候一并归一。
+        return normalizeSlots(readJson(rows.get(0), empty.size()));
     }
 
     /** 阵容里的将卡 card_uid 列表（排除空位与君主）。 */
@@ -262,6 +266,23 @@ public class FormationService {
         List<Long> rows = jdbc.queryForList(
                 "SELECT linked_card_uid FROM player_lord WHERE player_id = ?", Long.class, playerId);
         return rows.isEmpty() || rows.get(0) == null ? -1L : rows.get(0);
+    }
+
+    /**
+     * 把空白格（空字符串 / 全空格）归一成 {@code null}。
+     *
+     * <p>为什么需要这层：空位在协议层有三种写法（null、""、干脆不带），客户端各写各的。
+     * 校验那关把空串当空位放过，可它存进库、读出来再解析时，就变成了"不是数字的字符串"，
+     * 于是 {@code Long.parseLong("")} 抛异常——战斗直接 500。
+     *
+     * <p>归一放在读写两个边界：写进去的不再留脏数据，存量脏数据读出来也当空位。
+     */
+    private static List<Object> normalizeSlots(List<Object> slots) {
+        List<Object> out = new ArrayList<>(slots.size());
+        for (Object cell : slots) {
+            out.add(cell == null || String.valueOf(cell).isBlank() ? null : cell);
+        }
+        return out;
     }
 
     private String writeJson(List<Object> slots) {
