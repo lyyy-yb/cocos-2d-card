@@ -33,10 +33,11 @@ public final class JsonTables {
     private JsonTables() {
     }
 
-    /** 现有表的内容与它跟字节有关的三件事。 */
+    /** 现有表的内容与它跟字节有关的几件事。 */
     public record Existing(String table, List<Map<String, Object>> rows,
                            boolean compactRows, String newline,
-                           Map<String, String> columnTypes) {
+                           Map<String, String> columnTypes,
+                           List<Boolean> rowCompact) {
     }
 
     public static Existing read(Path json) {
@@ -69,7 +70,63 @@ public final class JsonTables {
         String newline = text.contains("\r\n") ? "\r\n" : "\n";
         return new Existing(
                 table == null ? json.getFileName().toString().replace(".json", "") : String.valueOf(table),
-                out, compactRows(text), newline, columnTypes(out));
+                out, compactRows(text), newline, columnTypes(out), rowCompactFlags(text));
+    }
+
+    /**
+     * 逐行判定「这一行是不是挤在一行里」。
+     *
+     * <p>仓库里的表并不总是整齐：role.json 前 14 行展开、后面 18 行紧凑。
+     * 只看第一行会把整个表按一种格式重写，内容没变却全表字节漂移——
+     * 对「配置版本号就是发布成本」的项目来说，这是不能接受的。
+     */
+    private static List<Boolean> rowCompactFlags(String text) {
+        int rowsAt = text.indexOf("\"rows\"");
+        int arrayAt = rowsAt < 0 ? -1 : text.indexOf('[', rowsAt);
+        List<Boolean> flags = new ArrayList<>();
+        if (arrayAt < 0) {
+            return flags;
+        }
+        int depth = 0;
+        Integer rowStart = null;
+        boolean inString = false;
+        char prev = 0;
+        for (int i = arrayAt; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (inString) {
+                if (c == '"' && prev != '\\') {
+                    inString = false;
+                }
+                prev = c;
+                continue;
+            }
+            if (c == '"') {
+                inString = true;
+                prev = c;
+                continue;
+            }
+            if (c == '{') {
+                if (depth == 1 && rowStart == null) {
+                    rowStart = i;
+                }
+                depth++;
+            } else if (c == '}') {
+                depth--;
+                if (depth == 1 && rowStart != null) {
+                    flags.add(!text.substring(rowStart, i + 1).contains("\n"));
+                    rowStart = null;
+                }
+            } else if (c == '[') {
+                depth++;
+            } else if (c == ']') {
+                depth--;
+                if (depth == 0) {
+                    break;
+                }
+            }
+            prev = c;
+        }
+        return flags;
     }
 
     /**
