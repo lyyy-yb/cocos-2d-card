@@ -1,4 +1,4 @@
-import { Color, EventTouch, Graphics, Label, Node } from 'cc';
+import { Color, EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
 import { ReplayScreen } from './ReplayScreen';
@@ -164,6 +164,7 @@ export class LobbyView extends UIBase {
             const [, name, desc] = subs.find(([c]) => c === this.stageSub)!;
             const card = rect(this.body, 620, 300, Palette.panelLight, 0, 60);
             skinNode(card, 'panel-dialog');
+            card.getComponent(UITransform)?.setContentSize(620, 300);
             label(card, name, 34, Palette.gold, 0, 110);
             label(card, desc, 24, Palette.text, 0, 50);
             label(card, '服务端契约冻结后开放（MiniMax 波 1 交付）', 20, Palette.dim, 0, -20);
