@@ -3,6 +3,7 @@ import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
 import { ReplayScreen } from './ReplayScreen';
 import { wrap } from './PlotScreen';
+import { assetRepo, attachSprite } from '../core/AssetRepo';
 import { button, CampColor, clear, label, make, Palette, rect } from './Ui';
 
 const TABS: [string, string][] = [
@@ -300,6 +301,12 @@ export class LobbyScreen {
             const role = configService.role(c.role_id);
             const color = CampColor[role?.camp ?? ''] ?? Palette.panelLight;
             const row = rect(this.body, 660, 110, color, 0, 360 - i * 130);
+            // 图标上屏（1b-4）：清单/约定路径加载，失败保持阵营色块，缺失不白屏
+            assetRepo.roleIconFrame(c.role_id).then((f) => {
+                if (row.isValid && f) {
+                    attachSprite(row, f, 92, 92, 'icon', -275);
+                }
+            });
             label(row, `${configService.roleName(c.role_id)} ${'★'.repeat(rarityOf(c.role_id))} Lv.${c.level}`,
                 28, Palette.text, -150, 14);
             label(row, role ? `${role.profession}  ${role.historyTag}` : '', 20, Palette.text, -160, -26);
@@ -351,8 +358,14 @@ export class LobbyScreen {
                 const role = configService.role(r.roleId);
                 const box = rect(this.body, 130, 110, CampColor[role?.camp ?? ''] ?? Palette.panelLight,
                     -280 + (i % 5) * 140, 120 - Math.floor(i / 5) * 125);
-                label(box, configService.roleName(r.roleId), 22, Palette.text, 0, 18);
-                label(box, '★'.repeat(r.rarity), 20, r.rarity >= 6 ? Palette.crit : Palette.gold, 0, -20);
+                // 抽卡结果上图标（1b-4）
+                assetRepo.roleIconFrame(r.roleId).then((f) => {
+                    if (box.isValid && f) {
+                        attachSprite(box, f, 44, 44, 'icon', 0, 30);
+                    }
+                });
+                label(box, configService.roleName(r.roleId), 22, Palette.text, 0, 2);
+                label(box, '★'.repeat(r.rarity), 20, r.rarity >= 6 ? Palette.crit : Palette.gold, 0, -32);
             });
         }
 
@@ -379,7 +392,15 @@ export class LobbyScreen {
                 label(box, '君主', 30, Palette.gold);
             } else if (cell != null) {
                 const card = roleOf.get(Number(cell));
-                label(box, card ? configService.roleName(card.role_id) : `#${cell}`, 28, Palette.text);
+                label(box, card ? configService.roleName(card.role_id) : `#${cell}`, 28, Palette.text, 0, -30);
+                if (card) {
+                    // 阵容格上图标（1b-4）
+                    assetRepo.roleIconFrame(card.role_id).then((f) => {
+                        if (box.isValid && f) {
+                            attachSprite(box, f, 96, 96, 'icon', 0, 32);
+                        }
+                    });
+                }
             }
         }
         // 一键布阵：君主中排中路，其余卡按稀有度、等级挑，从前排依次排开。完整拖拽布阵属于 M2。
