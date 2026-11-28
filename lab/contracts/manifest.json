@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-11-28T04:14:14.735Z",
+  "generatedAt": "2026-11-28T03:56:17.836Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+  "baselineCommit": "aed78b3740b4666126ef93cd840652e94aae215e",
+  "baselineRef": "origin/main",
+  "configVersion": "0.20.0",
   "files": [
     {
       "kind": "proto",

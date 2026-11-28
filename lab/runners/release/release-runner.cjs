@@ -45,6 +45,24 @@ async function main() {
   ].map((s) => ({ ...s, actual: classify(s.input).decision, ok: classify(s.input).decision === s.expect }));
 
   const toolExists = fs.existsSync(path.join(ROOT, 'app/tools/gen-hotupdate-manifest.cjs'));
+
+  // 归档的 CDN E2E 证据：由 2c 实测后落盘，runner 只消费、不重新联网。
+  const e2ePath = path.join(ROOT, 'lab/fixtures/release/cdn-hotupdate-e2e.json');
+  const cdnManifestPath = path.join(ROOT, 'lab/fixtures/release/cdn-hotupdate-manifest.json');
+  let cdnE2E = { status: 'NO_DATA' };
+  if (fs.existsSync(e2ePath) && fs.existsSync(cdnManifestPath)) {
+    const j = JSON.parse(fs.readFileSync(e2ePath, 'utf8'));
+    const m = JSON.parse(fs.readFileSync(cdnManifestPath, 'utf8'));
+    cdnE2E = {
+      status: j.numFailedTests === 0 && j.numPassedTests === j.numTotalTests ? 'PASS' : 'FAIL',
+      passed: j.numPassedTests, total: j.numTotalTests,
+      manifestVersion: m.version, manifestFiles: Object.keys(m.files || {}).length,
+      totalSize: m.totalSize,
+      reproduce: 'cd app && CDN_E2E=1 npx vitest run tests/hotupdater-cdn.e2e.test.ts --reporter=json --outputFile=/tmp/hot-e2e.json',
+      evidence: 'lab/fixtures/release/cdn-hotupdate-e2e.json',
+    };
+  }
+
   const infraCandidates = [
     path.join(ROOT, 'docs/infra/服务器.md'),
     path.join(ROOT, '..', 'docs/infra/服务器.md'),
@@ -63,7 +81,7 @@ async function main() {
     ok: scenarios.every((s) => s.ok) && toolExists,
     candidate: {
       commit: head.status === 0 ? head.stdout.trim() : 'UNKNOWN',
-      branch: '1c-quality-lab',
+      branch: head.status === 0 ? execCapture('git', ['rev-parse', '--abbrev-ref', 'HEAD'], ROOT).stdout.trim() : 'UNKNOWN',
       configVersion: version.configVersion,
       clientVersion: version.clientVersion,
       sqlVersion: version.sqlVersion,
@@ -71,11 +89,13 @@ async function main() {
     contractFingerprints: manifest.files.length,
     gateSummary,
     hotupdateDrill: { scenarios, mainPrefixes: MAIN_PREFIXES, bundlePrefixes: BUNDLE_PREFIXES, manifestToolExists: toolExists },
+    cdnE2E,
     cdn,
     rollbackSteps,
     knownIssues: [
       '客户端 web-mobile / Android 实际构建未在本演练中执行（Cocos 3.8.8 CLI 需编辑器环境）。',
-      '热更演练用路径分类与 manifest 规则判定，不上传真实 CDN；真实 E2E 由 Claude 在 0b-2 报告口径执行。',
+      '路径分类演练不上传 CDN；cdnE2E 是实验室对已发布 manifest 的独立验收，真正写入由 Claude W2 负责。',
+      '客户端 12 单位 60FPS 数据仍为 NO_DATA，等 Claude B4 采样回传。',
     ],
     reproduce: 'node lab/runners/release/release-runner.cjs',
   };
