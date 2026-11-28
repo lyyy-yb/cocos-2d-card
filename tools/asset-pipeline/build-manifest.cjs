@@ -138,6 +138,26 @@ function main() {
         skills[String(skill.skillId)] = entry;
     }
 
+    // UI 框架层素材（ART-STYLE §7）：不在 role/skill 契约里，但要进 manifest，
+    // 否则 validate-assets 的第 6 项「未登记文件」会把它们全报出来，
+    // 客户端也没有一份可查的清单知道该加载哪些图。
+    const ui = {};
+    const uiDir = path.join(bundleRoot, 'ui', 'atlas');
+    if (fs.existsSync(uiDir)) {
+        for (const name of fs.readdirSync(uiDir).filter((f) => f.endsWith('.png')).sort()) {
+            const info = probe(path.join('ui', 'atlas', name).replace(/\\/g, '/'));
+            if (!info) continue;
+            ui[name.replace(/\.png$/, '')] = {
+                path: info.path,
+                bytes: info.bytes,
+                sha256: info.sha256,
+                width: info.width,
+                height: info.height,
+                source: 'ui-render',
+            };
+        }
+    }
+
     const manifest = {
         version: MANIFEST_VERSION,
         contractVersion: contract.version,
@@ -147,6 +167,7 @@ function main() {
         fallback: contract.fallback,
         roles,
         skills,
+        ui,
         missing: missing.sort(),
     };
 
@@ -154,7 +175,7 @@ function main() {
     fs.writeFileSync(outFile, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
     console.log(`[manifest][OK] 已写出 ${path.relative(repoRoot, outFile)}`);
-    console.log(`          武将 ${Object.keys(roles).length} / 技能 ${Object.keys(skills).length} / 缺失 ${missing.length}`);
+    console.log(`          武将 ${Object.keys(roles).length} / 技能 ${Object.keys(skills).length} / UI ${Object.keys(ui).length} / 缺失 ${missing.length}`);
     return 0;
 }
 

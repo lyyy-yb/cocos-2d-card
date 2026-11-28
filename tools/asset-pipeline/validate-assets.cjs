@@ -313,6 +313,10 @@ function main() {
             }
         }
     }
+    // UI 框架层素材走 manifest.ui 段（ART-STYLE §7），不在 role/skill 契约里。
+    for (const entry of Object.values(manifest.ui || {})) {
+        if (entry.path) registered.add(entry.path);
+    }
     for (const rel of Object.values(fallback)) {
         registered.add(rel);
     }
