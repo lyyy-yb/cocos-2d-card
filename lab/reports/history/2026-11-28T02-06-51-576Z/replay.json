@@ -1,0 +1,177 @@
+{
+  "checkedAt": "2026-11-28T02:06:51.574Z",
+  "ok": true,
+  "cases": [
+    {
+      "fixture": "draw-v1.json",
+      "battleId": "BR_SKILL_0",
+      "version": "v1",
+      "result": "DRAW",
+      "events": 67,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 22,
+        "damages": 20,
+        "deaths": 3,
+        "lastHp": {
+          "e0": 11526,
+          "e1": 7143,
+          "e2": 9574,
+          "p2": 0,
+          "p1": 0,
+          "p0": 0
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "fixture": "lose-v1.json",
+      "battleId": "BR_DUMP_1",
+      "version": "v1",
+      "result": "LOSE",
+      "events": 75,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 31,
+        "damages": 31,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 0,
+          "e2": 3167,
+          "e0": 1043,
+          "p0": 0
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "fixture": "multi-target-v1.json",
+      "battleId": "BR_DUMP_4",
+      "version": "v1",
+      "result": "WIN",
+      "events": 83,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 34,
+        "damages": 34,
+        "deaths": 5,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 0,
+          "e2": 0,
+          "e0": 0,
+          "p0": 7328
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "fixture": "tampered-order-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "events": 68,
+      "checksumOk": false,
+      "expectedChecksumOk": false,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "fixture": "tampered-value-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "events": 68,
+      "checksumOk": false,
+      "expectedChecksumOk": false,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    },
+    {
+      "fixture": "win-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "events": 68,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ]
+      },
+      "ok": true
+    }
+  ],
+  "adapter": "直接使用 app/assets/scripts/battle/BattleChecksum.ts 的 checksumHex（与 BattleReportPlayer.verifyChecksum 同一实现）",
+  "limitation": "当前不加载 Cocos BattleReportPlayer（其参数属性语法需 TS transform + 扩展名解析）；M4 接入 TS loader 后改为直接驱动播放器 skip()。",
+  "reproduce": "node lab/runners/replay/replay-runner.cjs"
+}

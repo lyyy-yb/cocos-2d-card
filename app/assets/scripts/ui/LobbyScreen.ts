@@ -1,6 +1,7 @@
 import { Color, EventTouch, Node } from 'cc';
 import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
+import { ReplayScreen } from './ReplayScreen';
 import { wrap } from './PlotScreen';
 import { button, CampColor, clear, label, make, Palette, rect } from './Ui';
 
@@ -26,6 +27,8 @@ export class LobbyScreen {
         TABS.forEach(([code, name], i) => {
             button(root, name, 146, 100, -300 + i * 150, -610, () => this.show(code), Palette.panel, 30);
         });
+        // 阶段 1 回放入口：面板覆盖大厅，关闭后回到当前页。
+        button(root, '战报', 120, 56, 300, 515, () => new ReplayScreen(root, () => {}).show(), Palette.panelLight, 24);
     }
 
     /** 功能开放状态；取不到（旧服务端 / 网络抖动）时为 null，按全部开放处理——最终由服务端拦。 */

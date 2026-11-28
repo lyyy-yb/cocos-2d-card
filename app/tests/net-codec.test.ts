@@ -149,4 +149,54 @@ describe('ProtobufCodec（0a-5 产物）', () => {
         const body = new Uint8Array(protoNet.net.PushBalanceChanged.encode(message).finish());
         expect(decodePushBalance(body)).toEqual({ coin: 120, stamina: 98 });
     });
+
+    it('1071/1072 战报回放与列表适配为旧 HTTP 形状', () => {
+        const codec = new ProtobufCodec();
+        const reportMessage = protoNet.battle.BattleReportV1.fromObject({
+            battleId: 'BR_REPLAY',
+            seed: '123',
+            configVersion: '0.19.0',
+            result: 'WIN',
+            rounds: 2,
+            elapsedTicks: 900,
+            units: [{
+                unitId: 'p0', cardId: 10001, side: 1, slot: 0, isLord: true,
+                hp: 100, maxHp: 100, atk: 20, pdef: 10, mdef: 8, spd: 100,
+                camp: 'SHU', skills: [20011], icon: 'role_10001',
+            }],
+            events: [
+                { t: 0, type: 'BATTLE_START', fields: [{ key: 'seed', kind: 2, value: '123', num: 0, nums: [] }] },
+            ],
+            checksum: 'abc',
+        });
+        const replayBody = new Uint8Array(protoNet.battle.BattleReplayResponse.encode(
+            protoNet.battle.BattleReplayResponse.fromObject({ report: reportMessage, found: true }),
+        ).finish());
+        const replayFrame = codec.decode(codec.encode({
+            seq: 1, cmd: Cmd.BATTLE_REPLAY, code: 0, traceId: 't', rid: 'r', body: replayBody,
+        }));
+        const replay = unwrapProtoFrame<any>(Cmd.BATTLE_REPLAY, replayFrame);
+        expect(replay.battleId).toBe('BR_REPLAY');
+        expect(replay.durationMs).toBe(900);
+        expect(replay.events[0].seed).toBe('123');
+
+        const recentBody = new Uint8Array(protoNet.battle.BattleRecentResponse.encode(
+            protoNet.battle.BattleRecentResponse.fromObject({
+                items: [{
+                    battleId: 'BR_REPLAY', stageId: 101, battleMode: 1, result: 'WIN',
+                    createdAt: 123456789, checksum: 'abc', seed: '123',
+                    configVersion: '0.19.0', rounds: 2, elapsedTicks: 900,
+                }],
+            }),
+        ).finish());
+        const recentFrame = codec.decode(codec.encode({
+            seq: 2, cmd: Cmd.BATTLE_RECENT, code: 0, traceId: 't', rid: 'r', body: recentBody,
+        }));
+        const recent = unwrapProtoFrame<any>(Cmd.BATTLE_RECENT, recentFrame);
+        expect(recent.items).toEqual([{
+            battleId: 'BR_REPLAY', stageId: 101, battleMode: 1, result: 'WIN',
+            createdAt: 123456789, checksum: 'abc', seed: '123',
+            configVersion: '0.19.0', rounds: 2, elapsedTicks: 900,
+        }]);
+    });
 });

@@ -28,8 +28,15 @@ export class NetStatusView {
         const node = make('NetStatus', parent, 640, 52, 0, 620);
         rect(node, 640, 52, Palette.panel);
         const text = label(node, '', 20, Palette.dim);
-        const view = new NetStatusView(node, text, subscribe((state) => view.onState(state)));
+        // 先构造再订阅：WS onState 会同步回放当前状态，此时 view 还未完成赋值。
+        const view = new NetStatusView(node, text, () => {});
+        view.attach(subscribe);
         return view;
+    }
+
+    attach(subscribe: (cb: (state: string) => void) => () => void): void {
+        this.unsubscribe();
+        this.unsubscribe = subscribe((state) => this.onState(state));
     }
 
     destroy(): void {
