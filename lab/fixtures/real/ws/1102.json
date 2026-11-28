@@ -1,0 +1,47 @@
+{
+  "cmd": 1102,
+  "name": "ASSET_LOG",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808474-ws-1102-239",
+  "body": {
+    "rows": [
+      {
+        "itemKey": "silver",
+        "delta": 300,
+        "balanceBefore": 7300,
+        "balance": 7600,
+        "reason": "BATTLE_REWARD",
+        "rid": "rec-1795847807881-ws-1060-129",
+        "createdAt": 1795847807000
+      },
+      {
+        "itemKey": "silver",
+        "delta": 1000,
+        "balanceBefore": 6300,
+        "balance": 7300,
+        "reason": "TASK",
+        "rid": "rec-1795847806774-task-5",
+        "createdAt": 1795847806000
+      },
+      {
+        "itemKey": "silver",
+        "delta": 1300,
+        "balanceBefore": 5000,
+        "balance": 6300,
+        "reason": "BATTLE_REWARD",
+        "rid": "rec-1795847806514-challenge-3",
+        "createdAt": 1795847806000
+      },
+      {
+        "itemKey": "silver",
+        "delta": 5000,
+        "balanceBefore": 0,
+        "balance": 5000,
+        "reason": "INIT",
+        "rid": "",
+        "createdAt": 1795847805000
+      }
+    ]
+  }
+}

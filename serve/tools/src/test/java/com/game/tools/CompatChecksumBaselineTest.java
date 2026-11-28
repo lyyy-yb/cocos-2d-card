@@ -44,24 +44,24 @@ class CompatChecksumBaselineTest {
     private static final Map<String, String> BASELINE = new LinkedHashMap<>();
 
     static {
-        put("FX_01_WIN_BASIC", "9cbd236bbeaf3cfb");
-        put("FX_02_LOSE_BASIC", "7c0d30665e8de99c");
-        put("FX_03_ROUND_LIMIT", "e4be3f59ac9b8320");
-        put("FX_04_FRONT_RANK_BUFF", "72bc19277c8c349e");
-        put("FX_05_AOE_DEBUFF", "6eba2fb651d725dd");
-        put("FX_06_HEAL_DISPEL", "e397e9cd93236db9");
-        put("FX_07_ALLY_AOE_HEAL", "5f71d8dfac145420");
-        put("FX_08_BATTLE_START", "d9a578c76c5964e1");
-        put("FX_09_ROUND_START", "80b258eb99d56337");
-        put("FX_10_ON_HIT", "5848142d2bcfb97f");
-        put("FX_11_HP_BELOW", "d01b9d896173b375");
-        put("FX_12_ALLY_DEAD", "50ce6ac69ddbc142");
-        put("FX_13_DEATH_GUARD", "80ce9c7483d6b720");
-        put("FX_14_LOWEST_HP_TARGET", "435833132507cb59");
-        put("FX_15_LANE_TARGET", "d7abe5a2d5a2c394");
-        put("FX_16_COND_COEF_BONUS", "3133b5e5c3ef87b2");
-        put("FX_17_ALLY_LOWEST_HEAL", "25a17d2424df9abd");
-        put("FX_18_RANDOM_TARGET", "2bfac7ca10eda504");
+        put("FX_01_WIN_BASIC", "ec5d8f425a73073");
+        put("FX_02_LOSE_BASIC", "6d6e3113e904c8bc");
+        put("FX_03_ROUND_LIMIT", "6c2a356291252c34");
+        put("FX_04_FRONT_RANK_BUFF", "9c7ae165de25a782");
+        put("FX_05_AOE_DEBUFF", "6b75cf0aef25d1e2");
+        put("FX_06_HEAL_DISPEL", "e54d457d527ff441");
+        put("FX_07_ALLY_AOE_HEAL", "8117f62223ad0e66");
+        put("FX_08_BATTLE_START", "818bee7d9625ef81");
+        put("FX_09_ROUND_START", "34d0a669135f847e");
+        put("FX_10_ON_HIT", "94592f944ca19b5");
+        put("FX_11_HP_BELOW", "3fd55d6b0206531a");
+        put("FX_12_ALLY_DEAD", "9b591f58515520be");
+        put("FX_13_DEATH_GUARD", "8a35aa86f13467fb");
+        put("FX_14_LOWEST_HP_TARGET", "7037f2ea17f64432");
+        put("FX_15_LANE_TARGET", "188a69df2c62cc0e");
+        put("FX_16_COND_COEF_BONUS", "38eb4d9e0245e576");
+        put("FX_17_ALLY_LOWEST_HEAL", "59e10bdf889e62f7");
+        put("FX_18_RANDOM_TARGET", "d7ae8c000ded7d0c");
     }
 
     private static void put(String id, String checksum) {

@@ -1,0 +1,10 @@
+{
+  "cmd": 1103,
+  "name": "PLAYER_INIT",
+  "code": 40001,
+  "traceId": "",
+  "rid": "rec-1795847808523-ws-1103-249",
+  "body": {
+    "errorText": "profession 必须是 [SUPPORT, GUARD, STRATEGIST, WARRIOR]，实际 "
+  }
+}

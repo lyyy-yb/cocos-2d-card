@@ -1,0 +1,19 @@
+{
+  "cmd": 1101,
+  "name": "1101-bag-query",
+  "method": "POST",
+  "url": "/api/bag/query",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "f190b1b26f1f4bb7",
+  "data": {
+    "wallet": {
+      "coin": 1500,
+      "silver": 5000,
+      "stamina": 120,
+      "diamond": 0
+    },
+    "items": []
+  }
+}

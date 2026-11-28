@@ -1,0 +1,29 @@
+{
+  "cmd": 1020,
+  "name": "TASK_MAIN",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847807387-ws-1020-39",
+  "body": {
+    "rewards": [
+      {
+        "itemKey": "coin",
+        "amount": 50
+      },
+      {
+        "itemKey": "silver",
+        "amount": 1000
+      }
+    ],
+    "allDone": false,
+    "taskId": 1002,
+    "order": 2,
+    "total": 15,
+    "descTerm": 16002,
+    "cond": "CLEAR_STAGE",
+    "target": 103,
+    "progress": 0,
+    "goal": 1,
+    "completed": false
+  }
+}

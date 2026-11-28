@@ -1,0 +1,28 @@
+{
+  "cmd": 1013,
+  "name": "1013-profile",
+  "method": "GET",
+  "url": "/api/player/profile",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "bb86774f6965473f",
+  "data": {
+    "playerId": 14,
+    "accountId": 14,
+    "name": "630410",
+    "level": 1,
+    "exp": 0,
+    "power": 0,
+    "serverId": 1,
+    "configVersion": "0.20.0",
+    "realnameStatus": 0,
+    "birthYm": "",
+    "wallet": {
+      "coin": 1500,
+      "silver": 5000,
+      "stamina": 120,
+      "diamond": 0
+    }
+  }
+}

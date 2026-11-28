@@ -1,0 +1,11 @@
+{
+  "cmd": 1050,
+  "name": "1050-card-list",
+  "method": "GET",
+  "url": "/api/card/list",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "69fd3b5c49b44295",
+  "data": []
+}

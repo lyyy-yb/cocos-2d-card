@@ -1,0 +1,21 @@
+{
+  "cmd": 1002,
+  "name": "1002-health",
+  "method": "GET",
+  "url": "/health",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "",
+  "traceId": "",
+  "data": {
+    "status": "UP",
+    "configVersion": "0.20.0",
+    "clientVersion": "0.16.0",
+    "sqlVersion": 14,
+    "roles": 32,
+    "skills": 79,
+    "buffs": 37,
+    "terms": 212,
+    "uptimeMs": 1084397
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T04:10:03.844Z",
+  "checkedAt": "2026-11-28T07:19:01.788Z",
   "ok": true,
   "cases": [
     {
@@ -73,6 +73,24 @@
       "expected": "9d7c1f124f02e748",
       "actual": "9d7c1f124f02e748",
       "ok": true
+    },
+    {
+      "fixture": "real/BR_rec-1795847730443-challenge-3.json",
+      "battleId": "BR_rec-1795847730443-challenge-3",
+      "events": 26,
+      "expected": "45346c9a5a23d4ef",
+      "actual": "45346c9a5a23d4ef",
+      "ok": true,
+      "source": "real-server"
+    },
+    {
+      "fixture": "real/BR_rec-1795847806514-challenge-3.json",
+      "battleId": "BR_rec-1795847806514-challenge-3",
+      "events": 26,
+      "expected": "9fa894561d0253f4",
+      "actual": "9fa894561d0253f4",
+      "ok": true,
+      "source": "real-server"
     }
   ],
   "crossLanguage": {

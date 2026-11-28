@@ -5,7 +5,7 @@
     { "key": "battle.action_hard_cap", "value": 20000, "type": "int", "desc": "单场战斗行动次数兜底上限，防止非预期分支不终止" },
     { "key": "battle.trigger_depth_limit", "value": 3, "type": "int", "desc": "触发链深度上限：反击不能再触发反击" },
     { "key": "battle.scale", "value": 10000, "type": "int", "desc": "万分比基数" },
-    { "key": "battle.def_const", "value": 20000, "type": "long", "desc": "防御常数 K：减伤 = def/(def+K)。K 越大越难堆高减伤（物防法防共用同一个 K；拆分防御只是让两者能分别成长，减伤模型不变）。2026-10-15 评估：典型防御下减伤仅 3%~8%，防御几乎不影响胜负；改小会动全部伤害节奏，留待物法防配平下一轮（04 §9）" },
+    { "key": "battle.def_const", "value": 6000, "type": "long", "desc": "防御常数 K：减伤 = def/(def+K)。K 越大越难堆高减伤（物防法防共用同一个 K；拆分防御只是让两者能分别成长，减伤模型不变）。2026-11-28 按 1f-3 实测修：K=20000 时 1 级全卡池减伤仅 3.36%~5.80%、10/10 低于 10%，防御几乎不影响胜负；K=6000 时 1 级最低减伤约 10.4%（K=5000 为 12.23%，取偏保守值），让防御成为有效属性。此改动会改变全部伤害节奏与 checksum，需 MiniMax 复跑 BalanceSweep 与两道墙验收（04 §9）" },
     { "key": "battle.damage_variance_pct", "value": 500, "type": "int", "desc": "伤害浮动上限，万分比（500 = ±5%）" },
     { "key": "battle.crit_variance_pct", "value": 300, "type": "int", "desc": "暴击倍率浮动，万分比" },
     { "key": "battle.min_damage", "value": 1, "type": "long", "desc": "伤害下限，保证溢防时也能掉血" },

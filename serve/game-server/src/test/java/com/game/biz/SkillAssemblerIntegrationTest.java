@@ -308,7 +308,7 @@ class SkillAssemblerIntegrationTest {
 
         assertEquals(BuffSpec.T_DEBUFF, b.type);
         assertTrue(b.isDebuff());
-        assertEquals(-2000L, b.value, "减益的负值必须原样传下去，不能取绝对值");
+        assertEquals(-500L, b.value, "减益的负值必须原样传下去，不能取绝对值（E3 数值修复后为 -500）");
         assertEquals(BuffSpec.A_ATK, b.attr);
     }
 
