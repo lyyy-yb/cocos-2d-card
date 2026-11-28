@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-11-28T03:19:18.362Z",
+  "checkedAt": "2026-11-28T04:10:05.031Z",
   "ok": true,
   "candidate": {
-    "commit": "7a56d4888743175c596c618b650a9cc067c86b6f",
-    "branch": "1c-quality-lab",
+    "commit": "aed78b3740b4666126ef93cd840652e94aae215e",
+    "branch": "2c-lab-v2",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
     "sqlVersion": 14
@@ -13,31 +13,31 @@
     {
       "name": "snapshot-check",
       "ok": true,
-      "checkedAt": "2026-11-27T16:49:34.323Z",
+      "checkedAt": "2026-11-28T04:10:03.092Z",
       "missing": false
     },
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-28T03:19:17.167Z",
+      "checkedAt": "2026-11-28T04:10:03.844Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-28T03:19:17.352Z",
+      "checkedAt": "2026-11-28T04:10:04.052Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-28T03:19:17.776Z",
+      "checkedAt": "2026-11-28T04:10:04.447Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-28T03:19:17.956Z",
+      "checkedAt": "2026-11-28T04:10:04.617Z",
       "missing": false
     },
     {
@@ -92,6 +92,16 @@
     ],
     "manifestToolExists": true
   },
+  "cdnE2E": {
+    "status": "PASS",
+    "passed": 6,
+    "total": 6,
+    "manifestVersion": "0.15.0",
+    "manifestFiles": 29,
+    "totalSize": 6149338,
+    "reproduce": "cd app && CDN_E2E=1 npx vitest run tests/hotupdater-cdn.e2e.test.ts --reporter=json --outputFile=/tmp/hot-e2e.json",
+    "evidence": "lab/fixtures/release/cdn-hotupdate-e2e.json"
+  },
   "cdn": "http://8.145.55.171:8090（文档口径）",
   "rollbackSteps": [
     "保留上一版本 bundle 目录（0b-2 口径）",
@@ -100,7 +110,8 @@
   ],
   "knownIssues": [
     "客户端 web-mobile / Android 实际构建未在本演练中执行（Cocos 3.8.8 CLI 需编辑器环境）。",
-    "热更演练用路径分类与 manifest 规则判定，不上传真实 CDN；真实 E2E 由 Claude 在 0b-2 报告口径执行。"
+    "路径分类演练不上传 CDN；cdnE2E 是实验室对已发布 manifest 的独立验收，真正写入由 Claude W2 负责。",
+    "客户端 12 单位 60FPS 数据仍为 NO_DATA，等 Claude B4 采样回传。"
   ],
   "reproduce": "node lab/runners/release/release-runner.cjs"
 }
