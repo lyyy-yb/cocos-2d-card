@@ -1,6 +1,10 @@
 package com.game.config;
 
+import com.game.sim.BuffSpec;
+import com.game.sim.ConditionSpec;
+import com.game.sim.SkillSpec;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -31,14 +35,28 @@ import java.util.regex.Pattern;
  */
 public final class ConfigValidator {
 
+    /** 警告走日志：加载器只拦错误，警告不拦启动，但得让人看见。 */
+    private static final System.Logger LOG = System.getLogger(ConfigValidator.class.getName());
+
     /** 技能类型：给玩家看的分类。ATTACK 只允许出现在引擎内置技能上。 */
     private static final Set<String> SKILL_TYPES = Set.of("ACTIVE", "PASSIVE", "ATTACK");
-    private static final Set<String> EFFECT_TYPES =
-            Set.of("DAMAGE", "HEAL", "BUFF", "DEBUFF", "DISPEL", "REVIVE");
     private static final Set<String> BUFF_TYPES = Set.of("BUFF", "DEBUFF");
 
-    /** 伤害类型（待拍板 #17）：物理打物防，法术打法防。写在技能上。 */
+    /**
+     * 伤害类型（待拍板 #17）：物理打物防，法术打法防。写在技能上。
+     *
+     * <p>技能级只认这两个：引擎按<b>技能级</b> damageType 决定打哪面防，
+     * 这里多放一个值，"打哪面防"就成了两义。真实伤害走<b>效果级</b>的
+     * {@code effects[].damageType = "TRUE"} 或 {@code trueDamage}，不影响技能级的选择。
+     */
     private static final Set<String> DAMAGE_TYPES = Set.of("PHYSICAL", "MAGIC");
+
+    /**
+     * 效果级伤害类型：多一个 TRUE（真实伤害，无视防御与护盾）。
+     *
+     * <p>它只写在 {@code effects[]} 上，是效果级覆盖，不改技能级的"打哪面防"。
+     */
+    private static final Set<String> EFFECT_DAMAGE_TYPES = Set.of("PHYSICAL", "MAGIC", "TRUE");
 
     /**
      * 九宫格目标类型（01 §3.3），与引擎 {@code SkillSpec.TARGET_TYPES} 保持一致——
@@ -48,15 +66,21 @@ public final class ConfigValidator {
      * <p>{@code ENEMY_ROW} 不在其中：「行」在九宫格里有歧义（横向一行还是纵向一列），
      * 01 号文档已判定为旧值并要求 M1 统一成 {@code ENEMY_FRONT_RANK}，这里显式拦掉。
      */
-    private static final Set<String> TARGET_TYPES = Set.of(
-            "ENEMY_SINGLE", "ENEMY_FRONT_RANK", "ENEMY_BACK_RANK", "ENEMY_LANE",
-            "ENEMY_CROSS", "ENEMY_ALL", "ENEMY_LOWEST_HP", "ENEMY_RANDOM",
-            "ALLY_ALL", "ALLY_LOWEST_HP",
-            "SELF");
+    private static final List<String> TARGET_TYPES = SkillSpec.TARGET_TYPES;
 
-    /** 触发事件（02 §4.2）。主动与被动共用一套，引擎只认这个。 */
-    private static final Set<String> TRIGGER_EVENTS = Set.of(
-            "TURN_READY", "BATTLE_START", "ROUND_START", "ON_HIT", "HP_BELOW", "ALLY_DEAD");
+    /**
+     * 触发事件（02 §4.2，v2 扩到 15 种）。主动与被动共用一套，引擎只认这个。
+     *
+     * <p>{@code ON_HIT} 是 {@code ON_DEAL_DAMAGE} 的旧名（别名），仍放行但给 WARN。
+     */
+    private static final List<String> TRIGGER_EVENTS = SkillSpec.TRIGGERS;
+
+    /**
+     * 效果类型（v2 的 10 种 + {@code BUFF / DEBUFF} 两个旧名）。
+     *
+     * <p>旧名仍放行但给 WARN：新配置一律写 {@code ADD_BUFF}，正负由 buff 行的 type 决定。
+     */
+    private static final List<String> EFFECT_TYPES = SkillSpec.EFFECT_TYPES;
 
     /** 单技能效果数上限（04 §2.4）。数组本身无上限，但客户端表现放不下更多。 */
     private static final int MAX_EFFECTS_PER_SKILL = 12;
@@ -79,9 +103,59 @@ public final class ConfigValidator {
         ALLOWED_CJK_VALUES = Set.copyOf(s);
     }
 
-    /** 返回错误列表，空列表代表校验通过。{@code version} 可为 null（跳过行数核对）。 */
+    /**
+     * 校验结果：<b>错误</b>与<b>警告</b>分开。
+     *
+     * <p>分开的理由：警告是"这版配置还能用，但这里该改"（比如旧名 {@code ON_HIT} /
+     * {@code BUFF}），错误是"这份配置不能上线"。把两者混在一个列表里，
+     * 加载器就只能把警告也当成致命问题——于是大家索性不报警告。
+     */
+    public static final class Result {
+        private final List<String> errors;
+        private final List<String> warnings;
+
+        Result(List<String> errors, List<String> warnings) {
+            this.errors = List.copyOf(errors);
+            this.warnings = List.copyOf(warnings);
+        }
+
+        /** 错误列表，空列表代表校验通过。 */
+        public List<String> errors() {
+            return errors;
+        }
+
+        /** 警告列表，空列表代表没有待迁移的旧写法。 */
+        public List<String> warnings() {
+            return warnings;
+        }
+    }
+
+    /**
+     * 返回错误列表，空列表代表校验通过。{@code version} 可为 null（跳过行数核对）。
+     *
+     * <p>警告会打到日志里：加载器只认错误，警告不拦启动，但得让人看见。
+     */
     public List<String> validate(SharedConfig cfg, ConfigVersion version) {
+        Result result = validateAll(cfg, version);
+        for (String w : result.warnings()) {
+            LOG.log(System.Logger.Level.WARNING, "配置表警告：{0}", w);
+        }
+        return result.errors();
+    }
+
+    /** 只要警告（例如想知道"还有哪些旧写法待迁移"）。 */
+    public List<String> warnings(SharedConfig cfg) {
+        return validateAll(cfg, null).warnings();
+    }
+
+    /**
+     * 完整校验：一次跑完，错误与警告都收齐。
+     *
+     * <p>{@code version} 可为 null（跳过行数核对）。
+     */
+    public Result validateAll(SharedConfig cfg, ConfigVersion version) {
         List<String> errors = new ArrayList<>();
+        List<String> warnings = new ArrayList<>();
 
         if (cfg.configVersion() == null || cfg.configVersion().isBlank()) {
             errors.add("version.json: configVersion 不能为空");
@@ -104,8 +178,8 @@ public final class ConfigValidator {
 
         validateConsts(errors, cfg);
         validateTerms(errors, cfg);
-        validateBuffs(errors, cfg);
-        validateSkills(errors, cfg);
+        validateBuffs(errors, warnings, cfg);
+        validateSkills(errors, warnings, cfg);
         validatePersons(errors, cfg);
         validateRoles(errors, cfg);
         validateGrowthCurve(errors, cfg);
@@ -120,7 +194,7 @@ public final class ConfigValidator {
         if (cfg.roles().isEmpty()) {
             errors.add("role.json: 至少要有 1 个武将");
         }
-        return errors;
+        return new Result(errors, warnings);
     }
 
     /**
@@ -206,7 +280,7 @@ public final class ConfigValidator {
      * 报出一句看不懂的栈，而不是「historyTag 缺失」这样能直接改表的错误。
      * 校验器的职责就是在坏数据面前稳定地给出可执行的提示，它自己不能是坏数据受害者。
      */
-    private static boolean oneOf(Set<String> allowed, String value) {
+    private static boolean oneOf(Collection<String> allowed, String value) {
         return value != null && !value.isBlank() && allowed.contains(value);
     }
 
@@ -493,7 +567,7 @@ public final class ConfigValidator {
         }
     }
 
-    private void validateBuffs(List<String> errors, SharedConfig cfg) {
+    private void validateBuffs(List<String> errors, List<String> warnings, SharedConfig cfg) {
         for (BuffDef b : cfg.buffs().values()) {
             String at = "buff id=" + b.id();
             if (b.id() <= 0) {
@@ -510,13 +584,123 @@ public final class ConfigValidator {
             if (b.rounds() <= 0) {
                 errors.add(at + ": rounds 必须为正数，增益/减益不能持续 0 回合");
             }
-            if (b.value() == 0) {
-                errors.add(at + ": value 为 0，这个 buff 不产生任何效果");
+            validateBuffModifiers(errors, at, b);
+            validateBuffStates(errors, at, b);
+            validateBuffPolicy(errors, at, b);
+            validateBuffTick(errors, at, b);
+            if (!buffHasEffect(b)) {
+                errors.add(at + ": 这个 buff 不产生任何效果（既没有非零属性修正，也没有状态标记，也没有 tick）");
             }
         }
     }
 
-    private void validateSkills(List<String> errors, SharedConfig cfg) {
+    /**
+     * 属性修正表校验。
+     *
+     * <p>attr <b>大小写敏感</b>：写 {@code ATK} 而引擎认的是 {@code atk}，
+     * 拼错的后果是"这个 buff 没效果"而不是报错——最难查的一类配置事故。
+     */
+    private void validateBuffModifiers(List<String> errors, String at, BuffDef b) {
+        if (b.modifiers() == null || b.modifiers().isEmpty()) {
+            // 老写法：只有 attr + value。attr 不填不算错——纯状态 buff 与 DOT / HOT buff
+            // 本来就没有属性修正，"这条 buff 有没有效果"由 buffHasEffect 统一判定。
+            if (!isBlank(b.attr()) && !BuffSpec.ATTRS.contains(b.attr())) {
+                errors.add(at + ": attr 非法 " + b.attr() + "，合法取值 " + BuffSpec.ATTRS
+                        + "（大小写敏感，写 ATK 会静默不生效）");
+            }
+            return;
+        }
+        for (int i = 0; i < b.modifiers().size(); i++) {
+            BuffDef.Modifier m = b.modifiers().get(i);
+            String mat = at + " modifiers[" + i + "]";
+            if (m == null) {
+                errors.add(mat + ": 空条目");
+                continue;
+            }
+            if (isBlank(m.attr())) {
+                errors.add(mat + ": attr 不能为空");
+            } else if (!BuffSpec.ATTRS.contains(m.attr())) {
+                errors.add(mat + ": attr 非法 " + m.attr() + "，合法取值 " + BuffSpec.ATTRS
+                        + "（大小写敏感，写 ATK 会静默不生效）");
+            }
+            if (isBlank(m.mode())) {
+                errors.add(mat + ": mode 不能为空，合法取值 " + BuffSpec.MODIFIER_MODES);
+            } else if (!BuffSpec.MODIFIER_MODES.contains(m.mode())) {
+                errors.add(mat + ": mode 非法 " + m.mode() + "，合法取值 " + BuffSpec.MODIFIER_MODES);
+            }
+        }
+    }
+
+    /** 状态标记校验（12 种白名单）。 */
+    private void validateBuffStates(List<String> errors, String at, BuffDef b) {
+        if (b.states().isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < b.states().size(); i++) {
+            String s = b.states().get(i);
+            if (isBlank(s)) {
+                errors.add(at + " state[" + i + "]: 不能为空");
+            } else if (!BuffSpec.STATES.contains(s)) {
+                errors.add(at + " state[" + i + "]: 未知状态标记 " + s
+                        + "，合法取值 " + BuffSpec.STATES);
+            }
+        }
+    }
+
+    /** 叠加策略与叠加上限。 */
+    private void validateBuffPolicy(List<String> errors, String at, BuffDef b) {
+        if (!isBlank(b.refreshPolicy()) && !BuffSpec.REFRESH_POLICIES.contains(b.refreshPolicy())) {
+            errors.add(at + ": refreshPolicy 非法 " + b.refreshPolicy()
+                    + "，合法取值 " + BuffSpec.REFRESH_POLICIES);
+        }
+        if (b.maxStacks() != null && b.maxStacks() < 1) {
+            errors.add(at + ": maxStacks 必须 >= 1，实际 " + b.maxStacks());
+        }
+        if (b.maxStacks() != null && b.maxStacks() > 1 && !b.stackable()) {
+            errors.add(at + ": stackable=false 却配了 maxStacks=" + b.maxStacks()
+                    + "，不可叠的 buff 层数一律按 1 算，这条配置只会让人以为它能叠");
+        }
+        if (!isBlank(b.dotSchool()) && !BuffSpec.DOT_SCHOOLS.contains(b.dotSchool())) {
+            errors.add(at + ": dotSchool 非法 " + b.dotSchool()
+                    + "，合法取值 " + BuffSpec.DOT_SCHOOLS);
+        }
+    }
+
+    /** tick（DOT / HOT）校验。 */
+    private void validateBuffTick(List<String> errors, String at, BuffDef b) {
+        if (b.tick() == null) {
+            return;
+        }
+        if (isBlank(b.tick().onRound())) {
+            errors.add(at + " tick.onRound: 不能为空，合法取值 " + BuffSpec.TICK_TIMES);
+        } else if (!BuffSpec.TICK_TIMES.contains(b.tick().onRound())) {
+            errors.add(at + " tick.onRound: 非法 " + b.tick().onRound()
+                    + "，合法取值 " + BuffSpec.TICK_TIMES);
+        }
+        if (b.tick().effectId() <= 0) {
+            errors.add(at + " tick.effectId: 必须为正数，实际 " + b.tick().effectId());
+        }
+    }
+
+    /** 这条 buff 是否至少有一处实际效果。 */
+    private static boolean buffHasEffect(BuffDef b) {
+        if (b.modifiers() != null) {
+            for (BuffDef.Modifier m : b.modifiers()) {
+                if (m != null && m.value() != 0L) {
+                    return true;
+                }
+            }
+        }
+        if (!b.states().isEmpty()) {
+            return true;
+        }
+        if (b.tick() != null) {
+            return true;
+        }
+        return b.value() != 0L;
+    }
+
+    private void validateSkills(List<String> errors, List<String> warnings, SharedConfig cfg) {
         for (SkillDef s : cfg.skills().values()) {
             String at = "skill id=" + s.id();
             if (s.id() <= 0) {
@@ -533,11 +717,14 @@ public final class ConfigValidator {
             if (s.cooldown() < 0) {
                 errors.add(at + ": cooldown 不能为负");
             }
-            validateTrigger(errors, at, s);
+            validateTrigger(errors, warnings, at, s);
             validateTarget(errors, at, s);
 
             if (s.cooldown() > 0 && s.builtIn()) {
                 errors.add(at + ": 引擎内置技能不应有冷却回合");
+            }
+            if (s.energyCost() != null && s.energyCost() < 0) {
+                errors.add(at + ": energyCost 不能为负，实际 " + s.energyCost());
             }
 
             if (s.effects() == null || s.effects().isEmpty()) {
@@ -548,7 +735,7 @@ public final class ConfigValidator {
                 errors.add(at + ": effects 有 " + s.effects().size() + " 条，超过上限 "
                         + MAX_EFFECTS_PER_SKILL + "，客户端表现放不下");
             }
-            validateEffects(errors, at, s, cfg);
+            validateEffects(errors, warnings, at, s, cfg);
         }
     }
 
@@ -556,7 +743,8 @@ public final class ConfigValidator {
      * 触发条件校验。引擎不看 slotType，只看 trigger——所以这里查的是「这个技能
      * 靠什么被触发」这件事本身自洽不自洽。
      */
-    private void validateTrigger(List<String> errors, String at, SkillDef s) {
+    private void validateTrigger(List<String> errors, List<String> warnings,
+                                   String at, SkillDef s) {
         SkillDef.Trigger t = s.trigger();
         if (t == null || isBlank(t.on())) {
             errors.add(at + ": trigger.on 不能为空，主动被动都要写明触发时机");
@@ -565,6 +753,11 @@ public final class ConfigValidator {
         if (!TRIGGER_EVENTS.contains(t.on())) {
             errors.add(at + ": trigger.on 未知事件 " + t.on() + "，可选 " + TRIGGER_EVENTS);
             return;
+        }
+        if (SkillSpec.ON_HIT.equals(t.on())) {
+            warnings.add(at + ": trigger.on=ON_HIT 是旧名，引擎内部只认 "
+                    + SkillSpec.ON_DEAL_DAMAGE + "（装配期已归一化），新配置请直接写 "
+                    + SkillSpec.ON_DEAL_DAMAGE);
         }
 
         boolean activeSlot = "ACTIVE".equals(s.slotType());
@@ -590,6 +783,17 @@ public final class ConfigValidator {
                         + "否则每回合都会触发，濒死爆发会变成常驻增益");
             }
         }
+        if (SkillSpec.ON_ALLY_HP_BELOW.equals(t.on())
+                && (t.pct() == null || t.pct() <= 0 || t.pct() > 10000)) {
+            errors.add(at + ": ALLY_HP_BELOW 必须带 pct（血量阈值），实际 " + t.pct()
+                    + "；没有阈值就没法判断「友方血量低于多少」");
+        }
+        if (t.pct() != null
+                && !SkillSpec.ON_HP_BELOW.equals(t.on())
+                && !SkillSpec.ON_ALLY_HP_BELOW.equals(t.on())) {
+            errors.add(at + ": trigger=" + t.on() + " 不该带 pct=" + t.pct()
+                    + "（只有 HP_BELOW / ALLY_HP_BELOW 用血量阈值）");
+        }
     }
 
     private void validateTarget(List<String> errors, String at, SkillDef s) {
@@ -607,12 +811,19 @@ public final class ConfigValidator {
         }
     }
 
-    private void validateEffects(List<String> errors, String at, SkillDef s, SharedConfig cfg) {
+    private void validateEffects(List<String> errors, List<String> warnings,
+                                   String at, SkillDef s, SharedConfig cfg) {
         boolean hasDamage = false;
         for (SkillDef.Effect e : s.effects()) {
             if (!oneOf(EFFECT_TYPES, e.type())) {
-                errors.add(at + ": 未知效果类型 " + e.type());
+                errors.add(at + ": 未知效果类型 " + e.type()
+                        + "，合法取值 " + EFFECT_TYPES);
                 continue;
+            }
+            if (SkillSpec.E_BUFF.equals(e.type()) || SkillSpec.E_DEBUFF.equals(e.type())) {
+                warnings.add(at + ": effects[].type=" + e.type() + " 是旧名，"
+                        + "新配置请写 " + SkillSpec.E_ADD_BUFF
+                        + "（正负由 buff 行的 type 决定）");
             }
             checkNoLiteralText(errors, at, "effects[].type", e.type());
             checkNoLiteralText(errors, at, "effects[].attr", e.attr());
@@ -632,13 +843,126 @@ public final class ConfigValidator {
             if ("HEAL".equals(e.type()) && e.coef() <= 0) {
                 errors.add(at + ": HEAL 的 coef 必须为正数");
             }
-            if (("BUFF".equals(e.type()) || "DEBUFF".equals(e.type()))
-                    && !cfg.buffs().containsKey(e.buffId())) {
+            if (isBuffEffect(e.type()) && !cfg.buffs().containsKey(e.buffId())) {
                 errors.add(at + ": 引用了不存在的 buffId=" + e.buffId());
             }
+            validateEffectEnums(errors, at, e);
+            validateCondTree(errors, at, e.condTree());
+            validateNewEffectFields(errors, at, e);
         }
         if (!hasDamage && !oneOf(DAMAGE_TYPES, s.damageType())) {
             errors.add(at + ": damageType 必须是 " + DAMAGE_TYPES + "，实际 " + s.damageType());
+        }
+    }
+
+    /** 挂 buff 的三种写法（ADD_BUFF 与两个旧名）都要核对 buffId。 */
+    private static boolean isBuffEffect(String type) {
+        return SkillSpec.E_ADD_BUFF.equals(type)
+                || SkillSpec.E_BUFF.equals(type)
+                || SkillSpec.E_DEBUFF.equals(type);
+    }
+
+    /** 效果级枚举：基数属性 / 效果级伤害类型 / 多段分配 / 复活方式。 */
+    private void validateEffectEnums(List<String> errors, String at, SkillDef.Effect e) {
+        if (!isBlank(e.attr()) && !SkillSpec.ATTRS.contains(e.attr())) {
+            errors.add(at + ": effects[].attr 非法 " + e.attr() + "，合法取值 " + SkillSpec.ATTRS);
+        }
+        if (!isBlank(e.damageType()) && !EFFECT_DAMAGE_TYPES.contains(e.damageType())) {
+            errors.add(at + ": effects[].damageType 非法 " + e.damageType()
+                    + "，合法取值 " + EFFECT_DAMAGE_TYPES);
+        }
+        if (!isBlank(e.segmentSplit()) && !SkillSpec.SEGMENT_SPLITS.contains(e.segmentSplit())) {
+            errors.add(at + ": effects[].segmentSplit 非法 " + e.segmentSplit()
+                    + "，合法取值 " + SkillSpec.SEGMENT_SPLITS);
+        }
+        if (!isBlank(e.reviveMode()) && !SkillSpec.REVIVE_MODES.contains(e.reviveMode())) {
+            errors.add(at + ": effects[].reviveMode 非法 " + e.reviveMode()
+                    + "，合法取值 " + SkillSpec.REVIVE_MODES);
+        }
+        if (e.segments() != null && e.segments() < 1) {
+            errors.add(at + ": effects[].segments 必须 >= 1，实际 " + e.segments());
+        }
+    }
+
+    /**
+     * 条件表达式树校验。
+     *
+     * <p>条件树是 v2 取代 v1 字符串条件的新写法：叶子节点的 type 决定它读哪个参数，
+     * 组合节点的 op 决定子节点怎么合。两者拼错都会让这条效果"永远不生效"，
+     * 而现象是「这个技能好像没效果」——所以必须在导表期拦住。
+     */
+    private void validateCondTree(List<String> errors, String at, SkillDef.Effect.Cond c) {
+        if (c == null) {
+            return;
+        }
+        if (!isBlank(c.op())) {
+            if (!ConditionSpec.OPS.contains(c.op())) {
+                errors.add(at + ": effects[].condTree.op 非法 " + c.op()
+                        + "，合法取值 " + ConditionSpec.OPS);
+            }
+            if (c.children() == null || c.children().isEmpty()) {
+                errors.add(at + ": effects[].condTree.op=" + c.op() + " 但没有 children");
+            } else {
+                for (SkillDef.Effect.Cond child : c.children()) {
+                    validateCondTree(errors, at, child);
+                }
+            }
+            return;
+        }
+        if (isBlank(c.type())) {
+            errors.add(at + ": effects[].condTree 既没有 op 也没有 type");
+            return;
+        }
+        if (!ConditionSpec.TYPES.contains(c.type())) {
+            errors.add(at + ": effects[].condTree.type 非法 " + c.type()
+                    + "，合法取值 " + ConditionSpec.TYPES);
+        }
+        if (!isBlank(c.target()) && !ConditionSpec.TARGETS.contains(c.target())) {
+            errors.add(at + ": effects[].condTree.target 非法 " + c.target()
+                    + "，合法取值 " + ConditionSpec.TARGETS);
+        }
+        if (ConditionSpec.HAS_STATE.equals(c.type())
+                && (isBlank(c.state()) || !BuffSpec.STATES.contains(c.state()))) {
+            errors.add(at + ": effects[].condTree.state 非法 " + c.state()
+                    + "，合法取值 " + BuffSpec.STATES);
+        }
+    }
+
+    /** v2 新增的 5 种效果各有必填字段，缺一个就没法执行。 */
+    private void validateNewEffectFields(List<String> errors, String at, SkillDef.Effect e) {
+        String type = SkillSpec.normalizeEffect(e.type());
+        switch (type) {
+            case SkillSpec.E_SHIELD -> {
+                if (isBlank(e.attr())) {
+                    errors.add(at + ": SHIELD 效果缺少 attr（护盾基数）");
+                }
+                if (e.coef() <= 0) {
+                    errors.add(at + ": SHIELD 效果的 coef 必须为正数");
+                }
+            }
+            case SkillSpec.E_ENERGY -> {
+                if (e.energyDelta() == null || e.energyDelta() == 0) {
+                    errors.add(at + ": ENERGY 效果必须配 energyDelta（正增负减）");
+                }
+            }
+            case SkillSpec.E_SWAP_POS -> {
+                if (isBlank(e.targetA()) || isBlank(e.targetB())) {
+                    errors.add(at + ": SWAP_POS 效果必须同时配 targetA 与 targetB");
+                }
+            }
+            case SkillSpec.E_PUSH_BAR -> {
+                if (e.barDeltaPct() == null || e.barDeltaPct() == 0L) {
+                    errors.add(at + ": PUSH_BAR 效果必须配 barDeltaPct（正 = 前进）");
+                }
+            }
+            case SkillSpec.E_ALTERNATE -> {
+                if (e.reservePos() == null || e.reservePos() <= 0) {
+                    errors.add(at + ": ALTERNATE 效果必须配 reservePos（替补位）");
+                }
+            }
+            default -> {
+                // 其余效果类型没有额外必填字段。
+            }
         }
     }
 

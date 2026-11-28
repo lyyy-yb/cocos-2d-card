@@ -1,0 +1,49 @@
+{
+  "lab": {
+    "branch": "1c-quality-lab",
+    "createdAt": "2026-11-28T00:40:00+08:00",
+    "baselineRef": "origin/0b-client",
+    "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+    "baselineNote": "0b-client 已合并 0a-gateway 第三批；第四批服务端修复 d8fd31e 尚未合入该分支。",
+    "serverLineCommit": "d8fd31ea9a5c88506bf833121119b0754a21cbad",
+    "serverLineBranch": "0a-gateway"
+  },
+  "originReality": {
+    "url": "E:/youxi/sanguo",
+    "branches": ["main"],
+    "note": "game 仓库的 origin 实际指向只读旧项目，没有 0b-client。按任务书语义，origin/0b-client 引用从 E:/youxiworkspace/game-client 显式 fetch 得到；禁止向该 origin 推送。"
+  },
+  "versions": {
+    "configVersion": "0.19.0",
+    "clientVersion": "0.15.0",
+    "sqlVersion": 12,
+    "minClientVersion": "0.1.0",
+    "versionFileVersion": 20,
+    "fixtureDumpConfigVersion": "0.2.0",
+    "note": "build/battle-report.json 的战报样例由 version-baseline.json 口径生成（configVersion=0.2.0），与当前 shared-config/version.json 的 0.19.0 不同；这是实验室快照的已知差异，不作为版本闸门失败。"
+  },
+  "contractSources": {
+    "protoCount": 14,
+    "protoDir": "protocol/",
+    "tsGenerated": ["protocol/ts/net.js", "protocol/ts/net.d.ts"],
+    "javaGenerated": "serve/protocol/target/generated-sources/protobuf/java（构建产物，未纳入快照；以 proto + TS 产物为准）",
+    "tsSnapshotSha256": {
+      "net.js": "cab1132d54c8e44668dfb3bdb20b89a3",
+      "net.d.ts": "见 lab/contracts/manifest.json"
+    }
+  },
+  "gates": {
+    "proto": "bash scripts/check-proto.sh",
+    "server": "cd serve && JAVA_HOME='/c/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot' mvn clean test",
+    "client": "cd app && npm test",
+    "serverCi": "bash scripts/ci.sh",
+    "clientE2e": "cd app && WS_E2E=1 npx vitest run tests/ws-rest-parity.e2e.test.ts",
+    "labSnapshot": "node lab/contracts/verify-snapshot.cjs",
+    "labAll": "node lab/runners/run-all.cjs"
+  },
+  "environment": {
+    "node": "v22.22.2（全局 WebSocket 可用；TypeScript 类型剥离可直接 import BattleChecksum.ts）",
+    "dependencies": "实验室脚本零新增依赖；protobufjs/long 从 protocol/node_modules 解析；webSocket 用 Node 全局实现。",
+    "mysql": "服务端门禁需要本机 MySQL；M1/M2 实验室脚本不依赖 MySQL。"
+  }
+}

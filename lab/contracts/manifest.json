@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-11-27T16:43:12.709Z",
+  "generator": "lab/contracts/generate-manifest.cjs",
+  "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+  "files": [
+    {
+      "kind": "proto",
+      "path": "protocol/auth.proto",
+      "sha256": "50a102ddf3c9dbd5d673062674d9cefab610f001b295a18169447a79fbbd4c88",
+      "bytes": 2791,
+      "snapshot": "lab/contracts/proto-snapshot/auth.proto",
+      "snapshotSha256": "50a102ddf3c9dbd5d673062674d9cefab610f001b295a18169447a79fbbd4c88",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/battle.proto",
+      "sha256": "c257b13f4ec2b1a79df2a2fea0256abc10ad4481e5853c756d9c2b44d3848d48",
+      "bytes": 4985,
+      "snapshot": "lab/contracts/proto-snapshot/battle.proto",
+      "snapshotSha256": "c257b13f4ec2b1a79df2a2fea0256abc10ad4481e5853c756d9c2b44d3848d48",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/card.proto",
+      "sha256": "3f96089e792b83ea9c936c7af9a2455a1a4d2b8e77b3cf79957ac829b804d817",
+      "bytes": 1000,
+      "snapshot": "lab/contracts/proto-snapshot/card.proto",
+      "snapshotSha256": "3f96089e792b83ea9c936c7af9a2455a1a4d2b8e77b3cf79957ac829b804d817",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/error.proto",
+      "sha256": "dbede63131866d4c9a3f430e79bad3120360a536c18ebaa60c5f0b3ac52c7f2a",
+      "bytes": 1231,
+      "snapshot": "lab/contracts/proto-snapshot/error.proto",
+      "snapshotSha256": "dbede63131866d4c9a3f430e79bad3120360a536c18ebaa60c5f0b3ac52c7f2a",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/formation.proto",
+      "sha256": "dc31f740e1e891d737efd430a972a7822b7860c4422e613c4253d33a1fd46619",
+      "bytes": 1006,
+      "snapshot": "lab/contracts/proto-snapshot/formation.proto",
+      "snapshotSha256": "dc31f740e1e891d737efd430a972a7822b7860c4422e613c4253d33a1fd46619",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/frame.proto",
+      "sha256": "e7c79417364d56e92537b8d0ae623e2ff1974ee3e50010bad7b5cb8af32724fa",
+      "bytes": 1074,
+      "snapshot": "lab/contracts/proto-snapshot/frame.proto",
+      "snapshotSha256": "e7c79417364d56e92537b8d0ae623e2ff1974ee3e50010bad7b5cb8af32724fa",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/gacha.proto",
+      "sha256": "2b6f7c746506ac61153158599657fba0e2fdb4eadedb2658edfc2cccb8a63e9d",
+      "bytes": 1623,
+      "snapshot": "lab/contracts/proto-snapshot/gacha.proto",
+      "snapshotSha256": "2b6f7c746506ac61153158599657fba0e2fdb4eadedb2658edfc2cccb8a63e9d",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/guide.proto",
+      "sha256": "f7fe657092d355a07bfe3d905bc5eee1be30079f2dfb8cb2c68682e60533590f",
+      "bytes": 1084,
+      "snapshot": "lab/contracts/proto-snapshot/guide.proto",
+      "snapshotSha256": "f7fe657092d355a07bfe3d905bc5eee1be30079f2dfb8cb2c68682e60533590f",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/idle.proto",
+      "sha256": "95dcafa5326a8439a142d47b097fe5464f39c89154974609829485b229139d83",
+      "bytes": 1554,
+      "snapshot": "lab/contracts/proto-snapshot/idle.proto",
+      "snapshotSha256": "95dcafa5326a8439a142d47b097fe5464f39c89154974609829485b229139d83",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/misc.proto",
+      "sha256": "7012f62b33eee9ae9c3ccd920862968f23deee14163a99edb03fc7918b63df4b",
+      "bytes": 806,
+      "snapshot": "lab/contracts/proto-snapshot/misc.proto",
+      "snapshotSha256": "7012f62b33eee9ae9c3ccd920862968f23deee14163a99edb03fc7918b63df4b",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/player.proto",
+      "sha256": "5317d3212a6d7120d93f88dc700fb128069941a1c0a04f31eb60d332126682b8",
+      "bytes": 4062,
+      "snapshot": "lab/contracts/proto-snapshot/player.proto",
+      "snapshotSha256": "5317d3212a6d7120d93f88dc700fb128069941a1c0a04f31eb60d332126682b8",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/push.proto",
+      "sha256": "bfe3116e7df97561b5907d51be41a242e3080d03c54c4577c356383bc23f3a53",
+      "bytes": 875,
+      "snapshot": "lab/contracts/proto-snapshot/push.proto",
+      "snapshotSha256": "bfe3116e7df97561b5907d51be41a242e3080d03c54c4577c356383bc23f3a53",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/stage.proto",
+      "sha256": "915f2ae75d4c70f0df2067071c14b8ff0803eaa854f9e6904eed828a4599620d",
+      "bytes": 650,
+      "snapshot": "lab/contracts/proto-snapshot/stage.proto",
+      "snapshotSha256": "915f2ae75d4c70f0df2067071c14b8ff0803eaa854f9e6904eed828a4599620d",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/task.proto",
+      "sha256": "9bd4b2e54b670e306b41c93ba488e29179fb431e031132bddb6a6720b1d8dc6e",
+      "bytes": 1304,
+      "snapshot": "lab/contracts/proto-snapshot/task.proto",
+      "snapshotSha256": "9bd4b2e54b670e306b41c93ba488e29179fb431e031132bddb6a6720b1d8dc6e",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "generated-ts",
+      "path": "protocol/ts/net.js",
+      "sha256": "4369695383267524032444e05a930d812e8c4b918ec7195e8e23268af8b7d892",
+      "bytes": 1486919,
+      "snapshot": "lab/contracts/generated/ts/net.js",
+      "snapshotSha256": "4369695383267524032444e05a930d812e8c4b918ec7195e8e23268af8b7d892",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "generated-ts",
+      "path": "protocol/ts/net.d.ts",
+      "sha256": "cf273a43c2733e986e9d12815a8f5bbc454c08c0a004ac789f38a097a8c1bd62",
+      "bytes": 455359,
+      "snapshot": "lab/contracts/generated/ts/net.d.ts",
+      "snapshotSha256": "cf273a43c2733e986e9d12815a8f5bbc454c08c0a004ac789f38a097a8c1bd62",
+      "snapshotMatches": true
+    },
+    {
+      "kind": "client-contract",
+      "path": "app/assets/scripts/net/codec/Codec.ts",
+      "sha256": "59ffe47f382ae963f762b3c5a06aad8a2aec6900846283a2a67b66c5365f6406",
+      "bytes": 25024
+    },
+    {
+      "kind": "client-contract",
+      "path": "app/assets/scripts/net/protocol/Cmd.ts",
+      "sha256": "855111c540c567ddc57c7e923cead7f332435b39456a4780b521699c97339a18",
+      "bytes": 1695
+    },
+    {
+      "kind": "client-contract",
+      "path": "app/assets/scripts/battle/BattleChecksum.ts",
+      "sha256": "e5279e896f97ecb15d8f1c11ff703b15a7e1e8831445b8679a22b26cc99d8f8c",
+      "bytes": 4425
+    },
+    {
+      "kind": "contract-table",
+      "path": "doc/reports/0a-5-cmd-分配表.md",
+      "sha256": "dae3367c6f452f072e5d427a5aa196bb6b5d1563d9cb62f997e43a79bebe8df4",
+      "bytes": 5257
+    },
+    {
+      "kind": "version",
+      "path": "shared-config/version.json",
+      "sha256": "73254b525da3592ee0744868ae6bfdca059946f04df2d49da5231d57933f098d",
+      "bytes": 1355
+    }
+  ]
+}

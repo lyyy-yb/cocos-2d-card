@@ -1,7 +1,7 @@
 package com.game.sim;
 
 /**
- * 一名参战单位的**开战快照**（不可变）。
+ * 一名参战单位的<b>开战快照</b>（不可变）。
  *
  * <p>这既是模拟器的输入，也是客户端绘制战场画面的唯一依据。客户端不查配置、不算属性，
  * 拿到的就是这份快照，所以这里多一个字段，客户端就少一次「自己去猜」的场合。
@@ -37,11 +37,21 @@ public final class UnitDef {
      */
     public final String damageType;
 
+    /** 命中加成，万分比。命中判定：hitChance = 10000 + hit - dodge。 */
+    public final long hit;
+    /** 闪避加成，万分比。 */
+    public final long dodge;
+
+    /** 单位类型：0 武将 / 1 君主 / 2 怪 / 3 神兵 / 4 神龙 / 5 美人。 */
+    public final int unitType;
+    /** 特殊位：10 神兵 / 22 神龙 / 23 美人 / 11 替补 / 0 无。 */
+    public final int specialPos;
+
     /**
      * 该单位携带的技能 id（固定 4 槽，与 role.json 的 skills 数组对应）。
      *
      * <p>冷却、触发次数等运行时状态不在这里——它们由 {@link BattleEngine} 用下标数组管理。
-     * 这里只放<b>不变的</b>部分，保持 {@code UnitDef} 仍是不可变快照。
+     * 这里只放<b>不变的</b>部分，保持 {@link UnitDef} 仍是不可变快照。
      * 没有技能时为 {@code null}（不是空数组，避免每个调用方都要判两种情况）。
      */
     public final int[] skillIds;
@@ -59,6 +69,10 @@ public final class UnitDef {
         this.critDmg = b.critDmg;
         this.atkCoef = b.atkCoef;
         this.damageType = b.damageType;
+        this.hit = b.hit;
+        this.dodge = b.dodge;
+        this.unitType = b.unitType;
+        this.specialPos = b.specialPos;
         this.skillIds = b.skillIds == null ? null : b.skillIds.clone();
     }
 
@@ -90,6 +104,10 @@ public final class UnitDef {
         private long critDmg = 5000;
         private long atkCoef = 10000;
         private String damageType = DamageType.PHYSICAL;
+        private long hit;
+        private long dodge;
+        private int unitType;
+        private int specialPos;
         private int[] skillIds;
 
         /** 伤害类型白名单。写成常量而不是到处写字面量，避免拼错后静默当物理打。 */
@@ -158,6 +176,26 @@ public final class UnitDef {
 
         public Builder damageType(String v) {
             this.damageType = v;
+            return this;
+        }
+
+        public Builder hit(long v) {
+            this.hit = v;
+            return this;
+        }
+
+        public Builder dodge(long v) {
+            this.dodge = v;
+            return this;
+        }
+
+        public Builder unitType(int v) {
+            this.unitType = v;
+            return this;
+        }
+
+        public Builder specialPos(int v) {
+            this.specialPos = v;
             return this;
         }
 

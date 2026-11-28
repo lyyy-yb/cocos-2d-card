@@ -1,0 +1,77 @@
+// auth.proto
+//
+// 登录、实名、档案、区服列表。
+//
+// cmd 分配：1010 服务器列表 / 1011 登录 / 1012 实名 / 1013 玩家档案 / 1014 登出
+//
+// 这几个接口之外，其余接口都要带 X-Auth-Token 请求头（旧 REST 是放 URL 里，
+// 已于 0a-2 改成请求头；token 进 URL 会进日志与浏览器历史）。
+syntax = "proto3";
+package net;
+
+import "player.proto";
+
+// 对应旧 REST：GET /api/server/list（cmd=1010）
+message ServerListRequest {}
+message ServerInfo {
+  int64 id = 1;
+  string name = 2;   // 区服名（展示文案，后续迁 term）
+  int32 status = 3;  // 0=可进入 1=维护中
+  int32 seq = 4;     // 排序序号
+}
+message ServerListResponse {
+  repeated ServerInfo servers = 1;
+}
+
+// 对应旧 REST：POST /api/auth/login（cmd=1011）
+message LoginRequest {
+  string phone = 1;      // 手机号；游客登录留空
+  bool guest = 2;        // true = 游客登录
+  int64 server_id = 3;   // 目标区服
+}
+message LoginResponse {
+  int64 account_id = 1;
+  int64 player_id = 2;
+  int64 server_id = 3;
+  string token = 4;      // 会话令牌，放 X-Auth-Token 请求头
+  int64 expires_in = 5;  // 会话剩余秒数
+  bool guest = 6;
+}
+
+// 对应旧 REST：POST /api/auth/realname（cmd=1012）
+message RealnameRequest {
+  string realname_id = 1; // 实名号（当前为 mock，不接第三方核验）
+  string birth_ym = 2;    // 出生年月 YYYY-MM 或 YYYY-MM-DD
+}
+message RealnameResponse {}
+
+// 对应旧 REST：GET /api/player/profile（cmd=1013）
+message ProfileRequest {}
+message ProfileResponse {
+  int64 player_id = 1;
+  int64 account_id = 2;
+  string name = 3;
+  int32 level = 4;
+  int64 exp = 5;
+  int64 power = 6;        // 战力
+  int64 server_id = 7;
+  string config_version = 8;
+  int32 realname_status = 9; // 0=未实名 1=已实名
+  string birth_ym = 10;
+  Wallet wallet = 11;
+}
+
+// 对应旧 REST：POST /api/auth/logout（cmd=1014）
+message LogoutRequest {}
+message LogoutResponse {}
+// 对应旧 REST：POST /api/ws/ticket（cmd 不走 WS：这是 HTTPS 上的**握手凭据签发**）
+//
+// 为什么要 ticket 而不是直接把会话 token 放进 WS 握手：
+// 浏览器的 WebSocket 握手**不能自定义请求头**，能带 token 的地方只有 URL / Cookie / 子协议。
+// 长效 token 一旦进了 URL，就会进 access log、代理日志、浏览器历史。
+// 所以这里换一张短时效、一次性的 ticket，握手时走 Sec-WebSocket-Protocol（不进 URL）。
+message WsTicketRequest {}
+message WsTicketResponse {
+  string ticket = 1;      // 一次性凭据：握手时放 Sec-WebSocket-Protocol: sanguo-v1, ticket.<b64>
+  int64 expires_in = 2;   // 剩余有效秒数（30）
+}

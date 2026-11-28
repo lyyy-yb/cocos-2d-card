@@ -40,12 +40,12 @@ class SkillAssemblerIntegrationTest {
     private SharedConfig config;
 
     @Test
-    @DisplayName("46 个技能全部转换成功，没有一条被跳过")
+    @DisplayName("全部技能转换成功，没有一条被跳过")
     void allSkillsConvert() {
         Map<Integer, SkillSpec> specs = assembler.assemble();
         assertEquals(config.skills().size(), specs.size(),
                 "有技能没转换过来——通常意味着某个字段不认识却被悄悄放过了");
-        assertEquals(46, specs.size(), "skill.json 行数变了，同步更新断言");
+        assertEquals(79, specs.size(), "skill.json 行数变了，同步更新断言");
         assertNotEquals(0L, specs.get(20001).id);
     }
 
@@ -288,12 +288,12 @@ class SkillAssemblerIntegrationTest {
     // ------------------------------------------------------------ buff
 
     @Test
-    @DisplayName("14 个 buff 全部转换，attr 都在白名单内")
+    @DisplayName("全部 buff 全部转换，attr 都在白名单内")
     void allBuffsConvert() {
         Map<Integer, BuffSpec> specs = assembler.assembleBuffs();
 
         assertEquals(config.buffs().size(), specs.size());
-        assertEquals(14, specs.size(), "buff.json 行数变了，同步更新断言");
+        assertEquals(37, specs.size(), "buff.json 行数变了，同步更新断言");
         for (BuffSpec b : specs.values()) {
             assertTrue(com.game.sim.BuffSpec.ATTRS.contains(b.attr),
                     "attr 逃出了白名单: " + b.attr);

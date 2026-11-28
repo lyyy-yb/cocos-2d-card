@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-11-27T16:49:34.800Z",
+  "ok": true,
+  "checks": [
+    {
+      "name": "REST 登录",
+      "ok": true
+    },
+    {
+      "name": "REST 换票",
+      "ok": true
+    },
+    {
+      "name": "WS 5 个 cmd 全部响应",
+      "ok": true
+    },
+    {
+      "name": "seq 配对正确",
+      "ok": true
+    },
+    {
+      "name": "战报 fixture 可解析",
+      "ok": true
+    },
+    {
+      "name": "战报单位阵营非空",
+      "ok": true
+    },
+    {
+      "name": "10010 余额推送",
+      "ok": true
+    },
+    {
+      "name": "B1~B5 全量 25 个 WS cmd 回包",
+      "ok": true
+    },
+    {
+      "name": "票据复用被拒",
+      "ok": true
+    },
+    {
+      "name": "顶号场景：40101 + push 10001",
+      "ok": true
+    }
+  ],
+  "scenarioCoverage": [
+    "default",
+    "kick",
+    "token-expired",
+    "bad-param",
+    "config-mismatch",
+    "not-migrated",
+    "slow",
+    "timeout",
+    "disconnect",
+    "version-mismatch",
+    "balance-push"
+  ],
+  "reproduce": "node lab/fake-gateway/smoke.cjs"
+}

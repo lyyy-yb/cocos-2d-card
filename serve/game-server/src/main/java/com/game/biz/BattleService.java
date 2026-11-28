@@ -53,10 +53,12 @@ public class BattleService {
     private final SettleService settle;
     private final IdleService idle;
     private final GuideService guide;
+    /** 战报落库（1a-server-battle M2）：战斗打完就把完整战报存下来，供回放与对账。 */
+    private final BattleReportService reports;
 
     public BattleService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
                          LineupService lineups, SkillAssembler assembler, SettleService settle, IdleService idle,
-                         GuideService guide) {
+                         GuideService guide, BattleReportService reports) {
         this.jdbc = jdbc;
         this.config = config;
         this.formation = formation;
@@ -65,6 +67,7 @@ public class BattleService {
         this.settle = settle;
         this.idle = idle;
         this.guide = guide;
+        this.reports = reports;
     }
 
     /**
@@ -117,6 +120,11 @@ public class BattleService {
             recordClear(playerId, stageId);
         }
         Map<String, Object> out = toResponse(stage, input, result, sides, firstClear, rewards, balances);
+        // 战报落库：**胜负都存**。输了的那场恰恰是最需要回看的——
+        // 玩家问「为什么打不过」，没有战报就只能靠猜。
+        @SuppressWarnings("unchecked")
+        Map<String, Object> report = (Map<String, Object>) out.get("report");
+        reports.save(playerId, stage.id(), BATTLE_MODE_PVE, report);
         // 双方战力一并返回：输了能立刻看出差的是战力还是站位/阵营（00 §3.1"挫败点必须立刻可归因"）
         long myPower = lineups.power(mine);
         long enemyPower = lineups.power(enemy);
@@ -199,6 +207,9 @@ public class BattleService {
         }
         return out;
     }
+
+    /** 战斗模式 id：PVE 主线。其它模式（试炼塔 / 世界 Boss / 擂台）各自另立。 */
+    public static final int BATTLE_MODE_PVE = 1;
 
     /** 失败提示码（客户端映射成文案）。 */
     public static final String HINT_POWER = "POWER";

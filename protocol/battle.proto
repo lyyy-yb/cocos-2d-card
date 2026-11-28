@@ -126,3 +126,49 @@ message BattleSweepResponse {
   repeated net.RewardItem rewards = 3;
   repeated net.BalanceItem balances = 4;
 }
+
+// ---------------------------------------------------------------------
+// 1a-server-battle M2 追加：战报查询与回放。
+//
+// 契约稿：doc/contracts/battle-report-v2.md §1.2 / §6。
+// cmd 1071 = 查单场战报，cmd 1072 = 查最近战报列表。
+// 号段落在 1070（关卡列表）与 1080（阵容）之间的空位。
+//
+// 硬规则：只能查自己的战报；查别人的与查不存在的返回**同一个**错误码，
+// 不让攻击者用错误码区分「存在但不属于我」和「根本不存在」。
+// ---------------------------------------------------------------------
+
+// cmd 1071：按 battle_id 取回完整可播放战报。
+message BattleReplayRequest {
+  string battle_id = 1;
+}
+
+message BattleReplayResponse {
+  // 回的是**扁平**战报：它是 checksum 的计算源，客户端复算与回放都以它为准。
+  // 结构化视图（M1 的 BattleLog）以后作为**新字段 3** 追加，不替换本字段。
+  BattleReportV1 report = 1;
+  bool found = 2;             // false = 没有这场战报（客户端可据此回大厅）
+}
+
+// cmd 1072：取回本玩家最近 N 场战斗（列表页用，不含完整 report）。
+message BattleRecentRequest {
+  int32 limit = 1;   // 1~50，默认 10；0 按默认处理，越界按区间夹取不报错
+}
+
+// 一场战斗的元信息（列表页一行）。
+message BattleReportMeta {
+  string battle_id = 1;
+  int32 stage_id = 2;
+  int32 battle_mode = 3;
+  string result = 4;          // WIN / LOSE / DRAW
+  int64 created_at = 5;       // epoch millis
+  string checksum = 6;        // 十六进制字符串（不是数字：Java long 超 2^53）
+  string seed = 7;            // 同上，字符串
+  string config_version = 8;
+  int32 rounds = 9;
+  int64 elapsed_ticks = 10;   // CTB 逻辑 tick（不是毫秒）
+}
+
+message BattleRecentResponse {
+  repeated BattleReportMeta items = 1;
+}
