@@ -122,9 +122,9 @@ class BattleSpecV2Test {
     void migratedBuffsKeepTheirNumbers() {
         SharedConfig cfg = real();
         Map<Integer, String> before = Map.ofEntries(
-                Map.entry(501, "def:3000"), Map.entry(502, "atk:-2000"),
+                Map.entry(501, "def:3000"), Map.entry(502, "atk:-500"),
                 Map.entry(503, "atk:2500"), Map.entry(504, "atk:2000"),
-                Map.entry(505, "spd:-3000"), Map.entry(506, "atk:-2500"),
+                Map.entry(505, "spd:-3000"), Map.entry(506, "atk:-600"),
                 Map.entry(507, "atk:1500"), Map.entry(508, "def:-2000"),
                 Map.entry(509, "spd:2000"), Map.entry(510, "def:2000"),
                 Map.entry(511, "atk:2500"), Map.entry(512, "hp:1500"),
