@@ -247,3 +247,59 @@ node tools/asset-pipeline/validate-assets.cjs
 2. 不得让 AI 图里带文字（汉字必然写错）；
 3. 不得在正式美术里混入与本规范色板冲突的配色；
 4. 不得手改 `app/assets/bundles/**` 下的文件——必须走管线，否则 manifest 与校验会对不上。
+
+
+---
+
+## 7. UI 框架层规范（v2.0 新增，§计划 2.6）
+
+> 原则：UI 不抢主体。简约国漫 = 低饱和底 + 一道亮边 + 少量纹样；文字一律代码排版。
+
+### 7.1 色板
+
+| 用途 | 色 | 值 |
+|---|---|---|
+| 底板（面板/HUD/功能栏） | 墨青 | #232D36 → #1B242C（垂直渐变） |
+| 页面背景 | 更深墨青 | #14191F |
+| 描边（普通） | 青玉 | #4FA8A0 |
+| 描边/填充（主要按钮、强调） | 金玉 | #D4B06A |
+| 禁用 | 灰 | #555C63 |
+| 红点 | 警红 | #E2483C |
+| 高光 | 白 6% | 顶部一道 |
+| 稀有度 | r0 灰 #6B737B / r4 青 #4FA8A0 / r5 金 #D4B06A / r6 紫金 #9A6ED4 | 边框色即稀有度 |
+
+### 7.2 几何规则
+
+- 圆角半径：面板 24px（2x）、按钮/卡框 16px（2x）、角标/红点全圆；
+- 描边宽：面板/卡框 2px（2x），按钮 2px + 顶部 8% 高光条（白 6%）；
+- 纹样克制：面板顶部一道 2px 金线（仅 panel-main），卡框顶部 6px 稀有度色带；除此之外不加纹样。
+
+### 7.3 素材清单（W5 产出，全部 2x 输出）
+
+程序化（`tools/asset-pipeline/ui-render.py`，PIL，可复现）：
+
+| 名 | 尺寸(2x) | 用途 |
+|---|---|---|
+| ui/panel-main | 1500×1800 | 主面板九宫格 |
+| ui/panel-dialog | 1240×880 | 弹窗九宫格 |
+| ui/btn-primary / btn-normal / btn-disabled | 480×160 | 三态按钮 |
+| ui/card-r0 / card-r4 / card-r5 / card-r6 | 400×560 | 武将卡框四档稀有度 |
+| ui/badge-slot | 80×80 | 阵营角标底 |
+| ui/red-dot | 48×48 | 红点 |
+| ui/hud-bar | 1500×240 | 顶部 HUD 九宫格 |
+| ui/tabbar | 1500×280 | 底部功能栏九宫格 |
+| ui/texture-plain | 512×512 | 可平铺暗纹底 |
+| ui/title-bar | 800×120 | 标题装饰条 |
+
+AI 出图（`gen-ai-art-local.cjs` ui 批次）：
+
+| 名 | 尺寸 | 说明 |
+|---|---|---|
+| ui/tabicon-hero / formation / bag / stage / shop | 192×192 | 底部功能栏 5 图标（国漫线条小图标） |
+| ui/bg-city / bg-field / bg-citygate | 1500×2668 | 主城 / 雪原战场 / 城下战场 背景（主体留空、压暗 30%） |
+
+### 7.4 使用规则
+
+- 面板/按钮/HUD/功能栏在 Prefab 里用 **sliced 九宫格**（border：面板 60px、按钮 24px、HUD 40px，2x）；
+- 背景整图铺满（ SIMPLE ），UI 叠放其上；
+- 色值/圆角/描边改动只改本节 + `ui-render.py`，不改 Prefab。
