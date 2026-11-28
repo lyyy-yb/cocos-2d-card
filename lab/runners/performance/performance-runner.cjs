@@ -17,7 +17,11 @@ function percentile(values, p) {
 
 async function main() {
   const { checksumHex } = await import(pathToFileURL(path.join(ROOT, 'app/assets/scripts/battle/BattleChecksum.ts')).href);
-  const files = fs.readdirSync(BATTLE).filter((f) => f.startsWith('win-v1') || f.startsWith('lose-v1') || f.startsWith('multi-target')).map((f) => JSON.parse(fs.readFileSync(path.join(BATTLE, f), 'utf8')));
+  const names = fs.readdirSync(BATTLE).filter((f) => f.endsWith('.json')
+    && (f.startsWith('win-v1') || f.startsWith('lose-v1') || f.startsWith('multi-target') || f.endsWith('-v2.json')));
+  const v1Names = names.filter((f) => !f.endsWith('-v2.json'));
+  const v2Names = names.filter((f) => f.endsWith('-v2.json'));
+  const files = names.map((f) => JSON.parse(fs.readFileSync(path.join(BATTLE, f), 'utf8')));
   const samples = [];
   for (let round = 0; round < 50; round++) {
     for (const f of files) {
@@ -28,11 +32,15 @@ async function main() {
   }
   const sum = samples.reduce((a, b) => a + b, 0);
   const labPerf = {
-    scene: 'checksumHex over 3 battle fixtures',
+    scene: 'checksumHex over battle fixtures（v1 + v2 扩展事件）',
+    fixtures: names,
+    v1Count: v1Names.length,
+    v2Count: v2Names.length,
     iterations: samples.length,
     avgMs: Number((sum / samples.length).toFixed(4)),
     p95Ms: Number(percentile(samples, 0.95).toFixed(4)),
     maxMs: Number(Math.max(...samples).toFixed(4)),
+    note: 'v2 样例当前为契约合成（synthetic=true）；真实战报到位后自动纳入，不改动 runner。',
   };
 
   let client = null;

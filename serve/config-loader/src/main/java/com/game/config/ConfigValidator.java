@@ -843,6 +843,14 @@ public final class ConfigValidator {
             if ("HEAL".equals(e.type()) && e.coef() <= 0) {
                 errors.add(at + ": HEAL 的 coef 必须为正数");
             }
+            if (SkillSpec.normalizeEffect(e.type()).equals(SkillSpec.E_SHIELD)) {
+                if (e.buffId() <= 0) {
+                    warnings.add(at + ": SHIELD 效果必须配 buffId>0（护盾随该 buff 的轮数到期清零）"
+                            + "；不配的话真跑到这条技能会在战斗中抛 IllegalArgumentException");
+                } else if (!cfg.buffs().containsKey(e.buffId())) {
+                    errors.add(at + ": SHIELD 引用了不存在的 buffId=" + e.buffId());
+                }
+            }
             if (isBuffEffect(e.type()) && !cfg.buffs().containsKey(e.buffId())) {
                 errors.add(at + ": 引用了不存在的 buffId=" + e.buffId());
             }

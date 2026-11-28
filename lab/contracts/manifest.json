@@ -1,7 +1,9 @@
 {
-  "generatedAt": "2026-11-28T04:14:14.735Z",
+  "generatedAt": "2026-11-28T05:37:41.565Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "74f3396f09f90edfdf3586170d2f0c095a87e53d",
+  "baselineCommit": null,
+  "baselineRef": "main",
+  "configVersion": "0.20.0",
   "files": [
     {
       "kind": "proto",
@@ -168,8 +170,8 @@
     {
       "kind": "contract-table",
       "path": "doc/reports/0a-5-cmd-分配表.md",
-      "sha256": "77c43cbd32c50c738660d97a94fc51f9aaa485e8433572fe1f6b71d3b8bdf756",
-      "bytes": 5589
+      "sha256": "87022a4dcd28af775651c30a5b15e24b4f0a6e17b7b47265c2281eed3f9b8139",
+      "bytes": 5567
     },
     {
       "kind": "version",

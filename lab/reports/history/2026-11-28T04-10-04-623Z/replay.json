@@ -1,0 +1,440 @@
+{
+  "checkedAt": "2026-11-28T04:10:04.617Z",
+  "ok": true,
+  "cases": [
+    {
+      "fixture": "draw-v1.json",
+      "battleId": "BR_SKILL_0",
+      "version": "v1",
+      "result": "DRAW",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 67,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 22,
+        "damages": 20,
+        "deaths": 3,
+        "lastHp": {
+          "e0": 11526,
+          "e1": 7143,
+          "e2": 9574,
+          "p2": 0,
+          "p1": 0,
+          "p0": 0
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "energy-v2.json",
+      "battleId": "FX_ENERGY-V2",
+      "version": "v2",
+      "result": "WIN",
+      "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+      "synthetic": true,
+      "covers": "能量：v2 新增 ENERGY_CHANGE 事件（unitId/energy/energyDelta/hurtType）",
+      "events": 6,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 1,
+        "damages": 1,
+        "deaths": 0,
+        "lastHp": {
+          "e1": 9200
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 1
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 1,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "lose-v1.json",
+      "battleId": "BR_DUMP_1",
+      "version": "v1",
+      "result": "LOSE",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 75,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 31,
+        "damages": 31,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 0,
+          "e2": 3167,
+          "e0": 1043,
+          "p0": 0
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "multi-target-v1.json",
+      "battleId": "BR_DUMP_4",
+      "version": "v1",
+      "result": "WIN",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 83,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 34,
+        "damages": 34,
+        "deaths": 5,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 0,
+          "e2": 0,
+          "e0": 0,
+          "p0": 7328
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "push-bar-v2.json",
+      "battleId": "FX_PUSH-BAR-V2",
+      "version": "v2",
+      "result": "WIN",
+      "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+      "synthetic": true,
+      "covers": "行动条：POSITION_SHIFT 追加 barBefore/barAfter/barDeltaPct",
+      "events": 5,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 1,
+        "damages": 0,
+        "deaths": 0,
+        "lastHp": {},
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 1,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "shield-v2.json",
+      "battleId": "FX_SHIELD-V2",
+      "version": "v2",
+      "result": "WIN",
+      "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+      "synthetic": true,
+      "covers": "护盾：BUFF_ADD 追加 shield + hurtType",
+      "events": 6,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 1,
+        "damages": 1,
+        "deaths": 0,
+        "lastHp": {
+          "p1": 11500
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 1,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "stacks-v2.json",
+      "battleId": "FX_STACKS-V2",
+      "version": "v2",
+      "result": "WIN",
+      "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+      "synthetic": true,
+      "covers": "叠层：BUFF_ADD 追加 stacks（>1）",
+      "events": 5,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 1,
+        "damages": 0,
+        "deaths": 0,
+        "lastHp": {},
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 1
+      },
+      "ok": true
+    },
+    {
+      "fixture": "swap-pos-v2.json",
+      "battleId": "FX_SWAP-POS-V2",
+      "version": "v2",
+      "result": "WIN",
+      "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+      "synthetic": true,
+      "covers": "换位：POSITION_SHIFT 追加 swappedWith + hurtType=24",
+      "events": 5,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 1,
+        "damages": 0,
+        "deaths": 0,
+        "lastHp": {},
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 1,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "tampered-order-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 68,
+      "checksumOk": false,
+      "expectedChecksumOk": false,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": null,
+      "ok": true
+    },
+    {
+      "fixture": "tampered-value-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 68,
+      "checksumOk": false,
+      "expectedChecksumOk": false,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": null,
+      "ok": true
+    },
+    {
+      "fixture": "win-v1.json",
+      "battleId": "BR_DUMP_0",
+      "version": "v1",
+      "result": "WIN",
+      "source": "serve/build/battle-report.json",
+      "synthetic": false,
+      "covers": null,
+      "events": 68,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 28,
+        "damages": 28,
+        "deaths": 4,
+        "lastHp": {
+          "p2": 0,
+          "e1": 0,
+          "p1": 1509,
+          "e2": 0,
+          "e0": 0,
+          "p0": 10503
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    }
+  ],
+  "v2MechanismCoverage": {
+    "shield": 1,
+    "energy": 1,
+    "actionBar": 1,
+    "swapPos": 1,
+    "stacks": 1
+  },
+  "v2NegativeChecks": [
+    {
+      "name": "ENERGY_CHANGE hurtType 必须为 5",
+      "detected": true,
+      "ok": true
+    },
+    {
+      "name": "shield 不允许出现在 DAMAGE",
+      "detected": true,
+      "ok": true
+    },
+    {
+      "name": "未知事件类型被拒",
+      "detected": true,
+      "ok": true
+    },
+    {
+      "name": "t 回退被拒",
+      "detected": true,
+      "ok": true
+    },
+    {
+      "name": "合法 v2 事件通过",
+      "ok": true
+    }
+  ],
+  "v2Note": "合成样例只验证契约识别，不证明引擎正确；MiniMax 真实战报到位后按 lab/fixtures/battle/README-v2.md 归档。",
+  "adapter": "直接使用 app/assets/scripts/battle/BattleChecksum.ts 的 checksumHex（与 BattleReportPlayer.verifyChecksum 同一实现）；v2 事件按 doc/contracts/battle-report-v2.md §2.5 校验词表与字段集。",
+  "limitation": "当前不加载 Cocos BattleReportPlayer（其参数属性语法需 TS transform + 扩展名解析）；M4 接入 TS loader 后改为直接驱动播放器 skip()。",
+  "reproduce": "node lab/runners/replay/replay-runner.cjs"
+}

@@ -9,6 +9,12 @@
  *   <输出目录>/skills/batch-01.json ...
  *   <输出目录>/art-plan.json             槽位 -> 生成项的对应关系（供合成脚本用）
  *
+ * <p><b>默认落在 doc/assets/art-prompts/（入库）而不是构建目录</b>：
+ * 这批提示词是交给「任意生图通道」的交付物——不只有 matrix 一条路。
+ * 放在 gitignore 的构建目录里，等于只存在本机；别的线（WorkBuddy）、别的机器、
+ * 额度到位以后的人，都拿不到同一批提示词。入库后风格锁是可审计的，
+ * 配置变了重跑一次就会在 git diff 里显出来。
+ *
  * <p><b>风格必须锁死</b>：109 张图分批生成，模型每次调用之间没有记忆，
  * 风格一漂就是「一套拼贴」。所以风格段落（STYLE）是**逐字复用**的常量，
  * 每张图只替换「画什么」那一句。
@@ -20,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
-const outDir = process.argv[2] || path.join(repoRoot, 'serve', 'build', 'art-prompts');
+const outDir = process.argv[2] || path.join(repoRoot, 'doc', 'assets', 'art-prompts');
 
 /**
  * 统一风格段（逐字复用，不允许改写）。
@@ -89,7 +95,11 @@ const readJson = (rel) => JSON.parse(
 
 const names = JSON.parse(
     fs.readFileSync(path.join(repoRoot, 'serve', 'build', 'art-names.json'), 'utf8'));
-const contract = readJson('doc/assets/content-asset-contract.provisional.json');
+// 正式契约已冻结，优先读它；临时契约只作为尚未冻结时的兜底。
+const contractPath = fs.existsSync(path.join(repoRoot, 'doc/assets/content-asset-contract.json'))
+    ? 'doc/assets/content-asset-contract.json'
+    : 'doc/assets/content-asset-contract.provisional.json';
+const contract = readJson(contractPath);
 
 fs.mkdirSync(path.join(outDir, 'roles'), { recursive: true });
 fs.mkdirSync(path.join(outDir, 'skills'), { recursive: true });
