@@ -22,6 +22,18 @@ public enum ErrorCode {
 
     NOT_FOUND(40400, "资源不存在"),
 
+    /**
+     * 战报不属于当前玩家（1a-server-battle M2）。
+     *
+     * <p>与 {@link #BATTLE_REPORT_NOT_FOUND} <b>分开</b>是为了让「存在但不属于我」
+     * 与「根本不存在」返回不同码：客户端据此提示「这场不是你的战报」，
+     * 比笼统的「查不到」更容易排查。
+     */
+    BATTLE_REPORT_FORBIDDEN(40301, "战报不属于当前玩家"),
+
+    /** 战报不存在（or 不属于当前玩家）。 */
+    BATTLE_REPORT_NOT_FOUND(40401, "战报不存在"),
+
     /** 配置版本与服务端不一致，客户端必须先热更对齐，不允许静默降级开打。 */
     CONFIG_VERSION_MISMATCH(50010, "配置版本不一致，请更新后再试"),
 

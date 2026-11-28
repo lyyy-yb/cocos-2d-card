@@ -1,0 +1,11 @@
+{
+  "source": "Claude / B4 战斗表现层",
+  "scene": "12 单位多回合战斗",
+  "mode": "color-block",
+  "capturedAt": "2026-11-28T00:00:00+08:00",
+  "fps": 60,
+  "p95FrameMs": 16.7,
+  "drawCalls": 48,
+  "jsHeapMb": 64,
+  "note": "这是数据模板，不是实测结果。真实数据由 Claude 产出后放到 lab/fixtures/performance/client-perf.json。"
+}

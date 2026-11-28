@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-11-27T23:41:23.797Z",
+  "ok": false,
+  "results": [
+    {
+      "name": "checksum",
+      "script": "lab/runners/checksum/checksum-runner.cjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 210,
+      "tail": [
+        "[checksum] OK   win-v1.json BR_DUMP_0",
+        "[checksum] 跨语言对拍 status=2",
+        "[checksum] 报告 lab\\reports\\latest\\checksum.json"
+      ]
+    },
+    {
+      "name": "negative",
+      "script": "lab/runners/negative/negative-runner.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 107,
+      "tail": [
+        "[negative] OK   字段顺序反转",
+        "[negative] OK   原样本仍然通过",
+        "[negative] 报告 lab\\reports\\latest\\negative.json"
+      ]
+    },
+    {
+      "name": "parity",
+      "script": "lab/runners/parity/parity-runner.cjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 90,
+      "tail": [
+        "}\r",
+        "\r",
+        "Node.js v26.1.0"
+      ]
+    },
+    {
+      "name": "replay",
+      "script": "lab/runners/replay/replay-runner.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 122,
+      "tail": [
+        "[replay] OK   tampered-value-v1.json checksumOk=false skillCasts=28 end=true",
+        "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
+        "[replay] 报告 lab\\reports\\latest\\replay.json"
+      ]
+    },
+    {
+      "name": "performance",
+      "script": "lab/runners/performance/performance-runner.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 153,
+      "tail": [
+        "[performance] checksum avg=0.2052ms p95=0.2734ms n=150",
+        "[performance] 客户端数据 verdict=NO_DATA；服务端 bench 文件=0",
+        "[performance] 报告 lab\\reports\\latest\\performance.json"
+      ]
+    },
+    {
+      "name": "release",
+      "script": "lab/runners/release/release-runner.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 130,
+      "tail": [
+        "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
+        "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",
+        "[release] 报告 lab\\reports\\latest\\release-snapshot.json"
+      ]
+    }
+  ],
+  "reproduce": "node lab/runners/run-all.cjs"
+}

@@ -1,6 +1,7 @@
 package com.game.controller;
 
 import com.game.biz.AuthService;
+import com.game.biz.BattleReportService;
 import com.game.biz.BattleService;
 import com.game.biz.IdempotentService;
 import com.game.common.ApiResponse;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -31,14 +33,17 @@ public class BattleController {
     private final AuthService auth;
     private final IdempotentService idem;
     private final BattleService battle;
+    private final BattleReportService battleReports;
     private final IdempotentCodec codec;
     private final ConfigVersionGuard versionGuard;
 
     public BattleController(AuthService auth, IdempotentService idem, BattleService battle,
+                            BattleReportService battleReports,
                             IdempotentCodec codec, ConfigVersionGuard versionGuard) {
         this.auth = auth;
         this.idem = idem;
         this.battle = battle;
+        this.battleReports = battleReports;
         this.codec = codec;
         this.versionGuard = versionGuard;
     }
@@ -101,6 +106,40 @@ public class BattleController {
             idem.release(rid, EP_SWEEP, s.playerId());
             throw e;
         }
+    }
+
+    /**
+     * 按 battle_id 取回完整战报（REST 版；WS 走 cmd 1071）。
+     *
+     * <p>回的是**扁平**战报：它是 checksum 的计算源，客户端复算与回放都以它为准。
+     * 只能查自己的战报——查别人的与查不存在的返回同一个错误码，
+     * 不让攻击者用错误码区分「存在但不属于我」和「根本不存在」。
+     */
+    @GetMapping("/api/battle/report")
+    public ApiResponse<Map<String, Object>> replay(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestParam(name = "battleId", required = false) String battleId) {
+        AuthService.Session s = auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        if (battleId == null || battleId.isBlank()) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "缺少参数 battleId");
+        }
+        Map<String, Object> report = battleReports.find(s.playerId(), battleId);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("report", report);
+        return ApiResponse.ok("", data);
+    }
+
+    /** 本玩家最近 N 场战斗的元信息列表（REST 版；WS 走 cmd 1072）。不含完整战报。 */
+    @GetMapping("/api/battle/reports")
+    public ApiResponse<Map<String, Object>> recent(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestParam(name = "limit", required = false, defaultValue = "10") int limit) {
+        AuthService.Session s = auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("items", battleReports.recent(s.playerId(), limit));
+        return ApiResponse.ok("", data);
     }
 
     /** 关卡列表：推关顺序 + 已通关 / 可挑战。 */

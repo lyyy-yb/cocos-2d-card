@@ -1,0 +1,28 @@
+// push.proto
+//
+// 服务端主动推送。cmd 号段 >= 10000（见 doc/reports/0a-5-cmd-分配表.md）：
+//   10001 PUSH_SESSION_KICKED    账号在其它设备登录，当前连接被顶下线
+//   10002 PUSH_SESSION_EXPIRED   会话过期
+//   10010 PUSH_BALANCE_CHANGED   资产余额变了（战斗 / 挂机 / 抽卡结算后）
+//
+// 硬性规则：**禁用 map 字段**（序列化顺序不确定 → 跨语言对拍必红）。
+// 需要键值集合用 repeated XxxEntry { key; value }。
+syntax = "proto3";
+package net;
+
+import "player.proto";
+
+// PUSH_SESSION_KICKED（cmd=10001）
+message PushSessionKicked {
+  string reason = 1;
+}
+
+// PUSH_SESSION_EXPIRED（cmd=10002）
+message PushSessionExpired {
+  string reason = 1;
+}
+
+// PUSH_BALANCE_CHANGED（cmd=10010）
+message PushBalanceChanged {
+  repeated BalanceItem balances = 1;
+}

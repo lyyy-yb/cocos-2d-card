@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-11-27T23:42:11.278Z",
+  "ok": true,
+  "cases": [
+    {
+      "fixture": "draw-v1.json",
+      "battleId": "BR_SKILL_0",
+      "events": 67,
+      "expected": "c1070b39365879b4",
+      "actual": "c1070b39365879b4",
+      "ok": true
+    },
+    {
+      "fixture": "lose-v1.json",
+      "battleId": "BR_DUMP_1",
+      "events": 75,
+      "expected": "29d1d98b38af014d",
+      "actual": "29d1d98b38af014d",
+      "ok": true
+    },
+    {
+      "fixture": "multi-target-v1.json",
+      "battleId": "BR_DUMP_4",
+      "events": 83,
+      "expected": "2889191569911f7f",
+      "actual": "2889191569911f7f",
+      "ok": true
+    },
+    {
+      "fixture": "win-v1.json",
+      "battleId": "BR_DUMP_0",
+      "events": 68,
+      "expected": "9d7c1f124f02e748",
+      "actual": "9d7c1f124f02e748",
+      "ok": true
+    }
+  ],
+  "crossLanguage": {
+    "command": "NODE_NO_WARNINGS=1 node serve/tools/verify-checksum.mjs serve/build/battle-report.json",
+    "status": 0,
+    "tail": [
+      "",
+      "全部 18 场一致：跨语言校验和契约成立。"
+    ]
+  },
+  "reproduce": "node lab/runners/checksum/checksum-runner.cjs"
+}

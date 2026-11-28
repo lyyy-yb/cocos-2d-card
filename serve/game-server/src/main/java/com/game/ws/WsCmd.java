@@ -29,6 +29,10 @@ public final class WsCmd {
     public static final int CARD_LIST = 1050;
     public static final int CARD_UPGRADE = 1051;
     public static final int STAGE_LIST = 1070;
+    /** 按 battle_id 取回完整战报（1a-server-battle M2）。 */
+    public static final int BATTLE_REPLAY = 1071;
+    /** 取回本玩家最近 N 场战斗列表（1a-server-battle M2）。 */
+    public static final int BATTLE_RECENT = 1072;
     public static final int FORMATION_SAVE = 1080;
     public static final int FORMATION_GET = 1081;
     public static final int GUIDE_STATE = 1090;
