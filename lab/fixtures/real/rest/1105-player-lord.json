@@ -1,0 +1,20 @@
+{
+  "cmd": 1105,
+  "name": "1105-player-lord",
+  "method": "GET",
+  "url": "/api/player/lord",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "5687fee33f9846a2",
+  "data": {
+    "look_id": 90002,
+    "linked_card_uid": 8,
+    "camp": "SHU",
+    "breakthrough": 0,
+    "reset_count": 0,
+    "linkedRoleId": 10001,
+    "linkedLevel": 1,
+    "linkedProfession": "GUARD"
+  }
+}

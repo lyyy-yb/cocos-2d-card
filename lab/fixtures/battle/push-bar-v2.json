@@ -1,0 +1,48 @@
+{
+  "name": "push-bar-v2",
+  "version": "v2",
+  "synthetic": true,
+  "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+  "covers": "行动条：POSITION_SHIFT 追加 barBefore/barAfter/barDeltaPct",
+  "battleId": "FX_PUSH-BAR-V2",
+  "configVersion": "0.20.0",
+  "result": "WIN",
+  "rounds": 1,
+  "durationMs": 3000,
+  "checksum": "f6e99f94a3cb5049",
+  "units": [],
+  "events": [
+    {
+      "t": 0,
+      "type": "BATTLE_START",
+      "configVersion": "0.20.0"
+    },
+    {
+      "t": 0,
+      "type": "ROUND_START",
+      "round": 1
+    },
+    {
+      "t": 1000,
+      "type": "SKILL_CAST",
+      "caster": "p1",
+      "targets": "p2",
+      "skillId": 20003
+    },
+    {
+      "t": 1000,
+      "type": "POSITION_SHIFT",
+      "src": "p1",
+      "dst": "p2",
+      "barBefore": 0,
+      "barAfter": 3000,
+      "barDeltaPct": 3000,
+      "hurtType": 9
+    },
+    {
+      "t": 2000,
+      "type": "BATTLE_END",
+      "result": "WIN"
+    }
+  ]
+}

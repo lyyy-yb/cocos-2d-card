@@ -1,0 +1,11 @@
+{
+  "cmd": 1041,
+  "name": "1041-idle-claim",
+  "method": "POST",
+  "url": "/api/idle/claim",
+  "httpStatus": 200,
+  "code": 50000,
+  "msg": "挂机时间太短，暂无可领取的收益",
+  "traceId": "10159a0057f64a95",
+  "data": null
+}

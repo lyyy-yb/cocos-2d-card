@@ -1,0 +1,16 @@
+{
+  "cmd": 1101,
+  "name": "BAG_QUERY",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808417-ws-1101-229",
+  "body": {
+    "items": [],
+    "wallet": {
+      "coin": 1600,
+      "silver": 7600,
+      "stamina": 108,
+      "diamond": 0
+    }
+  }
+}

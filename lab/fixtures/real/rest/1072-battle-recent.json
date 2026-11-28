@@ -1,0 +1,26 @@
+{
+  "cmd": 1072,
+  "name": "1072-battle-recent",
+  "method": "GET",
+  "url": "/api/battle/reports",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "a14294ff0daf466e",
+  "data": {
+    "items": [
+      {
+        "battleId": "BR_rec-1795847806514-challenge-3",
+        "stageId": 101,
+        "battleMode": 1,
+        "result": "WIN",
+        "createdAt": 1795847806582,
+        "checksum": "9fa894561d0253f4",
+        "seed": "4608820062606061414",
+        "configVersion": "0.20.0",
+        "rounds": 2,
+        "elapsedTicks": 20005
+      }
+    ]
+  }
+}

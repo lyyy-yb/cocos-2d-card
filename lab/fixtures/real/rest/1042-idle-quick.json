@@ -1,0 +1,11 @@
+{
+  "cmd": 1042,
+  "name": "1042-idle-quick",
+  "method": "POST",
+  "url": "/api/idle/quick",
+  "httpStatus": 200,
+  "code": 40300,
+  "msg": "通关「三英战吕布」后开放",
+  "traceId": "0cf07ac80e0045e3",
+  "data": null
+}

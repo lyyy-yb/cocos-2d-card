@@ -1,0 +1,58 @@
+{
+  "name": "shield-v2",
+  "version": "v2",
+  "synthetic": true,
+  "source": "lab/contract-synthetic（依据 doc/contracts/battle-report-v2.md §2.5；非引擎真实战报）",
+  "covers": "护盾：BUFF_ADD 追加 shield + hurtType",
+  "battleId": "FX_SHIELD-V2",
+  "configVersion": "0.20.0",
+  "result": "WIN",
+  "rounds": 1,
+  "durationMs": 3000,
+  "checksum": "27c1a23825d2496d",
+  "units": [],
+  "events": [
+    {
+      "t": 0,
+      "type": "BATTLE_START",
+      "configVersion": "0.20.0"
+    },
+    {
+      "t": 0,
+      "type": "ROUND_START",
+      "round": 1
+    },
+    {
+      "t": 1000,
+      "type": "SKILL_CAST",
+      "caster": "p1",
+      "targets": "p1",
+      "skillId": 20001
+    },
+    {
+      "t": 1000,
+      "type": "BUFF_ADD",
+      "src": "p1",
+      "dst": "p1",
+      "buffId": 30001,
+      "rounds": 2,
+      "shield": 1200,
+      "hurtType": 5
+    },
+    {
+      "t": 2000,
+      "type": "DAMAGE",
+      "src": "e1",
+      "dst": "p1",
+      "value": 500,
+      "crit": false,
+      "hpAfter": 11500,
+      "hurtType": 0
+    },
+    {
+      "t": 3000,
+      "type": "BATTLE_END",
+      "result": "WIN"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "cmd": 1102,
+  "name": "1102-asset-log",
+  "method": "POST",
+  "url": "/api/asset/log",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "8e3d1709ba3146ce",
+  "data": [
+    {
+      "item_key": "silver",
+      "delta": 1000,
+      "balance_before": 6300,
+      "balance": 7300,
+      "reason": "TASK",
+      "rid": "rec-1795847806774-task-5",
+      "created_at": "2026-11-28T06:36:46"
+    },
+    {
+      "item_key": "silver",
+      "delta": 1300,
+      "balance_before": 5000,
+      "balance": 6300,
+      "reason": "BATTLE_REWARD",
+      "rid": "rec-1795847806514-challenge-3",
+      "created_at": "2026-11-28T06:36:46"
+    },
+    {
+      "item_key": "silver",
+      "delta": 5000,
+      "balance_before": 0,
+      "balance": 5000,
+      "reason": "INIT",
+      "rid": null,
+      "created_at": "2026-11-28T06:36:45"
+    }
+  ]
+}

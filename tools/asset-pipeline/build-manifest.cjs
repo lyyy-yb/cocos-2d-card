@@ -79,9 +79,13 @@ function main() {
 
     const registry = loadRegistry();
     const renderSource = registry ? registry.source : 'generated';
-    const isFormal = renderSource === 'ai' || renderSource === 'art';
+    // 逐文件来源优先：ai 模式可能只替换了部分槽位，其余仍是灰模。
+    // 旧 registry 没有 fileSources 时退回整批口径，保持向后兼容。
+    const fileSources = (registry && registry.fileSources) || {};
+    const sourceOf = (rel) => fileSources[rel]
+        || (renderSource === 'ai' || renderSource === 'art' ? 'ai' : 'procedural');
     console.log('[manifest] 美术来源：' + renderSource
-        + (registry ? '' : '（无 registry，按未登记处理）'));
+        + (registry ? '（逐文件来源 ' + Object.keys(fileSources).length + ' 项）' : '（无 registry，按未登记处理）'));
 
     const missing = [];
     const roles = {};
@@ -95,11 +99,16 @@ function main() {
             entry[slot + 'Missing'] = true;
             return;
         }
+        const src = sourceOf(rel);
         entry[slot] = rel;
         entry[slot + 'Bytes'] = info.bytes;
         entry[slot + 'Sha256'] = info.sha256;
-        entry[slot + 'Placeholder'] = !isFormal;
+        entry[slot + 'Placeholder'] = src !== 'ai' && src !== 'art';
+        entry[slot + 'Source'] = src;
     };
+
+    const roleHasAi = (role) => ['icon', 'card', 'battle'].some(
+        (slot) => (fileSources[role.assets[slot]] || '') === 'ai');
 
     for (const role of contract.roles) {
         const entry = {};
@@ -109,8 +118,11 @@ function main() {
         // Spine / Atlas 是正式美术的活，占位图给不了（JSON / atlas 不是图片）。
         entry.spine = role.assets.spine;
         entry.atlas = role.assets.atlas;
-        entry.placeholder = !isFormal;
-        entry.source = renderSource;
+        // 角色级口径：只有三个槽位全是正式美术时才算「非占位」。
+        entry.placeholder = ['icon', 'card', 'battle'].some(
+            (slot) => entry[slot + 'Placeholder'] !== false);
+        entry.source = entry.placeholder
+            ? (roleHasAi(role) ? 'mixed' : 'procedural') : 'ai';
         roles[String(role.roleId)] = entry;
     }
 
@@ -121,8 +133,8 @@ function main() {
         const entry = {};
         fill(entry, skill.assets.icon, 'icon');
         fill(entry, skill.assets.effect, 'effect');
-        entry.placeholder = !isFormal;
-        entry.source = renderSource;
+        entry.placeholder = entry.iconPlaceholder !== false || entry.effectPlaceholder !== false;
+        entry.source = entry.placeholder ? 'procedural' : 'ai';
         skills[String(skill.skillId)] = entry;
     }
 

@@ -525,6 +525,9 @@ def main():
     source = 'ai' if args.mode == 'ai' else 'procedural'
     registry = {'version': contract.get('version'), 'source': source, 'mode': args.mode,
                 'files': {},
+                # 逐文件来源：一次 ai 模式渲染里可能只有部分槽位有 AI 主体图，
+                # 其余仍是程序化灰模。manifest 必须按文件读，不能整批按 source 打标。
+                'fileSources': {},
                 # 身份键：同一把键下的图**本来就该一样**（同阵营同职业的剪影、
                 # 同效果类型的图标）。校验脚本据此区分「合理的相同」与「误复制」。
                 'keys': {}}
@@ -547,6 +550,7 @@ def main():
         dd.rectangle([0, 0, wh[0] - 1, wh[1] - 1], outline=(146, 147, 154), width=2)
         img.save(path)
         registry['files'][rel] = sha256_of(path)
+        registry['fileSources'][rel] = 'procedural'
         registry['keys'][rel] = 'fallback:' + slot
 
     # ---- 武将
@@ -567,6 +571,7 @@ def main():
                 img = img.resize(size, Image.LANCZOS)
             img.save(path)
             registry['files'][rel] = sha256_of(path)
+            registry['fileSources'][rel] = 'ai' if has_ai else 'procedural'
             registry['keys'][rel] = rkey
 
     # ---- 技能
@@ -599,6 +604,7 @@ def main():
                 img = img.resize(size, Image.LANCZOS)
             img.save(path)
             registry['files'][rel] = sha256_of(path)
+            registry['fileSources'][rel] = 'ai' if has_ai else 'procedural'
             registry['keys'][rel] = skey
 
     reg_path = os.path.join(root, 'doc', 'assets', 'art-registry.json')

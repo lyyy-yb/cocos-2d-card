@@ -1,0 +1,448 @@
+{
+  "name" : "v2-buff-stack",
+  "version" : "v2",
+  "title" : "叠层：可叠 buff 层数上涨（合成技能；配置里可叠 buff 无人应用）",
+  "mechanism" : "ADD_BUFF_STACK",
+  "source" : "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+  "battleId" : "BR_V2_BUFF_STACK",
+  "seed" : "3177975313081668183",
+  "configVersion" : "0.20.0",
+  "result" : "LOSE",
+  "rounds" : 8,
+  "durationMs" : 80000000,
+  "checksum" : "e2906aa248d77523",
+  "units" : [ {
+    "unitId" : "p0",
+    "cardId" : 10001,
+    "side" : 1,
+    "slot" : 0,
+    "isLord" : true,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 2000,
+    "pdef" : 1000,
+    "mdef" : 1000,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 29090 ],
+    "icon" : "role_10001"
+  }, {
+    "unitId" : "e0",
+    "cardId" : 20001,
+    "side" : 2,
+    "slot" : 0,
+    "isLord" : false,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 1500,
+    "pdef" : 900,
+    "mdef" : 900,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 0 ],
+    "icon" : "role_20001"
+  }, {
+    "unitId" : "e1",
+    "cardId" : 20002,
+    "side" : 2,
+    "slot" : 1,
+    "isLord" : false,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 1500,
+    "pdef" : 900,
+    "mdef" : 900,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 0 ],
+    "icon" : "role_20002"
+  } ],
+  "events" : [ {
+    "t" : 0,
+    "type" : "BATTLE_START",
+    "configVersion" : "0.20.0"
+  }, {
+    "t" : 0,
+    "type" : "ROUND_START",
+    "round" : 1
+  }, {
+    "t" : 10000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 10000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3
+  }, {
+    "t" : 10000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 10000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1375,
+    "crit" : false,
+    "hpAfter" : 38625,
+    "skillId" : 0
+  }, {
+    "t" : 10000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 10000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1458,
+    "crit" : false,
+    "hpAfter" : 37167,
+    "skillId" : 0
+  }, {
+    "t" : 10000000,
+    "type" : "ROUND_START",
+    "round" : 2
+  }, {
+    "t" : 20000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 20000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 2
+  }, {
+    "t" : 20000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1493,
+    "crit" : false,
+    "hpAfter" : 35674,
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1427,
+    "crit" : false,
+    "hpAfter" : 34247,
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "ROUND_START",
+    "round" : 3
+  }, {
+    "t" : 30000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 30000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 3
+  }, {
+    "t" : 30000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1473,
+    "crit" : false,
+    "hpAfter" : 32774,
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1371,
+    "crit" : false,
+    "hpAfter" : 31403,
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "ROUND_START",
+    "round" : 4
+  }, {
+    "t" : 40000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 40000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 4
+  }, {
+    "t" : 40000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1421,
+    "crit" : false,
+    "hpAfter" : 29982,
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1393,
+    "crit" : false,
+    "hpAfter" : 28589,
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "ROUND_START",
+    "round" : 5
+  }, {
+    "t" : 50000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 50000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 5
+  }, {
+    "t" : 50000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 50000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1468,
+    "crit" : false,
+    "hpAfter" : 27121,
+    "skillId" : 0
+  }, {
+    "t" : 50000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 50000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1470,
+    "crit" : false,
+    "hpAfter" : 25651,
+    "skillId" : 0
+  }, {
+    "t" : 50000000,
+    "type" : "ROUND_START",
+    "round" : 6
+  }, {
+    "t" : 60000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 60000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 5
+  }, {
+    "t" : 60000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1455,
+    "crit" : false,
+    "hpAfter" : 24196,
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1402,
+    "crit" : false,
+    "hpAfter" : 22794,
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "ROUND_START",
+    "round" : 7
+  }, {
+    "t" : 70000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 70000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 5
+  }, {
+    "t" : 70000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1489,
+    "crit" : false,
+    "hpAfter" : 21305,
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1435,
+    "crit" : false,
+    "hpAfter" : 19870,
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "ROUND_START",
+    "round" : 8
+  }, {
+    "t" : 80000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 29090
+  }, {
+    "t" : 80000000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 531,
+    "rounds" : 3,
+    "stacks" : 5
+  }, {
+    "t" : 80000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1475,
+    "crit" : false,
+    "hpAfter" : 18395,
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1412,
+    "crit" : false,
+    "hpAfter" : 16983,
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "ROUND_START",
+    "round" : 9
+  }, {
+    "t" : 80000000,
+    "type" : "BATTLE_END",
+    "result" : "LOSE"
+  } ]
+}

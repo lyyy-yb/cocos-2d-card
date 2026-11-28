@@ -8,6 +8,7 @@ import { LobbyView } from './LobbyView';
 import { BattleView } from './BattleView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
+import { preloadSkin } from './framework/UISkin';
 import { playPlot } from './PlotScreen';
 import { button, clear, label, Palette , make } from './Ui';
 
@@ -147,6 +148,7 @@ export class App {
         this.uiReady = true;
         uiManager.init(make('uiroot', this.root, 750, 1334));
         await preloadPrefabs('ui', ['prefabs/ui-lobby', 'prefabs/ui-battle']);
+        await preloadSkin();
         uiManager.register('lobby', {
             layer: 'main',
             cache: 'always',

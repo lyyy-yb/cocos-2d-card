@@ -1,0 +1,305 @@
+{
+  "checkedAt": "2026-11-28T06:37:56.782Z",
+  "ok": true,
+  "total": 33,
+  "passed": 33,
+  "cases": [
+    {
+      "cmd": 1003,
+      "name": "SYS_PING",
+      "restPath": "POST /api/ping",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1010,
+      "name": "SERVER_LIST",
+      "restPath": "GET /api/server/list",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1013,
+      "name": "PLAYER_PROFILE",
+      "restPath": "GET /api/player/profile",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1020,
+      "name": "TASK_MAIN",
+      "restPath": "GET /api/task/main",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1021,
+      "name": "TASK_MAIN_CLAIM",
+      "restPath": "POST /api/task/main/claim",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1030,
+      "name": "GACHA_POOLS",
+      "restPath": "GET /api/gacha/pools",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1031,
+      "name": "GACHA_DRAW",
+      "restPath": "POST /api/gacha/draw",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1040,
+      "name": "IDLE_INFO",
+      "restPath": "GET /api/idle",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1041,
+      "name": "IDLE_CLAIM",
+      "restPath": "POST /api/idle/claim",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1042,
+      "name": "IDLE_QUICK",
+      "restPath": "POST /api/idle/quick",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1050,
+      "name": "CARD_LIST",
+      "restPath": "GET /api/card/list",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1051,
+      "name": "CARD_UPGRADE",
+      "restPath": "POST /api/card/upgrade",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1060,
+      "name": "BATTLE_CHALLENGE",
+      "restPath": "POST /api/battle/challenge",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1061,
+      "name": "BATTLE_SWEEP",
+      "restPath": "POST /api/battle/sweep",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1070,
+      "name": "STAGE_LIST",
+      "restPath": "GET /api/stage/list",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1071,
+      "name": "BATTLE_REPLAY",
+      "restPath": "GET /api/battle/report",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1072,
+      "name": "BATTLE_RECENT",
+      "restPath": "GET /api/battle/reports",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1080,
+      "name": "FORMATION_SAVE",
+      "restPath": "POST /api/formation/save",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1081,
+      "name": "FORMATION_GET",
+      "restPath": "GET /api/formation",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1090,
+      "name": "GUIDE_STATE",
+      "restPath": "GET /api/guide",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1091,
+      "name": "GUIDE_STEP",
+      "restPath": "POST /api/guide/step",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1100,
+      "name": "TRACK",
+      "restPath": "POST /api/track",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1101,
+      "name": "BAG_QUERY",
+      "restPath": "POST /api/bag/query",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1102,
+      "name": "ASSET_LOG",
+      "restPath": "POST /api/asset/log",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1103,
+      "name": "PLAYER_INIT",
+      "restPath": "POST /api/player/init",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1104,
+      "name": "PLAYER_CARDS",
+      "restPath": "POST /api/player/cards",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1105,
+      "name": "PLAYER_LORD",
+      "restPath": "GET /api/player/lord",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": 0,
+      "diff": null
+    },
+    {
+      "cmd": 1001,
+      "name": "VERSION_INFO",
+      "restPath": "GET /api/version",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": null,
+      "note": "REST-only；不参与 WS 对照"
+    },
+    {
+      "cmd": 1002,
+      "name": "HEALTH",
+      "restPath": "GET /health",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": null,
+      "note": "REST-only；不参与 WS 对照"
+    },
+    {
+      "cmd": 1011,
+      "name": "AUTH_LOGIN",
+      "restPath": "POST /api/auth/login",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": null,
+      "note": "REST-only；不参与 WS 对照"
+    },
+    {
+      "cmd": 1012,
+      "name": "AUTH_REALNAME",
+      "restPath": "POST /api/auth/realname",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": null,
+      "note": "REST-only；不参与 WS 对照"
+    },
+    {
+      "cmd": 1014,
+      "name": "AUTH_LOGOUT",
+      "restPath": "POST /api/auth/logout",
+      "ok": true,
+      "restCode": 0,
+      "wsCode": null,
+      "note": "REST-only；不参与 WS 对照"
+    },
+    {
+      "cmd": 50100,
+      "name": "REST-only cmd 走 WS 必须 50100",
+      "ok": true,
+      "restCode": null,
+      "wsCode": 50100,
+      "note": "负向：not-migrated 场景"
+    }
+  ],
+  "reproduce": "node lab/runners/parity/parity-runner.cjs"
+}

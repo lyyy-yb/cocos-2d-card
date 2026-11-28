@@ -60,16 +60,29 @@ public class LineupService {
         List<Object> slots = formation.load(playerId, FormationService.TYPE_MAIN);
         for (int slot = 0; slot < slots.size(); slot++) {
             Object cell = slots.get(slot);
-            if (cell == null) {
+            // 空白格当空位：库里存坏过的空字符串不该让整场战斗挂掉（见 FormationService#normalizeSlots）
+            if (cell == null || String.valueOf(cell).isBlank()) {
                 continue;
             }
             if (FormationService.LORD_MARK.equals(String.valueOf(cell))) {
                 members.add(lordMember(playerId, slot));
             } else {
-                members.add(cardMember(playerId, slot, Long.parseLong(String.valueOf(cell))));
+                members.add(cardMember(playerId, slot, cardUidOf(cell, slot)));
             }
         }
         return new Side(SIDE_PLAYER, members);
+    }
+
+    /**
+     * 阵容格里的 card_uid。存坏了的格子要报业务错误，不能让 {@code Long.parseLong} 抛成 500。
+     */
+    private static long cardUidOf(Object cell, int slot) {
+        try {
+            return Long.parseLong(String.valueOf(cell));
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.PARAM_INVALID,
+                    "第 " + slot + " 格的卡不可用（阵容数据异常：" + cell + "），请重新布阵");
+        }
     }
 
     /** 关卡怪物：引用 role.json 的卡，按关卡给的等级取属性、带原卡技能。 */

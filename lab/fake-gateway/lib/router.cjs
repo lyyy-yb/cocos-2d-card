@@ -11,9 +11,34 @@ const cmdTable = JSON.parse(fs.readFileSync(path.join(LAB, 'contracts/cmd-table.
 const errorCodes = JSON.parse(fs.readFileSync(path.join(LAB, 'contracts/error-codes.json'), 'utf8')).codes;
 const pushTable = JSON.parse(fs.readFileSync(path.join(LAB, 'contracts/push-table.json'), 'utf8')).pushes;
 const scenarios = JSON.parse(fs.readFileSync(path.join(LAB, 'fake-gateway/scenarios/scenarios.json'), 'utf8'));
-const fixtures = JSON.parse(fs.readFileSync(path.join(LAB, 'fixtures/contract-fixtures.json'), 'utf8'));
+
+/*
+ * 数据源（E1-3）：默认仍用手写 mock，保证 parity/negative 等离线 runner 的确定性；
+ * 设 LAB_FIXTURE_SOURCE=real 时切到真实服务端录制基线，战斗报告也改读真实战报。
+ * 真实录制的 traceId/token/rid 已剔除，只保留 data 形状。
+ */
+const FIXTURE_SOURCE = process.env.LAB_FIXTURE_SOURCE === 'real' ? 'real' : 'mock';
+const REAL_DIR = path.join(LAB, 'fixtures/real');
+const realBaseline = FIXTURE_SOURCE === 'real' && fs.existsSync(path.join(REAL_DIR, 'contract-fixtures.json'))
+  ? JSON.parse(fs.readFileSync(path.join(REAL_DIR, 'contract-fixtures.json'), 'utf8'))
+  : null;
+const fixtures = realBaseline
+  ? { ...JSON.parse(fs.readFileSync(path.join(LAB, 'fixtures/contract-fixtures.json'), 'utf8')),
+      commands: { ...JSON.parse(fs.readFileSync(path.join(LAB, 'fixtures/contract-fixtures.json'), 'utf8')).commands,
+        ...realBaseline.commands } }
+  : JSON.parse(fs.readFileSync(path.join(LAB, 'fixtures/contract-fixtures.json'), 'utf8'));
+
+function realBattleFile() {
+  if (!realBaseline || !realBaseline.realBattleId) return null;
+  const p = path.join(REAL_DIR, 'battle', `${realBaseline.realBattleId}.json`);
+  return fs.existsSync(p) ? p : null;
+}
 
 function loadBattle(name) {
+  if (name === 'win-v1.json') {
+    const real = realBattleFile();
+    if (real) return JSON.parse(fs.readFileSync(real, 'utf8'));
+  }
   return JSON.parse(fs.readFileSync(path.join(LAB, 'fixtures/battle', name), 'utf8'));
 }
 
@@ -32,6 +57,43 @@ function traceId() {
 
 function envelope(code, data, tid = traceId()) {
   return { code, msg: code === 0 ? '' : `lab error ${code}`, data: data || {}, traceId: tid };
+}
+
+/* E1-3：真实服务端的 balances 有两种形状（数组 / 对象），rewards 也有两套字段名。
+ * 手写 mock 只有数组 + itemKey/amount 一种，这里统一收敛到 REST 旧形状。 */
+function toBalanceMap(balances) {
+  if (!balances) return {};
+  if (Array.isArray(balances)) {
+    return Object.fromEntries(balances.map((b) => [b.key ?? b.itemKey, b.value ?? b.count]));
+  }
+  return balances;
+}
+function toRewardRows(rewards) {
+  return (rewards || []).map((r) => ({ key: r.itemKey ?? r.key, count: r.amount ?? r.count }));
+}
+
+/* 真实 REST 响应的 balances/rewards 是「对象 + key/count」形状；
+ * proto 消息要求「数组 + itemKey/amount」。录入基线时保留真实形状，
+ * 但 Fake Gateway 走 WS（proto 编码）前必须归一到 proto 形状。 */
+function toProtoShape(cmd, d) {
+  if (!d || typeof d !== 'object') return d;
+  const out = JSON.parse(JSON.stringify(d));
+  if (out.balances && !Array.isArray(out.balances)) {
+    out.balances = Object.entries(out.balances).map(([key, value]) => ({ key, value }));
+  }
+  if (out.rewards) {
+    out.rewards = out.rewards.map((r) => ({
+      itemKey: r.itemKey ?? r.key, amount: r.amount ?? r.count,
+      ...(r.guarantee ? { guarantee: r.guarantee } : {}),
+    }));
+  }
+  if ((cmd === 1080 || cmd === 1081) && Array.isArray(out.slots)) {
+    // proto slots 是 string 类型：空位用空串（会被编码成默认零值），不能用 null（会被编码成字符串 "null"）
+    out.slots = out.slots.map((s) => (s === 0 || s === null ? '' : s));
+  }
+  if (out.next) out.next = toProtoShape(cmd, out.next);
+  if (cmd === 1013 && out.wallet) out.wallet = toProtoShape(cmd, out.wallet);
+  return out;
 }
 
 function battleReportProto() {
@@ -96,7 +158,8 @@ function responseFor(cmd) {
   if (cmd === 1072) return recentResponse();
   const base = fixtures.commands[String(cmd)];
   if (!base) throw new Error(`fixture 缺失: cmd=${cmd}`);
-  return JSON.parse(JSON.stringify(base));
+  const copy = JSON.parse(JSON.stringify(base));
+  return realBaseline ? toProtoShape(cmd, copy) : copy;
 }
 
 /** 把 proto 形状换算成 REST 旧形状，供 parity runner 对比；不是业务规则。 */
@@ -109,27 +172,27 @@ function toRestShape(cmd, data) {
       taskId: d.allDone || d.taskId === -1 ? null : d.taskId,
       order: d.order, total: d.total, descTerm: d.descTerm, cond: d.cond,
       target: d.target, progress: d.progress, goal: d.goal, completed: d.completed,
-      rewards: (d.rewards || []).map((r) => ({ key: r.itemKey, count: r.amount })),
+      rewards: toRewardRows(d.rewards),
     };
     case 1021: return {
       taskId: d.taskId,
-      rewards: (d.rewards || []).map((r) => ({ key: r.itemKey, count: r.amount })),
-      balances: Object.fromEntries((d.balances || []).map((b) => [b.key, b.value])),
+      rewards: toRewardRows(d.rewards),
+      balances: toBalanceMap(d.balances),
       next: toRestShape(1020, d.next),
     };
     case 1030: return d.pools || [];
     case 1031: return {
       poolId: d.poolId,
       results: (d.results || []).map((r) => ({ ...r, guarantee: r.guarantee || null })),
-      balances: Object.fromEntries((d.balances || []).map((b) => [b.key, b.value])),
+      balances: toBalanceMap(d.balances),
       pityCounter: d.pityCounter, pityRemaining: d.pityRemaining,
     };
     case 1040: return { ...d, rateStageId: d.rateStageId === -1 ? null : d.rateStageId };
     case 1041:
     case 1042: return {
       free: d.free, seconds: d.seconds,
-      rewards: (d.rewards || []).map((r) => ({ key: r.itemKey, count: r.amount })),
-      balances: Object.fromEntries((d.balances || []).map((b) => [b.key, b.value])),
+      rewards: toRewardRows(d.rewards),
+      balances: toBalanceMap(d.balances),
     };
     case 1050:
     case 1104: return (d.cards || []).map((c) => ({
@@ -140,8 +203,8 @@ function toRestShape(cmd, data) {
     case 1051: return { ...d, nextCost: d.nextCost === -1 ? null : d.nextCost };
     case 1060: return {
       stageId: d.stageId, result: d.result, firstClear: d.firstClear,
-      rewards: (d.rewards || []).map((r) => ({ key: r.itemKey, count: r.amount })),
-      balances: Object.fromEntries((d.balances || []).map((b) => [b.key, b.value])),
+      rewards: toRewardRows(d.rewards),
+      balances: toBalanceMap(d.balances),
       playerPower: d.playerPower, enemyPower: d.enemyPower, hints: d.hints || [],
       report: {
         battleId: d.report.battleId, seed: d.report.seed, configVersion: d.report.configVersion,
@@ -184,13 +247,16 @@ function toRestShape(cmd, data) {
     };
     case 1061: return {
       stageId: d.stageId, times: d.times,
-      rewards: (d.rewards || []).map((r) => ({ key: r.itemKey, count: r.amount })),
-      balances: Object.fromEntries((d.balances || []).map((b) => [b.key, b.value])),
+      rewards: toRewardRows(d.rewards),
+      balances: toBalanceMap(d.balances),
     };
     case 1080:
     case 1081: return {
       type: d.type,
-      slots: (d.slots || []).map((s) => (s === '' ? null : s === 'LORD' ? 'LORD' : Number(s))),
+      slots: (d.slots || []).map((s) => (
+        s === null || s === '' ? (realBaseline ? 0 : null)
+          : s === 'LORD' ? 'LORD' : s === 'null' ? (realBaseline ? 0 : null) : Number(s)
+      )),
       ...(d.power === undefined ? {} : { power: d.power }),
     };
     case 1090:

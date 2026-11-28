@@ -1,0 +1,85 @@
+{
+  "cmd": 1030,
+  "name": "1030-gacha-pools",
+  "method": "GET",
+  "url": "/api/gacha/pools",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "5f0bbedaf6a54ff8",
+  "data": [
+    {
+      "poolId": 1,
+      "nameTerm": 14001,
+      "costKey": "coin",
+      "costSingle": 150,
+      "costTen": 1350,
+      "pityRarity": 6,
+      "pityCount": 90,
+      "tenRarity": 5,
+      "pityRemaining": 90,
+      "items": [
+        {
+          "roleId": 10006,
+          "rarity": 4,
+          "weight": 2667,
+          "percent": "26.67%"
+        },
+        {
+          "roleId": 10009,
+          "rarity": 4,
+          "weight": 2667,
+          "percent": "26.67%"
+        },
+        {
+          "roleId": 10010,
+          "rarity": 4,
+          "weight": 2666,
+          "percent": "26.66%"
+        },
+        {
+          "roleId": 10001,
+          "rarity": 5,
+          "weight": 309,
+          "percent": "3.09%"
+        },
+        {
+          "roleId": 10002,
+          "rarity": 5,
+          "weight": 309,
+          "percent": "3.09%"
+        },
+        {
+          "roleId": 10003,
+          "rarity": 5,
+          "weight": 308,
+          "percent": "3.08%"
+        },
+        {
+          "roleId": 10004,
+          "rarity": 5,
+          "weight": 308,
+          "percent": "3.08%"
+        },
+        {
+          "roleId": 10005,
+          "rarity": 5,
+          "weight": 308,
+          "percent": "3.08%"
+        },
+        {
+          "roleId": 10007,
+          "rarity": 5,
+          "weight": 308,
+          "percent": "3.08%"
+        },
+        {
+          "roleId": 10008,
+          "rarity": 6,
+          "weight": 150,
+          "percent": "1.50%"
+        }
+      ]
+    }
+  ]
+}

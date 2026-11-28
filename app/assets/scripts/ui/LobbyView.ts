@@ -4,6 +4,7 @@ import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
 import { ReplayScreen } from './ReplayScreen';
 import { UIBase } from './framework/UIBase';
 import { findByName, findByPrefix } from './framework/PrefabSupport';
+import { skinBackground, skinNode } from './framework/UISkin';
 import { wrap } from './PlotScreen';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
 import { button, CampColor, clear, fillRect, label, make, Palette, rect } from './Ui';
@@ -30,20 +31,22 @@ export class LobbyView extends UIBase {
      * 纯色底由代码补（prefab 只承载结构；阶段 3 换肤时美术在编辑器里替换为 Sprite）。
      */
     bindSkeleton(): void {
-        const bg = make('bg', this.root, 750, 1334);
-        bg.addComponent(Graphics);
-        fillRect(bg, Palette.bg);
-        this.root.insertChild(bg, 0);
+        skinBackground(this.root, 'bg-field', 750, 1334);
 
         this.header = findByName(this.root, 'header')!;
         this.body = findByName(this.root, 'body')!;
-        const panel = make('panel', this.header, 750, 120);
-        panel.addComponent(Graphics);
-        fillRect(panel, Palette.panel);
-        this.header.insertChild(panel, 0);
+        skinNode(this.header, 'hud-bar');            // header 顶栏素材（§2.6 框架层）
+        const tabbar = findByName(this.root, 'tabbar') ?? make('tabbar', this.root, 750, 140, 0, -607);
+        skinNode(tabbar, 'tabbar');
 
         for (const n of findByPrefix(this.root, 'tab:')) {
             const code = n.name.slice(4);
+            // prefab 的页签文字在节点自身 Label 上：换图标前摘下来，文字下移为子节点（图标在上文字在下）
+            const selfLabel = n.getComponent(Label);
+            const text = selfLabel ? selfLabel.string : code;
+            if (selfLabel) { selfLabel.destroy(); }
+            skinNode(n, `tabicon-${code}`);
+            label(n, text, 24, Palette.text, 0, -76);
             n.on(Node.EventType.TOUCH_END, () => this.show(code));
         }
         findByName(this.root, 'btn:report')!.on(Node.EventType.TOUCH_END, () => {
