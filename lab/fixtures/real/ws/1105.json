@@ -1,0 +1,16 @@
+{
+  "cmd": 1105,
+  "name": "PLAYER_LORD",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808698-ws-1105-269",
+  "body": {
+    "lookId": 90002,
+    "linkedCardUid": 8,
+    "camp": "SHU",
+    "breakthrough": 0,
+    "resetCount": 0,
+    "linkedProfession": "GUARD",
+    "linkedLevel": 1
+  }
+}

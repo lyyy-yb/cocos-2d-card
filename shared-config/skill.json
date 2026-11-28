@@ -97,7 +97,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 600,
+          "coef": 400,
           "target": "SELF"
         },
         {
@@ -499,7 +499,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 1500,
+          "coef": 1300,
           "target": "SELF"
         }
       ],
@@ -550,7 +550,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 1200,
+          "coef": 800,
           "target": "SELF"
         },
         {
@@ -842,12 +842,6 @@
           "buffId": 502,
           "target": "ENEMY_ALL",
           "rounds": 2
-        },
-        {
-          "type": "DEBUFF",
-          "buffId": 505,
-          "target": "ENEMY_ALL",
-          "rounds": 2
         }
       ],
       "energyCost": 0
@@ -912,7 +906,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 2000,
+          "coef": 1300,
           "target": "ALLY_LOWEST_HP"
         },
         {
@@ -938,7 +932,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 1200,
+          "coef": 800,
           "target": "ALLY_ALL"
         }
       ],
@@ -960,7 +954,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 600,
+          "coef": 400,
           "target": "ALLY_LOWEST_HP"
         }
       ],
@@ -1015,7 +1009,7 @@
     { "id": 20201, "nameTerm": 20042, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 3, "priority": 100, "damageType": "PHYSICAL", "targetType": "ENEMY_FRONT_RANK", "descTerm": 30042, "effects": [{ "type": "DAMAGE", "attr": "ATTACK", "coef": 14000, "crit": true, "variance": 500 }], "energyCost": 0 },
     { "id": 20202, "nameTerm": 20043, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 4, "priority": 100, "damageType": "MAGIC", "targetType": "ENEMY_ALL", "descTerm": 30043, "effects": [{ "type": "DAMAGE", "attr": "ATTACK", "coef": 9000, "crit": true, "variance": 500 }], "energyCost": 0 },
     { "id": 20203, "nameTerm": 20044, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 3, "priority": 105, "damageType": "PHYSICAL", "targetType": "ENEMY_LANE", "descTerm": 30044, "effects": [{ "type": "DAMAGE", "attr": "ATTACK", "coef": 16000, "crit": true, "variance": 500 }], "energyCost": 0 },
-    { "id": 20204, "nameTerm": 20045, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 4, "priority": 95, "damageType": "PHYSICAL", "targetType": "SELF", "descTerm": 30045, "effects": [{ "type": "HEAL", "attr": "MAX_HP", "coef": 1200, "target": "SELF" }, { "type": "DISPEL", "target": "SELF" }], "energyCost": 0 },
+    { "id": 20204, "nameTerm": 20045, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 4, "priority": 95, "damageType": "PHYSICAL", "targetType": "SELF", "descTerm": 30045, "effects": [{ "type": "HEAL", "attr": "MAX_HP", "coef": 800, "target": "SELF" }, { "type": "DISPEL", "target": "SELF" }], "energyCost": 0 },
     { "id": 20205, "nameTerm": 20046, "slotType": "ACTIVE", "trigger": { "on": "TURN_READY" }, "cooldown": 4, "priority": 100, "damageType": "MAGIC", "targetType": "ENEMY_ALL", "descTerm": 30046, "effects": [{ "type": "DAMAGE", "attr": "ATTACK", "coef": 12000, "crit": true, "variance": 500 }], "energyCost": 0 },
     {
       "id": 21001,
@@ -1336,7 +1330,7 @@
         {
           "type": "HEAL",
           "attr": "MAX_HP",
-          "coef": 1500,
+          "coef": 1300,
           "target": "ALLY_LOWEST_HP",
           "healCanCrit": true
         }

@@ -1,0 +1,885 @@
+{
+  "cmd": 1060,
+  "name": "BATTLE_CHALLENGE",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847807881-ws-1060-129",
+  "body": {
+    "rewards": [
+      {
+        "itemKey": "silver",
+        "amount": 300
+      }
+    ],
+    "balances": [
+      {
+        "key": "stamina",
+        "value": 108
+      },
+      {
+        "key": "silver",
+        "value": 7600
+      }
+    ],
+    "hints": [],
+    "stageId": 101,
+    "result": "WIN",
+    "firstClear": false,
+    "playerPower": 662157,
+    "enemyPower": 160854,
+    "report": {
+      "units": [
+        {
+          "skills": [],
+          "unitId": "p0",
+          "cardId": 90004,
+          "side": 1,
+          "slot": 0,
+          "isLord": true,
+          "hp": 19250,
+          "maxHp": 19250,
+          "atk": 1785,
+          "pdef": 1725,
+          "mdef": 1275,
+          "spd": 92,
+          "camp": "SHU",
+          "icon": "role_90004"
+        },
+        {
+          "skills": [
+            20001,
+            20101,
+            20102,
+            20103
+          ],
+          "unitId": "p1",
+          "cardId": 10001,
+          "side": 1,
+          "slot": 1,
+          "isLord": false,
+          "hp": 20460,
+          "maxHp": 20460,
+          "atk": 2520,
+          "pdef": 1495,
+          "mdef": 1105,
+          "spd": 100,
+          "camp": "SHU",
+          "icon": "role_10001"
+        },
+        {
+          "skills": [],
+          "unitId": "e0",
+          "cardId": 80001,
+          "side": 2,
+          "slot": 0,
+          "isLord": false,
+          "hp": 8050,
+          "maxHp": 8050,
+          "atk": 1177,
+          "pdef": 600,
+          "mdef": 450,
+          "spd": 90,
+          "camp": "DEMON",
+          "icon": "mob_80001"
+        },
+        {
+          "skills": [],
+          "unitId": "e2",
+          "cardId": 80001,
+          "side": 2,
+          "slot": 2,
+          "isLord": false,
+          "hp": 8050,
+          "maxHp": 8050,
+          "atk": 1177,
+          "pdef": 600,
+          "mdef": 450,
+          "spd": 90,
+          "camp": "DEMON",
+          "icon": "mob_80001"
+        }
+      ],
+      "events": [
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "configVersion",
+              "kind": 2,
+              "num": 0,
+              "value": "0.20.0"
+            }
+          ],
+          "t": 0,
+          "type": "BATTLE_START"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "round",
+              "kind": 1,
+              "num": 1,
+              "value": ""
+            }
+          ],
+          "t": 0,
+          "type": "ROUND_START"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20102,
+              "value": ""
+            }
+          ],
+          "t": 0,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "buffId",
+              "kind": 1,
+              "num": 507,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "rounds",
+              "kind": 1,
+              "num": 99,
+              "value": ""
+            }
+          ],
+          "t": 0,
+          "type": "BUFF_ADD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "e0,e2"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20101,
+              "value": ""
+            }
+          ],
+          "t": 10000,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 4790,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 3260,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20101,
+              "value": ""
+            }
+          ],
+          "t": 10000,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 4711,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 3339,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20101,
+              "value": ""
+            }
+          ],
+          "t": 10000,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "buffId",
+              "kind": 1,
+              "num": 508,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "rounds",
+              "kind": 1,
+              "num": 2,
+              "value": ""
+            }
+          ],
+          "t": 10000,
+          "type": "BUFF_ADD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            },
+            {
+              "nums": [],
+              "key": "buffId",
+              "kind": 1,
+              "num": 508,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "rounds",
+              "kind": 1,
+              "num": 2,
+              "value": ""
+            }
+          ],
+          "t": 10000,
+          "type": "BUFF_ADD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "p0"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 10870,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p0"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 2792,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "true"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 468,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 10870,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "p0"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "p0"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 1131,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 18119,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 1099,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 19361,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20103,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 1099,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 20460,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "HEAL"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "buffId",
+              "kind": 1,
+              "num": 510,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "rounds",
+              "kind": 1,
+              "num": 3,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "BUFF_ADD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "round",
+              "kind": 1,
+              "num": 2,
+              "value": ""
+            }
+          ],
+          "t": 11115,
+          "type": "ROUND_START"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "caster",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "targets",
+              "kind": 2,
+              "num": 0,
+              "value": "p1,e0,e2"
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20001,
+              "value": ""
+            }
+          ],
+          "t": 20005,
+          "type": "SKILL_CAST"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 468,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20001,
+              "value": ""
+            }
+          ],
+          "t": 20005,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "e0"
+            }
+          ],
+          "t": 20005,
+          "type": "UNIT_DEAD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "src",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "dst",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            },
+            {
+              "nums": [],
+              "key": "value",
+              "kind": 1,
+              "num": 3339,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "crit",
+              "kind": 3,
+              "num": 0,
+              "value": "false"
+            },
+            {
+              "nums": [],
+              "key": "hpAfter",
+              "kind": 1,
+              "num": 0,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "skillId",
+              "kind": 1,
+              "num": 20001,
+              "value": ""
+            }
+          ],
+          "t": 20005,
+          "type": "DAMAGE"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "e2"
+            }
+          ],
+          "t": 20005,
+          "type": "UNIT_DEAD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "unitId",
+              "kind": 2,
+              "num": 0,
+              "value": "p1"
+            },
+            {
+              "nums": [],
+              "key": "buffId",
+              "kind": 1,
+              "num": 501,
+              "value": ""
+            },
+            {
+              "nums": [],
+              "key": "rounds",
+              "kind": 1,
+              "num": 2,
+              "value": ""
+            }
+          ],
+          "t": 20005,
+          "type": "BUFF_ADD"
+        },
+        {
+          "fields": [
+            {
+              "nums": [],
+              "key": "result",
+              "kind": 2,
+              "num": 0,
+              "value": "WIN"
+            }
+          ],
+          "t": 20005,
+          "type": "BATTLE_END"
+        }
+      ],
+      "battleId": "BR_rec-1795847807881-ws-1060-129",
+      "seed": "4608820062606061414",
+      "configVersion": "0.20.0",
+      "result": "WIN",
+      "rounds": 2,
+      "elapsedTicks": 20005,
+      "checksum": "9fa894561d0253f4"
+    }
+  }
+}

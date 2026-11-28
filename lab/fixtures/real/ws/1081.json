@@ -1,0 +1,21 @@
+{
+  "cmd": 1081,
+  "name": "FORMATION_GET",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808228-ws-1081-189",
+  "body": {
+    "slots": [
+      "LORD",
+      "8",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "type": "MAIN"
+  }
+}

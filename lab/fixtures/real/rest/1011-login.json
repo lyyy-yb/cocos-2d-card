@@ -1,0 +1,18 @@
+{
+  "cmd": 1011,
+  "name": "AUTH_LOGIN",
+  "method": "POST",
+  "url": "/api/auth/login",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "",
+  "traceId": "",
+  "data": {
+    "accountId": 14,
+    "playerId": 14,
+    "serverId": 1,
+    "token": "dada6b59681913c8c6316ddf97937401e75e4fc2eb251414",
+    "guest": true,
+    "expiresIn": 604800
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "cmd": 1070,
+  "name": "STAGE_LIST",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808029-ws-1070-149",
+  "body": {
+    "stages": [
+      {
+        "stageId": 101,
+        "chapterId": 1,
+        "nameTerm": 13001,
+        "stamina": 6,
+        "recommendPower": 160854,
+        "clearCount": 2,
+        "cleared": true,
+        "unlocked": true
+      },
+      {
+        "stageId": 102,
+        "chapterId": 1,
+        "nameTerm": 13002,
+        "stamina": 6,
+        "recommendPower": 258320,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": true
+      },
+      {
+        "stageId": 103,
+        "chapterId": 1,
+        "nameTerm": 13003,
+        "stamina": 8,
+        "recommendPower": 456961,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 201,
+        "chapterId": 2,
+        "nameTerm": 13004,
+        "stamina": 8,
+        "recommendPower": 336728,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 202,
+        "chapterId": 2,
+        "nameTerm": 13005,
+        "stamina": 8,
+        "recommendPower": 459355,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 203,
+        "chapterId": 2,
+        "nameTerm": 13006,
+        "stamina": 10,
+        "recommendPower": 976951,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 301,
+        "chapterId": 3,
+        "nameTerm": 13007,
+        "stamina": 10,
+        "recommendPower": 1859631,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 302,
+        "chapterId": 3,
+        "nameTerm": 13008,
+        "stamina": 10,
+        "recommendPower": 2130613,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 303,
+        "chapterId": 3,
+        "nameTerm": 13009,
+        "stamina": 10,
+        "recommendPower": 1432329,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 401,
+        "chapterId": 4,
+        "nameTerm": 13010,
+        "stamina": 12,
+        "recommendPower": 2577767,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 402,
+        "chapterId": 4,
+        "nameTerm": 13011,
+        "stamina": 12,
+        "recommendPower": 3270819,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      },
+      {
+        "stageId": 403,
+        "chapterId": 4,
+        "nameTerm": 13012,
+        "stamina": 12,
+        "recommendPower": 4024853,
+        "clearCount": 0,
+        "cleared": false,
+        "unlocked": false
+      }
+    ]
+  }
+}

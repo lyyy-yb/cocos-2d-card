@@ -121,10 +121,13 @@ class BattleSpecV2Test {
     @DisplayName("14 条老 buff 迁移后数值一个没变（老口径字段与 modifiers 完全一致）")
     void migratedBuffsKeepTheirNumbers() {
         SharedConfig cfg = real();
+        // E3 数值修复（2026-11-28，1f-3 报告）：502/505/506 削攻削速量级下调，
+        // 同时解除技能 20181 对 505 的挂载。此表锁定的是「迁移口径 + 当前已批准数值」，
+        // 改数值必须同步更新这里，防止老口径字段与 modifiers 出现新的不一致。
         Map<Integer, String> before = Map.ofEntries(
-                Map.entry(501, "def:3000"), Map.entry(502, "atk:-2000"),
+                Map.entry(501, "def:3000"), Map.entry(502, "atk:-500"),
                 Map.entry(503, "atk:2500"), Map.entry(504, "atk:2000"),
-                Map.entry(505, "spd:-3000"), Map.entry(506, "atk:-2500"),
+                Map.entry(505, "spd:-3000"), Map.entry(506, "atk:-600"),
                 Map.entry(507, "atk:1500"), Map.entry(508, "def:-2000"),
                 Map.entry(509, "spd:2000"), Map.entry(510, "def:2000"),
                 Map.entry(511, "atk:2500"), Map.entry(512, "hp:1500"),

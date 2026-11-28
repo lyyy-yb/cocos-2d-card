@@ -1,0 +1,11 @@
+{
+  "cmd": 1104,
+  "name": "1104-player-cards",
+  "method": "POST",
+  "url": "/api/player/cards",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "781478aa934f4fb9",
+  "data": []
+}
