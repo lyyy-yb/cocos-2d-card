@@ -1,0 +1,461 @@
+{
+  "name" : "v2-push-bar",
+  "version" : "v2",
+  "title" : "行动条：推移行动条（真实技能 21004）",
+  "mechanism" : "PUSH_BAR",
+  "source" : "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+  "battleId" : "BR_V2_PUSH_BAR",
+  "seed" : "3177975312510968037",
+  "configVersion" : "0.20.0",
+  "result" : "LOSE",
+  "rounds" : 8,
+  "durationMs" : 80004000,
+  "checksum" : "3069d60b1b877bcf",
+  "units" : [ {
+    "unitId" : "p0",
+    "cardId" : 10001,
+    "side" : 1,
+    "slot" : 0,
+    "isLord" : true,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 2000,
+    "pdef" : 1000,
+    "mdef" : 1000,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 21004 ],
+    "icon" : "role_10001"
+  }, {
+    "unitId" : "e0",
+    "cardId" : 20001,
+    "side" : 2,
+    "slot" : 0,
+    "isLord" : false,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 1500,
+    "pdef" : 900,
+    "mdef" : 900,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 0 ],
+    "icon" : "role_20001"
+  }, {
+    "unitId" : "e1",
+    "cardId" : 20002,
+    "side" : 2,
+    "slot" : 1,
+    "isLord" : false,
+    "hp" : 40000,
+    "maxHp" : 40000,
+    "atk" : 1500,
+    "pdef" : 900,
+    "mdef" : 900,
+    "spd" : 100,
+    "camp" : "ANY",
+    "skills" : [ 0 ],
+    "icon" : "role_20002"
+  } ],
+  "events" : [ {
+    "t" : 0,
+    "type" : "BATTLE_START",
+    "configVersion" : "0.20.0"
+  }, {
+    "t" : 0,
+    "type" : "ROUND_START",
+    "round" : 1
+  }, {
+    "t" : 10000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 21004
+  }, {
+    "t" : 10000000,
+    "type" : "POSITION_SHIFT",
+    "unitId" : "e0",
+    "barBefore" : 1000000,
+    "barAfter" : 999800,
+    "barDeltaPct" : -2000
+  }, {
+    "t" : 10000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 10000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1423,
+    "crit" : false,
+    "hpAfter" : 38577,
+    "skillId" : 0
+  }, {
+    "t" : 10002000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 10002000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1490,
+    "crit" : false,
+    "hpAfter" : 37087,
+    "skillId" : 0
+  }, {
+    "t" : 10002000,
+    "type" : "ROUND_START",
+    "round" : 2
+  }, {
+    "t" : 20000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1847,
+    "crit" : false,
+    "hpAfter" : 38153,
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 20000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1417,
+    "crit" : false,
+    "hpAfter" : 35670,
+    "skillId" : 0
+  }, {
+    "t" : 20002000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 20002000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1402,
+    "crit" : false,
+    "hpAfter" : 34268,
+    "skillId" : 0
+  }, {
+    "t" : 20002000,
+    "type" : "ROUND_START",
+    "round" : 3
+  }, {
+    "t" : 30000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1819,
+    "crit" : false,
+    "hpAfter" : 36334,
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 30000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1362,
+    "crit" : false,
+    "hpAfter" : 32906,
+    "skillId" : 0
+  }, {
+    "t" : 30002000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 30002000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1376,
+    "crit" : false,
+    "hpAfter" : 31530,
+    "skillId" : 0
+  }, {
+    "t" : 30002000,
+    "type" : "ROUND_START",
+    "round" : 4
+  }, {
+    "t" : 40000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1988,
+    "crit" : false,
+    "hpAfter" : 34346,
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 40000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1455,
+    "crit" : false,
+    "hpAfter" : 30075,
+    "skillId" : 0
+  }, {
+    "t" : 40002000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 40002000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1469,
+    "crit" : false,
+    "hpAfter" : 28606,
+    "skillId" : 0
+  }, {
+    "t" : 40002000,
+    "type" : "ROUND_START",
+    "round" : 5
+  }, {
+    "t" : 50000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 21004
+  }, {
+    "t" : 50000000,
+    "type" : "POSITION_SHIFT",
+    "unitId" : "e0",
+    "barBefore" : 999800,
+    "barAfter" : 999600,
+    "barDeltaPct" : -2000
+  }, {
+    "t" : 50000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 50000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1464,
+    "crit" : false,
+    "hpAfter" : 27142,
+    "skillId" : 0
+  }, {
+    "t" : 50004000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 50004000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1390,
+    "crit" : false,
+    "hpAfter" : 25752,
+    "skillId" : 0
+  }, {
+    "t" : 50004000,
+    "type" : "ROUND_START",
+    "round" : 6
+  }, {
+    "t" : 60000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1926,
+    "crit" : false,
+    "hpAfter" : 32420,
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 60000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1405,
+    "crit" : false,
+    "hpAfter" : 24347,
+    "skillId" : 0
+  }, {
+    "t" : 60004000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 60004000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1395,
+    "crit" : false,
+    "hpAfter" : 22952,
+    "skillId" : 0
+  }, {
+    "t" : 60004000,
+    "type" : "ROUND_START",
+    "round" : 7
+  }, {
+    "t" : 70000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1977,
+    "crit" : false,
+    "hpAfter" : 30443,
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 70000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1416,
+    "crit" : false,
+    "hpAfter" : 21536,
+    "skillId" : 0
+  }, {
+    "t" : 70004000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 70004000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1447,
+    "crit" : false,
+    "hpAfter" : 20089,
+    "skillId" : 0
+  }, {
+    "t" : 70004000,
+    "type" : "ROUND_START",
+    "round" : 8
+  }, {
+    "t" : 80000000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0",
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 1958,
+    "crit" : false,
+    "hpAfter" : 28485,
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "SKILL_CAST",
+    "caster" : "e1",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 80000000,
+    "type" : "DAMAGE",
+    "src" : "e1",
+    "dst" : "p0",
+    "value" : 1420,
+    "crit" : false,
+    "hpAfter" : 18669,
+    "skillId" : 0
+  }, {
+    "t" : 80004000,
+    "type" : "SKILL_CAST",
+    "caster" : "e0",
+    "targets" : "p0",
+    "skillId" : 0
+  }, {
+    "t" : 80004000,
+    "type" : "DAMAGE",
+    "src" : "e0",
+    "dst" : "p0",
+    "value" : 1395,
+    "crit" : false,
+    "hpAfter" : 17274,
+    "skillId" : 0
+  }, {
+    "t" : 80004000,
+    "type" : "ROUND_START",
+    "round" : 9
+  }, {
+    "t" : 80004000,
+    "type" : "BATTLE_END",
+    "result" : "LOSE"
+  } ]
+}

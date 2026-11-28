@@ -1,7 +1,7 @@
 {
   "version": "0.20.0-assets",
   "contractVersion": "0.20.0-content",
-  "contractStatus": "provisional",
+  "contractStatus": "frozen",
   "artPolicy": {
     "mode": "ai-authorized",
     "aiGeneratedAllowed": true,

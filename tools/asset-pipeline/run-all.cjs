@@ -24,6 +24,8 @@ const here = __dirname;
 const force = process.argv.includes('--force');
 
 const STEPS = [
+    // 名字表要先出：提示词里要写中文武将名，渲染器要靠它排名字。
+    ['build-art-names.cjs', []],
     ['build-contract.cjs', []],
     // 出图走 Python 渲染器（art-render.py）。
     // 以前这里跑的是纯 Node 的 gen-placeholders.cjs，那套已经被 PIL 版取代，

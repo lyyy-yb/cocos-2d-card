@@ -92,18 +92,6 @@ public final class BattleEngine {
     /** 单位类型：美人。 */
     private static final int UNIT_TYPE_BEAUTY = 5;
 
-    /**
-     * 助战位出手周期。
-     *
-     * <p><b>数值待 P1 补配置，先用常量</b>：设计稿 §7 的 {@code mode.assist}
-     * （{@code artifactCd / dragonRotation / beautyCd}）还没有落进 {@link BattleMode}，
-     * 而 {@code BattleMode} 是公共类型、本工作包不能改，
-     * 所以周期先钉在本类里，P1 补上配置后从这里挪走。
-     */
-    private static final int ASSIST_ARTIFACT_CD = 3;
-    private static final int ASSIST_DRAGON_ROTATION = 4;
-    private static final int ASSIST_BEAUTY_CD = 4;
-
     // ============================================================ 命中 / 闪避（v2）
 
     /** 命中率下限：5%。设计稿 §6.1「封顶 [5%, 100%]」。 */
@@ -641,7 +629,14 @@ public final class BattleEngine {
                 // 满值制下每「格」时间双方各攒 100/300，慢的一方只是先攒满而已，
                 // 出手次数比 ≈ 3:1，这才是玩家理解的「快的人出手多」。
                 actionBar[i] = 0L;
-                if (!compat && mode.allowAssist) {
+                // 助战位在 v2 模式下**一律**不进排速循环，跟 allowAssist 无关。
+                //
+                // 之前是 `!compat && mode.allowAssist` 才标记，于是 allowAssist=false 时
+                // 这些单位会当成普通单位照常出手——可它明明是 unitType 3/4/5 的特殊单位，
+                // 既不该参与九宫格寻敌，也不该走普通行动条。
+                // 现在：特殊单位身份由 unitType/specialPos 决定；
+                // allowAssist 只决定「助战轮询要不要让它出手」，不让它变成普通单位。
+                if (!compat) {
                     int role = assistRoleOf(u);
                     if (role != 0) {
                         assist[i] = true;
@@ -796,7 +791,15 @@ public final class BattleEngine {
             SkillExecutor.tickCooldowns(cooldowns);
             fire(SkillSpec.ON_ROUND_START, -1, elapsed, 0, roundContext());
             // 助战位在回合边界由独立的小轮询驱动（设计稿 §7）
-            runAssistActions();
+            //
+            // <p>但**不能超出回合上限**：回合上限的判定在主循环开头，
+            // 最后一回合的动作做完之后边界已经 round++ 了，这里再出手就等于
+            // 「打完了还补一刀」。普通单位不会在超限回合出手（主循环先 break），
+            // 助战位也不该例外——否则战报里会出现一回合的伤害，
+            // 而报告里的 rounds 又是按上限夹过的，两者对不上。
+            if (round <= maxRounds()) {
+                runAssistActions();
+            }
         }
 
         // ------------------------------------------------ 行动条
@@ -1226,8 +1229,9 @@ public final class BattleEngine {
         /**
          * 助战位出手：在回合边界由独立的小轮询驱动（设计稿 §7）。
          *
-         * <p>周期数值待 P1 补配置，先用常量：神兵每 3 回合、神龙 4 槽轮转
-         * {@code (round-1)%4}、美人每 4 回合。
+         * <p>周期来自 {@link BattleMode#assist()}：神兵每 {@code artifactCd} 回合、
+         * 神龙按 {@code dragonRotation} 槽轮转 {@code (round-1)%n}、
+         * 美人每 {@code beautyCd} 回合。
          */
         private void runAssistActions() {
             if (compat || !mode.allowAssist) {
@@ -1247,13 +1251,16 @@ public final class BattleEngine {
 
         /** 该助战位这一回合是否出手。 */
         private boolean assistActsNow(int i, int r) {
+            // 节奏来自 mode.assist()（没配就是 Assist.DEFAULT：神兵 3 / 神龙 4 / 美人 4），
+            // 与搬迁前的引擎常量口径完全一致，所以老行为不变。
+            BattleMode.Assist a = mode.assist();
             switch (assistRole[i]) {
                 case 1:
-                    return r % ASSIST_ARTIFACT_CD == 0;
+                    return r % a.artifactCd == 0;
                 case 2:
-                    return (r - 1) % ASSIST_DRAGON_ROTATION == dragonIndex(i);
+                    return (r - 1) % a.dragonRotation == dragonIndex(i);
                 case 3:
-                    return r % ASSIST_BEAUTY_CD == 0;
+                    return r % a.beautyCd == 0;
                 default:
                     return false;
             }
