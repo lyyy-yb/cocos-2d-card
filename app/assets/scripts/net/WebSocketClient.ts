@@ -29,6 +29,8 @@ interface PendingRequest {
     timer: ReturnType<typeof setTimeout>;
 }
 
+export type WsState = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'closed';
+
 export class WsClient {
     private ws: WebSocket | null = null;
     private codec: Codec = new JsonCodec();
@@ -45,6 +47,8 @@ export class WsClient {
     private queue: { frame: Frame; cmd: number; resolve: (f: Frame) => void; reject: (e: Error) => void }[] = [];
     private pushListeners = new Map<number, Set<(frame: Frame) => void>>();
     private statusListeners = new Set<(connected: boolean) => void>();
+    private wsState: WsState = 'idle';
+    private stateListeners = new Set<(state: WsState) => void>();
 
     configure(codec: Codec): void {
         if (this.pending.size > 0 || this.queue.length > 0) {
@@ -61,6 +65,31 @@ export class WsClient {
     onStatus(cb: (connected: boolean) => void): () => void {
         this.statusListeners.add(cb);
         return () => this.statusListeners.delete(cb);
+    }
+
+    /** UI 可订阅的细粒度状态；状态只向前进入对应阶段，不做隐式推导。 */
+    get state(): WsState {
+        return this.wsState;
+    }
+
+    onState(cb: (state: WsState) => void): () => void {
+        this.stateListeners.add(cb);
+        cb(this.wsState);
+        return () => this.stateListeners.delete(cb);
+    }
+
+    private setState(state: WsState): void {
+        if (this.wsState === state) {
+            return;
+        }
+        this.wsState = state;
+        for (const cb of this.stateListeners) {
+            try {
+                cb(state);
+            } catch (e) {
+                console.error('[WsClient] state handler failed', e);
+            }
+        }
     }
 
     /** 订阅服务端推送（cmd >= 10000）。返回退订函数。 */
@@ -87,6 +116,7 @@ export class WsClient {
         this.protocolProvider = onProtocols ?? null;
         this.manualClose = false;
         this.backoffIndex = 0;
+        this.setState('connecting');
         this.cancelReconnect();
         this.closeSocket();
         const initial = onProtocols ? onProtocols() : Promise.resolve(protocols);
@@ -95,6 +125,7 @@ export class WsClient {
 
     close(): void {
         this.manualClose = true;
+        this.setState('closed');
         this.cancelReconnect();
         this.closeSocket();
         this.rejectQueue(new Error('连接已手动关闭'));
@@ -119,6 +150,7 @@ export class WsClient {
     /** 初始连接使用传入 protocols；自动重连必须经 provider 换新票。 */
     private openWithProtocols(protocols: string[]): Promise<void> {
         this.protocols = [...protocols];
+        this.setState('connecting');
         return this.open();
     }
 
@@ -145,6 +177,7 @@ export class WsClient {
             socket.onopen = () => {
                 this.ws = socket;
                 this.backoffIndex = 0;
+                this.setState('connected');
                 for (const cb of this.statusListeners) {
                     cb(true);
                 }
@@ -187,6 +220,7 @@ export class WsClient {
                 }
                 settle(() => reject(new Error('WebSocket 连接已关闭')));
                 if (wasCurrent && !this.manualClose) {
+                    this.setState('reconnecting');
                     for (const cb of this.statusListeners) {
                         cb(false);
                     }
