@@ -4,10 +4,12 @@ import { EventBus, GameEvents } from '../core/EventBus';
 import { ApiError, ErrorCode } from '../net/ApiEnvelope';
 import { GameApi } from '../net/GameApi';
 import { protoWs } from '../net/ProtoWsTransport';
-import { BattleScreen } from './BattleScreen';
-import { LobbyScreen } from './LobbyScreen';
+import { LobbyView } from './LobbyView';
+import { BattleView } from './BattleView';
+import { uiManager } from './framework/UIManager';
+import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
 import { playPlot } from './PlotScreen';
-import { button, clear, label, Palette } from './Ui';
+import { button, clear, label, Palette , make } from './Ui';
 
 const PROFESSIONS: [string, string][] = [
     ['WARRIOR', '武将'], ['STRATEGIST', '谋士'], ['SUPPORT', '辅助'], ['GUARD', '护卫'],
@@ -23,7 +25,8 @@ const CAMPS: [string, string][] = [
  * 统一由这里切换：每个界面只拿到一个根节点和"去别处"的回调。
  */
 export class App {
-    private lobby: LobbyScreen | null = null;
+    private lobby: LobbyView | null = null;
+    private uiReady = false;
 
     constructor(private readonly root: Node, private readonly loadTable: (name: string) => Promise<unknown>) {
         EventBus.on(GameEvents.SESSION_KICKED, () => this.fatal('账号已在其它设备登录', true));
@@ -130,12 +133,44 @@ export class App {
         }, Palette.accent);
     }
 
-    private showLobby(tab = 'stage'): void {
-        clear(this.root);
-        this.lobby = new LobbyScreen(this.root, {
-            onChallenge: (stageId, cleared) => this.challenge(stageId, cleared),
+    private async showLobby(tab = 'stage'): Promise<void> {
+        await this.ensureUi();
+        this.lobby = (await uiManager.open('lobby', { tab })) as LobbyView;
+        this.lobby.setNav({ onChallenge: (stageId, cleared) => this.challenge(stageId, cleared) });
+    }
+
+    /** UIManager 懒初始化（首次进大厅时）：层挂专用容器，之后不再 clear(root)。 */
+    private async ensureUi(): Promise<void> {
+        if (this.uiReady) {
+            return;
+        }
+        this.uiReady = true;
+        uiManager.init(make('uiroot', this.root, 750, 1334));
+        await preloadPrefabs('ui', ['prefabs/ui-lobby', 'prefabs/ui-battle']);
+        uiManager.register('lobby', {
+            layer: 'main',
+            cache: 'always',
+            build: (root) => {
+                const pf = instantiatePrefab('ui-lobby');
+                root.addChild(pf);
+                const v = new LobbyView();
+                v.attachRoot(pf);
+                v.bindSkeleton();
+                return v;
+            },
         });
-        this.lobby.show(tab);
+        uiManager.register('battle', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const pf = instantiatePrefab('ui-battle');
+                root.addChild(pf);
+                const v = new BattleView();
+                v.attachRoot(pf);
+                v.bindSkeleton();
+                return v;
+            },
+        });
     }
 
     /** 关前对白只在没通关时播（重打 / 扫荡不重复播）；关后对白只在首通时播。 */
@@ -151,17 +186,20 @@ export class App {
     private async fight(stageId: number): Promise<void> {
         try {
             const r = await GameApi.challenge(stageId, configService.configVersion);
-            this.lobby = null;
-            clear(this.root);
-            new BattleScreen(this.root, r, () => {
-                const after = configService.stage(stageId)?.plotAfter ?? 0;
-                if (r.firstClear && after > 0) {
-                    playPlot(this.root, configService.term(after), () => this.showLobby('stage'));
-                } else {
-                    this.showLobby('stage');
-                }
-            }).play();
+            await uiManager.open('battle', {
+                result: r,
+                onExit: () => {
+                    uiManager.close('battle');
+                    const after = configService.stage(stageId)?.plotAfter ?? 0;
+                    if (r.firstClear && after > 0) {
+                        playPlot(this.root, configService.term(after), () => this.showLobby('stage'));
+                    } else {
+                        this.showLobby('stage');
+                    }
+                },
+            }).then((v) => (v as BattleView).play());
         } catch (e) {
+            console.error('[App] challenge 失败', e instanceof ApiError ? e.message : String(e));
             // 先回大厅再提示：挑战可能是从剧情页发起的，留在原地玩家就卡在一张没有按钮的对白页上
             this.showLobby('stage');
             this.toast(e instanceof ApiError ? e.message : `请求失败：${String(e)}`);
