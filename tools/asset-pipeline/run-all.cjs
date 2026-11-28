@@ -25,7 +25,10 @@ const force = process.argv.includes('--force');
 
 const STEPS = [
     ['build-contract.cjs', []],
-    ['gen-placeholders.cjs', force ? ['--force'] : []],
+    // 出图走 Python 渲染器（art-render.py）。
+    // 以前这里跑的是纯 Node 的 gen-placeholders.cjs，那套已经被 PIL 版取代，
+    // 留着它反而危险：跑一次就把精细的灰模覆盖成纯色块。
+    ['__py__', ['--mode', 'procedural']],
     ['build-manifest.cjs', []],
     ['size-report.cjs', []],
     ['validate-assets.cjs', []],
@@ -33,9 +36,10 @@ const STEPS = [
 
 for (const [script, args] of STEPS) {
     console.log(`\n===== ${script} =====`);
-    const res = spawnSync(process.execPath, [path.join(here, script), ...args], {
-        stdio: 'inherit',
-    });
+    const isPy = script === '__py__';
+    const res = isPy
+        ? spawnSync('python', [path.join(here, 'art-render.py'), ...args], { stdio: 'inherit' })
+        : spawnSync(process.execPath, [path.join(here, script), ...args], { stdio: 'inherit' });
     if (res.status !== 0) {
         console.error(`\n[管线][FAIL] ${script} 退出码 ${res.status}，后续步骤不再执行。`);
         process.exit(res.status === null ? 1 : res.status);

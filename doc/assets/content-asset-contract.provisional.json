@@ -3,6 +3,22 @@
   "status": "provisional",
   "statusNote": "内容线正式契约尚未产出；本契约由 shared-config 反查生成，内容线正式契约到位后以正式契约为准（ID 只能追加，不能改）。",
   "source": "shared-config",
+  "artPolicy": {
+    "mode": "ai-authorized",
+    "aiGeneratedAllowed": true,
+    "allowedSources": [
+      "generated",
+      "procedural",
+      "ai",
+      "art"
+    ],
+    "styleSpec": "doc/assets/ART-STYLE.md",
+    "blockedBy": {
+      "code": "402",
+      "reason": "account has no purchasable credits / plan allowance for image generation",
+      "remedy": "充值 purchased credits 或释放 plan allowance 后重跑 node tools/asset-pipeline/gen-ai-art.cjs"
+    }
+  },
   "spec": {
     "roleIcon": {
       "path": "role/{roleId}/icon.png",
