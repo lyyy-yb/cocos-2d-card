@@ -3,43 +3,461 @@
   "frozenAt": "2026-11-28",
   "note": "所有对象按 protobufjs 静态产物的 camelCase 属性名书写；值不含战斗规则，只作契约样例。",
   "commands": {
-    "1001": {"configVersion":"0.19.0","clientVersion":"0.15.0","minClientVersion":"0.1.0","sqlVersion":12},
-    "1002": {"up":true},
-    "1003": {"echo":"ping","serverTimeMs":1764270000000},
-    "1010": {"servers":[{"id":1,"name":"S1 初试锋芒","status":0,"seq":1}]},
-    "1011": {"accountId":9001,"playerId":7001,"serverId":1,"token":"lab-token-9001","expiresIn":86400,"guest":true},
+    "1001": {
+      "configVersion": "0.20.0",
+      "clientVersion": "0.16.0",
+      "minClientVersion": "0.1.0",
+      "sqlVersion": 12
+    },
+    "1002": {
+      "up": true
+    },
+    "1003": {
+      "echo": "ping",
+      "serverTimeMs": 1764270000000
+    },
+    "1010": {
+      "servers": [
+        {
+          "id": 1,
+          "name": "S1 初试锋芒",
+          "status": 0,
+          "seq": 1
+        }
+      ]
+    },
+    "1011": {
+      "accountId": 9001,
+      "playerId": 7001,
+      "serverId": 1,
+      "token": "lab-token-9001",
+      "expiresIn": 86400,
+      "guest": true
+    },
     "1012": {},
-    "1013": {"playerId":7001,"accountId":9001,"name":"实验室玩家","level":18,"exp":0,"power":740000,"serverId":1,"configVersion":"0.19.0","realnameStatus":0,"birthYm":"","wallet":{"coin":9600,"silver":5000,"stamina":60,"diamond":6000}},
+    "1013": {
+      "playerId": 7001,
+      "accountId": 9001,
+      "name": "实验室玩家",
+      "level": 18,
+      "exp": 0,
+      "power": 740000,
+      "serverId": 1,
+      "configVersion": "0.20.0",
+      "realnameStatus": 0,
+      "birthYm": "",
+      "wallet": {
+        "coin": 9600,
+        "silver": 5000,
+        "stamina": 60,
+        "diamond": 6000
+      }
+    },
     "1014": {},
-    "1020": {"allDone":false,"taskId":1,"order":1,"total":15,"descTerm":100,"cond":"CLEAR_STAGE","target":3,"progress":1,"goal":3,"completed":false,"rewards":[{"itemKey":"silver","amount":500}]},
-    "1021": {"taskId":1,"rewards":[{"itemKey":"silver","amount":500}],"balances":[{"key":"silver","value":5500}],"next":{"allDone":false,"taskId":2,"order":2,"total":15,"descTerm":101,"cond":"LORD_LEVEL","target":0,"progress":18,"goal":20,"completed":false,"rewards":[{"itemKey":"coin","amount":100}]}},
-    "1030": {"pools":[{"poolId":1,"nameTerm":200,"costKey":"diamond","costSingle":280,"costTen":2800,"pityRarity":5,"pityCount":60,"tenRarity":4,"pityRemaining":37,"items":[{"roleId":1,"rarity":5,"weight":100,"percent":"1.20%"},{"roleId":2,"rarity":4,"weight":900,"percent":"10.80%"}]}]},
-    "1031": {"poolId":1,"results":[{"roleId":2,"rarity":4,"cardUid":2001,"guarantee":"TEN"}],"balances":[{"key":"diamond","value":3200}],"pityCounter":10,"pityRemaining":50},
-    "1040": {"stamina":60,"maxStamina":120,"nextInSeconds":120,"rateStageId":12,"perHour":[{"itemKey":"silver","amount":12000}],"elapsedSeconds":3600,"capSeconds":72000,"pending":[{"itemKey":"silver","amount":12000}],"quickHours":2,"quickFreeLeft":1,"quickPaidLeft":2,"quickCoinCost":100},
-    "1041": {"free":true,"seconds":7200,"rewards":[{"itemKey":"silver","amount":24000}],"balances":[{"key":"silver","value":29000}]},
-    "1042": {"free":true,"seconds":7200,"rewards":[{"itemKey":"silver","amount":24000}],"balances":[{"key":"silver","value":29000}]},
-    "1050": {"cards":[{"cardUid":1001,"roleId":1,"level":5,"star":2,"breakthrough":0,"chosenCamp":"SHU","locked":false,"upgradeCost":800},{"cardUid":1002,"roleId":2,"level":4,"star":1,"breakthrough":0,"chosenCamp":"WEI","locked":false,"upgradeCost":640}]},
-    "1051": {"cardUid":1001,"level":6,"cost":800,"nextCost":960,"balances":[{"key":"silver","value":4200}],"power":120000},
-    "1061": {"stageId":3,"times":5,"rewards":[{"itemKey":"silver","amount":5000}],"balances":[{"key":"silver","value":10000}]},
-    "1070": {"stages":[{"stageId":1,"chapterId":1,"nameTerm":300,"stamina":6,"recommendPower":120000,"clearCount":3,"cleared":true,"unlocked":true},{"stageId":2,"chapterId":1,"nameTerm":301,"stamina":6,"recommendPower":180000,"clearCount":1,"cleared":true,"unlocked":true},{"stageId":3,"chapterId":1,"nameTerm":302,"stamina":8,"recommendPower":740000,"clearCount":0,"cleared":false,"unlocked":true}]},
-    "1080": {"type":"MAIN","slots":["LORD","1001","","","1002","","","",""],"power":120000},
-    "1081": {"type":"MAIN","slots":["LORD","1001","","","1002","","","",""]},
-    "1090": {"features":[{"guideId":1,"feature":"IDLE","open":true,"stageId":2,"nameTerm":1,"descTerm":2,"tab":"main","acked":true},{"guideId":2,"feature":"GACHA","open":true,"stageId":3,"nameTerm":3,"descTerm":4,"tab":"main","acked":false}],"pending":[{"guideId":2,"feature":"GACHA","open":true,"stageId":3,"nameTerm":3,"descTerm":4,"tab":"main","acked":false}]},
-    "1091": {"features":[{"guideId":1,"feature":"IDLE","open":true,"stageId":2,"nameTerm":1,"descTerm":2,"tab":"main","acked":true},{"guideId":2,"feature":"GACHA","open":true,"stageId":3,"nameTerm":3,"descTerm":4,"tab":"main","acked":true}],"pending":[]},
-    "1100": {"accepted":2},
-    "1101": {"wallet":{"coin":9600,"silver":4200,"stamina":60,"diamond":3200},"items":[{"itemKey":"item_1001","count":3}]},
-    "1102": {"rows":[{"itemKey":"silver","delta":-800,"balanceBefore":5000,"balance":4200,"reason":"CARD_UPGRADE","rid":"rid-lab-upgrade","createdAt":1764270000000}]},
-    "1103": {"lordRoleId":1,"lordProfession":"STRATEGIST","camp":"SHU","linkedCardUid":1001,"initialCardRoleId":2},
-    "1104": {"cards":[{"cardUid":1001,"roleId":1,"level":1,"star":1,"breakthrough":0,"chosenCamp":"","locked":false,"upgradeCost":0}]},
-    "1105": {"lookId":1,"linkedCardUid":1001,"camp":"SHU","breakthrough":0,"resetCount":0,"linkedProfession":"STRATEGIST","linkedLevel":5}
+    "1020": {
+      "allDone": false,
+      "taskId": 1,
+      "order": 1,
+      "total": 15,
+      "descTerm": 100,
+      "cond": "CLEAR_STAGE",
+      "target": 3,
+      "progress": 1,
+      "goal": 3,
+      "completed": false,
+      "rewards": [
+        {
+          "itemKey": "silver",
+          "amount": 500
+        }
+      ]
+    },
+    "1021": {
+      "taskId": 1,
+      "rewards": [
+        {
+          "itemKey": "silver",
+          "amount": 500
+        }
+      ],
+      "balances": [
+        {
+          "key": "silver",
+          "value": 5500
+        }
+      ],
+      "next": {
+        "allDone": false,
+        "taskId": 2,
+        "order": 2,
+        "total": 15,
+        "descTerm": 101,
+        "cond": "LORD_LEVEL",
+        "target": 0,
+        "progress": 18,
+        "goal": 20,
+        "completed": false,
+        "rewards": [
+          {
+            "itemKey": "coin",
+            "amount": 100
+          }
+        ]
+      }
+    },
+    "1030": {
+      "pools": [
+        {
+          "poolId": 1,
+          "nameTerm": 200,
+          "costKey": "diamond",
+          "costSingle": 280,
+          "costTen": 2800,
+          "pityRarity": 5,
+          "pityCount": 60,
+          "tenRarity": 4,
+          "pityRemaining": 37,
+          "items": [
+            {
+              "roleId": 1,
+              "rarity": 5,
+              "weight": 100,
+              "percent": "1.20%"
+            },
+            {
+              "roleId": 2,
+              "rarity": 4,
+              "weight": 900,
+              "percent": "10.80%"
+            }
+          ]
+        }
+      ]
+    },
+    "1031": {
+      "poolId": 1,
+      "results": [
+        {
+          "roleId": 10002,
+          "rarity": 4,
+          "cardUid": 2001,
+          "guarantee": "TEN"
+        }
+      ],
+      "balances": [
+        {
+          "key": "diamond",
+          "value": 3200
+        }
+      ],
+      "pityCounter": 10,
+      "pityRemaining": 50
+    },
+    "1040": {
+      "stamina": 60,
+      "maxStamina": 120,
+      "nextInSeconds": 120,
+      "rateStageId": 12,
+      "perHour": [
+        {
+          "itemKey": "silver",
+          "amount": 12000
+        }
+      ],
+      "elapsedSeconds": 3600,
+      "capSeconds": 72000,
+      "pending": [
+        {
+          "itemKey": "silver",
+          "amount": 12000
+        }
+      ],
+      "quickHours": 2,
+      "quickFreeLeft": 1,
+      "quickPaidLeft": 2,
+      "quickCoinCost": 100
+    },
+    "1041": {
+      "free": true,
+      "seconds": 7200,
+      "rewards": [
+        {
+          "itemKey": "silver",
+          "amount": 24000
+        }
+      ],
+      "balances": [
+        {
+          "key": "silver",
+          "value": 29000
+        }
+      ]
+    },
+    "1042": {
+      "free": true,
+      "seconds": 7200,
+      "rewards": [
+        {
+          "itemKey": "silver",
+          "amount": 24000
+        }
+      ],
+      "balances": [
+        {
+          "key": "silver",
+          "value": 29000
+        }
+      ]
+    },
+    "1050": {
+      "cards": [
+        {
+          "cardUid": 1001,
+          "roleId": 10001,
+          "level": 5,
+          "star": 2,
+          "breakthrough": 0,
+          "chosenCamp": "SHU",
+          "locked": false,
+          "upgradeCost": 800
+        },
+        {
+          "cardUid": 1002,
+          "roleId": 10002,
+          "level": 4,
+          "star": 1,
+          "breakthrough": 0,
+          "chosenCamp": "WEI",
+          "locked": false,
+          "upgradeCost": 640
+        }
+      ]
+    },
+    "1051": {
+      "cardUid": 1001,
+      "level": 6,
+      "cost": 800,
+      "nextCost": 960,
+      "balances": [
+        {
+          "key": "silver",
+          "value": 4200
+        }
+      ],
+      "power": 120000
+    },
+    "1061": {
+      "stageId": 3,
+      "times": 5,
+      "rewards": [
+        {
+          "itemKey": "silver",
+          "amount": 5000
+        }
+      ],
+      "balances": [
+        {
+          "key": "silver",
+          "value": 10000
+        }
+      ]
+    },
+    "1070": {
+      "stages": [
+        {
+          "stageId": 1,
+          "chapterId": 1,
+          "nameTerm": 300,
+          "stamina": 6,
+          "recommendPower": 120000,
+          "clearCount": 3,
+          "cleared": true,
+          "unlocked": true
+        },
+        {
+          "stageId": 2,
+          "chapterId": 1,
+          "nameTerm": 301,
+          "stamina": 6,
+          "recommendPower": 180000,
+          "clearCount": 1,
+          "cleared": true,
+          "unlocked": true
+        },
+        {
+          "stageId": 3,
+          "chapterId": 1,
+          "nameTerm": 302,
+          "stamina": 8,
+          "recommendPower": 740000,
+          "clearCount": 0,
+          "cleared": false,
+          "unlocked": true
+        }
+      ]
+    },
+    "1080": {
+      "type": "MAIN",
+      "slots": [
+        "LORD",
+        "1001",
+        "",
+        "",
+        "1002",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "power": 120000
+    },
+    "1081": {
+      "type": "MAIN",
+      "slots": [
+        "LORD",
+        "1001",
+        "",
+        "",
+        "1002",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "1090": {
+      "features": [
+        {
+          "guideId": 1,
+          "feature": "IDLE",
+          "open": true,
+          "stageId": 2,
+          "nameTerm": 1,
+          "descTerm": 2,
+          "tab": "main",
+          "acked": true
+        },
+        {
+          "guideId": 2,
+          "feature": "GACHA",
+          "open": true,
+          "stageId": 3,
+          "nameTerm": 3,
+          "descTerm": 4,
+          "tab": "main",
+          "acked": true
+        }
+      ],
+      "pending": null
+    },
+    "1091": {
+      "features": [
+        {
+          "guideId": 1,
+          "feature": "IDLE",
+          "open": true,
+          "stageId": 2,
+          "nameTerm": 1,
+          "descTerm": 2,
+          "tab": "main",
+          "acked": true
+        },
+        {
+          "guideId": 2,
+          "feature": "GACHA",
+          "open": true,
+          "stageId": 3,
+          "nameTerm": 3,
+          "descTerm": 4,
+          "tab": "main",
+          "acked": true
+        }
+      ],
+      "pending": null
+    },
+    "1100": {
+      "accepted": 2
+    },
+    "1101": {
+      "wallet": {
+        "coin": 9600,
+        "silver": 4200,
+        "stamina": 60,
+        "diamond": 3200
+      },
+      "items": [
+        {
+          "itemKey": "item_1001",
+          "count": 3
+        }
+      ]
+    },
+    "1102": {
+      "rows": [
+        {
+          "itemKey": "silver",
+          "delta": -800,
+          "balanceBefore": 5000,
+          "balance": 4200,
+          "reason": "CARD_UPGRADE",
+          "rid": "rid-lab-upgrade",
+          "createdAt": 1764270000000
+        }
+      ]
+    },
+    "1103": {
+      "lordRoleId": 1,
+      "lordProfession": "STRATEGIST",
+      "camp": "SHU",
+      "linkedCardUid": 1001,
+      "initialCardRoleId": 2
+    },
+    "1104": {
+      "cards": [
+        {
+          "cardUid": 1001,
+          "roleId": 10001,
+          "level": 1,
+          "star": 1,
+          "breakthrough": 0,
+          "chosenCamp": "",
+          "locked": false,
+          "upgradeCost": 0
+        }
+      ]
+    },
+    "1105": {
+      "lookId": 1,
+      "linkedCardUid": 1001,
+      "camp": "SHU",
+      "breakthrough": 0,
+      "resetCount": 0,
+      "linkedProfession": "STRATEGIST",
+      "linkedLevel": 5
+    }
   },
   "battle": {
     "challengeFixture": "battle/win-v1.json",
     "sweepFromFixture": true
   },
   "pushes": {
-    "10001": {"reason":"账号在其它设备登录"},
-    "10002": {"reason":"会话已过期"},
-    "10010": {"balances":[{"key":"silver","value":4200},{"key":"stamina","value":55}]}
+    "10001": {
+      "reason": "账号在其它设备登录"
+    },
+    "10002": {
+      "reason": "会话已过期"
+    },
+    "10010": {
+      "balances": [
+        {
+          "key": "silver",
+          "value": 4200
+        },
+        {
+          "key": "stamina",
+          "value": 55
+        }
+      ]
+    }
   }
 }

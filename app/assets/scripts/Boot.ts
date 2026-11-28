@@ -1,5 +1,5 @@
-import { _decorator, assetManager, Camera, Canvas, Color, Component, director, JsonAsset, Layers, Node,
-    ResolutionPolicy, resources, UITransform, view } from 'cc';
+import { _decorator, assetManager, Camera, Canvas, Color, Component, debug, director, JsonAsset, Layers, Node,
+    ResolutionPolicy, resources, sys, UITransform, view } from 'cc';
 import { NetworkConfig } from './net/HttpClient';
 import { HotUpdater } from './net/HotUpdater';
 import { protoWs } from './net/ProtoWsTransport';
@@ -43,6 +43,16 @@ export class Boot extends Component {
     start(): void {
         // FIXED_WIDTH：固定设计宽 750，高度随屏幕比例拉伸——20:9/19.5:9 长屏不留黑边。
         view.setDesignResolutionSize(DESIGN_W, DESIGN_H, ResolutionPolicy.FIXED_WIDTH);
+        // B4 性能采样开关：URL 带 ?perf=1（或任意平台 localStorage 写 sg_perf=1）打开引擎统计面板。
+        try {
+            const q = typeof location !== 'undefined' && location.search.includes('perf=1');
+            const ls = sys.localStorage.getItem('sg_perf') === '1';
+            if (q || ls) {
+                debug.setDisplayStats(true);
+            }
+        } catch (e) {
+            // 极端环境读取失败不影响启动
+        }
         const roots = this.createCanvas();
         // 0b-5 灰模验收：?demo=ui（浏览器 query / 原生可写 application.js 的 window.__UI_DEMO__）
         // 直接进框架演示页，绕过热更/登录/服务端——框架验收不依赖部署环境。

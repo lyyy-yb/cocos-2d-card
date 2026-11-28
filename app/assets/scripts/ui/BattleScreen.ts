@@ -13,6 +13,8 @@ import {
 } from '../battle/BattleEventPresentation';
 import { configService } from '../config/ConfigService';
 import { ChallengeResult } from '../net/GameApi';
+import { assetRepo, attachSprite } from '../core/AssetRepo';
+import { samplePerf } from '../battle/PerfSampler';
 import { button, CampColor, fillRect, label, make, Palette, rect } from './Ui';
 
 const CELL = 165;
@@ -71,6 +73,10 @@ export class BattleScreen {
 
     play(): void {
         this.player.play();
+        // B4 采样：战斗播放期采 12s（一次性、只读；结果进 logcat → client-perf.json）
+        samplePerf('Claude / B4 战斗表现层', `战报回放 ${this.views.size} 单位`, 'gray-model', 12)
+            .then((r) => console.log('[PerfSampler] ' + JSON.stringify(r)))
+            .catch(() => undefined);
     }
 
     private createUnit(u: BattleUnitSnapshot): UnitView {
@@ -82,6 +88,12 @@ export class BattleScreen {
         const y = u.side === 1 ? -100 - row * CELL : 100 + row * CELL;
         const color = CampColor[u.camp] ?? Palette.panelLight;
         const node = rect(this.root, UNIT, UNIT, color, x, y, u.unitId);
+        // 战斗立绘上屏（1b-4）：清单/约定路径加载，失败保持阵营色块底，不白屏
+        assetRepo.roleBattleFrame(u.cardId).then((f) => {
+            if (node.isValid && f) {
+                attachSprite(node, f, UNIT, UNIT, 'battle-art');
+            }
+        });
         node.addComponent(UIOpacity);
         label(node, u.isLord ? '君主' : configService.roleName(u.cardId), 26, Palette.text, 0, 30);
         const barBg = rect(node, BAR_W, 14, Palette.dead, 0, -40);
