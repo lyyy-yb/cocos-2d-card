@@ -1,0 +1,175 @@
+/**
+ * 阶段 1 正式美术的提示词构建器（AI 生成图）。
+ *
+ * 用法：
+ *   node tools/asset-pipeline/build-art-prompts.cjs <输出目录>
+ *
+ * 产出：
+ *   <输出目录>/roles/batch-01.json ...   每个文件是一次 generate_image 调用的入参（requests 数组）
+ *   <输出目录>/skills/batch-01.json ...
+ *   <输出目录>/art-plan.json             槽位 -> 生成项的对应关系（供合成脚本用）
+ *
+ * <p><b>风格必须锁死</b>：109 张图分批生成，模型每次调用之间没有记忆，
+ * 风格一漂就是「一套拼贴」。所以风格段落（STYLE）是**逐字复用**的常量，
+ * 每张图只替换「画什么」那一句。
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const repoRoot = path.resolve(__dirname, '..', '..');
+const outDir = process.argv[2] || path.join(repoRoot, 'serve', 'build', 'art-prompts');
+
+/**
+ * 统一风格段（逐字复用，不允许改写）。
+ *
+ * <p>为什么要这么严：AI 生成图最常见的失败不是画得难看，而是**每张画得像不同的人做的**。
+ * 109 张图跨 11 次调用，模型之间没有记忆，风格只能靠这段文字锁。
+ */
+const STYLE = [
+    '\u4e2d\u56fd\u4e09\u56fd\u9898\u6750\uff0c\u5199\u5b9e\u56fd\u98ce\u624b\u6e38\u89d2\u8272\u7acb\u7ed8\u3002',
+    '\u539a\u6d82\u8d28\u611f\uff0c\u7535\u5f71\u7ea7\u4fa7\u9006\u5149\uff0c\u4f4e\u9971\u548c\u51b7\u8272\u8c03\uff0c\u7ec6\u8282\u514b\u5236\u4e0d\u5806\u780c\u3002',
+    '\u5355\u4eba\u4e3b\u4f53\u5c45\u4e2d\u6784\u56fe\uff0c\u4e0a\u534a\u8eab\u53d6\u666f\uff0c\u89c6\u7ebf\u671d\u5411\u89c2\u8005\u3002',
+    '\u80cc\u666f\u4e3a\u6df1\u8272\u7eaf\u51c0\u6e10\u53d8\uff0c\u4e0d\u8981\u9053\u5177\u3001\u4e0d\u8981\u6587\u5b57\u3001\u4e0d\u8981\u6c34\u5370\u3001\u4e0d\u8981 logo\u3001\u4e0d\u8981\u8fb9\u6846\u3001\u4e0d\u8981 UI \u5143\u7d20\u3002'
+].join('');
+
+/** 职业 -> 外观与武器。 */
+const PROFESSION = {
+    WARRIOR: '重甲武将，手持长柄兵器，气势凌厉',
+    GUARD: '重甲盾卫，身形厚重，举盾防御姿态',
+    STRATEGIST: '羽纶巾谋士，手持折扇或竹简，神情睿智',
+    SUPPORT: '道袍或僧衣的辅助角色，手持药囊、符纸或法器，气质柔和',
+    LORD: '君主装束，头戴冠冕，气度沉稳',
+};
+
+/** 阵营 -> 主色调（与占位图的色板一致，客户端两套资源观感统一）。 */
+const CAMP_TINT = {
+    SHU: '整体色调偏青绿',
+    WEI: '整体色调偏靛蓝',
+    WU: '整体色调偏赤红',
+    GOD: '整体色调偏金白，带柔和光晕',
+    DEMON: '整体色调偏紫黑，带冷冽邪气',
+    ANY: '整体色调中性',
+};
+
+/** 稀有度 -> 画面精细度与气势。 */
+const RARITY_DESC = {
+    6: '六星顶级武将，画面最为精细考究，装备华贵，神态强势',
+    5: '五星武将，装备精良，神态自信',
+    4: '四星武将，装备朴实，神态稳健',
+    0: '普通战场角色或小兵，装备朴素，面部特征弱化，重点在剪影与姿态',
+};
+
+/** 技能效果类型 -> 画面主体与意象。 */
+const SKILL_ICON = {
+    DAMAGE: '一道凌厉的攻击意象，主体是一柄兵器或冲击的锋芒',
+    HEAL: '柔和的治愈意象，主体是青碧色的药气与柔和光晕',
+    BUFF: '金色符文与护体罡气，主体是一枚发光的符印',
+    DEBUFF: '暗紫侵蚀与缠绕的黑气，主体是一枚黯淡的邪印',
+    DISPEL: '净化的光圈与消散的暗雾，主体是一圈金色净化环',
+    REVIVE: '复生的金色灵魂之光自地面升起，主体是一团上升的光',
+    SHIELD: '半透明的能量护盾，主体是一面发光的盾形屏障',
+    ENERGY: '汇聚的能量核心，主体是一团流动的蓝金色能量',
+    SWAP_POS: '位置置换的空间扭曲，主体是两道交错的空间裂隙',
+    PUSH_BAR: '推动气流的力场，主体是一道横向推进的风压波',
+    ALTERNATE: '替补入场的气势，主体是一道自天而降的光柱',
+};
+
+/** 主动 / 被动的色调区分。 */
+const SKILL_TONE = {
+    ACTIVE: '暖色调，锐利有攻击性',
+    PASSIVE: '冷色调，柔和有守护感',
+    ATTACK: '暖色调，朴素直接',
+};
+
+const readJson = (rel) => JSON.parse(
+    fs.readFileSync(path.join(repoRoot, rel), 'utf8').replace(/^\uFEFF/, ''));
+
+const names = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'serve', 'build', 'art-names.json'), 'utf8'));
+const contract = readJson('doc/assets/content-asset-contract.provisional.json');
+
+fs.mkdirSync(path.join(outDir, 'roles'), { recursive: true });
+fs.mkdirSync(path.join(outDir, 'skills'), { recursive: true });
+
+const plan = { roles: {}, skills: {} };
+
+// ---------------------------------------------------------------- 武将立绘
+const roleRequests = [];
+for (const role of contract.roles) {
+    const info = names.roles.find((r) => r.id === role.roleId);
+    const name = info ? info.name : ('角色' + role.roleId);
+    const profession = PROFESSION[info ? info.profession : 'WARRIOR'] || PROFESSION.WARRIOR;
+    const tint = CAMP_TINT[info ? info.camp : 'ANY'] || CAMP_TINT.ANY;
+    const rarity = RARITY_DESC[info ? info.rarity : 0] || RARITY_DESC[0];
+    const isLord = info && info.roleType === 'LORD';
+    const prompt = [
+        STYLE,
+        `画的是《三国演义》人物「${name}」，${isLord ? '以君主身份示人' : '以武将身份示人'}。`,
+        profession + '。',
+        rarity + '。',
+        tint + '。',
+        '不要出现任何汉字、字母或数字。',
+    ].join('');
+    roleRequests.push({
+        prompt,
+        aspect_ratio: '3:4',
+        area: '1K',
+        output_format: 'png',
+        output_file: `role-${role.roleId}.png`,
+    });
+    plan.roles[role.roleId] = { name, prompt };
+}
+
+// ---------------------------------------------------------------- 技能图标
+const skillRequests = [];
+for (const skill of contract.skills) {
+    if (!skill.stage1) {
+        continue;
+    }
+    const info = names.skills.find((s) => s.id === skill.skillId);
+    const name = info ? info.name : ('技能' + skill.skillId);
+    const effectType = (info && info.effects ? info.effects.split('+')[0] : 'DAMAGE');
+    const subject = SKILL_ICON[effectType] || SKILL_ICON.DAMAGE;
+    const tone = SKILL_TONE[info ? info.type : 'ACTIVE'] || SKILL_TONE.ACTIVE;
+    const prompt = [
+        STYLE,
+        `画的是三国题材技能「${name}」的技能图标。`,
+        subject + '。',
+        tone + '。',
+        '构图紧凑居中，主体占画面约七成，背景为深色纯净渐变。',
+        '不要出现任何汉字、字母或数字。',
+    ].join('');
+    skillRequests.push({
+        prompt,
+        aspect_ratio: '1:1',
+        area: '1K',
+        output_format: 'png',
+        output_file: `skill-${skill.skillId}.png`,
+    });
+    plan.skills[skill.skillId] = { name, prompt };
+}
+
+// ---------------------------------------------------------------- 分批（每次调用最多 10 个）
+const BATCH = 10;
+function writeBatches(dir, requests) {
+    const files = [];
+    for (let i = 0; i < requests.length; i += BATCH) {
+        const chunk = requests.slice(i, i + BATCH);
+        const file = path.join(dir, `batch-${String(i / BATCH + 1).padStart(2, '0')}.json`);
+        fs.writeFileSync(file, JSON.stringify({ requests: chunk }, null, 2));
+        files.push(file);
+    }
+    return files;
+}
+const roleBatches = writeBatches(path.join(outDir, 'roles'), roleRequests);
+const skillBatches = writeBatches(path.join(outDir, 'skills'), skillRequests);
+
+fs.writeFileSync(path.join(outDir, 'art-plan.json'), JSON.stringify(plan, null, 2));
+
+console.log('[提示词][OK] 武将 ' + roleRequests.length + ' 个 / 技能 ' + skillRequests.length + ' 个');
+console.log('[提示词]     批次：roles ' + roleBatches.length + ' / skills ' + skillBatches.length
+    + '（每次调用 10 个）');
+console.log('[提示词]     输出目录：' + outDir);

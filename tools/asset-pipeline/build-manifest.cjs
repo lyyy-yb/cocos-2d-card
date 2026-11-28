@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/**
+ * 资产 manifest 生成器。
+ *
+ * 用法：
+ *   node tools/asset-pipeline/build-manifest.cjs
+ *
+ * <p><b>产出</b>：doc/assets/asset-manifest.json
+ *
+ * <p><b>manifest 是客户端找资源的唯一入口</b>：客户端不拼路径、不猜文件名，
+ * 只按 manifest 里的 roleId / skillId 取路径。这样「路径规则改了」只需要改这一份文件，
+ * 客户端不用跟着改。
+ *
+ * <p><b>来源怎么标的</b>：读 doc/assets/art-registry.json（美术渲染器写出来的清单，
+ * 带每个文件的 sha256）。registry 里的 source 是整批渲染的来源：
+ * <ul>
+ *   <li>`procedural`：程序化灰模（占位，placeholder=true）</li>
+ *   <li>`ai`：AI 生成正式美术（placeholder=false）</li>
+ * </ul>
+ * 逐槽位还记下 sha256，校验脚本据此抓篡改。
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const { readPngHeader } = require('./lib/png.cjs');
+const {
+    MANIFEST_VERSION, ART_POLICY, readTables, buildContract, loadContract,
+} = require('./lib/contract.cjs');
+
+const repoRoot = path.resolve(__dirname, '..', '..');
+const bundleRoot = path.join(repoRoot, 'app', 'assets', 'bundles');
+const outFile = path.join(repoRoot, 'doc', 'assets', 'asset-manifest.json');
+const registryFile = path.join(repoRoot, 'doc', 'assets', 'art-registry.json');
+
+const md5 = (buf) => crypto.createHash('md5').update(buf).digest('hex');
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+/** 读一张图的信息；不存在时返回 null。 */
+function probe(relPath) {
+    const abs = path.join(bundleRoot, relPath);
+    if (!fs.existsSync(abs)) {
+        return null;
+    }
+    const buf = fs.readFileSync(abs);
+    const info = { path: relPath, bytes: buf.length, md5: md5(buf), sha256: sha256(buf) };
+    try {
+        const h = readPngHeader(buf);
+        info.width = h.width;
+        info.height = h.height;
+    } catch (e) {
+        info.error = e.message;
+    }
+    return info;
+}
+
+/** 读美术渲染器写出来的清单。 */
+function loadRegistry() {
+    if (!fs.existsSync(registryFile)) {
+        return null;
+    }
+    return JSON.parse(fs.readFileSync(registryFile, 'utf8').replace(/^\uFEFF/, ''));
+}
+
+function main() {
+    const loaded = loadContract(repoRoot);
+    let contract = loaded ? loaded.contract : null;
+    if (loaded) {
+        console.log('[manifest] 契约来源：' + path.relative(repoRoot, loaded.file)
+            + (contract.status === 'provisional' ? '（临时）' : '（正式）'));
+    }
+    if (!contract) {
+        contract = buildContract(readTables(repoRoot));
+        console.log('[manifest][WARN] 找不到契约，先按 shared-config 临时生成一份。');
+    }
+
+    const registry = loadRegistry();
+    const renderSource = registry ? registry.source : 'generated';
+    const isFormal = renderSource === 'ai' || renderSource === 'art';
+    console.log('[manifest] 美术来源：' + renderSource
+        + (registry ? '' : '（无 registry，按未登记处理）'));
+
+    const missing = [];
+    const roles = {};
+    const skills = {};
+
+    const fill = (entry, rel, slot) => {
+        const info = probe(rel);
+        if (!info) {
+            missing.push(rel);
+            entry[slot] = contract.fallback[slot] || null;
+            entry[slot + 'Missing'] = true;
+            return;
+        }
+        entry[slot] = rel;
+        entry[slot + 'Bytes'] = info.bytes;
+        entry[slot + 'Sha256'] = info.sha256;
+        entry[slot + 'Placeholder'] = !isFormal;
+    };
+
+    for (const role of contract.roles) {
+        const entry = {};
+        fill(entry, role.assets.icon, 'icon');
+        fill(entry, role.assets.card, 'card');
+        fill(entry, role.assets.battle, 'battle');
+        // Spine / Atlas 是正式美术的活，占位图给不了（JSON / atlas 不是图片）。
+        entry.spine = role.assets.spine;
+        entry.atlas = role.assets.atlas;
+        entry.placeholder = !isFormal;
+        entry.source = renderSource;
+        roles[String(role.roleId)] = entry;
+    }
+
+    for (const skill of contract.skills) {
+        if (!skill.stage1) {
+            continue;
+        }
+        const entry = {};
+        fill(entry, skill.assets.icon, 'icon');
+        fill(entry, skill.assets.effect, 'effect');
+        entry.placeholder = !isFormal;
+        entry.source = renderSource;
+        skills[String(skill.skillId)] = entry;
+    }
+
+    const manifest = {
+        version: MANIFEST_VERSION,
+        contractVersion: contract.version,
+        contractStatus: contract.status || 'unknown',
+        artPolicy: ART_POLICY,
+        bundleRoot: 'app/assets/bundles',
+        fallback: contract.fallback,
+        roles,
+        skills,
+        missing: missing.sort(),
+    };
+
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+
+    console.log(`[manifest][OK] 已写出 ${path.relative(repoRoot, outFile)}`);
+    console.log(`          武将 ${Object.keys(roles).length} / 技能 ${Object.keys(skills).length} / 缺失 ${missing.length}`);
+    return 0;
+}
+
+process.exit(main());

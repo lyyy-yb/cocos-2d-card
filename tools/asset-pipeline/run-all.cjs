@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/**
+ * 资产管线一键入口。
+ *
+ * 用法：
+ *   node tools/asset-pipeline/run-all.cjs [--force]
+ *
+ * <p>按顺序跑完：契约 → 占位图 → manifest → 体积报告 → 校验。
+ *
+ * <p><b>为什么要有它</b>：五步分开跑，评审时容易只跑其中几步，
+ * 产出一份「图是新的、manifest 是旧的、体积报告是更旧的」的状态。
+ * 一键跑完保证它们互相自洽——校验脚本检查的正是这种自洽。
+ *
+ * <p>失败即停：任何一步非 0 退出，后面几步就没意义了
+ * （拿旧 manifest 去校验新图，只会报一堆假问题）。
+ */
+
+'use strict';
+
+const { spawnSync } = require('child_process');
+const path = require('path');
+
+const here = __dirname;
+const force = process.argv.includes('--force');
+
+const STEPS = [
+    ['build-contract.cjs', []],
+    // 出图走 Python 渲染器（art-render.py）。
+    // 以前这里跑的是纯 Node 的 gen-placeholders.cjs，那套已经被 PIL 版取代，
+    // 留着它反而危险：跑一次就把精细的灰模覆盖成纯色块。
+    ['__py__', ['--mode', 'procedural']],
+    ['build-manifest.cjs', []],
+    ['size-report.cjs', []],
+    ['validate-assets.cjs', []],
+];
+
+for (const [script, args] of STEPS) {
+    console.log(`\n===== ${script} =====`);
+    const isPy = script === '__py__';
+    const res = isPy
+        ? spawnSync('python', [path.join(here, 'art-render.py'), ...args], { stdio: 'inherit' })
+        : spawnSync(process.execPath, [path.join(here, script), ...args], { stdio: 'inherit' });
+    if (res.status !== 0) {
+        console.error(`\n[管线][FAIL] ${script} 退出码 ${res.status}，后续步骤不再执行。`);
+        process.exit(res.status === null ? 1 : res.status);
+    }
+}
+
+console.log('\n[管线][OK] 五步全部完成。');
