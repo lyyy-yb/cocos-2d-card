@@ -34,11 +34,32 @@ const outDir = process.argv[2] || path.join(repoRoot, 'doc', 'assets', 'art-prom
  * <p>为什么要这么严：AI 生成图最常见的失败不是画得难看，而是**每张画得像不同的人做的**。
  * 109 张图跨 11 次调用，模型之间没有记忆，风格只能靠这段文字锁。
  */
+const { ROLE_SIGNATURE, SKILL_SIGNATURE, SKILL_FALLBACK } = require('./art-signatures.cjs');
+
 const STYLE = [
-    '\u4e2d\u56fd\u4e09\u56fd\u9898\u6750\uff0c\u5199\u5b9e\u56fd\u98ce\u624b\u6e38\u89d2\u8272\u7acb\u7ed8\u3002',
-    '\u539a\u6d82\u8d28\u611f\uff0c\u7535\u5f71\u7ea7\u4fa7\u9006\u5149\uff0c\u4f4e\u9971\u548c\u51b7\u8272\u8c03\uff0c\u7ec6\u8282\u514b\u5236\u4e0d\u5806\u780c\u3002',
-    '\u5355\u4eba\u4e3b\u4f53\u5c45\u4e2d\u6784\u56fe\uff0c\u4e0a\u534a\u8eab\u53d6\u666f\uff0c\u89c6\u7ebf\u671d\u5411\u89c2\u8005\u3002',
-    '\u80cc\u666f\u4e3a\u6df1\u8272\u7eaf\u51c0\u6e10\u53d8\uff0c\u4e0d\u8981\u9053\u5177\u3001\u4e0d\u8981\u6587\u5b57\u3001\u4e0d\u8981\u6c34\u5370\u3001\u4e0d\u8981 logo\u3001\u4e0d\u8981\u8fb9\u6846\u3001\u4e0d\u8981 UI \u5143\u7d20\u3002'
+    '中国三国题材国漫动画电影级角色立绘，精致国漫长篇动画质感。',
+    '细腻清晰的描线，平涂上色配柔和渐变阴影，肤色与布料有细腻的层次过渡，高光克制；不要粗描边的漫画感、不要年画感、不要照片级写实。',
+    '头身比约七，五官比例写实基础上适度美化：面部结构精致，眼神有戏，表情内敛有张力而非夸张变形。',
+    '饱和度中等偏高的明快色彩，主体亮面加一道冷色边光。',
+    '单人主体居中构图，上半身取景，视线朝向观者。',
+    '背景为深色纯净渐变，不要道具、不要文字、不要水印、不要 logo、不要边框、不要 UI 元素。',
+].join('');
+
+/**
+ * 技能图标专用的风格段（同样逐字复用）。
+ *
+ * <p>为什么不能复用上面的 STYLE：那段写的是「角色立绘」——
+ * 上半身取景、视线朝向观者。模型读到它就会画人，
+ * 于是技能图标会全变成人物肖像，而技能图标要的是
+ * ART-STYLE §4 那些可辨认的形状（刀锋 / 治疗环 / 符印 / 护盾）。
+ * 客户端会把技能图标裁成 96x96，人物脸裁进去就废了。
+ */
+const STYLE_ICON = [
+    '中国三国题材国漫风手游技能图标，图形化设计。',
+    '清晰描线，平涂上色加两层利落阴影，少量高光点缀；饱和度中等偏高的明快色彩。',
+    '画面里只有主体物，居中构图，主体占画面约七成。',
+    '不要人物，不要人脸，不要场景陈设，不要文字、不要水印、不要 logo、不要边框、不要 UI 元素。',
+    '背景为深色纯净渐变。',
 ].join('');
 
 /** 职业 -> 外观与武器。 */
@@ -115,10 +136,13 @@ for (const role of contract.roles) {
     const tint = CAMP_TINT[info ? info.camp : 'ANY'] || CAMP_TINT.ANY;
     const rarity = RARITY_DESC[info ? info.rarity : 0] || RARITY_DESC[0];
     const isLord = info && info.roleType === 'LORD';
+    // 视觉签名（ART-STYLE §5.2）是辨识度的核心：先签名（脸/发/标志物/主辅色），再体态与气势
+    const signature = ROLE_SIGNATURE[role.roleId] || '';
     const prompt = [
         STYLE,
         `画的是《三国演义》人物「${name}」，${isLord ? '以君主身份示人' : '以武将身份示人'}。`,
-        profession + '。',
+        // 签名已含体态与装束时不再拼通用职业句（否则「轻纱舞衣」会撞上「道袍僧衣」）
+        signature ? signature + '。' : profession + '。',
         rarity + '。',
         tint + '。',
         '不要出现任何汉字、字母或数字。',
@@ -142,15 +166,17 @@ for (const skill of contract.skills) {
     const info = names.skills.find((s) => s.id === skill.skillId);
     const name = info ? info.name : ('技能' + skill.skillId);
     const effectType = (info && info.effects ? info.effects.split('+')[0] : 'DAMAGE');
-    const subject = SKILL_ICON[effectType] || SKILL_ICON.DAMAGE;
+    // 按技能名取视觉签名（ART-STYLE §5.3，同名共用）；表外技能按效果类型兜底
+    const subject = SKILL_SIGNATURE[name] || (SKILL_ICON[effectType] || SKILL_ICON.DAMAGE) + '。' + SKILL_FALLBACK;
     const tone = SKILL_TONE[info ? info.type : 'ACTIVE'] || SKILL_TONE.ACTIVE;
+    // 技能名不进提示词：写「技能『七进七出』」模型会把名字当题字画上去（实测 25/77 中招）。
+    // 名字由 art-render.py 后期排版，提示词只给图形签名。
     const prompt = [
-        STYLE,
-        `画的是三国题材技能「${name}」的技能图标。`,
+        STYLE_ICON,
+        '画的是一枚三国题材技能图标。',
         subject + '。',
         tone + '。',
-        '构图紧凑居中，主体占画面约七成，背景为深色纯净渐变。',
-        '不要出现任何汉字、字母或数字。',
+        '画面中绝对不要出现任何汉字、书法、题字、字母或数字，也不要类似文字的笔画。',
     ].join('');
     skillRequests.push({
         prompt,
