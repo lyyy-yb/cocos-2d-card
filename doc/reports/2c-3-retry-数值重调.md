@@ -41,7 +41,19 @@
 | `serve/tools/.../CompatChecksumBaselineTest.java` | 18 项 checksum 重生成 |
 | `doc/fixtures/battle-report-v1.json` | BattleFixtureMain 重新生成（0.20.0） |
 
-## 4. 移交
+## 4. 公网部署与修复验证（部署完成）
+
+main `db5b0e1` 的 jar（含阵容空位修复 + 新数值）+ shared-config 已刷公网并重启（`/health`=0.20.0/sql14）。
+REST 冒烟（guest playerId=16）：
+
+| 步骤 | 结果 |
+|---|---|
+| 保存阵容（空位传空串 `"9"` 后全空串） | ✅ code=0，**响应与读回均已归一为 null** |
+| 挑战关卡 101（修复前此处必 500） | ✅ code=0，WIN、首通奖励发放（元宝+50 银两+1300）、战斗即新数值 |
+
+阵容空位修复闭环确认。
+
+## 5. 移交
 
 - 待部署：新数值 + 阵容空位修复一起刷公网（部署后模拟器复验一轮战斗节奏与墙体验）；
 - MiniMax 的 2a-balance"后"对比可直接引用本报告数据（或独立复跑确认）；
