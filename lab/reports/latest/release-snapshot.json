@@ -1,11 +1,11 @@
 {
-  "checkedAt": "2026-11-28T02:06:52.004Z",
+  "checkedAt": "2026-11-28T03:19:18.362Z",
   "ok": true,
   "candidate": {
-    "commit": "93879297e864a7b488553b4e4580773967d167ec",
+    "commit": "7a56d4888743175c596c618b650a9cc067c86b6f",
     "branch": "1c-quality-lab",
-    "configVersion": "0.19.0",
-    "clientVersion": "0.15.0",
+    "configVersion": "0.20.0",
+    "clientVersion": "0.16.0",
     "sqlVersion": 14
   },
   "contractFingerprints": 21,
@@ -19,25 +19,25 @@
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-28T02:06:51.015Z",
+      "checkedAt": "2026-11-28T03:19:17.167Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-28T02:06:51.143Z",
+      "checkedAt": "2026-11-28T03:19:17.352Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-28T02:06:51.430Z",
+      "checkedAt": "2026-11-28T03:19:17.776Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-28T02:06:51.574Z",
+      "checkedAt": "2026-11-28T03:19:17.956Z",
       "missing": false
     },
     {
