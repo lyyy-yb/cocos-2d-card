@@ -1,7 +1,6 @@
 # bundle 体积报告
 
 > 由 tools/asset-pipeline/size-report.cjs 生成，勿手工编辑。
-> 生成时间：undefined
 
 ## 总体
 

@@ -49,7 +49,9 @@ function main() {
 
     const tables = readTables(repoRoot);
     const contract = buildContract(tables);
-    contract.generatedAt = new Date().toISOString();
+    // 刻意不写生成时间戳：契约是要进仓库的产物，带时间戳的话
+    // 每次重跑都产生假 diff，评审时看不出哪张图真的变了。
+    // 「什么时候生成的」记在 doc/reports/1d-1-资产管线.md 里。
 
     fs.mkdirSync(path.dirname(outFile), { recursive: true });
     fs.writeFileSync(outFile, JSON.stringify(contract, null, 2) + '\n', 'utf8');

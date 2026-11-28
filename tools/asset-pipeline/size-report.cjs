@@ -134,7 +134,6 @@ function main() {
     md.push('# bundle 体积报告');
     md.push('');
     md.push('> 由 tools/asset-pipeline/size-report.cjs 生成，勿手工编辑。');
-    md.push(`> 生成时间：${report.generatedAt}`);
     md.push('');
     md.push('## 总体');
     md.push('');
