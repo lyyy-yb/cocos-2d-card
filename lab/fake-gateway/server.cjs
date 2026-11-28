@@ -88,12 +88,19 @@ function start(options = {}) {
         return;
       }
 
+      // 游戏客户端对 version/server-list/login 用 HttpClient.raw，
+      // 期望与真实服务端一致：这三个口不走 ApiResponse 外壳。
       if (key === 'POST /api/auth/login') {
-        send(200, router.envelope(0, router.responseFor(1011)));
+        send(200, router.responseFor(1011));
         return;
       }
-      if (key === 'GET /api/version' && scenario === 'version-mismatch') {
-        send(200, router.envelope(0, { ...router.responseFor(1001), configVersion: '0.18.0' }));
+      if (key === 'GET /api/server/list') {
+        send(200, router.responseFor(1010).servers);
+        return;
+      }
+      if (key === 'GET /api/version') {
+        const version = router.responseFor(1001);
+        send(200, scenario === 'version-mismatch' ? { ...version, configVersion: '0.18.0' } : version);
         return;
       }
 

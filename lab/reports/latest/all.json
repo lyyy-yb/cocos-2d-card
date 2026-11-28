@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T00:05:28.911Z",
+  "checkedAt": "2026-11-28T03:19:18.389Z",
   "ok": true,
   "results": [
     {
@@ -7,7 +7,7 @@
       "script": "lab/runners/checksum/checksum-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 331,
+      "durationMs": 341,
       "tail": [
         "[checksum] OK   win-v1.json BR_DUMP_0",
         "[checksum] 跨语言对拍 status=0",
@@ -19,7 +19,7 @@
       "script": "lab/runners/negative/negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 162,
+      "durationMs": 189,
       "tail": [
         "[negative] OK   字段顺序反转",
         "[negative] OK   原样本仍然通过",
@@ -31,7 +31,7 @@
       "script": "lab/runners/parity/parity-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 366,
+      "durationMs": 421,
       "tail": [
         "[parity] OK   1014 AUTH_LOGOUT",
         "[parity] OK   50100 REST-only cmd 走 WS 必须 50100",
@@ -43,7 +43,7 @@
       "script": "lab/runners/replay/replay-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 166,
+      "durationMs": 176,
       "tail": [
         "[replay] OK   tampered-value-v1.json checksumOk=false skillCasts=28 end=true",
         "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
@@ -55,9 +55,9 @@
       "script": "lab/runners/performance/performance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 219,
+      "durationMs": 207,
       "tail": [
-        "[performance] checksum avg=0.2627ms p95=0.4508ms n=150",
+        "[performance] checksum avg=0.2877ms p95=0.5194ms n=150",
         "[performance] 客户端数据 verdict=NO_DATA；服务端 bench 文件=0",
         "[performance] 报告 lab\\reports\\latest\\performance.json"
       ]
@@ -67,7 +67,7 @@
       "script": "lab/runners/release/release-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 200,
+      "durationMs": 206,
       "tail": [
         "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
         "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",

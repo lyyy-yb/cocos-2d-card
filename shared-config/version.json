@@ -1,11 +1,11 @@
 {
-  "version": 20,
-  "configVersion": "0.19.0",
+  "version": 21,
+  "configVersion": "0.20.0",
   "sqlVersion": 14,
-  "clientVersion": "0.15.0",
+  "clientVersion": "0.16.0",
   "minClientVersion": "0.1.0",
-  "generatedAt": "2026-11-27T15:30:00+08:00",
-  "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。",
+  "generatedAt": "2026-11-28T09:50:00+08:00",
+  "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。 0.20.0：阶段 1 内容 v1，补齐武将/技能 Excel 源表、显式能量消耗与成长/星级/突破常量。",
   "tables": {
     "person": {
       "file": "person.json",
@@ -33,7 +33,7 @@
     },
     "const": {
       "file": "const.json",
-      "rows": 55
+      "rows": 61
     },
     "chapter": {
       "file": "chapter.json",

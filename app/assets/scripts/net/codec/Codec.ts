@@ -112,6 +112,8 @@ const MESSAGE_NAMES: Record<number, MessagePair> = {
     [1060]: { ns: 'battle', request: 'BattleChallengeRequest', response: 'BattleChallengeResponse' },
     [1061]: { ns: 'battle', request: 'BattleSweepRequest', response: 'BattleSweepResponse' },
     [1070]: { ns: 'net', request: 'StageListRequest', response: 'StageListResponse' },
+    [1071]: { ns: 'battle', request: 'BattleReplayRequest', response: 'BattleReplayResponse' },
+    [1072]: { ns: 'battle', request: 'BattleRecentRequest', response: 'BattleRecentResponse' },
     [1080]: { ns: 'net', request: 'FormationSaveRequest', response: 'FormationSaveResponse' },
     [1081]: { ns: 'net', request: 'FormationLoadRequest', response: 'FormationLoadResponse' },
     [1090]: { ns: 'net', request: 'GuideStateRequest', response: 'GuideStateResponse' },
@@ -297,6 +299,28 @@ function adaptProtoResponse(cmd: number, data: unknown): unknown {
                 balances: protoBalances(s.balances),
             };
         }
+        case 1070: {
+            const r = data as { stages?: ProtoStageRow[] };
+            return { stages: r.stages ?? [] };
+        }
+        case 1071:
+            return adaptReport((data as { report?: ProtoChallengeResponse['report'] }).report
+                ?? ({} as ProtoChallengeResponse['report']));
+        case 1072:
+            return {
+                items: ((data as { items?: ProtoBattleReportMeta[] }).items ?? []).map((row) => ({
+                    battleId: row.battleId,
+                    stageId: row.stageId,
+                    battleMode: row.battleMode,
+                    result: row.result,
+                    createdAt: row.createdAt,
+                    checksum: row.checksum,
+                    seed: row.seed,
+                    configVersion: row.configVersion,
+                    rounds: row.rounds,
+                    elapsedTicks: row.elapsedTicks,
+                })),
+            };
         case 1080:
         case 1081: {
             const r = data as ProtoFormation;
@@ -602,6 +626,30 @@ interface ProtoAssetLogRow {
     reason: string;
     rid: string;
     createdAt: number;
+}
+
+interface ProtoBattleReportMeta {
+    battleId: string;
+    stageId: number;
+    battleMode: number;
+    result: string;
+    createdAt: number;
+    checksum: string;
+    seed: string;
+    configVersion: string;
+    rounds: number;
+    elapsedTicks: number;
+}
+
+interface ProtoStageRow {
+    stageId: number;
+    chapterId: number;
+    nameTerm: number;
+    stamina: number;
+    recommendPower: number;
+    clearCount: number;
+    cleared: boolean;
+    unlocked: boolean;
 }
 
 interface ProtoLord {

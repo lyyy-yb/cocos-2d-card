@@ -1,0 +1,112 @@
+{
+  "bundles": {
+    "role": {
+      "bytes": 836032,
+      "size": "816.4KB",
+      "budget": 8388608,
+      "budgetSize": "8.00MB",
+      "usage": 9.97,
+      "fileCount": 99,
+      "largest": [
+        {
+          "path": "role/80014/card.png",
+          "bytes": 16510
+        },
+        {
+          "path": "role/80009/card.png",
+          "bytes": 15889
+        },
+        {
+          "path": "role/80005/card.png",
+          "bytes": 15523
+        },
+        {
+          "path": "role/80008/card.png",
+          "bytes": 15462
+        },
+        {
+          "path": "role/80016/card.png",
+          "bytes": 15455
+        },
+        {
+          "path": "role/80018/card.png",
+          "bytes": 15420
+        },
+        {
+          "path": "role/80003/card.png",
+          "bytes": 15412
+        },
+        {
+          "path": "role/80004/card.png",
+          "bytes": 15378
+        },
+        {
+          "path": "role/80007/card.png",
+          "bytes": 15305
+        },
+        {
+          "path": "role/10006/card.png",
+          "bytes": 15274
+        }
+      ]
+    },
+    "skill": {
+      "bytes": 2532342,
+      "size": "2.42MB",
+      "budget": 8388608,
+      "budgetSize": "8.00MB",
+      "usage": 30.19,
+      "fileCount": 156,
+      "largest": [
+        {
+          "path": "skill/21020/effect.png",
+          "bytes": 33439
+        },
+        {
+          "path": "skill/20103/effect.png",
+          "bytes": 32723
+        },
+        {
+          "path": "skill/20143/effect.png",
+          "bytes": 32723
+        },
+        {
+          "path": "skill/20192/effect.png",
+          "bytes": 32723
+        },
+        {
+          "path": "skill/21014/effect.png",
+          "bytes": 32723
+        },
+        {
+          "path": "skill/21004/effect.png",
+          "bytes": 32619
+        },
+        {
+          "path": "skill/20004/effect.png",
+          "bytes": 32513
+        },
+        {
+          "path": "skill/21021/effect.png",
+          "bytes": 32513
+        },
+        {
+          "path": "skill/20001/effect.png",
+          "bytes": 32210
+        },
+        {
+          "path": "skill/20002/effect.png",
+          "bytes": 32210
+        }
+      ]
+    }
+  },
+  "totalBytes": 3368374,
+  "totalSize": "3.21MB",
+  "slots": {
+    "total": 250,
+    "placeholder": 250,
+    "real": 0
+  },
+  "missing": []
+}

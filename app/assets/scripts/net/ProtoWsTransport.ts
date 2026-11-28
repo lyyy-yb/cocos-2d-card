@@ -1,6 +1,7 @@
 import { HttpClient, NetworkConfig, nextRid } from './HttpClient';
 import { wsClient } from './WebSocketClient';
 import { decodePushBalance, Frame, ProtobufCodec, encodeProtoBody, unwrapProtoFrame } from './codec/Codec';
+import type { WsState } from './WebSocketClient';
 import { Cmd } from './protocol/Cmd';
 
 /** 服务端协商的子协议名（WsProperties.subprotocol）。 */
@@ -132,6 +133,10 @@ export class ProtoWsTransport {
 
     onStatus(cb: (connected: boolean) => void): () => void {
         return wsClient.onStatus(cb);
+    }
+
+    onState(cb: (state: WsState) => void): () => void {
+        return wsClient.onState(cb);
     }
 
     close(): void {

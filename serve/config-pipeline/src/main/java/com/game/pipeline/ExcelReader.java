@@ -116,6 +116,16 @@ public final class ExcelReader {
                             + "」里的嵌套对象不是合法 JSON");
                 }
             }
+            // role.skills / skill.effects 这类数组字段在 Excel 里同样是 JSON 文本。
+            // 少还原数组会让整行变成字符串，ConfigLoader 到启动才炸——在这里当场拦下。
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+                try {
+                    return MAPPER.readValue(trimmed, new TypeReference<ArrayList<Object>>() { });
+                } catch (IOException e) {
+                    throw new PipelineException("第 " + excelRow + " 行：列「" + column
+                            + "」里的嵌套数组不是合法 JSON");
+                }
+            }
             return s;
         }
         if (type == CellType.FORMULA) {
