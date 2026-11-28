@@ -34,7 +34,9 @@ export type BattleEventType =
     | 'BUFF_REMOVE'
     | 'UNIT_DEAD'
     | 'POSITION_SHIFT'
-    | 'BATTLE_END';
+    | 'BATTLE_END'
+    /** 战斗 v2 新增；checksum canonical 仍按扁平字段原样处理。 */
+    | 'ENERGY_CHANGE';
 
 export interface BattleEvent {
     t: number;
