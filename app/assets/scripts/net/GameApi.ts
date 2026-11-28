@@ -196,6 +196,19 @@ export interface AssetLogRow {
     created_at: number;
 }
 
+export interface BattleReportMeta {
+    battleId: string;
+    stageId: number;
+    battleMode: number;
+    result: 'WIN' | 'LOSE' | 'DRAW';
+    createdAt: number;
+    checksum: string;
+    seed: string;
+    configVersion: string;
+    rounds: number;
+    elapsedTicks: number;
+}
+
 export interface ChallengeResult {
     stageId: number;
     result: 'WIN' | 'LOSE' | 'DRAW';
@@ -358,5 +371,25 @@ export const GameApi = {
     challenge(stageId: number, configVersion: string): Promise<ChallengeResult> {
         return viaWsOrRest(Cmd.BATTLE_CHALLENGE, { stageId, configVersion }, () =>
             HttpClient.post('/api/battle/challenge', { stageId, configVersion }));
+    },
+
+    /** 1072：最近战报元信息；用于回放列表。 */
+    battleReports(limit = 10): Promise<BattleReportMeta[]> {
+        return viaWsOrRest(Cmd.BATTLE_RECENT, { limit }, async () => {
+            const r = await HttpClient.get<{ items: BattleReportMeta[] }>('/api/battle/reports', {
+                limit: String(limit),
+            });
+            return r.items ?? [];
+        });
+    },
+
+    /** 1071：按 battleId 拉回完整可播放战报；checksum 由播放器复核。 */
+    battleReport(battleId: string): Promise<BattlePlayableReport> {
+        return viaWsOrRest(Cmd.BATTLE_REPLAY, { battleId }, async () => {
+            const r = await HttpClient.get<{ report: BattlePlayableReport }>('/api/battle/report', {
+                battleId,
+            });
+            return r.report;
+        });
     },
 };

@@ -2,6 +2,8 @@ import { _decorator, assetManager, Camera, Canvas, Color, Component, director, J
     ResolutionPolicy, resources, UITransform, view } from 'cc';
 import { NetworkConfig } from './net/HttpClient';
 import { HotUpdater } from './net/HotUpdater';
+import { protoWs } from './net/ProtoWsTransport';
+import { NetStatusView } from './ui/widgets/NetStatusView';
 import { App } from './ui/App';
 import { installUiDemo } from './ui/demo/UiDemo';
 import { label, make, Palette } from './ui/Ui';
@@ -134,6 +136,7 @@ export class Boot extends Component {
         const shell = make('Shell', canvasNode, DESIGN_W, DESIGN_H);
         const root = make('Root', shell, DESIGN_W, DESIGN_H);
         const statusLabel = label(shell, '', 22, Palette.dim, 0, -650);
+        NetStatusView.create(shell, (cb) => protoWs.onState(cb));
         return {
             root,
             status: statusLabel.node,

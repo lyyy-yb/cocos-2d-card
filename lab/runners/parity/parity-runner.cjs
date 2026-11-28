@@ -10,12 +10,16 @@ const { ROOT, saveReport, same } = require('../lib/runner-utils.cjs');
 
 const cmdTable = require(path.join(ROOT, 'lab/contracts/cmd-table.json'));
 
+function unwrapRest(env) {
+  return env && env.code !== undefined && 'traceId' in env ? env.data : env;
+}
+
 async function ticket(base) {
-  const login = await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();
+  const login = unwrapRest(await (await fetch(`${base}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json());
   const res = await (await fetch(`${base}/api/ws/ticket`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Auth-Token': login.data.token }, body: '{}',
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Auth-Token': login.token }, body: '{}',
   })).json();
-  return res.data.ticket;
+  return unwrapRest(res).ticket;
 }
 
 async function main() {
@@ -36,10 +40,11 @@ async function main() {
       });
       const env = await restRes.json();
       const frame = await request(ws, cmd, cmd === 1060 ? { stageId: 3, configVersion: '0.19.0' } : {}, 1000 + i);
-      const restData = env.data;
+      const restData = unwrapRest(env);
       const wsData = router.toRestShape(cmd, proto.decodeBody(cmd, frame.body));
-      const ok = env.code === 0 && frame.code === 0 && same(restData, wsData);
-      cases.push({ cmd, name: meta.name, restPath: meta.restPath, ok, restCode: env.code, wsCode: frame.code, diff: ok ? null : { rest: restData, ws: wsData } });
+      const restCode = env.code ?? 0;
+      const ok = restCode === 0 && frame.code === 0 && same(restData, wsData);
+      cases.push({ cmd, name: meta.name, restPath: meta.restPath, ok, restCode, wsCode: frame.code, diff: ok ? null : { rest: restData, ws: wsData } });
     }
 
     // REST-only：双通道语义——REST 可用，WS 必须 50100
@@ -51,7 +56,7 @@ async function main() {
         ...(method === 'POST' ? { body: '{}' } : {}),
       });
       const env = await res.json();
-      cases.push({ cmd, name: meta.name, restPath: meta.restPath, ok: env.code === 0, restCode: env.code, wsCode: null, note: 'REST-only；不参与 WS 对照' });
+      cases.push({ cmd, name: meta.name, restPath: meta.restPath, ok: (env.code ?? 0) === 0, restCode: env.code ?? 0, wsCode: null, note: 'REST-only；不参与 WS 对照' });
     }
 
     const ws2 = await connect(`ws://127.0.0.1:${gw.port}/ws?scenario=not-migrated`, ['sanguo-v1', `ticket.${await ticket(base)}`]);

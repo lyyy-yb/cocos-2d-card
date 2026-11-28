@@ -1,5 +1,16 @@
 import { Label, Node, tween, UIOpacity, Vec3 } from 'cc';
 import { BattleEvent, BattlePlayableReport, BattleReportPlayer, BattleUnitSnapshot } from '../battle/BattleReport';
+import {
+    battleActionBar,
+    battleEnergy,
+    battleEventTag,
+    battleGuardFor,
+    battleHpUpdates,
+    battleShield,
+    battleStacks,
+    battleSwap,
+    battleWarn,
+} from '../battle/BattleEventPresentation';
 import { configService } from '../config/ConfigService';
 import { ChallengeResult } from '../net/GameApi';
 import { button, CampColor, fillRect, label, make, Palette, rect } from './Ui';
@@ -15,6 +26,12 @@ interface UnitView {
     bar: Node;
     hpText: Label;
     buffText: Label;
+    energyText: Label;
+    actionBar: Node;
+    actionFill: Node;
+    /** 展示态：服务端是权威，客户端不参与结算 */
+    shield: number;
+    energy: number;
     /** 身上的 buff id。用集合而非计数：不可叠加的 buff 重复施加会再发一次 BUFF_ADD，到期只发一次 REMOVE */
     buffs: Set<number>;
 }
@@ -71,7 +88,25 @@ export class BattleScreen {
         const bar = rect(barBg, BAR_W, 14, u.side === 1 ? Palette.hp : Palette.hpEnemy, 0, 0);
         const hpText = label(node, `${u.hp}`, 18, Palette.text, 0, -62);
         const buffText = label(node, '', 18, Palette.gold, 0, 64);
-        return { snap: u, node, bar, hpText, buffText, buffs: new Set<number>() };
+        const energyText = label(node, '能量 0', 16, Palette.dim, 0, 86);
+        // v2 行动条：默认隐藏，兼容模式没有 PUSH_BAR 事件时不占视觉噪音
+        const actionBar = rect(node, BAR_W, 6, Palette.dead, 0, -88);
+        const actionFill = rect(actionBar, BAR_W, 6, Palette.gold, 0, 0);
+        actionFill.setPosition(-BAR_W / 2 + 0, 0);
+        actionBar.active = false;
+        return {
+            snap: u,
+            node,
+            bar,
+            hpText,
+            buffText,
+            energyText,
+            actionBar,
+            actionFill,
+            shield: 0,
+            energy: 0,
+            buffs: new Set<number>(),
+        };
     }
 
     private apply(e: BattleEvent): void {
@@ -90,26 +125,103 @@ export class BattleScreen {
             case 'DAMAGE':
             case 'HEAL': {
                 const v = this.views.get(String(e.dst));
-                if (!v) {
-                    return;
-                }
                 const heal = e.type === 'HEAL';
                 const crit = e.crit === true;
-                this.float(v, `${heal ? '+' : '-'}${e.value}${crit ? '!' : ''}`,
-                    heal ? Palette.heal : (crit ? Palette.crit : Palette.text), crit ? 36 : 28);
-                this.setHp(v, Number(e.hpAfter), e.revive === true);
+                const value = Number(e.value);
+                const tag = battleEventTag(e);
+                const guardFor = battleGuardFor(e);
+
+                // v2：护盾/守护/真实伤害等会给事件加 hurtType/params；只展示，不参与数值
+                if (v) {
+                    this.float(v, `${heal ? '+' : '-'}${value}${crit ? '!' : ''}`,
+                        heal ? Palette.heal : (crit ? Palette.crit : Palette.text), crit ? 36 : 28);
+                    if (tag) {
+                        this.float(v, tag, Palette.gold, 20);
+                    }
+                    if (guardFor) {
+                        const guardView = this.views.get(guardFor);
+                        if (guardView) {
+                            this.float(guardView, '守护', Palette.text, 20);
+                        }
+                    }
+                }
+
+                // HP 目标由 update 决定：默认 dst；2=src（吸血反治疗）
+                for (const hp of battleHpUpdates(e)) {
+                    const target = this.views.get(hp.unitId);
+                    if (target) {
+                        this.setHp(target, hp.hpAfter, e.revive === true);
+                    }
+                }
                 return;
             }
             case 'BUFF_ADD':
             case 'BUFF_REMOVE': {
                 const v = this.views.get(String(e.unitId));
-                if (v) {
-                    if (e.type === 'BUFF_ADD') {
-                        v.buffs.add(Number(e.buffId));
-                    } else {
-                        v.buffs.delete(Number(e.buffId));
+                if (!v) {
+                    return;
+                }
+                if (e.type === 'BUFF_ADD') {
+                    v.buffs.add(Number(e.buffId));
+                    const shield = battleShield(e);
+                    if (shield) {
+                        v.shield += shield.gained;
+                        this.float(v, `盾 +${shield.gained}`, Palette.text, 22);
                     }
-                    v.buffText.string = v.buffs.size > 0 ? `状态×${v.buffs.size}` : '';
+                    const wake = e.wakeUp === true;
+                    if (wake) {
+                        this.float(v, '唤醒', Palette.gold, 22);
+                    }
+                } else {
+                    v.buffs.delete(Number(e.buffId));
+                }
+                const stacks = battleStacks(e);
+                const shieldText = v.shield > 0 ? ` 盾${v.shield}` : '';
+                v.buffText.string = v.buffs.size > 0
+                    ? `状态×${v.buffs.size}${stacks > 1 ? `(${stacks})` : ''}${shieldText}`
+                    : shieldText;
+                return;
+            }
+            case 'ENERGY_CHANGE': {
+                const energy = battleEnergy(e);
+                if (!energy) {
+                    return;
+                }
+                const v = this.views.get(energy.unitId);
+                if (!v) {
+                    return;
+                }
+                v.energy = energy.energy;
+                v.energyText.string = `能量 ${v.energy}`;
+                this.float(v, `${energy.delta >= 0 ? '+' : ''}${energy.delta} 能量`,
+                    energy.delta >= 0 ? Palette.heal : Palette.dim, 22);
+                return;
+            }
+            case 'POSITION_SHIFT': {
+                const swap = battleSwap(e);
+                if (swap) {
+                    const a = this.views.get(swap.unitId);
+                    const b = this.views.get(swap.swappedWith);
+                    if (a && b) {
+                        const oldA = a.snap.slot;
+                        a.snap.slot = swap.slot;
+                        b.snap.slot = oldA;
+                        this.moveUnitToSlot(a);
+                        this.moveUnitToSlot(b);
+                        this.float(a, '换位', Palette.text, 22);
+                        this.float(b, '换位', Palette.text, 22);
+                    }
+                }
+
+                const bar = battleActionBar(e);
+                if (bar) {
+                    const v = this.views.get(bar.unitId);
+                    if (v) {
+                        v.actionBar.active = true;
+                        const width = Math.max(1, BAR_W * bar.ratio);
+                        fillRect(v.actionFill, Palette.gold, width);
+                        v.actionFill.setPosition(-BAR_W / 2 + width / 2, 0);
+                    }
                 }
                 return;
             }
@@ -118,12 +230,30 @@ export class BattleScreen {
                 if (v) {
                     fillRect(v.bar, Palette.dead, 0);
                     v.node.getComponent(UIOpacity)!.opacity = 90;
+                    v.shield = 0;
+                    v.energy = 0;
+                    v.energyText.string = '能量 0';
                 }
                 return;
             }
-            default:
+            default: {
+                const warn = battleWarn(e);
+                if (warn) {
+                    this.castText.string = `${this.castText.string} · ${warn}`;
+                }
+            }
         }
     }
+
+    /** 按当前快照 slot 回到九宫格位置；SWAP_POS 后调用。 */
+    private moveUnitToSlot(v: UnitView): void {
+        const row = Math.floor(v.snap.slot / 3);
+        const lane = v.snap.slot % 3;
+        const x = (lane - 1) * CELL;
+        const y = v.snap.side === 1 ? -100 - row * CELL : 100 + row * CELL;
+        v.node.setPosition(x, y, 0);
+    }
+
 
     private nameOf(v: UnitView): string {
         return v.snap.isLord ? '君主' : configService.roleName(v.snap.cardId);

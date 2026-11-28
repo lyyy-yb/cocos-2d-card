@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-28T00:05:28.688Z",
+  "checkedAt": "2026-11-28T02:06:51.793Z",
   "ok": true,
   "note": "ok=true 表示演练与采样完成，不代表游戏性能达标；客户端数据未到位时 verdict=NO_DATA。",
   "labPerf": {
     "scene": "checksumHex over 3 battle fixtures",
     "iterations": 150,
-    "avgMs": 0.2627,
-    "p95Ms": 0.4508,
-    "maxMs": 1.1857
+    "avgMs": 0.2305,
+    "p95Ms": 0.3625,
+    "maxMs": 1.328
   },
   "clientPerf": {
     "data": null,
