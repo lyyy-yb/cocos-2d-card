@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-11-28T05:36:44.212Z",
+  "checkedAt": "2026-11-28T07:34:35.675Z",
   "ok": true,
   "candidate": {
-    "commit": "dcf38a11d062ef43177f67ea2d445163beb1b1fc",
-    "branch": "integration/phase1-closeout",
+    "commit": "6acc63d8e60ae99580da9247d09affa53fe6831e",
+    "branch": "integration/phase1-demo",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
     "sqlVersion": 14
@@ -13,31 +13,31 @@
     {
       "name": "snapshot-check",
       "ok": true,
-      "checkedAt": "2026-11-28T04:10:03.092Z",
+      "checkedAt": "2026-11-28T07:28:45.269Z",
       "missing": false
     },
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-28T05:36:43.134Z",
+      "checkedAt": "2026-11-28T07:34:34.707Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-28T05:36:43.282Z",
+      "checkedAt": "2026-11-28T07:34:34.850Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-28T05:36:43.643Z",
+      "checkedAt": "2026-11-28T07:34:35.172Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-28T05:36:43.814Z",
+      "checkedAt": "2026-11-28T07:34:35.318Z",
       "missing": false
     },
     {

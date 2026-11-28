@@ -1,0 +1,39 @@
+{
+  "cmd": 1040,
+  "name": "IDLE_INFO",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847807595-ws-1040-79",
+  "body": {
+    "perHour": [
+      {
+        "itemKey": "silver",
+        "amount": 600
+      },
+      {
+        "itemKey": "coin",
+        "amount": 5
+      }
+    ],
+    "pending": [
+      {
+        "itemKey": "silver",
+        "amount": 0
+      },
+      {
+        "itemKey": "coin",
+        "amount": 0
+      }
+    ],
+    "stamina": 114,
+    "maxStamina": 240,
+    "nextInSeconds": 115558,
+    "rateStageId": 101,
+    "elapsedSeconds": 0,
+    "capSeconds": 43200,
+    "quickHours": 4,
+    "quickFreeLeft": 3,
+    "quickPaidLeft": 5,
+    "quickCoinCost": 100
+  }
+}

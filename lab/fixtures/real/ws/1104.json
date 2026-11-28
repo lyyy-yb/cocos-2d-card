@@ -1,0 +1,21 @@
+{
+  "cmd": 1104,
+  "name": "PLAYER_CARDS",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847808582-ws-1104-259",
+  "body": {
+    "cards": [
+      {
+        "cardUid": 8,
+        "roleId": 10001,
+        "level": 1,
+        "star": 0,
+        "breakthrough": 0,
+        "chosenCamp": "",
+        "locked": false,
+        "upgradeCost": 0
+      }
+    ]
+  }
+}

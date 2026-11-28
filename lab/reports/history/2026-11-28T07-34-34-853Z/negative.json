@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-11-28T07:34:34.850Z",
+  "ok": true,
+  "cases": [
+    {
+      "name": "tampered-checksum-v1.json",
+      "kind": "fixture",
+      "mustFail": true,
+      "expected": "deadbeefdeadbeef",
+      "actual": "9d7c1f124f02e748",
+      "ok": true
+    },
+    {
+      "name": "tampered-order-v1.json",
+      "kind": "fixture",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "114cc0e947e38824",
+      "ok": true
+    },
+    {
+      "name": "tampered-value-v1.json",
+      "kind": "fixture",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "bb49b34ec17ad737",
+      "ok": true
+    },
+    {
+      "name": "伤害 +1",
+      "kind": "in-memory",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "bb49b34ec17ad737",
+      "ok": true
+    },
+    {
+      "name": "删掉一条事件",
+      "kind": "in-memory",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "d915dc2b94d29078",
+      "ok": true
+    },
+    {
+      "name": "交换事件顺序",
+      "kind": "in-memory",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "114cc0e947e38824",
+      "ok": true
+    },
+    {
+      "name": "字段顺序反转",
+      "kind": "in-memory",
+      "mustFail": true,
+      "expected": "9d7c1f124f02e748",
+      "actual": "cb31445f73b25eba",
+      "ok": true
+    },
+    {
+      "name": "原样本仍然通过",
+      "kind": "control",
+      "mustFail": false,
+      "expected": "9d7c1f124f02e748",
+      "actual": "9d7c1f124f02e748",
+      "ok": true
+    }
+  ],
+  "reproduce": "node lab/runners/negative/negative-runner.cjs"
+}

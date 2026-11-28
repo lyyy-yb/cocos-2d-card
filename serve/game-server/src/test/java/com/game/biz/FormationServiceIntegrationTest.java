@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -38,6 +39,9 @@ class FormationServiceIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private LineupService lineups;
 
     private static final AtomicLong SEQ = new AtomicLong();
 
@@ -240,6 +244,48 @@ class FormationServiceIntegrationTest {
         slots.set(0, cardUid);
         formation.save(playerId, MAIN, slots);
 
+        formation.requireBattleReady(playerId, MAIN);
+    }
+
+    // ------------------------------------------------------------ 空白格归一（线上事故回归）
+
+    @Test
+    @DisplayName("客户端把空位传成空字符串：存进去的必须是 null，读出来也是 null")
+    void blankSlotsAreNormalizedOnSave() {
+        long playerId = newInitializedPlayer();
+        long cardUid = onlyCardOf(playerId);
+
+        List<Object> slots = empty();
+        slots.set(4, FormationService.LORD_MARK);
+        slots.set(0, cardUid);
+        slots.set(1, "");     // 客户端的空位写法之一
+        slots.set(2, "   ");  // 带空格的空位
+        formation.save(playerId, MAIN, slots);
+
+        List<Object> loaded = formation.load(playerId, MAIN);
+        assertNull(loaded.get(1), "空字符串格不该原样落库——它会被当成\"不是数字的字符串\"");
+        assertNull(loaded.get(2), "空白格不该原样落库");
+        assertEquals(FormationService.LORD_MARK, loaded.get(4));
+        assertEquals(List.of(cardUid), formation.cardUidsOf(playerId, MAIN));
+    }
+
+    @Test
+    @DisplayName("库里存坏成空字符串的老数据：读出来当空位，开战不崩")
+    void legacyBlankRowsAreTolerated() {
+        long playerId = newInitializedPlayer();
+        // 绕过 save() 直接写一行老数据：线上事故就是这么存进去的
+        jdbc.update("INSERT INTO formation (player_id, type, slots_json) VALUES (?, ?, ?)",
+                playerId, MAIN, "[\"LORD\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]");
+
+        List<Object> loaded = formation.load(playerId, MAIN);
+        assertEquals(GRID, loaded.size());
+        for (int i = 1; i < GRID; i++) {
+            assertNull(loaded.get(i), "第 " + i + " 格应被归一成空位");
+        }
+        assertEquals(FormationService.LORD_MARK, loaded.get(0));
+        assertEquals(List.of(), formation.cardUidsOf(playerId, MAIN));
+        // 取阵容不能抛异常：线上事故是 Long.parseLong("") 抛成 500（WS cmd 1060 开战崩）
+        assertDoesNotThrow(() -> lineups.playerSide(playerId));
         formation.requireBattleReady(playerId, MAIN);
     }
 

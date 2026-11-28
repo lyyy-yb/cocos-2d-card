@@ -1,0 +1,10 @@
+{
+  "cmd": 1041,
+  "name": "IDLE_CLAIM",
+  "code": 50000,
+  "traceId": "",
+  "rid": "rec-1795847807650-ws-1041-89",
+  "body": {
+    "errorText": "挂机时间太短，暂无可领取的收益"
+  }
+}

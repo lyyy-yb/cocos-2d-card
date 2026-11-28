@@ -1,0 +1,32 @@
+{
+  "cmd": 1020,
+  "name": "1020-task-main",
+  "method": "GET",
+  "url": "/api/task/main",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "da018b9a789e48e1",
+  "data": {
+    "allDone": false,
+    "taskId": 1001,
+    "order": 1,
+    "total": 15,
+    "descTerm": 16001,
+    "cond": "CLEAR_STAGE",
+    "target": 101,
+    "progress": 0,
+    "goal": 1,
+    "completed": false,
+    "rewards": [
+      {
+        "key": "coin",
+        "count": 50
+      },
+      {
+        "key": "silver",
+        "count": 1000
+      }
+    ]
+  }
+}

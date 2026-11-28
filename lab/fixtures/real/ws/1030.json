@@ -1,0 +1,84 @@
+{
+  "cmd": 1030,
+  "name": "GACHA_POOLS",
+  "code": 0,
+  "traceId": "",
+  "rid": "rec-1795847807491-ws-1030-59",
+  "body": {
+    "pools": [
+      {
+        "items": [
+          {
+            "roleId": 10006,
+            "rarity": 4,
+            "weight": 2667,
+            "percent": "26.67%"
+          },
+          {
+            "roleId": 10009,
+            "rarity": 4,
+            "weight": 2667,
+            "percent": "26.67%"
+          },
+          {
+            "roleId": 10010,
+            "rarity": 4,
+            "weight": 2666,
+            "percent": "26.66%"
+          },
+          {
+            "roleId": 10001,
+            "rarity": 5,
+            "weight": 309,
+            "percent": "3.09%"
+          },
+          {
+            "roleId": 10002,
+            "rarity": 5,
+            "weight": 309,
+            "percent": "3.09%"
+          },
+          {
+            "roleId": 10003,
+            "rarity": 5,
+            "weight": 308,
+            "percent": "3.08%"
+          },
+          {
+            "roleId": 10004,
+            "rarity": 5,
+            "weight": 308,
+            "percent": "3.08%"
+          },
+          {
+            "roleId": 10005,
+            "rarity": 5,
+            "weight": 308,
+            "percent": "3.08%"
+          },
+          {
+            "roleId": 10007,
+            "rarity": 5,
+            "weight": 308,
+            "percent": "3.08%"
+          },
+          {
+            "roleId": 10008,
+            "rarity": 6,
+            "weight": 150,
+            "percent": "1.50%"
+          }
+        ],
+        "poolId": 1,
+        "nameTerm": 14001,
+        "costKey": "coin",
+        "costSingle": 150,
+        "costTen": 1350,
+        "pityRarity": 6,
+        "pityCount": 90,
+        "tenRarity": 5,
+        "pityRemaining": 90
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "cmd": 1031,
+  "name": "1031-gacha-draw",
+  "method": "POST",
+  "url": "/api/gacha/draw",
+  "httpStatus": 200,
+  "code": 40300,
+  "msg": "通关「三英战吕布」后开放",
+  "traceId": "f0342455ac474a74",
+  "data": null
+}

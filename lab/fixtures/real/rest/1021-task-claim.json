@@ -1,0 +1,49 @@
+{
+  "cmd": 1021,
+  "name": "1021-task-claim",
+  "method": "POST",
+  "url": "/api/task/main/claim",
+  "httpStatus": 200,
+  "code": 0,
+  "msg": "成功",
+  "traceId": "20a0466ad6634b16",
+  "data": {
+    "taskId": 1001,
+    "rewards": [
+      {
+        "key": "coin",
+        "count": 50
+      },
+      {
+        "key": "silver",
+        "count": 1000
+      }
+    ],
+    "balances": {
+      "coin": 1600,
+      "silver": 7300
+    },
+    "next": {
+      "allDone": false,
+      "taskId": 1002,
+      "order": 2,
+      "total": 15,
+      "descTerm": 16002,
+      "cond": "CLEAR_STAGE",
+      "target": 103,
+      "progress": 0,
+      "goal": 1,
+      "completed": false,
+      "rewards": [
+        {
+          "key": "coin",
+          "count": 50
+        },
+        {
+          "key": "silver",
+          "count": 1000
+        }
+      ]
+    }
+  }
+}
