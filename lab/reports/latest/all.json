@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T23:44:37.715Z",
+  "checkedAt": "2026-11-28T23:49:45.158Z",
   "ok": true,
   "results": [
     {
@@ -7,7 +7,7 @@
       "script": "lab/runners/checksum/checksum-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 558,
+      "durationMs": 498,
       "tail": [
         "[checksum] OK   win-v1.json BR_DUMP_0",
         "[checksum] 跨语言对拍 status=0",
@@ -19,7 +19,7 @@
       "script": "lab/runners/negative/negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 288,
+      "durationMs": 195,
       "tail": [
         "[negative] OK   字段顺序反转",
         "[negative] OK   原样本仍然通过",
@@ -31,7 +31,7 @@
       "script": "lab/runners/parity/parity-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 674,
+      "durationMs": 425,
       "tail": [
         "[parity] OK   1014 AUTH_LOGOUT",
         "[parity] OK   50100 REST-only cmd 走 WS 必须 50100",
@@ -43,7 +43,7 @@
       "script": "lab/runners/replay/replay-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 597,
+      "durationMs": 258,
       "tail": [
         "[replay] OK   v2-swap-pos.json checksumOk=true skillCasts=24 end=true v2",
         "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
@@ -55,9 +55,9 @@
       "script": "lab/runners/performance/performance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 371,
+      "durationMs": 209,
       "tail": [
-        "[performance] checksum avg=0.0843ms p95=0.3081ms n=400",
+        "[performance] checksum avg=0.0847ms p95=0.3151ms n=400",
         "[performance] 客户端数据 verdict=FAIL:fps,p95FrameMs；服务端 bench 文件=0",
         "[performance] 报告 lab\\reports\\latest\\performance.json"
       ]
@@ -67,7 +67,7 @@
       "script": "lab/runners/release/release-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 954,
+      "durationMs": 305,
       "tail": [
         "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
         "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",
@@ -79,7 +79,7 @@
       "script": "lab/runners/wave1-balance/wave1-balance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 478,
+      "durationMs": 312,
       "tail": [
         "[wave1-balance] OK   Boss 3 阶段数",
         "[wave1-balance] OK   Boss 3 阶段阈值递减",
