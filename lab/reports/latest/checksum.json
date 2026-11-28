@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T07:19:01.788Z",
+  "checkedAt": "2026-11-28T07:34:34.707Z",
   "ok": true,
   "cases": [
     {
@@ -67,30 +67,52 @@
       "ok": true
     },
     {
+      "fixture": "v2-buff-stack.json",
+      "battleId": "BR_V2_BUFF_STACK",
+      "events": 59,
+      "expected": "e2906aa248d77523",
+      "actual": "e2906aa248d77523",
+      "ok": true
+    },
+    {
+      "fixture": "v2-energy.json",
+      "battleId": "BR_V2_ENERGY",
+      "events": 57,
+      "expected": "ce1a02900cd48870",
+      "actual": "ce1a02900cd48870",
+      "ok": true
+    },
+    {
+      "fixture": "v2-push-bar.json",
+      "battleId": "BR_V2_PUSH_BAR",
+      "events": 59,
+      "expected": "3069d60b1b877bcf",
+      "actual": "3069d60b1b877bcf",
+      "ok": true
+    },
+    {
+      "fixture": "v2-shield.json",
+      "battleId": "BR_V2_SHIELD",
+      "events": 59,
+      "expected": "b097dd8b3f2fc0da",
+      "actual": "b097dd8b3f2fc0da",
+      "ok": true
+    },
+    {
+      "fixture": "v2-swap-pos.json",
+      "battleId": "BR_V2_SWAP_POS",
+      "events": 59,
+      "expected": "a6f2447b934c0593",
+      "actual": "a6f2447b934c0593",
+      "ok": true
+    },
+    {
       "fixture": "win-v1.json",
       "battleId": "BR_DUMP_0",
       "events": 68,
       "expected": "9d7c1f124f02e748",
       "actual": "9d7c1f124f02e748",
       "ok": true
-    },
-    {
-      "fixture": "real/BR_rec-1795847730443-challenge-3.json",
-      "battleId": "BR_rec-1795847730443-challenge-3",
-      "events": 26,
-      "expected": "45346c9a5a23d4ef",
-      "actual": "45346c9a5a23d4ef",
-      "ok": true,
-      "source": "real-server"
-    },
-    {
-      "fixture": "real/BR_rec-1795847806514-challenge-3.json",
-      "battleId": "BR_rec-1795847806514-challenge-3",
-      "events": 26,
-      "expected": "9fa894561d0253f4",
-      "actual": "9fa894561d0253f4",
-      "ok": true,
-      "source": "real-server"
     }
   ],
   "crossLanguage": {

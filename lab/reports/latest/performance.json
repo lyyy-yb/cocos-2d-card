@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T07:19:03.387Z",
+  "checkedAt": "2026-11-28T07:34:35.508Z",
   "ok": true,
   "note": "ok=true 表示演练与采样完成，不代表游戏性能达标；客户端数据未到位时 verdict=NO_DATA。",
   "labPerf": {
@@ -17,20 +17,31 @@
     "v1Count": 3,
     "v2Count": 5,
     "iterations": 400,
-    "avgMs": 0.0991,
-    "p95Ms": 0.3705,
-    "maxMs": 1.4625,
+    "avgMs": 0.0952,
+    "p95Ms": 0.2876,
+    "maxMs": 0.8591,
     "note": "v2 样例当前为契约合成（synthetic=true）；真实战报到位后自动纳入，不改动 runner。"
   },
   "clientPerf": {
-    "data": null,
+    "data": {
+      "source": "Claude / B4 战斗表现层",
+      "scene": "战报回放 6 单位（fixture battle, gray-model）",
+      "mode": "gray-model",
+      "capturedAt": "2026-11-28T05:06:54.610Z",
+      "fps": 35,
+      "p95FrameMs": 53.8,
+      "drawCalls": 54,
+      "jsHeapMb": null,
+      "environment": "AVD sg_test (Android 14 x86_64, GPU 转译) + debug APK；60FPS 预算口径为中端真机，真机复测待用户设备",
+      "note": "模拟器实测基线，非真机结论；drawCalls=采样期单帧最大值；jsHeap 原生不可读为 null，不伪造。"
+    },
     "budget": {
       "fps": 60,
       "p95FrameMs": 16.7,
       "drawCalls": 80,
       "jsHeapMb": 128
     },
-    "verdict": "NO_DATA",
+    "verdict": "FAIL:fps,p95FrameMs",
     "expectedPath": "lab/fixtures/performance/client-perf.json"
   },
   "serverPerf": {

@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-28T07:19:03.034Z",
+  "checkedAt": "2026-11-28T07:34:35.318Z",
   "ok": true,
   "cases": [
     {
@@ -360,6 +360,184 @@
       "ok": true
     },
     {
+      "fixture": "v2-buff-stack.json",
+      "battleId": "BR_V2_BUFF_STACK",
+      "version": "v2",
+      "result": "LOSE",
+      "source": "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+      "synthetic": false,
+      "covers": null,
+      "events": 59,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 24,
+        "damages": 16,
+        "deaths": 0,
+        "lastHp": {
+          "p0": 16983
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 7
+      },
+      "ok": true
+    },
+    {
+      "fixture": "v2-energy.json",
+      "battleId": "BR_V2_ENERGY",
+      "version": "v2",
+      "result": "LOSE",
+      "source": "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+      "synthetic": false,
+      "covers": null,
+      "events": 57,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 24,
+        "damages": 21,
+        "deaths": 0,
+        "lastHp": {
+          "p0": 17361,
+          "e0": 28738
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 1
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 1,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "v2-push-bar.json",
+      "battleId": "BR_V2_PUSH_BAR",
+      "version": "v2",
+      "result": "LOSE",
+      "source": "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+      "synthetic": false,
+      "covers": null,
+      "events": 59,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 24,
+        "damages": 22,
+        "deaths": 0,
+        "lastHp": {
+          "p0": 17274,
+          "e0": 28485
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 2,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "v2-shield.json",
+      "battleId": "BR_V2_SHIELD",
+      "version": "v2",
+      "result": "LOSE",
+      "source": "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+      "synthetic": false,
+      "covers": null,
+      "events": 59,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 24,
+        "damages": 16,
+        "deaths": 0,
+        "lastHp": {
+          "p0": 31812
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 8,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 0,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
+      "fixture": "v2-swap-pos.json",
+      "battleId": "BR_V2_SWAP_POS",
+      "version": "v2",
+      "result": "LOSE",
+      "source": "serve/tools/src/main/java/com/game/tools/BattleV2SampleMain.java",
+      "synthetic": false,
+      "covers": null,
+      "events": 59,
+      "checksumOk": true,
+      "expectedChecksumOk": true,
+      "play": {
+        "skillCasts": 24,
+        "damages": 22,
+        "deaths": 0,
+        "lastHp": {
+          "p0": 17067,
+          "e0": 28367
+        },
+        "end": true,
+        "ordered": true,
+        "beatOrder": [
+          "SKILL_CAST"
+        ],
+        "v2Events": 0
+      },
+      "contractProblems": [],
+      "coverage": {
+        "shield": 0,
+        "energy": 0,
+        "actionBar": 0,
+        "swapPos": 2,
+        "stacks": 0
+      },
+      "ok": true
+    },
+    {
       "fixture": "win-v1.json",
       "battleId": "BR_DUMP_0",
       "version": "v1",
@@ -401,11 +579,11 @@
     }
   ],
   "v2MechanismCoverage": {
-    "shield": 1,
-    "energy": 1,
-    "actionBar": 1,
-    "swapPos": 1,
-    "stacks": 1
+    "shield": 9,
+    "energy": 2,
+    "actionBar": 3,
+    "swapPos": 3,
+    "stacks": 8
   },
   "v2NegativeChecks": [
     {
