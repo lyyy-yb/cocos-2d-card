@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-11-29T14:45:21.900Z",
+  "kind": "walls",
+  "ok": true,
+  "walls": [
+    203,
+    403,
+    703,
+    1003
+  ],
+  "cases": [
+    {
+      "name": "wall=true 集合 == 203/403/703/1003",
+      "ok": true,
+      "detail": "实际 203,403,703,1003"
+    },
+    {
+      "name": "全部 30 行 wall 字段显式为布尔",
+      "ok": true,
+      "detail": "显式声明是完全覆盖，缺省=false 会静默漏墙"
+    },
+    {
+      "name": "config-excel/stage.xlsx 存在",
+      "ok": true,
+      "detail": "E:\\youxiworkspace\\game-2c-wave3c\\config-excel\\stage.xlsx"
+    },
+    {
+      "name": "stage.xlsx zip 中央目录可定位",
+      "ok": true,
+      "detail": "EOCD 签名"
+    },
+    {
+      "name": "stage.xlsx 可读出 sheet1",
+      "ok": true,
+      "detail": "zip 条目 xl/worksheets/sheet1.xml"
+    },
+    {
+      "name": "stage.xlsx 表头行可解析",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage.xlsx 含 wall 列",
+      "ok": true,
+      "detail": "表头 id/chapterId/order/nameTerm/plotBefore/plotAfter/stamina/maxRounds/firstDropId/dropId/idleDropId/monsters/wall"
+    },
+    {
+      "name": "stage.xlsx wall 列逐行与 stage.json 一致",
+      "ok": true,
+      "detail": "wall 列为布尔类型且逐行一致"
+    },
+    {
+      "name": "stage.xlsx 恰有 4 个 wall=true 单元格",
+      "ok": true,
+      "detail": "布尔单元格 30 个，真值行 7,13,22,31"
+    },
+    {
+      "name": "墙 203 是第 2 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    },
+    {
+      "name": "墙 403 是第 4 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    },
+    {
+      "name": "墙 703 是第 7 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    },
+    {
+      "name": "墙 1003 是第 10 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    }
+  ],
+  "reproduce": "node lab/runners/check-walls.cjs"
+}

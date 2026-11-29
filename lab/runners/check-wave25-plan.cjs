@@ -34,8 +34,8 @@ const plan = load('doc/assets/mainline-5-10-proposal.json');
 check('主线草案仍为 18 关 / 6 章', plan.rows.length === 18
   && new Set(plan.rows.map((r) => r.chapterId)).size === 6, `${plan.rows.length} 关`);
 check('草案状态为 LANDED_IN_WAVE3B', plan.status === 'LANDED_IN_WAVE3B', plan.status);
-check('墙口径已改为 603/803/1003',
-  JSON.stringify(plan.proposedWallStages) === JSON.stringify([603,803,1003]),
+check('墙口径已按用户拍板回正为 703/1003（第 3/4 道）',
+  JSON.stringify(plan.proposedWallStages) === JSON.stringify([703,1003]),
   JSON.stringify(plan.proposedWallStages));
 check('stage.json 已含全部 18 关', plan.rows.every((r) => stageById.has(r.id)),
   plan.rows.filter((r) => !stageById.has(r.id)).map((r) => r.id).join(','));

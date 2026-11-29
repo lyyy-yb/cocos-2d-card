@@ -1,10 +1,9 @@
 {
   "table": "stage-plan",
   "status": "LANDED_IN_WAVE3B",
-  "note": "主线 5~10 章已按 MiniMax 偶数章末关口径进 stage.json；墙为 603/803/1003（原草案 703 降级为普通关）。掉落号段按现网规律重排为 5001/6001/7001/8001/5101/5201，详见 doc/contracts/wave3b-mainline-walls.md。",
+  "note": "主线 5~10 章已进 stage.json。墙位按用户 2026-11-29 拍板回正：第 3/4 道墙为 703/1003（wave3b 曾误读为 603/803，2c-wave3c 修正）；703 恢复 Boss 关做 +9 级尖峰（702=67 → 703=76），1003 受 card.max_level=100 硬上限封顶 100 级满编 Boss。墙由 stage.json wall:true 显式声明，服务端不再用偶数章公式。",
   "proposedWallStages": [
-    603,
-    803,
+    703,
     1003
   ],
   "rows": [

@@ -1,0 +1,13 @@
+{
+  "table": "commercialBenefit",
+  "note": "商业化领取权益表（波 3c 从服务端 jar 内 provisional 迁入的权威表）。5 类权益的 dropId 已填实，全部引用 drop.json 现有行：9942=钻石50（首充）/ 9941=银两5000（月卡每日）/ 9911=银两5000+元宝50（成长基金按等级三档）/ 9943=钻石150+银两30000（VIP1 权益）/ 9912=银两10000+元宝100（限时礼包第 1 期）。字段与服务端 CommercialBenefitDef 一一对应：scope A=账号级一次、P=按周期/档位一次；GIFT_CLAIM 的 startAt/endAt 是本期时间窗。jar 内 provisional 由服务端改为 fail-fast 后自动让位。",
+  "rows": [
+    { "type": "FIRST_RECHARGE", "refId": 1, "tier": 0, "dropId": 9942, "needLevel": 0, "needVipLevel": 0, "scope": "A", "startAt": "", "endAt": "" },
+    { "type": "MONTH_CARD_DAILY", "refId": 5, "tier": 0, "dropId": 9941, "needLevel": 0, "needVipLevel": 0, "scope": "P", "startAt": "", "endAt": "" },
+    { "type": "FUND_TIER", "refId": 0, "tier": 1, "dropId": 9911, "needLevel": 10, "needVipLevel": 0, "scope": "P", "startAt": "", "endAt": "" },
+    { "type": "FUND_TIER", "refId": 0, "tier": 2, "dropId": 9911, "needLevel": 20, "needVipLevel": 0, "scope": "P", "startAt": "", "endAt": "" },
+    { "type": "FUND_TIER", "refId": 0, "tier": 3, "dropId": 9911, "needLevel": 30, "needVipLevel": 0, "scope": "P", "startAt": "", "endAt": "" },
+    { "type": "VIP_BENEFIT", "refId": 7, "tier": 0, "dropId": 9943, "needLevel": 0, "needVipLevel": 1, "scope": "P", "startAt": "", "endAt": "" },
+    { "type": "GIFT_CLAIM", "refId": 11, "tier": 0, "dropId": 9912, "needLevel": 0, "needVipLevel": 0, "scope": "P", "startAt": "2026-12-01T00:00:00+08:00", "endAt": "2026-12-08T00:00:00+08:00" }
+  ]
+}

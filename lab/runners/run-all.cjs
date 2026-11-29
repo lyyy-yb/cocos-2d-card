@@ -18,6 +18,7 @@ const runners = [
   ['check-wave3-content', 'lab/runners/check-wave3-content.cjs'],
   ['check-wave3b-mainline', 'lab/runners/check-wave3b-mainline.cjs'],
   ['check-wave3b-content', 'lab/runners/check-wave3b-content.cjs'],
+  ['check-walls', 'lab/runners/check-walls.cjs'],
 ];
 
 const results = [];
