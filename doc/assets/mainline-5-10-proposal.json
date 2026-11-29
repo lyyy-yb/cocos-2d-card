@@ -1,0 +1,611 @@
+{
+  "table": "stage-plan",
+  "status": "PROPOSAL_AWAITING_MINIMAX_BATTLEMODE",
+  "note": "主线 5~10 章规划草案。第 3/4 道墙为 703/1003（第 2 道墙 403 不动），需 MiniMax 在 2a-wave3 扩展 BattleMode 后对齐再进 stage.json。推荐战力由 lab/tools/StagePowerProbe.java 现算。",
+  "proposedWallStages": [
+    703,
+    1003
+  ],
+  "rows": [
+    {
+      "id": 501,
+      "chapterId": 5,
+      "order": 1,
+      "nameTerm": 13028,
+      "plotBefore": 15019,
+      "plotAfter": 0,
+      "stamina": 17,
+      "maxRounds": 30,
+      "firstDropId": 5051,
+      "dropId": 5061,
+      "idleDropId": 9028,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80008,
+          "level": 45
+        },
+        {
+          "slot": 2,
+          "roleId": 80009,
+          "level": 45
+        },
+        {
+          "slot": 6,
+          "roleId": 80010,
+          "level": 45
+        }
+      ]
+    },
+    {
+      "id": 502,
+      "chapterId": 5,
+      "order": 2,
+      "nameTerm": 13029,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 17,
+      "maxRounds": 30,
+      "firstDropId": 5052,
+      "dropId": 5062,
+      "idleDropId": 9029,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80008,
+          "level": 47
+        },
+        {
+          "slot": 2,
+          "roleId": 80009,
+          "level": 47
+        },
+        {
+          "slot": 6,
+          "roleId": 80010,
+          "level": 47
+        }
+      ]
+    },
+    {
+      "id": 503,
+      "chapterId": 5,
+      "order": 3,
+      "nameTerm": 13030,
+      "plotBefore": 0,
+      "plotAfter": 15020,
+      "stamina": 17,
+      "maxRounds": 30,
+      "firstDropId": 5053,
+      "dropId": 5063,
+      "idleDropId": 9030,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80008,
+          "level": 50
+        },
+        {
+          "slot": 2,
+          "roleId": 80009,
+          "level": 50
+        },
+        {
+          "slot": 4,
+          "roleId": 10004,
+          "level": 53
+        },
+        {
+          "slot": 6,
+          "roleId": 80010,
+          "level": 50
+        },
+        {
+          "slot": 8,
+          "roleId": 80008,
+          "level": 50
+        }
+      ]
+    },
+    {
+      "id": 601,
+      "chapterId": 6,
+      "order": 1,
+      "nameTerm": 13031,
+      "plotBefore": 15021,
+      "plotAfter": 0,
+      "stamina": 18,
+      "maxRounds": 30,
+      "firstDropId": 5061,
+      "dropId": 5071,
+      "idleDropId": 9031,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80016,
+          "level": 55
+        },
+        {
+          "slot": 2,
+          "roleId": 80017,
+          "level": 55
+        },
+        {
+          "slot": 6,
+          "roleId": 80018,
+          "level": 55
+        }
+      ]
+    },
+    {
+      "id": 602,
+      "chapterId": 6,
+      "order": 2,
+      "nameTerm": 13032,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 18,
+      "maxRounds": 30,
+      "firstDropId": 5062,
+      "dropId": 5072,
+      "idleDropId": 9032,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80016,
+          "level": 57
+        },
+        {
+          "slot": 2,
+          "roleId": 80017,
+          "level": 57
+        },
+        {
+          "slot": 6,
+          "roleId": 80018,
+          "level": 57
+        }
+      ]
+    },
+    {
+      "id": 603,
+      "chapterId": 6,
+      "order": 3,
+      "nameTerm": 13033,
+      "plotBefore": 0,
+      "plotAfter": 15022,
+      "stamina": 18,
+      "maxRounds": 30,
+      "firstDropId": 5063,
+      "dropId": 5073,
+      "idleDropId": 9033,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80016,
+          "level": 60
+        },
+        {
+          "slot": 2,
+          "roleId": 80017,
+          "level": 60
+        },
+        {
+          "slot": 4,
+          "roleId": 10005,
+          "level": 63
+        },
+        {
+          "slot": 6,
+          "roleId": 80018,
+          "level": 60
+        },
+        {
+          "slot": 8,
+          "roleId": 80016,
+          "level": 60
+        }
+      ]
+    },
+    {
+      "id": 701,
+      "chapterId": 7,
+      "order": 1,
+      "nameTerm": 13034,
+      "plotBefore": 15023,
+      "plotAfter": 0,
+      "stamina": 19,
+      "maxRounds": 30,
+      "firstDropId": 5071,
+      "dropId": 5081,
+      "idleDropId": 9034,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80011,
+          "level": 65
+        },
+        {
+          "slot": 2,
+          "roleId": 80012,
+          "level": 65
+        },
+        {
+          "slot": 6,
+          "roleId": 80013,
+          "level": 65
+        }
+      ]
+    },
+    {
+      "id": 702,
+      "chapterId": 7,
+      "order": 2,
+      "nameTerm": 13035,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 19,
+      "maxRounds": 30,
+      "firstDropId": 5072,
+      "dropId": 5082,
+      "idleDropId": 9035,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80011,
+          "level": 67
+        },
+        {
+          "slot": 2,
+          "roleId": 80012,
+          "level": 67
+        },
+        {
+          "slot": 6,
+          "roleId": 80013,
+          "level": 67
+        }
+      ]
+    },
+    {
+      "id": 703,
+      "chapterId": 7,
+      "order": 3,
+      "nameTerm": 13036,
+      "plotBefore": 0,
+      "plotAfter": 15024,
+      "stamina": 19,
+      "maxRounds": 30,
+      "firstDropId": 5073,
+      "dropId": 5083,
+      "idleDropId": 9036,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80011,
+          "level": 70
+        },
+        {
+          "slot": 2,
+          "roleId": 80012,
+          "level": 70
+        },
+        {
+          "slot": 4,
+          "roleId": 10008,
+          "level": 73
+        },
+        {
+          "slot": 6,
+          "roleId": 80013,
+          "level": 70
+        },
+        {
+          "slot": 8,
+          "roleId": 80011,
+          "level": 70
+        }
+      ]
+    },
+    {
+      "id": 801,
+      "chapterId": 8,
+      "order": 1,
+      "nameTerm": 13037,
+      "plotBefore": 15025,
+      "plotAfter": 0,
+      "stamina": 20,
+      "maxRounds": 30,
+      "firstDropId": 5081,
+      "dropId": 5091,
+      "idleDropId": 9037,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 75
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 75
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 75
+        }
+      ]
+    },
+    {
+      "id": 802,
+      "chapterId": 8,
+      "order": 2,
+      "nameTerm": 13038,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 20,
+      "maxRounds": 30,
+      "firstDropId": 5082,
+      "dropId": 5092,
+      "idleDropId": 9038,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 77
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 77
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 77
+        }
+      ]
+    },
+    {
+      "id": 803,
+      "chapterId": 8,
+      "order": 3,
+      "nameTerm": 13039,
+      "plotBefore": 0,
+      "plotAfter": 15026,
+      "stamina": 20,
+      "maxRounds": 30,
+      "firstDropId": 5083,
+      "dropId": 5093,
+      "idleDropId": 9039,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 80
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 80
+        },
+        {
+          "slot": 4,
+          "roleId": 10008,
+          "level": 83
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 80
+        },
+        {
+          "slot": 8,
+          "roleId": 80009,
+          "level": 80
+        }
+      ]
+    },
+    {
+      "id": 901,
+      "chapterId": 9,
+      "order": 1,
+      "nameTerm": 13040,
+      "plotBefore": 15027,
+      "plotAfter": 0,
+      "stamina": 21,
+      "maxRounds": 30,
+      "firstDropId": 5091,
+      "dropId": 5101,
+      "idleDropId": 9040,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 85
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 85
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 85
+        }
+      ]
+    },
+    {
+      "id": 902,
+      "chapterId": 9,
+      "order": 2,
+      "nameTerm": 13041,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 21,
+      "maxRounds": 30,
+      "firstDropId": 5092,
+      "dropId": 5102,
+      "idleDropId": 9041,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 87
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 87
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 87
+        }
+      ]
+    },
+    {
+      "id": 903,
+      "chapterId": 9,
+      "order": 3,
+      "nameTerm": 13042,
+      "plotBefore": 0,
+      "plotAfter": 15028,
+      "stamina": 21,
+      "maxRounds": 30,
+      "firstDropId": 5093,
+      "dropId": 5103,
+      "idleDropId": 9042,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 90
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 90
+        },
+        {
+          "slot": 4,
+          "roleId": 10005,
+          "level": 93
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 90
+        },
+        {
+          "slot": 8,
+          "roleId": 80009,
+          "level": 90
+        }
+      ]
+    },
+    {
+      "id": 1001,
+      "chapterId": 10,
+      "order": 1,
+      "nameTerm": 13043,
+      "plotBefore": 15029,
+      "plotAfter": 0,
+      "stamina": 22,
+      "maxRounds": 30,
+      "firstDropId": 5101,
+      "dropId": 5111,
+      "idleDropId": 9043,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 95
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 95
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 95
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "chapterId": 10,
+      "order": 2,
+      "nameTerm": 13044,
+      "plotBefore": 0,
+      "plotAfter": 0,
+      "stamina": 22,
+      "maxRounds": 30,
+      "firstDropId": 5102,
+      "dropId": 5112,
+      "idleDropId": 9044,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 97
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 97
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 97
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "chapterId": 10,
+      "order": 3,
+      "nameTerm": 13045,
+      "plotBefore": 0,
+      "plotAfter": 15030,
+      "stamina": 22,
+      "maxRounds": 30,
+      "firstDropId": 5103,
+      "dropId": 5113,
+      "idleDropId": 9045,
+      "monsters": [
+        {
+          "slot": 0,
+          "roleId": 80009,
+          "level": 100
+        },
+        {
+          "slot": 2,
+          "roleId": 80010,
+          "level": 100
+        },
+        {
+          "slot": 4,
+          "roleId": 10008,
+          "level": 100
+        },
+        {
+          "slot": 6,
+          "roleId": 80015,
+          "level": 100
+        },
+        {
+          "slot": 8,
+          "roleId": 80009,
+          "level": 100
+        }
+      ]
+    }
+  ]
+}

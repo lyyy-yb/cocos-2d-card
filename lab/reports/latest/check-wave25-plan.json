@@ -1,0 +1,658 @@
+{
+  "checkedAt": "2026-11-29T10:06:10.440Z",
+  "kind": "wave25-plan",
+  "ok": true,
+  "cases": [
+    {
+      "name": "主线草案 18 关",
+      "ok": true,
+      "detail": "rows=18"
+    },
+    {
+      "name": "主线草案章节 5~10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "主线草案 id 501~1003 且不撞现网",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "推荐战力已现算并存档",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 3/4 道墙 = 703/1003",
+      "ok": true,
+      "detail": "[703,1003]"
+    },
+    {
+      "name": "草案不写进权威 stage.json",
+      "ok": true,
+      "detail": "对齐前 stage.json 仍 12 关"
+    },
+    {
+      "name": "stage 501 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80008,80009,80010"
+    },
+    {
+      "name": "stage 501 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 501 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 501 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 501 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 501 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 502 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80008,80009,80010"
+    },
+    {
+      "name": "stage 502 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 502 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 502 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 502 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 502 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 503 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80008,80009,10004,80010,80008"
+    },
+    {
+      "name": "stage 503 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 503 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 503 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 503 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 503 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 601 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80016,80017,80018"
+    },
+    {
+      "name": "stage 601 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 601 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 601 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 601 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 601 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 602 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80016,80017,80018"
+    },
+    {
+      "name": "stage 602 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 602 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 602 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 602 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 602 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 603 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80016,80017,10005,80018,80016"
+    },
+    {
+      "name": "stage 603 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 603 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 603 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 603 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 603 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 701 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80011,80012,80013"
+    },
+    {
+      "name": "stage 701 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 701 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 701 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 701 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 701 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 702 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80011,80012,80013"
+    },
+    {
+      "name": "stage 702 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 702 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 702 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 702 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 702 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 703 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80011,80012,10008,80013,80011"
+    },
+    {
+      "name": "stage 703 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 703 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 703 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 703 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 703 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 801 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 801 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 801 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 801 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 801 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 801 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 802 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 802 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 802 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 802 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 802 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 802 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 803 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,10008,80015,80009"
+    },
+    {
+      "name": "stage 803 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 803 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 803 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 803 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 803 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 901 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 901 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 901 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 901 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 901 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 901 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 902 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 902 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 902 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 902 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 902 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 902 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 903 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,10005,80015,80009"
+    },
+    {
+      "name": "stage 903 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 903 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 903 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 903 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 903 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1001 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 1001 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1001 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1001 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1001 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1001 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1002 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,80015"
+    },
+    {
+      "name": "stage 1002 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1002 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1002 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1002 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1002 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1003 怪物均为已登记卡",
+      "ok": true,
+      "detail": "80009,80010,10008,80015,80009"
+    },
+    {
+      "name": "stage 1003 敌人非君主模板",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1003 等级不越界",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1003 槽位不重复且 ≤9",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1003 词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stage 1003 drop id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "第 5 章战力章内单调递增",
+      "ok": true,
+      "detail": "2298782,2360719,4064090"
+    },
+    {
+      "name": "第 6 章战力章内单调递增",
+      "ok": true,
+      "detail": "2587172,2629847,4475114"
+    },
+    {
+      "name": "第 7 章战力章内单调递增",
+      "ok": true,
+      "detail": "2513837,2551558,4632721"
+    },
+    {
+      "name": "第 8 章战力章内单调递增",
+      "ok": true,
+      "detail": "3183528,3247751,5504205"
+    },
+    {
+      "name": "第 9 章战力章内单调递增",
+      "ok": true,
+      "detail": "3510484,3577625,5730594"
+    },
+    {
+      "name": "第 10 章战力章内单调递增",
+      "ok": true,
+      "detail": "3851311,3921039,6563907"
+    },
+    {
+      "name": "30 卡 + 60 技能",
+      "ok": true,
+      "detail": "30/60"
+    },
+    {
+      "name": "role/person/skill id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "号段内 id 唯一",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "卡技能引用号段内",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全部词条 id 未占用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "号段只申请不改权威表",
+      "ok": true,
+      "detail": "RESERVED_ONLY"
+    },
+    {
+      "name": "30 条角色签名已同步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "60 条技能签名已同步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ART-STYLE §5.2 含新号段角色",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ART-STYLE §5.3 含新技能",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "reproduce": "node lab/runners/check-wave25-plan.cjs"
+}
