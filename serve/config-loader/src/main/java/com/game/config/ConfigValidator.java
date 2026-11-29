@@ -1510,12 +1510,20 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             if (d.id() <= 0) {
                 errors.add(at + ": id 必须为正数（0 保留给「无掉落」）");
             }
-            if (d.items() == null || d.items().isEmpty()) {
-                errors.add(at + ": items 不能为空——没有东西的掉落请直接在引用处写 0");
+            // C2：items 与 groups 不能同时为空。
+            // 原来是「items 不能为空」；现在放宽成「两样都没有才不行」——
+            // 纯概率掉落（items 空 + groups 非空）是合法配置。
+            if (d.items().isEmpty() && d.groups().isEmpty()) {
+                errors.add(at + ": items 与 groups 不能同时为空——没有东西的掉落请直接在引用处写 0");
                 continue;
             }
             Set<String> seen = new java.util.HashSet<>();
             for (DropDef.Item it : d.items()) {
+                if (it == null) {
+                    // C12：null 条目会让后面每一行都在 NPE，报错要指到具体行。
+                    errors.add(at + ": items 里有 null 条目——多半是表格里多了一列空值，请删掉这一行");
+                    continue;
+                }
                 // 货币：wallet 表的列，既有行为不变。
                 // 道具：必须在道具注册表（item 表）里登记过，且它的 nameTerm 能解析。
                 // 这条不能静默放过——放过的话，结算会照常往 player_item 里记一笔，
@@ -1538,6 +1546,7 @@ private void validateRoleVersion(List<String> errors, String at, String who,
                     errors.add(at + ": key=" + it.key() + " 重复出现，请合并成一条");
                 }
             }
+            validateDropGroups(errors, at, d, cfg);
         }
     }
 
@@ -1546,6 +1555,90 @@ private void validateRoleVersion(List<String> errors, String at, String who,
      * 权重不足 10000（公示百分比加起来不是 100%）、池里混进君主模板或小兵、
      * 保底稀有度在池里根本不存在（保底永远触发不了，或触发时无卡可出）。
      */
+    /**
+     * 权重组的校验（schema 见 doc/contracts/wave3b-drop-weight-schema.md）。
+     *
+     * <p>为什么单独一段：概率是<b>公示项</b>，公示与实际不符是这个项目最忌讳的事故。
+     * 每一条规则都对应一种「公示与实际会不一致」的写法：
+     * odds 之和超过 10000（最后一项概率虚高）、之和为 0（这组永远不中，玩家永远拿不到，
+     * 而且没有任何报错能指向它）、min 大于 max（区间反了）、
+     * min>0 而 max=0（静默变成固定数：公示写的是区间，实际发的是定数）。
+     *
+     * <p>提单里的两条<b>提示级</b>规则本期不实现（C6b「必中组」、C13「同组同 key 重复」）：
+     * 校验器只有「致命错误」一条通道，没有警告通道，而 config-loader 没有日志依赖——
+     * 硬塞进错误列表会把合法配置挡在门外。
+     */
+    private void validateDropGroups(List<String> errors, String at, DropDef d, SharedConfig cfg) {
+        Set<String> groupNames = new java.util.HashSet<>();
+        for (DropDef.Group g : d.groups()) {
+            if (g == null) {
+                errors.add(at + ": groups 里有 null 组——请删掉这一行");
+                continue;
+            }
+            String gAt = at + ": group "
+                    + (g.name() == null || g.name().isBlank() ? "(未命名)" : g.name());
+            if (g.name() == null || g.name().isBlank()) {
+                errors.add(gAt + " 的 name 不能为空——空名字没法定位报错");
+            } else if (!groupNames.add(g.name())) {
+                errors.add(gAt + " 的 name 重复——同一个 drop 内组名必须唯一");
+            }
+            if (g.entries().isEmpty()) {
+                errors.add(gAt + " 的 entries 不能为空——空组等于写错");
+                continue;
+            }
+            int sumOdds = 0;
+            int idx = 0;
+            for (DropDef.Item e : g.entries()) {
+                idx++;
+                if (e == null) {
+                    errors.add(gAt + " 的 entry[" + idx + "] 是 null——请删掉这一行");
+                    continue;
+                }
+                String eAt = gAt + " 的 entry[" + idx + "]";
+                if (e.odds() < 1 || e.odds() > 10000) {
+                    errors.add(eAt + " 的 odds=" + e.odds()
+                            + "：entry 存在就必须配 odds（万分比，1~10000）");
+                } else {
+                    sumOdds += e.odds();
+                }
+                if (e.count() < 0) {
+                    errors.add(eAt + " 的 count 不能为负，实际 " + e.count() + "（负数会变成扣资产）");
+                }
+                if (e.min() < 0 || e.max() < 0) {
+                    errors.add(eAt + " 的 min/max 不能为负（实际 min=" + e.min()
+                            + " max=" + e.max() + "）");
+                } else if (e.max() > 0 && e.min() > e.max()) {
+                    errors.add(eAt + " 的 min=" + e.min() + " 大于 max=" + e.max() + "——区间反了");
+                }
+                if (e.min() > 0 && e.max() == 0) {
+                    errors.add(eAt + " 的 min=" + e.min() + " 但 max=0：要么补上 max（区间），"
+                            + "要么把 min 也写 0 用 count 表达固定数量");
+                }
+                if (e.min() == 0 && e.max() == 0 && e.count() <= 0) {
+                    errors.add(eAt + " 没有数量：既没有区间（min/max 都是 0）也没有正的 count");
+                }
+                // key 的口径与 items 段完全一致：货币，或道具注册表里已登记且 nameTerm 可解析。
+                if (!oneOf(ItemKeys.CURRENCIES, e.key())) {
+                    ItemDef item = cfg.items().get(e.key());
+                    if (item == null) {
+                        errors.add(eAt + " 的 key=" + e.key() + " 既不是货币（"
+                                + new TreeSet<>(ItemKeys.CURRENCIES) + "），也没有在道具注册表"
+                                + "（item 表）里注册——玩家会领到一个不存在的道具");
+                    } else if (cfg.terms().get(item.nameTerm()) == null) {
+                        errors.add(eAt + " 的 key=" + e.key() + " 的 nameTerm="
+                                + item.nameTerm() + " 在 term.json 里不存在（item 表）");
+                    }
+                }
+            }
+            if (sumOdds > 10000) {
+                errors.add(gAt + " 的 odds 之和是 " + sumOdds
+                        + "，超过 10000（万分比上限）——请调低各 entry 的 odds");
+            } else if (sumOdds == 0) {
+                errors.add(gAt + " 的 odds 之和是 0——这一组永远不可能命中"
+                        + "（玩家永远拿不到，而且没有任何报错能指向它）");
+            }
+        }
+    }
     private void validateGachas(List<String> errors, SharedConfig cfg) {
         for (GachaDef g : cfg.gachas().values()) {
             String at = "gacha id=" + g.id();
@@ -1618,6 +1711,13 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         long maxUnits = cfg.consts().containsKey("formation.max_warriors")
                 ? cfg.requireConst("formation.max_warriors") + 1 : 6;
         Set<String> chapterOrders = new java.util.HashSet<>();
+        // 墙（wall=true）必须是章末关、且每章至多一道：先算出每章最大的 order 与墙数，再回头核对。
+        // 为什么要在校验期拦：墙的位置错了，验收照样能跑完，只是验的不是那一关——
+        // 这种错靠「跑绿了」兜不住，必须在启动期就炸出来。
+        Map<Integer, Integer> lastOrderOfChapter = new LinkedHashMap<>();
+        for (StageDef st : cfg.stages().values()) {
+            lastOrderOfChapter.merge(st.chapterId(), st.order(), Math::max);
+        }
         for (StageDef st : cfg.stages().values()) {
             String at = "stage id=" + st.id();
             if (st.id() <= 0) {
@@ -1628,6 +1728,13 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             }
             if (st.order() <= 0 || !chapterOrders.add(st.chapterId() + ":" + st.order())) {
                 errors.add(at + ": 章内 order 必须为正且不重复，实际 " + st.order());
+            }
+            if (st.wall()) {
+                int last = lastOrderOfChapter.getOrDefault(st.chapterId(), 0);
+                if (st.order() != last) {
+                    errors.add(at + ": wall=true 的关卡必须是本章最后一关（本章最大 order=" + last
+                            + "，实际 " + st.order() + "）");
+                }
             }
             checkTermRef(errors, at, "nameTerm", st.nameTerm(), "STAGE_NAME", cfg);
             if (st.plotBefore() != StageDef.NONE) {

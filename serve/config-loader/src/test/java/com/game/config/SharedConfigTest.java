@@ -1064,7 +1064,7 @@ class SharedConfigTest {
     }
 
     private static StageDef stage(int id, int dropId, List<StageDef.Monster> monsters) {
-        return new StageDef(id, 1, 1, 13001, 0, 0, 6, 30, 0, dropId, 0, monsters);
+        return new StageDef(id, 1, 1, 13001, 0, 0, 6, 30, 0, dropId, 0, false, monsters);
     }
 
     @Test
@@ -1073,9 +1073,9 @@ class SharedConfigTest {
         SharedConfig real = load();
         Map<Integer, StageDef> stages = new LinkedHashMap<>();
         stages.put(901, stage(901, 4242, List.of(new StageDef.Monster(0, 80001, 1))));
-        stages.put(902, new StageDef(902, 1, 2, 13002, 0, 0, 6, 30, 0, 0, 0,
+        stages.put(902, new StageDef(902, 1, 2, 13002, 0, 0, 6, 30, 0, 0, 0, false,
                 List.of(new StageDef.Monster(3, 80001, 1), new StageDef.Monster(3, 80002, 1))));
-        stages.put(903, new StageDef(903, 1, 3, 13003, 0, 0, 6, 30, 0, 0, 0,
+        stages.put(903, new StageDef(903, 1, 3, 13003, 0, 0, 6, 30, 0, 0, 0, false,
                 List.of(new StageDef.Monster(0, 90001, 1))));
 
         List<String> errors = validateStageTables(null, real.chapters(), stages, real.drops());

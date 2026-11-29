@@ -344,8 +344,20 @@ public class AuthService {
             jdbc.update("INSERT INTO account (phone, provider, device_id) VALUES (?, 'GUEST', ?)", loginId, dev);
         } catch (DuplicateKeyException dup) {
             // 并发冷启：唯一索引把后来的请求拦下来了 → 重查复用同一个账号
+            //
+            // 这里必须用**锁定读**（FOR UPDATE），不能用普通 SELECT：
+            // login 是 @Transactional，MySQL 默认 REPEATABLE READ 下，本事务的读视图
+            // 在第一次普通 SELECT 时就定死了。撞唯一键那一刻，并发事务刚提交的那一行
+            // **不在本事务的快照里** → 普通重查永远是空的 → 异常漏到调用方，
+            // 客户端在并发冷启时直接收到 500（实测 6 线程必现）。
+            // 锁定读读的是最新已提交版本，所以一定能看到对方那一行。
+            //
+            // 为什么这里加 FOR UPDATE 不会像上次那样死锁：
+            // 上次死锁是因为**查不到**的行会被加间隙锁；这里的前提就是「这行已经存在」
+            //（唯一键冲突只可能来自已存在的行），拿到的是行锁而不是间隙锁，
+            // 多个线程排队等同一行不会成环。
             List<Long> again = jdbc.query(
-                    "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ?",
+                    "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ? FOR UPDATE",
                     (rs, i) -> rs.getLong(1), dev);
             if (!again.isEmpty()) {
                 return again.get(0);

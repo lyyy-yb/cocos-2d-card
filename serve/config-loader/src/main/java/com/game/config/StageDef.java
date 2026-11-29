@@ -15,6 +15,12 @@ import java.util.List;
  * @param stamina        胜利时扣的体力（失败不扣，00 §3.1 "失败不扣资源"）
  *                       （推荐战力不在这里：由服务端按怪物现算 = 敌方战力，见 BattleService#stageList）
  * @param maxRounds      回合上限；不超过 {@code const.battle.max_rounds}
+ * @param wall           <b>这一关是不是验收墙</b>（守关关卡）。
+ *                       为什么由配置声明、而不是「偶数章末关」那种公式推导：内容线的第 3 道墙
+ *                       定在 703（第 7 章 = 奇数章）、第 4 道墙定在 1003（第 10 章），公式推不出
+ *                       这两道墙；硬推出来的 603/803 是错的关卡，而且错得静悄悄——墙照样推得
+ *                       出来，只是推出来的不是那一关。一行都没声明时按旧公式回退，
+ *                       保证 203/403 不因服务端先改表结构而漂移。
  * @param firstDropId    首通奖励 drop id；0 = 无
  * @param dropId         每次通关奖励 drop id；0 = 无（扫荡发的也是这一份 × 次数）
  * @param idleDropId     挂机收益：<b>每小时</b>的产出（drop 的 count 即每小时数量）。
@@ -32,6 +38,7 @@ public record StageDef(
         int firstDropId,
         int dropId,
         int idleDropId,
+        boolean wall,
         List<Monster> monsters) {
 
     /** 无对白 / 无掉落的占位值。 */
