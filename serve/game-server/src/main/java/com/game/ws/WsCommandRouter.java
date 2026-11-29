@@ -32,6 +32,14 @@ import com.game.biz.ServerService;
 import com.game.common.ErrorCode;
 import com.game.config.ConfigVersionGuard;
 import com.game.config.SharedConfig;
+import com.game.wave1.achievement.AchievementService;
+import com.game.wave1.activity.ActivityBoxService;
+import com.game.wave1.daily.DailyTaskService;
+import com.game.wave1.dungeon.DungeonService;
+import com.game.wave1.signin.SigninService;
+import com.game.wave1.tower.TowerService;
+import com.game.wave1.worldboss.WorldBossDef;
+import com.game.wave1.worldboss.WorldBossService;
 import com.game.wave2.mail.AnnouncementService;
 import com.game.wave2.mail.MailDef;
 import com.game.wave2.mail.MailService;
@@ -103,6 +111,20 @@ public class WsCommandRouter {
     private final MailService mail;
     private final AnnouncementService announcements;
 
+    /**
+     * 波 1 的七个玩法（副本 / 塔 / Boss / 每日任务 / 成就 / 签到 / 宝箱）。
+     *
+     * <p>与邮件公告一样：业务一行都不复制，WS 与 REST 共用同一套 service，
+     * 免得两条通道的规则分叉（次数、体力、档位、奖励都得只有一个真相来源）。
+     */
+    private final DungeonService dungeon;
+    private final TowerService tower;
+    private final WorldBossService worldBoss;
+    private final DailyTaskService dailyTasks;
+    private final AchievementService achievements;
+    private final SigninService signin;
+    private final ActivityBoxService activityBoxes;
+
     public WsCommandRouter(AuthService auth, ServerService servers, BattleService battle,
                           BattleReportService battleReports,
                           CardService cards, GachaService gacha, IdleService idle,
@@ -110,7 +132,11 @@ public class WsCommandRouter {
                           PlayerInitService players, LineupService lineups,
                           SettleService settle, TrackService trackService,
                           IdempotentService idem, ConfigVersionGuard versionGuard,
-                          MailService mail, AnnouncementService announcements) {
+                          MailService mail, AnnouncementService announcements,
+                          DungeonService dungeon, TowerService tower,
+                          WorldBossService worldBoss, DailyTaskService dailyTasks,
+                          AchievementService achievements, SigninService signin,
+                          ActivityBoxService activityBoxes) {
         this.auth = auth;
         this.servers = servers;
         this.battle = battle;
@@ -129,6 +155,13 @@ public class WsCommandRouter {
         this.versionGuard = versionGuard;
         this.mail = mail;
         this.announcements = announcements;
+        this.dungeon = dungeon;
+        this.tower = tower;
+        this.worldBoss = worldBoss;
+        this.dailyTasks = dailyTasks;
+        this.achievements = achievements;
+        this.signin = signin;
+        this.activityBoxes = activityBoxes;
     }
 
 
@@ -181,6 +214,26 @@ public class WsCommandRouter {
                 case MailDef.ANNOUNCEMENT_LIST ->
                         reply(req, announcementList(serverId(session)));
                 case MailDef.MAIL_SEND -> reply(req, mailSend(playerId, serverId(session), req));
+
+                // ---- 波 1：副本 / 试炼塔 / 世界 Boss / 每日任务 / 成就 / 签到 / 活跃度宝箱（1110~1171）。
+                //      与邮件公告同一个口径：业务全在 service 层，WS 与 REST 共用同一套逻辑，
+                //      幂等也共用 IdempotentService 的 (player_id, rid) 键（只是 endpoint 标签不同）。
+                case WsCmd.DUNGEON_LIST -> reply(req, dungeonList(playerId));
+                case WsCmd.DUNGEON_CHALLENGE -> reply(req, dungeonChallenge(playerId, req));
+                case WsCmd.DUNGEON_SWEEP -> reply(req, dungeonSweep(playerId, req));
+                case WsCmd.TOWER_INFO -> reply(req, towerInfo(playerId));
+                case WsCmd.TOWER_CHALLENGE -> reply(req, towerChallenge(playerId, req));
+                case WsCmd.WORLD_BOSS_LIST -> reply(req, worldBossList(playerId, req));
+                case WsCmd.WORLD_BOSS_CHALLENGE -> reply(req, worldBossChallenge(playerId, req));
+                case WsCmd.DAILY_TASK_LIST -> reply(req, dailyTaskList(playerId));
+                case WsCmd.DAILY_TASK_CLAIM -> reply(req, dailyTaskClaim(playerId, req));
+                case WsCmd.ACHIEVEMENT_LIST -> reply(req, achievementList(playerId));
+                case WsCmd.ACHIEVEMENT_CLAIM -> reply(req, achievementClaim(playerId, req));
+                case WsCmd.SIGNIN_STATE -> reply(req, signinState(playerId));
+                case WsCmd.SIGNIN_CLAIM -> reply(req, signinClaim(playerId, req));
+                case WsCmd.SIGNIN_MAKEUP -> reply(req, signinMakeup(playerId, req));
+                case WsCmd.ACTIVITY_BOX_LIST -> reply(req, activityBoxList(playerId));
+                case WsCmd.ACTIVITY_BOX_CLAIM -> reply(req, activityBoxClaim(playerId, req));
 
                 default -> error(req, ErrorCode.NOT_MIGRATED,
                         "cmd " + req.getCmd() + " 尚未迁移到 WS，请走 REST");
@@ -828,6 +881,545 @@ public class WsCommandRouter {
         return longOf(v);
     }
 
+    // ---------------------------------------------------------------- 波 1：副本 / 塔 / Boss / 任务 / 成就 / 签到 / 宝箱
+
+    /**
+     * 副本面板（cmd 1110）。
+     *
+     * <p>次数 / 首通 / 解锁 / 体力全在 service 层真读库，这里只做 proto 映射——
+     * 面板是玩家决定「今天还打不打」的唯一依据，不能有一处是客户端自己算的。
+     */
+    private Message dungeonList(long playerId) {
+        Map<String, Object> data = dungeon.list(playerId);
+        net.Wave1.DungeonListResponse.Builder b = net.Wave1.DungeonListResponse.newBuilder()
+                .setPeriod(str(data.get("period")))
+                .setPlayerLevel(intOf(data.get("playerLevel")))
+                .setStamina(longOf(data.get("stamina")));
+        for (Map<?, ?> row : rows(data.get("modes"))) {
+            net.Wave1.DungeonMode.Builder m = net.Wave1.DungeonMode.newBuilder()
+                    .setModeId(intOf(row.get("modeId")))
+                    .setType(str(row.get("type")))
+                    .setDailyLimit(intOf(row.get("dailyLimit")))
+                    .setAttempts(intOf(row.get("attempts")))
+                    .setClears(intOf(row.get("clears")))
+                    .setRemaining(intOf(row.get("remaining")));
+            for (Map<?, ?> lv : rows(row.get("levels"))) {
+                net.Wave1.DungeonLevel.Builder l = net.Wave1.DungeonLevel.newBuilder()
+                        .setLevel(intOf(lv.get("level")))
+                        .setId(intOf(lv.get("id")))
+                        .setNameTerm(intOf(lv.get("nameTerm")))
+                        .setDescTerm(intOf(lv.get("descTerm")))
+                        .setUnlockLevel(intOf(lv.get("unlockLevel")))
+                        .setUnlocked(boolOf(lv.get("unlocked")))
+                        .setLevelGap(intOf(lv.get("levelGap")))
+                        .setStaminaCost(intOf(lv.get("staminaCost")))
+                        .setMaxRounds(intOf(lv.get("maxRounds")))
+                        .setEnemyPower(longOf(lv.get("enemyPower")))
+                        .setEnemyPowerCalc(longOf(lv.get("enemyPowerCalc")))
+                        .setFirstClear(boolOf(lv.get("firstClear")))
+                        .setDropId(intOf(lv.get("dropId")))
+                        .setFirstDropId(intOf(lv.get("firstDropId")))
+                        .addAllRewards(rewards(lv.get("rewards")))
+                        .addAllFirstRewards(rewards(lv.get("firstRewards")))
+                        .setExp(longOf(lv.get("exp")))
+                        .setExpConfigured(boolOf(lv.get("expConfigured")))
+                        .setExpNote(str(lv.get("expNote")));
+                for (Map<?, ?> mon : rows(lv.get("monsters"))) {
+                    l.addMonsters(net.Wave1.DungeonMonster.newBuilder()
+                            .setSlot(intOf(mon.get("slot")))
+                            .setRoleId(intOf(mon.get("roleId")))
+                            .setLevel(intOf(mon.get("level")))
+                            .build());
+                }
+                m.addLevels(l.build());
+            }
+            b.addModes(m.build());
+        }
+        return b.build();
+    }
+
+    /**
+     * 挑战副本（cmd 1111）。
+     *
+     * <p>幂等走 {@link IdempotentService}（键是 (player_id, rid)，标签 {@code ws.dungeon.challenge}）：
+     * 弱网重发拿到的是**同一份结算**，不会重复扣体力、重复发首通奖。
+     * 业务失败必须 release，否则这个 rid 会被永久占住、客户端再也重试不了。
+     */
+    private Message dungeonChallenge(long playerId, Frame req) {
+        net.Wave1.DungeonChallengeRequest body =
+                parse(req, net.Wave1.DungeonChallengeRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.dungeon.challenge", rid,
+                net.Wave1.DungeonChallengeResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = dungeon.challenge(playerId,
+                            body.getModeId(), body.getLevel(), rid);
+                    net.Wave1.DungeonChallengeResponse.Builder b =
+                            net.Wave1.DungeonChallengeResponse.newBuilder()
+                                    .setModeId(intOf(data.get("modeId")))
+                                    .setType(str(data.get("type")))
+                                    .setLevel(intOf(data.get("level")))
+                                    .setDungeonId(intOf(data.get("dungeonId")))
+                                    .setResult(str(data.get("result")))
+                                    .setFirstClear(boolOf(data.get("firstClear")))
+                                    .setExpGained(longOf(data.get("expGained")))
+                                    .setPlayerLevel(intOf(data.get("playerLevel")))
+                                    .setAttempts(intOf(data.get("attempts")))
+                                    .setClears(intOf(data.get("clears")))
+                                    .setRemaining(intOf(data.get("remaining")))
+                                    .addAllRewards(rewards(data.get("rewards")))
+                                    .addAllBalances(balances(data.get("balances")))
+                                    .setStageId(intOf(data.get("stageId")))
+                                    .setBattleMode(intOf(data.get("battleMode")))
+                                    .setRounds(intOf(data.get("rounds")));
+                    Object report = data.get("report");
+                    if (report instanceof Map<?, ?> m) {
+                        b.setReport(report(m));
+                    }
+                    return b.build();
+                });
+    }
+
+    /** 扫荡副本（cmd 1112）。幂等口径与挑战一致：同一 rid 重放同一份结算。 */
+    private Message dungeonSweep(long playerId, Frame req) {
+        net.Wave1.DungeonSweepRequest body =
+                parse(req, net.Wave1.DungeonSweepRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.dungeon.sweep", rid,
+                net.Wave1.DungeonSweepResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = dungeon.sweep(playerId,
+                            body.getDungeonId(), body.getTimes(), rid);
+                    return net.Wave1.DungeonSweepResponse.newBuilder()
+                            .setDungeonId(intOf(data.get("dungeonId")))
+                            .setModeId(intOf(data.get("modeId")))
+                            .setType(str(data.get("type")))
+                            .setLevel(intOf(data.get("level")))
+                            .setTimes(intOf(data.get("times")))
+                            .setStaminaCost(longOf(data.get("staminaCost")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .setExpGained(longOf(data.get("expGained")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .setPlayerLevel(intOf(data.get("playerLevel")))
+                            .setAttempts(intOf(data.get("attempts")))
+                            .setClears(intOf(data.get("clears")))
+                            .setRemaining(intOf(data.get("remaining")))
+                            .build();
+                });
+    }
+
+    /** 试炼塔信息（cmd 1120）。 */
+    private Message towerInfo(long playerId) {
+        Map<String, Object> data = tower.info(playerId);
+        net.Wave1.TowerInfoResponse.Builder b = net.Wave1.TowerInfoResponse.newBuilder()
+                .setModeId(intOf(data.get("modeId")))
+                .setMaxFloor(intOf(data.get("maxFloor")))
+                .setCurrentFloor(intOf(data.get("currentFloor")))
+                .setBestFloor(intOf(data.get("bestFloor")))
+                .setClearedFloors(intOf(data.get("clearedFloors")))
+                .setDailyAttemptLimit(intOf(data.get("dailyAttemptLimit")))
+                .setTodayAttempts(intOf(data.get("todayAttempts")))
+                .setTodayCleared(intOf(data.get("todayCleared")))
+                .setAllCleared(boolOf(data.get("allCleared")))
+                .setMaxRounds(intOf(data.get("maxRounds")))
+                .setEnemyCount(intOf(data.get("enemyCount")))
+                .setEnemyTruncated(boolOf(data.get("enemyTruncated")))
+                .setEnemyPower(longOf(data.get("enemyPower")))
+                .setEnemyPowerInTable(longOf(data.get("enemyPowerInTable")))
+                .setPlayerPower(longOf(data.get("playerPower")));
+        for (Map<?, ?> e : rows(data.get("enemies"))) {
+            b.addEnemies(net.Wave1.TowerEnemy.newBuilder()
+                    .setSlot(intOf(e.get("slot")))
+                    .setRoleId(intOf(e.get("roleId")))
+                    .setLevel(intOf(e.get("level")))
+                    .build());
+        }
+        for (Map<?, ?> f : rows(data.get("floors"))) {
+            net.Wave1.TowerFloor.Builder t = net.Wave1.TowerFloor.newBuilder()
+                    .setFloor(intOf(f.get("floor")))
+                    .setNameTerm(intOf(f.get("nameTerm")))
+                    .setEnemyCount(intOf(f.get("enemyCount")))
+                    .setEnemyTruncated(boolOf(f.get("enemyTruncated")));
+            for (Object id : objects(f.get("droppedRoleIds"))) {
+                if (id instanceof Number n) {
+                    t.addDroppedRoleIds(n.intValue());
+                }
+            }
+            b.addFloors(t.build());
+        }
+        return b.build();
+    }
+
+    /** 挑战塔层（cmd 1121）。 */
+    private Message towerChallenge(long playerId, Frame req) {
+        net.Wave1.TowerChallengeRequest body =
+                parse(req, net.Wave1.TowerChallengeRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.tower.challenge", rid,
+                net.Wave1.TowerChallengeResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = tower.challenge(playerId, body.getFloor(), rid);
+                    net.Wave1.TowerChallengeResponse.Builder b =
+                            net.Wave1.TowerChallengeResponse.newBuilder()
+                                    .setFloor(intOf(data.get("floor")))
+                                    .setResult(str(data.get("result")))
+                                    .setWon(boolOf(data.get("won")))
+                                    .setFirstClear(boolOf(data.get("firstClear")))
+                                    .addAllRewards(rewards(data.get("rewards")))
+                                    .addAllBalances(balances(data.get("balances")))
+                                    .setCurrentFloor(intOf(data.get("currentFloor")))
+                                    .setBestFloor(intOf(data.get("bestFloor")))
+                                    .setTodayAttempts(intOf(data.get("todayAttempts")))
+                                    .setTodayCleared(intOf(data.get("todayCleared")))
+                                    .setDailyAttemptLimit(intOf(data.get("dailyAttemptLimit")))
+                                    .setMaxFloor(intOf(data.get("maxFloor")))
+                                    .setEnemyCount(intOf(data.get("enemyCount")))
+                                    .setEnemyTruncated(boolOf(data.get("enemyTruncated")))
+                                    .setStageId(intOf(data.get("stageId")))
+                                    .setBattleMode(intOf(data.get("battleMode")))
+                                    .setRounds(intOf(data.get("rounds")));
+                    Object report = data.get("report");
+                    if (report instanceof Map<?, ?> m) {
+                        b.setReport(report(m));
+                    }
+                    return b.build();
+                });
+    }
+
+    /** 世界 Boss 列表（cmd 1130）。 */
+    private Message worldBossList(long playerId, Frame req) {
+        net.Wave1.WorldBossListRequest body =
+                parse(req, net.Wave1.WorldBossListRequest::parseFrom);
+        // bossId 选填：0 = 全部 Boss（排行按全部 Boss 合计）。
+        Integer bossId = body.getBossId() == 0 ? null : body.getBossId();
+        Map<String, Object> data = worldBoss.list(playerId, bossId);
+        net.Wave1.WorldBossListResponse.Builder b = net.Wave1.WorldBossListResponse.newBuilder()
+                .setPeriod(str(data.get("period")))
+                .setToday(str(data.get("today")));
+        Object settle = data.get("rankSettle");
+        if (settle instanceof Map<?, ?> m) {
+            b.setRankSettle(net.Wave1.WorldBossRankSettle.newBuilder()
+                    .setPeriods(intOf(m.get("periods")))
+                    .setGrantedPlayers(intOf(m.get("grantedPlayers")))
+                    .build());
+        }
+        for (Map<?, ?> row : rows(data.get("bosses"))) {
+            b.addBosses(worldBossInfo(row));
+        }
+        for (Map<?, ?> row : rows(data.get("ranking"))) {
+            b.addRanking(net.Wave1.WorldBossRankRow.newBuilder()
+                    .setRank(intOf(row.get("rank")))
+                    .setPlayerId(longOf(row.get("playerId")))
+                    .setName(str(row.get("name")))
+                    .setDamage(longOf(row.get("damage")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /**
+     * 一个世界 Boss 的面板（proto）。
+     *
+     * <p>{@code bossPhases} 在服务层是 {@link WorldBossDef.Phase} 记录，
+     * 走 JSON 幂等回放后会变成 Map——两种形态都要收，否则回放出来的字段会整个丢掉。
+     */
+    private net.Wave1.WorldBossInfo worldBossInfo(Map<?, ?> row) {
+        net.Wave1.WorldBossInfo.Builder b = net.Wave1.WorldBossInfo.newBuilder()
+                .setBossId(intOf(row.get("bossId")))
+                .setNameTerm(intOf(row.get("nameTerm")))
+                .setDescTerm(intOf(row.get("descTerm")))
+                .setRoleId(intOf(row.get("roleId")))
+                .setLevel(intOf(row.get("level")))
+                .setHp(longOf(row.get("hp")))
+                .setAtk(longOf(row.get("atk")))
+                .setDef(longOf(row.get("def")))
+                .setOpenDaysText(str(row.get("openDaysText")))
+                .setOpen(boolOf(row.get("open")))
+                .setModeId(intOf(row.get("modeId")))
+                .setMaxRounds(intOf(row.get("maxRounds")))
+                .setWeeklyAttempts(intOf(row.get("weeklyAttempts")))
+                .setAttempts(intOf(row.get("attempts")))
+                .setRemainingAttempts(intOf(row.get("remainingAttempts")))
+                .setHpTotal(longOf(row.get("hpTotal")))
+                .setHpLeft(longOf(row.get("hpLeft")))
+                .setBossKilled(boolOf(row.get("bossKilled")))
+                .setMaxDamagePerChallenge(longOf(row.get("maxDamagePerChallenge")))
+                .setDamage(longOf(row.get("damage")))
+                .setBestDamage(longOf(row.get("bestDamage")))
+                .setParticipateDropId(intOf(row.get("participateDropId")))
+                .addAllRewards(rewards(row.get("rewards")));
+        for (Object d : objects(row.get("openDays"))) {
+            if (d instanceof Number n) {
+                b.addOpenDays(n.intValue());
+            }
+        }
+        for (Object phase : objects(row.get("bossPhases"))) {
+            if (phase instanceof WorldBossDef.Phase p) {
+                b.addBossPhases(net.Wave1.WorldBossPhase.newBuilder()
+                        .setHpPctBelow(p.hpPctBelow())
+                        .setBuffId(p.buffId())
+                        .build());
+            } else if (phase instanceof Map<?, ?> m) {
+                b.addBossPhases(net.Wave1.WorldBossPhase.newBuilder()
+                        .setHpPctBelow(longOf(m.get("hpPctBelow")))
+                        .setBuffId(intOf(m.get("buffId")))
+                        .build());
+            }
+        }
+        for (Map<?, ?> r : rows(row.get("rankRewards"))) {
+            b.addRankRewards(net.Wave1.WorldBossRankReward.newBuilder()
+                    .setRank(intOf(r.get("rank")))
+                    .setDropId(intOf(r.get("dropId")))
+                    .addAllRewards(rewards(r.get("rewards")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /**
+     * 挑战世界 Boss（cmd 1131）。
+     *
+     * <p><b>幂等在服务层</b>（{@code WorldBossService#challenge}）：它要给**所有**调用方挡，
+     * 只挡 REST 那一路等于没挡。这里不能再套一层 {@link #idempotent}——
+     * 幂等键是 (player_id, rid)，套两层会让内层认到「处理中」直接把请求拒掉。
+     */
+    private Message worldBossChallenge(long playerId, Frame req) {
+        net.Wave1.WorldBossChallengeRequest body =
+                parse(req, net.Wave1.WorldBossChallengeRequest::parseFrom);
+        // 铁律 6：数值表版本对不上就不开打（与 REST 的 WorldBossController 同一道门）。
+        versionGuard.check(body.getConfigVersion().isBlank() ? null : body.getConfigVersion());
+        String rid = ridOf(body.getRid(), req);
+        Map<String, Object> data = worldBoss.challenge(playerId, rid, body.getBossId());
+        net.Wave1.WorldBossChallengeResponse.Builder b =
+                net.Wave1.WorldBossChallengeResponse.newBuilder()
+                        .setBossId(intOf(data.get("bossId")))
+                        .setNameTerm(intOf(data.get("nameTerm")))
+                        .setPeriod(str(data.get("period")))
+                        .setDamage(longOf(data.get("damage")))
+                        .setRawDamage(longOf(data.get("rawDamage")))
+                        .setTotalDamage(longOf(data.get("totalDamage")))
+                        .setAttempts(intOf(data.get("attempts")))
+                        .setRemainingAttempts(intOf(data.get("remainingAttempts")))
+                        .setBestDamage(longOf(data.get("bestDamage")))
+                        .setOpenDaysText(str(data.get("openDaysText")))
+                        .setHpTotal(longOf(data.get("hpTotal")))
+                        .setHpLeft(longOf(data.get("hpLeft")))
+                        .setHpDeducted(longOf(data.get("hpDeducted")))
+                        .setBossKilled(boolOf(data.get("bossKilled")))
+                        .setMaxDamagePerChallenge(longOf(data.get("maxDamagePerChallenge")))
+                        .addAllRewards(rewards(data.get("rewards")))
+                        .addAllBalances(balances(data.get("balances")))
+                        .setResult(str(data.get("result")))
+                        .setStageId(intOf(data.get("stageId")))
+                        .setBattleMode(intOf(data.get("battleMode")))
+                        .setRounds(intOf(data.get("rounds")));
+        for (Object d : objects(data.get("openDays"))) {
+            if (d instanceof Number n) {
+                b.addOpenDays(n.intValue());
+            }
+        }
+        Object report = data.get("report");
+        if (report instanceof Map<?, ?> m) {
+            b.setReport(report(m));
+        }
+        return b.build();
+    }
+
+    /** 每日任务列表（cmd 1140）。 */
+    private Message dailyTaskList(long playerId) {
+        Map<String, Object> data = dailyTasks.list(playerId);
+        net.Wave1.DailyTaskListResponse.Builder b = net.Wave1.DailyTaskListResponse.newBuilder()
+                .setPeriod(str(data.get("period")))
+                .setActivity(longOf(data.get("activity")));
+        for (Map<?, ?> row : rows(data.get("tasks"))) {
+            b.addTasks(net.Wave1.DailyTaskItem.newBuilder()
+                    .setId(intOf(row.get("id")))
+                    .setDescTerm(intOf(row.get("descTerm")))
+                    .setCond(str(row.get("cond")))
+                    .setTarget(intOf(row.get("target")))
+                    .setGoal(longOf(row.get("goal")))
+                    .setActivity(intOf(row.get("activity")))
+                    .setProgress(longOf(row.get("progress")))
+                    .setCompleted(boolOf(row.get("completed")))
+                    .setClaimed(boolOf(row.get("claimed")))
+                    .setClaimable(boolOf(row.get("claimable")))
+                    .setDropId(intOf(row.get("dropId")))
+                    .addAllRewards(rewards(row.get("rewards")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /** 领取每日任务奖励（cmd 1141）。 */
+    private Message dailyTaskClaim(long playerId, Frame req) {
+        net.Wave1.DailyTaskClaimRequest body =
+                parse(req, net.Wave1.DailyTaskClaimRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.daily-task.claim", rid,
+                net.Wave1.DailyTaskClaimResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = dailyTasks.claim(playerId, rid, body.getTaskId());
+                    return net.Wave1.DailyTaskClaimResponse.newBuilder()
+                            .setTaskId(intOf(data.get("taskId")))
+                            .setPeriod(str(data.get("period")))
+                            .setActivity(intOf(data.get("activity")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .build();
+                });
+    }
+
+    /** 成就列表（cmd 1150）。 */
+    private Message achievementList(long playerId) {
+        Map<String, Object> data = achievements.list(playerId);
+        net.Wave1.AchievementListResponse.Builder b = net.Wave1.AchievementListResponse.newBuilder();
+        for (Map<?, ?> row : rows(data.get("achievements"))) {
+            b.addAchievements(net.Wave1.AchievementItem.newBuilder()
+                    .setId(intOf(row.get("id")))
+                    .setNameTerm(intOf(row.get("nameTerm")))
+                    .setDescTerm(intOf(row.get("descTerm")))
+                    .setCategory(str(row.get("category")))
+                    .setCond(str(row.get("cond")))
+                    .setTarget(intOf(row.get("target")))
+                    .setGoal(longOf(row.get("goal")))
+                    .setProgress(longOf(row.get("progress")))
+                    .setCompleted(boolOf(row.get("completed")))
+                    .setClaimed(boolOf(row.get("claimed")))
+                    .setClaimable(boolOf(row.get("claimable")))
+                    .setDropId(intOf(row.get("dropId")))
+                    .addAllRewards(rewards(row.get("rewards")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /** 领取成就奖励（cmd 1151）。 */
+    private Message achievementClaim(long playerId, Frame req) {
+        net.Wave1.AchievementClaimRequest body =
+                parse(req, net.Wave1.AchievementClaimRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.achievement.claim", rid,
+                net.Wave1.AchievementClaimResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = achievements.claim(playerId, rid,
+                            body.getAchievementId());
+                    return net.Wave1.AchievementClaimResponse.newBuilder()
+                            .setAchievementId(intOf(data.get("achievementId")))
+                            .setProgress(longOf(data.get("progress")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .build();
+                });
+    }
+
+    /** 签到状态（cmd 1160）。 */
+    private Message signinState(long playerId) {
+        Map<String, Object> data = signin.state(playerId);
+        return net.Wave1.SigninStateResponse.newBuilder()
+                .setPeriod(str(data.get("period")))
+                .setSignDays(intOf(data.get("signDays")))
+                .setStreak(intOf(data.get("streak")))
+                .setSignedToday(boolOf(data.get("signedToday")))
+                .setCanSign(boolOf(data.get("canSign")))
+                .setCycleDays(intOf(data.get("cycleDays")))
+                .setCycleDay(intOf(data.get("cycleDay")))
+                .setCycleProgress(intOf(data.get("cycleProgress")))
+                .setCycleRound(intOf(data.get("cycleRound")))
+                .setNameTerm(intOf(data.get("nameTerm")))
+                .setMakeupCost(longOf(data.get("makeupCost")))
+                .setMakeupAvailable(boolOf(data.get("makeupAvailable")))
+                .setMakeupDate(str(data.get("makeupDate")))
+                .addAllTodayRewards(rewards(data.get("todayRewards")))
+                .setLastDay(str(data.get("lastDay")))
+                .build();
+    }
+
+    /** 签到（cmd 1161）。 */
+    private Message signinClaim(long playerId, Frame req) {
+        net.Wave1.SigninClaimRequest body = parse(req, net.Wave1.SigninClaimRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.signin.claim", rid,
+                net.Wave1.SigninClaimResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = signin.claim(playerId, rid);
+                    return net.Wave1.SigninClaimResponse.newBuilder()
+                            .setPeriod(str(data.get("period")))
+                            .setSignDays(intOf(data.get("signDays")))
+                            .setStreak(intOf(data.get("streak")))
+                            .setDay(intOf(data.get("day")))
+                            .setNameTerm(intOf(data.get("nameTerm")))
+                            .setLastDay(str(data.get("lastDay")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .build();
+                });
+    }
+
+    /** 补签（cmd 1162）。只能补昨天，服务端口径与 REST 一致。 */
+    private Message signinMakeup(long playerId, Frame req) {
+        net.Wave1.SigninMakeupRequest body = parse(req, net.Wave1.SigninMakeupRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.signin.makeup", rid,
+                net.Wave1.SigninMakeupResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = signin.makeup(playerId, rid);
+                    return net.Wave1.SigninMakeupResponse.newBuilder()
+                            .setPeriod(str(data.get("period")))
+                            .setSignDate(str(data.get("signDate")))
+                            .setMakeup(boolOf(data.get("makeup")))
+                            .setMakeupCost(longOf(data.get("makeupCost")))
+                            .setDay(intOf(data.get("day")))
+                            .setNameTerm(intOf(data.get("nameTerm")))
+                            .setSignDays(intOf(data.get("signDays")))
+                            .setStreak(intOf(data.get("streak")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .build();
+                });
+    }
+
+    /** 活跃度宝箱列表（cmd 1170）。 */
+    private Message activityBoxList(long playerId) {
+        Map<String, Object> data = activityBoxes.list(playerId);
+        net.Wave1.ActivityBoxListResponse.Builder b = net.Wave1.ActivityBoxListResponse.newBuilder()
+                .setPeriod(str(data.get("period")))
+                .setActivity(longOf(data.get("activity")));
+        for (Map<?, ?> row : rows(data.get("boxes"))) {
+            b.addBoxes(net.Wave1.ActivityBoxItem.newBuilder()
+                    .setId(intOf(row.get("id")))
+                    .setNameTerm(intOf(row.get("nameTerm")))
+                    .setActivity(intOf(row.get("activity")))
+                    .setDropId(intOf(row.get("dropId")))
+                    .setReached(boolOf(row.get("reached")))
+                    .setClaimed(boolOf(row.get("claimed")))
+                    .setClaimable(boolOf(row.get("claimable")))
+                    .addAllRewards(rewards(row.get("rewards")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /** 领取活跃度宝箱（cmd 1171）。 */
+    private Message activityBoxClaim(long playerId, Frame req) {
+        net.Wave1.ActivityBoxClaimRequest body =
+                parse(req, net.Wave1.ActivityBoxClaimRequest::parseFrom);
+        String rid = ridOf(body.getRid(), req);
+        return idempotent(playerId, "ws.activity-box.claim", rid,
+                net.Wave1.ActivityBoxClaimResponse::parseFrom,
+                () -> {
+                    Map<String, Object> data = activityBoxes.claim(playerId, rid, body.getBoxId());
+                    return net.Wave1.ActivityBoxClaimResponse.newBuilder()
+                            .setBoxId(intOf(data.get("boxId")))
+                            .setPeriod(str(data.get("period")))
+                            .setActivity(longOf(data.get("activity")))
+                            .addAllRewards(rewards(data.get("rewards")))
+                            .addAllBalances(balances(data.get("balances")))
+                            .setClaimed(boolOf(data.get("claimed")))
+                            .setReplayed(boolOf(data.get("replayed")))
+                            .build();
+                });
+    }
+
     // ---------------------------------------------------------------- 小工具
 
     /** 挂机收益行（REST 是 {key, count}）。 */
@@ -1063,6 +1655,33 @@ public class WsCommandRouter {
             }
         }
         return out;
+    }
+
+    /**
+     * 服务层给的「一列数据」（List&lt;Map&gt;）统一摊平。
+     *
+     * <p>不是 Map 的元素直接跳过：服务层里偶尔混着记录对象（世界 Boss 的 bossPhases
+     * 就是 {@code WorldBossDef.Phase}），这类字段单独按类型收，不能指望它都是 Map。
+     */
+    private static List<Map<?, ?>> rows(Object raw) {
+        List<Map<?, ?>> out = new ArrayList<>();
+        if (raw instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m) {
+                    out.add(m);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * 幂等键：请求体里的 rid 优先（与邮件接口一致），没带就退到帧上的 rid。
+     *
+     * <p>两个都没有就由 {@link IdempotentService} 拒掉（40001）——不猜、不自动生成。
+     */
+    private static String ridOf(String bodyRid, Frame req) {
+        return bodyRid == null || bodyRid.isBlank() ? req.getRid() : bodyRid.trim();
     }
 
     // ---------------------------------------------------------------- 帧工具

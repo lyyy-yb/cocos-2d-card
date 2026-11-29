@@ -14,6 +14,7 @@ enum ErrorCode {
   ERR_UNAUTHORIZED = 40100;          // 未登录或会话已失效
   ERR_SESSION_KICKED = 40101;        // 账号已在其它设备登录（顶号）
   ERR_FEATURE_LOCKED = 40300;        // 功能未开放
+  ERR_FORBIDDEN = 40302;             // 运营级接口鉴权失败（令牌缺/错）；40300 是功能未开放，别撞
   ERR_NOT_FOUND = 40400;             // 资源不存在
   ERR_BIZ_ERROR = 50000;             // 业务处理失败
   ERR_NOT_MIGRATED = 50100;          // 该 cmd 还没迁到 WS，请走 REST

@@ -61,6 +61,10 @@
     { "key": "growth.star_attr_pct", "value": 1200, "type": "int", "desc": "每提升一星的属性加成，万分比（1200 = 12%）" },
     { "key": "growth.breakthrough_attr_pct", "value": 800, "type": "int", "desc": "每次突破的属性加成，万分比（800 = 8%）" },
     { "key": "battle.energy_start", "value": 0, "type": "int", "desc": "能量制战斗的开局能量；allowEnergy=false 时不生效" },
-    { "key": "battle.action_bar_start", "value": 0, "type": "int", "desc": "行动条开局位置；PUSH_BAR 效果在此基础上推移" }
+    { "key": "battle.action_bar_start", "value": 0, "type": "int", "desc": "行动条开局位置；PUSH_BAR 效果在此基础上推移" },
+    { "key": "player.max_level", "value": 100, "type": "int", "desc": "玩家等级上限；与 card.max_level=100 对齐，经验曲线到 99→100 为止" },
+    { "key": "player.exp_base", "value": 200, "type": "long", "desc": "1→2 级所需经验；expToNext(L)=base+step*(L-1)+floor(quad*(L-1)^2/10000)，L=1..99" },
+    { "key": "player.exp_step", "value": 30, "type": "long", "desc": "等级经验曲线的线性步长；见 player.exp_base" },
+    { "key": "player.exp_quad_pct", "value": 300, "type": "int", "desc": "等级经验曲线的二次项系数，万分比（300=0.03）；见 player.exp_base" }
   ]
 }
