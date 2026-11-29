@@ -66,6 +66,30 @@ export const WS_MIGRATION_BATCHES: WsMigrationBatch[] = [
         status: 'live',
         cmds: [Cmd.TRACK, Cmd.BAG_QUERY, Cmd.ASSET_LOG],
     },
+    {
+        id: 6,
+        name: '波 1 玩法（副本/塔/Boss/每日/成就/签到）',
+        status: 'live',
+        cmds: [
+            Cmd.DUNGEON_LIST, Cmd.DUNGEON_CHALLENGE, Cmd.DUNGEON_SWEEP,
+            Cmd.TOWER_INFO, Cmd.TOWER_CHALLENGE,
+            Cmd.WORLD_BOSS_LIST, Cmd.WORLD_BOSS_CHALLENGE,
+            Cmd.DAILY_TASK_LIST, Cmd.DAILY_TASK_CLAIM,
+            Cmd.ACHIEVEMENT_LIST, Cmd.ACHIEVEMENT_CLAIM,
+            Cmd.SIGNIN_STATE, Cmd.SIGNIN_CLAIM, Cmd.SIGNIN_MAKEUP,
+            Cmd.ACTIVITY_BOX_LIST, Cmd.ACTIVITY_BOX_CLAIM,
+        ],
+    },
+    {
+        id: 7,
+        name: '波 2 玩法（擂台/排行榜/邮件，REST 优先待迁移）',
+        status: 'ready',
+        cmds: [
+            Cmd.ARENA_INFO, Cmd.ARENA_OPPONENTS, Cmd.ARENA_CHALLENGE,
+            Cmd.ARENA_RECORDS, Cmd.ARENA_RANK,
+            Cmd.RANK_LIST,
+        ],
+    },
 ];
 
 /** 有意留 REST 的 5 个：1001 版本 / 1002 健康 / 1011 登录 / 1012 实名 / 1014 登出。 */

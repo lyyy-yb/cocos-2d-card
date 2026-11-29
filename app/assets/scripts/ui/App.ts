@@ -8,6 +8,7 @@ import { LobbyView } from './LobbyView';
 import { BattleView } from './BattleView';
 import { TaskView } from './TaskView';
 import { RankView } from './RankView';
+import { ArenaSettleView } from './ArenaSettleView';
 import { MailView } from './MailView';
 import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
@@ -174,8 +175,20 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new RankView(root);
+                const v = new RankView(root, () => {
+                    uiManager.open('arena-settle', {}).catch((e) => uiManager.toast((e as Error).message));
+                });
                 v.attachRoot(root);
+                return v;
+            },
+        });
+        uiManager.register('arena-settle', {
+            layer: 'full',
+            cache: 'none',
+            build: (root) => {
+                const v = new ArenaSettleView(root);
+                v.attachRoot(root);
+                v.render();
                 return v;
             },
         });

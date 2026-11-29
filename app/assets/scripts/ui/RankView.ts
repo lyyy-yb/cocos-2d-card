@@ -1,6 +1,7 @@
 import { Node } from 'cc';
 import { RankList, wave2Api } from '../net/Wave2Api';
 import { label, Palette, rect } from './Ui';
+import { ArenaSettleView } from './ArenaSettleView';
 
 /** 排行榜页（波 2）：四榜切换（战力/等级/塔/Boss 伤害），榜单 top10 + 我的排名。 */
 export class RankView {
@@ -8,7 +9,7 @@ export class RankView {
         ['POWER', '战力'], ['LEVEL', '等级'], ['TOWER', '塔'], ['BOSS_DAMAGE', 'Boss伤害'],
     ];
 
-    constructor(private readonly root: Node) {}
+    constructor(private readonly root: Node, private readonly onSettle: () => void) {}
 
     async render(): Promise<void> {
         let picked = RankView.TYPES[0][0];
@@ -37,6 +38,10 @@ export class RankView {
             label(this.root, list.myRank != null
                 ? `我的排名 ${list.myRank} · 分数 ${list.myScore ?? 0}`
                 : '暂未上榜', 22, Palette.dim, 0, -420, 'my');
+            // 赛季结算（运营面板入口，弱化）：结算接口默认关闭，仅 ops 测试用
+            const settle = rect(this.root, 200, 44, Palette.panel, 0, -470, 'settle-entry');
+            label(settle, '赛季结算（运营）', 16, Palette.dim);
+            settle.on(Node.EventType.TOUCH_END, () => this.onSettle());
         };
         await draw();
     }
