@@ -12,9 +12,10 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+// 波 1.5 起 term-wave1 的 200 条已合并进主 term.json（客户端只同步主表），
+// 这里不再读扩展文件：校验对象必须与客户端实际解析的词条表完全一致。
 const TERM = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config/term.json'), 'utf8'));
-const TERM_EXTRA = JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config/term-wave1.json'), 'utf8'));
-const termIds = new Set([...TERM.rows, ...TERM_EXTRA.rows].map((r) => r.id));
+const termIds = new Set(TERM.rows.map((r) => r.id));
 
 // 只扫描配置表与 fixtures；跳过带 [词条N] 兜底展示的测试断言文件。
 const SCAN_DIRS = [

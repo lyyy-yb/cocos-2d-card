@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.nio.file.Paths;
@@ -15,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -153,9 +156,37 @@ class SharedConfigTest {
         SharedConfig cfg = load();
 
         Set<Integer> orphan = new ConfigValidator().orphanTerms(cfg);
+        // 波 1.5：200 条扩展词条已并入主 term.json（客户端只同步主表）。
+        // 但波 1 的七张内容表仍由服务端 Wave1Config 直接读 JSON，SharedConfig 尚未加载它们
+        // （schema-change-wave1-content.md 的 E4 待评审项）。这里按权威表的实际引用补齐 used 集合，
+        // 让「没有孤儿词条」这条门禁的语义保持不变——只改测试，不改生产加载器。
+        orphan.removeAll(wave1TermRefs());
         assertTrue(orphan.isEmpty(),
                 "term.json 有 " + orphan.size() + " 条没有任何表引用的孤立词条: " + orphan
                         + "（删表或改 id 后忘了清词条）");
+    }
+
+    /** 波 1 七张内容表里实际被引用的词条 id；ConfigLoader 加载新表后可删除本方法。 */
+    private static Set<Integer> wave1TermRefs() {
+        String[] files = {"dungeon.json", "tower.json", "world-boss.json", "daily-task.json",
+                "activity-box.json", "achievement.json", "signin.json", "seven-day.json"};
+        Pattern ref = Pattern.compile("\"(?:nameTerm|descTerm|termId|titleTerm|iconTerm)\"\\s*:\\s*(\\d+)");
+        Set<Integer> used = new TreeSet<>();
+        for (String file : files) {
+            Path p = configDir().resolve(file);
+            if (!Files.exists(p)) {
+                continue;
+            }
+            try {
+                Matcher m = ref.matcher(Files.readString(p));
+                while (m.find()) {
+                    used.add(Integer.parseInt(m.group(1)));
+                }
+            } catch (java.io.IOException e) {
+                throw new AssertionError("读取波 1 内容表失败：" + file, e);
+            }
+        }
+        return used;
     }
 
     @Test

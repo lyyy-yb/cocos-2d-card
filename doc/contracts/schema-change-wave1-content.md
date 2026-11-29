@@ -3,7 +3,7 @@
 - 提单方：WorkBuddy（2c-wave1）
 - 评审方：MiniMax（2a-wave1）
 - 日期：2026-11-29
-- 状态：待评审
+- 状态：部分落地（2026-11-29 波 1.5：词条已并入主表；ConfigLoader 加载新表仍待 MiniMax 评审）
 - 依据：计划 §2.5 E4「schema change 流程」——禁止在导表工具里悄悄改表结构，必须评审 config-loader 实现。
 
 ## 1. 新增表（3 张）
@@ -38,11 +38,20 @@
 
 - `shared-config/dungeon.json`（9 行）、`tower.json`（100 行）、`world-boss.json`（3 行）
 - `config-excel/` 对应源表待补（当前 3 张新表仅 JSON 落盘，Excel 源表按评审后补）
-- **`shared-config/term-wave1.json` 124 条独立扩展词条**（主 `term.json` 保持 212 条不动）
-  - 原因：`ConfigValidator.orphanTerms` 会把没有配置表引用的新词条判为孤立；三张新表尚未被 ConfigLoader 加载，直接并入主表会让 `config-loader` 测试失败。
-  - MiniMax 加载新表时，把 `term-wave1.json` 的 rows 合并进主 `term.json`（id 18001~18313 无冲突），届时孤儿校验自然通过。
-- `shared-config/drop.json` 179 行（原 43 + 136 新 drop，已走 `config-excel/drop.xlsx` → `ExportMain` 正规链路）
-- `version.json`：drop 行数声明同步为 179；term 保持 212（扩展表暂不进版本门禁）
+- **词条已合并（波 1.5）**：`term-wave1.json` 的 200 条已并入主 `term.json`（212 → 412），源表 `config-excel/term.xlsx` 同步追加 200 行并经 `ExportMain` 重导；扩展文件已删除，客户端 `sync-config.cjs` 只同步主表，因此现在能解析到全部波 1 词条。
+  - 当时未直接合并的原因：`ConfigValidator.orphanTerms` 不认识尚未被 ConfigLoader 加载的波 1 表。波 1.5 的处置是**只改 `SharedConfigTest.noOrphanTerms` 测试**：按七张权威表的实际 `nameTerm/descTerm/termId` 引用补齐 used 集合，生产加载器保持不变；待 MiniMax 把新表纳入 `SharedConfig` 后删除该测试补丁即可。
+- `shared-config/drop.json` 228 行（原 43 + 波 1 全部 drop，已走 `config-excel/drop.xlsx` → `ExportMain` 正规链路）
+- `version.json`：drop 行数 228；term 行数 412（与导表结果一致）
+
+## 3.1 波 1.5 内容线裁决（集成报告 §4 三项）
+
+| 项 | 裁决 | 落点 |
+|---|---|---|
+| 塔 91~100 层 10 个敌人 | **确认为九宫格 9 个**：不是"故意配 10 个"，是内容表按 10 段成长写串了；表内已收敛到 9 个，服务端 9 格截断保留作兜底 | `tower.json` 91~100 行 |
+| 君主模板 90001~90003 当敌人 | **换成真怪物**：LORD 是玩家卡模板（camp=ANY，被按 DEMON 计），不能当怪；塔 27~100 / 副本 303 / 世界 Boss 1~3 全部替换为 80001~80018 中的 MONSTER，同层内不重复 | `tower.json` / `dungeon.json` / `world-boss.json` |
+| 装备档 drop 只发货币 | **维持货币，不发实体装备**：当前 `ItemKeys.CURRENCIES` 只认 coin/silver/stamina/diamond，装备系统（道具表 + 掉落 key）尚未落地，波 3 才做；锻造谷定位为"锻造材料产出"，词条文案不涉及实体装备，避免给玩家错误承诺 | `dungeon.json` 301~303 / `drop.json` 9213~9218 |
+
+活跃度宝箱 9701~9705、七日登录 9911~9917 的 dropId 与 nameTerm/descTerm 已逐条核对：全部存在、无重复、类型对齐（名字位 GACHA_NAME、描述位 TASK_DESC），并写进 `check-wave1-content.cjs` 常驻门禁。
 
 ## 4. 不修改
 
