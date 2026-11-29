@@ -119,13 +119,28 @@
 
 | 号段 | 玩法 | 备注 |
 |---|---|---|
-| 1200~1209 | 擂台 arena | 契约冻结时逐个落地 |
+| 1200~1209 | 擂台 arena | 1200~1204 已占号，见下 |
 | 1210~1219 | 排行榜 rank | 走 Redis ZSET 按服（1210~1212 已占号，见下） |
 | 1220~1229 | 邮件 / 公告 mail | 领奖幂等 + WS 推送 |
 | 10020~10029 | 波 2 推送 | 邮件新信 / 公告 / 排行变动 |
 
 **号段只预留、不占号**：契约冻结（`doc/contracts/`）出来之后再逐个落地，
 避免"先占后废"把号段搞脏。
+
+### 波 2 擂台（arena，1200 段已占号）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1200 | GET /api/arena/info | ARENA_INFO | 擂台信息：当前赛季、我的积分与名次、今日剩余次数 |
+| 1201 | GET /api/arena/opponents | ARENA_OPPONENTS | 候选对手：同服 ±30% 战力真人 + 机器人填充 |
+| 1202 | POST /api/arena/challenge | ARENA_CHALLENGE | 挑战（rid 必填，幂等） |
+| 1203 | GET /api/arena/records | ARENA_RECORDS | 我的挑战记录 |
+| 1204 | GET /api/arena/rank | ARENA_RANK | 赛季积分榜（前 N 名 + 我的名次） |
+| 1205 | POST /api/arena/settle | ARENA_SETTLE | 赛季结算（按名次发奖）；**默认关闭**（`game.ops.arena-settle-enabled`），打开前需先定运营鉴权 |
+
+> 契约：`doc/contracts/wave2-arena-mail-rank.md` §1；实现与口径见 `doc/reports/2a-wave2-1-擂台.md`。
+> 战报：`battle_report.battle_mode = 41`（ARENA）、`stage_id = 0`；战报 id `BR_<rid>`，擂台挑战记录 id `ARENA_<rid>`。
+> 防守阵容赛季内第一次被挑战时冻结；真人不足时用机器人填充；赛季按 `seasonDays` 天滚动（不是自然周）。
 
 ### 波 2 排行榜（rank，1210 段已占号）
 

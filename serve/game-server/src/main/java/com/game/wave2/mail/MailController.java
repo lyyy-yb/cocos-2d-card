@@ -50,6 +50,16 @@ public class MailController {
     private final MailService mail;
     private final AnnouncementService announcements;
 
+    /**
+     * 发信开关（默认关）。
+     *
+     * <p>发信能给全服玩家发附件——**只校验登录态等于「任意玩家可给全服发信」**。
+     * 仓库里还没有 GM/运营角色体系，所以先走「显式打开才生效」的路子
+     * （与 arena 赛季结算同一个思路），等运营鉴权口径定下来再收紧。
+     */
+    @Value("${game.ops.mail-send-enabled:false}")
+    private boolean sendEnabled;
+
     public MailController(AuthService auth, MailService mail, AnnouncementService announcements) {
         this.auth = auth;
         this.mail = mail;
@@ -115,11 +125,15 @@ public class MailController {
             @RequestHeader(name = "X-Ops-Token", required = false) String ops,
             @RequestBody Map<String, Object> body) {
         if (opsToken == null || opsToken.isBlank()) {
-            // 未配置运营令牌 = 接口关闭（任何登录玩家都不能给全服发信）
+            // 未配置运营令牌 = 发信接口完全关闭（任何登录玩家都不能给全服发信）
             throw new BizException(ErrorCode.FORBIDDEN, "发信接口未开放（服务器未配置运营令牌）");
         }
         if (ops == null || !constantTimeEquals(ops, opsToken)) {
             throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
+        }
+        if (!sendEnabled) {
+            throw new BizException(ErrorCode.FEATURE_LOCKED,
+                    "发信功能未开启（game.ops.mail-send-enabled=false）");
         }
         AuthService.Session s = session(token);
         long playerId = longOf(body, "playerId", s.playerId());

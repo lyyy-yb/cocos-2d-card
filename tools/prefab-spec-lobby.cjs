@@ -9,6 +9,8 @@ module.exports = {
         { name: 'power', w: 750, h: 30, y: 18, label: { text: '战力 --', size: 28, color: [222, 178, 84] } },
         { name: 'wallet', w: 750, h: 26, y: -22, label: { text: '', size: 22, color: [236, 236, 236] } },
         { name: 'btn:task', w: 60, h: 60, x: 330, y: 0, label: { text: '任', size: 24, color: [222, 178, 84] } },
+      { name: 'btn:rank', w: 60, h: 60, x: 335, y: -70, label: { text: '榜', size: 22, color: [140, 186, 214] } },
+      { name: 'btn:mail', w: 60, h: 60, x: 335, y: -140, label: { text: '邮', size: 22, color: [126, 206, 168] } },
       ]},
       { name: 'body', w: 750, h: 1000, y: 0 },
       { name: 'tab:hero', w: 146, h: 100, x: -300, y: -610, label: { text: '武将', size: 30 } },

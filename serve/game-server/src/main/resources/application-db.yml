@@ -42,6 +42,13 @@ spring:
 game:
   # 开发期 web 预览（Cocos 编辑器预览 7456 端口、web-mobile 构建本地起的静态服务）跨域访问用
   cors-allowed-origins: "http://localhost:*,http://127.0.0.1:*"
+  ops:
+    # 运营操作开关。默认全关：这些操作会给玩家发资产或改全服状态，
+    # 仓库里还没有 GM/运营角色体系，所以走「显式打开才生效」的路子
+    # （与波 3「支付开关默认关」同一个思路）。
+    arena-settle-enabled: ${ARENA_SETTLE_ENABLED:false}
+    # 发信（能发全服邮件、能带附件）同理：默认关，打开前必须先定运营鉴权口径
+    mail-send-enabled: ${MAIL_SEND_ENABLED:false}
 
 logging:
   level:

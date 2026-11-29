@@ -1,0 +1,21 @@
+{
+  "table": "arena",
+  "rows": [
+    {
+      "id": 1,
+      "nameTerm": 18501,
+      "seasonDays": 7,
+      "dailyCount": 5,
+      "matchRangePct": 30,
+      "winScore": 10,
+      "loseScore": -2,
+      "winDropId": 9802,
+      "loseDropId": 9801,
+      "seasonRewardDropIds": [9812, 9811, 9810],
+      "botPowerBase": 300000,
+      "botPowerStep": 200000,
+      "botCount": 8,
+      "modeId": 41
+    }
+  ]
+}
