@@ -23,6 +23,10 @@ import java.util.List;
  * <p>奖励只写 {@code dropId} / {@code firstDropId}，奖励项由 {@code SharedConfig.dropItems}
  * 从 drop.json 解——与主线、任务、抽卡同一套口径。
  *
+ * <p><b>{@code exp} 是可选字段</b>：权威表当前<b>没有</b>这一列，所以它默认 0 = 不发经验。
+ * 服务端按"有就用、没有就点名报警"处理，不静默当成 0 蒙混过去——见
+ * {@code doc/reports/2a-wave1-5-副本对齐.md} §三。
+ *
  * <p>配置来源：{@code shared-config/dungeon.json} 优先，缺失时读 jar 内置的
  * provisional 表（见 {@link com.game.wave1.Wave1Config}）。
  */
@@ -46,7 +50,7 @@ public record DungeonDef(List<Row> rows) {
      * @param type         副本类型：EXP / COIN / EQUIP（客户端按它做图标与文案）
      * @param nameTerm     档位名词条 id
      * @param descTerm     档位描述词条 id
-     * @param unlockLevel  开放等级（内容线口径；服务端只下发，不拦截——见 DungeonService）
+     * @param unlockLevel  开放等级（内容线口径；服务端按玩家等级<b>拦截</b>，见 DungeonService）
      * @param stamina      每次挑战消耗的体力；失败不扣（与主线同一口径）
      * @param dailyCount   每日挑战次数上限；同 type 各档必须一致，按副本记
      * @param modeId       战斗模式 id（11/12/13），也进战报表与种子派生
@@ -55,11 +59,14 @@ public record DungeonDef(List<Row> rows) {
      * @param monsters     敌人（九宫格 slot + roleId + level），字段与 StageDef.Monster 同形
      * @param dropId       常规奖励（每次胜利都发），引用 drop.json；0 = 无
      * @param firstDropId  首通额外奖励，引用 drop.json；0 = 无（首通就只发常规那份）
+     * @param exp          胜利时给玩家的经验；<b>可选字段</b>，表里没写 = 0 = 不发经验。
+     *                     经验不走结算（结算只认货币与道具 id），走
+     *                     {@code UPDATE player SET exp = exp + ?}
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Row(int id, String type, int nameTerm, int descTerm, int unlockLevel, int stamina,
                       int dailyCount, int modeId, int maxRounds, long enemyPower,
-                      List<StageDef.Monster> monsters, int dropId, int firstDropId) {
+                      List<StageDef.Monster> monsters, int dropId, int firstDropId, long exp) {
         public Row {
             monsters = monsters == null ? List.of() : List.copyOf(monsters);
         }

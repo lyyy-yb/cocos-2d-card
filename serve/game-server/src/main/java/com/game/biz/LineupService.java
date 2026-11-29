@@ -8,9 +8,12 @@ import com.game.config.RoleDef;
 import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import com.game.sim.UnitDef;
+import com.game.wave2.rank.RankService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -25,6 +28,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class LineupService {
 
+    /** 本包的日志。 */
+    private static final Logger log = LoggerFactory.getLogger(LineupService.class);
+
     /** 约定 1 = 发起方（平局判负依赖这个约定），2 = 防守方。 */
     public static final int SIDE_PLAYER = 1;
     public static final int SIDE_ENEMY = 2;
@@ -35,15 +41,18 @@ public class LineupService {
     private final BattleSnapshotService snapshots;
     private final PowerCalculator power;
     private final ObjectMapper json;
+    /** 排行榜（战力榜写点）。写榜失败绝不影响战力刷新。 */
+    private final RankService ranks;
 
     public LineupService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
-                         BattleSnapshotService snapshots, ObjectMapper json) {
+                         BattleSnapshotService snapshots, ObjectMapper json, RankService ranks) {
         this.jdbc = jdbc;
         this.config = config;
         this.formation = formation;
         this.snapshots = snapshots;
         this.power = new PowerCalculator(config);
         this.json = json;
+        this.ranks = ranks;
     }
 
     /** 一方的全部单位（还没算阵营加成）。阵营人头按"每一方"各自统计，所以按方分组。 */
@@ -145,6 +154,14 @@ public class LineupService {
     public long refreshPlayerPower(long playerId) {
         long p = power(playerSide(playerId));
         jdbc.update("UPDATE player SET power = ? WHERE id = ?", p, playerId);
+        // 写战力榜：写榜失败**绝不能**影响战力刷新。
+        // 战力榜是热榜（真相在 player.power），Redis 挂了不能把战斗流程一起拖下水，
+        // 所以这里连异常都自己吞掉，只打一条 WARN。
+        try {
+            ranks.putPower(playerId, p);
+        } catch (RuntimeException e) {
+            log.warn("[战力榜] 写榜失败，不影响战力刷新：player={} err={}", playerId, e.toString());
+        }
         return p;
     }
 

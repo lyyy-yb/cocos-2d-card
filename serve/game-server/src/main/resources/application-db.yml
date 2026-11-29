@@ -18,6 +18,17 @@ spring:
       connection-timeout: 10000
       pool-name: sanguo-pool
 
+  data:
+    # Redis：排行榜的热榜层（真相仍在 MySQL；Redis 挂了自动降级读 MySQL）。
+    # 密码**走环境变量**，不进仓库：服务器的密码在 /srv/sanguo/.env 的 REDIS_PASSWORD。
+    # 本机没起 Redis 时留空即可——RedisTemplate 是懒连接，不配也不会影响服务启动。
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+      connect-timeout: 2s
+
   flyway:
     enabled: true
     # 只向前兼容：已执行的脚本校验和对不上就拒绝启动，不自动 repair。

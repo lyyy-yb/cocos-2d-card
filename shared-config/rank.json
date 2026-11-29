@@ -1,0 +1,10 @@
+{
+  "table": "rank",
+  "note": "排行榜只放展示名与名次奖励，不放榜单真相（MySQL/Redis）。rewardDropIds 数组顺序 = 名次档，同分按 playerId 升序稳定。",
+  "rows": [
+    {"id": 1, "code": "POWER", "nameTerm": 18521, "seasonDays": 7, "rewardDropIds": [9835, 9836, 9837, 9838]},
+    {"id": 2, "code": "LEVEL", "nameTerm": 18522, "seasonDays": 7, "rewardDropIds": [9835, 9836, 9837, 9838]},
+    {"id": 3, "code": "TOWER", "nameTerm": 18523, "seasonDays": 7, "rewardDropIds": [9835, 9836, 9837, 9838]},
+    {"id": 4, "code": "BOSS_DAMAGE", "nameTerm": 18524, "seasonDays": 7, "rewardDropIds": [9835, 9836, 9837, 9838]}
+  ]
+}
