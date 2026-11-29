@@ -6,6 +6,8 @@ import { UIBase } from './framework/UIBase';
 import { findByName, findByPrefix } from './framework/PrefabSupport';
 import { uiManager } from './framework/UIManager';
 import { skinBackground, skinNode } from './framework/UISkin';
+import { DungeonView } from './DungeonView';
+import { TowerView, WorldBossView } from './TowerBossView';
 import { wrap } from './PlotScreen';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
 import { button, CampColor, clear, fillRect, label, make, Palette, rect } from './Ui';
@@ -158,17 +160,23 @@ export class LobbyView extends UIBase {
             const x = -240 + i * 160;
             const chip = rect(this.body, 140, 64, this.stageSub === code ? Palette.gold : Palette.panelLight, x, 420, `chip:${code}`);
             label(chip, name, 26, this.stageSub === code ? Palette.bg : Palette.text);
-            chip.on(Node.EventType.TOUCH_END, () => { this.stageSub = code as typeof this.stageSub; this.show('stage'); });
+            chip.on(Node.EventType.TOUCH_END, () => {
+                console.log('[LobbyView] chip click', code, '→', this.stageSub);
+                this.stageSub = code as typeof this.stageSub; this.show('stage');
+            });
         }
         if (this.stageSub !== 'main') {
-            const [, name, desc] = subs.find(([c]) => c === this.stageSub)!;
-            const card = rect(this.body, 620, 300, Palette.panelLight, 0, 60);
-            skinNode(card, 'panel-dialog');
-            card.getComponent(UITransform)?.setContentSize(620, 300);
-            label(card, name, 34, Palette.gold, 0, 110);
-            label(card, desc, 24, Palette.text, 0, 50);
-            label(card, '服务端契约冻结后开放（MiniMax 波 1 交付）', 20, Palette.dim, 0, -20);
-            label(this.body, '入口已就位，开放时间以版本公告为准', 20, Palette.dim, 0, -280);
+            // 波 1 玩法页：真实接口（REST），挑战统一走 BattleView
+            const box = make(`stage:${this.stageSub}`, this.body, 750, 900, 0, -60);
+            const onChallenge = (r: ChallengeResult) => {
+                uiManager.open('battle', {
+                    result: r,
+                    onExit: () => { uiManager.close('battle'); this.show('stage'); },
+                }).then((v) => (v as BattleView).play());
+            };
+            if (this.stageSub === 'dungeon') { await new DungeonView(box, onChallenge).render(); }
+            else if (this.stageSub === 'tower') { await new TowerView(box, onChallenge).render(); }
+            else { await new WorldBossView(box, onChallenge).render(); }
             return;
         }
         await this.renderStages();
@@ -365,42 +373,54 @@ export class LobbyView extends UIBase {
 
     private async renderCards(): Promise<void> {
         const all = await GameApi.cards();
-        // 卡多了一屏放不下：按稀有度、等级排序只列前 7 张（完整卡包分页属于 M2 后段）
-        const cards = all.slice().sort((a, b) => rarityOf(b.role_id) - rarityOf(a.role_id) || b.level - a.level)
-            .slice(0, 7);
+        // 百龙霸业式卡包：4 列网格卡片（card-r* 稀有度框 + 头像 + 名字 + 星级/等级角标），点卡片开详情
+        const cards = all.slice().sort((a, b) => rarityOf(b.role_id) - rarityOf(a.role_id) || b.level - a.level);
         label(this.body, `共 ${all.length} 张`, 22, Palette.dim, 0, 400);
-        const upgradeHint = this.locked('UPGRADE');
-        if (upgradeHint) {
-            label(this.body, `武将升级：${upgradeHint}`, 24, Palette.gold, 0, -420);
-        }
-        cards.forEach((c, i) => {
-            const role = configService.role(c.role_id);
-            const color = CampColor[role?.camp ?? ''] ?? Palette.panelLight;
-            const row = rect(this.body, 660, 110, color, 0, 360 - i * 130);
-            // 图标上屏（1b-4）：清单/约定路径加载，失败保持阵营色块，缺失不白屏
+        const cols = 4;
+        const cardW = 150;
+        const cardH = 210;
+        const gapX = 16;
+        const gapY = 24;
+        const startX = -((cols - 1) * (cardW + gapX)) / 2;
+        cards.slice(0, 12).forEach((c, i) => {
+            const col = i % cols;
+            const rowN = Math.floor(i / cols);
+            const x = startX + col * (cardW + gapX);
+            const y = 300 - rowN * (cardH + gapY);
+            const rarity = rarityOf(c.role_id);
+            const frame = this.cardFrame(rarity);
+            const card = rect(this.body, cardW, cardH, CampColor[configService.role(c.role_id)?.camp ?? ''] ?? Palette.panelLight, x, y, `card:${c.card_uid}`);
+            card.getComponent(UITransform)?.setContentSize(cardW, cardH);
+            if (frame) { skinNode(card, frame); }
+            // 头像
             assetRepo.roleIconFrame(c.role_id).then((f) => {
-                if (row.isValid && f) {
-                    attachSprite(row, f, 92, 92, 'icon', -275);
-                }
+                if (card.isValid && f) { attachSprite(card, f, cardW - 16, cardW - 16, 'icon', 0, 24); }
             });
-            label(row, `${configService.roleName(c.role_id)} ${'★'.repeat(rarityOf(c.role_id))} Lv.${c.level}`,
-                28, Palette.text, -150, 14);
-            label(row, role ? `${role.profession}  ${role.historyTag}` : '', 20, Palette.text, -160, -26);
-            // 升级花费由服务端给；链接给君主的卡升级时君主一起变强（00 §2.3）
-            const upgradeLock = this.locked('UPGRADE');
-            if (upgradeLock) {
-                label(row, '升级未开放', 22, Palette.dim, 200, 0);
-                return;
-            }
-            button(row, `升级 ${c.upgradeCost ?? ''}银`, 220, 76, 200, 0, async () => {
-                try {
-                    await GameApi.upgradeCard(c.card_uid);
-                    this.show('hero');
-                } catch (e) {
-                    label(this.body, String((e as Error).message), 26, Palette.accent, 0, -400);
-                }
-            }, Palette.accent, 24);
+            // 名字 + 星级（卡片下部）
+            label(card, configService.roleName(c.role_id), 22, Palette.text, 0, -66);
+            label(card, '★'.repeat(Math.min(5, rarity)), 18, rarity >= 6 ? Palette.crit : Palette.gold, 0, -92);
+            // 等级角标（右上）
+            const badge = rect(card, 54, 26, Palette.panel, cardW / 2 - 27, cardH / 2 - 13, 'lv');
+            label(badge, `Lv${c.level}`, 16, Palette.gold);
+            // 点击 → 升级（详情页属后续；先把升级从行按钮迁到卡片点击）
+            card.on(Node.EventType.TOUCH_END, () => this.openCardDetail(c));
         });
+        if (cards.length > 12) {
+            label(this.body, `仅显示前 12 张（共 ${cards.length}）`, 18, Palette.dim, 0, -400);
+        }
+    }
+
+    /** 稀有度 → 卡框素材名（r0 灰 / r4 青 / r5 金 / r6 紫金；中间档向下取）。 */
+    private cardFrame(rarity: number): string {
+        if (rarity >= 6) { return 'card-r6'; }
+        if (rarity >= 5) { return 'card-r5'; }
+        if (rarity >= 4) { return 'card-r4'; }
+        return 'card-r0';
+    }
+
+    /** 卡片详情（升级）：full 层弹窗，走任务页同款面板。 */
+    private openCardDetail(c: CardRow): Promise<void> {
+        return uiManager.open('card-detail', { card: c, onExit: () => uiManager.close('card-detail') });
     }
 
     /** 招募：卡池、保底进度、公示概率；抽完在本页展示结果。 */
