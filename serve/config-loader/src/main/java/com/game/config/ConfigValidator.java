@@ -172,6 +172,7 @@ public final class ConfigValidator {
         checkRowCount(errors, version, "chapter", cfg.chapters().size());
         checkRowCount(errors, version, "stage", cfg.stages().size());
         checkRowCount(errors, version, "drop", cfg.drops().size());
+        checkRowCount(errors, version, "item", cfg.items().size());
         checkRowCount(errors, version, "gacha", cfg.gachas().size());
         checkRowCount(errors, version, "task", cfg.tasks().size());
         checkRowCount(errors, version, "guide", cfg.guides().size());
@@ -185,6 +186,7 @@ public final class ConfigValidator {
         validateGrowthCurve(errors, cfg);
         validateCamps(errors, cfg);
         validateDrops(errors, cfg);
+        validateItems(errors, cfg);
         validateChapters(errors, cfg);
         validateStages(errors, cfg);
         validateGachas(errors, cfg);
@@ -1467,6 +1469,41 @@ private void validateRoleVersion(List<String> errors, String at, String who,
 
     // ------------------------------------------------------------ 关卡 / 章节 / 掉落
 
+    /**
+     * 道具注册表校验。
+     *
+     * <p>表自身也要站得住：key 拼错、档位写成 0、部位写成不存在的那一种、
+     * nameTerm 指到一条不存在的词条——这四种错都会被玩家看见（道具名空白、图标不对），
+     * 所以在导表期就点名，而不是等背包里出现一个没有名字的道具。
+     *
+     * <p>本表允许为空：还没启用道具的项目不应该被这张表卡住启动。
+     */
+    private void validateItems(List<String> errors, SharedConfig cfg) {
+        for (ItemDef it : cfg.items().values()) {
+            String at = "item key=" + it.key();
+            if (isBlank(it.key())) {
+                errors.add(at + ": key 不能为空");
+                continue;
+            }
+            if (!KEY_PATTERN.matcher(it.key()).matches()) {
+                errors.add(at + ": key 必须形如 a.b.c（小写字母与数字，段用点分隔）");
+            }
+            if (!oneOf(ItemDef.SLOTS, it.slot())) {
+                errors.add(at + ": slot 必须是 " + new TreeSet<>(ItemDef.SLOTS)
+                        + "，实际 " + it.slot());
+            }
+            if (it.tier() <= 0) {
+                errors.add(at + ": tier 必须为正，实际 " + it.tier());
+            }
+            if (it.nameTerm() <= 0) {
+                errors.add(at + ": nameTerm 必须是正数的词条 id，实际 " + it.nameTerm());
+            } else if (cfg.terms().get(it.nameTerm()) == null) {
+                errors.add(at + ": nameTerm=" + it.nameTerm()
+                        + " 在 term.json 里不存在——玩家看到的道具名会解析不出来");
+            }
+        }
+    }
+
     private void validateDrops(List<String> errors, SharedConfig cfg) {
         for (DropDef d : cfg.drops().values()) {
             String at = "drop id=" + d.id();
@@ -1479,11 +1516,20 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             }
             Set<String> seen = new java.util.HashSet<>();
             for (DropDef.Item it : d.items()) {
-                // 道具表（item.json）落地前只认货币：写一个不存在的道具 key，
-                // 结算会照常往 player_item 里记一笔玩家永远用不掉的东西
+                // 货币：wallet 表的列，既有行为不变。
+                // 道具：必须在道具注册表（item 表）里登记过，且它的 nameTerm 能解析。
+                // 这条不能静默放过——放过的话，结算会照常往 player_item 里记一笔，
+                // 玩家领到一个根本不存在、也永远用不掉的道具，而且没有一处报错能指向它。
                 if (!oneOf(ItemKeys.CURRENCIES, it.key())) {
-                    errors.add(at + ": key=" + it.key() + " 不是已知资源，当前只允许 "
-                            + new TreeSet<>(ItemKeys.CURRENCIES));
+                    ItemDef item = cfg.items().get(it.key());
+                    if (item == null) {
+                        errors.add(at + ": key=" + it.key() + " 既不是货币（"
+                                + new TreeSet<>(ItemKeys.CURRENCIES) + "），也没有在道具注册表"
+                                + "（item 表）里注册——玩家会领到一个不存在的道具");
+                    } else if (cfg.terms().get(item.nameTerm()) == null) {
+                        errors.add(at + ": key=" + it.key() + " 的 nameTerm="
+                                + item.nameTerm() + " 在 term.json 里不存在（item 表）");
+                    }
                 }
                 if (it.count() <= 0) {
                     errors.add(at + ": key=" + it.key() + " 的 count 必须为正，实际 " + it.count());

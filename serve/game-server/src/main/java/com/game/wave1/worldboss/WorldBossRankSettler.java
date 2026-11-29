@@ -43,6 +43,35 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 默认 600 秒）会被定时清理，拿它当「本周结算过一次」的永久标记，
  * 十分钟后标记就没了，下次访问会再发一份。
  *
+ * <h3>两套口径：名次（默认）与伤害分档</h3>
+ *
+ * <p>内容线权威表给了两套奖励档位：{@code rankDropIds}（名次）与
+ * {@code damageTierThresholds}（伤害占比阈值，万分比降序，与 rankDropIds 一一对应）。
+ * 契约（{@code wave2b-content-gaps.md §5}）写明二者<b>二选一，不可叠加发两份</b>。
+ *
+ * <ul>
+ *   <li><b>名次口径（{@link WorldBossSettleMode.Mode#RANK}，默认）</b>：
+ *       本页上半段描述的那套，按全服累计伤害排名发 {@code rankDropIds[rank-1]}。</li>
+ *   <li><b>分档口径（{@link WorldBossSettleMode.Mode#DAMAGE_TIER}）</b>：
+ *       按「该玩家本周期对本 Boss 的<b>累计伤害</b> ÷ {@code boss.hp}」的万分比
+ *       比对 {@code damageTierThresholds}，给命中的最高那一档，
+ *       奖励同样取 {@code rankDropIds[tier-1]}（两套档位一一对应）。
+ *       占比低于最低阈值 → 什么都不给（只拿参战奖，参战奖是挑战时当场发的）。</li>
+ * </ul>
+ *
+ * <p><b>「不叠加」怎么保证</b>：两种口径发奖<b>用同一个可复算 rid</b>
+ * （{@code worldboss-rank:{bossId}:{period}:{playerId}}），
+ * 而「发过没有」的判断只看这个 rid、<b>不看 reason</b>。
+ * 于是同一个玩家在同一周期里<b>最多只会拿到一份</b>：
+ * 名次口径发过了，切到分档口径再结算一次也发不出去（反之亦然），
+ * 开关在周期中途被运维拨动也不会出现「两份奖励」。
+ *
+ * <p><b>为什么 rid 前缀不改</b>（仍是 {@code worldboss-rank:}）：它就是「这一档已经发过」的
+ * 凭据，改名会让<b>已经结算过的历史周期重新发一遍</b>——那是真实的重复发奖事故。
+ * 名次/分档的区别体现在 {@code asset_log.reason} 上，不体现在 rid 上。
+ *
+ * <p><b>分档口径下名次奖还要不要发</b>：不发。二选一不是「名次奖照发、再多发一份分档奖」。
+ *
  * <p><b>参战奖不在这里发</b>：{@code participateDropId} 是「打了就有」，
  * 挑战成功当场发（见 {@link WorldBossService}），不等结算——
  * 让玩家打完就能拿到手，比「等下周回来领」少一次客诉。
@@ -60,6 +89,14 @@ public class WorldBossRankSettler {
      */
     public static final String REASON_WORLD_BOSS_RANK = "WORLD_BOSS_RANK";
 
+    /**
+     * 分档口径的结算来源，写进 {@code asset_log.reason}。
+     *
+     * <p>与名次口径分开：日报与客诉要能分开统计「按名次发了多少」与「按分档发了多少」。
+     * 但<b>幂等不看这个字段</b>（只看 rid），所以两个来源不会互相「看不见对方的发奖记录」。
+     */
+    public static final String REASON_WORLD_BOSS_DAMAGE_TIER = "WORLD_BOSS_DAMAGE_TIER";
+
     /** 一次结算最多回溯几个已结束的周期（玩家几周没上线时别把历史全翻一遍）。 */
     private static final int MAX_PERIODS = 8;
 
@@ -67,15 +104,23 @@ public class WorldBossRankSettler {
     private final SharedConfig sharedConfig;
     private final SettleService settle;
     private final WorldBossClock clock;
+    private final WorldBossSettleMode settleMode;
     private final TransactionTemplate tx;
 
     public WorldBossRankSettler(JdbcTemplate jdbc, SharedConfig sharedConfig, SettleService settle,
-                                 WorldBossClock clock, PlatformTransactionManager txManager) {
+                                 WorldBossClock clock, WorldBossSettleMode settleMode,
+                                 PlatformTransactionManager txManager) {
         this.jdbc = jdbc;
         this.sharedConfig = sharedConfig;
         this.settle = settle;
         this.clock = clock;
+        this.settleMode = settleMode;
         this.tx = new TransactionTemplate(txManager);
+    }
+
+    /** 当前生效的结算口径（给接口与日志看）。 */
+    public WorldBossSettleMode.Mode mode() {
+        return settleMode.mode();
     }
 
     /**
@@ -96,7 +141,7 @@ public class WorldBossRankSettler {
      * 结算本区服所有<b>已结束</b>周期的排名奖励。
      *
      * @param serverId 区服
-     * @param def      世界 Boss 配置（名次奖取 {@code rankDropIds}）
+     * @param def      世界 Boss 配置（奖励取 {@code rankDropIds}；口径由 {@link WorldBossSettleMode} 决定）
      * @return 结算结果
      */
     public SettleResult settle(int serverId, WorldBossDef def) {
@@ -127,10 +172,28 @@ public class WorldBossRankSettler {
                 if (boss.rankDropIds().isEmpty()) {
                     continue;
                 }
-                granted += settleBoss(serverId, boss, period);
+                granted += modeFor(boss) == WorldBossSettleMode.Mode.DAMAGE_TIER
+                        ? settleBossByTier(serverId, boss, period)
+                        : settleBoss(serverId, boss, period);
             }
         }
         return new SettleResult(periods.size(), granted);
+    }
+
+    /**
+     * 这个 Boss 这次结算走哪套口径。
+     *
+     * <p><b>分档口径要求 Boss 自己配了阈值</b>：表里没有 {@code damageTierThresholds}
+     * 就一律走名次口径（不报错、不猜、不发空奖）——
+     * 开关是全局的，但表是逐 Boss 的，两者取交集才生效。
+     */
+    private WorldBossSettleMode.Mode modeFor(WorldBossDef.Boss boss) {
+        if (!settleMode.damageTierEnabled()) {
+            return WorldBossSettleMode.Mode.RANK;
+        }
+        return boss.damageTierThresholds().isEmpty()
+                ? WorldBossSettleMode.Mode.RANK
+                : WorldBossSettleMode.Mode.DAMAGE_TIER;
     }
 
     /** 结算一个 Boss 一个周期的名次奖，返回真正发出去的人数。 */
@@ -142,6 +205,37 @@ public class WorldBossRankSettler {
             rankNo++;
             long playerId = longOf(row.get("player_id"));
             if (grantRankReward(playerId, boss, period, rankNo)) {
+                granted++;
+            }
+        }
+        return granted;
+    }
+
+    /**
+     * 结算一个 Boss 一个周期的<b>分档奖</b>（按伤害占比），返回真正发出去的人数。
+     *
+     * <p><b>不取前 N 名，全服每个打过的人都参与</b>：分档看的是「你打掉了多少血条」，
+     * 排第 87 名但打掉了 5% 血条的人该拿第 4 档——按名次截断会把他们直接漏掉。
+     *
+     * <p><b>锁顺序按 player_id 升序</b>（不是名次）：分档口径没有「名次」这个序，
+     * 用 player_id 排序同样能保证两个并发结算的加锁顺序一致，不会互相等死。
+     */
+    private int settleBossByTier(int serverId, WorldBossDef.Boss boss, String period) {
+        List<Map<String, Object>> participants = jdbc.queryForList(
+                "SELECT player_id, SUM(damage) AS damage FROM world_boss_battle "
+                        + "WHERE server_id = ? AND boss_id = ? AND period = ? "
+                        + "GROUP BY player_id ORDER BY player_id ASC",
+                serverId, boss.id(), period);
+        int granted = 0;
+        for (Map<String, Object> row : participants) {
+            long playerId = longOf(row.get("player_id"));
+            long damage = longOf(row.get("damage"));
+            int tier = boss.damageTierOf(damage);
+            if (tier <= 0) {
+                // 低于最低阈值：只拿参战奖（挑战时已当场发），这里什么都不发
+                continue;
+            }
+            if (grantTierReward(playerId, boss, period, tier)) {
                 granted++;
             }
         }
@@ -174,7 +268,42 @@ public class WorldBossRankSettler {
         if (rank < 1 || rank > boss.rankDropIds().size()) {
             return false;
         }
-        int dropId = boss.rankDropIds().get(rank - 1);
+        return grantSettleReward(playerId, boss, period, boss.rankDropIds().get(rank - 1),
+                REASON_WORLD_BOSS_RANK, WorldBossSettleMode.Mode.RANK, "rank=" + rank);
+    }
+
+    /**
+     * 给第 {@code tier} 档发分档奖。
+     *
+     * @return 真正发出（而不是早已发过）返回 true
+     */
+    private boolean grantTierReward(long playerId, WorldBossDef.Boss boss, String period, int tier) {
+        if (tier < 1 || tier > boss.rankDropIds().size()) {
+            return false;
+        }
+        return grantSettleReward(playerId, boss, period, boss.rankDropIds().get(tier - 1),
+                REASON_WORLD_BOSS_DAMAGE_TIER, WorldBossSettleMode.Mode.DAMAGE_TIER, "tier=" + tier);
+    }
+
+    /**
+     * 发一份结算奖励（名次口径与分档口径共用这一份实现）。
+     *
+     * <p><b>两套口径共用同一个 rid</b>，这是「不叠加」的落点：
+     * {@link #alreadyGranted} 只看 rid、不看 reason，
+     * 所以同一玩家同一周期无论先发过名次奖还是分档奖，都只会拿到一份。
+     *
+     * @param playerId 收奖人
+     * @param boss     Boss 配置
+     * @param period   周期
+     * @param dropId   奖励 drop
+     * @param reason   资产流水来源
+     * @param mode     <b>本次实际生效</b>的口径（不是全局开关值：开关开着但这个 Boss 没配阈值时，
+     *                 实际生效的是名次口径，日志要写实际口径，否则排查时会看错）
+     * @param tierText 档位描述（只进日志）
+     * @return 真正发出（而不是早已发过）返回 true
+     */
+    private boolean grantSettleReward(long playerId, WorldBossDef.Boss boss, String period, int dropId,
+                                      String reason, WorldBossSettleMode.Mode mode, String tierText) {
         List<DropDef.Item> items = grantedItems(sharedConfig.dropItems(dropId));
         if (items.isEmpty()) {
             return false;
@@ -182,7 +311,7 @@ public class WorldBossRankSettler {
         String marker = markerRid(boss.id(), period, playerId);
 
         // 锁住收奖人的钱包行：同一玩家同一 Boss 同一周期的结算串行化。
-        // 不锁的话两个并发结算都读到「没发过」，就会各发一份名次奖。
+        // 不锁的话两个并发结算都读到「没发过」，就会各发一份奖励。
         lockWallet(playerId);
         if (alreadyGranted(playerId, marker)) {
             return false;
@@ -192,9 +321,9 @@ public class WorldBossRankSettler {
         for (DropDef.Item it : items) {
             changes.add(new SettleService.Change(it.key(), it.count()));
         }
-        settle.settle(playerId, changes, REASON_WORLD_BOSS_RANK, marker);
-        log.info("世界 Boss 名次奖励已发：boss={} period={} rank={} player={} drop={}",
-                boss.id(), period, rank, playerId, dropId);
+        settle.settle(playerId, changes, reason, marker);
+        log.info("世界 Boss 结算奖励已发：boss={} period={} {} player={} drop={} mode={}",
+                boss.id(), period, tierText, playerId, dropId, mode.key());
         return true;
     }
 
@@ -214,15 +343,19 @@ public class WorldBossRankSettler {
     }
 
     /**
-     * 这一档名次是否已经发过。
+     * 这一档是否已经发过。
+     *
+     * <p><b>只看 rid，不看 reason</b>：名次口径与分档口径共用同一个 rid，
+     * 判断时若把 reason 也带上，就会漏掉「另一种口径发过」的那份，
+     * 开关在周期中途被拨动时就会重复发奖。rid 才是「这个玩家这一周期发过没有」的唯一凭据。
      *
      * <p><b>必须是加锁读</b>（{@code FOR UPDATE}）：普通读走的是事务快照，
      * 并发结算在快照里看不到对方刚提交的流水，就会重复发奖。
      */
     private boolean alreadyGranted(long playerId, String marker) {
         List<Long> rows = jdbc.queryForList(
-                "SELECT id FROM asset_log WHERE player_id = ? AND reason = ? AND rid = ? FOR UPDATE",
-                Long.class, playerId, REASON_WORLD_BOSS_RANK, marker);
+                "SELECT id FROM asset_log WHERE player_id = ? AND rid = ? FOR UPDATE",
+                Long.class, playerId, marker);
         return !rows.isEmpty();
     }
 

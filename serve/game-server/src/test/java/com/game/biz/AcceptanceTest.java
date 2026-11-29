@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -122,11 +123,42 @@ class AcceptanceTest {
 
     /** 抽卡是真随机（SecureRandom），一个号的结果不说明问题：跑几个新号看分布。 */
     static final int RUNS = 6;
-    static final int WALL1 = 203;
-    static final int WALL2 = 403;
+    /**
+     * 墙 = <b>偶数章的最后一关</b>（203 / 403 / …），从 stage.json 推导，<b>不写死关卡号</b>。
+     *
+     * <p>为什么：主线要加到 5~10 章。写死 203/403 的话新墙永远不会被验到——
+     * 「验收只覆盖了前两章」这种事，不写出来就没人发现。
+     *
+     * <p>章内最后一关取 {@code order} 最大的一关；墙取<b>偶数章</b>（奇数章末关是普通关）。
+     */
+    private final List<Integer> walls = new ArrayList<>();
+    private int wall1;
+    private int wall2;
     /** 每道墙允许"首战就赢"的号数上限（运气好的抽卡）。 */
     static final int MAX_FIRST_TRY_WINS = 1;
     private final Map<Integer, Integer> firstTryWins = new LinkedHashMap<>();
+
+    /**
+     * 从 stage.json 推导墙的位置：每章最后一关里，偶数章的那一关是墙。
+     */
+    @BeforeEach
+    void resolveWalls() {
+        Map<Integer, Integer> lastOfChapter = new LinkedHashMap<>();
+        for (StageDef s : config.stagesInOrder()) {
+            lastOfChapter.merge(s.chapterId(), s.id(), Math::max);
+        }
+        walls.clear();
+        lastOfChapter.forEach((chapterId, stageId) -> {
+            if (chapterId % 2 == 0) {
+                walls.add(stageId);
+            }
+        });
+        walls.sort(Integer::compareTo);
+        assertTrue(walls.size() >= 2,
+                "至少要能推出两道墙才能验收，stage.json 现在推出 " + walls.size() + " 道");
+        wall1 = walls.get(0);
+        wall2 = walls.get(1);
+    }
 
     @Test
     @DisplayName("验收基线：新号照主线 + 引导推到第二道墙并打过；两道墙都先卡住、再靠养成 / 调阵容打过")
@@ -139,25 +171,25 @@ class AcceptanceTest {
             reset();
             p = newPlayer();
             start = clock.instant();
-            while (!cleared(WALL2) && hours() < MAX_DAYS * 24) {
+            while (!cleared(wall2) && hours() < MAX_DAYS * 24) {
                 sessions++;
                 playSession();
-                if (!cleared(WALL2)) {
+                if (!cleared(wall2)) {
                     clock.advance(SESSION_GAP);
                 }
             }
             summary.append(String.format("| %d | %s | %s | %s | %s | %s | %s | %.1f 天，%d 场 |\n", run,
-                    arrive.getOrDefault(WALL1, "-"), firstResult.getOrDefault(WALL1, "-"), firstWin.getOrDefault(WALL1, "-"),
-                    arrive.getOrDefault(WALL2, "-"), firstResult.getOrDefault(WALL2, "-"), firstWin.getOrDefault(WALL2, "-"),
+                    arrive.getOrDefault(wall1, "-"), firstResult.getOrDefault(wall1, "-"), firstWin.getOrDefault(wall1, "-"),
+                    arrive.getOrDefault(wall2, "-"), firstResult.getOrDefault(wall2, "-"), firstWin.getOrDefault(wall2, "-"),
                     hours() / 24.0, battles));
-            if (!cleared(WALL2)) {
+            if (!cleared(wall2)) {
                 problems.add("号 " + run + "：" + MAX_DAYS + " 天推不过第二道墙");
             }
-            if (!"输".equals(firstResult.get(WALL1))) {
-                firstTryWins.merge(WALL1, 1, Integer::sum);
+            if (!"输".equals(firstResult.get(wall1))) {
+                firstTryWins.merge(wall1, 1, Integer::sum);
             }
-            if (!"输".equals(firstResult.get(WALL2))) {
-                firstTryWins.merge(WALL2, 1, Integer::sum);
+            if (!"输".equals(firstResult.get(wall2))) {
+                firstTryWins.merge(wall2, 1, Integer::sum);
             }
             if (run == 1) {
                 detail();
@@ -165,7 +197,7 @@ class AcceptanceTest {
             }
         }
         // 抽卡是真随机：运气好的号（比如十连出 ★6 + 两个辅助）首战过墙是正常的，但不能是多数
-        for (int wall : new int[] {WALL1, WALL2}) {
+        for (int wall : new int[] {wall1, wall2}) {
             int wins = firstTryWins.getOrDefault(wall, 0);
             if (wins > MAX_FIRST_TRY_WINS) {
                 problems.add(wall + "：" + RUNS + " 个号里 " + wins + " 个首战就赢了，墙卡不住");

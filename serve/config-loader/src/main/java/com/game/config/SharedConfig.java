@@ -29,6 +29,8 @@ public final class SharedConfig {
     private final Map<Integer, ChapterDef> chapters;
     private final Map<Integer, StageDef> stages;
     private final Map<Integer, DropDef> drops;
+    /** 道具注册表。key 是道具 key（equip.weapon.t1 这种）。 */
+    private final Map<String, ItemDef> items;
     private final Map<Integer, GachaDef> gachas;
     private final Map<Integer, TaskDef> tasks;
     private final Map<Integer, GuideDef> guides;
@@ -113,6 +115,31 @@ public final class SharedConfig {
                  Map<Integer, GachaDef> gachas,
                  Map<Integer, TaskDef> tasks,
                  Map<Integer, GuideDef> guides) {
+        this(version, persons, roles, skills, buffs, terms, consts, camps,
+                chapters, stages, drops, gachas, tasks, guides, Map.of());
+    }
+
+    /**
+     * 完整构造：带道具注册表。
+     *
+     * <p>道具注册表放在参数最后一位：它是后加的表，而前面每个构造器都已被
+     * 既有代码与单测占用，插在中间会让所有调用点跟着改一遍。
+     */
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps,
+                 Map<Integer, ChapterDef> chapters,
+                 Map<Integer, StageDef> stages,
+                 Map<Integer, DropDef> drops,
+                 Map<Integer, GachaDef> gachas,
+                 Map<Integer, TaskDef> tasks,
+                 Map<Integer, GuideDef> guides,
+                 Map<String, ItemDef> items) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -125,6 +152,7 @@ public final class SharedConfig {
         this.chapters = Collections.unmodifiableMap(new LinkedHashMap<>(chapters));
         this.stages = Collections.unmodifiableMap(new LinkedHashMap<>(stages));
         this.drops = Collections.unmodifiableMap(new LinkedHashMap<>(drops));
+        this.items = Collections.unmodifiableMap(new LinkedHashMap<>(items));
         this.gachas = Collections.unmodifiableMap(new LinkedHashMap<>(gachas));
         this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
         List<GuideDef> sortedGuides = new ArrayList<>(guides.values());
@@ -379,6 +407,25 @@ public final class SharedConfig {
 
     public Map<Integer, DropDef> drops() {
         return drops;
+    }
+
+    /** 道具注册表。key 是道具 key。 */
+    public Map<String, ItemDef> items() {
+        return items;
+    }
+
+    /** 取道具；不存在返回空。 */
+    public Optional<ItemDef> item(String key) {
+        return Optional.ofNullable(items.get(key));
+    }
+
+    /** 取道具；不存在直接抛，不返回 null。 */
+    public ItemDef requireItem(String key) {
+        ItemDef i = items.get(key);
+        if (i == null) {
+            throw new ConfigValidationException("item key 不存在: " + key);
+        }
+        return i;
     }
 
     /** 卡池表。key 是卡池 id。 */

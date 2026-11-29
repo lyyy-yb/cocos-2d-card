@@ -22,6 +22,20 @@ import org.springframework.stereotype.Component;
  *
  * <p>内容线写了表外的条件要在调用时炸出来（{@code CONFIG_VERSION_MISMATCH}），
  * 而不是静默当 0——静默 0 的表现是「这条任务永远完不成」，上线后极难定位。
+ *
+ * <h3>SIGNIN 在两处的窗口不同（刻意，不是漂移）</h3>
+ *
+ * <p>{@link #SIGNIN} 这个条件在两处出现，判据不同：
+ * <ul>
+ *   <li><b>每日任务</b>：走 {@link com.game.wave1.daily.DailyTaskProgress}，
+ *       按<b>周期窗口</b>判（{@code sign_date >= 周期起点}）。
+ *       每日任务的每一条 cond 都是「本周期内」的语义，
+ *       而每日任务的周期按 05:00 切、签到面板按自然日历，两边不对齐就会算出一个错答案。</li>
+ *   <li><b>成就</b>：走本类，按<b>自然日今天</b>判（{@code signin_record.last_day}）。
+ *       成就是终身累计口径，没有「本周期」这个概念。</li>
+ * </ul>
+ * 本类这一支<b>只服务成就</b>；当前权威表里两条都没有 SIGNIN 条件，
+ * 映射先留着，内容线随时可以加。
  */
 @Component
 @Profile("!local")

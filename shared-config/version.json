@@ -1,7 +1,7 @@
 {
   "version": 21,
   "configVersion": "0.20.0",
-  "sqlVersion": 19,
+  "sqlVersion": 22,
   "clientVersion": "0.16.0",
   "minClientVersion": "0.1.0",
   "generatedAt": "2026-11-29T11:05:00+08:00",
@@ -46,6 +46,10 @@
     "drop": {
       "file": "drop.json",
       "rows": 237
+    },
+    "item": {
+      "file": "item-proposal.json",
+      "rows": 12
     },
     "gacha": {
       "file": "gacha.json",
