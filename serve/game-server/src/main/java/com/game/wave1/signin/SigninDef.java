@@ -11,7 +11,8 @@ import java.util.List;
  * 第 N 次签到对应 {@code day = ((N-1) % 行数) + 1} 那一行。
  *
  * <p>奖励只写 {@code dropId}，由 {@code SharedConfig.dropItems} 从 drop.json 解。
- * {@code makeupCost} 是补签一次消耗的 coin（补签接口本工作包不接，只下发）。
+ * {@code makeupCost} 是补签那一天消耗的 coin（补签的实现见
+ * {@code com.game.wave1.signin.SigninService#makeup}）。
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record SigninDef(List<Day> rows) {

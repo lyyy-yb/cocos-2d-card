@@ -32,9 +32,14 @@ import com.game.biz.ServerService;
 import com.game.common.ErrorCode;
 import com.game.config.ConfigVersionGuard;
 import com.game.config.SharedConfig;
+import com.game.wave2.mail.AnnouncementService;
+import com.game.wave2.mail.MailDef;
+import com.game.wave2.mail.MailService;
 import com.google.protobuf.ByteString;
 import com.google.protobuf.Message;
 import java.lang.reflect.Array;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
@@ -94,6 +99,9 @@ public class WsCommandRouter {
     private final TrackService trackService;
     private final IdempotentService idem;
     private final ConfigVersionGuard versionGuard;
+    /** 波 2 邮件与公告：业务全在 service 层，WS 与 REST 共用同一套逻辑。 */
+    private final MailService mail;
+    private final AnnouncementService announcements;
 
     public WsCommandRouter(AuthService auth, ServerService servers, BattleService battle,
                           BattleReportService battleReports,
@@ -101,7 +109,8 @@ public class WsCommandRouter {
                           TaskService tasks, GuideService guide, FormationService formation,
                           PlayerInitService players, LineupService lineups,
                           SettleService settle, TrackService trackService,
-                          IdempotentService idem, ConfigVersionGuard versionGuard) {
+                          IdempotentService idem, ConfigVersionGuard versionGuard,
+                          MailService mail, AnnouncementService announcements) {
         this.auth = auth;
         this.servers = servers;
         this.battle = battle;
@@ -118,6 +127,8 @@ public class WsCommandRouter {
         this.trackService = trackService;
         this.idem = idem;
         this.versionGuard = versionGuard;
+        this.mail = mail;
+        this.announcements = announcements;
     }
 
 
@@ -160,6 +171,16 @@ public class WsCommandRouter {
                 case WsCmd.PLAYER_INIT -> reply(req, playerInit(playerId, req));
                 case WsCmd.PLAYER_CARDS -> reply(req, playerCards(playerId));
                 case WsCmd.PLAYER_LORD -> reply(req, playerLord(playerId));
+
+                // ---- 波 2：邮件与公告（1220~1224）。
+                //      业务一行都不复制：未读数、附件、幂等全在 service 层，
+                //      客户端永远不自己算（铁律 1）。
+                case MailDef.MAIL_LIST -> reply(req, mailList(playerId, serverId(session)));
+                case MailDef.MAIL_CLAIM -> reply(req, mailClaim(playerId, serverId(session), req));
+                case MailDef.MAIL_READ -> reply(req, mailRead(playerId, serverId(session), req));
+                case MailDef.ANNOUNCEMENT_LIST ->
+                        reply(req, announcementList(serverId(session)));
+                case MailDef.MAIL_SEND -> reply(req, mailSend(playerId, serverId(session), req));
 
                 default -> error(req, ErrorCode.NOT_MIGRATED,
                         "cmd " + req.getCmd() + " 尚未迁移到 WS，请走 REST");
@@ -694,6 +715,108 @@ public class WsCommandRouter {
                 .build();
     }
 
+    // ---------------------------------------------------------------- 波 2：邮件与公告
+
+    /** 邮件列表 + 未读数（cmd 1220）。 */
+    private Message mailList(long playerId, long serverId) {
+        Map<String, Object> data = mail.list(playerId, serverId);
+        net.Mail.MailListResponse.Builder b = net.Mail.MailListResponse.newBuilder()
+                .setUnread(intOf(data.get("unread")))
+                .setTotal(intOf(data.get("total")));
+        Object items = data.get("items");
+        if (items instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m) {
+                    b.addItems(mailItem(m));
+                }
+            }
+        }
+        return b.build();
+    }
+
+    /** 一行邮件（proto）。expire_at=0 表示永久。 */
+    private net.Mail.MailItem mailItem(Map<?, ?> m) {
+        return net.Mail.MailItem.newBuilder()
+                .setMailId(str(m.get("mailId")))
+                .setTitleTerm(intOf(m.get("titleTerm")))
+                .setBodyTerm(intOf(m.get("bodyTerm")))
+                .setDropId(intOf(m.get("dropId")))
+                .setExpireAt(longOf(m.get("expireAt")))
+                .setIsRead(boolOf(m.get("isRead")))
+                .setClaimed(boolOf(m.get("claimed")))
+                .setCreatedAt(longOf(m.get("createdAt")))
+                .addAllRewards(rewards(m.get("rewards")))
+                .build();
+    }
+
+    /** 领附件（cmd 1221）。幂等在服务层：rid 必填，同 rid 重放同一份结果。 */
+    private Message mailClaim(long playerId, long serverId, Frame req) {
+        net.Mail.MailClaimRequest body = parse(req, net.Mail.MailClaimRequest::parseFrom);
+        // rid 优先取请求体里的（与 task/gacha 一致），没带就退到帧上的 rid；
+        // 两个都没有就由服务层拒掉（40001），不猜、不自动生成。
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        Map<String, Object> data = mail.claim(playerId, serverId, body.getMailId(), rid);
+        return net.Mail.MailClaimResponse.newBuilder()
+                .setMailId(str(data.get("mailId")))
+                .addAllRewards(rewards(data.get("rewards")))
+                .addAllBalances(balances(data.get("balances")))
+                .setClaimed(boolOf(data.get("claimed")))
+                .setReplayed(boolOf(data.get("replayed")))
+                .build();
+    }
+
+    /** 标记已读（cmd 1222）。 */
+    private Message mailRead(long playerId, long serverId, Frame req) {
+        net.Mail.MailReadRequest body = parse(req, net.Mail.MailReadRequest::parseFrom);
+        Map<String, Object> data = mail.markRead(playerId, serverId, body.getMailId());
+        return net.Mail.MailReadResponse.newBuilder()
+                .setMailId(str(data.get("mailId")))
+                .setIsRead(boolOf(data.get("isRead")))
+                .setUnread(intOf(data.get("unread")))
+                .build();
+    }
+
+    /** 有效公告列表（cmd 1223）。 */
+    private Message announcementList(long serverId) {
+        net.Mail.AnnouncementListResponse.Builder b = net.Mail.AnnouncementListResponse.newBuilder();
+        for (Map<String, Object> row : announcements.active(serverId)) {
+            b.addItems(net.Mail.AnnouncementItem.newBuilder()
+                    .setAnnounceId(str(row.get("announceId")))
+                    .setTitleTerm(intOf(row.get("titleTerm")))
+                    .setBodyTerm(intOf(row.get("bodyTerm")))
+                    .setPriority(intOf(row.get("priority")))
+                    .setStartAt(longOf(row.get("startAt")))
+                    .setEndAt(longOf(row.get("endAt")))
+                    .build());
+        }
+        return b.build();
+    }
+
+    /**
+     * 发信（cmd 1224，管理 / 运营）。
+     *
+     * <p>{@code player_id = 0} 是全服广播；{@code server_id = 0} 用当前连接的区服。
+     * mailId 留空则服务端生成——它同时是幂等键（主键 (mail_id, player_id)），
+     * 所以同一个 mailId 重复发不会多出一行邮件。
+     */
+    private Message mailSend(long playerId, long serverId, Frame req) {
+        net.Mail.MailSendRequest body = parse(req, net.Mail.MailSendRequest::parseFrom);
+        long targetServer = body.getServerId() == 0 ? serverId : body.getServerId();
+        String mailId = body.getMailId().isBlank()
+                ? "M" + java.util.UUID.randomUUID().toString().replace("-", "")
+                : body.getMailId().trim();
+        LocalDateTime expireAt = body.getExpireAt() == 0 ? null
+                : LocalDateTime.ofInstant(Instant.ofEpochMilli(body.getExpireAt()), MailDef.ZONE);
+        Map<String, Object> data = mail.send(body.getPlayerId(), targetServer,
+                body.getTitleTerm(), body.getBodyTerm(), body.getDropId(), expireAt, mailId);
+        return net.Mail.MailSendResponse.newBuilder()
+                .setMailId(str(data.get("mailId")))
+                .setPlayerId(longOf(data.get("playerId")))
+                .setBroadcast(boolOf(data.get("broadcast")))
+                .setDuplicated(boolOf(data.get("duplicated")))
+                .build();
+    }
+
     /** 时间列：DB 给的是 Timestamp，proto 用毫秒。 */
     private static long millis(Object v) {
         if (v instanceof java.util.Date d) {
@@ -943,6 +1066,26 @@ public class WsCommandRouter {
     }
 
     // ---------------------------------------------------------------- 帧工具
+
+    /**
+     * 推送帧：cmd &gt;= 10000 的服务端主动消息（没有 seq 配对）。
+     *
+     * <p>波 2 的两个推送：10020 新邮件、10021 全服公告。
+     * 「cmd → 帧」是 ws 包的职责，所以放在这里；{@code MailPushService} 静态调用本方法，
+     * 不构成 Bean 依赖（否则 MailService → MailPushService → WsCommandRouter → MailService 成环，
+     * Spring 直接起不来）。
+     */
+    public static Frame pushFrame(int pushCmd, Message body) {
+        return switch (pushCmd) {
+            case MailDef.PUSH_MAIL_NEW, MailDef.PUSH_ANNOUNCEMENT -> Frame.newBuilder()
+                    .setSeq(0)
+                    .setCmd(pushCmd)
+                    .setCode(0)
+                    .setBody(ByteString.copyFrom(body.toByteArray()))
+                    .build();
+            default -> throw new IllegalArgumentException("未知的推送 cmd: " + pushCmd);
+        };
+    }
 
     private static Frame reply(Frame req, Message body) {
         return Frame.newBuilder()

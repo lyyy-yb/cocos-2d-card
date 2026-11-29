@@ -1,0 +1,207 @@
+package com.game.wave2.mail;
+
+import com.game.biz.AuthService;
+import com.game.common.ApiResponse;
+import com.game.common.BizException;
+import com.game.common.ErrorCode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.context.annotation.Profile;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 邮件与公告接口。
+ *
+ * <p>cmd 号段见 {@link MailDef}（1220~1224）。
+ *
+ * <p><b>幂等位置</b>：领附件的 rid 层在 {@link MailService#claim} 里面
+ * （业务失败由服务层 release），控制器不再包一层——两层包 rid 会互相踩。
+ *
+ * <p><b>发信接口的权限</b>：目前只校验登录态，<b>没有</b>运营级鉴权。
+ * 契约 §3.3 给了 {@code POST /api/mail/send} 这个 cmd，但没定「谁能发」；
+ * 上线前必须补管理角色 / 独立运营令牌，否则任何登录玩家都能给全服发信。
+ * 这一点已写进 doc/reports/2a-wave2-3-邮件与公告.md 的部署注意。
+ */
+@Profile("!local")
+@RestController
+public class MailController {
+
+    private static final DateTimeFormatter SPACE_DATE_TIME =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private final AuthService auth;
+    private final MailService mail;
+    private final AnnouncementService announcements;
+
+    public MailController(AuthService auth, MailService mail, AnnouncementService announcements) {
+        this.auth = auth;
+        this.mail = mail;
+        this.announcements = announcements;
+    }
+
+    /** 邮件列表 + 未读数。 */
+    @GetMapping("/api/mail/list")
+    public ApiResponse<Map<String, Object>> list(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", required = false) Integer offset) {
+        AuthService.Session s = session(token);
+        return ApiResponse.ok("", mail.list(s.playerId(), s.serverId(),
+                limit == null ? MailDef.DEFAULT_LIMIT : limit,
+                offset == null ? 0 : offset));
+    }
+
+    /**
+     * 领附件。请求体 {@code {rid, mailId}}。
+     *
+     * <p>同一 rid 重放返回同一份结果；换 rid 再领同一封已领过的邮件不会二次发奖
+     * （服务层回放同一份业务结果，{@code replayed=true}）。
+     */
+    @PostMapping("/api/mail/claim")
+    public ApiResponse<Map<String, Object>> claim(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = session(token);
+        String rid = rid(body);
+        String mailId = required(body, "mailId");
+        return ApiResponse.ok(rid, mail.claim(s.playerId(), s.serverId(), mailId, rid));
+    }
+
+    /** 标记已读。请求体 {@code {mailId}}。 */
+    @PostMapping("/api/mail/read")
+    public ApiResponse<Map<String, Object>> read(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = session(token);
+        String mailId = required(body, "mailId");
+        return ApiResponse.ok("", mail.markRead(s.playerId(), s.serverId(), mailId));
+    }
+
+    /** 有效公告列表。 */
+    @GetMapping("/api/announcement/list")
+    public ApiResponse<Map<String, Object>> announcementList(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token) {
+        AuthService.Session s = session(token);
+        return ApiResponse.ok("", Map.of("items", announcements.active(s.serverId())));
+    }
+
+    /**
+     * 发信（管理 / 运营）。
+     *
+     * <p>请求体：{@code {playerId?, serverId?, titleTerm, bodyTerm, dropId?, expireAt?, mailId?}}。
+     * {@code playerId = 0} 是全服广播；{@code expireAt} 支持毫秒时间戳或
+     * {@code yyyy-MM-ddTHH:mm:ss} / {@code yyyy-MM-dd HH:mm:ss}，缺省表示永久。
+     */
+    @PostMapping("/api/mail/send")
+    public ApiResponse<Map<String, Object>> send(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = session(token);
+        long playerId = longOf(body, "playerId", s.playerId());
+        long serverId = longOf(body, "serverId", s.serverId());
+        int titleTerm = intOf(body, "titleTerm", 0);
+        int bodyTerm = intOf(body, "bodyTerm", 0);
+        int dropId = intOf(body, "dropId", MailDef.NO_DROP);
+        LocalDateTime expireAt = timeOf(body.get("expireAt"));
+        String mailId = optional(body, "mailId");
+        if (mailId.isBlank()) {
+            mailId = "M" + UUID.randomUUID().toString().replace("-", "");
+        }
+        return ApiResponse.ok("", mail.send(playerId, serverId, titleTerm, bodyTerm, dropId, expireAt, mailId));
+    }
+
+    // ---------------------------------------------------------------- 内部
+
+    private AuthService.Session session(String token) {
+        return auth.authenticate(token).orElseThrow(
+                () -> new BizException(ErrorCode.UNAUTHORIZED, "登录已失效，请重新登录"));
+    }
+
+    private static String rid(Map<String, Object> body) {
+        Object v = body == null ? null : body.get("rid");
+        if (v == null || String.valueOf(v).isBlank()) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "缺少参数 rid");
+        }
+        return String.valueOf(v).trim();
+    }
+
+    private static String required(Map<String, Object> body, String key) {
+        String v = optional(body, key);
+        if (v.isBlank()) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "缺少参数 " + key);
+        }
+        return v;
+    }
+
+    private static String optional(Map<String, Object> body, String key) {
+        Object v = body == null ? null : body.get(key);
+        return v == null ? "" : String.valueOf(v).trim();
+    }
+
+    private static int intOf(Map<String, Object> body, String key, int fallback) {
+        Object v = body == null ? null : body.get(key);
+        if (v == null || String.valueOf(v).isBlank()) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(String.valueOf(v).trim());
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.PARAM_INVALID, key + " 必须是整数，实际 " + v);
+        }
+    }
+
+    private static long longOf(Map<String, Object> body, String key, long fallback) {
+        Object v = body == null ? null : body.get(key);
+        if (v == null || String.valueOf(v).isBlank()) {
+            return fallback;
+        }
+        try {
+            return Long.parseLong(String.valueOf(v).trim());
+        } catch (NumberFormatException e) {
+            throw new BizException(ErrorCode.PARAM_INVALID, key + " 必须是整数，实际 " + v);
+        }
+    }
+
+    /** 到期时间：毫秒时间戳 或 ISO 日期时间；缺省 / 空串 = 永久。 */
+    private static LocalDateTime timeOf(Object v) {
+        if (v == null) {
+            return null;
+        }
+        if (v instanceof Number n) {
+            return LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(n.longValue()),
+                    MailDef.ZONE);
+        }
+        String s = String.valueOf(v).trim();
+        if (s.isEmpty()) {
+            return null;
+        }
+        if (s.matches("-?\\d+")) {
+            return LocalDateTime.ofInstant(
+                    java.time.Instant.ofEpochMilli(Long.parseLong(s)), MailDef.ZONE);
+        }
+        try {
+            return LocalDateTime.parse(s);
+        } catch (DateTimeParseException ignored) {
+            // 继续试另一种写法
+        }
+        try {
+            return LocalDateTime.parse(s.replace(' ', 'T'));
+        } catch (DateTimeParseException ignored) {
+            // 继续试另一种写法
+        }
+        try {
+            return LocalDateTime.parse(s, SPACE_DATE_TIME);
+        } catch (DateTimeParseException e) {
+            throw new BizException(ErrorCode.PARAM_INVALID,
+                    "expireAt 格式不对，应是毫秒时间戳或 yyyy-MM-ddTHH:mm:ss，实际 " + s);
+        }
+    }
+}

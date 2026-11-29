@@ -7,6 +7,7 @@ import com.game.config.DropDef;
 import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Time;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -37,7 +38,12 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>其它情况 → streak 重置为 1（中间断了就是断了，不补）。</li>
  * </ul>
  * 不补签、不预签：玩家 3 号签了、5 号才来，5 号这一签算 1 天连续。
- * 表里的 {@code makeupCost} 只随状态下发，补签接口本工作包不接。
+ * 表里的 {@code makeupCost} 是补签一次消耗的 coin，补签见 {@link #makeup(long, String)}。
+ *
+ * <p><b>逐日记录</b>：正常签到写 {@code signin_day_record}（{@code makeup=0}），
+ * 补签写同一张表但 {@code makeup=1} + {@code makeup_cost}。
+ * 有行且 makeup=1 = 补签，有行且 makeup=0 = 正常签到，没有行 = 漏签——
+ * 光看 {@code signin_record} 的 {@code sign_days} 分不出这三者。
  *
  * <p><b>「今天是否已签到」的判定</b>靠条件更新（{@code WHERE last_day <> 今天}）
  * 看影响行数，与「先查再插」相比不会在并发下签两次；
@@ -49,6 +55,14 @@ public class SigninService {
 
     /** 结算来源，写进 asset_log.reason。 */
     public static final String REASON_SIGNIN = "SIGNIN";
+
+    /**
+     * 补签扣费的结算来源，写进 asset_log.reason。
+     *
+     * <p>与发奖的 {@link #REASON_SIGNIN} 分开：扣 coin 和发奖励是两笔方向相反的流水，
+     * 混在一个来源里，日报按来源聚合时看不出「补签净花了多少」。
+     */
+    public static final String REASON_SIGNIN_MAKEUP_COST = "SIGNIN_MAKEUP_COST";
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -104,6 +118,8 @@ public class SigninService {
         out.put("cycleRound", signDays / cycleDays);
         out.put("nameTerm", day.nameTerm());
         out.put("makeupCost", day.makeupCost());
+        out.put("makeupAvailable", makeupAvailable(playerId));
+        out.put("makeupDate", yesterday());
         out.put("todayRewards", rewardRows(sharedConfig.dropItems(day.dropId())));
         out.put("lastDay", cur == null ? "" : cur.lastDay);
         return out;
@@ -160,6 +176,20 @@ public class SigninService {
             throw new BizException(ErrorCode.BIZ_ERROR, "今天已经签到过了，明天再来");
         }
 
+        // 逐日记录：正常签到也写一条（makeup=0）。
+        // 这张表是「签到逐日记录」，不是「补签流水」——补签只写不改的话，
+        // 「正常签到」与「漏签」同样都没有行，谁也分不出来；写上之后：
+        // 有行且 makeup=1 = 补签，有行且 makeup=0 = 正常签到，没有行 = 漏签。
+        // 权威状态仍是 signin_record，这里只是把「哪天签的」摊平成可查的明细。
+        try {
+            jdbc.update("INSERT INTO signin_day_record "
+                    + "(player_id, server_id, sign_date, day_no, makeup, makeup_cost, created_at) "
+                    + "SELECT id, server_id, ?, ?, 0, 0, NOW() FROM player WHERE id = ?",
+                    today, cycleDay, playerId);
+        } catch (DuplicateKeyException ignored) {
+            // 这一天已经有逐日记录了：signin_record 才是权威，不在这里较劲
+        }
+
         List<SettleService.Change> changes = changes(rewards, "签到第 " + cycleDay + " 天");
         Map<String, Long> balances = settle.settle(playerId, changes, REASON_SIGNIN, rid);
 
@@ -176,6 +206,121 @@ public class SigninService {
     }
 
     /**
+     * 补签：补<b>昨天</b>（漏签的那天），消耗 coin。
+     *
+     * <h3>口径（写死在这里，别处不要另立一套）</h3>
+     * <ol>
+     *   <li><b>只能补昨天</b>：更早漏掉的 days 不再补。
+     *       表注释写的是「补签消耗 50 coin，<b>每日限 1 次</b>」，
+     *       「每日限 1 次」正是靠这条实现的——一个自然日里能补的只有昨天，
+     *       而一个签到日只有一条记录（{@code signin_day_record} 主键
+     *       {@code (player_id, sign_date)}），所以每个自然日最多产生一次补签，
+     *       不需要额外的计数列。</li>
+     *   <li><b>昨天已经签过（或已经补过）就没有漏签可补</b>：直接拒。</li>
+     *   <li><b>消耗的 coin 取被补那天的档位行</b>（{@code signin.json} 的 {@code makeupCost}），
+     *       不写死 50——表改了就是表说了算。</li>
+     *   <li><b>补签消耗一个周期档位</b>：与正常签到共用同一套档位序列
+     *       （第 N 次签到对应 {@code day = ((N-1) % 周期长度) + 1}），
+     *       「周期内第几天」的判定与既有实现完全一致。</li>
+     *   <li><b>补签计入连续签到</b>：把漏签那天接回连续链上，
+     *       接着今天正常签到时连续天数继续 +1。
+     *       理由：补签花 coin 买的就是「那天算签到了」，
+     *       如果连续天数仍然断掉，玩家会看到「我昨天补签了，今天签到还是从 1 开始」，
+     *       像是白花了 coin。唯一的例外是<b>先签了今天、再补昨天</b>：
+     *       连续天数是签到当时算出来的历史值，不追溯修改（改了就得回算一串历史值）。</li>
+     * </ol>
+     *
+     * <p>补签会写 {@code signin_day_record}（{@code makeup=1} + {@code makeup_cost}）：
+     * 只看 {@code signin_record} 的 {@code sign_days} 分不出「这天是补的」，
+     * 补签次数、漏签分析都要靠逐日记录。
+     *
+     * @param rid 客户端请求 id，用于幂等与资产流水
+     */
+    @Transactional
+    public Map<String, Object> makeup(long playerId, String rid) {
+        String target = yesterday();               // 要补的那一天（漏签的那天）
+        String targetPeriod = YearMonth.from(LocalDate.parse(target)).toString();
+        String dayBefore = LocalDate.parse(target).minusDays(1).toString();   // 连续链上的前一天
+        String dayBeforePeriod = YearMonth.from(LocalDate.parse(dayBefore)).toString();
+
+        // 1. 昨天已经签过 / 已经补过 → 没有漏签可补
+        if (dayRecordExists(playerId, target)) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "昨天已经签过了，不需要补签");
+        }
+        Row target0 = rowForUpdate(playerId, targetPeriod);
+        if (target0 != null && target.equals(target0.lastDay)) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "昨天已经签过了，不需要补签");
+        }
+
+        // 2. 档位：与既有实现一致，第 N 次签到对应 day = ((N-1) % 周期长度) + 1
+        int signDaysBefore = target0 == null ? 0 : target0.signDays;
+        int cycleDay = (signDaysBefore % cycleDays()) + 1;
+        SigninDef.Day day = dayOf(cycleDay);
+        int cost = day.makeupCost();
+        List<DropDef.Item> rewards = sharedConfig.dropItems(day.dropId());
+        if (rewards.isEmpty()) {
+            throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
+                    "signin.json 第 " + cycleDay + " 天没有配奖励（dropId=" + day.dropId() + "）");
+        }
+
+        // 3. 连续天数：把漏签那天接回链上
+        int streak;
+        String lastDay;
+        if (target0 != null && target0.lastDay.compareTo(target) > 0) {
+            // 今天已经签过（同一月的行，last_day 已经是今天）：连续天数是当时算出来的
+            // 历史值，不追溯修改；这里只把档位往后挪一格。
+            streak = target0.streak;
+            lastDay = target0.lastDay;
+        } else {
+            Row before = dayBeforePeriod.equals(targetPeriod) ? target0 : row(playerId, dayBeforePeriod);
+            int base = (before != null && dayBefore.equals(before.lastDay)) ? before.streak : 0;
+            streak = base > 0 ? base + 1 : 1;
+            lastDay = target;
+        }
+
+        // 4. 扣 coin。余额不足由 SettleService 抛（消息里带当前余额与需要多少）
+        settle.settle(playerId, List.of(new SettleService.Change(SettleService.COIN, -cost)),
+                REASON_SIGNIN_MAKEUP_COST, rid);
+
+        // 5. 写逐日记录：主键 (player_id, sign_date) 兜底「一天只能有一条」
+        try {
+            jdbc.update("INSERT INTO signin_day_record "
+                    + "(player_id, server_id, sign_date, day_no, makeup, makeup_cost, created_at) "
+                    + "SELECT id, server_id, ?, ?, 1, ?, NOW() FROM player WHERE id = ?",
+                    target, cycleDay, cost, playerId);
+        } catch (DuplicateKeyException e) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "昨天已经签过了，不需要补签");
+        }
+
+        // 6. 更新月度行（档位 +1，连续天数接回链上）
+        if (target0 == null) {
+            jdbc.update("INSERT INTO signin_record (player_id, server_id, period, sign_days, streak, last_day) "
+                    + "SELECT id, server_id, ?, 1, ?, ? FROM player WHERE id = ?",
+                    targetPeriod, streak, lastDay, playerId);
+        } else {
+            jdbc.update("UPDATE signin_record SET sign_days = sign_days + 1, streak = ?, last_day = ? "
+                    + "WHERE player_id = ? AND period = ?", streak, lastDay, playerId, targetPeriod);
+        }
+
+        // 7. 发奖
+        Map<String, Long> balances = settle.settle(playerId,
+                changes(rewards, "签到第 " + cycleDay + " 天（补签）"), REASON_SIGNIN, rid);
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("period", targetPeriod);
+        out.put("signDate", target);
+        out.put("makeup", true);
+        out.put("makeupCost", cost);
+        out.put("day", cycleDay);
+        out.put("nameTerm", day.nameTerm());
+        out.put("signDays", signDaysBefore + 1);
+        out.put("streak", streak);
+        out.put("rewards", rewardRows(rewards));
+        out.put("balances", balances);
+        return out;
+    }
+
+    /**
      * 今天是否已签到。每日任务的 {@code SIGNIN} 类任务进度走这里——
      * 「今天签没签」只有一个真相来源，就是 {@code signin_record}。
      */
@@ -184,7 +329,32 @@ public class SigninService {
         return r != null && today().equals(r.lastDay);
     }
 
+    /**
+     * 昨天能不能补签：昨天没有签过、也没有补过。
+     *
+     * <p>「每日限 1 次」不需要单独判——能补的只有昨天，而昨天一天只能有一条记录。
+     *
+     * @param playerId 玩家
+     * @return true = 昨天漏签了，可以补
+     */
+    public boolean makeupAvailable(long playerId) {
+        String target = yesterday();
+        if (dayRecordExists(playerId, target)) {
+            return false;
+        }
+        Row r = row(playerId, YearMonth.from(LocalDate.parse(target)).toString());
+        return r == null || !target.equals(r.lastDay);
+    }
+
     // ---------------------------------------------------------------- 内部
+
+    /** 某一天是否已有签到/补签记录。 */
+    private boolean dayRecordExists(long playerId, String signDate) {
+        Integer n = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM signin_day_record WHERE player_id = ? AND sign_date = ?",
+                Integer.class, playerId, signDate);
+        return n != null && n > 0;
+    }
 
     /** 签到行。 */
     private record Row(int signDays, int streak, String lastDay) {
