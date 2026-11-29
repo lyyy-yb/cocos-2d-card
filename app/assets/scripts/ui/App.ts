@@ -11,6 +11,8 @@ import { RankView } from './RankView';
 import { ArenaSettleView } from './ArenaSettleView';
 import { MailView } from './MailView';
 import { ShopView } from './ShopView';
+import { BenefitsView } from './BenefitsView';
+import { ActivityView } from './ActivityView';
 import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
@@ -198,6 +200,27 @@ export class App {
             cache: 'none',
             build: (root) => {
                 const v = new ShopView(root);
+                v.attachRoot(root);
+                v.render();
+                return v;
+            },
+        });
+
+        uiManager.register('benefits', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new BenefitsView(root, () => uiManager.close('benefits'));
+                v.attachRoot(root);
+                v.render();
+                return v;
+            },
+        });
+        uiManager.register('activity', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new ActivityView(root, () => uiManager.close('activity'));
                 v.attachRoot(root);
                 v.render();
                 return v;

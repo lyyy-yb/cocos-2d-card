@@ -332,7 +332,9 @@ export class BattleView extends UIBase {
         // 校验不一致不影响结算（服务端已结算），但必须让人看见——它说明两端配置或实现分叉了
         label(panel, checksumOk ? '战报校验通过' : '战报校验不一致（已上报）', 22,
             checksumOk ? Palette.dim : Palette.accent, 0, -90);
-        button(panel, '返回', 260, 90, 0, -170, () => this.onExit(), Palette.accent);
+        // 1b-13 遗留：模拟器上「返回」点击命中不稳——加大点击区（260×90 → 300×110）并上移远离面板底边，
+        // 真机级验证在 demo 复验用 adb 实测坐标后再校
+        button(panel, '返回', 300, 110, 0, -160, () => this.onExit(), Palette.accent);
     }
 }
 

@@ -33,6 +33,44 @@ export interface OrderInfo {
 /** VIP 状态（服务端 /api/vip/state，若未下发则 VIP 页隐藏权益区）。 */
 export interface VipState { vipLevel: number; vipExp: number; expireAt?: string }
 
+
+/** 权益行（服务端 /api/commercial/benefits）：一行 = 一份可领取的权益。 */
+export interface BenefitItem {
+    template: 'FIRST_RECHARGE' | 'MONTH_CARD_DAILY' | 'FUND_TIER' | 'VIP_BENEFIT' | 'GIFT_CLAIM' | string;
+    refId: number;
+    /** 档位：FUND_TIER = 第几档；VIP_BENEFIT = VIP 等级；其它模板为 0。 */
+    tier: number;
+    dropId: number;
+    needLevel: number;
+    needVipLevel: number;
+    /** A = 账号维度（首充），P = 玩家维度。 */
+    scope: string;
+    startAt?: string;
+    endAt?: string;
+    /** CLAIMABLE = 可领；CLAIMED = 已领（今日/终身已领按模板定）；LOCKED = 条件未满足。 */
+    status: 'CLAIMABLE' | 'CLAIMED' | 'LOCKED' | string;
+    /** 锁定原因（服务端文案，直接展示）。 */
+    reason?: string;
+    /** 领取键：服务端拼好的唯一标识（FUND_TIER 含档位，GIFT_CLAIM 含期号）。 */
+    claimKey?: string;
+}
+export interface BenefitList { items: BenefitItem[] }
+
+export interface BenefitClaimResult {
+    template: string; status: string;
+    rewards?: { key: string; count: number }[];
+    balances?: Record<string, number>;
+}
+
+/** 权益模板 → 展示名。 */
+export const BENEFIT_NAME: Record<string, string> = {
+    FIRST_RECHARGE: '首充礼包',
+    MONTH_CARD_DAILY: '月卡 · 每日领取',
+    FUND_TIER: '成长基金',
+    VIP_BENEFIT: 'VIP 权益',
+    GIFT_CLAIM: '限时礼包',
+};
+
 const yuan = (fen: number): string => (fen % 100 === 0 ? `${fen / 100}` : (fen / 100).toFixed(2));
 
 export const commerceApi = {
@@ -43,6 +81,12 @@ export const commerceApi = {
     /** 联调用：创建订单（不接支付 SDK；支付开关打开后由服务端返回支付参数）。 */
     createOrder: (commodityId: number): Promise<OrderInfo> =>
         HttpClient.post<OrderInfo>('/api/commercial/order', { rid: nextRid(), commodityId }),
+    benefits: (): Promise<BenefitList> =>
+        HttpClient.get<BenefitList>('/api/commercial/benefits').catch(() => ({ items: [] } as BenefitList)),
+    /** 领权益。FUND_TIER 带 tier，VIP 多档带 tier，GIFT_CLAIM 带 refId（期号）。 */
+    claimBenefit: (template: string, tier = 0, refId = 0): Promise<BenefitClaimResult> =>
+        HttpClient.post<BenefitClaimResult>('/api/commercial/claim',
+            { rid: nextRid(), template, tier, refId }),
 };
 
 export const fmtYuan = yuan;

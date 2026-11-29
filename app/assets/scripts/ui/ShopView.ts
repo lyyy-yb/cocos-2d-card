@@ -1,5 +1,6 @@
 import { EventTouch, Node } from 'cc';
 import { Commodity, TYPE_NAME, commerceApi, fmtYuan } from '../net/CommerceApi';
+import { uiManager } from './framework/UIManager';
 import { label, Palette, rect } from './Ui';
 
 /**
@@ -27,6 +28,15 @@ export class ShopView {
         }
         label(this.root, '商城', 40, Palette.gold, 0, 420);
 
+        // 福利中心入口（波 3c）：首充/月卡每日领/成长基金/VIP 权益/限时礼包——
+        // 「买」在商城，「领已买的」在权益中心，两层分开。
+        const welfare = rect(this.root, 150, 56, Palette.panelLight, 240, 420, 'btn:welfare');
+        label(welfare, '福利中心', 22, Palette.text);
+        welfare.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            uiManager.open('benefits', {}).catch((err) => uiManager.toast((err as Error).message));
+        });
+
         const groups: [string, string][] = [
             ['FIRST_RECHARGE', '首充特惠（账号限购一次）'],
             ['RECHARGE', '充值'],
@@ -41,7 +51,6 @@ export class ShopView {
             label(this.root, name, 26, Palette.gold, -330, y - 30);
             group.forEach((c, i) => {
                 const card = rect(this.root, 300, 96, Palette.panelLight, -170 + (i % 2) * 340, y - Math.floor(i / 2) * 110);
-                card.getComponent(UITransform)?.setContentSize(300, 96);
                 label(card, fmtYuan(c.price) + ' 元', 26, Palette.gold, -110, 24);
                 label(card, TYPE_NAME[c.type] + (c.vipLevel ? ` VIP${c.vipLevel}` : '')
                     + (c.days ? ` · ${c.days}天` : ''), 16, Palette.dim, -110, -14);
