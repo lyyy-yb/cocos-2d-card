@@ -10,6 +10,7 @@ import { TaskView } from './TaskView';
 import { RankView } from './RankView';
 import { ArenaSettleView } from './ArenaSettleView';
 import { MailView } from './MailView';
+import { ShopView } from './ShopView';
 import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
@@ -187,6 +188,16 @@ export class App {
             cache: 'none',
             build: (root) => {
                 const v = new ArenaSettleView(root);
+                v.attachRoot(root);
+                v.render();
+                return v;
+            },
+        });
+        uiManager.register('shop', {
+            layer: 'full',
+            cache: 'none',
+            build: (root) => {
+                const v = new ShopView(root);
                 v.attachRoot(root);
                 v.render();
                 return v;
