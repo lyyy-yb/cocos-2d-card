@@ -1,5 +1,6 @@
 import { HttpClient, nextRid } from './HttpClient';
 import { viaWsOrRest } from './GameApi';
+import { Cmd } from './protocol/Cmd';
 
 /**
  * 波 1 玩法接口（副本 / 试炼塔 / 世界 Boss / 每日任务 / 成就 / 签到）。

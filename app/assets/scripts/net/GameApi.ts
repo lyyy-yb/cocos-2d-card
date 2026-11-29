@@ -236,7 +236,7 @@ export const Session = {
  * WS 迁移规则：只有 {@link canUseWs} 判定“已连接 + 服务端已迁移”才走 WS；
  * 否则必须走 REST。不要只看 `protoWs.connected`——proto 有 message 不代表网关已接。
  */
-function viaWsOrRest<T>(cmd: number, body: unknown, rest: () => Promise<T>): Promise<T> {
+export function viaWsOrRest<T>(cmd: number, body: unknown, rest: () => Promise<T>): Promise<T> {
     if (canUseWs(cmd)) {
         return protoWs.request<T>(cmd, body);
     }
