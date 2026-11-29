@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-29T09:23:11.639Z",
-  "ok": true,
+  "checkedAt": "2026-11-29T10:42:09.327Z",
+  "ok": false,
   "results": [
     {
       "name": "checksum",
       "script": "lab/runners/checksum/checksum-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 279,
+      "durationMs": 315,
       "tail": [
         "[checksum] OK   win-v1.json BR_DUMP_0",
         "[checksum] 跨语言对拍 status=0",
@@ -19,7 +19,7 @@
       "script": "lab/runners/negative/negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 120,
+      "durationMs": 135,
       "tail": [
         "[negative] OK   字段顺序反转",
         "[negative] OK   原样本仍然通过",
@@ -31,7 +31,7 @@
       "script": "lab/runners/parity/parity-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 290,
+      "durationMs": 359,
       "tail": [
         "[parity] OK   1014 AUTH_LOGOUT",
         "[parity] OK   50100 REST-only cmd 走 WS 必须 50100",
@@ -43,7 +43,7 @@
       "script": "lab/runners/replay/replay-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 129,
+      "durationMs": 135,
       "tail": [
         "[replay] OK   wave1-world-boss-v2.json checksumOk=true skillCasts=13 end=true v2",
         "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
@@ -55,9 +55,9 @@
       "script": "lab/runners/performance/performance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 166,
+      "durationMs": 180,
       "tail": [
-        "[performance] checksum avg=0.0851ms p95=0.2284ms n=550",
+        "[performance] checksum avg=0.09ms p95=0.2656ms n=550",
         "[performance] 客户端数据 verdict=FAIL:fps,p95FrameMs；服务端 bench 文件=0",
         "[performance] 报告 lab\\reports\\latest\\performance.json"
       ]
@@ -67,7 +67,7 @@
       "script": "lab/runners/release/release-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 201,
+      "durationMs": 220,
       "tail": [
         "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
         "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",
@@ -79,7 +79,7 @@
       "script": "lab/runners/wave1-balance/wave1-balance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 81,
+      "durationMs": 92,
       "tail": [
         "[wave1-balance] OK   Boss 3 阶段数",
         "[wave1-balance] OK   Boss 3 阶段阈值递减",
@@ -91,7 +91,7 @@
       "script": "lab/runners/check-wave2-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 78,
+      "durationMs": 91,
       "tail": [
         "[波2内容][OK] arena 1 / mail 3 / rank 4，term 类型、drop 引用、赛季与机器人参数全部通过"
       ]
@@ -101,7 +101,7 @@
       "script": "lab/runners/wave2-negative/wave2-negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 83,
+      "durationMs": 92,
       "tail": [
         "[wave2-negative] OK   mail.claim.replay 契约级用例通过",
         "[wave2-negative] OK   rank.season.reset 契约级用例通过",
@@ -111,13 +111,37 @@
     {
       "name": "check-wave2b-content",
       "script": "lab/runners/check-wave2b-content.cjs",
-      "ok": true,
-      "status": 0,
-      "durationMs": 83,
+      "ok": false,
+      "status": 1,
+      "durationMs": 95,
       "tail": [
         "[波2b] OK   赛季奖励档位 drop 对齐",
         "[波2b] OK   赛季奖励档位词条可解析",
         "[波2b] 报告 lab\\reports\\latest\\check-wave2b-content.json"
+      ]
+    },
+    {
+      "name": "check-wave25-plan",
+      "script": "lab/runners/check-wave25-plan.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 98,
+      "tail": [
+        "[波2.5规划] OK   ART-STYLE §5.2 含新号段角色",
+        "[波2.5规划] OK   ART-STYLE §5.3 含新技能",
+        "[波2.5规划] 全部通过"
+      ]
+    },
+    {
+      "name": "check-wave3-content",
+      "script": "lab/runners/check-wave3-content.cjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 97,
+      "tail": [
+        "[波3] OK   负向 commercial.order.payment-disabled 声明了防重复不变量",
+        "[波3] OK   负向 commercial.order.payment-disabled relatedConfig 字段存在",
+        "[波3] 报告 lab\\reports\\latest\\check-wave3-content.json"
       ]
     }
   ],

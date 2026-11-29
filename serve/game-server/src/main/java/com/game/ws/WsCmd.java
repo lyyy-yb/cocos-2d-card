@@ -111,7 +111,14 @@ public final class WsCmd {
     /** 波 2 邮件与公告（mail）号段：1220~1229。 */
     public static final int MAIL_BASE = 1220;
 
+    // ---------------------------------------------------------------- 波 3（阶段 2 波 3）
+    // 2026-11-29 追加：商业化（commercial）与活动框架（activity）的号段。
+    // 号段按域分，每段 10 个、域内留空位（见 doc/reports/0a-5-cmd-分配表.md）。
 
+    /** 波 3 商业化号段：1230~1239（商品 1230 / 下单 1231 / 模拟发货 1232 / 我的订单 1233）。 */
+    public static final int COMMERCIAL_BASE = 1230;
+    /** 波 3 活动框架号段：1240~1249（活动列表 1240 / 领奖 1241）。 */
+    public static final int ACTIVITY_BASE = 1240;
 
     public static final int PUSH_SESSION_KICKED = 10001;
     public static final int PUSH_SESSION_EXPIRED = 10002;

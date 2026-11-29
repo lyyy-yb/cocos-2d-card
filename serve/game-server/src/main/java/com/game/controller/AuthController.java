@@ -71,8 +71,11 @@ public class AuthController {
                     "请提供 phone，或把 guest 设为 true 走游客登录");
         }
         long serverId = serverObj instanceof Number n ? n.longValue() : 1L;
+        // 安装级设备号：游客登录带上它 → 同一设备复用同一个游客账号（手机号登录忽略它）
+        Object deviceObj = req.get("deviceId");
 
-        return auth.login(phoneObj == null ? null : String.valueOf(phoneObj), serverId, guest);
+        return auth.login(phoneObj == null ? null : String.valueOf(phoneObj), serverId, guest,
+                deviceObj == null ? null : String.valueOf(deviceObj));
     }
 
     /**

@@ -163,6 +163,13 @@ for (const row of boss.rows) {
   if (!MONSTER_IDS.has(row.roleId)) errors.push(`worldBoss id=${row.id}: roleId=${row.roleId} 不是怪物`);
 }
 
+// 签到口径裁决（2c-wave25）：signin 走自然日 00:00、每日任务走 05:00 周期。
+// 内容侧选「每日任务不添加 SIGNIN 条件」，让两条周期互不相交；服务端保留 SIGNIN 映射但表内不用。
+// 若哪天要给每日任务加 SIGNIN，必须先把签到切到 05:00，否则 00:00~05:00 会出现「已签到但今日任务不算」。
+for (const row of load('daily-task.json').rows) {
+  if (row.cond === 'SIGNIN') errors.push(`daily-task id=${row.id}: cond=SIGNIN 与签到自然日口径冲突`);
+}
+
 if (errors.length) {
   console.error('[波1内容][FAIL] ' + errors.length + ' 个问题：');
   errors.slice(0, 30).forEach((e) => console.error('  ' + e));

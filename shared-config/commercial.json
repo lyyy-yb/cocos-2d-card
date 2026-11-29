@@ -1,0 +1,23 @@
+{
+  "table": "commercial",
+  "note": "波3商业化权威商品表。服务端优先读本表，读不到才回落 jar 内 wave3/commercial.json。price 单位分；currency 本轮仅 CNY；dropId 引用 drop.json；limit=0 表示不限购。支付总开关 const.payment.enabled=0 默认关，关闭期间游戏完整可玩。id 1~7 与 provisional 锚点逐字段一致（仅补真实 nameTerm）；8~17 为波3扩容。周卡/成长基金因冻结 schema 只有 5 类，暂以 GIFT_PACK + days 元数据表达，详见 doc/contracts/wave3-commerce-content-review.md。",
+  "rows": [
+    { "id": 1, "type": "FIRST_RECHARGE", "nameTerm": 18701, "price": 600, "currency": "CNY", "dropId": 9911, "limit": 1, "vipLevel": 0, "days": 0 },
+    { "id": 2, "type": "RECHARGE", "nameTerm": 18702, "price": 600, "currency": "CNY", "dropId": 9911, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 3, "type": "RECHARGE", "nameTerm": 18703, "price": 3000, "currency": "CNY", "dropId": 9913, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 4, "type": "RECHARGE", "nameTerm": 18704, "price": 9800, "currency": "CNY", "dropId": 9916, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 5, "type": "MONTH_CARD", "nameTerm": 18705, "price": 3000, "currency": "CNY", "dropId": 9913, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 6, "type": "GIFT_PACK", "nameTerm": 18706, "price": 1000, "currency": "CNY", "dropId": 9912, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 7, "type": "VIP", "nameTerm": 18707, "price": 9800, "currency": "CNY", "dropId": 9916, "limit": 0, "vipLevel": 1, "days": 30 },
+    { "id": 8, "type": "RECHARGE", "nameTerm": 18708, "price": 19800, "currency": "CNY", "dropId": 9920, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 9, "type": "RECHARGE", "nameTerm": 18709, "price": 32800, "currency": "CNY", "dropId": 9921, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 10, "type": "RECHARGE", "nameTerm": 18710, "price": 64800, "currency": "CNY", "dropId": 9922, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 11, "type": "GIFT_PACK", "nameTerm": 18711, "price": 1200, "currency": "CNY", "dropId": 9923, "limit": 0, "vipLevel": 0, "days": 7 },
+    { "id": 12, "type": "GIFT_PACK", "nameTerm": 18712, "price": 3000, "currency": "CNY", "dropId": 9924, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 13, "type": "GIFT_PACK", "nameTerm": 18713, "price": 6800, "currency": "CNY", "dropId": 9925, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 14, "type": "GIFT_PACK", "nameTerm": 18714, "price": 1800, "currency": "CNY", "dropId": 9926, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 15, "type": "GIFT_PACK", "nameTerm": 18715, "price": 4800, "currency": "CNY", "dropId": 9927, "limit": 0, "vipLevel": 0, "days": 0 },
+    { "id": 16, "type": "VIP", "nameTerm": 18716, "price": 19800, "currency": "CNY", "dropId": 9928, "limit": 0, "vipLevel": 2, "days": 30 },
+    { "id": 17, "type": "VIP", "nameTerm": 18717, "price": 32800, "currency": "CNY", "dropId": 9929, "limit": 0, "vipLevel": 3, "days": 30 }
+  ]
+}

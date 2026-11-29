@@ -45,6 +45,19 @@ import org.springframework.transaction.annotation.Transactional;
  * 有行且 makeup=1 = 补签，有行且 makeup=0 = 正常签到，没有行 = 漏签——
  * 光看 {@code signin_record} 的 {@code sign_days} 分不出这三者。
  *
+ * <p><b>两套口径并存，各司其职</b>（本轮明确写死，别处不要另立一套）：
+ * <ul>
+ *   <li><b>签到面板 = 自然日历</b>：{@code period} 列是自然月 {@code yyyy-MM}，
+ *       「今天签没签」按自然日判（{@link #signedToday}）。玩家的心智是「今天签了没」，
+ *       改它会牵动补签（只能补昨天）与跨月补签（自然月边界），
+ *       收益远小于风险，所以<b>不动</b>。</li>
+ *   <li><b>每日任务的 SIGNIN 条件 = 周期窗口</b>：每日任务的周期按 05:00 切
+ *       （见 {@code com.game.wave1.daily.DailyPeriod}），00:00~05:00 之间
+ *       签到记在自然日 D、而每日任务此刻属 D−1 周期，两个口径错开 5 小时。
+ *       所以任务侧改用 {@link #signedSince}：按「{@code sign_date} ≥ 周期起点」判，
+ *       <b>不按自然日今天</b>。详见该方法。</li>
+ * </ul>
+ *
  * <p><b>「今天是否已签到」的判定</b>靠条件更新（{@code WHERE last_day <> 今天}）
  * 看影响行数，与「先查再插」相比不会在并发下签两次；
  * 主键 {@code (player_id, period)} 又保证一个月只有一行。
@@ -321,12 +334,62 @@ public class SigninService {
     }
 
     /**
-     * 今天是否已签到。每日任务的 {@code SIGNIN} 类任务进度走这里——
-     * 「今天签没签」只有一个真相来源，就是 {@code signin_record}。
+     * 今天是否已签到（<b>自然日口径</b>）。
+     *
+     * <p>签到面板用这个：玩家心智是「今天签了没」，面板就按自然日历回答。
+     *
+     * <p>每日任务的 {@code SIGNIN} 条件<b>不用这个</b>，用 {@link #signedSince}：
+     * 每日任务的周期按 05:00 切（见 {@code DailyPeriod}），
+     * 00:00~05:00 之间「自然日今天」是 D，而每日任务此刻属 D−1 周期——
+     * 两个口径错开 5 小时，同一件事会算出两个答案。
+     *
+     * @param playerId 玩家
+     * @return true = 自然日今天签过
      */
     public boolean signedToday(long playerId) {
         Row r = row(playerId, Wave1Time.monthPeriod());
         return r != null && today().equals(r.lastDay);
+    }
+
+    /**
+     * <b>本周期内是否签过</b>（每日任务的 {@code SIGNIN} 条件用这个口径）。
+     *
+     * <p><b>判据：{@code signin_day_record.sign_date >= 周期起点日期}</b>，
+     * <b>不是</b>「自然日今天签没签」。理由：
+     *
+     * <ul>
+     *   <li><b>不冲突</b>：签到面板按自然日历（今天签了没），每日任务按周期窗口
+     *       （这个周期内签过没）。00:00~05:00 之间签到记在自然日 D，
+     *       而此刻每日任务属 D−1 周期——用周期窗口判，D 的那次签到<b>正好落在 D−1 周期里</b>
+     *       （{@code sign_date=D >= 周期起点 D−1}），两边不打架。</li>
+     *   <li><b>不把上一个周期的签到算进来</b>：上一周期签的 {@code sign_date} 小于本周期起点，
+     *       判据不成立，进度为 0。</li>
+     *   <li><b>真相只有一份</b>：{@code signin_day_record} 是逐日明细，
+     *       正常签到与补签都写在这里；不看 {@code signin_record.last_day}，
+     *       免得「补签昨天」在自然日口径下被算成「今天签了」。</li>
+     * </ul>
+     *
+     * <p><b>粒度说明</b>：{@code sign_date} 是<b>自然日</b>，周期起点也是<b>日期</b>
+     * （周期标签就是周期起始那一天），两者同为 {@code yyyy-MM-dd}，可直接按字符串比较。
+     * 边界情形：某次签到发生在 04:59，它的 {@code sign_date} 是那一天，
+     * 而那一刻的周期还是前一天——这条签到会同时落在「前一天周期」和「当天周期」，
+     * 因为按天粒度无法区分同一天的两次切分。要精确到时刻只能用
+     * {@code signin_day_record.created_at}，但那会把「补签」（补的是昨天、记录写在今天）
+     * 算进今天，与「这天签没签」不是一回事，故不采用。
+     *
+     * @param playerId       玩家
+     * @param periodStartDate 周期起点日期（{@code yyyy-MM-dd}，即周期标签本身）
+     * @return true = 本周期内签过（正常签到与补签都看；补签按<b>被补的那一天</b>落点，
+     *         所以「补昨天」在昨天的那个周期里算、在今天这个周期里不算）
+     */
+    public boolean signedSince(long playerId, String periodStartDate) {
+        if (periodStartDate == null || periodStartDate.isBlank()) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "周期起点不能为空");
+        }
+        Integer n = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM signin_day_record WHERE player_id = ? AND sign_date >= ?",
+                Integer.class, playerId, periodStartDate);
+        return n != null && n > 0;
     }
 
     /**

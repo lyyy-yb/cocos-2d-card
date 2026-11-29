@@ -166,25 +166,33 @@ class SharedConfigTest {
                         + "（删表或改 id 后忘了清词条）");
     }
 
-    /** 波 1/2 内容表里实际被引用的词条 id；ConfigLoader 加载新表后可删除本方法。 */
+    /**
+     * 波 1/2/3 内容表里实际被引用的词条 id。
+     *
+     * <p>不再硬编码文件名（波 3 加 commercial/activity 时又漏了一次）：
+     * 扫 shared-config 下<b>全部</b> json，跳过词条表自身、版本表与草案表。
+     * ConfigLoader 真正加载这些表后可删除本方法。
+     */
     private static Set<Integer> waveContentTermRefs() {
-        String[] files = {"dungeon.json", "tower.json", "world-boss.json", "daily-task.json",
-                "activity-box.json", "achievement.json", "signin.json", "seven-day.json",
-                "arena.json", "mail.json", "rank.json"};
         Pattern ref = Pattern.compile("\"(?:nameTerm|descTerm|bodyTerm|termId|titleTerm|iconTerm)\"\\s*:\\s*(\\d+)");
         Set<Integer> used = new TreeSet<>();
-        for (String file : files) {
-            Path p = configDir().resolve(file);
-            if (!Files.exists(p)) {
+        java.io.File dir = configDir().toFile();
+        java.io.File[] files = dir == null ? null : dir.listFiles((d, n) -> n.endsWith(".json"));
+        if (files == null) {
+            return used;
+        }
+        for (java.io.File f : files) {
+            String name = f.getName();
+            if (name.equals("term.json") || name.startsWith("version") || name.contains("proposal")) {
                 continue;
             }
             try {
-                Matcher m = ref.matcher(Files.readString(p));
+                Matcher m = ref.matcher(Files.readString(f.toPath()));
                 while (m.find()) {
                     used.add(Integer.parseInt(m.group(1)));
                 }
             } catch (java.io.IOException e) {
-                throw new AssertionError("读取波 1 内容表失败：" + file, e);
+                throw new AssertionError("读内容表失败：" + name, e);
             }
         }
         return used;
