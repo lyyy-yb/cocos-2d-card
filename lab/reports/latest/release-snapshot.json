@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-11-29T14:45:20.562Z",
+  "checkedAt": "2026-11-29T23:06:57.000Z",
   "ok": true,
   "candidate": {
-    "commit": "2f5f2e0bdfc0f64d441aae1289ee756ca9e73f21",
-    "branch": "2c-wave3c",
+    "commit": "21fedd2f8260e30497d0179a81c9e0e9ccd02d88",
+    "branch": "main",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
     "sqlVersion": 24
@@ -19,13 +19,13 @@
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-29T14:45:19.208Z",
+      "checkedAt": "2026-11-29T23:06:56.184Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-29T14:45:19.410Z",
+      "checkedAt": "2026-11-29T23:06:56.335Z",
       "missing": false
     },
     {
@@ -37,7 +37,7 @@
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-29T14:45:20.050Z",
+      "checkedAt": "2026-11-29T23:06:56.610Z",
       "missing": false
     },
     {

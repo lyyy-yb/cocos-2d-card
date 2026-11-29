@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T13:22:53.144Z",
+  "generatedAt": "2026-11-29T23:07:16.859Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "7822ad5",
+  "baselineCommit": "21fedd2",
   "baselineRef": "main",
   "configVersion": "0.20.0",
   "files": [
@@ -176,8 +176,8 @@
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/net/codec/Codec.ts",
-      "sha256": "42f70fd53b404f5901cff7cec012a8aadb0f19f95b8bcf5e84939fa09c4c9105",
-      "bytes": 26617
+      "sha256": "9f1c0fa33ebd6c58cb8d0829499560b5055512d868297602f295a684453cbd84",
+      "bytes": 26653
     },
     {
       "kind": "client-contract",
@@ -200,8 +200,8 @@
     {
       "kind": "version",
       "path": "shared-config/version.json",
-      "sha256": "18003dba3be6ebe94e941bca88f978afb8fffe69e92ea02ca65c72c1ada24cb4",
-      "bytes": 2144
+      "sha256": "bb1083b0cf365d21a6dabe5a032b11f7ef99ee8ea456038de6afe7e671a8c8e0",
+      "bytes": 2459
     }
   ]
 }
