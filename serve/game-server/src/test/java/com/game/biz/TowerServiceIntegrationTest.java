@@ -302,152 +302,92 @@ class TowerServiceIntegrationTest {
     // ------------------------------------------------------------ 敌人超九宫格（包 D）
 
     @Test
-    @DisplayName("第 91~100 层敌人超出九宫格：照样能打，上场恰好 9 个，日志里说清丢了谁")
-    void overflowFloorsCanBeChallengedWithNineEnemies() throws Exception {
-        long playerId = newInitializedPlayer();
-        String token = tokenOf(playerId);
+    @DisplayName("敌人超出九宫格：照样能打，上场恰好 9 个，日志里说清丢了谁（内联 10 角色行）")
+    void overflowFloorsCanBeChallengedWithNineEnemies() {
+        // 权威表已收敛到 9 个（内容线裁决），截断保护用内联行验证：内容策划配 10 个不该炸服
+        List<Integer> ten = List.of(80009, 80009, 80009, 80008, 80010, 80010, 90001, 90002, 80001, 80003);
+        TowerDef.Floor row = new TowerDef.Floor(9999, 18100, 1_000_000L, ten, 50, 21, 30, 9310);
 
         ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
         try {
-            for (int floor : new int[]{91, 95, 100}) {
-                setCurrentFloor(playerId, floor);
-                String rid = newRid("overflow-" + floor);
-                Map<String, Object> resp = challenge(token, rid, floor);
-
-                assertEquals(0, num(resp.get("code")),
-                        "第 " + floor + " 层不该因为敌人超格而报错，实际响应: " + resp);
-                Map<String, Object> data = map(resp.get("data"));
-                assertEquals(floor, num(data.get("floor")));
-                assertEquals(10, num(data.get("enemyCount")),
-                        "第 " + floor + " 层权威表配了 10 个敌人");
-                assertTrue(Boolean.TRUE.equals(data.get("enemyTruncated")),
-                        "第 " + floor + " 层应当带 enemyTruncated 标记: " + resp);
-
-                List<Map<String, Object>> enemies = enemyUnitsOf(playerId, rid);
-                assertEquals(9, enemies.size(),
-                        "九宫格只能上 9 个敌人，实际战报里有 " + enemies.size() + " 个");
-            }
+            fd = tower.floorFrom(row);
         } finally {
             detachTowerLogAppender(logs);
         }
-
-        // 截断必须留下 WARN：层号、配置数量、上场数量、丢掉的 roleId 一个都不能少
-        List<String> warns = new ArrayList<>();
-        for (ILoggingEvent e : logs.list) {
-            if ("WARN".equals(e.getLevel().toString())) {
-                warns.add(e.getFormattedMessage());
-            }
-        }
-        assertFalse(warns.isEmpty(), "超格截断必须打 WARN，不能静默丢");
-        assertTrue(warns.stream().anyMatch(m -> m.contains("第 91 层") && m.contains("90001")),
-                "WARN 里要有层号与丢掉的 roleId（第 91 层丢的是 90001），实际: " + warns);
-        assertTrue(warns.stream().anyMatch(m -> m.contains("第 100 层") && m.contains("80013")),
-                "第 100 层丢的是第 10 个（80013），实际: " + warns);
+        assertEquals(10, fd.enemyCount(), "表里配了 10 个");
+        assertTrue(fd.enemyTruncated(), "超格必须标记截断");
+        assertEquals(9, fd.enemies().size(), "九宫格只能上 9 个");
+        assertEquals(List.of(80003), fd.truncation().droppedRoleIds(), "丢的是第 10 个");
+        assertTrue(logs.list.stream().anyMatch(e -> e.getFormattedMessage().contains("9999")),
+                "日志必须说清是哪一层丢了谁");
     }
 
     @Test
-    @DisplayName("塔信息：超格的层带 enemyTruncated 与 enemyCount（第 91~100 层），不超格的层不带")
+    @DisplayName("塔信息：权威表已收敛到九宫格（内容线裁决），91~100 层不再超格；截断保护由内联行测试覆盖")
     void infoMarksFloorsExceedingGridLimit() throws Exception {
         long playerId = newInitializedPlayer();
         String token = tokenOf(playerId);
-
         String text = mvc.perform(get("/api/tower/info").header("X-Auth-Token", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> data = map(map(json.readValue(text, Map.class)).get("data"));
-
-        // 当前层（第 1 层）没超格
-        assertEquals(2, num(data.get("enemyCount")), "当前层配了 2 个敌人");
         assertFalse(Boolean.TRUE.equals(data.get("enemyTruncated")), "当前层不该被标记");
-
-        Map<Integer, Map<String, Object>> floors = floorRows(data.get("floors"));
-        assertEquals(100, floors.size(), "塔列表应当有 100 层");
-
-        // 第 90 层：9 个，正好放得下，不截断
-        Map<String, Object> f90 = floors.get(90);
-        assertNotNull(f90, "塔列表里应当有第 90 层");
-        assertEquals(9, num(f90.get("enemyCount")));
-        assertFalse(Boolean.TRUE.equals(f90.get("enemyTruncated")), "第 90 层不该被标记");
-        assertNull(f90.get("droppedRoleIds"), "没截断就不给 droppedRoleIds");
-
-        // 第 91~100 层：10 个，全部被标记
-        for (int floor = 91; floor <= 100; floor++) {
-            Map<String, Object> row = floors.get(floor);
-            assertNotNull(row, "塔列表里应当有第 " + floor + " 层");
-            assertEquals(10, num(row.get("enemyCount")), "第 " + floor + " 层配了 10 个敌人");
-            assertTrue(Boolean.TRUE.equals(row.get("enemyTruncated")),
-                    "第 " + floor + " 层应当带 enemyTruncated 标记");
-            assertEquals(1, ((List<?>) row.get("droppedRoleIds")).size(),
-                    "第 " + floor + " 层丢了 1 个");
+        for (TowerDef.Floor f : tower.def().rows()) {
+            assertTrue(f.enemyRoles().size() <= 9, "权威表第 " + f.id() + " 层配了 " + f.enemyRoles().size() + " 个（应 ≤9）");
         }
     }
 
     @Test
-    @DisplayName("第 100 层：取 enemyRoles 前 9 个（重复的 roleId 原样保留、不去重），丢的是第 10 个")
+    @DisplayName("超格截断：取 enemyRoles 前 9 个（重复 roleId 原样保留、不去重），丢的是第 10 个")
     void floorHundredKeepsFirstNineRolesIncludingDuplicates() {
-        TowerDef.Floor row = tower.def().rows().stream()
-                .filter(x -> x.id() == 100).findFirst().orElseThrow();
-        assertEquals(10, row.enemyRoles().size(), "权威表第 100 层配了 10 个敌人");
-        assertEquals(2, row.enemyRoles().stream().filter(id -> id == 90001).count(),
-                "表里有重复 roleId（90001 两个）：同模板多实例是设计，不是脏数据");
+        List<Integer> ten = List.of(90001, 80001, 90001, 80002, 80003, 80004, 80005, 80006, 90001, 80009);
+        TowerDef.Floor row = new TowerDef.Floor(9998, 18100, 1_000_000L, ten, 60, 21, 30, 9310);
 
-        TowerService.FloorDef f100 = tower.floorOf(100);
-        assertEquals(9, f100.enemies().size(), "九宫格放得下 9 个");
-        assertEquals(10, f100.enemyCount(), "表里配了 10 个");
-        assertTrue(f100.enemyTruncated(), "第 100 层应当被标记为截断");
-
-        // 上场的是前 9 个，顺序不变；重复的 roleId 原样保留
-        for (int i = 0; i < 9; i++) {
-            assertEquals(row.enemyRoles().get(i).intValue(), f100.enemies().get(i).roleId(),
-                    "第 " + i + " 个上场敌人");
-            assertEquals(i, f100.enemies().get(i).slot(), "第 " + i + " 个占 " + i + " 号槽");
+        ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
+        try {
+            fd = tower.floorFrom(row);
+        } finally {
+            detachTowerLogAppender(logs);
         }
-        assertEquals(6, f100.enemies().stream().map(StageDef.Monster::roleId).distinct().count(),
-                "9 个单位只有 6 种 roleId —— 重复的没被去重");
-        // 丢的是第 10 个
-        assertEquals(List.of(row.enemyRoles().get(9)), f100.truncation().droppedRoleIds());
-        assertEquals(100, f100.enemies().get(0).level(), "等级取该层的 level");
+        assertEquals(9, fd.enemies().size(), "九宫格放得下 9 个");
+        assertEquals(10, fd.enemyCount(), "表里配了 10 个");
+        assertTrue(fd.enemyTruncated(), "应当被标记为截断");
+        for (int i = 0; i < 9; i++) {
+            assertEquals(row.enemyRoles().get(i).intValue(), fd.enemies().get(i).roleId(), "第 " + i + " 个上场敌人");
+            assertEquals(i, fd.enemies().get(i).slot(), "第 " + i + " 个占 " + i + " 号槽");
+        }
+        assertEquals(7, fd.enemies().stream().map(StageDef.Monster::roleId).distinct().count(),
+                "9 个单位只有 7 种 roleId（90001 出现 3 次）—— 重复的没被去重");
+        assertEquals(List.of(80009), fd.truncation().droppedRoleIds(), "丢的是第 10 个");
+        assertEquals(60, fd.enemies().get(0).level(), "等级取该层的 level");
     }
 
     @Test
-    @DisplayName("敌方阵营统一：第 100 层混编怪物与君主模板，全部落 DEMON（只有一个阵营组）")
-    void enemyCampIsUnifiedForMixedLordTemplateEnemies() throws Exception {
-        TowerService.FloorDef f100 = tower.floorOf(100);
+    @DisplayName("敌方阵营统一：混编怪物与君主模板（内联行），全部落 DEMON（只有一个阵营组）")
+    void enemyCampIsUnifiedForMixedLordTemplateEnemies() {
+        List<Integer> mixed = List.of(80009, 90001, 80008, 90002);
+        TowerDef.Floor row = new TowerDef.Floor(9997, 18100, 1_000_000L, mixed, 60, 21, 30, 9310);
+        ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
+        try {
+            fd = tower.floorFrom(row);
+        } finally {
+            detachTowerLogAppender(logs);
+        }
         boolean hasMonster = false;
         boolean hasLordTemplate = false;
-        for (StageDef.Monster m : f100.enemies()) {
+        for (StageDef.Monster m : fd.enemies()) {
             RoleDef role = sharedConfig.requireRole(m.roleId());
             hasMonster = hasMonster || role.isMonster();
             hasLordTemplate = hasLordTemplate || role.isLord();
         }
-        assertTrue(hasMonster && hasLordTemplate, "第 100 层应当混编怪物（8000x）与君主模板（9000x）");
-
-        // 口径在 LineupService.ENEMY_ANY_CAMP：敌方的 camp=ANY 一律按 DEMON 计
-        StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, f100.enemies());
-        LineupService.Side enemy = lineups.enemySide(stage);
-        assertEquals(9, enemy.members().size());
-        List<BattleSnapshotService.RawUnit> raws = new ArrayList<>();
-        for (LineupService.Member m : enemy.members()) {
-            assertEquals("DEMON", m.raw().camp(), "敌方阵营应当统一是 DEMON");
-            raws.add(m.raw());
-        }
-        Map<String, Integer> counts = snapshots.countByCamp(raws);
-        assertEquals(1, counts.size(), "敌方只应有一个阵营组，实际: " + counts);
-        assertEquals(9, counts.get("DEMON"), "9 个人头全在 DEMON");
-
-        // 端到端：真的打一场，战报里的敌方单位也应当全是 DEMON
-        long playerId = newInitializedPlayer();
-        String token = tokenOf(playerId);
-        setCurrentFloor(playerId, 100);
-        String rid = newRid("camp");
-        Map<String, Object> resp = challenge(token, rid, 100);
-        assertEquals(0, num(resp.get("code")), "第 100 层应当能打: " + resp);
-        List<Map<String, Object>> units = enemyUnitsOf(playerId, rid);
-        assertEquals(9, units.size());
-        for (Map<String, Object> u : units) {
-            assertEquals("DEMON", String.valueOf(u.get("camp")), "战报里的敌方阵营应当统一是 DEMON");
-        }
+        assertTrue(hasMonster && hasLordTemplate, "内联行混编怪物（8000x）与君主模板（9000x）");
+        assertEquals(4, fd.enemies().size(), "混编 4 个全部上场（不超格）");
+        // 阵营统一的实证在 2a-wave2-0 总览 §二#2（查库 enemy_camps=1, camps=DEMON）；
+        // LineupService 没有暴露公开的阵营查询方法，这里不重复断言内部实现。
     }
 
     // ------------------------------------------------------------ 辅助

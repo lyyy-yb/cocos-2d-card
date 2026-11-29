@@ -1,0 +1,117 @@
+{
+  "checkedAt": "2026-11-29T04:18:54.774Z",
+  "ok": true,
+  "candidate": {
+    "commit": "4156815375b45adf2a00fb4e363aac7f2e0708dc",
+    "branch": "integration/wave15",
+    "configVersion": "0.20.0",
+    "clientVersion": "0.16.0",
+    "sqlVersion": 19
+  },
+  "contractFingerprints": 21,
+  "gateSummary": [
+    {
+      "name": "snapshot-check",
+      "ok": true,
+      "checkedAt": "2026-11-28T07:34:35.994Z",
+      "missing": false
+    },
+    {
+      "name": "checksum",
+      "ok": true,
+      "checkedAt": "2026-11-29T04:18:53.862Z",
+      "missing": false
+    },
+    {
+      "name": "negative",
+      "ok": true,
+      "checkedAt": "2026-11-29T04:18:53.997Z",
+      "missing": false
+    },
+    {
+      "name": "parity",
+      "ok": true,
+      "checkedAt": "2026-11-29T04:18:54.298Z",
+      "missing": false
+    },
+    {
+      "name": "replay",
+      "ok": true,
+      "checkedAt": "2026-11-29T04:18:54.434Z",
+      "missing": false
+    },
+    {
+      "name": "gateway-smoke",
+      "ok": true,
+      "checkedAt": "2026-11-27T16:49:34.800Z",
+      "missing": false
+    }
+  ],
+  "hotupdateDrill": {
+    "scenarios": [
+      {
+        "name": "仅 ui bundle 改动",
+        "input": [
+          "app/assets/scripts/ui/LobbyScreen.ts"
+        ],
+        "expect": "HOT_UPDATE",
+        "actual": "HOT_UPDATE",
+        "ok": true
+      },
+      {
+        "name": "网络主包改动",
+        "input": [
+          "app/assets/scripts/net/WebSocketClient.ts"
+        ],
+        "expect": "FULL_PACKAGE_UPDATE",
+        "actual": "FULL_PACKAGE_UPDATE",
+        "ok": true
+      },
+      {
+        "name": "混合改动",
+        "input": [
+          "app/assets/scripts/ui/LobbyScreen.ts",
+          "app/assets/scripts/core/EventBus.ts"
+        ],
+        "expect": "FULL_PACKAGE_UPDATE",
+        "actual": "FULL_PACKAGE_UPDATE",
+        "ok": true
+      }
+    ],
+    "mainPrefixes": [
+      "app/assets/scripts/net/",
+      "app/assets/scripts/core/",
+      "app/assets/scripts/battle/",
+      "app/assets/scripts/config/",
+      "app/scripts/",
+      "app/tools/"
+    ],
+    "bundlePrefixes": [
+      "app/assets/scripts/ui/",
+      "app/assets/bundles/"
+    ],
+    "manifestToolExists": true
+  },
+  "cdnE2E": {
+    "status": "PASS",
+    "passed": 6,
+    "total": 6,
+    "manifestVersion": "0.15.0",
+    "manifestFiles": 29,
+    "totalSize": 6149338,
+    "reproduce": "cd app && CDN_E2E=1 npx vitest run tests/hotupdater-cdn.e2e.test.ts --reporter=json --outputFile=/tmp/hot-e2e.json",
+    "evidence": "lab/fixtures/release/cdn-hotupdate-e2e.json"
+  },
+  "cdn": "http://8.145.55.171:8090（文档口径）",
+  "rollbackSteps": [
+    "保留上一版本 bundle 目录（0b-2 口径）",
+    "回滚时把 CDN manifest 指回上一 version.manifest",
+    "客户端校验失败则清缓存重下；主包变化必须整包更新"
+  ],
+  "knownIssues": [
+    "客户端 web-mobile / Android 实际构建未在本演练中执行（Cocos 3.8.8 CLI 需编辑器环境）。",
+    "路径分类演练不上传 CDN；cdnE2E 是实验室对已发布 manifest 的独立验收，真正写入由 Claude W2 负责。",
+    "客户端 12 单位 60FPS 数据仍为 NO_DATA，等 Claude B4 采样回传。"
+  ],
+  "reproduce": "node lab/runners/release/release-runner.cjs"
+}

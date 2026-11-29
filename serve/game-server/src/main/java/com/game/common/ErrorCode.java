@@ -31,6 +31,9 @@ public enum ErrorCode {
      */
     BATTLE_REPORT_FORBIDDEN(40301, "战报不属于当前玩家"),
 
+    /** 运营级接口鉴权失败（如发信缺/错 X-Ops-Token）。 */
+    FORBIDDEN(40300, "无权限执行此操作"),
+
     /** 战报不存在（or 不属于当前玩家）。 */
     BATTLE_REPORT_NOT_FOUND(40401, "战报不存在"),
 

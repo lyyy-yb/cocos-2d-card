@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +39,14 @@ public class MailController {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final AuthService auth;
+
+    /**
+     * 运营令牌（阶段 3 GM 系统前的过渡鉴权）：服务器 .env 注入 GAME_OPS_TOKEN。
+     * 为空 = 发信接口完全关闭（默认安全）；非空 = 请求头 X-Ops-Token 必须完全匹配。
+     * 登录态仍需校验：令牌只是"运营级"的第二道门，不替代玩家身份。
+     */
+    @Value("${game.ops-token:}")
+    private String opsToken;
     private final MailService mail;
     private final AnnouncementService announcements;
 
@@ -103,7 +112,15 @@ public class MailController {
     @PostMapping("/api/mail/send")
     public ApiResponse<Map<String, Object>> send(
             @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestHeader(name = "X-Ops-Token", required = false) String ops,
             @RequestBody Map<String, Object> body) {
+        if (opsToken == null || opsToken.isBlank()) {
+            // 未配置运营令牌 = 接口关闭（任何登录玩家都不能给全服发信）
+            throw new BizException(ErrorCode.FORBIDDEN, "发信接口未开放（服务器未配置运营令牌）");
+        }
+        if (ops == null || !constantTimeEquals(ops, opsToken)) {
+            throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
+        }
         AuthService.Session s = session(token);
         long playerId = longOf(body, "playerId", s.playerId());
         long serverId = longOf(body, "serverId", s.serverId());
@@ -203,5 +220,17 @@ public class MailController {
             throw new BizException(ErrorCode.PARAM_INVALID,
                     "expireAt 格式不对，应是毫秒时间戳或 yyyy-MM-ddTHH:mm:ss，实际 " + s);
         }
+    }
+
+    /** 常量时间比较，避免按字节短路泄漏令牌长度/前缀。 */
+    private static boolean constantTimeEquals(String a, String b) {
+        if (a.length() != b.length()) {
+            return false;
+        }
+        int diff = 0;
+        for (int i = 0; i < a.length(); i++) {
+            diff |= a.charAt(i) ^ b.charAt(i);
+        }
+        return diff == 0;
     }
 }

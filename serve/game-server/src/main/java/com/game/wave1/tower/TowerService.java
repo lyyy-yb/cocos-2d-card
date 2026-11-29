@@ -206,14 +206,23 @@ public class TowerService {
     public FloorDef floorOf(int floor) {
         for (TowerDef.Floor f : def().rows()) {
             if (f.id() == floor) {
-                EnemyPlan plan = enemyPlan(f);
-                warnIfTruncated(plan.truncation());
-                return new FloorDef(floor, plan.enemies(),
-                        sharedConfig.dropItems(f.dropId()), maxRoundsOf(f), f.enemyPower(),
-                        plan.truncation());
+                return floorFrom(f);
             }
         }
         return null;
+    }
+
+    /**
+     * 按一行表定义组装层（与 {@link #floorOf} 同一套截断/告警逻辑）。
+     * 单测用它喂内联行验证截断：权威表已收敛到九宫格 9 个（内容线裁决），
+     * 但截断保护必须保留——内容策划配 10 个不该炸服。
+     */
+    public FloorDef floorFrom(TowerDef.Floor f) {
+        EnemyPlan plan = enemyPlan(f);
+        warnIfTruncated(plan.truncation());
+        return new FloorDef(f.id(), plan.enemies(),
+                sharedConfig.dropItems(f.dropId()), maxRoundsOf(f), f.enemyPower(),
+                plan.truncation());
     }
 
     /**
