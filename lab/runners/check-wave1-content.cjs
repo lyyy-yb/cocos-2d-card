@@ -12,7 +12,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const load = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'shared-config', f), 'utf8'));
 
-const terms = new Set([...load('term.json').rows, ...load('term-wave1.json').rows].map((r) => r.id));
+// 波 1.5：扩展词条已并入主表，校验口径与客户端一致。
+const terms = new Set(load('term.json').rows.map((r) => r.id));
 const drops = new Set(load('drop.json').rows.map((r) => r.id));
 const buffs = new Set(load('buff.json').rows.map((r) => r.id));
 const dungeon = load('dungeon.json');
@@ -118,6 +119,49 @@ seven.rows.forEach((r, i) => {
   checkDrop(r.dropId, where);
   if (!CONDS.has(r.cond)) errors.push(`${where}: cond=${r.cond} 越界`);
 });
+
+// 词条「类型」对齐：光有 id 不够，名字位塞进描述词条会让活动/七日页显示成整句话。
+// GACHA_NAME 目前被活动宝箱/成就/签到/七日复用作通用名字位——TermDef.TYPES 里没有
+// 专门的 ITEM_NAME，所以这是当前口径；等增加类型时这里跟着收紧。
+const TERM_EXPECT = [
+  ['dungeon.json', { nameTerm: ['STAGE_NAME'], descTerm: ['TASK_DESC'] }],
+  ['tower.json', { nameTerm: ['STAGE_NAME'] }],
+  ['world-boss.json', { nameTerm: ['STAGE_NAME'], descTerm: ['TASK_DESC'] }],
+  ['daily-task.json', { descTerm: ['TASK_DESC'] }],
+  ['activity-box.json', { nameTerm: ['GACHA_NAME'] }],
+  ['achievement.json', { nameTerm: ['GACHA_NAME'], descTerm: ['TASK_DESC'] }],
+  ['signin.json', { nameTerm: ['GACHA_NAME'] }],
+  ['seven-day.json', { nameTerm: ['GACHA_NAME'], descTerm: ['TASK_DESC'] }],
+];
+const termById = new Map(load('term.json').rows.map((r) => [r.id, r]));
+for (const [file, fields] of TERM_EXPECT) {
+  for (const row of load(file).rows) {
+    for (const [field, allowed] of Object.entries(fields)) {
+      const id = row[field];
+      const type = termById.get(id)?.type;
+      if (type && !allowed.includes(type)) {
+        errors.push(`${file} ${field}=${id}: type=${type}，应为 ${allowed.join('/')}`);
+      }
+    }
+  }
+}
+
+// 波 1.5 对齐：君主模板（90001~90003，camp=ANY）不能当敌人，九宫格最多 9 个单位。
+const MONSTER_IDS = new Set(load('role.json').rows.filter((r) => r.roleType === 'MONSTER').map((r) => r.id));
+for (const row of tower.rows) {
+  if (row.enemyRoles.length > 9) errors.push(`tower id=${row.id}: enemyRoles ${row.enemyRoles.length} 个，九宫格只放 9 个`);
+  for (const id of row.enemyRoles) {
+    if (!MONSTER_IDS.has(id)) errors.push(`tower id=${row.id}: enemyRoles 引用了非怪物 roleId=${id}`);
+  }
+}
+for (const row of dungeon.rows) {
+  for (const m of row.monsters) {
+    if (!MONSTER_IDS.has(m.roleId)) errors.push(`dungeon id=${row.id}: monsters 引用了非怪物 roleId=${m.roleId}`);
+  }
+}
+for (const row of boss.rows) {
+  if (!MONSTER_IDS.has(row.roleId)) errors.push(`worldBoss id=${row.id}: roleId=${row.roleId} 不是怪物`);
+}
 
 if (errors.length) {
   console.error('[波1内容][FAIL] ' + errors.length + ' 个问题：');

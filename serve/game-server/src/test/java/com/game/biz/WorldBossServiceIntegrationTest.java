@@ -101,7 +101,8 @@ class WorldBossServiceIntegrationTest {
         assertEquals(120000000L, longOf(bossUnit.get("maxHp")), "Boss hp 取 world-boss.json 的 hp 列");
         assertEquals(80000L, longOf(bossUnit.get("atk")), "Boss atk 取 world-boss.json 的 atk 列");
         assertEquals(4, intOf(bossUnit.get("slot")), "Boss 站九宫格正中");
-        assertEquals(90001, intOf(bossUnit.get("cardId")), "roleId 只决定卡（阵营 / 技能 / 速度）");
+        // 波 1.5 内容线裁决：boss 用真怪物 80011，不再拿君主模板 90001 当怪。
+        assertEquals(80011, intOf(bossUnit.get("cardId")), "roleId 只决定卡（阵营 / 技能 / 速度）");
 
         // 明细表：一行，伤害与响应一致
         List<Map<String, Object>> battles = jdbc.queryForList(
