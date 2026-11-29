@@ -1,6 +1,8 @@
 package com.game.biz;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.game.config.DropDef;
+import com.game.config.SharedConfig;
 import com.game.wave1.tower.TowerService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -19,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -26,10 +29,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 试炼塔集成测试（连真库）。
+ * 试炼塔集成测试（连真库、真实配置 {@code shared-config/tower.json}）。
  *
  * <p>覆盖四件必须成立的事：<b>能打</b>（通关后层数推进、战报落库、奖励到账）、
- * <b>不能乱打</b>（非当前层 / 超层数 / 超次数被拒）、<b>重放不重复结算</b>（同一 rid 只算一次）。
+ * <b>不能乱打</b>（非当前层 / 超层数 / 超次数被拒）、<b>重放不重复结算</b>（同一 rid 只算一次），
+ * 以及<b>层表按权威表读</b>（敌人 / 奖励 / 回合上限都来自 tower.json 的行）。
  *
  * <p>走的是真实 HTTP 路径（MockMvc）：幂等在控制器层，不走控制器就测不到它。
  */
@@ -37,6 +41,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("db")
 @AutoConfigureMockMvc
 class TowerServiceIntegrationTest {
+
+    /** 内容线冻结口径：试炼塔 modeId。 */
+    private static final int MODE_TOWER = 21;
+
+    /** 第 1 层在权威表里的 dropId。 */
+    private static final int FLOOR_1_DROP = 9301;
 
     @Autowired
     private MockMvc mvc;
@@ -54,6 +64,9 @@ class TowerServiceIntegrationTest {
     private FormationService formation;
 
     @Autowired
+    private SharedConfig sharedConfig;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -64,13 +77,13 @@ class TowerServiceIntegrationTest {
     private static final int GRID = 9;
     private static final String MAIN = FormationService.TYPE_MAIN;
 
-    /** 测试玩家把卡练到这个等级：塔第 1 层的敌人是 6 级，关羽级 1 打不过去。 */
+    /** 测试玩家把卡练到这个等级：塔第 1 层的敌人是 1 级，但前几层要连着打，抬到稳赢线。 */
     private static final int TEST_CARD_LEVEL = 40;
 
     // ------------------------------------------------------------ 正例
 
     @Test
-    @DisplayName("塔信息：当前层 / 历史最高 / 今日次数 / 敌方战力 都是现算的")
+    @DisplayName("塔信息：当前层 / 历史最高 / 今日次数 / 敌方战力 都是现算的；层数与 modeId 按权威表")
     void infoReturnsProgressAndEnemyPower() throws Exception {
         long playerId = newInitializedPlayer();
         String token = tokenOf(playerId);
@@ -78,20 +91,25 @@ class TowerServiceIntegrationTest {
         mvc.perform(get("/api/tower/info").header("X-Auth-Token", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.modeId").value(MODE_TOWER))
                 .andExpect(jsonPath("$.data.currentFloor").value(1))
                 .andExpect(jsonPath("$.data.bestFloor").value(0))
                 .andExpect(jsonPath("$.data.clearedFloors").value(0))
-                .andExpect(jsonPath("$.data.dailyAttemptLimit").value(5))
+                .andExpect(jsonPath("$.data.dailyAttemptLimit").value(TowerService.DEFAULT_DAILY_ATTEMPT_LIMIT))
                 .andExpect(jsonPath("$.data.todayAttempts").value(0))
-                .andExpect(jsonPath("$.data.maxFloor").value(100));
+                .andExpect(jsonPath("$.data.maxFloor").value(100))
+                .andExpect(jsonPath("$.data.maxRounds").value(20))
+                .andExpect(jsonPath("$.data.enemies.length()").value(2))
+                .andExpect(jsonPath("$.data.enemyPowerInTable").value(120000));
     }
 
     @Test
-    @DisplayName("打通第 1 层：层数推进、战报落库(battle_mode=5, stage_id=0)、奖励到账、层记录写入")
+    @DisplayName("打通第 1 层：层数推进、战报落库(battle_mode=21, stage_id=0)、奖励按 dropId 到账、层记录写入")
     void firstFloorClearAdvancesProgressAndStoresReport() throws Exception {
         long playerId = newInitializedPlayer();
         String token = tokenOf(playerId);
         long silverBefore = silverOf(playerId);
+        long expectSilver = amountOf("silver", FLOOR_1_DROP);
 
         String rid = newRid("win");
         Map<String, Object> resp = challenge(token, rid, 1);
@@ -102,7 +120,8 @@ class TowerServiceIntegrationTest {
         assertEquals(2, num(data.get("currentFloor")), "通关后当前层应推进到第 2 层");
         assertEquals(1, num(data.get("bestFloor")), "通关后历史最高层应为第 1 层");
         assertEquals(0, num(data.get("stageId")), "非关卡玩法没有主线关卡号");
-        assertEquals(5, num(data.get("battleMode")), "试炼塔的战斗模式 id 是 5");
+        assertEquals(MODE_TOWER, num(data.get("battleMode")), "试炼塔的战斗模式 id 是 21");
+        assertRewardRows(sharedConfig.dropItems(FLOOR_1_DROP), data.get("rewards"), "奖励按 tower.json 的 dropId 解");
 
         // 进度表
         Map<String, Object> rec = towerRow(playerId);
@@ -111,12 +130,12 @@ class TowerServiceIntegrationTest {
         assertEquals(1, num(rec.get("today_attempts")), "今天挑战次数应为 1");
         assertEquals(1, num(rec.get("today_cleared")), "今天通关层数应为 1");
 
-        // 战报：battle_mode=5（试炼塔）、stage_id=0（非关卡玩法）
+        // 战报：battle_mode=21（试炼塔）、stage_id=0（非关卡玩法）
         List<Map<String, Object>> reports = jdbc.queryForList(
                 "SELECT battle_id, stage_id, battle_mode, result FROM battle_report WHERE player_id = ?",
                 playerId);
         assertEquals(1, reports.size(), "应当只落一条战报");
-        assertEquals(5, num(reports.get(0).get("battle_mode")), "battle_report.battle_mode 应为 5");
+        assertEquals(MODE_TOWER, num(reports.get(0).get("battle_mode")), "battle_report.battle_mode 应为 21");
         assertEquals(0, num(reports.get(0).get("stage_id")), "battle_report.stage_id 应为 0");
         assertEquals("WIN", String.valueOf(reports.get(0).get("result")));
 
@@ -126,8 +145,8 @@ class TowerServiceIntegrationTest {
         assertEquals("WIN", String.valueOf(log.get("result")));
         assertEquals("BR_" + rid, String.valueOf(log.get("battle_id")));
 
-        // 奖励：第 1 层是显式层，配置里写的是 120 银两
-        assertEquals(silverBefore + 120, silverOf(playerId), "通关奖励 120 银两应当到账");
+        // 奖励：第 1 层 dropId=9301
+        assertEquals(silverBefore + expectSilver, silverOf(playerId), "通关奖励（按 dropId）应当到账");
     }
 
     @Test
@@ -226,40 +245,40 @@ class TowerServiceIntegrationTest {
     // ------------------------------------------------------------ 配置契约
 
     @Test
-    @DisplayName("显式层优先：第 1、2 层按 tower.json 的 floors 走")
-    void explicitFloorsWin() {
+    @DisplayName("层表按 tower.json 读：第 1 层 2 个敌人（80001/80003，1 级，0/1 号槽）、奖励 = dropId 9301、回合上限 20")
+    void floorsComeFromAuthoritativeTable() {
         TowerService.FloorDef f1 = tower.floorOf(1);
-        assertEquals(1, f1.enemies().size(), "第 1 层是显式层，只有 1 个敌人");
-        assertEquals(6, f1.enemies().get(0).level(), "第 1 层敌人等级按配置是 6");
-        assertEquals(1, f1.enemies().get(0).slot());
-        assertEquals(10001, f1.enemies().get(0).roleId());
-        assertEquals(120, f1.rewards().get(0).count(), "第 1 层奖励是 120 银两");
-        assertEquals("silver", f1.rewards().get(0).key());
+        assertEquals(2, f1.enemies().size(), "tower.json 第 1 层 enemyRoles 有 2 个");
+        assertEquals(80001, f1.enemies().get(0).roleId());
+        assertEquals(80003, f1.enemies().get(1).roleId());
+        assertEquals(1, f1.enemies().get(0).level(), "敌人等级取该层的 level 列");
+        assertEquals(0, f1.enemies().get(0).slot(), "权威表没给站位，按顺序落 0 号槽");
+        assertEquals(1, f1.enemies().get(1).slot());
+        assertEquals(sharedConfig.dropItems(FLOOR_1_DROP), f1.rewards(), "第 1 层奖励 = drop 9301");
+        assertEquals(20, f1.maxRounds());
+        assertEquals(120000L, f1.enemyPowerInTable(), "表里的 enemyPower 原样给内容线对账");
 
-        TowerService.FloorDef f2 = tower.floorOf(2);
-        assertEquals(2, f2.enemies().size(), "第 2 层是显式层，有 2 个敌人");
-        assertEquals(8, f2.enemies().get(0).level());
-        assertEquals(150, f2.rewards().get(0).count(), "第 2 层奖励是 150 银两");
+        TowerService.FloorDef f100 = tower.floorOf(100);
+        assertEquals(25, f100.maxRounds(), "第 100 层回合上限按表是 25");
+        assertEquals(100, f100.enemies().get(0).level());
     }
 
     @Test
-    @DisplayName("没显式配的层按 pattern 公式推导（第 3 层：3 敌 / 等级 10 / 银两 180）")
-    void derivedFloorFollowsPattern() {
-        TowerService.FloorDef f3 = tower.floorOf(3);
-        assertNotNull(f3, "第 3 层应当能按公式推导出来");
-        assertEquals(3, f3.enemies().size(), "pattern.enemySlots 有 3 个槽位");
-        assertEquals(1, f3.enemies().get(0).slot());
-        assertEquals(4, f3.enemies().get(1).slot());
-        assertEquals(7, f3.enemies().get(2).slot());
-        assertEquals(10001, f3.enemies().get(0).roleId());
-        assertEquals(10002, f3.enemies().get(1).roleId());
-        assertEquals(10003, f3.enemies().get(2).roleId());
-        // 等级 = baseLevel + (floor-1) * levelStep = 6 + 2*2 = 10
-        assertEquals(10, f3.enemies().get(0).level());
-        // 银两 = rewardSilverBase + (floor-1) * rewardSilverStep = 120 + 2*30 = 180
-        assertEquals(1, f3.rewards().size());
-        assertEquals("silver", f3.rewards().get(0).key());
-        assertEquals(180, f3.rewards().get(0).count());
+    @DisplayName("第 91~100 层权威表给了 10 个 enemyRoles：九宫格只放得下 9 个，截到前 9 个")
+    void tenEnemyRolesAreCappedToNine() {
+        TowerService.FloorDef f91 = tower.floorOf(91);
+        assertEquals(9, f91.enemies().size(), "引擎 slot 上限 9");
+        for (int i = 0; i < 9; i++) {
+            assertEquals(i, f91.enemies().get(i).slot());
+        }
+    }
+
+    @Test
+    @DisplayName("表里没有的层就是没有：第 101 层 / 第 0 层都取不到，不按公式编一层")
+    void floorsNotInTableAreNull() {
+        assertNull(tower.floorOf(101), "塔共 100 层");
+        assertNull(tower.floorOf(0));
+        assertEquals(100, tower.maxFloor(), "总层数 = 表里最大的 id");
     }
 
     // ------------------------------------------------------------ 辅助
@@ -330,6 +349,33 @@ class TowerServiceIntegrationTest {
     private long silverOf(long playerId) {
         Long v = jdbc.queryForObject("SELECT silver FROM wallet WHERE player_id = ?", Long.class, playerId);
         return v == null ? 0L : v;
+    }
+
+    /** 某个 drop 里某 key 的总量（期望值从表里取，不写死在测试里）。 */
+    private long amountOf(String key, int dropId) {
+        long sum = 0;
+        for (DropDef.Item it : sharedConfig.dropItems(dropId)) {
+            if (key.equals(it.key())) {
+                sum += it.count();
+            }
+        }
+        return sum;
+    }
+
+    /**
+     * 响应里的 rewards 行与 drop 项逐项比对。
+     *
+     * <p>不走 HTTP 时 count 是 Long、走了 HTTP 反序列化后是 Integer，直接 equals 会因为装箱类型不同而失败；
+     * 按 key + longValue 比才是"发的对不对"。
+     */
+    private static void assertRewardRows(List<DropDef.Item> expected, Object actual, String message) {
+        List<?> rows = (List<?>) actual;
+        assertEquals(expected.size(), rows.size(), message + ": " + rows);
+        for (int i = 0; i < expected.size(); i++) {
+            Map<?, ?> r = (Map<?, ?>) rows.get(i);
+            assertEquals(expected.get(i).key(), r.get("key"), message);
+            assertEquals(expected.get(i).count(), ((Number) r.get("count")).longValue(), message);
+        }
     }
 
     /**

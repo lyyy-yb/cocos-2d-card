@@ -3,6 +3,8 @@ package com.game.wave1.signin;
 import com.game.biz.SettleService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.DropDef;
+import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Time;
 import java.time.YearMonth;
@@ -20,8 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 签到：每天点一次领奖励，按月记已签天数，跨月保留连续签到天数。
  *
+ * <p>配置是内容线权威表 {@code signin.json}（扁平 rows：day / nameTerm / dropId / makeupCost），
+ * 奖励按 {@code dropId} 经 {@link SharedConfig#dropItems} 从 drop.json 解。
+ *
  * <p><b>「第几天」的口径</b>：以本月累计签到次数为准（{@code sign_days}），
- * 第 N 次签到对应 {@code day = ((N-1) % cycleDays) + 1} 那一档奖励。
+ * 第 N 次签到对应 {@code day = ((N-1) % 周期长度) + 1} 那一档奖励，周期长度 = 表里的行数。
  * 也就是说周期在月内会循环（签满 7 天后第 8 次又拿第 1 档），
  * 跨月重新从第 1 档开始——月卡式奖励，和 V17 迁移里「按月记」的注释一致。
  *
@@ -32,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>其它情况 → streak 重置为 1（中间断了就是断了，不补）。</li>
  * </ul>
  * 不补签、不预签：玩家 3 号签了、5 号才来，5 号这一签算 1 天连续。
+ * 表里的 {@code makeupCost} 只随状态下发，补签接口本工作包不接。
  *
  * <p><b>「今天是否已签到」的判定</b>靠条件更新（{@code WHERE last_day <> 今天}）
  * 看影响行数，与「先查再插」相比不会在并发下签两次；
@@ -48,18 +54,29 @@ public class SigninService {
 
     private final JdbcTemplate jdbc;
     private final SettleService settle;
+    private final SharedConfig sharedConfig;
     private final SigninDef def;
 
-    public SigninService(JdbcTemplate jdbc, Wave1Config config, SettleService settle) {
+    public SigninService(JdbcTemplate jdbc, Wave1Config config, SharedConfig sharedConfig, SettleService settle) {
         this.jdbc = jdbc;
         this.settle = settle;
+        this.sharedConfig = sharedConfig;
         this.def = config.read("signin", SigninDef.class);
-        if (def.cycleDays() <= 0) {
-            throw new IllegalStateException("signin.json 的 cycleDays 必须为正，实际 " + def.cycleDays());
-        }
-        if (def.days() == null || def.days().isEmpty()) {
+        if (def.rows().isEmpty()) {
             throw new IllegalStateException("signin.json 里一天奖励都没配");
         }
+        // 周期长度 = 行数，前提是 day 恰好是 1..N 连续无断号：缺一天那一档就永远领不到。
+        for (int i = 0; i < def.rows().size(); i++) {
+            if (def.rows().get(i).day() != i + 1) {
+                throw new IllegalStateException("signin.json 的 day 必须是 1.." + def.rows().size()
+                        + " 连续无断号，第 " + (i + 1) + " 行是 day=" + def.rows().get(i).day());
+            }
+        }
+    }
+
+    /** 一轮的天数 = 表里的行数。 */
+    public int cycleDays() {
+        return def.rows().size();
     }
 
     /**
@@ -71,7 +88,9 @@ public class SigninService {
         int signDays = cur == null ? 0 : cur.signDays;
         int streak = cur == null ? carriedStreak(playerId, period) : cur.streak;
         boolean signedToday = cur != null && today().equals(cur.lastDay);
-        int cycleDay = (signDays % def.cycleDays()) + 1;
+        int cycleDays = cycleDays();
+        int cycleDay = (signDays % cycleDays) + 1;
+        SigninDef.Day day = dayOf(cycleDay);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("period", period);
@@ -79,11 +98,13 @@ public class SigninService {
         out.put("streak", streak);
         out.put("signedToday", signedToday);
         out.put("canSign", !signedToday);
-        out.put("cycleDays", def.cycleDays());
+        out.put("cycleDays", cycleDays);
         out.put("cycleDay", cycleDay);
-        out.put("cycleProgress", signDays % def.cycleDays());
-        out.put("cycleRound", signDays / def.cycleDays());
-        out.put("todayRewards", rewardRows(rewardsOf(cycleDay)));
+        out.put("cycleProgress", signDays % cycleDays);
+        out.put("cycleRound", signDays / cycleDays);
+        out.put("nameTerm", day.nameTerm());
+        out.put("makeupCost", day.makeupCost());
+        out.put("todayRewards", rewardRows(sharedConfig.dropItems(day.dropId())));
         out.put("lastDay", cur == null ? "" : cur.lastDay);
         return out;
     }
@@ -119,8 +140,13 @@ public class SigninService {
             baseLastDay = prev == null ? "" : prev.lastDay;
         }
         int streak = yesterday.equals(baseLastDay) ? baseStreak + 1 : 1;
-        int cycleDay = (signDaysBefore % def.cycleDays()) + 1;
-        List<SigninDef.Reward> rewards = rewardsOf(cycleDay);
+        int cycleDay = (signDaysBefore % cycleDays()) + 1;
+        SigninDef.Day day = dayOf(cycleDay);
+        List<DropDef.Item> rewards = sharedConfig.dropItems(day.dropId());
+        if (rewards.isEmpty()) {
+            throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
+                    "signin.json 第 " + cycleDay + " 天没有配奖励（dropId=" + day.dropId() + "）");
+        }
 
         try {
             jdbc.update("INSERT INTO signin_record (player_id, server_id, period, sign_days, streak, last_day) "
@@ -142,6 +168,7 @@ public class SigninService {
         out.put("signDays", signDaysBefore + 1);
         out.put("streak", streak);
         out.put("day", cycleDay);
+        out.put("nameTerm", day.nameTerm());
         out.put("lastDay", today);
         out.put("rewards", rewardRows(rewards));
         out.put("balances", balances);
@@ -216,22 +243,23 @@ public class SigninService {
         return Wave1Time.today().minusDays(1).format(DAY);
     }
 
-    private List<SigninDef.Reward> rewardsOf(int cycleDay) {
-        for (SigninDef.Day d : def.days()) {
+    /** 周期第 {@code cycleDay} 天那一行（构造时已校验 day 连续，所以一定能按 下标+1 取到）。 */
+    private SigninDef.Day dayOf(int cycleDay) {
+        for (SigninDef.Day d : def.rows()) {
             if (d.day() == cycleDay) {
-                return d.rewards();
+                return d;
             }
         }
         throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
                 "signin.json 里没有第 " + cycleDay + " 天的奖励档位");
     }
 
-    private static List<SettleService.Change> changes(List<SigninDef.Reward> rewards, String where) {
+    private static List<SettleService.Change> changes(List<DropDef.Item> rewards, String where) {
         if (rewards == null || rewards.isEmpty()) {
             throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH, where + " 没有配奖励");
         }
         List<SettleService.Change> out = new ArrayList<>();
-        for (SigninDef.Reward r : rewards) {
+        for (DropDef.Item r : rewards) {
             if (r == null || r.key() == null || r.key().isBlank() || r.count() <= 0) {
                 throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
                         where + " 的奖励项非法：key=" + (r == null ? null : r.key())
@@ -242,12 +270,12 @@ public class SigninService {
         return out;
     }
 
-    private static List<Map<String, Object>> rewardRows(List<SigninDef.Reward> rewards) {
+    private static List<Map<String, Object>> rewardRows(List<DropDef.Item> rewards) {
         List<Map<String, Object>> out = new ArrayList<>();
         if (rewards == null) {
             return out;
         }
-        for (SigninDef.Reward r : rewards) {
+        for (DropDef.Item r : rewards) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("key", r.key());
             m.put("count", r.count());

@@ -1,58 +1,77 @@
 package com.game.wave1.worldboss;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.game.config.DropDef;
-import com.game.config.StageDef;
 import java.util.List;
 
 /**
- * 世界 Boss 的配置形状（worldboss.json）。
+ * 世界 Boss 配置（{@code shared-config/world-boss.json} 的形状，<b>内容线权威表 schema</b>）。
  *
- * <p><b>形状由服务端定义，数值由内容线出。</b>
- * 内容线把 {@code shared-config/worldboss.json} 落位后，
- * {@link com.game.wave1.Wave1Config} 会优先读它，jar 内置的 provisional 表只作兜底——
- * 上线前必须由内容线的同名文件覆盖（见 doc/reports/2a-wave1-3-世界Boss.md 的配置契约）。
+ * <p>表是<b>扁平的 rows</b>：一行 = 一个 Boss，{@code id} 就是 bossId（客户端用它请求挑战）。
+ * 每周次数、回合上限、开放日都是逐 Boss 配的，没有表级默认值。
  *
- * <p><b>为什么 Boss 的属性直接引用 role 表</b>（{@link StageDef.Monster}）而不是另开一张 Boss 数值表：
- * 与主线怪物共用同一套属性算法（{@code LineupService.enemySide}），
- * 不存在「主线怪物一套、Boss 怪物另一套」的两套数值真相。
- * 难度只由站位（slot）、等级（level）与阵容组合决定，调难度改的是这里的 level 与 slot。
+ * <p><b>Boss 的 hp / atk / def 是显式给的</b>，不走 role × level 的成长算法：
+ * {@code hp} 是全服共享血条总量（单靠一个玩家打不完是设计意图），
+ * {@code atk / def} 是刻意调过的攻防。{@code roleId} 只决定阵营 / 技能 / 伤害类型 / 速度。
+ * 显式值怎么落到单位上见 {@link com.game.biz.BattleService.Wave1Enemy}。
+ *
+ * <p><b>bossPhases</b>：Boss 血量降到 {@code hpPctBelow}（万分比，5000 = 50%）以下时
+ * 给 Boss 挂 {@code buffId}（buff.json）。引擎 {@code BattleMode.BossPhase} 的口径完全一致。
+ *
+ * <p>奖励全部走 drop.json：{@code participateDropId} 参战就发（不论胜负），
+ * {@code rankDropIds} 按本周全服伤害排名分档结算（名次 1 起依次对应）。
+ *
+ * @param rows Boss 表
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record WorldBossDef(int weeklyAttempts, int maxRounds, List<Boss> bosses) {
+public record WorldBossDef(List<Boss> rows) {
+
+    public WorldBossDef {
+        rows = rows == null ? List.of() : List.copyOf(rows);
+    }
 
     /**
      * 一个世界 Boss。
      *
-     * @param bossId        Boss id（客户端用它请求挑战）
-     * @param name          Boss 名字
-     * @param weeklyAttempts 该 Boss 每周可挑战次数；&lt;= 0 表示沿用表级默认值
-     * @param maxRounds     回合上限；&lt;= 0 表示沿用表级默认值
-     * @param rewards       参战奖励（不论胜负都发）
-     * @param enemies       敌方阵容（引用 role 表）
+     * @param id                Boss id（客户端用它请求挑战）
+     * @param nameTerm          Boss 名词条 id
+     * @param descTerm          Boss 描述词条 id
+     * @param roleId            role.json 的卡 id（阵营 / 技能 / 伤害类型 / 速度来源）
+     * @param level             等级（未显式覆盖的属性按它算）
+     * @param hp                生命上限（全服共享血条总量）
+     * @param atk               攻击
+     * @param def               防御（物防 = 法防 = def，项目口径）
+     * @param weeklyAttempts    每周可挑战次数
+     * @param openDays          开放日（ISO 周几：1 = 周一 … 7 = 周日）
+     * @param modeId            战斗模式 id（31）
+     * @param maxRounds         回合上限；{@code <= 0} 时回落到 const.battle.max_rounds
+     * @param bossPhases        Boss 阶段（血量阈值 → 入场 buff）
+     * @param rankDropIds       排名奖励（第 n 名用第 n 个）
+     * @param participateDropId 参战奖励（不论胜负都发）
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Boss(int bossId, String name, int weeklyAttempts, int maxRounds,
-                       List<DropDef.Item> rewards, List<StageDef.Monster> enemies) {
-
-        /**
-         * 生效的每周次数。
-         *
-         * @param fallback 表级默认值
-         * @return Boss 自己配了就用自己的，否则回落表级
-         */
-        public int weeklyAttempts(int fallback) {
-            return weeklyAttempts > 0 ? weeklyAttempts : fallback;
+    public record Boss(int id, int nameTerm, int descTerm, int roleId, int level,
+                       long hp, long atk, long def, int weeklyAttempts, List<Integer> openDays,
+                       int modeId, int maxRounds, List<Phase> bossPhases,
+                       List<Integer> rankDropIds, int participateDropId) {
+        public Boss {
+            openDays = openDays == null ? List.of() : List.copyOf(openDays);
+            bossPhases = bossPhases == null ? List.of() : List.copyOf(bossPhases);
+            rankDropIds = rankDropIds == null ? List.of() : List.copyOf(rankDropIds);
         }
 
-        /**
-         * 生效的回合上限。
-         *
-         * @param fallback 表级默认值
-         * @return Boss 自己配了就用自己的，否则回落表级
-         */
-        public int maxRounds(int fallback) {
-            return maxRounds > 0 ? maxRounds : fallback;
+        /** 今天（ISO 周几）是否开放；没配开放日 = 每天都开。 */
+        public boolean openOn(java.time.LocalDate date) {
+            if (openDays.isEmpty()) {
+                return true;
+            }
+            return openDays.contains(date.getDayOfWeek().getValue());
         }
+    }
+
+    /**
+     * Boss 阶段：血量降到 {@code hpPctBelow}（万分比）以下时挂 {@code buffId}。
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Phase(long hpPctBelow, int buffId) {
     }
 }

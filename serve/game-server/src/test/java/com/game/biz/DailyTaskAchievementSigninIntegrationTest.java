@@ -1,6 +1,9 @@
 package com.game.biz;
 
 import com.game.common.BizException;
+import com.game.common.ErrorCode;
+import com.game.config.SharedConfig;
+import com.game.wave1.Wave1Progress;
 import com.game.wave1.achievement.AchievementService;
 import com.game.wave1.daily.DailyTaskService;
 import com.game.wave1.signin.SigninService;
@@ -19,10 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 每日任务 + 成就（连真库、真实配置）。
+ * 每日任务 + 成就（连真库、真实配置 {@code daily-task.json} / {@code achievement.json}）。
  *
- * <p>进度一律现查：这里用「把玩家等级改高」制造进度，断言读到的进度与库里的真实数据一致；
- * 领奖后再断言余额与领奖记录。
+ * <p>进度一律现查：这里用「把链接卡等级改高」「上阵」制造进度，断言读到的进度与库里的真实数据一致；
+ * 领奖后再断言余额（按 dropId 从 drop.json 解）与领奖记录。
+ *
+ * <p>cond 取值以内容线权威表为准（{@code LORD_LEVEL / LINEUP_SIZE / CLEAR_STAGE / SWEEP …}），
+ * 任务按 cond 从列表里挑，不写死 id——内容线换表时测试不用改。
  */
 @SpringBootTest(properties = "game.config-dir=../../shared-config")
 @ActiveProfiles("db")
@@ -35,11 +41,17 @@ class DailyTaskAchievementSigninIntegrationTest {
     @Autowired
     private SigninService signin;
     @Autowired
+    private Wave1Progress progress;
+    @Autowired
     private AuthService auth;
     @Autowired
     private PlayerInitService init;
     @Autowired
+    private FormationService formation;
+    @Autowired
     private SettleService settle;
+    @Autowired
+    private SharedConfig sharedConfig;
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -48,38 +60,56 @@ class DailyTaskAchievementSigninIntegrationTest {
     // ------------------------------------------------------------ 每日任务
 
     @Test
-    @DisplayName("每日任务列表：进度现查——没签到时 SIGNIN 类未完成，签到后立刻可领")
+    @DisplayName("每日任务列表：10 条按表下发（cond/goal/activity/dropId）；进度现查——没上阵时 LINEUP_SIZE 未完成，上阵后立刻可领")
     void dailyTaskProgressIsLive() {
         long p = newPlayer();
         Map<String, Object> list = dailyTasks.list(p);
-        Map<String, Object> signinTask = taskOfType(list, "SIGNIN");
-        assertEquals(0L, signinTask.get("progress"), "还没签到，SIGNIN 类进度是 0");
-        assertEquals(false, signinTask.get("completed"));
-        assertEquals(false, signinTask.get("claimable"));
+        List<?> tasks = (List<?>) list.get("tasks");
+        assertEquals(10, tasks.size(), "权威表 daily-task.json 有 10 条");
+        for (Object o : tasks) {
+            Map<?, ?> t = (Map<?, ?>) o;
+            assertTrue(t.get("cond") != null && t.get("goal") != null && t.get("activity") != null,
+                    "每条都要带 cond / goal / activity: " + t);
+            assertTrue(t.get("rewards") != null, "奖励按 dropId 解出来下发: " + t);
+        }
 
-        signin.claim(p, rid());
+        Map<String, Object> lineupTask = taskOfCond(list, "LINEUP_SIZE");
+        assertEquals(0L, lineupTask.get("progress"), "还没上阵，LINEUP_SIZE 进度是 0");
+        assertEquals(false, lineupTask.get("completed"));
+        assertEquals(false, lineupTask.get("claimable"));
+
+        saveFormation(p);
+        jdbc.update("UPDATE player_card SET level = 5 WHERE player_id = ?", p);
 
         Map<String, Object> after = dailyTasks.list(p);
-        Map<String, Object> t = taskOfType(after, "SIGNIN");
-        assertEquals(1L, t.get("progress"), "签到后进度现查应变成 1");
+        Map<String, Object> t = taskOfCond(after, "LINEUP_SIZE");
+        assertEquals(1L, t.get("progress"), "上阵后进度现查应变成 1");
         assertEquals(true, t.get("completed"));
         assertEquals(true, t.get("claimable"));
+
+        // LORD_LEVEL 走链接卡等级（与主线任务同一口径）；表里这条 goal=1，进度按目标封顶后是 1
+        Map<String, Object> lord = taskOfCond(after, "LORD_LEVEL");
+        assertEquals(1L, ((Number) lord.get("goal")).longValue(), "daily-task.json 里 LORD_LEVEL 的目标是 1");
+        assertEquals(1L, lord.get("progress"), "进度按 goal 封顶（与主线任务面板同口径）");
+        assertEquals(true, lord.get("completed"));
+        assertEquals(true, lord.get("claimable"));
     }
 
     @Test
-    @DisplayName("每日任务领奖：发奖 + 余额变化 + 落 daily_task_record；同一天再领被拒")
+    @DisplayName("每日任务领奖：按 dropId 发奖 + 余额变化 + 落 daily_task_record；同一天再领被拒")
     void dailyTaskClaimPaysOut() {
         long p = newPlayer();
-        signin.claim(p, rid());
         Map<String, Object> list = dailyTasks.list(p);
-        Map<String, Object> task = taskOfType(list, "SIGNIN");
+        Map<String, Object> task = taskOfCond(list, "LORD_LEVEL");
         int taskId = ((Number) task.get("id")).intValue();
-        long expect = amountOf((List<?>) task.get("rewards"), "silver");
+        int dropId = ((Number) task.get("dropId")).intValue();
+        long expect = amountOf("silver", dropId);
         long silverBefore = settle.walletOf(p).get("silver");
 
         Map<String, Object> r = dailyTasks.claim(p, rid(), taskId);
         assertEquals(taskId, ((Number) r.get("taskId")).intValue());
-        assertEquals(silverBefore + expect, (long) settle.walletOf(p).get("silver"), "银两要按配置增加");
+        assertEquals(task.get("activity"), r.get("activity"), "领奖响应带活跃度");
+        assertEquals(silverBefore + expect, (long) settle.walletOf(p).get("silver"), "银两要按 dropId 增加");
 
         assertEquals(1, (int) jdbc.queryForObject("SELECT COUNT(*) FROM daily_task_record "
                 + "WHERE player_id = ? AND task_id = ?", Integer.class, p, taskId), "领奖必须落记录");
@@ -96,9 +126,9 @@ class DailyTaskAchievementSigninIntegrationTest {
     void dailyTaskNotCompletedIsRejected() {
         long p = newPlayer();
         Map<String, Object> list = dailyTasks.list(p);
-        Map<String, Object> task = taskOfType(list, "LEVEL");
+        Map<String, Object> task = taskOfCond(list, "SWEEP");
         int taskId = ((Number) task.get("id")).intValue();
-        assertEquals(false, task.get("completed"), "前置条件：新号等级 1，LEVEL 类任务不该完成");
+        assertEquals(false, task.get("completed"), "前置条件：新号没扫荡过，SWEEP 类任务不该完成");
 
         BizException e = assertThrows(BizException.class, () -> dailyTasks.claim(p, rid(), taskId));
         assertTrue(e.getMessage().contains("尚未完成"), "实际: " + e.getMessage());
@@ -109,38 +139,52 @@ class DailyTaskAchievementSigninIntegrationTest {
     // ------------------------------------------------------------ 成就
 
     @Test
-    @DisplayName("成就列表：LEVEL 类进度按玩家真实等级给；等级升上去后立刻可领")
+    @DisplayName("成就列表：20 条按表下发；LORD_LEVEL 进度按链接卡等级给，等级升上去后立刻可领")
     void achievementProgressFollowsRealLevel() {
         long p = newPlayer();
         Map<String, Object> list = achievements.list(p);
-        Map<String, Object> lv = achievementOfType(list, "LEVEL");
-        long target = ((Number) lv.get("target")).longValue();
-        assertEquals(1L, lv.get("progress"), "新号等级 1，进度现查应为 1");
+        List<?> rows = (List<?>) list.get("achievements");
+        assertEquals(20, rows.size(), "权威表 achievement.json 有 20 条");
+        for (Object o : rows) {
+            Map<?, ?> a = (Map<?, ?>) o;
+            assertTrue(a.get("category") != null && a.get("cond") != null && a.get("goal") != null,
+                    "每条都要带 category / cond / goal: " + a);
+        }
+
+        Map<String, Object> lv = achievementOfCond(list, "LORD_LEVEL");
+        long target = ((Number) lv.get("goal")).longValue();
+        assertEquals(1L, lv.get("progress"), "新号链接卡 1 级，进度现查应为 1");
         assertEquals(false, lv.get("claimable"));
 
-        jdbc.update("UPDATE player SET level = ? WHERE id = ?", target, p);
+        jdbc.update("UPDATE player_card SET level = ? WHERE player_id = ?", target, p);
         Map<String, Object> after = achievements.list(p);
-        Map<String, Object> t = achievementOfType(after, "LEVEL");
+        Map<String, Object> t = achievementOfCond(after, "LORD_LEVEL");
         assertEquals(target, t.get("progress"), "等级改了进度要现查跟着变");
         assertEquals(true, t.get("completed"));
         assertEquals(true, t.get("claimable"));
+
+        // CLEAR_STAGE 带 target：新号没通关 101，进度 0
+        Map<String, Object> clear = achievementOfCond(after, "CLEAR_STAGE");
+        assertEquals(101, ((Number) clear.get("target")).intValue(), "target 原样下发");
+        assertEquals(0L, clear.get("progress"));
     }
 
     @Test
-    @DisplayName("成就领奖：发奖 + 余额变化 + 落 achievement_record；再领被拒")
+    @DisplayName("成就领奖：按 dropId 发奖 + 余额变化 + 落 achievement_record；再领被拒")
     void achievementClaimPaysOut() {
         long p = newPlayer();
         Map<String, Object> list = achievements.list(p);
-        Map<String, Object> lv = achievementOfType(list, "LEVEL");
+        Map<String, Object> lv = achievementOfCond(list, "LORD_LEVEL");
         int achievementId = ((Number) lv.get("id")).intValue();
-        long target = ((Number) lv.get("target")).longValue();
-        long expect = amountOf((List<?>) lv.get("rewards"), "silver");
-        jdbc.update("UPDATE player SET level = ? WHERE id = ?", target, p);
+        int dropId = ((Number) lv.get("dropId")).intValue();
+        long target = ((Number) lv.get("goal")).longValue();
+        long expect = amountOf("silver", dropId);
+        jdbc.update("UPDATE player_card SET level = ? WHERE player_id = ?", target, p);
 
         long silverBefore = settle.walletOf(p).get("silver");
         Map<String, Object> r = achievements.claim(p, rid(), achievementId);
         assertEquals(achievementId, ((Number) r.get("achievementId")).intValue());
-        assertEquals(silverBefore + expect, (long) settle.walletOf(p).get("silver"), "银两要按配置增加");
+        assertEquals(silverBefore + expect, (long) settle.walletOf(p).get("silver"), "银两要按 dropId 增加");
         assertEquals(1, (int) jdbc.queryForObject("SELECT COUNT(*) FROM achievement_record "
                         + "WHERE player_id = ? AND achievement_id = ? AND claimed = 1",
                 Integer.class, p, achievementId), "领奖必须落记录");
@@ -157,9 +201,9 @@ class DailyTaskAchievementSigninIntegrationTest {
     void achievementNotReachedIsRejected() {
         long p = newPlayer();
         Map<String, Object> list = achievements.list(p);
-        Map<String, Object> lv = achievementOfType(list, "LEVEL");
+        Map<String, Object> lv = achievementOfCond(list, "POWER");
         int achievementId = ((Number) lv.get("id")).intValue();
-        assertEquals(false, lv.get("completed"), "前置条件：新号等级 1，成就不该达成");
+        assertEquals(false, lv.get("completed"), "前置条件：新号战力不足，成就不该达成");
         long silverBefore = settle.walletOf(p).get("silver");
 
         BizException e = assertThrows(BizException.class, () -> achievements.claim(p, rid(), achievementId));
@@ -169,37 +213,95 @@ class DailyTaskAchievementSigninIntegrationTest {
                 Integer.class, p), "被拒的领奖不能留下记录");
     }
 
+    // ------------------------------------------------------------ cond 映射
+
+    @Test
+    @DisplayName("CLEAR_STAGE 两种用法都按表走：target=0 是任意关卡累计通关次数（每日任务第 1 行），target=关卡 id 是那关通了没有（成就）")
+    void clearStageProgressSupportsBothTargetForms() {
+        long p = newPlayer();
+
+        Map<String, Object> before = dailyTasks.list(p);
+        Map<String, Object> anyStage = taskWith(before, "cond", "CLEAR_STAGE", "target", 0);
+        assertEquals(3L, ((Number) anyStage.get("goal")).longValue(), "daily-task.json 第 1 行：通关任意关卡 3 次");
+        assertEquals(0L, anyStage.get("progress"), "新号一关没通");
+
+        // 通关 3 关（各 1 次）：累计 3 次；其中 101 也算"通了"
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, 101, 1 FROM player WHERE id = ?", p);
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, 102, 1 FROM player WHERE id = ?", p);
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, 103, 2 FROM player WHERE id = ?", p);
+
+        Map<String, Object> after = dailyTasks.list(p);
+        Map<String, Object> t = taskWith(after, "cond", "CLEAR_STAGE", "target", 0);
+        assertEquals(3L, t.get("progress"), "累计通关 1 + 1 + 2 = 4 次，进度按 goal=3 封顶显示 3");
+        assertEquals(true, t.get("completed"));
+        assertEquals(true, t.get("claimable"));
+
+        Map<String, Object> al = achievements.list(p);
+        Map<String, Object> a101 = achievementWith(al, "cond", "CLEAR_STAGE", "target", 101);
+        assertEquals(1L, a101.get("progress"), "101 通了 → 1");
+        assertEquals(true, a101.get("claimable"));
+        Map<String, Object> a203 = achievementWith(al, "cond", "CLEAR_STAGE", "target", 203);
+        assertEquals(0L, a203.get("progress"), "203 没通 → 0");
+    }
+
+    @Test
+    @DisplayName("cond → 进度只有一份映射：表外的条件直接报 CONFIG_VERSION_MISMATCH，不静默当 0")
+    void unknownCondIsRejected() {
+        long p = newPlayer();
+        BizException e = assertThrows(BizException.class,
+                () -> progress.of(p, "TOTAL_BATTLE", 0, "achievement.json 测试"));
+        assertEquals(ErrorCode.CONFIG_VERSION_MISMATCH, e.code());
+        assertTrue(e.getMessage().contains("TOTAL_BATTLE"), "报错要点名是哪个条件: " + e.getMessage());
+        // 内容线实际用到的全部 cond 都在支持集里
+        for (String c : new String[] {"LORD_LEVEL", "POWER", "CLEAR_STAGE", "SWEEP", "GACHA_DRAWS",
+                "LINEUP_SIZE", "IDLE_CLAIM", "SIGNIN"}) {
+            assertTrue(Wave1Progress.CONDS.contains(c), "cond 应支持: " + c);
+        }
+    }
+
     // ------------------------------------------------------------ 辅助
 
-    /** 从任务列表里挑出某个进度类型的任务（不写死 id：内容线换表时测试不用改）。 */
+    /** 从任务列表里挑出某个 cond 的第一条任务（不写死 id：内容线换表时测试不用改）。 */
+    private static Map<String, Object> taskOfCond(Map<String, Object> list, String cond) {
+        return taskWith(list, "cond", cond, null, null);
+    }
+
+    /** 从任务列表里挑出 cond + target 都匹配的那条（CLEAR_STAGE 两种 target 用法要分开挑）。 */
     @SuppressWarnings("unchecked")
-    private Map<String, Object> taskOfType(Map<String, Object> list, String type) {
+    private static Map<String, Object> taskWith(Map<String, Object> list, String k1, Object v1, String k2, Object v2) {
         for (Object o : (List<?>) list.get("tasks")) {
-            Map<?, ?> m = (Map<?, ?>) o;
-            if (type.equals(m.get("type"))) {
-                return (Map<String, Object>) m;
+            Map<String, Object> m = (Map<String, Object>) o;
+            if (v1.equals(m.get(k1)) && (k2 == null || String.valueOf(v2).equals(String.valueOf(m.get(k2))))) {
+                return m;
             }
         }
-        throw new AssertionError("dailytask.json 里没有类型为 " + type + " 的任务");
+        throw new AssertionError("daily-task.json 里没有 " + k1 + "=" + v1 + (k2 == null ? "" : " " + k2 + "=" + v2) + " 的任务");
+    }
+
+    private static Map<String, Object> achievementOfCond(Map<String, Object> list, String cond) {
+        return achievementWith(list, "cond", cond, null, null);
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> achievementOfType(Map<String, Object> list, String type) {
+    private static Map<String, Object> achievementWith(Map<String, Object> list, String k1, Object v1,
+                                                        String k2, Object v2) {
         for (Object o : (List<?>) list.get("achievements")) {
-            Map<?, ?> m = (Map<?, ?>) o;
-            if (type.equals(m.get("type"))) {
-                return (Map<String, Object>) m;
+            Map<String, Object> m = (Map<String, Object>) o;
+            if (v1.equals(m.get(k1)) && (k2 == null || String.valueOf(v2).equals(String.valueOf(m.get(k2))))) {
+                return m;
             }
         }
-        throw new AssertionError("achievement.json 里没有类型为 " + type + " 的成就");
+        throw new AssertionError("achievement.json 里没有 " + k1 + "=" + v1 + (k2 == null ? "" : " " + k2 + "=" + v2) + " 的成就");
     }
 
-    private static long amountOf(List<?> rewards, String key) {
+    private long amountOf(String key, int dropId) {
         long sum = 0;
-        for (Object o : rewards) {
-            Map<?, ?> r = (Map<?, ?>) o;
-            if (key.equals(r.get("key"))) {
-                sum += ((Number) r.get("count")).longValue();
+        for (com.game.config.DropDef.Item it : sharedConfig.dropItems(dropId)) {
+            if (key.equals(it.key())) {
+                sum += it.count();
             }
         }
         return sum;
@@ -212,6 +314,20 @@ class DailyTaskAchievementSigninIntegrationTest {
         long playerId = ((Number) auth.login(phone, one, false).get("playerId")).longValue();
         init.init(playerId, "WARRIOR", "SHU");
         return playerId;
+    }
+
+    /** 君主 + 初始卡上阵（LINEUP_SIZE = 2）。 */
+    private void saveFormation(long playerId) {
+        long cardUid = jdbc.queryForObject(
+                "SELECT card_uid FROM player_card WHERE player_id = ? ORDER BY card_uid LIMIT 1",
+                Long.class, playerId);
+        java.util.List<Object> slots = new java.util.ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            slots.add(null);
+        }
+        slots.set(4, FormationService.LORD_MARK);
+        slots.set(0, cardUid);
+        formation.save(playerId, FormationService.TYPE_MAIN, slots);
     }
 
     private static String rid() {

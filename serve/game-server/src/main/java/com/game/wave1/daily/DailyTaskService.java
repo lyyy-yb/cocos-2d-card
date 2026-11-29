@@ -3,10 +3,13 @@ package com.game.wave1.daily;
 import com.game.biz.SettleService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.DropDef;
+import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Config;
+import com.game.wave1.Wave1Progress;
 import com.game.wave1.Wave1Time;
-import com.game.wave1.signin.SigninService;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,6 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 每日任务：每天一组任务，做完领奖，零点重置。
  *
+ * <p>配置是内容线权威表 {@code daily-task.json}（扁平 rows：id / descTerm / cond / target /
+ * goal / activity / dropId）。进度按 {@code cond} 经 {@link Wave1Progress} 现查——
+ * 与主线任务、成就同一份映射；奖励按 {@code dropId} 经 {@link SharedConfig#dropItems} 从 drop.json 解。
+ *
  * <p><b>进度一律现查，不落库。</b>理由与主线任务一致（见 {@code TaskService}）：
  * 进度本来就能从玩家真实数据推出来（等级、累计通关、累计战斗、今日是否签到），
  * 落一份进度就多一份会和真相不一致的机会——玩家升了级、进度表还停在上次快照，
@@ -31,11 +38,12 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>与主线任务的复用关系</b>：判定口径（现查进度）、发奖走
  * {@link SettleService}、幂等走 rid 三处完全一致，差别只有两处：
- * 进度条件表换成 {@code dailytask.json}、领奖记录换成按天重置的表。
+ * 进度条件表换成 {@code daily-task.json}、领奖记录换成按天重置的表。
  *
  * <p><b>与签到的复用关系</b>：{@code SIGNIN} 类任务的进度来自
- * {@link SigninService#signedToday(long)}——「今天签没签」只有一个真相来源，
+ * {@link Wave1Progress#SIGNIN} → {@code SigninService#signedToday}——「今天签没签」只有一个真相来源，
  * 就是 {@code signin_record}；这里不去翻别的表，也不自己记一份。
+ * （当前权威表里没有 SIGNIN 条件，但映射保留，内容线随时可以加。）
  */
 @Profile("!local")
 @Service
@@ -44,26 +52,25 @@ public class DailyTaskService {
     /** 结算来源，写进 asset_log.reason，便于日报按来源聚合。 */
     public static final String REASON_DAILY_TASK = "DAILY_TASK";
 
-    /** 支持的进度类型。内容线写了表外的类型要在启动/调用时炸出来，而不是静默当 0。 */
-    private static final Set<String> SUPPORTED_TYPES =
-            Set.of("SIGNIN", "LEVEL", "STAGE_CLEAR", "TOTAL_BATTLE");
-
     private final JdbcTemplate jdbc;
     private final SettleService settle;
-    private final SigninService signin;
+    private final SharedConfig sharedConfig;
+    private final Wave1Progress progress;
     private final DailyTaskDef def;
 
     /**
      * @param def 启动时读一次的配置：内容表在一个进程生命周期内不变，
      *             每请求读一次文件只会把 IO 变成延迟
      */
-    public DailyTaskService(JdbcTemplate jdbc, Wave1Config config, SettleService settle, SigninService signin) {
+    public DailyTaskService(JdbcTemplate jdbc, Wave1Config config, SharedConfig sharedConfig,
+                            SettleService settle, Wave1Progress progress) {
         this.jdbc = jdbc;
         this.settle = settle;
-        this.signin = signin;
-        this.def = config.read("dailytask", DailyTaskDef.class);
-        if (def.tasks() == null || def.tasks().isEmpty()) {
-            throw new IllegalStateException("dailytask.json 里一条任务都没有");
+        this.sharedConfig = sharedConfig;
+        this.progress = progress;
+        this.def = config.read("daily-task", DailyTaskDef.class);
+        if (def.rows().isEmpty()) {
+            throw new IllegalStateException("daily-task.json 里一条任务都没有");
         }
     }
 
@@ -75,27 +82,41 @@ public class DailyTaskService {
     public Map<String, Object> list(long playerId) {
         String period = Wave1Time.todayPeriod();
         Set<Integer> claimed = claimedTaskIds(playerId, period);
+        // 同一个 (cond, target) 在表里会重复出现（两条 CLEAR_STAGE、两条 SWEEP……），
+        // 一次列表只查一次库。
+        Map<String, Long> cache = new HashMap<>();
+        long activity = 0L;
         List<Map<String, Object>> tasks = new ArrayList<>();
-        for (DailyTaskDef.Task t : def.tasks()) {
-            long progress = progress(playerId, t.type());
-            boolean completed = progress >= t.target();
+        for (DailyTaskDef.Task t : def.rows()) {
+            String key = t.cond() + ":" + t.target();
+            Long value = cache.get(key);
+            if (value == null) {
+                value = progress.of(playerId, t.cond(), t.target(), "daily-task.json 第 " + t.id() + " 行");
+                cache.put(key, value);
+            }
+            boolean completed = value >= t.goal();
             boolean isClaimed = claimed.contains(t.id());
+            if (isClaimed) {
+                activity += t.activity();
+            }
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", t.id());
-            m.put("name", t.name());
-            m.put("nameTerm", t.nameTerm());
             m.put("descTerm", t.descTerm());
-            m.put("type", t.type());
+            m.put("cond", t.cond());
             m.put("target", t.target());
-            m.put("progress", progress);
+            m.put("goal", t.goal());
+            m.put("activity", t.activity());
+            m.put("progress", Math.min(value, t.goal()));
             m.put("completed", completed);
             m.put("claimed", isClaimed);
             m.put("claimable", completed && !isClaimed);
-            m.put("rewards", rewardRows(t.rewards()));
+            m.put("dropId", t.dropId());
+            m.put("rewards", rewardRows(sharedConfig.dropItems(t.dropId())));
             tasks.add(m);
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("period", period);
+        out.put("activity", activity);
         out.put("tasks", tasks);
         return out;
     }
@@ -113,10 +134,15 @@ public class DailyTaskService {
     @Transactional
     public Map<String, Object> claim(long playerId, String rid, int taskId) {
         DailyTaskDef.Task t = taskOf(taskId);
-        long progress = progress(playerId, t.type());
-        if (progress < t.target()) {
+        long value = progress.of(playerId, t.cond(), t.target(), "daily-task.json 第 " + t.id() + " 行");
+        if (value < t.goal()) {
             throw new BizException(ErrorCode.BIZ_ERROR,
-                    "每日任务尚未完成（需要 " + t.target() + "，当前 " + progress + "）");
+                    "每日任务尚未完成（需要 " + t.goal() + "，当前 " + Math.min(value, t.goal()) + "）");
+        }
+        List<DropDef.Item> rewards = sharedConfig.dropItems(t.dropId());
+        if (rewards.isEmpty()) {
+            throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
+                    "daily-task.json 第 " + t.id() + " 行没有配奖励（dropId=" + t.dropId() + "）");
         }
         String period = Wave1Time.todayPeriod();
         try {
@@ -126,13 +152,14 @@ public class DailyTaskService {
         } catch (DuplicateKeyException e) {
             throw new BizException(ErrorCode.BIZ_ERROR, "该每日任务奖励今天已经领过了");
         }
-        List<SettleService.Change> changes = changes(t.rewards(), "每日任务 " + taskId);
+        List<SettleService.Change> changes = changes(rewards, "每日任务 " + taskId);
         Map<String, Long> balances = settle.settle(playerId, changes, REASON_DAILY_TASK, rid);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("taskId", t.id());
         out.put("period", period);
-        out.put("rewards", rewardRows(t.rewards()));
+        out.put("activity", t.activity());
+        out.put("rewards", rewardRows(rewards));
         out.put("balances", balances);
         return out;
     }
@@ -151,7 +178,7 @@ public class DailyTaskService {
     }
 
     private DailyTaskDef.Task taskOf(int taskId) {
-        for (DailyTaskDef.Task t : def.tasks()) {
+        for (DailyTaskDef.Task t : def.rows()) {
             if (t.id() == taskId) {
                 return t;
             }
@@ -159,47 +186,12 @@ public class DailyTaskService {
         throw new BizException(ErrorCode.NOT_FOUND, "每日任务不存在: " + taskId);
     }
 
-    /**
-     * 进度现查：真相永远来自玩家自己的数据，不读任何进度快照。
-     *
-     * <p>SIGNIN 问签到服务（{@code signin_record} 是唯一真相），
-     * LEVEL 取 {@code player.level}，STAGE_CLEAR 取 {@code player_stage.clear_count} 之和，
-     * TOTAL_BATTLE 取 {@code battle_report} 行数。
-     */
-    long progress(long playerId, String type) {
-        if (type == null || !SUPPORTED_TYPES.contains(type)) {
-            throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
-                    "dailytask.json 里的进度类型不认识：" + type
-                            + "（支持 " + new java.util.TreeSet<>(SUPPORTED_TYPES) + "）");
-        }
-        return switch (type) {
-            case "SIGNIN" -> signin.signedToday(playerId) ? 1L : 0L;
-            case "LEVEL" -> levelOf(playerId);
-            case "STAGE_CLEAR" -> count(
-                    "SELECT COALESCE(SUM(clear_count), 0) FROM player_stage WHERE player_id = ?", playerId);
-            case "TOTAL_BATTLE" -> count(
-                    "SELECT COUNT(*) FROM battle_report WHERE player_id = ?", playerId);
-            default -> throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
-                    "dailytask.json 里的进度类型不认识：" + type);
-        };
-    }
-
-    private long levelOf(long playerId) {
-        Long v = jdbc.queryForObject("SELECT level FROM player WHERE id = ?", Long.class, playerId);
-        return v == null ? 0L : v;
-    }
-
-    private long count(String sql, Object... args) {
-        Long v = jdbc.queryForObject(sql, Long.class, args);
-        return v == null ? 0L : v;
-    }
-
-    private static List<SettleService.Change> changes(List<DailyTaskDef.Reward> rewards, String where) {
+    private static List<SettleService.Change> changes(List<DropDef.Item> rewards, String where) {
         if (rewards == null || rewards.isEmpty()) {
             throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH, where + " 没有配奖励");
         }
         List<SettleService.Change> out = new ArrayList<>();
-        for (DailyTaskDef.Reward r : rewards) {
+        for (DropDef.Item r : rewards) {
             if (r == null || r.key() == null || r.key().isBlank() || r.count() <= 0) {
                 throw new BizException(ErrorCode.CONFIG_VERSION_MISMATCH,
                         where + " 的奖励项非法：key=" + (r == null ? null : r.key())
@@ -210,12 +202,12 @@ public class DailyTaskService {
         return out;
     }
 
-    private static List<Map<String, Object>> rewardRows(List<DailyTaskDef.Reward> rewards) {
+    private static List<Map<String, Object>> rewardRows(List<DropDef.Item> rewards) {
         List<Map<String, Object>> out = new ArrayList<>();
         if (rewards == null) {
             return out;
         }
-        for (DailyTaskDef.Reward r : rewards) {
+        for (DropDef.Item r : rewards) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("key", r.key());
             m.put("count", r.count());

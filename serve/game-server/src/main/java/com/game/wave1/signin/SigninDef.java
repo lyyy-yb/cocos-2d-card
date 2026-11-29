@@ -4,31 +4,31 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 /**
- * 签到配置（signin.json）。
+ * 签到配置（{@code shared-config/signin.json} 的形状，<b>内容线权威表 schema</b>）。
  *
- * <p>{@code cycleDays} 是一轮签到的周期长度（7 天），{@code days} 是周期内每天的奖励档位。
- * 档位按 {@code day} 字段匹配，第 N 次签到对应 {@code day = ((N-1) % cycleDays) + 1} 那一档。
+ * <p>表是<b>扁平的 rows</b>：一行 = 一轮里的第 {@code day} 天（7 行 = 7 天一轮，
+ * 第 7 天大奖），循环轮次无上限。表里没有 {@code cycleDays}——周期长度就是行数，
+ * 第 N 次签到对应 {@code day = ((N-1) % 行数) + 1} 那一行。
+ *
+ * <p>奖励只写 {@code dropId}，由 {@code SharedConfig.dropItems} 从 drop.json 解。
+ * {@code makeupCost} 是补签一次消耗的 coin（补签接口本工作包不接，只下发）。
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record SigninDef(int cycleDays, List<Day> days) {
+public record SigninDef(List<Day> rows) {
 
-    /**
-     * 周期内的一天。
-     *
-     * @param day     周期第几天，从 1 开始
-     * @param rewards 当天的奖励
-     */
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Day(int day, List<Reward> rewards) {
+    public SigninDef {
+        rows = rows == null ? List.of() : List.copyOf(rows);
     }
 
     /**
-     * 一份奖励。
+     * 周期里的一天。
      *
-     * @param key   资源 key，走 {@code ItemKeys} 口径
-     * @param count 数量，必须为正
+     * @param day        周期第几天，从 1 开始
+     * @param nameTerm   奖励名词条 id
+     * @param dropId     当天的奖励，引用 drop.json
+     * @param makeupCost 补签这一天消耗的 coin
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Reward(String key, long count) {
+    public record Day(int day, int nameTerm, int dropId, int makeupCost) {
     }
 }

@@ -1,14 +1,13 @@
 {
   "table": "signin",
-  "note": "波 1 provisional 表：内容线出 shared-config/signin.json 即覆盖本表。cycleDays 为一轮签到周期长度，days 是周期内每天的奖励。",
-  "cycleDays": 7,
-  "days": [
-    {"day": 1, "rewards": [{"key": "silver", "count": 100}]},
-    {"day": 2, "rewards": [{"key": "silver", "count": 150}]},
-    {"day": 3, "rewards": [{"key": "coin", "count": 10}]},
-    {"day": 4, "rewards": [{"key": "silver", "count": 200}]},
-    {"day": 5, "rewards": [{"key": "coin", "count": 20}]},
-    {"day": 6, "rewards": [{"key": "silver", "count": 300}]},
-    {"day": 7, "rewards": [{"key": "coin", "count": 50}, {"key": "silver", "count": 500}]}
+  "note": "波 1 provisional 表：内容线权威表 schema 的最小样例（行从 shared-config/signin.json 原样拷贝）。shared-config/signin.json 存在时优先生效；本表只为「权威表没落位」兜底，保证测试独立。形状必须与权威表逐字段一致——两边形状一旦分叉就是 2a-wave1-config-alignment 修的那次撞车。",
+  "rows": [
+    {"day": 1, "nameTerm": 18471, "dropId": 9901, "makeupCost": 50},
+    {"day": 2, "nameTerm": 18472, "dropId": 9902, "makeupCost": 50},
+    {"day": 3, "nameTerm": 18473, "dropId": 9903, "makeupCost": 50},
+    {"day": 4, "nameTerm": 18474, "dropId": 9904, "makeupCost": 50},
+    {"day": 5, "nameTerm": 18475, "dropId": 9905, "makeupCost": 50},
+    {"day": 6, "nameTerm": 18476, "dropId": 9906, "makeupCost": 50},
+    {"day": 7, "nameTerm": 18477, "dropId": 9907, "makeupCost": 50}
   ]
 }

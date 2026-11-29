@@ -54,9 +54,10 @@ public class DungeonController {
     }
 
     /**
-     * 挑战一层。请求体：{@code {rid, modeId, level}}。
+     * 挑战一档。请求体：{@code {rid, modeId, level}}。
      *
-     * <p>{@code modeId}：2 = 经验、3 = 金币、4 = 装备；{@code level} 是层号（从 1 开始）。
+     * <p>{@code modeId}：11 = 经验、12 = 金币、13 = 装备（内容线冻结口径）；
+     * {@code level} 是该副本内的档位号（从 1 开始，对应 dungeon.json 里同 type 的第 N 行）。
      * 失败（打不过）同样返回 code=0，结果在 {@code data.result} 里——
      * 「打输了」不是请求失败，只有参数非法与业务拒绝才是。
      */

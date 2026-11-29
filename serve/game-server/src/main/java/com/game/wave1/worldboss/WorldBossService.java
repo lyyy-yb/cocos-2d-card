@@ -8,7 +8,7 @@ import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.common.IdempotentCodec;
 import com.game.config.DropDef;
-import com.game.config.StageDef;
+import com.game.config.SharedConfig;
 import com.game.sim.BattleMode;
 import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Mode;
@@ -39,6 +39,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       同伤害按 player_id 升序——分数相同时顺序必须稳定，否则榜单名次会跳来跳去。</li>
  * </ol>
  *
+ * <p><b>配置来自 {@code world-boss.json}</b>（内容线权威表）：Boss 的 hp / atk / def 是显式值
+ * （hp 是全服共享血条总量），经 {@link BattleService.Wave1Enemy} 覆盖到敌方单位上；
+ * {@code bossPhases} 映射成引擎的 {@link BattleMode.BossPhase}；参战奖励走
+ * {@code participateDropId} → drop.json。{@code openDays} 与 {@code rankDropIds} 只下发：
+ * 开放日拦截与按名次结算都是产品规则，本工作包不擅自加（见 2a-wave1-config-alignment.md）。
+ *
  * <p><b>为什么幂等做在服务层而不是控制器层</b>：幂等要挡住的是「同一个 rid 重复累计伤害、重复发奖」，
  * 这件事只要有一个调用方绕过控制器就失效了。而幂等的 claim/complete 又不能和业务放进同一个事务：
  * 业务失败回滚会把 idem 记录一起带走，release 就没东西可删，"失败后同一个 rid 永远重试不了"。
@@ -59,7 +65,7 @@ public class WorldBossService {
     public static final int RANK_LIMIT = 20;
 
     /**
-     * 世界 Boss 的战报 id 段：{@code 6 段 + bossId}（如 6001）。
+     * 世界 Boss 的战报 id 段：{@code 31 000 + bossId}（如 31001）。
      *
      * <p>为什么按 Boss 分段：种子是 (玩家, 战报 id 段, 配置版本, 阵容指纹, 模式 id)，
      * 不同 Boss 必须落在不同的段上，否则同一阵容打两个 Boss 会拿到同一串随机数——
@@ -71,6 +77,9 @@ public class WorldBossService {
      */
     private static final int BATTLE_ID_SEGMENT = Wave1Mode.WORLD_BOSS * 1000;
 
+    /** Boss 站九宫格正中（与 provisional 一致）。 */
+    private static final int BOSS_SLOT = 4;
+
     /** 玩家侧 side 号（与 {@link LineupService#SIDE_PLAYER} 一致；战报里我方单位 id 前缀是 p）。 */
     private static final int SIDE_PLAYER = 1;
 
@@ -79,6 +88,7 @@ public class WorldBossService {
 
     private final JdbcTemplate jdbc;
     private final Wave1Config config;
+    private final SharedConfig sharedConfig;
     private final BattleService battle;
     private final SettleService settle;
     private final LineupService lineups;
@@ -86,12 +96,16 @@ public class WorldBossService {
     private final IdempotentCodec codec;
     private final TransactionTemplate tx;
 
-    public WorldBossService(JdbcTemplate jdbc, Wave1Config config, BattleService battle,
-                            SettleService settle, LineupService lineups,
+    /** 配置缓存：与副本 / 塔同一口径，改表即重启。 */
+    private volatile WorldBossDef cached;
+
+    public WorldBossService(JdbcTemplate jdbc, Wave1Config config, SharedConfig sharedConfig,
+                            BattleService battle, SettleService settle, LineupService lineups,
                             IdempotentService idem, IdempotentCodec codec,
                             PlatformTransactionManager txManager) {
         this.jdbc = jdbc;
         this.config = config;
+        this.sharedConfig = sharedConfig;
         this.battle = battle;
         this.settle = settle;
         this.lineups = lineups;
@@ -103,7 +117,7 @@ public class WorldBossService {
     // ---------------------------------------------------------------- 列表 + 排行
 
     /**
-     * 世界 Boss 列表：每个 Boss 的本周剩余次数、本周累计伤害，加全服伤害排行。
+     * 世界 Boss 列表：每个 Boss 的配置、本周剩余次数、本周累计伤害，加全服伤害排行。
      *
      * @param playerId     玩家
      * @param bossIdFilter 只看某个 Boss 时传它的 id；null = 全部 Boss 合计的全服排行
@@ -116,16 +130,15 @@ public class WorldBossService {
 
         Map<Integer, Map<String, Object>> mine = myRecords(playerId, period);
         List<Map<String, Object>> bosses = new ArrayList<>();
-        for (WorldBossDef.Boss b : def.bosses()) {
-            if (bossIdFilter != null && b.bossId() != bossIdFilter) {
+        for (WorldBossDef.Boss b : def.rows()) {
+            if (bossIdFilter != null && b.id() != bossIdFilter) {
                 continue;
             }
-            bosses.add(bossView(def, b, mine.get(b.bossId())));
+            bosses.add(bossView(b, mine.get(b.id())));
         }
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("period", period);
-        data.put("weeklyAttempts", def.weeklyAttempts());
         data.put("bosses", bosses);
         data.put("ranking", ranking(serverId, period, bossIdFilter));
         return data;
@@ -170,21 +183,39 @@ public class WorldBossService {
     }
 
     /** 一个 Boss 的视图：配置 + 本周自己的记录。 */
-    private Map<String, Object> bossView(WorldBossDef def, WorldBossDef.Boss b,
-                                         Map<String, Object> rec) {
-        int max = b.weeklyAttempts(def.weeklyAttempts());
+    private Map<String, Object> bossView(WorldBossDef.Boss b, Map<String, Object> rec) {
         int attempts = intOf(rec == null ? null : rec.get("attempts"));
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("bossId", b.bossId());
-        m.put("name", b.name());
-        m.put("maxRounds", b.maxRounds(def.maxRounds()));
-        m.put("weeklyAttempts", max);
+        m.put("bossId", b.id());
+        m.put("nameTerm", b.nameTerm());
+        m.put("descTerm", b.descTerm());
+        m.put("roleId", b.roleId());
+        m.put("level", b.level());
+        m.put("hp", b.hp());
+        m.put("atk", b.atk());
+        m.put("def", b.def());
+        m.put("openDays", b.openDays());
+        m.put("open", b.openOn(Wave1Time.today()));
+        m.put("modeId", b.modeId());
+        m.put("maxRounds", maxRoundsOf(b));
+        m.put("weeklyAttempts", b.weeklyAttempts());
         m.put("attempts", attempts);
-        m.put("remainingAttempts", Math.max(0, max - attempts));
+        m.put("remainingAttempts", Math.max(0, b.weeklyAttempts() - attempts));
         m.put("damage", longOf(rec == null ? null : rec.get("damage")));
         m.put("bestDamage", longOf(rec == null ? null : rec.get("best_damage")));
-        m.put("rewards", rewardRows(grantedItems(b)));
-        m.put("enemies", b.enemies());
+        m.put("bossPhases", b.bossPhases());
+        List<DropDef.Item> granted = sharedConfig.dropItems(b.participateDropId());
+        m.put("participateDropId", b.participateDropId());
+        m.put("rewards", rewardRows(granted));
+        List<Map<String, Object>> rankRewards = new ArrayList<>();
+        for (int i = 0; i < b.rankDropIds().size(); i++) {
+            Map<String, Object> r = new LinkedHashMap<>();
+            r.put("rank", i + 1);
+            r.put("dropId", b.rankDropIds().get(i));
+            r.put("rewards", rewardRows(sharedConfig.dropItems(b.rankDropIds().get(i))));
+            rankRewards.add(r);
+        }
+        m.put("rankRewards", rankRewards);
         return m;
     }
 
@@ -234,19 +265,23 @@ public class WorldBossService {
         WorldBossDef def = loadDef();
         WorldBossDef.Boss boss = findBoss(def, bossId);
         String period = Wave1Time.weekPeriod();
-        int maxAttempts = boss.weeklyAttempts(def.weeklyAttempts());
-        int maxRounds = boss.maxRounds(def.maxRounds());
+        int maxAttempts = boss.weeklyAttempts();
+        int maxRounds = maxRoundsOf(boss);
         int serverId = serverIdOf(playerId);
 
         // 1) 占次数：条件更新（attempts < 上限）保证并发挑战不会超发
         reserveAttempt(playerId, serverId, bossId, period, maxAttempts);
 
-        // 2) 开打：胜负规则用「按伤害排名」，不打输赢只打伤害
-        List<StageDef.Monster> enemies = boss.enemies();
+        // 2) 开打：胜负规则用「按伤害排名」，不打输赢只打伤害。
+        //    Boss 属性用表里的显式值（hp 是全服共享血条总量），不走 role × level 成长。
+        List<BattleService.Wave1Enemy> enemies = List.of(new BattleService.Wave1Enemy(
+                BOSS_SLOT, boss.roleId(), boss.level(), boss.hp(), boss.atk(), boss.def()));
+        // 内容线契约（world-boss.json 表注 / E4 提单 §2.4）：modeId 31 = DAMAGE_RANK / 允许替补 / 允许能量，
+        // 入场 buff 由 bossPhases 挂。平局判防守方胜。
         BattleMode mode = new BattleMode(Wave1Mode.WORLD_BOSS, maxRounds,
                 lineups.playerSide(playerId).members().size(), enemies.size(),
-                false, false, false, BattleMode.WIN_DAMAGE_RANK, true,
-                0, 0, 0L, List.of(), List.of());
+                true, true, false, BattleMode.WIN_DAMAGE_RANK, true,
+                0, 0, 0L, List.of(), bossPhasesOf(boss));
         // 奖励不在这里交给 challengeWave1：那边是「赢了才发」，而世界 Boss 不论胜负都发，
         // 所以这里传空清单，奖励由本方法自己走 SettleService 发（口径只有一处）。
         BattleService.Wave1BattleRequest req = new BattleService.Wave1BattleRequest(
@@ -270,14 +305,14 @@ public class WorldBossService {
                         + "WHERE player_id = ? AND boss_id = ? AND period = ?",
                 damage, damage, playerId, bossId, period);
 
-        // 5) 奖励：不论胜负都发（按伤害参战就有）
-        List<DropDef.Item> granted = grantedItems(boss);
+        // 5) 奖励：不论胜负都发参战那份（participateDropId）
+        List<DropDef.Item> granted = grantedItems(sharedConfig.dropItems(boss.participateDropId()));
         Map<String, Long> balances = grantRewards(playerId, rid, granted);
 
         Map<String, Object> rec = myRecord(playerId, bossId, period);
         int attempts = intOf(rec.get("attempts"));
         out.put("bossId", bossId);
-        out.put("bossName", boss.name());
+        out.put("nameTerm", boss.nameTerm());
         out.put("period", period);
         out.put("damage", damage);
         out.put("totalDamage", longOf(rec.get("damage")));
@@ -317,12 +352,12 @@ public class WorldBossService {
      * <p>{@code count<=0} 的条目是「不发」，不是「发 0」——
      * 后者会被 {@link SettleService.Change} 当成无效流水拒掉（它明确禁止 delta=0）。
      */
-    private static List<DropDef.Item> grantedItems(WorldBossDef.Boss boss) {
+    private static List<DropDef.Item> grantedItems(List<DropDef.Item> items) {
         List<DropDef.Item> out = new ArrayList<>();
-        if (boss.rewards() == null) {
+        if (items == null) {
             return out;
         }
-        for (DropDef.Item it : boss.rewards()) {
+        for (DropDef.Item it : items) {
             if (it == null || it.key() == null || it.key().isBlank() || it.count() <= 0) {
                 continue;
             }
@@ -341,6 +376,15 @@ public class WorldBossService {
             changes.add(new SettleService.Change(it.key(), it.count()));
         }
         return settle.settle(playerId, changes, REASON_WORLD_BOSS, rid);
+    }
+
+    /** 表里的 bossPhases → 引擎的 BossPhase（口径一致：hpPctBelow 万分比、buffId 引用 buff.json）。 */
+    private static List<BattleMode.BossPhase> bossPhasesOf(WorldBossDef.Boss boss) {
+        List<BattleMode.BossPhase> out = new ArrayList<>(boss.bossPhases().size());
+        for (WorldBossDef.Phase p : boss.bossPhases()) {
+            out.add(new BattleMode.BossPhase(p.hpPctBelow(), p.buffId()));
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- 伤害统计
@@ -448,15 +492,28 @@ public class WorldBossService {
         return rows.get(0);
     }
 
-    /** 读世界 Boss 配置（shared-config 优先，内置 provisional 兜底）。 */
+    /** 读世界 Boss 配置（shared-config 优先，内置 provisional 兜底；读一次缓住）。 */
     private WorldBossDef loadDef() {
-        return config.read("worldboss", WorldBossDef.class);
+        WorldBossDef d = cached;
+        if (d == null) {
+            d = config.read("world-boss", WorldBossDef.class);
+            if (d.rows().isEmpty()) {
+                throw new IllegalStateException("world-boss.json 里一个 Boss 都没有");
+            }
+            cached = d;
+        }
+        return d;
+    }
+
+    /** 回合上限：表里没写（<= 0）就用 const 表的全局上限。 */
+    private int maxRoundsOf(WorldBossDef.Boss boss) {
+        return boss.maxRounds() > 0 ? boss.maxRounds() : sharedConfig.requireConstInt("battle.max_rounds");
     }
 
     /** 按 id 找 Boss；找不到直接拒，不静默挑一个近似的。 */
-    private WorldBossDef.Boss findBoss(WorldBossDef def, int bossId) {
-        for (WorldBossDef.Boss b : def.bosses()) {
-            if (b.bossId() == bossId) {
+    private static WorldBossDef.Boss findBoss(WorldBossDef def, int bossId) {
+        for (WorldBossDef.Boss b : def.rows()) {
+            if (b.id() == bossId) {
                 return b;
             }
         }

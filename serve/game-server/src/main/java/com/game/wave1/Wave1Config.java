@@ -19,10 +19,15 @@ import org.springframework.stereotype.Component;
  *
  * <p>为什么要有兜底层：数值归内容线，服务端只消费。
  * 内容线的表没到位时服务端也得能起来、能跑测试——
- * 但 provisional 只是占位，上线前必须由内容线的同名文件覆盖。
+ * 但 provisional 只是<b>权威表 schema 的最小样例</b>（取权威表的前几行原样拷贝），
+ * 形状必须与权威表逐字段一致，否则「同一个读取器、两种文件形状」又会撞车。
  *
- * <p>各玩法自己定义 record 形状，本类只负责「把文件读成那个形状」，
- * 不在这里堆一堆 getter——那是把四份配置塞进一个类里的开始。
+ * <p><b>文件名以内容线为准</b>：{@code dungeon / tower / world-boss / achievement /
+ * daily-task / signin}（注意是连字符，不是 provisional 时期的 {@code worldboss / dailytask}）。
+ * 类路径兜底文件用同一个名字，所以两层的文件名不可能再对不上。
+ *
+ * <p>各玩法自己定义 record 形状（{@code rows} 容器 + 权威字段），本类只负责
+ * 「把文件读成那个形状」，不在这里堆一堆 getter——那是把六份配置塞进一个类里的开始。
  */
 @Component
 public class Wave1Config {
@@ -42,7 +47,7 @@ public class Wave1Config {
     /**
      * 读一个玩法配置：shared-config 优先，否则读 jar 内 provisional。
      *
-     * @param name 文件名（不含扩展名），如 dungeon / tower / worldboss
+     * @param name 内容线文件名（不含扩展名），如 dungeon / tower / world-boss / daily-task
      * @param type 目标形状，由调用方自己的 record 定义
      * @param <T>  目标类型
      * @return 解析后的配置对象

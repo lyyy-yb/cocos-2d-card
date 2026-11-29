@@ -143,15 +143,54 @@ public class BattleService {
      *
      * @param modeId        战斗模式 id（见 {@link com.game.wave1.Wave1Mode}）
      * @param battleId      战报 id 段（非主线玩法用自己的 id 段，参与种子派生）
-     * @param enemies       敌方单位（slot + roleId + level）
+     * @param enemies       敌方单位（slot + roleId + level，可选显式属性覆盖，见 {@link Wave1Enemy}）
      * @param mode          该玩法的战斗规则（胜负规则、回合上限、助战位等）
      * @param maxRounds     回合上限
      * @param rewards       胜利时发放的资产；失败不发
      * @param settleReason  结算来源，写进 asset_log.reason
      */
-    public record Wave1BattleRequest(int modeId, int battleId, List<StageDef.Monster> enemies,
+    public record Wave1BattleRequest(int modeId, int battleId, List<Wave1Enemy> enemies,
                                      BattleMode mode, int maxRounds, List<DropDef.Item> rewards,
                                      String settleReason) {
+    }
+
+    /**
+     * 波 1 玩法的敌方单位。
+     *
+     * <p>与主线怪物（{@link StageDef.Monster}）同形：slot + roleId + level，
+     * 属性按 role.json × 等级成长现算。世界 Boss 的权威表（{@code world-boss.json}）
+     * 另外直接给了 {@code hp / atk / def}——那是全服共享血条与刻意调过的攻防，
+     * 用 role × level 算出来的数对不上，所以允许按单位显式覆盖；{@code null} = 不覆盖。
+     *
+     * @param slot   九宫格站位 0~8
+     * @param roleId role.json 的卡 id（阵营 / 技能 / 伤害类型 / 速度仍取自它）
+     * @param level  等级（影响未覆盖的属性：速度、暴击等）
+     * @param hp     显式生命上限；null = 按 role × level 现算
+     * @param atk    显式攻击；null = 按 role × level 现算
+     * @param def    显式防御；null = 按 role × level 现算。
+     *                引擎的防御是物防 / 法防两项，项目口径是「pdef = mdef = 原 def」
+     *                （见 {@link com.game.config.RoleDef} 类注释），这里照同一口径拆成两项
+     */
+    public record Wave1Enemy(int slot, int roleId, int level, Long hp, Long atk, Long def) {
+
+        /** 主线怪物形状的敌人：不带任何覆盖。 */
+        public static Wave1Enemy of(StageDef.Monster m) {
+            return new Wave1Enemy(m.slot(), m.roleId(), m.level(), null, null, null);
+        }
+
+        /** 一批主线怪物形状的敌人：不带任何覆盖（副本 / 塔用）。 */
+        public static List<Wave1Enemy> ofAll(List<StageDef.Monster> monsters) {
+            List<Wave1Enemy> out = new ArrayList<>(monsters.size());
+            for (StageDef.Monster m : monsters) {
+                out.add(of(m));
+            }
+            return out;
+        }
+
+        /** 显式属性全没给 = 走主线怪物的算法。 */
+        boolean hasOverride() {
+            return hp != null || atk != null || def != null;
+        }
     }
 
     /**
@@ -163,6 +202,8 @@ public class BattleService {
      *
      * <p>敌方属性、站位与阵营加成全部走 {@link LineupService#enemySide}，
      * 所以副本 / 塔 / Boss 的敌人和主线敌人是同一套算法，不存在两套数值真相。
+     * 只有权威表显式给了 hp / atk / def 的单位（世界 Boss）在算完之后按值覆盖，
+     * 见 {@link #applyEnemyOverrides}。
      *
      * <p>战报的 stage_id 记 0（非关卡玩法没有主线关卡号），battle_mode 记玩法 id。
      *
@@ -177,15 +218,20 @@ public class BattleService {
 
         LineupService.Side mine = lineups.playerSide(playerId);
         // 敌方直接复用主线的属性算法：只把「这关有哪些怪」换掉，别的地方一个字都不改。
+        List<StageDef.Monster> monsters = new ArrayList<>(req.enemies().size());
+        for (Wave1Enemy e : req.enemies()) {
+            monsters.add(new StageDef.Monster(e.slot(), e.roleId(), e.level()));
+        }
         StageDef enemyStage = new StageDef(req.battleId(), 0, 0, 0, 0, 0, 0,
-                req.maxRounds(), 0, 0, 0, req.enemies());
+                req.maxRounds(), 0, 0, 0, monsters);
         LineupService.Side enemy = lineups.enemySide(enemyStage);
         List<LineupService.Side> sides = List.of(mine, enemy);
 
         List<UnitDef> units = new ArrayList<>();
-        for (LineupService.Side side : sides) {
-            units.addAll(lineups.toUnits(side));
-        }
+        units.addAll(lineups.toUnits(mine));
+        // 敌方：先按主线算法算完（含阵营加成），再把权威表显式给的 hp / atk / def 盖上去——
+        // 表里的 hp 是「全服共享血条总量」，必须原样生效，不能再被阵营加成乘一次。
+        units.addAll(applyEnemyOverrides(lineups.toUnits(enemy), req.enemies()));
         // 种子多带一个 modeId：同一批怪配在不同玩法里，必须是两场不同的战斗。
         long seed = DeterministicRandom.deriveSeed(playerId, req.battleId(),
                 config.configVersion().hashCode(), lineupHash(lineups.toUnits(mine)), req.modeId());
@@ -212,6 +258,50 @@ public class BattleService {
         out.put("stageId", 0);
         out.put("battleMode", req.modeId());
         out.put("rounds", result.rounds);
+        return out;
+    }
+
+    /**
+     * 按权威表显式给的 hp / atk / def 覆盖敌方单位（{@code side=2}）属性（世界 Boss）。
+     *
+     * <p>只改 {@link UnitDef} 里的三项，其余（速度、暴击、伤害类型、阵营、技能）仍来自
+     * role × level 的现算值。覆盖发生在阵营加成<b>之后</b>：表里的 hp 是「全服共享血条总量」、
+     * atk / def 是刻意调过的数，必须原样生效，不能再被阵营加成乘一次
+     * （实测 DEMON 阵营 1 人档就有 +8% hp，盖在前面会让 1.2 亿变成 1.296 亿）。
+     * 引擎与战报单位快照读的是同一份 {@code input.units}，不存在
+     * 「战报里 1.2 亿血、引擎里 1.5 万血」的分叉。
+     *
+     * <p>按 slot 对位而不是按下标：{@code enemySide} 的成员顺序就是入参顺序，
+     * 但用 slot 对位不依赖这个巧合。
+     */
+    static List<UnitDef> applyEnemyOverrides(List<UnitDef> enemyUnits, List<Wave1Enemy> enemies) {
+        Map<Integer, Wave1Enemy> bySlot = new LinkedHashMap<>();
+        for (Wave1Enemy e : enemies) {
+            if (e.hasOverride()) {
+                bySlot.put(e.slot(), e);
+            }
+        }
+        if (bySlot.isEmpty()) {
+            return enemyUnits;
+        }
+        List<UnitDef> out = new ArrayList<>(enemyUnits.size());
+        for (UnitDef u : enemyUnits) {
+            Wave1Enemy e = bySlot.get(u.slot);
+            if (e == null) {
+                out.add(u);
+                continue;
+            }
+            out.add(UnitDef.builder()
+                    .side(u.side).slot(u.slot).cardId(u.cardId)
+                    .maxHp(e.hp() == null ? u.maxHp : e.hp())
+                    .atk(e.atk() == null ? u.atk : e.atk())
+                    .pdef(e.def() == null ? u.pdef : e.def())
+                    .mdef(e.def() == null ? u.mdef : e.def())
+                    .spd(u.spd).crit(u.crit).critDmg(u.critDmg).atkCoef(u.atkCoef)
+                    .damageType(u.damageType).hit(u.hit).dodge(u.dodge)
+                    .unitType(u.unitType).specialPos(u.specialPos).skillIds(u.skillIds)
+                    .build());
+        }
         return out;
     }
 

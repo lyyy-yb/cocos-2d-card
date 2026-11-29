@@ -1,6 +1,8 @@
 package com.game.biz;
 
 import com.game.common.BizException;
+import com.game.config.DropDef;
+import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Time;
 import com.game.wave1.worldboss.WorldBossService;
 import java.util.ArrayList;
@@ -21,9 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link WorldBossService} 集成测试（连真库）。
+ * {@link WorldBossService} 集成测试（连真库、真实配置 {@code shared-config/world-boss.json}）。
  *
- * <p>覆盖四件事：<b>正例</b>（打一次，伤害入账、战报落库、排行能查到自己）、
+ * <p>覆盖四件事：<b>正例</b>（打一次，伤害入账、战报落库、排行能查到自己、
+ * Boss 的显式 hp/atk/def 真的落到了战报里的敌方单位上）、
  * <b>次数超限被拒</b>、<b>Boss 不存在被拒</b>、<b>同一个 rid 重放只累计一次伤害</b>。
  *
  * <p>用专用测试服（{@link #TEST_SERVER_ID}）：全服排行只回前 20，
@@ -37,8 +40,15 @@ class WorldBossServiceIntegrationTest {
     /** 专用测试服 id。seq 拉大，避免被其它测试的 {@code ORDER BY seq LIMIT 1} 选中。 */
     private static final int TEST_SERVER_ID = 9001;
 
-    /** 配置文件里的 Boss id。 */
+    /** 内容线冻结口径：世界 Boss modeId。 */
+    private static final int MODE_WORLD_BOSS = 31;
+
+    /** 配置文件里的 Boss id 与它的参战 dropId（world-boss.json id=1）。 */
     private static final int BOSS_ID = 1;
+    private static final int PARTICIPATE_DROP = 9506;
+
+    /** 测试玩家把卡练到这个等级：Boss 30 级、速度随等级涨，卡不练上去就先手不了、伤害为 0。 */
+    private static final int TEST_CARD_LEVEL = 40;
 
     private static final AtomicLong SEQ = new AtomicLong();
 
@@ -55,12 +65,15 @@ class WorldBossServiceIntegrationTest {
     private FormationService formation;
 
     @Autowired
+    private SharedConfig sharedConfig;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     // ------------------------------------------------------------ 正例
 
     @Test
-    @DisplayName("挑战一次世界 Boss：战报落库、伤害入账、排行能查到自己")
+    @DisplayName("挑战一次世界 Boss：战报落库(battle_mode=31)、Boss 显式 hp/atk/def 落到敌方单位、伤害入账、排行能查到自己")
     void challengeOnce() {
         long playerId = newInitializedPlayer();
         saveMainFormation(playerId);
@@ -69,18 +82,26 @@ class WorldBossServiceIntegrationTest {
 
         long damage = longOf(data.get("damage"));
         assertTrue(damage > 0, "伤害必须大于 0，实际 " + damage);
-        assertEquals(6, intOf(data.get("battleMode")), "战斗模式应是世界 Boss（6）");
+        assertEquals(MODE_WORLD_BOSS, intOf(data.get("battleMode")), "战斗模式应是世界 Boss（31）");
         assertEquals(0, intOf(data.get("stageId")), "非关卡玩法的 stage_id 记 0");
 
-        // 战报落库：battle_mode=6（世界 Boss）、stage_id=0
+        // 战报落库：battle_mode=31（世界 Boss）、stage_id=0
         @SuppressWarnings("unchecked")
         Map<String, Object> report = (Map<String, Object>) data.get("report");
         assertNotNull(report, "响应里必须带回战报，客户端要靠它播放");
         String battleId = String.valueOf(report.get("battleId"));
         Map<String, Object> row = jdbc.queryForMap(
                 "SELECT battle_mode, stage_id FROM battle_report WHERE battle_id = ?", battleId);
-        assertEquals(6, intOf(row.get("battle_mode")));
+        assertEquals(MODE_WORLD_BOSS, intOf(row.get("battle_mode")));
         assertEquals(0, intOf(row.get("stage_id")));
+
+        // 敌方单位快照：权威表显式给的 hp / atk / def 必须原样落到 Boss 身上，
+        // 而不是 role×level 算出来的几千血——那是「战报里 1.2 亿血、引擎里 1.5 万血」的分叉。
+        Map<String, Object> bossUnit = enemyUnitOf(report);
+        assertEquals(120000000L, longOf(bossUnit.get("maxHp")), "Boss hp 取 world-boss.json 的 hp 列");
+        assertEquals(80000L, longOf(bossUnit.get("atk")), "Boss atk 取 world-boss.json 的 atk 列");
+        assertEquals(4, intOf(bossUnit.get("slot")), "Boss 站九宫格正中");
+        assertEquals(90001, intOf(bossUnit.get("cardId")), "roleId 只决定卡（阵营 / 技能 / 速度）");
 
         // 明细表：一行，伤害与响应一致
         List<Map<String, Object>> battles = jdbc.queryForList(
@@ -112,14 +133,18 @@ class WorldBossServiceIntegrationTest {
         assertTrue(ranking.stream().anyMatch(r -> longOf(r.get("playerId")) == playerId),
                 "排行里应有自己的记录，实际 " + ranking);
 
-        // 列表接口里自己的本周进度
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> bosses = (List<Map<String, Object>>) list.get("bosses");
-        Map<String, Object> boss = bosses.stream()
-                .filter(b -> intOf(b.get("bossId")) == BOSS_ID).findFirst().orElseThrow();
+        // 列表接口里自己的本周进度 + 权威表字段
+        Map<String, Object> boss = bossOf(list, BOSS_ID);
         assertEquals(1, intOf(boss.get("attempts")));
         assertEquals(damage, longOf(boss.get("damage")));
         assertEquals(intOf(boss.get("weeklyAttempts")) - 1, intOf(boss.get("remainingAttempts")));
+        assertEquals(3, intOf(boss.get("weeklyAttempts")), "每周次数按表");
+        assertEquals(18301, intOf(boss.get("nameTerm")), "名字只给词条 id");
+        assertEquals(List.of(1, 3, 5), boss.get("openDays"), "开放日原样下发");
+        assertEquals(2, ((List<?>) boss.get("bossPhases")).size(), "Boss 阶段按表下发");
+        assertEquals(MODE_WORLD_BOSS, intOf(boss.get("modeId")));
+        assertEquals(30, intOf(boss.get("maxRounds")));
+        assertEquals(5, ((List<?>) boss.get("rankRewards")).size(), "排名奖励 5 档");
     }
 
     // ------------------------------------------------------------ 负例
@@ -170,12 +195,13 @@ class WorldBossServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("同一个 rid 重放：伤害只累计一次，奖励也只发一次")
+    @DisplayName("同一个 rid 重放：伤害只累计一次，参战奖励（participateDropId）也只发一次")
     void sameRidReplaysWithoutDoubleCounting() {
         long playerId = newInitializedPlayer();
         saveMainFormation(playerId);
         long silverBefore = longOf(jdbc.queryForObject(
                 "SELECT silver FROM wallet WHERE player_id = ?", Long.class, playerId));
+        long expectSilver = amountOf("silver", PARTICIPATE_DROP);
 
         String rid = newRid();
         Map<String, Object> first = worldBoss.challenge(playerId, rid, BOSS_ID);
@@ -183,11 +209,13 @@ class WorldBossServiceIntegrationTest {
 
         assertEquals(longOf(first.get("damage")), longOf(replay.get("damage")),
                 "重放必须回放同一份结果");
+        assertEquals(rows(sharedConfig.dropItems(PARTICIPATE_DROP)), first.get("rewards"),
+                "参战奖励按 participateDropId 解，不论胜负都发");
 
-        Integer rows = jdbc.queryForObject(
+        Integer battles = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM world_boss_battle WHERE player_id = ? AND boss_id = ?",
                 Integer.class, playerId, BOSS_ID);
-        assertEquals(1, rows, "重放不该多写一行明细");
+        assertEquals(1, battles, "重放不该多写一行明细");
 
         Map<String, Object> rec = jdbc.queryForMap(
                 "SELECT damage, attempts FROM world_boss_record "
@@ -199,7 +227,7 @@ class WorldBossServiceIntegrationTest {
 
         long silverAfter = longOf(jdbc.queryForObject(
                 "SELECT silver FROM wallet WHERE player_id = ?", Long.class, playerId));
-        assertEquals(silverBefore + 500L, silverAfter, "重放不该重复发奖（配置里是 500 银两）");
+        assertEquals(silverBefore + expectSilver, silverAfter, "重放不该重复发奖");
     }
 
     // ------------------------------------------------------------ 辅助
@@ -221,7 +249,7 @@ class WorldBossServiceIntegrationTest {
                 + "VALUES (?, ?, 0, 0, NOW(), ?)", TEST_SERVER_ID, "世界Boss集成测试服", 9999);
     }
 
-    /** 存一套合法阵容：君主 + 初始那张卡。 */
+    /** 存一套合法阵容：君主 + 初始那张卡，卡练到能先手的等级。 */
     private void saveMainFormation(long playerId) {
         List<Long> uids = jdbc.queryForList(
                 "SELECT card_uid FROM player_card WHERE player_id = ? ORDER BY card_uid",
@@ -231,6 +259,33 @@ class WorldBossServiceIntegrationTest {
         slots.set(4, FormationService.LORD_MARK);
         slots.set(0, uids.get(0));
         formation.save(playerId, FormationService.TYPE_MAIN, slots);
+        // 君主的等级取自链接卡，所以改一次两边都生效
+        jdbc.update("UPDATE player_card SET level = ? WHERE player_id = ?", TEST_CARD_LEVEL, playerId);
+    }
+
+    /** 战报里敌方（side=2）那个单位的快照。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> enemyUnitOf(Map<String, Object> report) {
+        for (Object o : (List<Object>) report.get("units")) {
+            Map<String, Object> u = (Map<String, Object>) o;
+            if (intOf(u.get("side")) == 2) {
+                return u;
+            }
+        }
+        throw new AssertionError("战报里没有敌方单位，实际 " + report.get("units"));
+    }
+
+    /** 列表接口里某个 Boss 的视图。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> bossOf(Map<String, Object> list, int bossId) {
+        List<Map<String, Object>> bosses = (List<Map<String, Object>>) list.get("bosses");
+        return bosses.stream()
+                .filter(b -> intOf(b.get("bossId")) == bossId).findFirst().orElseThrow();
+    }
+
+    /** 列表接口里某个 Boss 的每周次数（按表逐 Boss 配）。 */
+    private static int weeklyAttemptsOf(Map<String, Object> list) {
+        return intOf(bossOf(list, BOSS_ID).get("weeklyAttempts"));
     }
 
     private static List<Object> empty() {
@@ -241,13 +296,22 @@ class WorldBossServiceIntegrationTest {
         return slots;
     }
 
-    /** 列表接口里某个 Boss 的每周次数（以 Boss 自己配的为准）。 */
-    @SuppressWarnings("unchecked")
-    private static int weeklyAttemptsOf(Map<String, Object> list) {
-        List<Map<String, Object>> bosses = (List<Map<String, Object>>) list.get("bosses");
-        Map<String, Object> boss = bosses.stream()
-                .filter(b -> intOf(b.get("bossId")) == BOSS_ID).findFirst().orElseThrow();
-        return intOf(boss.get("weeklyAttempts"));
+    private long amountOf(String key, int dropId) {
+        long sum = 0;
+        for (DropDef.Item it : sharedConfig.dropItems(dropId)) {
+            if (key.equals(it.key())) {
+                sum += it.count();
+            }
+        }
+        return sum;
+    }
+
+    private static List<Map<String, Object>> rows(List<DropDef.Item> items) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (DropDef.Item it : items) {
+            out.add(Map.of("key", it.key(), "count", it.count()));
+        }
+        return out;
     }
 
     private static String newRid() {

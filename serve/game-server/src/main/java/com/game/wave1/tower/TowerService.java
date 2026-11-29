@@ -5,7 +5,7 @@ import com.game.biz.LineupService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.DropDef;
-import com.game.config.ItemKeys;
+import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import com.game.sim.BattleMode;
 import com.game.wave1.Wave1Config;
@@ -27,6 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
  * {@link LineupService#enemySide}，战斗与战报落库走
  * {@link BattleService#challengeWave1}。这样塔的敌人与主线敌人是同一套算法，
  * 「战力算得高却打不过」这种问题不会在塔上单独冒出来。
+ *
+ * <p><b>层表来自 {@code tower.json}</b>（内容线权威表）：一行一层，100 行就是 100 层，
+ * 没有公式推导、没有服务端内置的层数上限。表里没给的东西（每日次数、敌人站位）
+ * 在这里定口径，见 {@link #DEFAULT_DAILY_ATTEMPT_LIMIT} 与 {@link #enemiesOf}。
  *
  * <p><b>当前层与历史最高层分开记</b>：{@code cur_floor} 是下一次能打的层，
  * {@code max_floor} 是历史最高层（成就与奖励的依据）。两者在塔里恰好相等，
@@ -53,26 +57,45 @@ public class TowerService {
      */
     private static final String SETTLE_REASON = "TOWER_REWARD";
 
+    /**
+     * 每日挑战次数上限。
+     *
+     * <p>权威表 {@code tower.json} 没有这个字段，但次数要记在 {@code tower_record.today_attempts}
+     * 里，总得有个数。取 5（与 provisional 时期一致）；内容线将来在表里给了，改成读表即可。
+     */
+    public static final int DEFAULT_DAILY_ATTEMPT_LIMIT = 5;
+
     /** 我方上场人数的默认值（与 const.formation.max_warriors 同口径：君主另占 1 格）。 */
     private static final int DEFAULT_TEAM_SIZE = 5;
 
+    /**
+     * 九宫格上限：引擎 {@code BattleInput} 校验 slot ∈ 0~8 且同侧不可重复。
+     * 权威表第 91~100 层给了 10 个 {@code enemyRoles}，多出的那个放不下，只取前 9 个
+     * （已在 2a-wave1-config-alignment.md 里提给内容线裁决）。
+     */
+    private static final int MAX_GRID = 9;
+
     private final JdbcTemplate jdbc;
     private final Wave1Config config;
+    private final SharedConfig sharedConfig;
     private final BattleService battle;
     private final LineupService lineups;
 
     /** 解析后的塔配置。缓存住是因为每次读都要走一次文件 IO，而配置在一次运行期内不变。 */
     private volatile TowerDef cached;
 
-    public TowerService(JdbcTemplate jdbc, Wave1Config config, BattleService battle, LineupService lineups) {
+    public TowerService(JdbcTemplate jdbc, Wave1Config config, SharedConfig sharedConfig,
+                        BattleService battle, LineupService lineups) {
         this.jdbc = jdbc;
         this.config = config;
+        this.sharedConfig = sharedConfig;
         this.battle = battle;
         this.lineups = lineups;
     }
 
-    /** 一层的完整定义：敌人 + 奖励。 */
-    public record FloorDef(int floor, List<StageDef.Monster> enemies, List<DropDef.Item> rewards) {
+    /** 一层的完整定义：敌人 + 奖励 + 该层的回合上限。 */
+    public record FloorDef(int floor, List<StageDef.Monster> enemies, List<DropDef.Item> rewards,
+                           int maxRounds, long enemyPowerInTable) {
     }
 
     /** 塔进度（{@code tower_record} 一行）。 */
@@ -93,6 +116,9 @@ public class TowerService {
                 d = cached;
                 if (d == null) {
                     d = config.read("tower", TowerDef.class);
+                    if (d.rows().isEmpty()) {
+                        throw new IllegalStateException("tower.json 里一层都没有");
+                    }
                     cached = d;
                 }
             }
@@ -100,51 +126,54 @@ public class TowerService {
         return d;
     }
 
-    /**
-     * 取某一层的定义：显式层优先，没列出的层按 {@code pattern} 推导。
-     *
-     * @param floor 层号
-     * @return 层定义；这一层既没显式配、也没法推导时返回 null
-     */
-    public FloorDef floorOf(int floor) {
-        TowerDef def = def();
-        if (def.floors() != null) {
-            for (TowerDef.Floor f : def.floors()) {
-                if (f != null && f.floor() == floor) {
-                    return new FloorDef(floor,
-                            f.enemies() == null ? List.of() : f.enemies(),
-                            f.rewards() == null ? List.of() : f.rewards());
-                }
-            }
+    /** 塔的总层数 = 表里最大的层号（表里没有就 0）。 */
+    public int maxFloor() {
+        int max = 0;
+        for (TowerDef.Floor f : def().rows()) {
+            max = Math.max(max, f.id());
         }
-        return derivedFloor(def, floor);
+        return max;
     }
 
     /**
-     * 按公式推导一层（显式表里没列的层走这条）。
+     * 取某一层的定义。
      *
-     * <p>推导不出来就返回 null——不要瞎编一层敌人出来。塔层是内容线的内容，
-     * 服务端自己造层意味着数值真相分叉了。
+     * @param floor 层号
+     * @return 层定义；表里没有这一层时返回 null——不要瞎编一层敌人出来，
+     *         塔层是内容线的内容，服务端自己造层意味着数值真相分叉了
      */
-    private FloorDef derivedFloor(TowerDef def, int floor) {
-        TowerDef.Pattern p = def.pattern();
-        if (p == null || p.enemySlots() == null || p.enemySlots().isEmpty()
-                || p.roleIds() == null || p.roleIds().isEmpty()) {
-            return null;
+    public FloorDef floorOf(int floor) {
+        for (TowerDef.Floor f : def().rows()) {
+            if (f.id() == floor) {
+                return new FloorDef(floor, enemiesOf(f),
+                        sharedConfig.dropItems(f.dropId()), maxRoundsOf(f), f.enemyPower());
+            }
         }
-        int level = p.baseLevel() + (floor - 1) * p.levelStep();
-        List<StageDef.Monster> enemies = new ArrayList<>();
-        List<Integer> slots = p.enemySlots();
-        List<Integer> roleIds = p.roleIds();
-        for (int i = 0; i < slots.size(); i++) {
-            enemies.add(new StageDef.Monster(slots.get(i), roleIds.get(i % roleIds.size()), level));
+        return null;
+    }
+
+    /**
+     * 一层的敌人：{@code enemyRoles} 按顺序落 0~8 号槽，等级取该层的 {@code level}。
+     *
+     * <p>权威表只给了角色列表没给站位，这里定一条最简单的口径：第 i 个角色站 i 号槽
+     * （阅读顺序铺满九宫格）。多于 9 个的截掉——引擎的 slot 硬上限是 9。
+     */
+    static List<StageDef.Monster> enemiesOf(TowerDef.Floor f) {
+        List<StageDef.Monster> out = new ArrayList<>(Math.min(f.enemyRoles().size(), MAX_GRID));
+        for (int i = 0; i < f.enemyRoles().size() && i < MAX_GRID; i++) {
+            Integer roleId = f.enemyRoles().get(i);
+            if (roleId == null || roleId <= 0) {
+                throw new IllegalStateException("tower.json 第 " + f.id() + " 层的第 " + (i + 1)
+                        + " 个 enemyRoles 非法：" + roleId);
+            }
+            out.add(new StageDef.Monster(i, roleId, f.level()));
         }
-        List<DropDef.Item> rewards = new ArrayList<>();
-        long silver = p.rewardSilverBase() + (floor - 1) * p.rewardSilverStep();
-        if (silver > 0) {
-            rewards.add(new DropDef.Item(ItemKeys.SILVER, silver));
-        }
-        return new FloorDef(floor, enemies, rewards);
+        return out;
+    }
+
+    /** 回合上限：表里没写（<= 0）就用 const 表的全局上限。 */
+    private int maxRoundsOf(TowerDef.Floor f) {
+        return f.maxRounds() > 0 ? f.maxRounds() : sharedConfig.requireConstInt("battle.max_rounds");
     }
 
     // ---------------------------------------------------------------- 进度
@@ -188,29 +217,32 @@ public class TowerService {
     /**
      * 塔信息：当前层、历史最高层、今日次数、当前层敌方战力、已通关层数。
      *
-     * <p><b>敌方战力是现算的</b>（{@code lineups.power(lineups.enemySide(...))}），
-     * 不是配置里手填的「推荐战力」。手填值在改怪物等级、改权重之后会悄悄过期，
-     * 而那正是卡关时玩家最依赖的一个数。
+     * <p><b>{@code enemyPower} 是现算的</b>（{@code lineups.power(lineups.enemySide(...))}），
+     * 不是配置里手填的值。手填值在改怪物等级、改权重之后会悄悄过期，
+     * 而那正是卡关时玩家最依赖的一个数。表里的估值另以 {@code enemyPowerInTable} 下发，
+     * 给内容线对账用。
      *
      * @param playerId 玩家
      * @return 塔信息
      */
     public Map<String, Object> info(long playerId) {
-        TowerDef def = def();
+        int maxFloor = maxFloor();
         TowerProgress p = progressOf(playerId);
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("maxFloor", def.maxFloor());
+        out.put("modeId", Wave1Mode.TOWER);
+        out.put("maxFloor", maxFloor);
         out.put("currentFloor", p.curFloor());
         out.put("bestFloor", p.maxFloor());
         out.put("clearedFloors", p.maxFloor());
-        out.put("dailyAttemptLimit", def.dailyAttemptLimit());
+        out.put("dailyAttemptLimit", DEFAULT_DAILY_ATTEMPT_LIMIT);
         out.put("todayAttempts", p.todayAttempts());
         out.put("todayCleared", p.todayCleared());
-        out.put("maxRounds", def.maxRounds());
-        out.put("allCleared", p.maxFloor() >= def.maxFloor());
+        out.put("allCleared", maxFloor > 0 && p.maxFloor() >= maxFloor);
         FloorDef cur = floorOf(p.curFloor());
+        out.put("maxRounds", cur == null ? sharedConfig.requireConstInt("battle.max_rounds") : cur.maxRounds());
         out.put("enemies", cur == null ? List.of() : enemyPreview(cur.enemies()));
-        out.put("enemyPower", cur == null ? 0L : enemyPower(cur.enemies(), def.maxRounds()));
+        out.put("enemyPower", cur == null ? 0L : enemyPower(cur.enemies()));
+        out.put("enemyPowerInTable", cur == null ? 0L : cur.enemyPowerInTable());
         out.put("playerPower", playerPower(playerId));
         return out;
     }
@@ -233,16 +265,16 @@ public class TowerService {
      */
     @Transactional
     public Map<String, Object> challenge(long playerId, int floor, String rid) {
-        TowerDef def = def();
+        int maxFloor = maxFloor();
         ensureRow(playerId);
         TowerProgress before = progressOf(playerId);
         FloorDef fd = floorOf(floor);
-        requireChallengeable(before, floor, fd, def);
+        requireChallengeable(before, floor, fd, maxFloor);
 
         // 次数扣减与跨天归零合成一条条件 UPDATE：
         // 「今天打过几次」和「今天能不能再打」必须是同一个原子判断，
         // 先查再扣的话，两个并发请求会一起看到还有次数。
-        int limit = def.dailyAttemptLimit();
+        int limit = DEFAULT_DAILY_ATTEMPT_LIMIT;
         String today = Wave1Time.todayPeriod();
         int rows = jdbc.update(
                 "UPDATE tower_record SET "
@@ -256,16 +288,19 @@ public class TowerService {
                     "今日试炼塔挑战次数已用完（每日上限 " + limit + " 次），明天再来");
         }
 
+        // 内容线契约（tower.json 表注 / E4 提单 §2.4）：modeId 21 = SURVIVE_ROUNDS、无替补、无能量。
+        // 回合耗尽时先比存活人数、再比剩余血量；平局判防守方胜——平局不算通关。
+        int maxRounds = fd.maxRounds();
         BattleMode mode = new BattleMode(
                 Wave1Mode.TOWER,
-                def.maxRounds(),
-                teamSize(def),
-                enemySize(def, fd),
+                maxRounds,
+                DEFAULT_TEAM_SIZE,
+                fd.enemies().size(),
                 false,   // 替补位：塔里没有
-                false,   // 能量条：未接入
+                false,   // 能量条：契约关着
                 false,   // 助战位：未接入
-                BattleMode.WIN_ANNIHILATE,
-                true,    // 平局判防守方胜：平局不算通关
+                BattleMode.WIN_SURVIVE_ROUNDS,
+                true,
                 0,
                 0,
                 0L,
@@ -274,9 +309,9 @@ public class TowerService {
         BattleService.Wave1BattleRequest req = new BattleService.Wave1BattleRequest(
                 Wave1Mode.TOWER,
                 BATTLE_ID_BASE + floor,
-                fd.enemies(),
+                BattleService.Wave1Enemy.ofAll(fd.enemies()),
                 mode,
-                def.maxRounds(),
+                maxRounds,
                 fd.rewards(),
                 SETTLE_REASON);
         Map<String, Object> result = battle.challengeWave1(playerId, rid, req);
@@ -304,6 +339,7 @@ public class TowerService {
         out.put("todayAttempts", after.todayAttempts());
         out.put("todayCleared", after.todayCleared());
         out.put("dailyAttemptLimit", limit);
+        out.put("maxFloor", maxFloor);
         out.put("stageId", 0);
         out.put("battleMode", Wave1Mode.TOWER);
         return out;
@@ -345,17 +381,17 @@ public class TowerService {
      * <p>顺序有讲究：先判层号是否合法（客户端传错），再判是不是当前层（玩家状态不对）。
      * 反过来的话，玩家打第 101 层会看到「你只能打第 1 层」，完全看不懂自己错在哪。
      */
-    private void requireChallengeable(TowerProgress p, int floor, FloorDef fd, TowerDef def) {
+    private static void requireChallengeable(TowerProgress p, int floor, FloorDef fd, int maxFloor) {
         if (floor < 1) {
             throw new BizException(ErrorCode.PARAM_INVALID, "楼层必须是正整数，实际 " + floor);
         }
-        if (p.maxFloor() >= def.maxFloor() && p.curFloor() > def.maxFloor()) {
+        if (maxFloor > 0 && p.maxFloor() >= maxFloor && p.curFloor() > maxFloor) {
             throw new BizException(ErrorCode.BIZ_ERROR,
-                    "已通关试炼塔全部层数（共 " + def.maxFloor() + " 层）");
+                    "已通关试炼塔全部层数（共 " + maxFloor + " 层）");
         }
-        if (floor > def.maxFloor()) {
+        if (floor > maxFloor) {
             throw new BizException(ErrorCode.PARAM_INVALID,
-                    "楼层超出上限：试炼塔最高 " + def.maxFloor() + " 层");
+                    "楼层超出上限：试炼塔最高 " + maxFloor + " 层");
         }
         if (fd == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "该层没有配置：第 " + floor + " 层");
@@ -378,11 +414,11 @@ public class TowerService {
     }
 
     /** 敌方战力：与战斗同一份单位（含阵营加成），所以「凑阵营 → 战力上涨」在塔上也可见。 */
-    private long enemyPower(List<StageDef.Monster> enemies, int maxRounds) {
+    private long enemyPower(List<StageDef.Monster> enemies) {
         if (enemies == null || enemies.isEmpty()) {
             return 0L;
         }
-        StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0, maxRounds, 0, 0, 0, enemies);
+        StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, enemies);
         return lineups.power(lineups.enemySide(stage));
     }
 
@@ -411,19 +447,6 @@ public class TowerService {
             out.add(row);
         }
         return out;
-    }
-
-    /** 我方上场人数上限：配置优先，没有就取默认 5。 */
-    private static int teamSize(TowerDef def) {
-        return def.teamSize() != null && def.teamSize() > 0 ? def.teamSize() : DEFAULT_TEAM_SIZE;
-    }
-
-    /** 敌方上场人数上限：配置优先，没有就取该层实际敌人个数。 */
-    private static int enemySize(TowerDef def, FloorDef fd) {
-        if (def.enemySize() != null && def.enemySize() > 0) {
-            return def.enemySize();
-        }
-        return fd.enemies() == null ? 0 : fd.enemies().size();
     }
 
     private static int intOf(Object v) {

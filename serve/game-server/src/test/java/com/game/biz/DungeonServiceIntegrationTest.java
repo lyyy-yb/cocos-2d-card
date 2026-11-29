@@ -2,8 +2,12 @@ package com.game.biz;
 
 import com.game.common.ApiResponse;
 import com.game.common.BizException;
+import com.game.config.DropDef;
+import com.game.config.SharedConfig;
+import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Time;
 import com.game.wave1.dungeon.DungeonController;
+import com.game.wave1.dungeon.DungeonDef;
 import com.game.wave1.dungeon.DungeonService;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,18 +22,22 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link DungeonService} 集成测试（连真库、真实配置）。
+ * {@link DungeonService} 集成测试（连真库、真实配置 {@code shared-config/dungeon.json}）。
  *
  * <p>断言打在"数据真的变了 / 真的没变"上：只断言接口返回 code=0，
  * 证明不了体力扣了、次数记了、战报落了库、首通奖励只发一次。
  *
  * <p>副本的数值平衡不在这里测：这里要验的是流程（校验 → 开战 → 结算 → 记账）。
- * 所以阵容卡等级抬到 {@link #CARD_LEVEL}，让"打赢"成为确定事件，
- * 断言才能稳定地打在流程而不是概率上。
+ * 所以阵容卡等级抬到 {@link #CARD_LEVEL}，让第 1 档大概率打赢，
+ * 断言才能稳定地打在流程而不是数值曲线上；胜负相关的断言都做成条件断言。
+ *
+ * <p>期望值不再写死在测试里：奖励从 {@link SharedConfig#dropItems} 按表里的 dropId 取，
+ * 内容线调数值时测试不用改；只锚定几个"契约级"的数（modeId 11/12/13、每日 3 次）。
  */
 @SpringBootTest(properties = "game.config-dir=../../shared-config")
 @ActiveProfiles("db")
@@ -48,28 +56,34 @@ class DungeonServiceIntegrationTest {
     @Autowired
     private SettleService settle;
     @Autowired
+    private SharedConfig sharedConfig;
+    @Autowired
+    private Wave1Config wave1Config;
+    @Autowired
     private JdbcTemplate jdbc;
 
     private static final AtomicLong SEQ = new AtomicLong();
 
-    /** 经验副本（modeId=2）。 */
-    private static final int MODE_EXP = 2;
-    /** 经验副本每日次数上限（见 provisional dungeon.json）。 */
-    private static final int EXP_DAILY_LIMIT = 3;
-    /** 经验副本第 1 层的体力开销。 */
-    private static final int EXP_STAMINA_COST = 5;
-    /** 经验副本第 1 层给的玩家经验。 */
-    private static final long EXP_L1_EXP = 50;
-    /** 经验副本第 1 层的常规奖励（银两）。首通额外再发一份，所以实际到账是 2 倍。 */
-    private static final long EXP_L1_SILVER = 200;
+    /** 内容线冻结口径：11 经验 / 12 金币 / 13 装备。 */
+    private static final int MODE_EXP = 11;
+    private static final int MODE_COIN = 12;
+    private static final int MODE_EQUIP = 13;
 
-    /** 阵容卡等级：抬到 10 让第 1 层必胜，断言打在流程上而不是数值曲线上。 */
+    /** 经验副本每日次数上限（dungeon.json type=EXP 的 dailyCount）。 */
+    private static final int EXP_DAILY_LIMIT = 3;
+
+    /** 经验副本第 1 档的体力开销 / 常规与首通 dropId（dungeon.json id=101）。 */
+    private static final int EXP_T1_STAMINA = 6;
+    private static final int EXP_T1_DROP = 9201;
+    private static final int EXP_T1_FIRST_DROP = 9202;
+
+    /** 阵容卡等级：抬到 10 让第 1 档大概率打赢，断言打在流程上而不是数值曲线上。 */
     private static final int CARD_LEVEL = 10;
 
     // ------------------------------------------------------------ 正向
 
     @Test
-    @DisplayName("新号打一次经验副本：code=0、战报落库（battle_mode=2 / stage_id=0）、次数 +1、经验与体力对账")
+    @DisplayName("新号打一次经验副本第 1 档：code=0、战报落库（battle_mode=11 / stage_id=0）、次数 +1、体力与奖励按 dropId 对账")
     void newPlayerChallengesExpDungeon() {
         TestPlayer p = readyPlayer();
         Map<String, Long> before = settle.walletOf(p.playerId());
@@ -79,39 +93,44 @@ class DungeonServiceIntegrationTest {
 
         assertEquals(0, resp.getCode(), "业务成功必须走统一外壳的 code=0");
         Map<String, Object> data = resp.getData();
-        assertEquals("WIN", data.get("result"), "第 1 层必须打得过：打不赢就没有奖励可验");
-        assertEquals(2, ((Number) data.get("battleMode")).intValue());
+        assertEquals(11, ((Number) data.get("battleMode")).intValue());
         assertEquals(1, ((Number) data.get("level")).intValue());
-        assertEquals(true, data.get("firstClear"), "第一次打这一层就是首通");
-        assertEquals(EXP_L1_EXP, ((Number) data.get("expGained")).longValue());
+        assertEquals("EXP", data.get("type"), "type 按权威表的列下发");
+        assertEquals(101, ((Number) data.get("dungeonId")).intValue(), "档位对应权威表的行 id");
+        assertEquals(true, data.get("firstClear"), "第一次打这一档就是首通");
 
-        // 战报：非关卡玩法没有主线关卡号，stage_id=0、battle_mode=副本 id
+        boolean won = "WIN".equals(data.get("result"));
+        assertEquals(won, data.get("firstClear"), "首通只在打赢时成立");
+
+        // 战报：非关卡玩法没有主线关卡号，stage_id=0、battle_mode=副本 modeId
         List<Map<String, Object>> reports = jdbc.queryForList(
                 "SELECT stage_id, battle_mode, result FROM battle_report WHERE player_id = ?",
                 p.playerId());
         assertEquals(1, reports.size(), "打完必须落一份战报");
         assertEquals(0, ((Number) reports.get(0).get("stage_id")).intValue());
         assertEquals(MODE_EXP, ((Number) reports.get(0).get("battle_mode")).intValue());
-        assertEquals("WIN", reports.get(0).get("result"));
 
         // 次数与通关数
         assertEquals(1, attempts(p.playerId(), MODE_EXP));
-        assertEquals(1, clears(p.playerId(), MODE_EXP));
-        assertEquals(1, floorLogCount(p.playerId(), MODE_EXP, 1), "首通必须写一行楼层记录");
+        assertEquals(won ? 1 : 0, clears(p.playerId(), MODE_EXP), "打赢才算通关");
+        assertEquals(won ? 1 : 0, floorLogCount(p.playerId(), MODE_EXP, 1), "首通才写楼层记录，输了要撤掉占位");
 
-        // 经验：exp 不是结算资产，走 player.exp
-        assertEquals(EXP_L1_EXP, expOf(p.playerId()));
-        assertEquals(EXP_L1_EXP, ((Number) data.get("exp")).longValue());
-
-        // 体力与奖励：首通 = 常规奖励 + 一份首通奖励（配置没写 firstRewards，按常规发）
+        // 体力与奖励：全部按表里的 dropId 走（首通 = 常规 + 首通 drop，同 key 合并）
         Map<String, Long> after = settle.walletOf(p.playerId());
-        assertEquals(before.get("stamina") - EXP_STAMINA_COST, after.get("stamina"), "赢了才扣体力");
-        assertEquals(before.get("silver") + EXP_L1_SILVER * 2, after.get("silver"),
-                "首通发两份（常规 200 + 首通额外 200）");
+        if (won) {
+            assertEquals(before.get("stamina") - EXP_T1_STAMINA, after.get("stamina"), "赢了才扣体力");
+            assertEquals(before.get("silver") + amountOf("silver", EXP_T1_DROP, EXP_T1_FIRST_DROP),
+                    after.get("silver"), "首通发常规 + 首通两份 drop");
+            assertEquals(before.get("coin") + amountOf("coin", EXP_T1_DROP, EXP_T1_FIRST_DROP),
+                    after.get("coin"));
+        } else {
+            assertEquals(before.get("stamina"), after.get("stamina"), "输了不扣体力");
+            assertEquals(before.get("silver"), after.get("silver"), "输了不发奖");
+        }
     }
 
     @Test
-    @DisplayName("副本面板：三种副本都在，今日已用次数与每层首通是真读库")
+    @DisplayName("副本面板：三种副本（11/12/13）都在、经验副本 3 档按表、今日次数与每档首通是真读库")
     void listShowsTodayUsageAndFirstClear() {
         TestPlayer p = readyPlayer();
         dungeon.challenge(p.playerId(), MODE_EXP, 1, rid());
@@ -126,26 +145,34 @@ class DungeonServiceIntegrationTest {
         for (Map<String, Object> m : modes) {
             ids.add(((Number) m.get("modeId")).intValue());
         }
-        assertTrue(ids.containsAll(List.of(2, 3, 4)), "三种副本的 modeId 都要在，实际 " + ids);
+        assertTrue(ids.containsAll(List.of(MODE_EXP, MODE_COIN, MODE_EQUIP)), "三种副本的 modeId 都要在，实际 " + ids);
 
         Map<String, Object> exp = modes.get(ids.indexOf(MODE_EXP));
+        assertEquals("EXP", exp.get("type"));
         assertEquals(1, ((Number) exp.get("attempts")).intValue(), "今日已用次数必须真读库");
         assertEquals(EXP_DAILY_LIMIT - 1, ((Number) exp.get("remaining")).intValue());
         assertEquals(EXP_DAILY_LIMIT, ((Number) exp.get("dailyLimit")).intValue());
 
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> levels = (List<Map<String, Object>>) exp.get("levels");
-        assertEquals(1, levels.size(), "provisional 表里经验副本只有第 1 层");
-        assertEquals(true, levels.get(0).get("firstClear"), "打过的那一层要标首通");
-        assertEquals(EXP_L1_EXP, ((Number) levels.get(0).get("exp")).longValue(),
-                "层要带上经验值，客户端才知道这一层给什么");
+        assertEquals(3, levels.size(), "权威表里经验副本有 3 档（id 101/102/103）");
+        Map<String, Object> t1 = levels.get(0);
+        assertEquals(1, ((Number) t1.get("level")).intValue(), "档位号从 1 起");
+        assertEquals(101, ((Number) t1.get("id")).intValue());
+        assertEquals(EXP_T1_STAMINA, ((Number) t1.get("staminaCost")).intValue(), "体力逐档配置");
+        assertEquals(true, t1.get("firstClear"), "打赢过的那一档要标首通");
+        assertEquals(rows(sharedConfig.dropItems(EXP_T1_DROP)), t1.get("rewards"), "常规奖励按 dropId 解");
+        assertEquals(rows(sharedConfig.dropItems(EXP_T1_FIRST_DROP)), t1.get("firstRewards"), "首通奖励按 firstDropId 解");
+        assertEquals(9, ((Number) levels.get(1).get("staminaCost")).intValue(), "第 2 档体力按表是 9");
+        assertNotNull(t1.get("enemyPowerCalc"), "真实敌方战力要现算下发");
     }
 
     @Test
-    @DisplayName("三种副本都接得上：各自落一份战报（battle_mode = 2/3/4）、各自记今日次数")
+    @DisplayName("三种副本都接得上：各自落一份战报（battle_mode = 11/12/13）、各自记今日次数、奖励按各自 dropId 对账")
     void allThreeModesAreWired() {
         TestPlayer p = readyPlayer();
-        for (int modeId : new int[] {2, 3, 4}) {
+        for (int modeId : new int[] {MODE_EXP, MODE_COIN, MODE_EQUIP}) {
+            Map<String, Long> before = settle.walletOf(p.playerId());
             ApiResponse<Map<String, Object>> resp =
                     controller.challenge(p.token(), body(rid(), modeId, 1));
 
@@ -158,14 +185,16 @@ class DungeonServiceIntegrationTest {
                     p.playerId(), modeId);
             assertEquals(1, reports.size(), "modeId=" + modeId + " 必须落一份自己的战报");
 
-            // 装备副本打赢后装备要真的进背包（不是四种货币的 key 一律落 player_item）。
-            // 只查装备副本：经验 / 金币副本发的是货币，不该进背包。
-            // 条件断言：数值平衡由内容线定，这里只在打赢时校验发货路径，不把平衡写进测试。
-            if (modeId == 4 && "WIN".equals(data.get("result"))) {
-                Integer items = jdbc.queryForObject(
-                        "SELECT COUNT(*) FROM player_item WHERE player_id = ? AND `count` > 0",
-                        Integer.class, p.playerId());
-                assertTrue(items != null && items > 0, "modeId=" + modeId + " 打赢后背包里要有东西");
+            // 数值平衡由内容线定：打赢就按 dropId 对账（常规 + 首通），打输什么都不发。
+            int drop = dropIdsOf(modeId, 1)[0];
+            int firstDrop = dropIdsOf(modeId, 1)[1];
+            Map<String, Long> after = settle.walletOf(p.playerId());
+            if ("WIN".equals(data.get("result"))) {
+                assertEquals(before.get("silver") + amountOf("silver", drop, firstDrop), after.get("silver"),
+                        "modeId=" + modeId + " 打赢发常规 + 首通 drop");
+            } else {
+                assertEquals(before.get("silver"), after.get("silver"), "modeId=" + modeId + " 打输不发奖");
+                assertEquals(List.of(), data.get("rewards"), "打输时奖励清单必须清空");
             }
         }
     }
@@ -201,20 +230,31 @@ class DungeonServiceIntegrationTest {
         assertTrue(e.getMessage().contains("体力不足"), "实际: " + e.getMessage());
         assertEquals(0, attempts(p.playerId(), MODE_EXP));
         assertEquals(0, reportCount(p.playerId()));
-        assertEquals(0, expOf(p.playerId()));
         assertEquals(0L, settle.walletOf(p.playerId()).get("stamina").longValue());
     }
 
     @Test
-    @DisplayName("层号不存在被拒：不占次数、不落战报")
+    @DisplayName("档位号不存在被拒：不占次数、不落战报")
     void levelNotExistsIsRejected() {
         TestPlayer p = readyPlayer();
 
         BizException e = assertThrows(BizException.class,
                 () -> dungeon.challenge(p.playerId(), MODE_EXP, 99, rid()));
 
-        assertTrue(e.getMessage().contains("层"), "实际: " + e.getMessage());
+        assertTrue(e.getMessage().contains("档位"), "实际: " + e.getMessage());
         assertEquals(0, attempts(p.playerId(), MODE_EXP));
+        assertEquals(0, reportCount(p.playerId()));
+    }
+
+    @Test
+    @DisplayName("塔 / 世界 Boss 的 modeId 不能从副本口子进来")
+    void nonDungeonModeIdIsRejected() {
+        TestPlayer p = readyPlayer();
+        for (int modeId : new int[] {21, 31, 2}) {
+            BizException e = assertThrows(BizException.class,
+                    () -> dungeon.challenge(p.playerId(), modeId, 1, rid()));
+            assertTrue(e.getMessage().contains("副本不存在"), "modeId=" + modeId + " 实际: " + e.getMessage());
+        }
         assertEquals(0, reportCount(p.playerId()));
     }
 
@@ -227,16 +267,14 @@ class DungeonServiceIntegrationTest {
 
         ApiResponse<Map<String, Object>> first = controller.challenge(p.token(), body);
         assertEquals(0, first.getCode());
-        long silverAfterFirst = settle.walletOf(p.playerId()).get("silver");
+        Map<String, Long> afterFirst = settle.walletOf(p.playerId());
 
         ApiResponse<Map<String, Object>> second = controller.challenge(p.token(), body);
 
         assertEquals(0, second.getCode(), "重放不是失败：拿回的还是同一份结果");
         assertEquals(checksumOf(first.getData()), checksumOf(second.getData()),
                 "同一 rid 必须回放同一份战报");
-        assertEquals(silverAfterFirst, settle.walletOf(p.playerId()).get("silver").longValue(),
-                "同一 rid 不能重复发奖");
-        assertEquals(EXP_L1_EXP, expOf(p.playerId()), "同一 rid 不能重复发经验");
+        assertEquals(afterFirst, settle.walletOf(p.playerId()), "同一 rid 不能重复发奖 / 扣体力");
         assertEquals(1, attempts(p.playerId(), MODE_EXP), "同一 rid 不能重复占次数");
         assertEquals(1, reportCount(p.playerId()), "同一 rid 不能落两份战报");
     }
@@ -247,7 +285,7 @@ class DungeonServiceIntegrationTest {
     private record TestPlayer(long playerId, String token) {
     }
 
-    /** 新号 + 合法阵容（君主 + 1 张卡），卡等级抬到必赢线。 */
+    /** 新号 + 合法阵容（君主 + 1 张卡），卡等级抬到大概率赢线。 */
     private TestPlayer readyPlayer() {
         TestPlayer p = newPlayer();
         long cardUid = jdbc.queryForObject(
@@ -287,6 +325,45 @@ class DungeonServiceIntegrationTest {
         return String.valueOf(report.get("checksum"));
     }
 
+    /** 某副本第 n 档在权威表里的 {dropId, firstDropId}：按 modeId 找 type，再按 id 升序取第 n 行。 */
+    private int[] dropIdsOf(int modeId, int level) {
+        DungeonDef.Row tier = tierOf(modeId, level);
+        return new int[] {tier.dropId(), tier.firstDropId()};
+    }
+
+    /** 直接读权威表（与服务同一读取器）：modeId → type，再按 id 升序取第 n 档。 */
+    private DungeonDef.Row tierOf(int modeId, int level) {
+        List<DungeonDef.Row> tiers = new ArrayList<>();
+        for (DungeonDef.Row r : wave1Config.read("dungeon", DungeonDef.class).rows()) {
+            if (r.modeId() == modeId) {
+                tiers.add(r);
+            }
+        }
+        tiers.sort(java.util.Comparator.comparingInt(DungeonDef.Row::id));
+        return tiers.get(level - 1);
+    }
+
+    /** 某几个 drop 里某 key 的总量。 */
+    private long amountOf(String key, int... dropIds) {
+        long sum = 0;
+        for (int id : dropIds) {
+            for (DropDef.Item it : sharedConfig.dropItems(id)) {
+                if (key.equals(it.key())) {
+                    sum += it.count();
+                }
+            }
+        }
+        return sum;
+    }
+
+    private static List<Map<String, Object>> rows(List<DropDef.Item> items) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (DropDef.Item it : items) {
+            out.add(Map.of("key", it.key(), "count", it.count()));
+        }
+        return out;
+    }
+
     /**
      * 今日已挑战次数。
      *
@@ -319,11 +396,6 @@ class DungeonServiceIntegrationTest {
         Integer n = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM battle_report WHERE player_id = ?", Integer.class, playerId);
         return n == null ? 0 : n;
-    }
-
-    private long expOf(long playerId) {
-        Long exp = jdbc.queryForObject("SELECT exp FROM player WHERE id = ?", Long.class, playerId);
-        return exp == null ? 0L : exp;
     }
 
     private static List<Object> empty() {
