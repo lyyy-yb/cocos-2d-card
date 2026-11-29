@@ -1,0 +1,14 @@
+{
+  "table": "signin",
+  "note": "波 1 provisional 表：内容线出 shared-config/signin.json 即覆盖本表。cycleDays 为一轮签到周期长度，days 是周期内每天的奖励。",
+  "cycleDays": 7,
+  "days": [
+    {"day": 1, "rewards": [{"key": "silver", "count": 100}]},
+    {"day": 2, "rewards": [{"key": "silver", "count": 150}]},
+    {"day": 3, "rewards": [{"key": "coin", "count": 10}]},
+    {"day": 4, "rewards": [{"key": "silver", "count": 200}]},
+    {"day": 5, "rewards": [{"key": "coin", "count": 20}]},
+    {"day": 6, "rewards": [{"key": "silver", "count": 300}]},
+    {"day": 7, "rewards": [{"key": "coin", "count": 50}, {"key": "silver", "count": 500}]}
+  ]
+}

@@ -8,6 +8,7 @@ import com.game.config.GuideDef;
 import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import com.game.sim.BattleEngine;
+import com.game.sim.BattleMode;
 import com.game.sim.BattleEvent;
 import com.game.sim.BattleInput;
 import com.game.sim.BattleResult;
@@ -132,6 +133,85 @@ public class BattleService {
         out.put("enemyPower", enemyPower);
         out.put("hints", result.outcome == BattleResult.Outcome.WIN ? List.of()
                 : lossHints(myPower, enemyPower, lineups.toUnits(mine), lineups.toUnits(enemy)));
+        return out;
+    }
+
+    // ---------------------------------------------------------------- 波 1 玩法
+
+    /**
+     * 波 1 玩法（日常副本 / 试炼塔 / 世界 Boss）的一次开战请求。
+     *
+     * @param modeId        战斗模式 id（见 {@link com.game.wave1.Wave1Mode}）
+     * @param battleId      战报 id 段（非主线玩法用自己的 id 段，参与种子派生）
+     * @param enemies       敌方单位（slot + roleId + level）
+     * @param mode          该玩法的战斗规则（胜负规则、回合上限、助战位等）
+     * @param maxRounds     回合上限
+     * @param rewards       胜利时发放的资产；失败不发
+     * @param settleReason  结算来源，写进 asset_log.reason
+     */
+    public record Wave1BattleRequest(int modeId, int battleId, List<StageDef.Monster> enemies,
+                                     BattleMode mode, int maxRounds, List<DropDef.Item> rewards,
+                                     String settleReason) {
+    }
+
+    /**
+     * 波 1 玩法共用的开战入口。
+     *
+     * <p>为什么放在这里而不是各玩法各写一遍：战报外形、种子派生、结算与落库
+     * 这四件事必须**只有一份实现**——两处各写一遍，早晚长出两份不一样的战报，
+     * 客户端回放与 checksum 复算就会对不上。
+     *
+     * <p>敌方属性、站位与阵营加成全部走 {@link LineupService#enemySide}，
+     * 所以副本 / 塔 / Boss 的敌人和主线敌人是同一套算法，不存在两套数值真相。
+     *
+     * <p>战报的 stage_id 记 0（非关卡玩法没有主线关卡号），battle_mode 记玩法 id。
+     *
+     * @param playerId 挑战者
+     * @param rid      请求 id（幂等键）
+     * @param req      本次开战参数
+     * @return 与主线同形的响应（result / rewards / balances / report）
+     */
+    @Transactional
+    public Map<String, Object> challengeWave1(long playerId, String rid, Wave1BattleRequest req) {
+        formation.requireBattleReady(playerId, FormationService.TYPE_MAIN);
+
+        LineupService.Side mine = lineups.playerSide(playerId);
+        // 敌方直接复用主线的属性算法：只把「这关有哪些怪」换掉，别的地方一个字都不改。
+        StageDef enemyStage = new StageDef(req.battleId(), 0, 0, 0, 0, 0, 0,
+                req.maxRounds(), 0, 0, 0, req.enemies());
+        LineupService.Side enemy = lineups.enemySide(enemyStage);
+        List<LineupService.Side> sides = List.of(mine, enemy);
+
+        List<UnitDef> units = new ArrayList<>();
+        for (LineupService.Side side : sides) {
+            units.addAll(lineups.toUnits(side));
+        }
+        // 种子多带一个 modeId：同一批怪配在不同玩法里，必须是两场不同的战斗。
+        long seed = DeterministicRandom.deriveSeed(playerId, req.battleId(),
+                config.configVersion().hashCode(), lineupHash(lineups.toUnits(mine)), req.modeId());
+        BattleInput input = new BattleInput("BR_" + rid, seed, config.configVersion(),
+                req.maxRounds(), units, assembler.assemble(), assembler.assembleBuffs(), req.mode());
+        BattleResult result = BattleEngine.simulate(input, assembler.battleTuning());
+
+        boolean won = result.outcome == BattleResult.Outcome.WIN;
+        List<DropDef.Item> rewards = req.rewards() == null ? List.of() : req.rewards();
+        Map<String, Long> balances = Map.of();
+        if (won && !rewards.isEmpty()) {
+            List<SettleService.Change> changes = new ArrayList<>();
+            for (DropDef.Item it : rewards) {
+                changes.add(new SettleService.Change(it.key(), it.count()));
+            }
+            balances = settle.settle(playerId, changes, req.settleReason(), rid);
+        }
+
+        Map<String, Object> out = toResponse(enemyStage, input, result, sides, false, rewards, balances);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> report = (Map<String, Object>) out.get("report");
+        // stage_id 记 0：非关卡玩法没有主线关卡号，battle_mode 才是玩法的标识。
+        reports.save(playerId, 0, req.modeId(), report);
+        out.put("stageId", 0);
+        out.put("battleMode", req.modeId());
+        out.put("rounds", result.rounds);
         return out;
     }
 

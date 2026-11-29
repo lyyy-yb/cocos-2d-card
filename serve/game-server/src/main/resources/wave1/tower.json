@@ -1,0 +1,27 @@
+{
+  "table": "tower",
+  "note": "波 1 provisional 表：内容线出 shared-config/tower.json 即覆盖本表。floors 为显式层表，pattern 为兜底公式（未列出的层按公式推导）。",
+  "maxFloor": 100,
+  "dailyAttemptLimit": 5,
+  "maxRounds": 30,
+  "floors": [
+    {
+      "floor": 1,
+      "rewards": [{"key": "silver", "count": 120}],
+      "enemies": [{"slot": 1, "roleId": 10001, "level": 6}]
+    },
+    {
+      "floor": 2,
+      "rewards": [{"key": "silver", "count": 150}],
+      "enemies": [{"slot": 1, "roleId": 10001, "level": 8}, {"slot": 4, "roleId": 10002, "level": 8}]
+    }
+  ],
+  "pattern": {
+    "enemySlots": [1, 4, 7],
+    "roleIds": [10001, 10002, 10003],
+    "baseLevel": 6,
+    "levelStep": 2,
+    "rewardSilverBase": 120,
+    "rewardSilverStep": 30
+  }
+}
