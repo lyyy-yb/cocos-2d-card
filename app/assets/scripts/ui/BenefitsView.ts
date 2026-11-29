@@ -79,11 +79,10 @@ export class BenefitsView extends UIBase {
     }
 }
 
-/** 行标题：模板名 + 档位/等级修饰。 */
+/** 行标题：模板名 + 档位修饰（needLevel/needVipLevel 服务端不下发，档位用 tier）。 */
 function benefitName(b: BenefitItem): string {
     const base = BENEFIT_NAME[b.template] ?? b.template;
-    if (b.template === 'FUND_TIER') { return `${base} · ${b.needLevel} 级档`; }
-    if (b.template === 'VIP_BENEFIT') { return `${base} · VIP${b.needVipLevel}`; }
+    if (b.template === 'FUND_TIER') { return `${base} · 第 ${b.tier} 档`; }
     return base;
 }
 
