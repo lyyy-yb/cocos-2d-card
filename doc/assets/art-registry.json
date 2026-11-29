@@ -464,7 +464,19 @@
     "skill/20359/effect.png": "ai",
     "skill/20359/icon.png": "ai",
     "skill/20360/effect.png": "ai",
-    "skill/20360/icon.png": "ai"
+    "skill/20360/icon.png": "ai",
+    "spine-demo/10001/head.png": "ai",
+    "spine-demo/10001/lower.png": "ai",
+    "spine-demo/10001/torso.png": "ai",
+    "spine-demo/10001/weapon.png": "ai",
+    "spine-demo/10001/skeleton.json": "ai",
+    "spine-demo/10001/skeleton.atlas": "ai",
+    "spine-demo/10004/head.png": "ai",
+    "spine-demo/10004/lower.png": "ai",
+    "spine-demo/10004/torso.png": "ai",
+    "spine-demo/10004/weapon.png": "ai",
+    "spine-demo/10004/skeleton.json": "ai",
+    "spine-demo/10004/skeleton.atlas": "ai"
   },
   "files": {
     "role/10001/battle.png": "2194cdcb2569ea7bed409f296ddc7dbcc300dfe4b06abf2aaa37457b91c5f10c",
@@ -931,7 +943,19 @@
     "skill/20359/effect.png": "82d51ae0c22b0ec3bee657a96323d320f4db283a5bc5ea447a1d3550845502cf",
     "skill/20359/icon.png": "67f2b96dc90464f0d872b324f6252f12a5547c518d82bcf4bbd02d1b042fa691",
     "skill/20360/effect.png": "e91640dcac6c902a5a42f5c383a2a324128947c14560170b1eae48db2fdda311",
-    "skill/20360/icon.png": "2d907778d9e5e4b428521f2561e512c4ea709bdacca8d08fc685008c9effa772"
+    "skill/20360/icon.png": "2d907778d9e5e4b428521f2561e512c4ea709bdacca8d08fc685008c9effa772",
+    "spine-demo/10001/head.png": "44b7c9598c856f1fe01be23c76dfd1061799937ae754fb3b53c7e2e45b484755",
+    "spine-demo/10001/lower.png": "809c9bc0af70b470f2c2e359abd34405132aa7cb3ad5d6b42b0599d62b2e4d60",
+    "spine-demo/10001/torso.png": "13c08ba288fceb98abf05e5e3d721794e7dbcced65332938e959422a16433fce",
+    "spine-demo/10001/weapon.png": "f423f29fe36bbb2a4f678c22400abbc2e766bed96355d77ffac36e578d4ddcff",
+    "spine-demo/10001/skeleton.json": "63b08584e9f4cecaeaacfe49b2907c1ea93a7b25253d0585d726ecfa45e0c481",
+    "spine-demo/10001/skeleton.atlas": "78ebee5e906832942c23b706e43ddb4749f7ac92eb9d0ec34f731572f232a84d",
+    "spine-demo/10004/head.png": "01fec2c8b6e376e1530fa70586da1d7c0b94dcaee37550f6d2cad7458e3bbb79",
+    "spine-demo/10004/lower.png": "38e6071d8c77913ba1c043ae6c1265c131ca3f3586bd2a914c58294a55a5c766",
+    "spine-demo/10004/torso.png": "6244754b7de583b96fa016ef4862810e7f7880b79b16e8ba2114d9baa72638ed",
+    "spine-demo/10004/weapon.png": "304355de3c859ab28c148469f3c700cdd493fd48d1d2fc04a78261a72bd948b0",
+    "spine-demo/10004/skeleton.json": "173498707e23dcac6e837da12f80d7f39568d33e022e8266a7df3c05d4385baf",
+    "spine-demo/10004/skeleton.atlas": "7fa32e7bec629cf979c159a58908fe3160d699da16cb735dae2b5288c34c8bcb"
   },
   "keys": {
     "role/10001/battle.png": "role:SHU:GUARD:5:HERO:5",

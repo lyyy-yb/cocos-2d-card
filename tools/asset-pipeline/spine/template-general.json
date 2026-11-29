@@ -1,0 +1,147 @@
+{
+  "template": "general",
+  "label": "神将体型（重甲/长兵，关羽 10001 样品）",
+  "note": "v2（整图切件）：按件出图对 H3 不稳定（件件带全身），改为全身 A-pose 立绘横切 head/torso/lower 三层 + 武器商品图；四层挂到 hip/torso/head/weapon 四根关键骨。原 15~18 骨层级与 4 动作时间线完整保留（肢体骨暂无贴图，为后续精修留结构）。挂点几何由 cut-pieces.py 产出的 slices-manifest.json 实测比例自动计算。",
+  "canvas": {
+    "width": 360,
+    "height": 480
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "hip",
+      "parent": "root",
+      "x": 0,
+      "y": 150
+    },
+    {
+      "name": "torso",
+      "parent": "hip",
+      "x": 0,
+      "y": 40
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "x": 0,
+      "y": 95
+    },
+    {
+      "name": "upper_arm_l",
+      "parent": "torso",
+      "x": -40,
+      "y": 45,
+      "rotation": 8
+    },
+    {
+      "name": "forearm_l",
+      "parent": "upper_arm_l",
+      "x": 0,
+      "y": -50
+    },
+    {
+      "name": "upper_arm_r",
+      "parent": "torso",
+      "x": 40,
+      "y": 45,
+      "rotation": -8
+    },
+    {
+      "name": "forearm_r",
+      "parent": "upper_arm_r",
+      "x": 0,
+      "y": -50
+    },
+    {
+      "name": "thigh_l",
+      "parent": "hip",
+      "x": -16,
+      "y": -15
+    },
+    {
+      "name": "shin_l",
+      "parent": "thigh_l",
+      "x": 0,
+      "y": -70
+    },
+    {
+      "name": "foot_l",
+      "parent": "shin_l",
+      "x": 0,
+      "y": -65
+    },
+    {
+      "name": "thigh_r",
+      "parent": "hip",
+      "x": 16,
+      "y": -15
+    },
+    {
+      "name": "shin_r",
+      "parent": "thigh_r",
+      "x": 0,
+      "y": -70
+    },
+    {
+      "name": "foot_r",
+      "parent": "shin_r",
+      "x": 0,
+      "y": -65
+    },
+    {
+      "name": "weapon",
+      "parent": "forearm_r",
+      "x": 0,
+      "y": -45
+    }
+  ],
+  "anim": {
+    "idle": {
+      "duration": 2.0,
+      "loop": true,
+      "torsoRot": 2.5,
+      "torsoLift": 3.0,
+      "headRot": -2.0,
+      "armRot": 2.0
+    },
+    "attack": {
+      "duration": 0.55,
+      "loop": false,
+      "wind": -85,
+      "thrust": 60,
+      "forearmKick": 35,
+      "torsoRot": -7
+    },
+    "skill": {
+      "duration": 0.9,
+      "loop": false,
+      "raise": -135,
+      "shake": 5,
+      "torsoRot": -11,
+      "headRot": -5
+    },
+    "hit": {
+      "duration": 0.45,
+      "loop": false,
+      "torsoRot": -14,
+      "headRot": -8,
+      "hipShift": -7
+    }
+  },
+  "slotMode": "slices",
+  "slotModeParams": {
+    "figureHeightUnits": 400,
+    "sliceBones": {
+      "lower": "hip",
+      "torso": "torso",
+      "head": "head",
+      "weapon": "weapon"
+    },
+    "weaponGripFrac": 0.3
+  }
+}

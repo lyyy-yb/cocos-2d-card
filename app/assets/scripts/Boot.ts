@@ -5,6 +5,7 @@ import { HotUpdater } from './net/HotUpdater';
 import { protoWs } from './net/ProtoWsTransport';
 import { NetStatusView } from './ui/widgets/NetStatusView';
 import { App } from './ui/App';
+import { installSpineDemo } from './ui/demo/SpineDemo';
 import { installUiDemo } from './ui/demo/UiDemo';
 import { label, make, Palette } from './ui/Ui';
 
@@ -58,6 +59,11 @@ export class Boot extends Component {
         // 直接进框架演示页，绕过热更/登录/服务端——框架验收不依赖部署环境。
         if (this.demoMode()) {
             installUiDemo(roots.root);
+            return;
+        }
+        // 波 3c Spine 骨架样品：?demo=spine 同口径直进演示页，绕过热更/登录/服务端。
+        if (this.spineDemoMode()) {
+            installSpineDemo(roots.root);
             return;
         }
 
@@ -118,6 +124,11 @@ export class Boot extends Component {
     private demoMode(): boolean {
         const g = globalThis as { __UI_DEMO__?: boolean; location?: { search: string } };
         return g.__UI_DEMO__ === true || /(?:^|[?&])demo=ui(?:[&#]|$)/.test(g.location?.search ?? '');
+    }
+
+    private spineDemoMode(): boolean {
+        const g = globalThis as { location?: { search: string } };
+        return /(?:^|[?&])demo=spine(?:[&#]|$)/.test(g.location?.search ?? '');
     }
 
     private createCanvas(): StartupRoots {

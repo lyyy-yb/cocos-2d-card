@@ -329,6 +329,10 @@ function main() {
                     walkUnregistered(abs);
                 } else if (name.endsWith('.png')) {
                     const rel = path.relative(bundleRoot, abs).replace(/\\/g, '/');
+                    // spine-demo 的切片件不走 role/skill manifest，由第 9 项 spine 专检覆盖。
+                    if (rel.startsWith('spine-demo/')) {
+                        continue;
+                    }
                     if (!registered.has(rel)) {
                         fail(`bundle 里有未登记的文件：${rel}（manifest 里没有它，客户端不会去加载）`);
                     }
@@ -416,8 +420,153 @@ function main() {
             + '）：正式美术尚未接入');
     }
 
+    // ---------------------------------------------------------- 9. spine 骨架资产（波 3c 样品）
+    //
+    // spine-demo bundle 里的 skeleton.json + atlas + 切片件是脚本产出物，
+    // 坏一份就是「演示页白屏 / 皮肤不显示」——这里把计划要求的四条全查：
+    //   1) skeleton.json 可解析且 spine 版本与 Creator 3.8.8 内置运行时（3.8）兼容；
+    //   2) 必需骨骼齐全（四根关键骨 + 每个切片槽位挂点骨）；
+    //   3) 四个动作（idle/attack/skill/hit）齐全且时间线包了 Spine 要求的 bones 层；
+    //   4) atlas 与 png 一一对应且尺寸一致（atlas 页尺寸必须等于 PNG IHDR 实测值）。
+    // 完整性由 art-registry.files 的 sha256 逐字节覆盖（第 8 项）。
+    checkSpineAssets(bundleRoot, readPngHeader);
+
     report(bundleSize, countByBundle);
     return errors.length === 0 ? 0 : 1;
+}
+
+/** spine 骨架资产专检：skeleton.json / 必需骨骼 / 必需动作 / atlas 与 png 尺寸匹配。 */
+function checkSpineAssets(bundleRoot, readPngHeader) {
+    const spineRoot = path.join(bundleRoot, 'spine-demo');
+    if (!fs.existsSync(spineRoot)) {
+        warn('spine-demo bundle 不存在：跳过 spine 校验（Spine 骨架样品未接入）');
+        return;
+    }
+
+    // Creator 3.8.8 内置 spine 运行时是 3.8（engine cocos/spine/lib/spine-version-3.8.ts）。
+    const SPINE_MAJOR = '3.8';
+    const REQUIRED_BONES = ['root', 'hip', 'torso', 'head', 'weapon'];
+    const REQUIRED_SLOTS = ['lower', 'torso', 'head', 'weapon'];
+    const REQUIRED_ANIMS = ['idle', 'attack', 'skill', 'hit'];
+
+    const roleIds = fs.readdirSync(spineRoot).filter((n) => /^\d+$/.test(n));
+    if (roleIds.length === 0) {
+        fail('spine-demo bundle 里没有任何 roleId 目录（形如 spine-demo/10001/）');
+        return;
+    }
+
+    for (const roleId of roleIds) {
+        const dir = path.join(spineRoot, roleId);
+        const label = `spine ${roleId}`;
+
+        // 1) skeleton.json 可解析 + 版本兼容
+        const skelFile = path.join(dir, 'skeleton.json');
+        if (!fs.existsSync(skelFile)) {
+            fail(`${label} 缺少 skeleton.json`);
+            continue;
+        }
+        let skel;
+        try {
+            skel = readJson(skelFile);
+        } catch (e) {
+            fail(`${label} skeleton.json 不可解析：${e.message}`);
+            continue;
+        }
+        const spineVer = skel && skel.skeleton && skel.skeleton.spine;
+        if (typeof spineVer !== 'string' || !spineVer.startsWith(SPINE_MAJOR)) {
+            fail(`${label} spine 版本不兼容：skeleton.spine=${spineVer}，运行时要求 ${SPINE_MAJOR}.x`);
+        }
+
+        // 2) 必需骨骼 / 切片槽位
+        const boneNames = new Set((skel.bones || []).map((b) => b.name));
+        for (const bone of REQUIRED_BONES) {
+            if (!boneNames.has(bone)) {
+                fail(`${label} 缺少必需骨骼：${bone}`);
+            }
+        }
+        const slotNames = new Set((skel.slots || []).map((s) => s.name));
+        for (const slot of REQUIRED_SLOTS) {
+            if (!slotNames.has(slot)) {
+                fail(`${label} 缺少切片槽位：${slot}`);
+            }
+        }
+        // 槽位必须挂在骨骼上，且皮肤里要有 attachment（否则槽位是空的不显示）。
+        const slotBone = new Map((skel.slots || []).map((s) => [s.name, s.bone]));
+        const attachments = new Set();
+        for (const skin of (skel.skins || [])) {
+            for (const [slotName, atts] of Object.entries(skin.attachments || {})) {
+                for (const attName of Object.keys(atts)) {
+                    attachments.add(attName);
+                    if (!slotBone.has(slotName)) {
+                        fail(`${label} 皮肤里的槽位 ${slotName} 没有对应的 slot 定义`);
+                    }
+                }
+            }
+        }
+        for (const slot of REQUIRED_SLOTS) {
+            const bone = slotBone.get(slot);
+            if (bone && !boneNames.has(bone)) {
+                fail(`${label} 槽位 ${slot} 挂在不存在的骨骼 ${bone} 上`);
+            }
+            if (!attachments.has(slot)) {
+                fail(`${label} 皮肤里没有槽位 ${slot} 的 attachment（切片件不会显示）`);
+            }
+        }
+
+        // 3) 四个动作齐全 + 时间线包 bones 层
+        const anims = skel.animations || {};
+        for (const anim of REQUIRED_ANIMS) {
+            const tl = anims[anim];
+            if (!tl || Object.keys(tl).length === 0) {
+                fail(`${label} 缺少动作 ${anim}`);
+                continue;
+            }
+            if (!tl.bones || Object.keys(tl.bones).length === 0) {
+                fail(`${label} 动作 ${anim} 的时间线没有包 bones 层（Spine 格式要求，播放器会静默忽略）`);
+                continue;
+            }
+            for (const bone of Object.keys(tl.bones)) {
+                if (!boneNames.has(bone)) {
+                    fail(`${label} 动作 ${anim} 引用了不存在的骨骼 ${bone}`);
+                }
+            }
+        }
+
+        // 4) atlas 页与 png 一一对应且尺寸一致
+        const atlasFile = path.join(dir, 'skeleton.atlas');
+        if (!fs.existsSync(atlasFile)) {
+            fail(`${label} 缺少 skeleton.atlas`);
+            continue;
+        }
+        const atlasText = fs.readFileSync(atlasFile, 'utf8');
+        const pages = [];
+        const re = /([^\r\n]+\.png)\s*\r?\nsize:\s*(\d+)\s*,\s*(\d+)/g;
+        let m;
+        while ((m = re.exec(atlasText)) !== null) {
+            pages.push({ name: m[1], width: Number(m[2]), height: Number(m[3]) });
+        }
+        if (pages.length === 0) {
+            fail(`${label} atlas 里没有解析出任何页（应为 一件一页 的多页 atlas）`);
+        }
+        for (const page of pages) {
+            const pngAbs = path.join(dir, page.name);
+            if (!fs.existsSync(pngAbs)) {
+                fail(`${label} atlas 页 ${page.name} 对应的 png 不存在`);
+                continue;
+            }
+            try {
+                const h = readPngHeader(fs.readFileSync(pngAbs));
+                if (h.width !== page.width || h.height !== page.height) {
+                    fail(`${label} atlas 页 ${page.name} 尺寸与 PNG 不符：atlas=${page.width}x${page.height}`
+                        + ` 实际=${h.width}x${h.height}`);
+                }
+            } catch (e) {
+                fail(`${label} atlas 页 ${page.name} 不是合法 PNG：${e.message}`);
+            }
+        }
+        console.log(`spine ${roleId}：spine=${spineVer} bones=${boneNames.size}`
+            + ` slots=${slotNames.size} anims=${REQUIRED_ANIMS.join('/')} atlas 页=${pages.length}`);
+    }
 }
 
 function report(bundleSize, countByBundle) {
