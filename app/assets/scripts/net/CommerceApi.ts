@@ -22,7 +22,7 @@ export interface Commodity {
     days: number;
 }
 
-export interface CommercialList { rows: Commodity[] }
+export interface CommercialList { rows: Commodity[]; /** 支付开关关时服务端拒绝列表（40300），客户端据此显示未开放态。 */ locked?: boolean }
 
 /** 订单（支付开关打开后才会走到"待支付"状态；当前仅用于联调）。 */
 export interface OrderInfo {
@@ -75,7 +75,7 @@ const yuan = (fen: number): string => (fen % 100 === 0 ? `${fen / 100}` : (fen /
 
 export const commerceApi = {
     list: (): Promise<CommercialList> =>
-        HttpClient.get<CommercialList>('/api/commercial/list').catch(() => ({ rows: [] } as CommercialList)),
+        HttpClient.get<CommercialList>('/api/commercial/products').catch(() => ({ rows: [], locked: true })),
     vipState: (): Promise<VipState | null> =>
         HttpClient.get<VipState>('/api/vip/state').catch(() => null),
     /** 联调用：创建订单（不接支付 SDK；支付开关打开后由服务端返回支付参数）。 */

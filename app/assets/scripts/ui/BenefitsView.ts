@@ -1,6 +1,7 @@
 import { Node } from 'cc';
 import { BENEFIT_NAME, BenefitItem, commerceApi } from '../net/CommerceApi';
 import { rewardText } from './LobbyView';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 
 /**
@@ -13,8 +14,14 @@ import { label, Palette, rect } from './Ui';
  *
  * <p>支付开关只管「买」，不管「领已买的」——权益领取不受 {@code const.payment.enabled} 限制。
  */
-export class BenefitsView {
-    constructor(private readonly root: Node, private readonly onClose: () => void) {}
+export class BenefitsView extends UIBase {
+    constructor(private readonly onClose: () => void) {
+        super();
+    }
+
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         for (const c of this.root.children.slice()) { c.destroy(); }

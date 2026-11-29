@@ -1,6 +1,7 @@
 import { Node } from 'cc';
 import { ActivityInfo, wave2Api } from '../net/Wave2Api';
 import { rewardText } from './LobbyView';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 
 /**
@@ -11,8 +12,14 @@ import { label, Palette, rect } from './Ui';
  * 签到模板与 TaskView 现有签到页两套并存（波 1 SigninService 口径 vs 活动 3 模板口径），
  * 合并口径是后续独立任务，本轮不合并。
  */
-export class ActivityView {
-    constructor(private readonly root: Node, private readonly onClose: () => void) {}
+export class ActivityView extends UIBase {
+    constructor(private readonly onClose: () => void) {
+        super();
+    }
+
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         for (const c of this.root.children.slice()) { c.destroy(); }

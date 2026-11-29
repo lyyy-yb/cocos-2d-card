@@ -178,7 +178,7 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new RankView(root, () => {
+                const v = new RankView(() => {
                     uiManager.open('arena-settle', {}).catch((e) => uiManager.toast((e as Error).message));
                 });
                 v.attachRoot(root);
@@ -189,9 +189,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new ArenaSettleView(root);
+                const v = new ArenaSettleView();
                 v.attachRoot(root);
-                v.render();
                 return v;
             },
         });
@@ -199,9 +198,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new ShopView(root);
+                const v = new ShopView();
                 v.attachRoot(root);
-                v.render();
                 return v;
             },
         });
@@ -210,9 +208,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root, params) => {
-                const v = new BenefitsView(root, () => uiManager.close('benefits'));
+                const v = new BenefitsView(() => uiManager.close('benefits'));
                 v.attachRoot(root);
-                v.render();
                 return v;
             },
         });
@@ -220,9 +217,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root, params) => {
-                const v = new ActivityView(root, () => uiManager.close('activity'));
+                const v = new ActivityView(() => uiManager.close('activity'));
                 v.attachRoot(root);
-                v.render();
                 return v;
             },
         });
@@ -230,9 +226,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root, params) => {
-                const v = new MailView(root, () => uiManager.close('mail'));
+                const v = new MailView(() => uiManager.close('mail'));
                 v.attachRoot(root);
-                v.init(params);
                 return v;
             },
         });

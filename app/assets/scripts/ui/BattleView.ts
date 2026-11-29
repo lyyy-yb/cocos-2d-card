@@ -314,7 +314,8 @@ export class BattleView extends UIBase {
         const panel = rect(this.resultBox, 600, 520, Palette.panel, 0, 0, 'result');
         const win = res === 'WIN';
         label(panel, win ? '胜利' : '失败', 60, win ? Palette.gold : Palette.accent, 0, 180);
-        const rewards = this.result.rewards.map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
+        // 失败时服务端不下发 rewards（null）——老号一路赢从没暴露过这条路径
+        const rewards = (this.result.rewards ?? []).map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
         label(panel, win ? (rewards || '无奖励') : '失败不消耗体力', 26, Palette.text, 0, 70);
         if (!win) {
             // 可归因（00 §3.1）：战力差摆出来，再给方向——数字都来自服务端，客户端只做比较与文案

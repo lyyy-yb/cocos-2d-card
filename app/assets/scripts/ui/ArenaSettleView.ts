@@ -1,5 +1,6 @@
 import { HttpClient, nextRid } from '../net/HttpClient';
 import { Node } from 'cc';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 
 /**
@@ -10,8 +11,10 @@ import { label, Palette, rect } from './Ui';
  *
  * 入口：RankView 底部弱化的"赛季结算"按钮（运营测试用；上线后由 GM 后台取代）。
  */
-export class ArenaSettleView {
-    constructor(private readonly root: Node) {}
+export class ArenaSettleView extends UIBase {
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         for (const c of this.root.children.slice()) { c.destroy(); }

@@ -1,6 +1,7 @@
 import { EventTouch, Node } from 'cc';
 import { Commodity, TYPE_NAME, commerceApi, fmtYuan } from '../net/CommerceApi';
 import { uiManager } from './framework/UIManager';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 
 /**
@@ -9,33 +10,44 @@ import { label, Palette, rect } from './Ui';
  * 服务端按开关拒绝并返回原因，客户端只展示返回的消息（铁律：数值/开关不进客户端）。
  * 版号与支付资质到位后打开开关即可，界面零改动。
  */
-export class ShopView {
-    constructor(private readonly root: Node) {}
+export class ShopView extends UIBase {
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         for (const c of this.root.children.slice()) { c.destroy(); }
-        let rows: Commodity[];
-        try {
-            const list = await commerceApi.list();
-            rows = list.rows ?? [];
-        } catch (e) {
-            label(this.root, `读取商城失败：${(e as Error).message}`, 24, Palette.accent, 0, 0);
-            return;
-        }
-        if (rows.length === 0) {
-            label(this.root, '商城暂未开放', 26, Palette.dim, 0, 0);
-            return;
-        }
         label(this.root, '商城', 40, Palette.gold, 0, 420);
 
         // 福利中心入口（波 3c）：首充/月卡每日领/成长基金/VIP 权益/限时礼包——
         // 「买」在商城，「领已买的」在权益中心，两层分开。
+        // 权益领取不受支付开关限制，所以这个入口放在充值开关判断之前。
         const welfare = rect(this.root, 150, 56, Palette.panelLight, 240, 420, 'btn:welfare');
         label(welfare, '福利中心', 22, Palette.text);
         welfare.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             uiManager.open('benefits', {}).catch((err) => uiManager.toast((err as Error).message));
         });
+
+        let rows: Commodity[];
+        let locked = false;
+        try {
+            const list = await commerceApi.list();
+            rows = list.rows ?? [];
+            locked = Boolean(list.locked);
+        } catch (e) {
+            label(this.root, `读取商城失败：${(e as Error).message}`, 24, Palette.accent, 0, 0);
+            return;
+        }
+        if (locked && rows.length === 0) {
+            label(this.root, '支付通道未开放 · 版号与支付资质到位后开放', 24, Palette.dim, 0, 40, 'locked');
+            label(this.root, '已购权益请在福利中心领取', 20, Palette.dim, 0, -10, 'locked2');
+            return;
+        }
+        if (rows.length === 0) {
+            label(this.root, '商城暂未开放', 26, Palette.dim, 0, 0);
+            return;
+        }
 
         const groups: [string, string][] = [
             ['FIRST_RECHARGE', '首充特惠（账号限购一次）'],
