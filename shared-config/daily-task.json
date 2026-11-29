@@ -1,0 +1,16 @@
+{
+  "table": "dailyTask",
+  "note": "每日任务 10 条，每天 05:00 重置。cond 复用 TaskDef.CONDS 口径（现状类条件，不需要埋点）；goal 为当日累计目标。activity 为完成后获得的活跃度，宝箱档位见 activity-box.json。",
+  "rows": [
+    {"id": 1, "descTerm": 18401, "cond": "CLEAR_STAGE", "target": 0, "goal": 3, "activity": 20, "dropId": 9601},
+    {"id": 2, "descTerm": 18402, "cond": "IDLE_CLAIM", "target": 0, "goal": 1, "activity": 10, "dropId": 9602},
+    {"id": 3, "descTerm": 18403, "cond": "SWEEP", "target": 0, "goal": 1, "activity": 10, "dropId": 9603},
+    {"id": 4, "descTerm": 18404, "cond": "GACHA_DRAWS", "target": 0, "goal": 1, "activity": 15, "dropId": 9604},
+    {"id": 5, "descTerm": 18405, "cond": "LORD_LEVEL", "target": 0, "goal": 1, "activity": 10, "dropId": 9605},
+    {"id": 6, "descTerm": 18406, "cond": "LINEUP_SIZE", "target": 0, "goal": 1, "activity": 10, "dropId": 9606},
+    {"id": 7, "descTerm": 18407, "cond": "POWER", "target": 0, "goal": 10000, "activity": 15, "dropId": 9607},
+    {"id": 8, "descTerm": 18408, "cond": "CLEAR_STAGE", "target": 101, "goal": 1, "activity": 10, "dropId": 9608},
+    {"id": 9, "descTerm": 18409, "cond": "SWEEP", "target": 0, "goal": 3, "activity": 15, "dropId": 9609},
+    {"id": 10, "descTerm": 18410, "cond": "IDLE_CLAIM", "target": 0, "goal": 3, "activity": 15, "dropId": 9610}
+  ]
+}

@@ -11,17 +11,23 @@
 ## 跑一遍
 
 ```bash
-# 出图（程序化灰模；额度到位后换成 AI 正式美术）
-python tools/asset-pipeline/art-render.py --mode procedural
+# 一键管线（契约 → 程序化灰模 → UI 素材 → manifest → 体积 → 校验）
+node tools/asset-pipeline/run-all.cjs
 
-# AI 正式美术（需要付费额度；失败不动已出货的图）
+# 武将/技能 AI 正式美术（本地 H3-Image，不耗 matrix 积分；失败不动已出货的图）
 node tools/asset-pipeline/build-art-prompts.cjs
-node tools/asset-pipeline/gen-ai-art.cjs
+node tools/asset-pipeline/gen-ai-art-local.cjs --dry-run     # 先看计划
+node tools/asset-pipeline/gen-ai-art-local.cjs              # 真出图
+# 旧付费通道 gen-ai-art.cjs 仅作历史留存，不再推荐
+
+# UI 框架层素材（简约国漫风，ART-STYLE §7；PIL 程序化，可复现）
+py tools/asset-pipeline/ui-render.py --out app/assets/bundles/ui/atlas
 
 # 清单与校验
 node tools/asset-pipeline/build-manifest.cjs
 node tools/asset-pipeline/size-report.cjs
 node tools/asset-pipeline/validate-assets.cjs
+node tools/asset-pipeline/validate-ui.cjs
 ```
 
 ## 分工：Node 管逻辑，Python 管像素
@@ -44,8 +50,11 @@ node tools/asset-pipeline/validate-assets.cjs
 | `lib/placeholder-art.cjs` | 占位图画法（Node 侧的基线图，用于校验比对） |
 | `build-contract.cjs` | 从 shared-config 反查生成**临时**契约 |
 | `build-art-prompts.cjs` | 生成 AI 提示词与批次（12 批 / 109 张） |
-| `gen-ai-art.cjs` | 调 matrix 生成 + 下载 + 交给渲染器落盘 |
+| `gen-ai-art-local.cjs` | **本地 H3-Image 通道**（`127.0.0.1:8633`，不耗积分），支持 `--only roles\|skills` / `--limit N` / `--force` / `--dry-run` |
+| `gen-ai-art.cjs` | 旧 matrix 付费通道（历史留存，不再推荐） |
 | `art-render.py` | **画框与出图**（程序化剪影 或 AI 图，同一套画框） |
+| `ui-render.py` | UI 框架层素材渲染（ART-STYLE §7，PIL 程序化，23 张 2x） |
+| `validate-ui.cjs` | UI 素材校验（尺寸 / 色板 / 命名 / 无文字） |
 | `build-manifest.cjs` | 生成资产 manifest |
 | `size-report.cjs` | bundle 体积报告 + 缺失清单 |
 | `validate-assets.cjs` | 八项校验 |
