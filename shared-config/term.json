@@ -412,6 +412,18 @@
     { "id": 18494, "zh": "七日目标：招募十次", "exZh": "", "type": "TASK_DESC" },
     { "id": 18495, "zh": "七日目标：通关虎牢", "exZh": "", "type": "TASK_DESC" },
     { "id": 18496, "zh": "七日目标：战力五十万", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18497, "zh": "七日目标：通关青州", "exZh": "", "type": "TASK_DESC" }
+    { "id": 18497, "zh": "七日目标：通关青州", "exZh": "", "type": "TASK_DESC" },
+    { "id": 18501, "zh": "擂台", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18502, "zh": "每日五场，赛季七天", "exZh": "", "type": "TASK_DESC" },
+    { "id": 18511, "zh": "赛季结算", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18512, "zh": "擂台赛季奖励已发放", "exZh": "", "type": "TASK_DESC" },
+    { "id": 18513, "zh": "排行结算", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18514, "zh": "排行榜奖励已发放", "exZh": "", "type": "TASK_DESC" },
+    { "id": 18515, "zh": "系统公告", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18516, "zh": "请查看最新公告", "exZh": "", "type": "TASK_DESC" },
+    { "id": 18521, "zh": "战力榜", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18522, "zh": "等级榜", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18523, "zh": "爬塔榜", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18524, "zh": "Boss伤害榜", "exZh": "", "type": "FEATURE_NAME" }
   ]
 }

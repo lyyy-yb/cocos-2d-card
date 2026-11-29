@@ -11,6 +11,8 @@ const runners = [
   ['performance', 'lab/runners/performance/performance-runner.cjs'],
   ['release', 'lab/runners/release/release-runner.cjs'],
   ['wave1-balance', 'lab/runners/wave1-balance/wave1-balance-runner.cjs'],
+  ['check-wave2-content', 'lab/runners/check-wave2-content.cjs'],
+  ['wave2-negative', 'lab/runners/wave2-negative/wave2-negative-runner.cjs'],
 ];
 
 const results = [];
