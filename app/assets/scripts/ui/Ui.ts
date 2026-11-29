@@ -91,6 +91,9 @@ export function button(parent: Node, text: string, w: number, h: number, x: numb
 /** 清空某节点下的全部子节点（切换界面 / 刷新列表用）。 */
 export function clear(n: Node): void {
     for (const c of n.children.slice()) {
+        // 先摘除再销毁：destroy 帧末生效，窗口期内残留节点会让引擎
+        // 事件重挂（reattach）扫到半销毁组件崩 null.length（败局战斗实测）。
+        c.removeFromParent();
         c.destroy();
     }
 }

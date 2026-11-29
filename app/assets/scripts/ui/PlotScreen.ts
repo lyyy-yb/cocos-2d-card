@@ -20,6 +20,10 @@ export function playPlot(root: Node, text: string, onDone: () => void): void {
     const finish = () => {
         if (!done) {
             done = true;
+            // 剧情节点先清场再回调：挑战回调会在同一 root 上叠战斗层，
+            // 残留的剧情节点（含触摸处理器）会让战斗节点的 setParent 触发
+            // 引擎事件重挂（reattach）扫到半销毁组件崩 null.length。
+            clear(root);
             onDone();
         }
     };
