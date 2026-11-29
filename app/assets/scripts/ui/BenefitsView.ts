@@ -51,7 +51,8 @@ export class BenefitsView {
                 c.on(Node.EventType.TOUCH_END, async () => {
                     try {
                         const r = await commerceApi.claimBenefit(b.template, b.tier, b.refId);
-                        this.toast(`已领取：${rewardText(r.rewards ?? [])}`);
+                        // 服务端回放口径：换 rid 重复领不报错，replayed=true + rewards=[]——提示语区分开
+                        this.toast(r.replayed ? '该权益已经领取过了' : `已领取：${rewardText(r.rewards ?? [])}`);
                     } catch (e) {
                         this.toast((e as Error).message);
                     }
