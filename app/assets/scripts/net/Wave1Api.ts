@@ -1,4 +1,5 @@
 import { HttpClient, nextRid } from './HttpClient';
+import { viaWsOrRest } from './GameApi';
 
 /**
  * 波 1 玩法接口（副本 / 试炼塔 / 世界 Boss / 每日任务 / 成就 / 签到）。
@@ -79,25 +80,25 @@ export interface SigninResult { day: number; signDays: number; streak: number; r
 const rid = (): string => nextRid();
 
 export const wave1Api = {
-    dungeonList: (): Promise<DungeonList> => HttpClient.get<DungeonList>('/api/dungeon/list'),
+    dungeonList: (): Promise<DungeonList> => viaWsOrRest<DungeonList>(Cmd.DUNGEON_LIST, {}, () => HttpClient.get<DungeonList>('/api/dungeon/list')),
     /** 副本挑战按 {modeId, level}（服务端 requireInt 口径；不是 dungeonId——本地 E2E 核对）。 */
     dungeonChallenge: (modeId: number, level: number): Promise<DungeonChallenge> =>
-        HttpClient.post<DungeonChallenge>('/api/dungeon/challenge', { rid: rid(), modeId, level }),
-    towerInfo: (): Promise<TowerInfo> => HttpClient.get<TowerInfo>('/api/tower/info'),
+        viaWsOrRest<DungeonChallenge>(Cmd.DUNGEON_CHALLENGE, { rid: rid(), modeId, level }, () => HttpClient.post<DungeonChallenge>('/api/dungeon/challenge', { rid: rid(), modeId, level })),
+    towerInfo: (): Promise<TowerInfo> => viaWsOrRest<TowerInfo>(Cmd.TOWER_INFO, {}, () => HttpClient.get<TowerInfo>('/api/tower/info')),
     /** 塔挑战必须带 floor（服务端 requireInt(body,"floor")——本地真实 E2E 抓到的契约缺口）。 */
     towerChallenge: (floor: number): Promise<TowerChallenge> =>
-        HttpClient.post<TowerChallenge>('/api/tower/challenge', { rid: rid(), floor }),
-    worldBossList: (): Promise<WorldBossList> => HttpClient.get<WorldBossList>('/api/worldboss/list'),
+        viaWsOrRest<TowerChallenge>(Cmd.TOWER_CHALLENGE, { rid: rid(), floor }, () => HttpClient.post<TowerChallenge>('/api/tower/challenge', { rid: rid(), floor })),
+    worldBossList: (): Promise<WorldBossList> => viaWsOrRest<WorldBossList>(Cmd.WORLD_BOSS_LIST, {}, () => HttpClient.get<WorldBossList>('/api/worldboss/list')),
     worldBossChallenge: (bossId: number): Promise<WorldBossChallenge> =>
-        HttpClient.post<WorldBossChallenge>('/api/worldboss/challenge', { rid: rid(), bossId }),
-    dailyTaskList: (): Promise<DailyTaskList> => HttpClient.get<DailyTaskList>('/api/daily-task/list'),
+        viaWsOrRest<WorldBossChallenge>(Cmd.WORLD_BOSS_CHALLENGE, { rid: rid(), bossId }, () => HttpClient.post<WorldBossChallenge>('/api/worldboss/challenge', { rid: rid(), bossId })),
+    dailyTaskList: (): Promise<DailyTaskList> => viaWsOrRest<DailyTaskList>(Cmd.DAILY_TASK_LIST, {}, () => HttpClient.get<DailyTaskList>('/api/daily-task/list')),
     dailyTaskClaim: (taskId: number): Promise<ClaimResult> =>
-        HttpClient.post<ClaimResult>('/api/daily-task/claim', { rid: rid(), taskId }),
+        viaWsOrRest<ClaimResult>(Cmd.DAILY_TASK_CLAIM, { rid: rid(), taskId }, () => HttpClient.post<ClaimResult>('/api/daily-task/claim', { rid: rid(), taskId })),
     achievementList: (): Promise<{ achievements: TaskLike[] }> =>
-        HttpClient.get<{ achievements: TaskLike[] }>('/api/achievement/list'),
+        viaWsOrRest<{ achievements: TaskLike[] }>(Cmd.ACHIEVEMENT_LIST, {}, () => HttpClient.get<{ achievements: TaskLike[] }>('/api/achievement/list')),
     achievementClaim: (achievementId: number): Promise<ClaimResult> =>
-        HttpClient.post<ClaimResult>('/api/achievement/claim', { rid: rid(), achievementId }),
-    signinState: (): Promise<SigninState> => HttpClient.get<SigninState>('/api/signin/state'),
+        viaWsOrRest<ClaimResult>(Cmd.ACHIEVEMENT_CLAIM, { rid: rid(), achievementId }, () => HttpClient.post<ClaimResult>('/api/achievement/claim', { rid: rid(), achievementId })),
+    signinState: (): Promise<SigninState> => viaWsOrRest<SigninState>(Cmd.SIGNIN_STATE, {}, () => HttpClient.get<SigninState>('/api/signin/state')),
     signinClaim: (): Promise<SigninResult> =>
-        HttpClient.post<SigninResult>('/api/signin/claim', { rid: rid() }),
+        viaWsOrRest<SigninResult>(Cmd.SIGNIN_CLAIM, { rid: rid() }, () => HttpClient.post<SigninResult>('/api/signin/claim', { rid: rid() })),
 };

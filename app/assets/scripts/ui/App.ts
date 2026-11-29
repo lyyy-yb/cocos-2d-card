@@ -7,6 +7,8 @@ import { protoWs } from '../net/ProtoWsTransport';
 import { LobbyView } from './LobbyView';
 import { BattleView } from './BattleView';
 import { TaskView } from './TaskView';
+import { RankView } from './RankView';
+import { MailView } from './MailView';
 import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
@@ -165,6 +167,25 @@ export class App {
                 const v = new LobbyView();
                 v.attachRoot(pf);
                 v.bindSkeleton();
+                return v;
+            },
+        });
+        uiManager.register('rank', {
+            layer: 'full',
+            cache: 'none',
+            build: (root) => {
+                const v = new RankView(root);
+                v.attachRoot(root);
+                return v;
+            },
+        });
+        uiManager.register('mail', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new MailView(root, () => uiManager.close('mail'));
+                v.attachRoot(root);
+                v.init(params);
                 return v;
             },
         });

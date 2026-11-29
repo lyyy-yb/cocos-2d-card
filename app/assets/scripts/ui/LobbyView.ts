@@ -8,6 +8,7 @@ import { uiManager } from './framework/UIManager';
 import { skinBackground, skinNode } from './framework/UISkin';
 import { DungeonView } from './DungeonView';
 import { TowerView, WorldBossView } from './TowerBossView';
+import { ArenaView } from './ArenaView';
 import { wrap } from './PlotScreen';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
 import { button, CampColor, clear, fillRect, label, make, Palette, rect } from './Ui';
@@ -57,6 +58,12 @@ export class LobbyView extends UIBase {
         });
         findByName(this.root, 'btn:task')!.on(Node.EventType.TOUCH_END, () => {
             uiManager.open('task', { onExit: () => uiManager.close('task') });
+        });
+        findByName(this.root, 'btn:rank')!.on(Node.EventType.TOUCH_END, () => {
+            uiManager.open('rank', {}).catch((e) => uiManager.toast((e as Error).message));
+        });
+        findByName(this.root, 'btn:mail')!.on(Node.EventType.TOUCH_END, () => {
+            uiManager.open('mail', {}).catch((e) => uiManager.toast((e as Error).message));
         });
     }
 
@@ -145,7 +152,7 @@ export class LobbyView extends UIBase {
     private chapterView = 0;
 
     /** 征战子页签（波 1：主线全功能；副本/塔/Boss 等服务端契约冻结后接数据）。 */
-    private stageSub: 'main' | 'dungeon' | 'tower' | 'boss' = 'main';
+    private stageSub: 'main' | 'dungeon' | 'tower' | 'boss' | 'arena' = 'main';
 
     private async renderCampaign(): Promise<void> {
         this.renderHeader();
@@ -153,6 +160,7 @@ export class LobbyView extends UIBase {
         const subs: [string, string, string][] = [
             ['main', '主线', ''], ['dungeon', '副本', '限时挑战，产出经验/金币/装备'],
             ['tower', '试炼塔', '逐层爬塔，越爬越难'], ['boss', '世界Boss', '全服共战，按伤害结算'],
+            ['arena', '擂台', '异步 PVP，赢积分升排名'],
         ];
         // 子页签 chips
         for (let i = 0; i < subs.length; i++) {
@@ -176,6 +184,7 @@ export class LobbyView extends UIBase {
             };
             if (this.stageSub === 'dungeon') { await new DungeonView(box, onChallenge).render(); }
             else if (this.stageSub === 'tower') { await new TowerView(box, onChallenge).render(); }
+            else if (this.stageSub === 'arena') { await new ArenaView(box, onChallenge).render(); }
             else { await new WorldBossView(box, onChallenge).render(); }
             return;
         }
