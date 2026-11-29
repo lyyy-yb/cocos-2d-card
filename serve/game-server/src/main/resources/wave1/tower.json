@@ -1,0 +1,9 @@
+{
+  "table": "tower",
+  "note": "波 1 provisional 表：内容线权威表 schema 的最小样例（行从 shared-config/tower.json 原样拷贝）。shared-config/tower.json 存在时优先生效；本表只为「权威表没落位」兜底，保证测试独立。形状必须与权威表逐字段一致——两边形状一旦分叉就是 2a-wave1-config-alignment 修的那次撞车。",
+  "rows": [
+    {"id": 1, "nameTerm": 18101, "enemyPower": 120000, "enemyRoles": [80001, 80003], "level": 1, "modeId": 21, "maxRounds": 20, "dropId": 9301},
+    {"id": 2, "nameTerm": 18102, "enemyPower": 132000, "enemyRoles": [80002, 80004], "level": 2, "modeId": 21, "maxRounds": 20, "dropId": 9302},
+    {"id": 3, "nameTerm": 18103, "enemyPower": 145000, "enemyRoles": [80005, 80006], "level": 3, "modeId": 21, "maxRounds": 20, "dropId": 9303}
+  ]
+}

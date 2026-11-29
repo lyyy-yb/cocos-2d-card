@@ -1,0 +1,266 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] sanguo-server                                                      [pom]
+[INFO] sim-core                                                           [jar]
+[INFO] config-loader                                                      [jar]
+[INFO] protocol                                                           [jar]
+[INFO] game-server                                                        [jar]
+[INFO] 
+[INFO] -----------------------< com.game:sanguo-server >-----------------------
+[INFO] Building sanguo-server 0.1.0-SNAPSHOT                              [1/5]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] -------------------------< com.game:sim-core >--------------------------
+[INFO] Building sim-core 0.1.0-SNAPSHOT                                   [2/5]
+[INFO]   from sim-core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ sim-core ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\sim-core\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ sim-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ sim-core ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\sim-core\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ sim-core ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ sim-core ---
+[INFO] 
+[INFO] -----------------------< com.game:config-loader >-----------------------
+[INFO] Building config-loader 0.1.0-SNAPSHOT                              [3/5]
+[INFO]   from config-loader\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ config-loader ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\config-loader\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ config-loader ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ config-loader ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\config-loader\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ config-loader ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ config-loader ---
+[INFO] 
+[INFO] -------------------------< com.game:protocol >--------------------------
+[INFO] Building protocol 0.1.0-SNAPSHOT                                   [4/5]
+[INFO]   from protocol\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:copy-resources (copy-proto) @ protocol ---
+[INFO] Copying 14 resources from ..\..\protocol to target\generated-proto
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ protocol ---
+[INFO] Compiling 14 proto file(s) to E:\youxiworkspace\game-main\serve\protocol\target\generated-sources\protobuf\java
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ protocol ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\protocol\src\main\resources
+[INFO] Copying 14 resources from target\generated-proto to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ protocol ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug target 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ protocol ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\protocol\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ protocol ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug target 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ protocol ---
+[INFO] 
+[INFO] ------------------------< com.game:game-server >------------------------
+[INFO] Building game-server 0.1.0-SNAPSHOT                                [5/5]
+[INFO]   from game-server\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ game-server ---
+[INFO] Copying 17 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ game-server ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 57 source files with javac [debug target 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ game-server ---
+[INFO] skip non existing resourceDirectory E:\youxiworkspace\game-main\serve\game-server\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ game-server ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 22 source files with javac [debug target 17] to target\test-classes
+[INFO] /E:/youxiworkspace/game-main/serve/game-server/src/test/java/com/game/biz/GachaIntegrationTest.java: E:\youxiworkspace\game-main\serve\game-server\src\test\java\com\game\biz\GachaIntegrationTest.java使用了未经检查或不安全的操作。
+[INFO] /E:/youxiworkspace/game-main/serve/game-server/src/test/java/com/game/biz/GachaIntegrationTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ game-server ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.game.biz.AcceptanceTest
+07:30:27.685 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.game.GameServerApplication for test class com.game.biz.AcceptanceTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-11-29 07:30:28.210 INFO  [] com.game.biz.AcceptanceTest - Starting AcceptanceTest using Java 17.0.17 with PID 20932 (started by 叶 in E:\youxiworkspace\game-main\serve\game-server)
+2026-11-29 07:30:28.212 DEBUG [] com.game.biz.AcceptanceTest - Running with Spring Boot v3.2.5, Spring v6.1.6
+2026-11-29 07:30:28.213 INFO  [] com.game.biz.AcceptanceTest - The following 1 profile is active: "db"
+2026-11-29 07:30:29.313 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Multiple Spring Data modules found, entering strict repository configuration mode
+2026-11-29 07:30:29.315 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-11-29 07:30:29.372 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 31 ms. Found 0 Redis repository interfaces.
+2026-11-29 07:30:30.596 INFO  [] com.zaxxer.hikari.HikariDataSource - sanguo-pool - Starting...
+2026-11-29 07:30:30.999 INFO  [] com.zaxxer.hikari.pool.HikariPool - sanguo-pool - Added connection com.mysql.cj.jdbc.ConnectionImpl@6c5ca0b6
+2026-11-29 07:30:31.005 INFO  [] com.zaxxer.hikari.HikariDataSource - sanguo-pool - Start completed.
+2026-11-29 07:30:31.114 INFO  [] org.flywaydb.core.FlywayExecutor - Database: jdbc:mysql://127.0.0.1:3306/sanguo (MySQL 9.6)
+2026-11-29 07:30:31.142 WARN  [] o.f.c.i.database.base.Database - Flyway upgrade recommended: MySQL 9.6 is newer than this version of Flyway and support has not been tested. The latest supported version of MySQL is 8.1.
+2026-11-29 07:30:31.251 INFO  [] o.f.core.internal.command.DbValidate - Successfully validated 14 migrations (execution time 00:00.087s)
+2026-11-29 07:30:31.285 INFO  [] o.f.core.internal.command.DbMigrate - Current version of schema `sanguo`: 14
+2026-11-29 07:30:31.292 INFO  [] o.f.core.internal.command.DbMigrate - Schema `sanguo` is up to date. No migration necessary.
+2026-11-29 07:30:31.678 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20001: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.678 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20002: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20004: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20005: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20007: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20009: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20101: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20102: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20103: trigger.on=ON_HIT 是旧名，引擎内部只认 ON_DEAL_DAMAGE（装配期已归一化），新配置请直接写 ON_DEAL_DAMAGE
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20103: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.679 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20112: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20113: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20121: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20122: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20123: trigger.on=ON_HIT 是旧名，引擎内部只认 ON_DEAL_DAMAGE（装配期已归一化），新配置请直接写 ON_DEAL_DAMAGE
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20123: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20131: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20132: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20133: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20141: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20142: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20151: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20153: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20161: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20162: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20163: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20172: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20173: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20181: effects[].type=DEBUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20182: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.680 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20183: trigger.on=ON_HIT 是旧名，引擎内部只认 ON_DEAL_DAMAGE（装配期已归一化），新配置请直接写 ON_DEAL_DAMAGE
+2026-11-29 07:30:31.682 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20183: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.682 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=20193: effects[].type=BUFF 是旧名，新配置请写 ADD_BUFF（正负由 buff 行的 type 决定）
+2026-11-29 07:30:31.682 WARN  [] com.game.config.ConfigValidator - 配置表警告：skill id=21001: SHIELD 效果必须配 buffId>0（护盾随该 buff 的轮数到期清零）；不配的话真跑到这条技能会在战斗中抛 IllegalArgumentException
+2026-11-29 07:30:31.682 INFO  [] c.g.config.SharedConfigConfiguration - 配置加载完成 dir=E:\youxiworkspace\game-main\shared-config configVersion=0.20.0 clientVersion=0.16.0 minClientVersion=0.1.0 sqlVersion=14 roles=32 skills=79 buffs=37 terms=212
+2026-11-29 07:30:31.746 INFO  [] c.game.config.WordDictConfiguration - 词库目录 E:\youxiworkspace\game-main\shared-config\dict
+2026-11-29 07:30:31.750 INFO  [] com.game.biz.SensitiveWordService - 敏感词库加载完成 file=E:\youxiworkspace\game-main\shared-config\dict\sensitive-words.txt words=10
+2026-11-29 07:30:32.209 WARN  [] com.game.ws.WsGatewayConfiguration - WS Origin 白名单为空：不校验来源。生产环境请配置 game.ws.allowed-origins
+2026-11-29 07:30:32.243 INFO  [] com.game.config.SqlVersionChecker - 数据库结构版本校验通过 sqlVersion=14
+2026-11-29 07:30:32.254 INFO  [] com.game.ws.WsGatewayConfiguration - WS 网关就绪 path=/ws subprotocol=sanguo-v1 ticketTtl=30s
+2026-11-29 07:30:34.485 INFO  [] com.game.biz.AcceptanceTest - Started AcceptanceTest in 6.604 seconds (process running for 8.019)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-11-29 07:30:35.882 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15787 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+2026-11-29 07:30:41.020 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15788 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+2026-11-29 07:30:44.070 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15789 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+2026-11-29 07:30:47.078 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15790 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+2026-11-29 07:30:50.005 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15791 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+2026-11-29 07:30:52.935 WARN  [] com.game.biz.PlaytimeGuardService - 账号 15792 未实名，按成年人规则放行；M4 接入实名系统后此处改为拦截
+验收基线（机器人照主线 + 引导玩新号，游戏内时间；上线间隔 3 小时）
+
+| 号 | 到第一道墙 | 首战 | 打过第一道墙 | 到第二道墙 | 首战 | 打过第二道墙 | 总耗时 |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.0h 君主18级 战力74万 | 输 | 9.0h 君主32级 战力84万，输 3 次 | 45.0h 君主38级 战力363万 | 输 | 60.0h 君主41级 战力373万，输 5 次 | 2.5 天，33 场 |
+| 2 | 0.0h 君主18级 战力74万 | 输 | 3.0h 君主26级 战力79万，输 1 次 | 15.0h 君主28级 战力340万 | 输 | 33.0h 君主34级 战力362万，输 6 次 | 1.4 天，24 场 |
+| 3 | 0.0h 君主18级 战力74万 | 输 | 3.0h 君主26级 战力79万，输 1 次 | 45.0h 君主37级 战力361万 | 输 | 60.0h 君主41级 战力372万，输 5 次 | 2.5 天，33 场 |
+| 4 | 0.0h 君主18级 战力74万 | 输 | 3.0h 君主26级 战力79万，输 1 次 | 42.0h 君主38级 战力367万 | 输 | 48.0h 君主39级 战力372万，输 2 次 | 2.0 天，29 场 |
+| 5 | 0.0h 君主18级 战力74万 | 输 | 6.0h 君主29级 战力82万，输 2 次 | 45.0h 君主34级 战力355万 | 输 | 57.0h 君主39级 战力370万，输 4 次 | 2.4 天，32 场 |
+| 6 | 0.0h 君主18级 战力74万 | 输 | 6.0h 君主29级 战力82万，输 2 次 | 18.0h 君主31级 战力348万 | 输 | 18.0h 君主31级 战力337万，输 1 次 | 0.8 天，19 场 |
+
+全部通过
+
+—— 号 1 逐关明细 ——
+101 涿郡誓师
+  首次挑战：第 0.0 小时，君主 1 级，战力 662157，阵容 [关羽1]
+  首次通关：第 0.0 小时，君主 1 级，战力 662157，阵容 [关羽1]（此前输 0 次）
+102 大兴山破敌
+  首次挑战：第 0.0 小时，君主 1 级，战力 662157，阵容 [关羽1]
+  首次通关：第 0.0 小时，君主 1 级，战力 662157，阵容 [关羽1]（此前输 0 次）
+103 青州解围
+  首次挑战：第 0.0 小时，君主 11 级，战力 701836，阵容 [关羽11]
+  首次通关：第 0.0 小时，君主 11 级，战力 701836，阵容 [关羽11]（此前输 0 次）
+201 汜水关
+  首次挑战：第 0.0 小时，君主 15 级，战力 724603，阵容 [关羽15]
+  首次通关：第 0.0 小时，君主 15 级，战力 724603，阵容 [关羽15]（此前输 0 次）
+202 虎牢关前
+  首次挑战：第 0.0 小时，君主 16 级，战力 730722，阵容 [关羽16]
+  首次通关：第 0.0 小时，君主 16 级，战力 730722，阵容 [关羽16]（此前输 0 次）
+203 三英战吕布
+  首次挑战：第 0.0 小时，君主 18 级，战力 743373，阵容 [关羽18]
+  首次通关：第 9.0 小时，君主 32 级，战力 845142，阵容 [关羽32]（此前输 3 次）
+  失败归因：[POWER]
+301 徐州援战
+  首次挑战：第 9.0 小时，君主 32 级，战力 3078066，阵容 [夏侯惇13, 关羽32, 貂蝉13, 司马懿12, 华佗12]
+  首次通关：第 9.0 小时，君主 32 级，战力 3078066，阵容 [夏侯惇13, 关羽32, 貂蝉13, 司马懿12, 华佗12]（此前输 0 次）
+302 淮南讨逆
+  首次挑战：第 9.0 小时，君主 32 级，战力 3160545，阵容 [张飞14, 关羽32, 夏侯惇14, 貂蝉13, 司马懿13]
+  首次通关：第 9.0 小时，君主 32 级，战力 3160545，阵容 [张飞14, 关羽32, 夏侯惇14, 貂蝉13, 司马懿13]（此前输 0 次）
+303 下邳之围
+  首次挑战：第 9.0 小时，君主 32 级，战力 3189516，阵容 [张飞16, 关羽32, 夏侯惇16, 貂蝉15, 司马懿15]
+  首次通关：第 27.0 小时，君主 32 级，战力 3368483，阵容 [张飞27, 关羽32, 夏侯惇26, 貂蝉26, 司马懿26]（此前输 6 次）
+  失败归因：[LINEUP]
+401 白马之围
+  首次挑战：第 27.0 小时，君主 33 级，战力 3497931，阵容 [张飞33, 关羽33, 夏侯惇33, 貂蝉33, 司马懿32]
+  首次通关：第 27.0 小时，君主 33 级，战力 3497931，阵容 [张飞33, 关羽33, 夏侯惇33, 貂蝉33, 司马懿32]（此前输 0 次）
+402 延津渡口
+  首次挑战：第 27.0 小时，君主 33 级，战力 3488694，阵容 [张飞33, 关羽33, 曹操17, 夏侯惇33, 司马懿32]
+  首次通关：第 45.0 小时，君主 37 级，战力 3601181，阵容 [张飞37, 关羽37, 貂蝉36, 司马懿36, 华佗36]（此前输 7 次）
+  失败归因：[LINEUP, NEED_MAGIC]
+403 官渡决战
+  首次挑战：第 45.0 小时，君主 38 级，战力 3630276，阵容 [张飞38, 关羽38, 貂蝉37, 司马懿37, 华佗37]
+  首次通关：第 60.0 小时，君主 41 级，战力 3734380，阵容 [张飞41, 关羽41, 貂蝉41, 司马懿41, 华佗41]（此前输 5 次）
+  失败归因：[POWER]
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.77 s -- in com.game.biz.AcceptanceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for sanguo-server 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] sanguo-server ...................................... SUCCESS [  0.004 s]
+[INFO] sim-core ........................................... SUCCESS [  1.220 s]
+[INFO] config-loader ...................................... SUCCESS [  0.098 s]
+[INFO] protocol ........................................... SUCCESS [ 15.453 s]
+[INFO] game-server ........................................ SUCCESS [ 35.447 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  52.966 s
+[INFO] Finished at: 2026-11-29T07:30:55+08:00
+[INFO] ------------------------------------------------------------------------

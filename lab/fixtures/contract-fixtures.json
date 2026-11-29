@@ -59,7 +59,7 @@
       "taskId": 1,
       "order": 1,
       "total": 15,
-      "descTerm": 100,
+      "descTerm": 16001,
       "cond": "CLEAR_STAGE",
       "target": 3,
       "progress": 1,
@@ -91,7 +91,7 @@
         "taskId": 2,
         "order": 2,
         "total": 15,
-        "descTerm": 101,
+        "descTerm": 16002,
         "cond": "LORD_LEVEL",
         "target": 0,
         "progress": 18,
@@ -109,7 +109,7 @@
       "pools": [
         {
           "poolId": 1,
-          "nameTerm": 200,
+          "nameTerm": 14001,
           "costKey": "diamond",
           "costSingle": 280,
           "costTen": 2800,
@@ -267,7 +267,7 @@
         {
           "stageId": 1,
           "chapterId": 1,
-          "nameTerm": 300,
+          "nameTerm": 13001,
           "stamina": 6,
           "recommendPower": 120000,
           "clearCount": 3,
@@ -277,7 +277,7 @@
         {
           "stageId": 2,
           "chapterId": 1,
-          "nameTerm": 301,
+          "nameTerm": 13002,
           "stamina": 6,
           "recommendPower": 180000,
           "clearCount": 1,
@@ -287,7 +287,7 @@
         {
           "stageId": 3,
           "chapterId": 1,
-          "nameTerm": 302,
+          "nameTerm": 13003,
           "stamina": 8,
           "recommendPower": 740000,
           "clearCount": 0,
@@ -332,8 +332,8 @@
           "feature": "IDLE",
           "open": true,
           "stageId": 2,
-          "nameTerm": 1,
-          "descTerm": 2,
+          "nameTerm": 17002,
+          "descTerm": 17102,
           "tab": "main",
           "acked": true
         },
@@ -342,8 +342,8 @@
           "feature": "GACHA",
           "open": true,
           "stageId": 3,
-          "nameTerm": 3,
-          "descTerm": 4,
+          "nameTerm": 17004,
+          "descTerm": 17104,
           "tab": "main",
           "acked": true
         }
@@ -357,8 +357,8 @@
           "feature": "IDLE",
           "open": true,
           "stageId": 2,
-          "nameTerm": 1,
-          "descTerm": 2,
+          "nameTerm": 17002,
+          "descTerm": 17102,
           "tab": "main",
           "acked": true
         },
@@ -367,8 +367,8 @@
           "feature": "GACHA",
           "open": true,
           "stageId": 3,
-          "nameTerm": 3,
-          "descTerm": 4,
+          "nameTerm": 17004,
+          "descTerm": 17104,
           "tab": "main",
           "acked": true
         }

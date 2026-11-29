@@ -1,43 +1,43 @@
 {
-  "checkedAt": "2026-11-28T07:34:35.675Z",
+  "checkedAt": "2026-11-29T02:28:17.439Z",
   "ok": true,
   "candidate": {
-    "commit": "6acc63d8e60ae99580da9247d09affa53fe6831e",
-    "branch": "integration/phase1-demo",
+    "commit": "eb8b36d363552420b41a21f3e8853ab10c33392d",
+    "branch": "integration/wave1",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
-    "sqlVersion": 14
+    "sqlVersion": 17
   },
   "contractFingerprints": 21,
   "gateSummary": [
     {
       "name": "snapshot-check",
       "ok": true,
-      "checkedAt": "2026-11-28T07:28:45.269Z",
+      "checkedAt": "2026-11-28T07:34:35.994Z",
       "missing": false
     },
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-28T07:34:34.707Z",
+      "checkedAt": "2026-11-29T02:28:16.577Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-28T07:34:34.850Z",
+      "checkedAt": "2026-11-29T02:28:16.700Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-28T07:34:35.172Z",
+      "checkedAt": "2026-11-29T02:28:16.963Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-28T07:34:35.318Z",
+      "checkedAt": "2026-11-29T02:28:17.111Z",
       "missing": false
     },
     {
