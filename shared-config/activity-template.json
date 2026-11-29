@@ -1,0 +1,75 @@
+{
+  "table": "activityTemplate",
+  "note": "波3活动3模板参数表：签到 SIGNIN / 累充 ACCUMULATE / 兑换 EXCHANGE。enabled=0 表示只登记参数、不注册 activity_registry 实例；服务端三类领奖模板落地后再启用。configId 写入 activity_registry.config_id；params 可直接作为 activity_registry.params_json。claimedBits 是槽位位图：单档活动只用第0位。七日模板 SEVEN_DAY 的权威表仍是 seven-day.json，不在本表重复。",
+  "rows": [
+    {
+      "type": "SIGNIN",
+      "configId": 301,
+      "nameTerm": 18721,
+      "descTerm": 18722,
+      "enabled": 0,
+      "activityId": "SIGNIN_202612",
+      "window": { "start": "2026-12-01T00:00:00+08:00", "end": "2027-01-01T00:00:00+08:00" },
+      "params": {
+        "template": "SIGNIN",
+        "period": "DAILY",
+        "resetHour": 0,
+        "timeZone": "Asia/Shanghai",
+        "source": "signin.json",
+        "makeupCostKey": "coin",
+        "claimedBits": [0],
+        "days": [
+          { "day": 1, "nameTerm": 18471, "dropId": 9901, "makeupCost": 50 },
+          { "day": 2, "nameTerm": 18472, "dropId": 9902, "makeupCost": 50 },
+          { "day": 3, "nameTerm": 18473, "dropId": 9903, "makeupCost": 50 },
+          { "day": 4, "nameTerm": 18474, "dropId": 9904, "makeupCost": 50 },
+          { "day": 5, "nameTerm": 18475, "dropId": 9905, "makeupCost": 50 },
+          { "day": 6, "nameTerm": 18476, "dropId": 9906, "makeupCost": 50 },
+          { "day": 7, "nameTerm": 18477, "dropId": 9907, "makeupCost": 50 }
+        ]
+      }
+    },
+    {
+      "type": "ACCUMULATE",
+      "configId": 302,
+      "nameTerm": 18723,
+      "descTerm": 18724,
+      "enabled": 0,
+      "activityId": "ACCUMULATE_202612",
+      "window": { "start": "2026-12-01T00:00:00+08:00", "end": "2027-01-01T00:00:00+08:00" },
+      "params": {
+        "template": "ACCUMULATE",
+        "progressSource": "COMMERCIAL_ORDER_PAID",
+        "amountUnit": "FEN",
+        "accountScoped": false,
+        "claimedBits": [0, 1, 2, 3],
+        "tiers": [
+          { "target": 600, "nameTerm": 18725, "dropId": 9931 },
+          { "target": 3000, "nameTerm": 18726, "dropId": 9932 },
+          { "target": 9800, "nameTerm": 18727, "dropId": 9933 },
+          { "target": 19800, "nameTerm": 18728, "dropId": 9934 }
+        ]
+      }
+    },
+    {
+      "type": "EXCHANGE",
+      "configId": 303,
+      "nameTerm": 18729,
+      "descTerm": 18730,
+      "enabled": 0,
+      "activityId": "EXCHANGE_202612",
+      "window": { "start": "2026-12-01T00:00:00+08:00", "end": "2027-01-01T00:00:00+08:00" },
+      "params": {
+        "template": "EXCHANGE",
+        "currencyKey": "coin",
+        "accountScoped": false,
+        "claimedBits": [0, 1, 2],
+        "tiers": [
+          { "cost": 100, "nameTerm": 18731, "dropId": 9941 },
+          { "cost": 300, "nameTerm": 18732, "dropId": 9942 },
+          { "cost": 800, "nameTerm": 18733, "dropId": 9943 }
+        ]
+      }
+    }
+  ]
+}
