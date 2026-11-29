@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-29T04:18:54.923Z",
+  "checkedAt": "2026-11-29T08:29:06.262Z",
   "kind": "wave1-content-static-criteria",
   "ok": true,
   "cases": [
@@ -11,7 +11,7 @@
     {
       "name": "副本 EXP 档间梯度",
       "ok": true,
-      "detail": "powers=90000,420000,1500000 ratios=4.67,3.57"
+      "detail": "powers=186296,627886,1283076 ratios=3.37,2.04 span=6.89"
     },
     {
       "name": "副本 EXP 体力递增",
@@ -26,7 +26,7 @@
     {
       "name": "副本 COIN 档间梯度",
       "ok": true,
-      "detail": "powers=100000,460000,1650000 ratios=4.6,3.59"
+      "detail": "powers=204464,1017597,1334652 ratios=4.98,1.31 span=6.53"
     },
     {
       "name": "副本 COIN 体力递增",
@@ -41,7 +41,7 @@
     {
       "name": "副本 EQUIP 档间梯度",
       "ok": true,
-      "detail": "powers=260000,780000,2400000 ratios=3,3.08"
+      "detail": "powers=1533773,2021411,2080543 ratios=1.32,1.03 span=1.36"
     },
     {
       "name": "副本 EQUIP 体力递增",
