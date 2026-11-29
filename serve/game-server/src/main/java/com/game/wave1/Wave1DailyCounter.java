@@ -2,8 +2,8 @@ package com.game.wave1;
 
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.wave1.daily.DailyPeriod;
 import java.sql.Timestamp;
-import java.time.LocalDate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -87,15 +87,21 @@ public class Wave1DailyCounter {
     }
 
     /**
-     * 当天零点（运营时区）。
+     * 计数窗口起点（运营时区）。
+     *
+     * <p><b>窗口跟随周期</b>：起点就是当前周期的起点（05:00），由
+     * {@link DailyPeriod#eventWindowStart()} 给出——<b>这里不自己再算一份 05:00 规则</b>。
+     *
+     * <p>为什么不是自然日零点：周期按 05:00 切（内容线权威表口径），窗口按 00:00 切的话
+     * 两个口径错开 5 小时：00:00~05:00 做的事会被算两遍（活跃度提前够档），
+     * 23:50 做的事过了 00:00 就不在窗口里了（玩家看到进度 0，白做）。
      *
      * <p>数据库连接时区是 {@code Asia/Shanghai}，{@code created_at} 存的就是运营时区的墙上时间，
-     * 所以这里也按运营时区切零点——用机器时区会在服务器换时区那天把「今天」算错。
+     * 所以这里也按运营时区切——用机器时区会在服务器换时区那天把「今天」算错。
      *
-     * @return 当天零点的时间戳
+     * @return 周期起始时刻的时间戳
      */
     private static Timestamp dayStart() {
-        LocalDate today = LocalDate.now(Wave1Time.ZONE);
-        return Timestamp.valueOf(today.atStartOfDay());
+        return DailyPeriod.eventWindowStart();
     }
 }

@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -36,8 +37,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       而「战报可回放」是硬要求。冻结表的主键是 {@code (player_id, season_id)}，
  *       所以<b>一个赛季一份</b>：第一次冻结说了算，后来的人读同一份。</li>
  *   <li><b>机器人填充</b>：真人不够时用机器人补上（契约 §1.1：新号期的主要对手来源）。
- *       机器人是「按战力档配平的小怪阵容」，不是镜像对手——它负责让榜单不空，
- *       真人对战才是玩法主体。</li>
+ *       机器人是「围绕玩家战力配平的小怪阵容」，不是镜像对手——它负责让榜单不空，
+ *       真人对战才是玩法主体。<b>阶梯口径见 {@link #botLadder(long)}</b>：权威表的
+ *       {@code botPowerBase} 是绝对值口径（只覆盖 10 万 ~ 48 万），中期玩家在 ±30% 区间里
+ *       一个机器人都匹配不上，所以表里那三个字段当<b>形状参数</b>用（相对步长 + 档数），
+ *       尺度由玩家战力决定。</li>
  *   <li><b>赛季滚动</b>：赛季从第一次开赛起算 {@code seasonDays} 天，不是自然周。
  *       积分按赛季累计，赛季末按名次发奖（见 {@link ArenaSeasonService}）。</li>
  * </ol>
@@ -95,8 +99,16 @@ public class ArenaService {
     private final SettleService settle;
     private final ObjectMapper json;
 
-    /** 机器人战力阶梯；缓存是因为它只跟配置表有关，算一次就够。 */
-    private volatile List<BotTier> botTiers;
+    /** 机器人阶梯缓存的条目上限（超出就整体清空：阶梯是纯函数，重算不贵）。 */
+    private static final int BOT_LADDER_CACHE_MAX = 64;
+
+    /**
+     * 机器人阶梯缓存：按<b>玩家战力</b>缓存。
+     *
+     * <p>阶梯的<b>形状</b>只跟配置表有关（与玩家无关），<b>尺度</b>由玩家战力决定，
+     * 所以缓存键是玩家战力：同一个战力算出同一批机器人（刷新列表不会跳动）。
+     */
+    private final Map<Long, List<BotTier>> botLadderCache = new ConcurrentHashMap<>();
 
     public ArenaService(JdbcTemplate jdbc, ArenaConfig config, ArenaSeasonService seasons,
                         SharedConfig sharedConfig, BattleService battle, LineupService lineups,
@@ -209,9 +221,11 @@ public class ArenaService {
      * 所以它是「玩家战力的现值」，不是陈旧数据。我自己的战力用现算值——
      * 现算的一定准。
      *
-     * <p><b>机器人永远不空榜</b>：区间里一个都匹配不到时，按战力差从小到大补最近的档位，
-     * 补到 {@link #MIN_BOT_OPPONENTS} 个为止。新号期同服一个真人都没有，
-     * 榜单不能是空的（契约 §1.1 的原话）。
+     * <p><b>机器人永远不空榜，而且围绕玩家战力</b>：机器人阶梯按玩家战力现算
+     * （口径见 {@link #botLadder(long)}），先取战力落在 ±{@code matchRangePct}% 区间内的档，
+     * 不够再按战力差从小到大补最近的档位，补到 {@link #MIN_BOT_OPPONENTS} 个为止。
+     * 新号期同服一个真人都没有，榜单不能是空的（契约 §1.1 的原话）；
+     * 中期玩家也不该只配到 1 级机器人（那是绝对档位口径的老坑）。
      *
      * @param playerId 玩家
      * @return 候选对手列表
@@ -272,7 +286,8 @@ public class ArenaService {
     }
 
     /**
-     * 挑机器人：先取战力落在区间内的档位，不够再按战力差补最近的。
+     * 挑机器人：阶梯是围绕玩家战力生成的（口径见 {@link #botLadder(long)}），
+     * 先取战力落在区间内的档位，不够再按战力差补最近的。
      *
      * @param myPower 我的战力
      * @param def     配置行
@@ -280,7 +295,7 @@ public class ArenaService {
      * @return 机器人对手行
      */
     private List<Map<String, Object>> botOpponents(long myPower, ArenaDef def, int want) {
-        List<BotTier> tiers = botTiers();
+        List<BotTier> tiers = botLadder(myPower);
         List<BotTier> picked = new ArrayList<>();
         for (BotTier t : tiers) {
             if (picked.size() >= want) {
@@ -456,7 +471,8 @@ public class ArenaService {
     private Defender resolveDefender(long defenderId, long serverId, long playerId, int seasonId) {
         if (defenderId < 0) {
             int tier = (int) (-defenderId - BOT_ID_OFFSET);
-            List<BotTier> tiers = botTiers();
+            // 阶梯是围绕挑战者战力生成的，所以这里也要用挑战者的战力重建同一份阶梯
+            List<BotTier> tiers = botLadder(playerPower(playerId));
             if (tier < 0 || tier >= tiers.size()) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "机器人不存在: " + defenderId);
             }
@@ -686,42 +702,124 @@ public class ArenaService {
     // ---------------------------------------------------------------- 机器人
 
     /**
-     * 机器人战力阶梯（缓存）。
+     * <b>机器人阶梯的新口径（收口时的决定）：玩家锚定 + 表参数定形。</b>
      *
+     * <p><b>为什么要改</b>：权威表的 {@code botPowerBase=100000}、{@code botPowerStep=20000}、
+     * {@code botCount=20} 是一条<b>绝对档位</b>阶梯，只覆盖 10 万 ~ 48 万战力。
+     * 而实测中期玩家（41 级）战力已经 373 万：<b>±30% 区间里一个机器人都匹配不上</b>，
+     * 只能打 1 级新号的机器人（那条阶梯 48 万就封顶，而 1 级机器人的战力也只有几十万）。
+     *
+     * <p><b>新口径</b>：表的三个字段不再当绝对档位，而是当<b>形状参数</b>——
+     *
+     * <ol>
+     *   <li>{@code botPowerStep / botPowerBase} = <b>档间相对步长 r</b>（表值 0.2 = 20%）：
+     *       相邻两档的名义战力差 = 玩家战力的 20%；</li>
+     *   <li>{@code botCount} = <b>档数</b>（表值 20）：阶梯一共多少档；</li>
+     *   <li>阶梯<b>以玩家战力为中心</b>铺开：第 i 档的名义倍率
+     *       {@code m_i = 1 + (i − (N−1)/2) · r}，名义战力 = {@code 玩家战力 × m_i}。</li>
+     * </ol>
+     *
+     * <p>于是<b>阶梯形状与玩家无关（只由表决定），尺度由玩家战力决定</b>。
+     * 表值下形状是 0.1 / 0.3 / … / 0.9 / 1.1 / 1.3 / … / 2.9
+     * （名义倍率 ≤ 0 的档丢弃：不存在负战力的机器人），所以每个玩家面前都有
+     * 0.9P、1.1P、0.7P、1.3P 这几档——<b>最近的一档必落在 ±30% 区间内</b>，
+     * 中期玩家不再只能打 1 级机器人。
+     *
+     * <p><b>档号不漂移</b>：丢弃规则只跟 (r, 档数) 有关，与玩家无关，
+     * 所以第 i 档对所有玩家都是同一个相对强度；机器人 id 仍是 {@code -(档号+1)}，
+     * 落 {@code arena_battle.defender_id} 记 0。
+     *
+     * <p><b>稳定性</b>：阶梯是玩家战力的纯函数，同一玩家刷新几次拿到的都是同一批对手
+     * （客户端列表不会跳动）；玩家战力变了（升级/换阵）阶梯跟着走，这是想要的行为。
+     *
+     * <p><b>玩家战力为 0</b>（还没布阵）时退回表的<b>绝对档位</b>口径
+     * （{@code botPowerBase + 档 × botPowerStep}）——那是表原本的字面读法，
+     * 留着当兜底，不让「没布阵」变成「没有对手」。
+     *
+     * @param playerPower 玩家现算战力
      * @return 各档机器人
      */
-    private List<BotTier> botTiers() {
-        List<BotTier> tiers = botTiers;
-        if (tiers == null) {
-            synchronized (this) {
-                tiers = botTiers;
-                if (tiers == null) {
-                    tiers = buildBotTiers();
-                    botTiers = tiers;
-                }
-            }
+    private List<BotTier> botLadder(long playerPower) {
+        List<BotTier> cached = botLadderCache.get(playerPower);
+        if (cached != null) {
+            return cached;
         }
-        return tiers;
+        List<BotTier> ladder = buildBotLadder(playerPower, config.def());
+        if (botLadderCache.size() >= BOT_LADDER_CACHE_MAX) {
+            botLadderCache.clear();
+        }
+        botLadderCache.put(playerPower, ladder);
+        return ladder;
     }
 
     /**
-     * 按配置表的阶梯造机器人。
+     * 按新口径造机器人阶梯。
      *
-     * <p>每一档 = 「固定的小怪阵容 + 解出来的等级」：目标战力 {@code botPowerBase + 档 × botPowerStep}，
-     * 反解一个等级让实际战力尽量贴近它。实际战力现算，匹配用它（不是名义值）。
+     * <p>每一档 = 「固定的小怪阵容 + 反解出来的等级」：名义目标战力解一个等级，
+     * 让实际战力尽量贴近它。实际战力现算，匹配用它（不是名义值）。
      *
+     * @param playerPower 玩家现算战力
+     * @param def         配置行
      * @return 各档机器人
      */
-    private List<BotTier> buildBotTiers() {
-        ArenaDef def = config.def();
+    private List<BotTier> buildBotLadder(long playerPower, ArenaDef def) {
         List<Integer> pool = monsterPool();
         List<BotTier> out = new ArrayList<>();
+        if (playerPower <= 0) {
+            // 没有布阵（战力算不出来）：退回表的绝对档位口径
+            int count = Math.max(0, def.botCount());
+            for (int tier = 0; tier < count; tier++) {
+                long target = def.botPowerBase() + (long) tier * def.botPowerStep();
+                out.add(botTier(tier, target, pool));
+            }
+            return List.copyOf(out);
+        }
+        List<Double> multipliers = ladderMultipliers(def);
+        for (int i = 0; i < multipliers.size(); i++) {
+            long target = Math.round(playerPower * multipliers.get(i));
+            out.add(botTier(i, target, pool));
+        }
+        return List.copyOf(out);
+    }
+
+    /** 一档机器人：反解等级 → 实际战力 + 上场单位 + 阵营。 */
+    private BotTier botTier(int tier, long target, List<Integer> pool) {
+        int level = solveBotLevel(pool, target);
+        return new BotTier(tier, target, botPower(pool, level), level,
+                botEnemies(pool, level), botCamp(pool, level));
+    }
+
+    /**
+     * 阶梯形状：第 i 档的名义倍率 {@code 1 + (i − 中心) × 相对步长}。
+     *
+     * <p>相对步长 r = {@code botPowerStep / botPowerBase}（表值 20000/100000 = 20%）；
+     * 名义倍率 ≤ 0 的档丢弃（没有负战力的机器人），丢弃后档号连续重排。
+     * 形状只跟表有关 ⇒ 所有玩家看到的同一个档号是同一份相对强度。
+     *
+     * @param def 配置行
+     * @return 各档名义倍率（升序）
+     */
+    private List<Double> ladderMultipliers(ArenaDef def) {
         int count = Math.max(0, def.botCount());
-        for (int tier = 0; tier < count; tier++) {
-            long target = def.botPowerBase() + (long) tier * def.botPowerStep();
-            int level = solveBotLevel(pool, target);
-            out.add(new BotTier(tier, target, botPower(pool, level), level,
-                    botEnemies(pool, level), botCamp(pool, level)));
+        if (count == 0) {
+            return List.of();
+        }
+        double step = def.botPowerBase() > 0
+                ? (double) def.botPowerStep() / def.botPowerBase()
+                : 0.0;
+        if (step <= 0) {
+            step = 0.1;
+        }
+        double center = (count - 1) / 2.0;
+        List<Double> out = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double m = 1.0 + (i - center) * step;
+            if (m > 0) {
+                out.add(m);
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(1.0);
         }
         return List.copyOf(out);
     }

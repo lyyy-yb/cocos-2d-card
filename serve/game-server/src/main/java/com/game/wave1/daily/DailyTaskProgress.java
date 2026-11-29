@@ -52,8 +52,10 @@ import org.springframework.stereotype.Component;
  *       只用快速挂机的玩家进度恒为 0。</li>
  * </ol>
  *
- * <p>窗口与公共类一致（自然日零点，见 {@link DailyPeriod#eventWindowStart()}），
+ * <p>窗口与公共类一致（<b>每日任务周期窗口</b>，见 {@link DailyPeriod#eventWindowStart()}），
  * 不另起一套：两个条件给出两个答案，比一个条件算错更难查。
+ * <p>周期按 05:00 切（内容表「每天 05:00 重置」），所以窗口起点也是 05:00 而不是自然日零点；
+ * 否则 00:00~05:00 做的事会被前后两个周期各算一次。
  */
 @Component
 @Profile("!local")
