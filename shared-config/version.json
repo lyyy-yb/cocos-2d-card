@@ -1,7 +1,7 @@
 {
   "version": 21,
   "configVersion": "0.20.0",
-  "sqlVersion": 17,
+  "sqlVersion": 19,
   "clientVersion": "0.16.0",
   "minClientVersion": "0.1.0",
   "generatedAt": "2026-11-28T09:50:00+08:00",

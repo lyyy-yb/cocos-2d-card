@@ -44,9 +44,69 @@ public final class WsCmd {
     public static final int PLAYER_CARDS = 1104;
     public static final int PLAYER_LORD = 1105;
 
+    // ---------------------------------------------------------------- 波 1（阶段 2 波 1）
+    // 2026-11-29 追加：波 1 的五个玩法接口此前只有 REST，本次统一编号。
+    // 号段按域分，每段 10 个、域内留空位（见 doc/reports/0a-5-cmd-分配表.md）。
+
+    /** 日常副本列表（GET /api/dungeon/list）。 */
+    public static final int DUNGEON_LIST = 1110;
+    /** 挑战副本（POST /api/dungeon/challenge）。 */
+    public static final int DUNGEON_CHALLENGE = 1111;
+    /** 扫荡副本（POST /api/dungeon/sweep）。 */
+    public static final int DUNGEON_SWEEP = 1112;
+
+    /** 试炼塔信息（GET /api/tower/info）。 */
+    public static final int TOWER_INFO = 1120;
+    /** 挑战塔层（POST /api/tower/challenge）。 */
+    public static final int TOWER_CHALLENGE = 1121;
+
+    /** 世界 Boss 列表（GET /api/worldboss/list）。 */
+    public static final int WORLD_BOSS_LIST = 1130;
+    /** 挑战世界 Boss（POST /api/worldboss/challenge）。 */
+    public static final int WORLD_BOSS_CHALLENGE = 1131;
+
+    /** 每日任务列表（GET /api/daily-task/list）。 */
+    public static final int DAILY_TASK_LIST = 1140;
+    /** 领取每日任务奖励（POST /api/daily-task/claim）。 */
+    public static final int DAILY_TASK_CLAIM = 1141;
+
+    /** 成就列表（GET /api/achievement/list）。 */
+    public static final int ACHIEVEMENT_LIST = 1150;
+    /** 领取成就奖励（POST /api/achievement/claim）。 */
+    public static final int ACHIEVEMENT_CLAIM = 1151;
+
+    /** 签到状态（GET /api/signin/state）。 */
+    public static final int SIGNIN_STATE = 1160;
+    /** 签到（POST /api/signin/claim）。 */
+    public static final int SIGNIN_CLAIM = 1161;
+    /** 补签（POST /api/signin/makeup）。 */
+    public static final int SIGNIN_MAKEUP = 1162;
+
+    /** 活跃度宝箱列表（GET /api/activity-box/list）。 */
+    public static final int ACTIVITY_BOX_LIST = 1170;
+    /** 领取活跃度宝箱（POST /api/activity-box/claim）。 */
+    public static final int ACTIVITY_BOX_CLAIM = 1171;
+
+    // ---------------------------------------------------------------- 波 2（阶段 2 波 2）预留
+    // 只预留号段、不占号：契约冻结时再逐个落地，避免"先占后废"。
+
+    /** 波 2 擂台（arena）号段：1200~1209。 */
+    public static final int ARENA_BASE = 1200;
+    /** 排行榜列表（GET /api/rank/list）：前 N 名 + 我的名次。 */
+    public static final int RANK_LIST = 1210;
+    /** 我的名次（GET /api/rank/me）：只回我的名次与分数。 */
+    public static final int RANK_ME = 1211;
+    /** 按服重建榜（POST /api/rank/rebuild，管理）。 */
+    public static final int RANK_REBUILD = 1212;
+    /** 波 2 邮件与公告（mail）号段：1220~1229。 */
+    public static final int MAIL_BASE = 1220;
+
 
 
     public static final int PUSH_SESSION_KICKED = 10001;
     public static final int PUSH_SESSION_EXPIRED = 10002;
     public static final int PUSH_BALANCE_CHANGED = 10010;
+
+    /** 波 2 推送号段预留（10020~10029）：邮件新信 / 公告 / 排行变动。 */
+    public static final int PUSH_WAVE2_BASE = 10020;
 }

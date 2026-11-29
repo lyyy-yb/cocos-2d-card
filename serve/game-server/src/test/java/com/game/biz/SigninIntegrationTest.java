@@ -97,6 +97,14 @@ class SigninIntegrationTest {
         assertEquals(false, after.get("canSign"), "今天签过了就不能再签");
         assertEquals(2, after.get("cycleDay"), "明天是周期第 2 天");
         assertTrue(signinLogCount(p) > 0, "领奖必须留流水");
+
+        // 逐日记录：正常签到写一行（makeup=0），这样「正常签到 / 补签 / 漏签」三态分得清
+        Map<String, Object> day = jdbc.queryForMap(
+                "SELECT sign_date, day_no, makeup, makeup_cost FROM signin_day_record WHERE player_id = ?", p);
+        assertEquals(today(), day.get("sign_date"));
+        assertEquals(1, ((Number) day.get("day_no")).intValue());
+        assertEquals(0, ((Number) day.get("makeup")).intValue(), "正常签到 makeup=0");
+        assertEquals(0L, ((Number) day.get("makeup_cost")).longValue());
     }
 
     @Test
@@ -195,6 +203,96 @@ class SigninIntegrationTest {
         assertTrue(e.getMessage().contains("已经签到过"), "实际: " + e.getMessage());
         assertEquals(silverAfterFirst, (long) settle.walletOf(p).get("silver"), "被拒的签到不能发奖");
         assertEquals(1, signinLogCount(p));
+    }
+
+    // ------------------------------------------------------------ 补签
+
+    @Test
+    @DisplayName("补签昨天：扣 50 coin + 发昨天那一档的奖励 + 落 signin_day_record（makeup=1、makeup_cost=50）")
+    void makeupSignsYesterday() {
+        long p = newPlayer();
+        long coinBefore = settle.walletOf(p).get("coin");
+        long silverBefore = settle.walletOf(p).get("silver");
+        List<Map<String, Object>> day1 = rows(sharedConfig.dropItems(9901));
+        long expectSilver = amountOf(day1, "silver");
+        // 补签的奖励本身也含 coin（第 1 档有 10 coin），所以净变化是「扣 50 再加奖励里的 coin」
+        long expectCoin = coinBefore - 50 + amountOf(day1, "coin");
+
+        Map<String, Object> r = signin.makeup(p, rid());
+        assertEquals(true, r.get("makeup"));
+        assertEquals(yesterday(), r.get("signDate"), "补的是昨天");
+        assertEquals(1, r.get("day"), "新号本月没签过 → 补签吃第 1 档");
+        assertEquals(50, r.get("makeupCost"), "补签消耗按表下发");
+        assertEquals(expectCoin, (long) settle.walletOf(p).get("coin"), "补签扣 50 coin（第 1 档奖励另含 10 coin）");
+        assertEquals(silverBefore + expectSilver, (long) settle.walletOf(p).get("silver"),
+                "补签发第 1 档（dropId 9901）的奖励");
+
+        // 逐日记录：补签要留下「这天是补的」，只看 signin_record 分不出来
+        Map<String, Object> row = jdbc.queryForMap(
+                "SELECT sign_date, day_no, makeup, makeup_cost FROM signin_day_record WHERE player_id = ?", p);
+        assertEquals(yesterday(), row.get("sign_date"));
+        assertEquals(1, ((Number) row.get("day_no")).intValue());
+        assertEquals(1, ((Number) row.get("makeup")).intValue(), "补签要标 makeup=1");
+        assertEquals(50L, ((Number) row.get("makeup_cost")).longValue());
+
+        // 月度行：档位 +1、last_day 记昨天（今天还没签）
+        Map<String, Object> state = signin.state(p);
+        assertEquals(1, state.get("signDays"), "补签也吃一个周期档位");
+        assertEquals(yesterday(), state.get("lastDay"));
+        assertEquals(false, state.get("signedToday"), "补签不等于今天签到");
+        assertEquals(false, state.get("makeupAvailable"), "昨天已经补过了，不能再补");
+    }
+
+    @Test
+    @DisplayName("同一天补签第二次被拒（每日限 1 次）：不扣钱、不重复发奖、不多写记录")
+    void makeupTwiceSameDayIsRejected() {
+        long p = newPlayer();
+        signin.makeup(p, rid());
+        long coinAfterFirst = settle.walletOf(p).get("coin");
+        long silverAfterFirst = settle.walletOf(p).get("silver");
+
+        BizException e = assertThrows(BizException.class, () -> signin.makeup(p, rid()));
+        assertTrue(e.getMessage().contains("已经签过"), "实际: " + e.getMessage());
+        assertEquals(coinAfterFirst, (long) settle.walletOf(p).get("coin"), "被拒的补签不能扣钱");
+        assertEquals(silverAfterFirst, (long) settle.walletOf(p).get("silver"), "被拒的补签不能发奖");
+        assertEquals(1, (int) jdbc.queryForObject("SELECT COUNT(*) FROM signin_day_record WHERE player_id = ?",
+                Integer.class, p), "一个签到日只有一条记录");
+    }
+
+    @Test
+    @DisplayName("补签计入连续签到：把昨天接回链上，连续天数 1 → 2（补签花 coin 买的就是「那天算签到了」）")
+    void makeupKeepsStreakChain() {
+        long p = newPlayer();
+        // 两天前签过：streak=1，last_day=两天前
+        LocalDate twoDaysAgo = LocalDate.now(ZONE).minusDays(2);
+        jdbc.update("INSERT INTO signin_record (player_id, server_id, period, sign_days, streak, last_day) "
+                        + "SELECT id, server_id, ?, 1, 1, ? FROM player WHERE id = ?",
+                YearMonth.from(twoDaysAgo).toString(), twoDaysAgo.toString(), p);
+
+        Map<String, Object> r = signin.makeup(p, rid());
+        assertEquals(2, r.get("streak"), "昨天接回链上 → 连续 2 天");
+        assertEquals(2, r.get("signDays"), "补签也吃一个周期档位");
+        assertEquals(yesterday(), signin.state(p).get("lastDay"));
+    }
+
+    @Test
+    @DisplayName("补签同 rid 重放：只扣一次 coin、只发一次奖，第二次回放同一份结果")
+    void makeupSameRidReplays() {
+        long p = newPlayer();
+        String rid = "signin-makeup-replay-" + System.nanoTime();
+        long coinBefore = settle.walletOf(p).get("coin");
+
+        ApiResponse<Map<String, Object>> first = signinController.makeup(token, Map.of("rid", rid));
+        assertEquals(0, first.getCode());
+        long coinAfterFirst = settle.walletOf(p).get("coin");
+        assertTrue(coinAfterFirst < coinBefore, "第一次补签要扣 coin");
+
+        ApiResponse<Map<String, Object>> second = signinController.makeup(token, Map.of("rid", rid));
+        assertEquals(0, second.getCode());
+        assertEquals(first.getData().get("signDate"), second.getData().get("signDate"), "重放要回放同一份结果");
+        assertEquals(coinAfterFirst, (long) settle.walletOf(p).get("coin"), "重放不能扣第二次钱");
+        assertEquals(1, (int) jdbc.queryForObject("SELECT COUNT(*) FROM signin_day_record WHERE player_id = ?",
+                Integer.class, p), "同 rid 只能留下一条补签记录");
     }
 
     // ------------------------------------------------------------ 辅助
