@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +77,24 @@ public class AuthService {
      */
     @Transactional
     public Map<String, Object> login(String phone, long serverId, boolean guest) {
+        return login(phone, serverId, guest, null);
+    }
+
+    /**
+     * 登录（可带安装级设备号）。
+     *
+     * <p>设备号只对<b>游客</b>有意义：同一设备复用同一个游客账号（见
+     * {@link #findOrCreateGuestAccount}）；手机号登录完全忽略它——
+     * 否则拿到别人设备号就能顶号。
+     *
+     * @param phone    手机号；游客登录传 null
+     * @param serverId 区服
+     * @param guest    是否游客登录
+     * @param deviceId 安装级设备号（客户端生成的 UUID）；可为 null
+     * @return 登录结果（playerId / token / 档案）
+     */
+    @Transactional
+    public Map<String, Object> login(String phone, long serverId, boolean guest, String deviceId) {
         new ServerService(jdbc).requireEnterable(serverId);
 
         String loginId = guest ? generateGuestPhone() : normalizePhone(phone);
@@ -82,12 +102,20 @@ public class AuthService {
             throw new BizException(ErrorCode.PARAM_INVALID, "手机号格式不正确");
         }
 
-        Long accountId = findOrCreateAccount(loginId, guest ? "GUEST" : "OFFICIAL");
+        Long accountId = guest
+                ? findOrCreateGuestAccount(deviceId, loginId)
+                : findOrCreateAccount(loginId, "OFFICIAL");
         playtime.checkLoginAllowed(accountId);
 
         Long playerId = findOrCreatePlayer(accountId, serverId, loginId);
         playtime.checkSessionQuota(playerId, isMinorAccount(accountId));
 
+        // 顶号要**按玩家串行**：并发登录同一个号时，多个事务同时 UPDATE session 会互撞——
+        // 那条 UPDATE 是范围扫描，会拿间隙锁，而随后 INSERT 新会话要拿插入意向锁，
+        // 两个锁互相等 → 死锁（实测 6 线程同设备冷启必现）。
+        // 用主键行锁把这一段串起来：行锁不拿间隙锁，不会和 session 的插入互等。
+        // 顶号本来就是「一个号同时只有一个有效会话」，串行化正是它要的语义。
+        lockPlayerForSessionChanges(playerId);
         // 顶号：先把该玩家所有旧会话标记掉，再发新令牌。
         // 两步必须在同一个事务里——否则出现「新令牌已发但旧会话还活着」的窗口，
         // 那个窗口里两个设备能同时操作同一个号。
@@ -278,6 +306,77 @@ public class AuthService {
 
     // ---------------------------------------------------------------- 内部
 
+    /**
+     * 游客账号按**设备号**去重。
+     *
+     * <p>为什么：以前游客登录每次都新建账号（随机虚拟手机号），
+     * 于是「冷启一次 = 一个新号」——新手福利被反复刷、排行榜被垃圾号刷屏。
+     *
+     * <p>口径：
+     * <ul>
+     *   <li>设备号是**安装级**的（客户端生成 UUID 存本地），同一设备再次游客登录 → 复用同一账号；</li>
+     *   <li>设备号只作**游客账号的去重键**，不是登录凭据：手机号账号永远不按设备号合并
+     *       （否则拿到别人设备号就能顶号）；</li>
+     *   <li>换机**不继承**（设备号是安装级）；换机继承属于「账号绑定」，不在本轮；</li>
+     *   <li>没有设备号（老客户端）→ 退回旧行为，每次一个新号。</li>
+     * </ul>
+     *
+     * <p>并发冷启（同一设备两个请求同时进来）靠唯一索引
+     * {@code uk_account_device} 兜底：先查后插会插出两个号，
+     * 第二个请求撞唯一键 → 重查复用同一个账号。
+     */
+    private Long findOrCreateGuestAccount(String deviceId, String loginId) {
+        String dev = normalizeDeviceId(deviceId);
+        if (dev == null) {
+            // 没有设备号（老客户端）：保持旧行为，不做去重
+            return findOrCreateAccount(loginId, "GUEST");
+        }
+        // 这里**不能**加 FOR UPDATE：查不到时它会拿间隙锁，
+        // 同一设备的多个并发冷启会互相等成死锁（实测 6 线程必现 CannotAcquireLock）。
+        // 并发正确性交给唯一索引 uk_account_device：撞键的请求重查复用同一个账号。
+        List<Long> found = jdbc.query(
+                "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ?",
+                (rs, i) -> rs.getLong(1), dev);
+        if (!found.isEmpty()) {
+            return found.get(0);
+        }
+        try {
+            jdbc.update("INSERT INTO account (phone, provider, device_id) VALUES (?, 'GUEST', ?)", loginId, dev);
+        } catch (DuplicateKeyException dup) {
+            // 并发冷启：唯一索引把后来的请求拦下来了 → 重查复用同一个账号
+            List<Long> again = jdbc.query(
+                    "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ?",
+                    (rs, i) -> rs.getLong(1), dev);
+            if (!again.isEmpty()) {
+                return again.get(0);
+            }
+            throw dup;
+        } catch (CannotAcquireLockException locked) {
+            // 间隙锁互撞（理论上去了 FOR UPDATE 就不会发生，留着是因为不能假设"理论上"）：
+            // 锁等待超时不是业务错误，交给上层重试比在这里吞掉更诚实。
+            throw locked;
+        }
+        return jdbc.queryForObject(
+                "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ?", Long.class, dev);
+    }
+
+    /**
+     * 设备号归一：去空白、长度上限 64（与列宽一致）；空/超长一律当作「没有设备号」。
+     *
+     * <p>超长当没有而不是报错：设备号是客户端给的辅助字段，
+     * 为它把整个登录打失败没有意义（游客照样能进）。
+     */
+    private static String normalizeDeviceId(String deviceId) {
+        if (deviceId == null) {
+            return null;
+        }
+        String trimmed = deviceId.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 64) {
+            return null;
+        }
+        return trimmed;
+    }
+
     private Long findOrCreateAccount(String loginId, String provider) {
         List<Long> found = jdbc.query(
                 "SELECT id FROM account WHERE phone = ? AND provider = ? FOR UPDATE",
@@ -361,6 +460,18 @@ public class AuthService {
      * "会话失效"，也留着客诉排查的线索（"我什么时候被踢的"）。
      * 过期会话不写这里——它已经有 {@code expires_at} 这套语义。
      */
+    /**
+     * 把「会话增删」这一段按玩家串行化（主键行锁）。
+     *
+     * <p>为什么需要：顶号那条 {@code UPDATE session ... WHERE player_id = ?} 是范围扫描，
+     * 会拿间隙锁；而紧接着的 {@code INSERT session} 要拿插入意向锁——
+     * 两个并发登录同一玩家的事务会互相等成死锁。
+     * 主键行锁只锁这一行，不拿间隙锁，所以不会和 session 的插入互等。
+     */
+    private void lockPlayerForSessionChanges(long playerId) {
+        jdbc.queryForObject("SELECT id FROM player WHERE id = ? FOR UPDATE", Long.class, playerId);
+    }
+
     private void kickOldSessions(long playerId) {
         jdbc.update("UPDATE session SET kicked_at = NOW() "
                 + "WHERE player_id = ? AND kicked_at IS NULL", playerId);

@@ -1,0 +1,13 @@
+{
+  "table": "commercial",
+  "note": "【provisional 兜底表】内容线的权威表是 shared-config/commercial.json，本文件只是 jar 内兜底（形状逐字段一致）。数值全是占位：nameTerm 全是 0（词条归内容线，服务端不编词条 id），dropId 指向 drop.json 里已有的掉落。内容线出表后本文件自动让位。price 单位：分。limit=0 表示不限购。",
+  "rows": [
+    {"id": 1, "type": "FIRST_RECHARGE", "nameTerm": 0, "price": 600, "currency": "CNY", "dropId": 9911, "limit": 1, "vipLevel": 0, "days": 0},
+    {"id": 2, "type": "RECHARGE", "nameTerm": 0, "price": 600, "currency": "CNY", "dropId": 9911, "limit": 0, "vipLevel": 0, "days": 0},
+    {"id": 3, "type": "RECHARGE", "nameTerm": 0, "price": 3000, "currency": "CNY", "dropId": 9913, "limit": 0, "vipLevel": 0, "days": 0},
+    {"id": 4, "type": "RECHARGE", "nameTerm": 0, "price": 9800, "currency": "CNY", "dropId": 9916, "limit": 0, "vipLevel": 0, "days": 0},
+    {"id": 5, "type": "MONTH_CARD", "nameTerm": 0, "price": 3000, "currency": "CNY", "dropId": 9913, "limit": 0, "vipLevel": 0, "days": 0},
+    {"id": 6, "type": "GIFT_PACK", "nameTerm": 0, "price": 1000, "currency": "CNY", "dropId": 9912, "limit": 0, "vipLevel": 0, "days": 0},
+    {"id": 7, "type": "VIP", "nameTerm": 0, "price": 9800, "currency": "CNY", "dropId": 9916, "limit": 0, "vipLevel": 1, "days": 30}
+  ]
+}

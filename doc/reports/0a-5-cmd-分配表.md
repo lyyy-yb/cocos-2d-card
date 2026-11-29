@@ -159,3 +159,42 @@
 1. **同一个 cmd 号不允许给两个接口用**——它是路由键，不是编号。
 2. **改号必须先改本表并知会客户端**（`WsCmd.java` 与本表同源）。
 3. **带资产变动的请求都要带 rid**（副本/塔/Boss/领奖/签到/补签/宝箱/扫荡一律要）。
+
+
+---
+
+## 波 3 号段追加（2026-11-29）
+
+> 商业化与活动框架：契约见 `doc/contracts/wave3-commercialization.md`，
+> 实现与实测见 `doc/reports/2a-wave3-4-商业化与活动框架.md`。
+> **支付总开关默认关**（`const.payment.enabled=0`）：关闭期间 1230/1231/1232 一律
+> `FEATURE_LOCKED(40300)`，客户端据此把整个充值入口藏掉。
+
+### 波 3 商业化（commercial，1230 段已占号）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1230 | GET /api/commercial/products | COMMERCIAL_PRODUCTS | 商品列表（限购余量 + 奖励预览）；**支付开关关闭时 40300** |
+| 1231 | POST /api/commercial/order | COMMERCIAL_ORDER | 下单（rid 必填，幂等）；**支付开关关闭时 40300** |
+| 1232 | POST /api/commercial/mock-pay | COMMERCIAL_MOCK_PAY | 模拟发货（管理端；rid 必填 + `X-Ops-Token`；**默认关闭** `game.commercial.mock-pay-enabled`） |
+| 1233 | GET /api/commercial/orders | COMMERCIAL_ORDERS | 我的订单（只读；支付关闭时也允许查） |
+
+> 1234~1239 预留（下一轮：渠道下单 / 渠道回调 / 退款 / 对账）。
+> 常量在 `com.game.wave2.commercial.CommercialDef`（与 `WsCmd.COMMERCIAL_BASE` 同源）。
+
+### 波 3 活动框架（activity，1240 段已占号）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1240 | GET /api/activity/list | ACTIVITY_LIST | 进行中的活动 + 我的进度（七日含 7 档状态） |
+| 1241 | POST /api/activity/claim | ACTIVITY_CLAIM | 领奖（rid 必填，幂等；`target` = 第几档） |
+
+> 1242~1249 预留（下一轮：活动后台注册 / 结算 / 排行 / 兑换）。
+> 常量在 `com.game.wave2.activity.ActivityRegistry`（与 `WsCmd.ACTIVITY_BASE` 同源）。
+
+### 三条纪律（不变）
+
+1. **同一个 cmd 号不允许给两个接口用**——它是路由键，不是编号。
+2. **改号必须先改本表并知会客户端**（`WsCmd.java` 与本表同源）。
+3. **带资产变动的请求都要带 rid**（下单 / 模拟发货 / 活动领奖一律要）。
+
