@@ -6,6 +6,7 @@ import { GameApi } from '../net/GameApi';
 import { protoWs } from '../net/ProtoWsTransport';
 import { LobbyView } from './LobbyView';
 import { BattleView } from './BattleView';
+import { TaskView } from './TaskView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
 import { preloadSkin } from './framework/UISkin';
@@ -158,6 +159,17 @@ export class App {
                 const v = new LobbyView();
                 v.attachRoot(pf);
                 v.bindSkeleton();
+                return v;
+            },
+        });
+        uiManager.register('task', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new TaskView();
+                v.attachRoot(root);
+                v.bindSkeleton();
+                v.init(params);
                 return v;
             },
         });

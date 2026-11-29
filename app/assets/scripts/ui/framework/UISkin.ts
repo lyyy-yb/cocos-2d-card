@@ -51,7 +51,7 @@ function frameOf(name: string, border?: [number, number, number, number]): Sprit
 /** 已存在的节点（原为色块）替换视觉为素材 Sprite（sliced）。保留子节点。 */
 export function skinNode(node: Node, name: string): Node | null {
     const sf = frameOf(name);
-    if (!node || !sf) return null;
+    if (!node || !sf) { console.warn('[UISkin] skinNode 缺素材或节点', name); return null; }
     const g = node.getComponent('cc.Graphics');
     if (g) { node.removeComponent(g); }
     let sp = node.getComponent(Sprite);
@@ -59,6 +59,8 @@ export function skinNode(node: Node, name: string): Node | null {
     sp.sizeMode = Sprite.SizeMode.CUSTOM;
     sp.type = (BORDER[name] ? Sprite.Type.SLICED : Sprite.Type.SIMPLE); // 无 border 的图（图标/整图）不能走九宫格
     sp.spriteFrame = sf;
+    const t = node.getComponent(UITransform);
+    console.log('[UISkin] skinned', name, 'size=', t ? `${t.width}x${t.height}` : 'no-ut');
     return node;
 }
 
