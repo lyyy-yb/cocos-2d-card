@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-11-29T23:06:57.000Z",
+  "checkedAt": "2026-11-29T23:09:07.156Z",
   "ok": true,
   "candidate": {
-    "commit": "21fedd2f8260e30497d0179a81c9e0e9ccd02d88",
+    "commit": "9c2a7103029a4ba1cd0b98e70daeb40969f0a312",
     "branch": "main",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
@@ -13,19 +13,19 @@
     {
       "name": "snapshot-check",
       "ok": true,
-      "checkedAt": "2026-11-29T13:22:53.325Z",
+      "checkedAt": "2026-11-29T23:07:17.037Z",
       "missing": false
     },
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-29T23:06:56.184Z",
+      "checkedAt": "2026-11-29T23:09:06.383Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-29T23:06:56.335Z",
+      "checkedAt": "2026-11-29T23:09:06.556Z",
       "missing": false
     },
     {
@@ -37,7 +37,7 @@
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-29T23:06:56.610Z",
+      "checkedAt": "2026-11-29T23:09:06.825Z",
       "missing": false
     },
     {
