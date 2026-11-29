@@ -493,6 +493,23 @@ public final class SharedConfig {
         }
         return d.items();
     }
+    /**
+     * 掉落整行（含权重组）；id=0 表示无掉落，返回 null。id 非 0 但不存在直接抛。
+     *
+     * <p>为什么单独加这个入口：{@code dropItems()} 只给固定掉落那部分，
+     * 概率掉落（权重组）要拿整行才能抽——只给 items 的话，抽取逻辑会被迫
+     * 自己去别处找表，schema 与抽取语义就分家了。
+     */
+    public DropDef drop(int dropId) {
+        if (dropId == StageDef.NONE) {
+            return null;
+        }
+        DropDef d = drops.get(dropId);
+        if (d == null) {
+            throw new ConfigValidationException("drop id 不存在: " + dropId);
+        }
+        return d;
+    }
 
     /**
      * 某职业的君主属性模板（role.json 里 roleType=LORD 的那一行）。

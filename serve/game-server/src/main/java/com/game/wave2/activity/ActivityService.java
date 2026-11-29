@@ -44,15 +44,25 @@ public class ActivityService {
     private final IdempotentService idem;
     private final IdempotentCodec codec;
     private final SevenDayActivity sevenDay;
+    private final SigninTemplate signin;
+    private final AccumulateTemplate accumulate;
+    private final ExchangeTemplate exchange;
+    private final ActivityTemplateBootstrap bootstrap;
 
     public ActivityService(JdbcTemplate jdbc, ActivityRegistry registry, SettleService settle,
-                           IdempotentService idem, IdempotentCodec codec, SevenDayActivity sevenDay) {
+                           IdempotentService idem, IdempotentCodec codec, SevenDayActivity sevenDay,
+                           SigninTemplate signin, AccumulateTemplate accumulate, ExchangeTemplate exchange,
+                           ActivityTemplateBootstrap bootstrap) {
         this.jdbc = jdbc;
         this.registry = registry;
         this.settle = settle;
         this.idem = idem;
         this.codec = codec;
         this.sevenDay = sevenDay;
+        this.signin = signin;
+        this.accumulate = accumulate;
+        this.exchange = exchange;
+        this.bootstrap = bootstrap;
     }
 
     // ---------------------------------------------------------------- 列表
@@ -64,6 +74,10 @@ public class ActivityService {
      */
     public Map<String, Object> list(long playerId) {
         long serverId = serverIdOf(playerId);
+        // 玩家所在服缺模板实例时补注册（幂等 upsert）：开服后新开的服、
+        // 或启动时还没有玩家的服，不会因为「启动那一刻没这个服」而永远看不到活动。
+        // enabled=0 的模板在这里什么也不注册（内容线的冻结口径）。
+        bootstrap.ensureRegistered(serverId);
         List<ActivityInstance> actives = registry.active(serverId);
         List<Map<String, Object>> items = new ArrayList<>();
         for (ActivityInstance a : actives) {
@@ -74,12 +88,23 @@ public class ActivityService {
             m.put("state", a.state());
             m.put("startAt", millis(a.startAt()));
             m.put("endAt", millis(a.endAt()));
-            if (ActivityRegistry.TYPE_SEVEN_DAY.equals(a.type())) {
-                // 七日：进度现查 + 每档状态（未解锁 / 可领 / 已领 / 过期）
-                m.putAll(sevenDay.describe(playerId, a.activityId()));
-            } else {
-                m.put("progress", storedProgress(playerId, a.activityId()));
-                m.put("claimed", storedClaimed(playerId, a.activityId()) != 0);
+            switch (a.type()) {
+                case ActivityRegistry.TYPE_SEVEN_DAY ->
+                    // 七日：进度现查 + 每档状态（未解锁 / 可领 / 已领 / 过期）
+                    m.putAll(sevenDay.describe(playerId, a.activityId()));
+                case ActivityRegistry.TYPE_SIGNIN ->
+                    // 签到：今天第几天 + 每一档领没领（补签要扣币，单独标出来）
+                    m.putAll(signin.describe(playerId, a.activityId(), a));
+                case ActivityRegistry.TYPE_ACCUMULATE ->
+                    // 累充：累计充值进度 + 每一档到没到
+                    m.putAll(accumulate.describe(playerId, a.activityId(), a));
+                case ActivityRegistry.TYPE_EXCHANGE ->
+                    // 兑换：余额 + 每一档兑没兑
+                    m.putAll(exchange.describe(playerId, a.activityId(), a));
+                default -> {
+                    m.put("progress", storedProgress(playerId, a.activityId()));
+                    m.put("claimed", storedClaimed(playerId, a.activityId()) != 0);
+                }
             }
             items.add(m);
         }
@@ -108,6 +133,20 @@ public class ActivityService {
         if (ActivityRegistry.TYPE_SEVEN_DAY.equals(a.type())) {
             throw new BizException(ErrorCode.BIZ_ERROR,
                     "七日活动的进度是现查的，不接受累加（七日目标的条件进度实时算）");
+        }
+        if (ActivityRegistry.TYPE_ACCUMULATE.equals(a.type())) {
+            // 累充进度 = 已支付订单累计。允许外部累加等于白送档位：
+            // 谁都能把进度顶上去，档位奖励就发了
+            throw new BizException(ErrorCode.BIZ_ERROR,
+                    "累充活动的进度来自已支付订单，不接受累加");
+        }
+        if (ActivityRegistry.TYPE_SIGNIN.equals(a.type())) {
+            throw new BizException(ErrorCode.BIZ_ERROR,
+                    "签到活动的进度是「领到第几天」，不接受累加");
+        }
+        if (ActivityRegistry.TYPE_EXCHANGE.equals(a.type())) {
+            throw new BizException(ErrorCode.BIZ_ERROR,
+                    "兑换活动没有进度，只有「兑没兑过」，不接受累加");
         }
         jdbc.update("INSERT INTO activity_record "
                 + "(player_id, activity_id, server_id, progress, claimed) VALUES (?, ?, ?, ?, 0) "
@@ -172,11 +211,24 @@ public class ActivityService {
             throw new BizException(ErrorCode.BIZ_ERROR,
                     "活动未开启或已结束（state=" + a.state() + "）");
         }
-        if (ActivityRegistry.TYPE_SEVEN_DAY.equals(a.type())) {
-            return sevenDay.claim(playerId, serverId, activityId, target, rid);
+        switch (a.type()) {
+            case ActivityRegistry.TYPE_SEVEN_DAY -> {
+                return sevenDay.claim(playerId, serverId, activityId, target, rid);
+            }
+            case ActivityRegistry.TYPE_SIGNIN -> {
+                return signin.claim(playerId, serverId, activityId, target, rid, a);
+            }
+            case ActivityRegistry.TYPE_ACCUMULATE -> {
+                return accumulate.claim(playerId, serverId, activityId, target, rid, a);
+            }
+            case ActivityRegistry.TYPE_EXCHANGE -> {
+                return exchange.claim(playerId, serverId, activityId, target, rid, a);
+            }
+            default -> {
+                throw new BizException(ErrorCode.BIZ_ERROR,
+                        "活动类型 " + a.type() + " 的领奖模板尚未落地");
+            }
         }
-        throw new BizException(ErrorCode.BIZ_ERROR,
-                "活动类型 " + a.type() + " 的领奖模板尚未落地（本轮只落地七日模板）");
     }
 
     // ---------------------------------------------------------------- 内部
@@ -197,10 +249,23 @@ public class ActivityService {
     private int currentTargetOf(long playerId, String activityId) {
         long serverId = serverIdOf(playerId);
         ActivityInstance a = requireActivity(activityId, serverId);
-        if (ActivityRegistry.TYPE_SEVEN_DAY.equals(a.type())) {
-            return sevenDay.currentDay(playerId);
+        switch (a.type()) {
+            case ActivityRegistry.TYPE_SEVEN_DAY -> {
+                return sevenDay.currentDay(playerId);
+            }
+            case ActivityRegistry.TYPE_SIGNIN -> {
+                return signin.currentDay(a);
+            }
+            case ActivityRegistry.TYPE_ACCUMULATE -> {
+                return accumulate.currentTier(playerId, activityId, a);
+            }
+            case ActivityRegistry.TYPE_EXCHANGE -> {
+                return exchange.currentTier(playerId, activityId, a);
+            }
+            default -> {
+                return 1;
+            }
         }
-        return 1;
     }
 
     /** 库里的进度（计数型活动用）。 */

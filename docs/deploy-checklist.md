@@ -19,12 +19,21 @@
   - `REDIS_PASSWORD` 已在（Redis 部署时加过）；
 - [ ] `docker compose restart game-server`；
 - [ ] `/health` 检查：`configVersion` 与 shared-config 一致、`sqlVersion` 与 Flyway 一致（**不一致 = 版本闸门会拦服务**）；
-- [ ] Flyway 迁移日志确认（当前到 V18 wave1_align / V19 wave2 arena mail）。
+- [ ] Flyway 迁移日志确认（当前到 **V24 wave3b**：V20 商业化骨架 / V21 活动框架 / V22 guest 设备去重 / V23 商业化领取记录 / V24 活动三模板）；
+- [ ] **`shared-config/version.json` 的 `sqlVersion` 必须等于本次最大迁移号**（当前 **24**）——`SqlVersionChecker` 启动期就比对，不一致会直接拦服务启动。
 
 ## 3. 部署后（必做，否则热榜是空的）
 
 - [ ] **`POST /api/rank/rebuild`（cmd 1212 / REST `/api/rank/rebuild`，带运营身份）**——热榜只含"战力变动过"的玩家，上线瞬间老玩家都不在 Redis 里，榜会显示成"只有刚动过的人"（MiniMax 真 Redis 实测发现的）；
 - [ ] 服务器 Redis 只绑 127.0.0.1：Java 进程同机直连 OK；Redis 不可用时排行榜**自动降级读 MySQL**（`source=MYSQL`，不挂服）。
+
+## 3.5 商业化上线前（这一节的作用是「别把支付打开」）
+
+- [ ] **`const.payment.enabled` 必须保持 `0`（关闭）**。关闭期间 `POST /api/commercial/order` 一律拒绝、`/api/commercial/mock-pay` 不生效，游戏**完整可玩**（不影响养成与主线）；
+- [ ] 商业化**领取**接口（首充 / 月卡每日领 / 成长基金按等级 / VIP 权益 / 限时礼包）**不受这个开关限制**——开关管的是「买」，不是「领已买的」；已购玩家的权益必须能领；
+- [ ] 权益奖励表 `commercial-benefit.json` 上线前必须由内容线填实 `dropId`：`dropId = 0` 的权益服务端会**明确拒绝领取**（不静默发空包）；
+- [ ] 真接支付渠道前还要补：回调端的**金额字段与签名校验**、渠道订单号、`/api/commercial/mock-pay` 的运营令牌（`X-Ops-Token`）；当前 mock-pay 只供内测；
+- [ ] 活动三模板（签到 / 累充 / 兑换）在 `activity-template.json` 里 `enabled=0` → **不注册活动实例**，客户端看不到入口。启用前先确认模板参数与内容线一致。
 
 ## 4. 客户端冒烟（模拟器或真机，直连公网）
 

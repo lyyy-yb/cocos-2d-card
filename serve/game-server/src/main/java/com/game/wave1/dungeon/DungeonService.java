@@ -611,7 +611,7 @@ public class DungeonService {
 
     /** 敌方关卡壳：只为了复用 LineupService.enemySide 的属性算法（它只读 monsters）。 */
     private static StageDef enemyStageOf(DungeonDef.Row tier) {
-        return new StageDef(tier.id(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, tier.monsters());
+        return new StageDef(tier.id(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, tier.monsters());
     }
 
     private static List<Map<String, Object>> enemyPreview(List<StageDef.Monster> monsters) {
