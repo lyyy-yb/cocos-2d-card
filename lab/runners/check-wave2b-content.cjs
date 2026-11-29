@@ -20,6 +20,8 @@ const termIds = new Set(load('term.json').rows.map((r) => r.id));
 const dropRows = load('drop.json').rows;
 const items = load('item-proposal.json');
 const equipDrops = load('equip-drop-proposal.json');
+const equipRollout = load('equip-rollout.json');
+const CURRENCY_KEYS = ['coin', 'silver', 'stamina', 'diamond'];
 
 const cases = [];
 const check = (name, ok, detail) => cases.push({ name, ok: !!ok, detail });
@@ -80,19 +82,39 @@ for (const b of boss.rows) {
     JSON.stringify(t));
 }
 
-// --- 装备道具草案：key 唯一、词条存在、货币项保留、正式 drop.json 仍只含货币（门禁因此保持绿）
+// --- 装备道具：草案自身永远校验；正式 drop.json 的判据随 equip-rollout.status 切换
+// PENDING_SERVER_REGISTRY：正式表只认货币（服务端还没放开 key，写进去会挂导表）
+// ENABLE_EQUIP_DROPS     ：正式表 9213~9218 必须逐行等于草案（服务端已放开注册）
 const keys = items.rows.map((r) => r.key);
+const keySet = new Set(keys);
+const draftIds = equipDrops.rows.map((r) => r.id);
+const formalById = new Map(dropRows.map((r) => [r.id, r]));
 check('道具 key 唯一', new Set(keys).size === keys.length, `rows=${keys.length}`);
 check('道具 nameTerm 可解析', items.rows.every((r) => termIds.has(r.nameTerm)),
   items.rows.map((r) => r.nameTerm).join(','));
 check('草案 drop 引用已注册道具', equipDrops.rows.every((r) => r.items
-  .filter((it) => !['coin', 'silver', 'stamina', 'diamond'].includes(it.key))
-  .every((it) => keys.includes(it.key))), '未注册 key 会被拦下');
-check('草案 drop 复用正式 drop id', equipDrops.rows.every((r) => dropRows.some((d) => d.id === r.id)),
-  equipDrops.rows.map((r) => r.id).join(','));
-check('正式 drop.json 未启用品道具键', dropRows.every((d) => d.items
-  .every((it) => ['coin', 'silver', 'stamina', 'diamond'].includes(it.key))),
-  '启用前 ConfigValidator 只认货币');
+  .filter((it) => !CURRENCY_KEYS.includes(it.key))
+  .every((it) => keySet.has(it.key))), '未注册 key 会被拦下');
+check('草案 drop id 与装备副本引用一致', (() => {
+  const equipRefs = dungeon.rows.filter((r) => r.type === 'EQUIP')
+    .flatMap((r) => [r.dropId, r.firstDropId]).sort((a, b) => a - b);
+  return JSON.stringify(equipRefs) === JSON.stringify([...draftIds].sort((a, b) => a - b));
+})(), `草案=${draftIds}`);
+
+const equipEnabled = equipRollout.status === 'ENABLE_EQUIP_DROPS';
+check('装备启用状态合法', ['PENDING_SERVER_REGISTRY', 'ENABLE_EQUIP_DROPS'].includes(equipRollout.status),
+  `status=${equipRollout.status}`);
+if (!equipEnabled) {
+  check('正式 drop.json 未启用品道具键（PENDING）', dropRows.every((d) => d.items
+    .every((it) => CURRENCY_KEYS.includes(it.key))),
+    '启用前 ConfigValidator 只认货币');
+} else {
+  check('正式 drop 9213~9218 逐行等于草案（ENABLED）', equipDrops.rows.every((r) =>
+    JSON.stringify(formalById.get(r.id)) === JSON.stringify(r)),
+  '切换前必须经 config-excel/drop.xlsx → ExportMain 写回');
+  check('启用后非装备行仍只含货币', dropRows.filter((d) => !draftIds.includes(d.id))
+    .every((d) => d.items.every((it) => CURRENCY_KEYS.includes(it.key))), '防止误放开其他行');
+}
 
 // --- 擂台配套：机器人分档覆盖 0..botCount-1，赛季档位与 drop 对齐
 const a = arena.rows[0];

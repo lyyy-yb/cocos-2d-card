@@ -1,0 +1,1001 @@
+{
+  "table": "wave3-id-ranges",
+  "status": "RESERVED_ONLY",
+  "note": "只申请号段，不改权威表。roleId 10011~10040 / personId 511~540 / skillId 20301~20360；词条 NAME 10011~10040、BIO 40015~40044、SKILL_NAME 20047~20106、SKILL_DESC 30047~30106 均为当前 term.json 未占用号段。视觉签名已同步扩至 doc/assets/ART-STYLE.md §5.2/§5.3 与 tools/asset-pipeline/art-signatures.cjs。",
+  "roleRanges": {
+    "roleId": [
+      10011,
+      10040
+    ],
+    "personId": [
+      511,
+      540
+    ],
+    "skillId": [
+      20301,
+      20360
+    ]
+  },
+  "termRanges": {
+    "NAME": [
+      10011,
+      10040
+    ],
+    "BIO": [
+      40015,
+      40044
+    ],
+    "SKILL_NAME": [
+      20047,
+      20106
+    ],
+    "SKILL_DESC": [
+      30047,
+      30106
+    ]
+  },
+  "roles": [
+    {
+      "roleId": 10011,
+      "personId": 511,
+      "name": "刘备",
+      "nameTerm": 10011,
+      "bioTerm": 40015,
+      "camp": "SHU",
+      "profession": "SUPPORT",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20301,
+        20302
+      ],
+      "signature": "宽额垂耳、眉目温厚、颌下三缕短须，神情仁厚而坚毅；素白长袍配青绿披风、双股剑挂腰，姿态谦和。主色月白、辅色青绿"
+    },
+    {
+      "roleId": 10012,
+      "personId": 512,
+      "name": "孙权",
+      "nameTerm": 10012,
+      "bioTerm": 40016,
+      "camp": "WU",
+      "profession": "LORD",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20303,
+        20304
+      ],
+      "signature": "方脸浓眉、目光沉稳带威、短须；紫金冠配赤红王袍、腰悬佩剑，坐姿端正有江东之主气度。主色绛紫、辅色赤金"
+    },
+    {
+      "roleId": 10013,
+      "personId": 513,
+      "name": "周瑜",
+      "nameTerm": 10013,
+      "bioTerm": 40017,
+      "camp": "WU",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20305,
+        20306
+      ],
+      "signature": "面如冠玉、眉目俊朗带傲气、细须；白头纶巾、赤红火纹长袍、手持火折与羽扇，英姿勃发。主色赤红、辅色月白"
+    },
+    {
+      "roleId": 10014,
+      "personId": 514,
+      "name": "张辽",
+      "nameTerm": 10014,
+      "bioTerm": 40018,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20307,
+        20308
+      ],
+      "signature": "颧骨高耸、眼神锐利如鹰、络腮短须；玄铁兽面甲、长戟横于身前，威压十足。主色玄铁、辅色魏蓝"
+    },
+    {
+      "roleId": 10015,
+      "personId": 515,
+      "name": "徐晃",
+      "nameTerm": 10015,
+      "bioTerm": 40019,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20309,
+        20310
+      ],
+      "signature": "方脸阔口、浓眉直视、短须硬朗；厚重玄甲、双手持大斧，沉稳如山。主色玄灰、辅色金铜"
+    },
+    {
+      "roleId": 10016,
+      "personId": 516,
+      "name": "许褚",
+      "nameTerm": 10016,
+      "bioTerm": 40020,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20311,
+        20312
+      ],
+      "signature": "虎背熊腰、环眼暴突、络腮胡浓密；赤膊披皮甲、双手持大锤，憨猛凶悍。主色赭褐、辅色玄黑"
+    },
+    {
+      "roleId": 10017,
+      "personId": 517,
+      "name": "典韦",
+      "nameTerm": 10017,
+      "bioTerm": 40021,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20313,
+        20314
+      ],
+      "signature": "粗眉方脸、目光凶狠、短须如铁；双戟交叉背负、獠牙头盔，凶悍忠诚。主色铁灰、辅色暗金"
+    },
+    {
+      "roleId": 10018,
+      "personId": 518,
+      "name": "郭嘉",
+      "nameTerm": 10018,
+      "bioTerm": 40022,
+      "camp": "WEI",
+      "profession": "STRATEGIST",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20315,
+        20316
+      ],
+      "signature": "清瘦苍白、细长凤目、浅须，病弱却目光如炬；青灰宽袍、手持竹简，气质慵懒锐利。主色青灰、辅色墨黑"
+    },
+    {
+      "roleId": 10019,
+      "personId": 519,
+      "name": "荀彧",
+      "nameTerm": 10019,
+      "bioTerm": 40023,
+      "camp": "WEI",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20317,
+        20318
+      ],
+      "signature": "面白清俊、眉目温润、三缕长须；月白官袍、玉冠束发、手执玉圭，儒雅持重。主色月白、辅色暗金"
+    },
+    {
+      "roleId": 10020,
+      "personId": 520,
+      "name": "贾诩",
+      "nameTerm": 10020,
+      "bioTerm": 40024,
+      "camp": "WEI",
+      "profession": "STRATEGIST",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20319,
+        20320
+      ],
+      "signature": "瘦长脸、细目微眯、鼠须稀疏；深灰宽袍、双手拢袖，神色莫测。主色深灰、辅色暗紫"
+    },
+    {
+      "roleId": 10021,
+      "personId": 521,
+      "name": "马超",
+      "nameTerm": 10021,
+      "bioTerm": 40025,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20321,
+        20322
+      ],
+      "signature": "白净英武、剑眉虎目、少年英气；银白铠甲配狮盔、长枪在手，西凉气质。主色银白、辅色雪青"
+    },
+    {
+      "roleId": 10022,
+      "personId": 522,
+      "name": "黄忠",
+      "nameTerm": 10022,
+      "bioTerm": 40026,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20323,
+        20324
+      ],
+      "signature": "苍脸白须、眉目锐利不减当年；褐甲、雕花长弓、箭囊斜挎，老当益壮。主色赭金、辅色深褐"
+    },
+    {
+      "roleId": 10023,
+      "personId": 523,
+      "name": "姜维",
+      "nameTerm": 10023,
+      "bioTerm": 40027,
+      "camp": "SHU",
+      "profession": "STRATEGIST",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20325,
+        20326
+      ],
+      "signature": "清俊坚毅、目光执着、细须；青绿战袍、银枪与兵法竹简并重，文武双全。主色青绿、辅色银白"
+    },
+    {
+      "roleId": 10024,
+      "personId": 524,
+      "name": "魏延",
+      "nameTerm": 10024,
+      "bioTerm": 40028,
+      "camp": "SHU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20327,
+        20328
+      ],
+      "signature": "高额骨、眉飞入鬓、眼光桀骜；赤红战甲、大刀扛肩，反骨桀骜之相。主色赤红、辅色玄黑"
+    },
+    {
+      "roleId": 10025,
+      "personId": 525,
+      "name": "陆逊",
+      "nameTerm": 10025,
+      "bioTerm": 40029,
+      "camp": "WU",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20329,
+        20330
+      ],
+      "signature": "白面清秀、眉目沉静、无须少年相；月白儒袍、手持火扇，文弱中藏锋芒。主色月白、辅色火红"
+    },
+    {
+      "roleId": 10026,
+      "personId": 526,
+      "name": "吕蒙",
+      "nameTerm": 10026,
+      "bioTerm": 40030,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20331,
+        20332
+      ],
+      "signature": "方脸浓眉、目光果决、短须；青黑水军甲、手持长刀，士别三日之锐。主色青黑、辅色银灰"
+    },
+    {
+      "roleId": 10027,
+      "personId": 527,
+      "name": "甘宁",
+      "nameTerm": 10027,
+      "bioTerm": 40031,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20333,
+        20334
+      ],
+      "signature": "粗犷英武、环眼带笑、络腮胡；银铃战甲、腰悬铃铛、手持铁链，江东锦帆气质。主色银蓝、辅色赤红"
+    },
+    {
+      "roleId": 10028,
+      "personId": 528,
+      "name": "太史慈",
+      "nameTerm": 10028,
+      "bioTerm": 40032,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20335,
+        20336
+      ],
+      "signature": "方脸浓须、目光刚烈、眉宇豪迈；青绿战甲、双戟、弓箭齐备，北海英豪。主色青绿、辅色铁灰"
+    },
+    {
+      "roleId": 10029,
+      "personId": 529,
+      "name": "甄姬",
+      "nameTerm": 10029,
+      "bioTerm": 40033,
+      "camp": "WEI",
+      "profession": "SUPPORT",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20337,
+        20338
+      ],
+      "signature": "鹅蛋脸、柳叶眉、目若秋水、樱桃小口；粉白广袖仙裙、长发如瀑，洛水之神气质。主色粉白、辅色水蓝"
+    },
+    {
+      "roleId": 10030,
+      "personId": 530,
+      "name": "蔡文姬",
+      "nameTerm": 10030,
+      "bioTerm": 40034,
+      "camp": "WEI",
+      "profession": "SUPPORT",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20339,
+        20340
+      ],
+      "signature": "清秀温婉、眉目含愁、乌发垂肩；素青长裙、怀抱古琴，才女气质。主色素青、辅色月白"
+    },
+    {
+      "roleId": 10031,
+      "personId": 531,
+      "name": "大乔",
+      "nameTerm": 10031,
+      "bioTerm": 40035,
+      "camp": "WU",
+      "profession": "SUPPORT",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20341,
+        20342
+      ],
+      "signature": "鹅蛋脸、明眸善睐、发髻高挽簪金凤；粉色广袖长裙、手持团扇，江东国色。主色粉红、辅色月白"
+    },
+    {
+      "roleId": 10032,
+      "personId": 532,
+      "name": "小乔",
+      "nameTerm": 10032,
+      "bioTerm": 40036,
+      "camp": "WU",
+      "profession": "SUPPORT",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20343,
+        20344
+      ],
+      "signature": "瓜子脸、灵动大眼、双丫髻系红绳；浅紫短襦长裙、手执花枝，娇俏灵动。主色浅紫、辅色粉红"
+    },
+    {
+      "roleId": 10033,
+      "personId": 533,
+      "name": "黄盖",
+      "nameTerm": 10033,
+      "bioTerm": 40037,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20345,
+        20346
+      ],
+      "signature": "赤脸白须、眉目刚烈、体格魁梧；赤红旧甲、藤牌与大刀，苦肉老将。主色赤红、辅色深褐"
+    },
+    {
+      "roleId": 10034,
+      "personId": 534,
+      "name": "程普",
+      "nameTerm": 10034,
+      "bioTerm": 40038,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20347,
+        20348
+      ],
+      "signature": "宽脸黑须、目光沉稳、老成持重；青灰重甲、长矛与盾，江东宿将。主色青灰、辅色铁黑"
+    },
+    {
+      "roleId": 10035,
+      "personId": 535,
+      "name": "韩当",
+      "nameTerm": 10035,
+      "bioTerm": 40039,
+      "camp": "WU",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20349,
+        20350
+      ],
+      "signature": "瘦长脸、浓眉细目、短须；青黑皮甲、长弓与弯刀，骑射老将。主色青黑、辅色褐黄"
+    },
+    {
+      "roleId": 10036,
+      "personId": 536,
+      "name": "张郃",
+      "nameTerm": 10036,
+      "bioTerm": 40040,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20351,
+        20352
+      ],
+      "signature": "长脸细目、神情机敏、短须；银灰轻甲、长枪，善于变化。主色银灰、辅色魏蓝"
+    },
+    {
+      "roleId": 10037,
+      "personId": 537,
+      "name": "夏侯渊",
+      "nameTerm": 10037,
+      "bioTerm": 40041,
+      "camp": "WEI",
+      "profession": "WARRIOR",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20353,
+        20354
+      ],
+      "signature": "方脸浓眉、眼神锐利、短须；金铜轻甲、长刀，疾行将军。主色金铜、辅色玄黑"
+    },
+    {
+      "roleId": 10038,
+      "personId": 538,
+      "name": "曹仁",
+      "nameTerm": 10038,
+      "bioTerm": 40042,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20355,
+        20356
+      ],
+      "signature": "宽脸方颐、目光沉稳厚重、短须；玄铁巨盾与重甲，固守之将。主色玄铁、辅色暗金"
+    },
+    {
+      "roleId": 10039,
+      "personId": 539,
+      "name": "于禁",
+      "nameTerm": 10039,
+      "bioTerm": 40043,
+      "camp": "WEI",
+      "profession": "GUARD",
+      "rarity": 4,
+      "historyTag": "正史",
+      "skills": [
+        20357,
+        20358
+      ],
+      "signature": "长脸严肃、眉目冷峻、细须；青黑重甲、大刀，治军严整。主色青黑、辅色铁灰"
+    },
+    {
+      "roleId": 10040,
+      "personId": 540,
+      "name": "庞统",
+      "nameTerm": 10040,
+      "bioTerm": 40044,
+      "camp": "SHU",
+      "profession": "STRATEGIST",
+      "rarity": 5,
+      "historyTag": "正史",
+      "skills": [
+        20359,
+        20360
+      ],
+      "signature": "浓眉掀鼻、面色黝黑、颧骨高耸、短须；青灰宽袍、手执连环计图，凤雏之相。主色青灰、辅色金橙"
+    }
+  ],
+  "skills": [
+    {
+      "skillId": 20301,
+      "name": "仁德",
+      "nameTerm": 20047,
+      "desc": "为全体友军恢复生命并施加护盾",
+      "descTerm": 30047,
+      "signature": "双股剑与舒展的仁德光环"
+    },
+    {
+      "skillId": 20302,
+      "name": "桃园结义",
+      "nameTerm": 20048,
+      "desc": "开场为全体友军提升攻击与防御",
+      "descTerm": 30048,
+      "signature": "三枝桃花环绕的结义香炉"
+    },
+    {
+      "skillId": 20303,
+      "name": "制衡",
+      "nameTerm": 20049,
+      "desc": "对敌方全体造成法术伤害并降低其攻击",
+      "descTerm": 30049,
+      "signature": "紫金印玺压住敌方兵符"
+    },
+    {
+      "skillId": 20304,
+      "name": "江东霸业",
+      "nameTerm": 20050,
+      "desc": "为全体友军提升攻击力",
+      "descTerm": 30050,
+      "signature": "江东水师战船破浪"
+    },
+    {
+      "skillId": 20305,
+      "name": "火烧赤壁",
+      "nameTerm": 20051,
+      "desc": "对敌方全体造成大量法术伤害并附加灼烧",
+      "descTerm": 30051,
+      "signature": "连环战船燃起赤红烈焰"
+    },
+    {
+      "skillId": 20306,
+      "name": "雅量",
+      "nameTerm": 20052,
+      "desc": "开场提升全体友军速度",
+      "descTerm": 30052,
+      "signature": "水面映照的一轮明月与古琴"
+    },
+    {
+      "skillId": 20307,
+      "name": "突袭",
+      "nameTerm": 20053,
+      "desc": "对敌方最前排造成高额物理伤害",
+      "descTerm": 30053,
+      "signature": "长戟贯穿敌方前阵的冲锋残影"
+    },
+    {
+      "skillId": 20308,
+      "name": "威震逍遥",
+      "nameTerm": 20054,
+      "desc": "开场提升自身攻击并嘲讽敌方",
+      "descTerm": 30054,
+      "signature": "插在地面的长戟与飘扬魏旗"
+    },
+    {
+      "skillId": 20309,
+      "name": "斧钺",
+      "nameTerm": 20055,
+      "desc": "对敌方单体造成高额物理伤害",
+      "descTerm": 30055,
+      "signature": "巨斧劈开盾阵"
+    },
+    {
+      "skillId": 20310,
+      "name": "严整",
+      "nameTerm": 20056,
+      "desc": "为全体友军提升防御",
+      "descTerm": 30056,
+      "signature": "整齐列阵的盾墙"
+    },
+    {
+      "skillId": 20311,
+      "name": "裸衣",
+      "nameTerm": 20057,
+      "desc": "对敌方全体造成物理伤害并降低其防御",
+      "descTerm": 30057,
+      "signature": "赤膊勇士举锤砸地"
+    },
+    {
+      "skillId": 20312,
+      "name": "虎痴",
+      "nameTerm": 20058,
+      "desc": "自身生命低于阈值时提升攻击",
+      "descTerm": 30058,
+      "signature": "虎首咆哮的赤色虚影"
+    },
+    {
+      "skillId": 20313,
+      "name": "恶来",
+      "nameTerm": 20059,
+      "desc": "对敌方最前排造成物理伤害并破甲",
+      "descTerm": 30059,
+      "signature": "两支铁戟交叉飞舞"
+    },
+    {
+      "skillId": 20314,
+      "name": "死战",
+      "nameTerm": 20060,
+      "desc": "为生命最低的友军承担伤害",
+      "descTerm": 30060,
+      "signature": "盾牌前燃烧的赤色战旗"
+    },
+    {
+      "skillId": 20315,
+      "name": "十胜十败",
+      "nameTerm": 20061,
+      "desc": "降低敌方全体攻击并造成法术伤害",
+      "descTerm": 30061,
+      "signature": "竹简上浮现的胜败二字"
+    },
+    {
+      "skillId": 20316,
+      "name": "遗计",
+      "nameTerm": 20062,
+      "desc": "友军阵亡时提升全体攻击",
+      "descTerm": 30062,
+      "signature": "飘散的锦囊与计算竹筹"
+    },
+    {
+      "skillId": 20317,
+      "name": "王佐",
+      "nameTerm": 20063,
+      "desc": "为全体友军提升攻击与防御",
+      "descTerm": 30063,
+      "signature": "玉圭与环绕的金色文书"
+    },
+    {
+      "skillId": 20318,
+      "name": "驱虎吞狼",
+      "nameTerm": 20064,
+      "desc": "对敌方全体施加混乱与伤害",
+      "descTerm": 30064,
+      "signature": "两只猛虎争斗的暗金符印"
+    },
+    {
+      "skillId": 20319,
+      "name": "乱武",
+      "nameTerm": 20065,
+      "desc": "对敌方随机目标造成多次法术伤害",
+      "descTerm": 30065,
+      "signature": "交错飞散的暗紫计策符"
+    },
+    {
+      "skillId": 20320,
+      "name": "毒计",
+      "nameTerm": 20066,
+      "desc": "降低敌方全体速度",
+      "descTerm": 30066,
+      "signature": "墨色毒雾中的骷髅符印"
+    },
+    {
+      "skillId": 20321,
+      "name": "锦马超",
+      "nameTerm": 20067,
+      "desc": "对敌方一路造成高额物理伤害",
+      "descTerm": 30067,
+      "signature": "白马银枪贯穿敌阵"
+    },
+    {
+      "skillId": 20322,
+      "name": "铁骑",
+      "nameTerm": 20068,
+      "desc": "开场提升自身速度",
+      "descTerm": 30068,
+      "signature": "西凉铁骑冲锋的尘烟"
+    },
+    {
+      "skillId": 20323,
+      "name": "百步穿杨",
+      "nameTerm": 20069,
+      "desc": "对敌方最虚弱目标造成高额物理伤害",
+      "descTerm": 30069,
+      "signature": "离弦金箭直取靶心"
+    },
+    {
+      "skillId": 20324,
+      "name": "老当益壮",
+      "nameTerm": 20070,
+      "desc": "血量越低攻击越高",
+      "descTerm": 30070,
+      "signature": "老将弯弓的金色剪影"
+    },
+    {
+      "skillId": 20325,
+      "name": "继志",
+      "nameTerm": 20071,
+      "desc": "为全体友军提升攻击并恢复生命",
+      "descTerm": 30071,
+      "signature": "银枪挑起青绿色军旗"
+    },
+    {
+      "skillId": 20326,
+      "name": "九伐",
+      "nameTerm": 20072,
+      "desc": "对敌方全体造成多段物理伤害",
+      "descTerm": 30072,
+      "signature": "九道连续冲杀的银色枪影"
+    },
+    {
+      "skillId": 20327,
+      "name": "子午谷",
+      "nameTerm": 20073,
+      "desc": "对敌方后排造成高额物理伤害",
+      "descTerm": 30073,
+      "signature": "绕过前阵直插后排的赤色刀光"
+    },
+    {
+      "skillId": 20328,
+      "name": "反骨",
+      "nameTerm": 20074,
+      "desc": "自身攻击提升但防御下降",
+      "descTerm": 30074,
+      "signature": "头骨侧面凸起的赤色标记"
+    },
+    {
+      "skillId": 20329,
+      "name": "夷陵火",
+      "nameTerm": 20075,
+      "desc": "对敌方全体造成法术伤害并附加持续灼烧",
+      "descTerm": 30075,
+      "signature": "连绵山林燃起的火势"
+    },
+    {
+      "skillId": 20330,
+      "name": "儒帅",
+      "nameTerm": 20076,
+      "desc": "提升全体友军防御",
+      "descTerm": 30076,
+      "signature": "展开的兵书与军令旗"
+    },
+    {
+      "skillId": 20331,
+      "name": "士别三日",
+      "nameTerm": 20077,
+      "desc": "对敌方单体造成高额物理伤害并破甲",
+      "descTerm": 30077,
+      "signature": "磨砺中的刀刃迸出火星"
+    },
+    {
+      "skillId": 20332,
+      "name": "白衣渡江",
+      "nameTerm": 20078,
+      "desc": "对敌方后排造成突袭伤害",
+      "descTerm": 30078,
+      "signature": "白衣小船横渡江面"
+    },
+    {
+      "skillId": 20333,
+      "name": "锦帆",
+      "nameTerm": 20079,
+      "desc": "对敌方全体造成物理伤害",
+      "descTerm": 30079,
+      "signature": "挂铃战船冲破波浪"
+    },
+    {
+      "skillId": 20334,
+      "name": "百骑劫营",
+      "nameTerm": 20080,
+      "desc": "对敌方后排造成多段伤害",
+      "descTerm": 30080,
+      "signature": "夜色中奔袭的锦帆骑兵"
+    },
+    {
+      "skillId": 20335,
+      "name": "神射",
+      "nameTerm": 20081,
+      "desc": "对敌方单体造成高额物理伤害",
+      "descTerm": 30081,
+      "signature": "一箭贯穿多重甲胄"
+    },
+    {
+      "skillId": 20336,
+      "name": "北海",
+      "nameTerm": 20082,
+      "desc": "开场提升自身攻击",
+      "descTerm": 30082,
+      "signature": "北海城头的青绿战旗"
+    },
+    {
+      "skillId": 20337,
+      "name": "洛神",
+      "nameTerm": 20083,
+      "desc": "为生命最低的友军恢复大量生命",
+      "descTerm": 30083,
+      "signature": "水波中浮现的洛神仙影"
+    },
+    {
+      "skillId": 20338,
+      "name": "倾国",
+      "nameTerm": 20084,
+      "desc": "降低敌方全体攻击",
+      "descTerm": 30084,
+      "signature": "轻纱遮面的水中月影"
+    },
+    {
+      "skillId": 20339,
+      "name": "胡笳",
+      "nameTerm": 20085,
+      "desc": "为全体友军恢复生命并解除减益",
+      "descTerm": 30085,
+      "signature": "古琴声波化作青色治愈光环"
+    },
+    {
+      "skillId": 20340,
+      "name": "悲愤",
+      "nameTerm": 20086,
+      "desc": "对敌方全体造成法术伤害",
+      "descTerm": 30086,
+      "signature": "琴弦断裂迸发的音符"
+    },
+    {
+      "skillId": 20341,
+      "name": "国色",
+      "nameTerm": 20087,
+      "desc": "为全体友军恢复生命并提升速度",
+      "descTerm": 30087,
+      "signature": "粉色花瓣随团扇旋转"
+    },
+    {
+      "skillId": 20342,
+      "name": "流离",
+      "nameTerm": 20088,
+      "desc": "为生命最低友军施加护盾",
+      "descTerm": 30088,
+      "signature": "水中漂浮的粉色花瓣"
+    },
+    {
+      "skillId": 20343,
+      "name": "天香",
+      "nameTerm": 20089,
+      "desc": "对敌方全体造成法术伤害并降低其防御",
+      "descTerm": 30089,
+      "signature": "飘散的紫色花瓣与香气"
+    },
+    {
+      "skillId": 20344,
+      "name": "铜雀",
+      "nameTerm": 20090,
+      "desc": "为全体友军提升攻击",
+      "descTerm": 30090,
+      "signature": "铜雀台上的紫色流光"
+    },
+    {
+      "skillId": 20345,
+      "name": "苦肉",
+      "nameTerm": 20091,
+      "desc": "牺牲自身生命对敌方全体造成伤害",
+      "descTerm": 30091,
+      "signature": "燃烧的战船撞向敌阵"
+    },
+    {
+      "skillId": 20346,
+      "name": "诈降",
+      "nameTerm": 20092,
+      "desc": "降低敌方全体攻击",
+      "descTerm": 30092,
+      "signature": "半掩的赤色诈降旗"
+    },
+    {
+      "skillId": 20347,
+      "name": "破阵",
+      "nameTerm": 20093,
+      "desc": "对敌方前排造成物理伤害并破甲",
+      "descTerm": 30093,
+      "signature": "长矛刺穿青灰盾阵"
+    },
+    {
+      "skillId": 20348,
+      "name": "三世",
+      "nameTerm": 20094,
+      "desc": "为全体友军提升防御",
+      "descTerm": 30094,
+      "signature": "三代相传的青灰军旗"
+    },
+    {
+      "skillId": 20349,
+      "name": "骑射",
+      "nameTerm": 20095,
+      "desc": "对敌方随机目标造成物理伤害",
+      "descTerm": 30095,
+      "signature": "飞驰战马上射出的箭矢"
+    },
+    {
+      "skillId": 20350,
+      "name": "江表",
+      "nameTerm": 20096,
+      "desc": "开场提升全体友军速度",
+      "descTerm": 30096,
+      "signature": "江面疾驰的轻舟"
+    },
+    {
+      "skillId": 20351,
+      "name": "巧变",
+      "nameTerm": 20097,
+      "desc": "对敌方一路造成物理伤害并位移",
+      "descTerm": 30097,
+      "signature": "长枪化成多道变化枪影"
+    },
+    {
+      "skillId": 20352,
+      "name": "督厉",
+      "nameTerm": 20098,
+      "desc": "提升全体友军攻击",
+      "descTerm": 30098,
+      "signature": "银灰军阵中的令旗"
+    },
+    {
+      "skillId": 20353,
+      "name": "神速",
+      "nameTerm": 20099,
+      "desc": "对敌方后排造成高额物理伤害",
+      "descTerm": 30099,
+      "signature": "疾行残影中劈出的金铜刀光"
+    },
+    {
+      "skillId": 20354,
+      "name": "疾行",
+      "nameTerm": 20100,
+      "desc": "提升自身速度并攻击",
+      "descTerm": 30100,
+      "signature": "高速冲锋的金铜骑兵"
+    },
+    {
+      "skillId": 20355,
+      "name": "守御",
+      "nameTerm": 20101,
+      "desc": "为全体友军施加大量护盾",
+      "descTerm": 30101,
+      "signature": "巨盾结成玄铁壁垒"
+    },
+    {
+      "skillId": 20356,
+      "name": "八门",
+      "nameTerm": 20102,
+      "desc": "降低敌方全体伤害",
+      "descTerm": 30102,
+      "signature": "八门金锁阵的暗金纹路"
+    },
+    {
+      "skillId": 20357,
+      "name": "严整",
+      "nameTerm": 20103,
+      "desc": "为全体友军提升防御并反击",
+      "descTerm": 30103,
+      "signature": "整齐盾阵与反震的青黑波纹"
+    },
+    {
+      "skillId": 20358,
+      "name": "七军",
+      "nameTerm": 20104,
+      "desc": "对敌方全体造成物理伤害",
+      "descTerm": 30104,
+      "signature": "七面军旗同时压下的暗影"
+    },
+    {
+      "skillId": 20359,
+      "name": "连环",
+      "nameTerm": 20105,
+      "desc": "对敌方全体造成法术伤害并使其相连",
+      "descTerm": 30105,
+      "signature": "铁链相连的战船与金色计图"
+    },
+    {
+      "skillId": 20360,
+      "name": "凤雏",
+      "nameTerm": 20106,
+      "desc": "开场提升全体友军攻击",
+      "descTerm": 30106,
+      "signature": "展翅的凤凰衔一枚金橙符印"
+    }
+  ]
+}
