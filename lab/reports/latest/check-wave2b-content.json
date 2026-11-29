@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-29T10:22:55.074Z",
+  "checkedAt": "2026-11-29T10:42:09.115Z",
   "kind": "wave2b-content-gaps",
-  "ok": true,
+  "ok": false,
   "cases": [
     {
       "name": "dungeon 101 配 exp",
@@ -274,13 +274,18 @@
       "detail": "未注册 key 会被拦下"
     },
     {
-      "name": "草案 drop 复用正式 drop id",
+      "name": "草案 drop id 与装备副本引用一致",
       "ok": true,
-      "detail": "9213,9214,9215,9216,9217,9218"
+      "detail": "草案=9213,9214,9215,9216,9217,9218"
     },
     {
-      "name": "正式 drop.json 未启用品道具键",
+      "name": "装备启用状态合法",
       "ok": true,
+      "detail": "status=PENDING_SERVER_REGISTRY"
+    },
+    {
+      "name": "正式 drop.json 未启用品道具键（PENDING）",
+      "ok": false,
       "detail": "启用前 ConfigValidator 只认货币"
     },
     {
