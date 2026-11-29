@@ -90,8 +90,18 @@ public final class WsCmd {
     // ---------------------------------------------------------------- 波 2（阶段 2 波 2）预留
     // 只预留号段、不占号：契约冻结时再逐个落地，避免"先占后废"。
 
-    /** 波 2 擂台（arena）号段：1200~1209。 */
-    public static final int ARENA_BASE = 1200;
+    /** 擂台信息（GET /api/arena/info）：当前赛季、我的积分与名次、剩余次数。 */
+    public static final int ARENA_INFO = 1200;
+    /** 候选对手（GET /api/arena/opponents）：同服真人 + 机器人填充。 */
+    public static final int ARENA_OPPONENTS = 1201;
+    /** 挑战（POST /api/arena/challenge）：带 rid 幂等。 */
+    public static final int ARENA_CHALLENGE = 1202;
+    /** 挑战记录（GET /api/arena/records）。 */
+    public static final int ARENA_RECORDS = 1203;
+    /** 赛季积分榜（GET /api/arena/rank）。 */
+    public static final int ARENA_RANK = 1204;
+    /** 赛季结算（POST /api/arena/settle）：按名次发赛季奖励；**默认关闭**（开关 game.ops.arena-settle-enabled）。 */
+    public static final int ARENA_SETTLE = 1205;
     /** 排行榜列表（GET /api/rank/list）：前 N 名 + 我的名次。 */
     public static final int RANK_LIST = 1210;
     /** 我的名次（GET /api/rank/me）：只回我的名次与分数。 */

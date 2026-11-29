@@ -111,8 +111,8 @@ CREATE TABLE `arena_battle` (
 | `dailyCount` | 每日挑战次数 | 与副本同档 |
 | `matchRangePct` | 匹配分档百分比 | 30 = ±30% 战力 |
 | `winScore` / `loseScore` | 积分增减 | 负数表示扣分 |
-| `winDropId` / `loseDropId` | 胜负奖励 | 0 = 不发 |
-| `seasonRewardDropIds` | 赛季末按名次发奖 | 数组顺序 = 名次档 |
+| `winDropId` / `loseDropId` | 胜负奖励 | 0 = 不发；**赢的那一档必须大于输的那一档**（否则打输比打赢拿得多） |
+| `seasonRewardDropIds` | 赛季末按名次发奖 | **数组第 1 项 = 第 1 名**，所以 drop 值要**随名次递减**（名次越靠前拿的那一档越大） |
 | `botPowerBase` / `botPowerStep` / `botCount` | 机器人填充 | 按战力阶梯生成机器人对手 |
 | `modeId` | 战斗模式 id | 进 `battle_report.battle_mode`，**只能追加不能改** |
 
@@ -125,7 +125,7 @@ CREATE TABLE `arena_battle` (
 | 1202 | POST /api/arena/challenge | arena.ArenaChallengeRequest/Response | 挑战（`rid` 必填） |
 | 1203 | GET /api/arena/records | arena.ArenaRecordsRequest/Response | 我的挑战记录 |
 | 1204 | GET /api/arena/rank | arena.ArenaRankRequest/Response | 赛季积分榜 |
-| 1205 | POST /api/arena/settle | arena.ArenaSettleRequest/Response | 赛季结算（管理员/定时触发） |
+| 1205 | POST /api/arena/settle | arena.ArenaSettleRequest/Response | 赛季结算（管理员/定时触发）。**默认关闭**：结算会给全服玩家发名次奖励，仓库里还没有 GM/运营角色体系，所以用 `game.ops.arena-settle-enabled=false` 挡着，打开前必须先定运营鉴权口径 |
 
 ### 1.5 幂等与周期
 

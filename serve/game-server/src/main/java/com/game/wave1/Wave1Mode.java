@@ -9,7 +9,8 @@ import java.util.Set;
  * <ul>
  *   <li>{@code shared-config/dungeon.json} 的 {@code modeId} 列：11 经验 / 12 金币 / 13 装备；</li>
  *   <li>{@code shared-config/tower.json}：21；</li>
- *   <li>{@code shared-config/world-boss.json}：31。</li>
+ *   <li>{@code shared-config/world-boss.json}：31；</li>
+ *   <li>{@code shared-config/arena.json}：41（波 2 擂台）。</li>
  * </ul>
  * 契约见 {@code doc/contracts/schema-change-wave1-content.md} §2.4。
  *
@@ -34,6 +35,8 @@ public final class Wave1Mode {
     public static final int TOWER = 21;
     /** 世界 Boss（world-boss.json，modeId=31）。 */
     public static final int WORLD_BOSS = 31;
+    /** 擂台（arena.json，modeId=41）。波 2 追加。 */
+    public static final int ARENA = 41;
 
     /** 三种日常副本的 modeId 全集：副本接口只认这三个，塔与 Boss 的 id 不能从这个口子进来。 */
     private static final Set<Integer> DUNGEONS = Set.of(DUNGEON_EXP, DUNGEON_COIN, DUNGEON_EQUIP);
@@ -66,6 +69,8 @@ public final class Wave1Mode {
                 return "TOWER";
             case WORLD_BOSS:
                 return "WORLD_BOSS";
+            case ARENA:
+                return "ARENA";
             default:
                 return "UNKNOWN(" + modeId + ")";
         }

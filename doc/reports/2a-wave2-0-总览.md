@@ -13,7 +13,7 @@
 | 1 | **波 1 遗留 7 项对齐** | ✅ 全部落地 | `2a-wave1-5/6/7/8-*.md` |
 | 2 | **波 1 的 12+ 接口分配 WS cmd** | ✅ 号段已分配并写进唯一来源 | `WsCmd.java` + `0a-5-cmd-分配表.md` |
 | 3 | **波 2 schema 契约（arena / mail / rank）** | ✅ 已出，**待三方评审** | `doc/contracts/wave2-arena-mail-rank.md` |
-| 4 | **波 2 实现：擂台 / 排行榜(Redis) / 邮件** | 🟡 排行榜 ✅ 邮件 ✅ 擂台在途 | `2a-wave2-2-排行榜.md`、`2a-wave2-3-邮件与公告.md` |
+| 4 | **波 2 实现：擂台 / 排行榜(Redis) / 邮件** | ✅ 三件全部落地 | `2a-wave2-1-擂台.md`、`2a-wave2-2-排行榜.md`、`2a-wave2-3-邮件与公告.md` |
 
 ---
 
@@ -71,8 +71,8 @@
 | 玩法 | 状态 | 测试 | 关键口径 |
 | --- | --- | --- | --- |
 | **排行榜** | ✅ | 30/30 | MySQL 是真相、Redis 是热榜；**Redis 不可用自动降级读 MySQL**（实测 `source=MYSQL`）；同分按 playerId 升序（member 定长补零 19 位） |
-| **邮件与公告** | ✅ | 26/26 | 领奖幂等（`(player_id, mail_id)` 主键 + rid 两层）；**推不达不算丢，列表是真相** |
-| **擂台** | 🟡 在途 | — | 异步 PVP + 机器人填充 + 防守阵容冻结 + 7 天赛季 |
+| **邮件与公告** | ✅ | 26/26 | 领奖幂等（`(player_id, mail_id)` 主键 + rid 两层）；**推不达不算丢，列表是真相**；发信入口**默认关**（见第七节 #1） |
+| **擂台** | ✅ | 6/6 | 异步 PVP；**防守阵容冻结**（赛季内首次被挑战时冻结，对手升级换槽位都不影响）；机器人按战力阶梯二分反解等级；7 天赛季按数据库时钟起算，结算抢 state 状态位（幂等） |
 
 Redis 接入：`spring-boot-starter-data-redis` 依赖已在 pom 里；配置加在 `application-db.yml`，
 **密码走 `REDIS_PASSWORD` 环境变量**（服务器密码在 `/srv/sanguo/.env`，不进仓库）。
@@ -132,7 +132,7 @@ Redis 接入：`spring-boot-starter-data-redis` 依赖已在 pom 里；配置加
 
 | # | 风险 | 归属 | 状态 |
 | --- | --- | --- | --- |
-| 1 | **`POST /api/mail/send` 只校验登录态，无运营级鉴权** —— 任意登录玩家可给全服发信 | MiniMax（补鉴权） | 🔴 本轮最大上线风险 |
+| 1 | **`POST /api/mail/send` 原本只校验登录态** —— 任意登录玩家可给全服发信 | MiniMax | 🟡 **已加默认关开关**（`game.ops.mail-send-enabled=false`，未打开时直接拒）；**运营鉴权口径仍待拍板**（仓库无 GM/运营角色体系） |
 | 2 | 403 墙两条判据互斥（第六节） | 数值归属方 / 内容线 | 🔴 需拍板 |
 | 3 | 经验副本**无 exp 字段**、`drop.json` 无经验道具 → 经验副本现在只发银两，等级成长无来源 | 内容线 | 🟠 |
 | 4 | 装备副本的 drop（9213/9214/9217/9218）**无装备道具** | 内容线 | 🟠 |
@@ -144,6 +144,19 @@ Redis 接入：`spring-boot-starter-data-redis` 依赖已在 pom 里；配置加
 | 10 | 世界 Boss「按伤害给奖励」的分档字段尚未进契约（当前固定发一份） | 内容线 | 🟡 |
 
 ---
+
+## 七·五、本轮顺手修掉的两个「档位方向」问题
+
+1. **赢的奖励比输的少**：provisional `arena.json` 里 `winDropId=9801`（coin30/silver3000）
+   小于 `loseDropId=9802`（coin60/silver6000）——打输比打赢拿得多。
+   **已改配置**（win↔lose 对调），**没动 shared-config**（drop 行是内容线的）。
+2. **赛季名次档方向反了**：`seasonRewardDropIds` 数组第 1 项 = 第 1 名，
+   而 9810 < 9811 < 9812（值递增）→ 第 1 名反而拿最小的一档。
+   **已把数组倒序**为 `[9812, 9811, 9810]`，并在契约里写明「drop 值要随名次递减」。
+   契约 §1.3 同时补了这两条约束，避免内容线再踩。
+
+另补：`POST /api/arena/settle`（cmd **1205**）原本只有服务层，现在 REST 端点也补上了，
+**默认关闭**（`game.ops.arena-settle-enabled=false`）——结算会给全服玩家发奖。
 
 ## 八、复现
 
@@ -169,3 +182,11 @@ mvn -B test -pl game-server -am -Dsurefire.excludedGroups= -Dsurefire.failIfNoSp
 
 > 测试连**真库**（本机 MySQL `sanguo`，root 空密码），会自己造新号。
 > `shared-config/version.json` 的 `sqlVersion` 现为 **19**（对应 V18+V19 两个迁移；不改则 Spring 上下文起不来）。
+
+## 九、本轮最终验收
+
+| 项 | 结果 |
+| --- | --- |
+| 全量回归 | **241 条，1 条失败**——失败的是 `BattleServiceIntegrationTest.secondWallNeedsMagic`（**已知假红**，见第六节；同一份代码同一配置，全绿与 3/3 全红都出现过） |
+| 新增/改动测试类 | 副本 16 + 塔 14 + 世界 Boss 13 + 每日任务/成就/签到 25 + 排行榜 15 + 邮件 13 + 擂台 6 = **102 条全绿** |
+| 提交 | `e055c35`（对齐 + cmd + 契约 + 排行榜/邮件）→ `7122b31`（403 证据补记）→ 本次（擂台 + 档位方向修正 + 运营开关） |
