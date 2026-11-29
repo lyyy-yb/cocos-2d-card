@@ -73,6 +73,14 @@ public class CommercialService {
     private final IdempotentCodec codec;
     private final CommercialConfig products;
 
+    /**
+     * 领取模板服务（首充 / 月卡每日 / 成长基金 / VIP 权益 / 限时礼包）。
+     *
+     * <p>发货链路用它做<b>首充自动发放</b>：本单是该账号首笔已支付订单时自动把首充权益发一次，
+     * 判重与手动领取共用 {@code commercial_claim} 表的同一行，所以自动发过的手动领只会拿到「已领取」。
+     */
+    private final CommercialClaimService claims;
+
     /** 启动属性：支付开关覆盖（留空 = 不覆盖，读 const）。 */
     private final String propertyEnabled;
 
@@ -89,6 +97,7 @@ public class CommercialService {
     public CommercialService(JdbcTemplate jdbc, SharedConfig config, SettleService settle,
                              IdempotentService idem, IdempotentCodec codec,
                              CommercialConfig products,
+                             CommercialClaimService claims,
                              @Value("${game.commercial.enabled:}") String propertyEnabled,
                              @Value("${game.commercial.mock-pay-enabled:false}")
                              boolean mockPayEnabledProperty) {
@@ -98,6 +107,7 @@ public class CommercialService {
         this.idem = idem;
         this.codec = codec;
         this.products = products;
+        this.claims = claims;
         this.propertyEnabled = propertyEnabled == null ? "" : propertyEnabled.trim();
         this.mockPayEnabledProperty = mockPayEnabledProperty;
     }
@@ -344,8 +354,10 @@ public class CommercialService {
             out.put("balances", balances);
             out.put("rewarded", true);
             out.put("replayed", false);
-            // 3) 类型专属效果：月卡 / VIP（首充与礼包只发奖励，不另建表）
-            out.putAll(applyEffects(playerId, serverIdOf(playerId), p));
+            // 3. 类型专属效果：月卡 / VIP（首充与礼包只发奖励，不另建表）
+            //    + 首充自动发放：本单是该账号首笔已支付订单时，把首充权益发一次
+            out.putAll(applyEffects(playerId, serverIdOf(playerId),
+                    longOf(order.get("account_id")), p, rid));
         } else {
             // 已经发过奖了：回放同一份业务结果，绝不二次发奖。余额给当前值——
             // 订单表没存当时的余额快照，还原不出原值，这里写死，别在别处假设它是原值。
@@ -509,9 +521,15 @@ public class CommercialService {
     /**
      * 发奖之后的类型专属效果。
      *
-     * @return 追加到响应里的效果信息（VIP 等级 / 月卡到期）
+     * @param playerId  玩家
+     * @param serverId  区服
+     * @param accountId 账号（首充按<b>账号</b>判，所以这里传账号而不是玩家）
+     * @param p         商品
+     * @param rid       触发本次发货的请求 id（写进资产流水）
+     * @return 追加到响应里的效果信息（VIP 等级 / 月卡到期 / 首充自动发放）
      */
-    private Map<String, Object> applyEffects(long playerId, long serverId, CommercialDef p) {
+    private Map<String, Object> applyEffects(long playerId, long serverId, long accountId,
+                                             CommercialDef p, String rid) {
         Map<String, Object> out = new LinkedHashMap<>();
         if (CommercialDef.TYPE_MONTH_CARD.equals(p.type())) {
             Map<String, Object> card = applyMonthCard(playerId, serverId, p);
@@ -520,6 +538,10 @@ public class CommercialService {
             Map<String, Object> vip = applyVip(playerId, serverId, p);
             out.putAll(vip);
         }
+        // 首充自动发放：本单是该账号的首笔已支付订单时发一次。
+        // 判重与手动领取共用 commercial_claim 表的同一行（A 主体 + FIRST_RECHARGE 键），
+        // 所以自动发过的，手动领取只会拿到「已领取」，反过来也一样——两头互斥。
+        out.putAll(claims.grantFirstRechargeIfFirstPaid(playerId, accountId, (int) serverId, rid));
         return out;
     }
 

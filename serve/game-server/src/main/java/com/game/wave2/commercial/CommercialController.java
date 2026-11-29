@@ -36,6 +36,7 @@ public class CommercialController {
 
     private final AuthService auth;
     private final CommercialService commercial;
+    private final CommercialClaimService claims;
 
     /**
      * 运营令牌（阶段 3 GM 系统前的过渡鉴权）：服务器 .env 注入 GAME_OPS_TOKEN。
@@ -44,9 +45,11 @@ public class CommercialController {
     @Value("${game.ops-token:}")
     private String opsToken;
 
-    public CommercialController(AuthService auth, CommercialService commercial) {
+    public CommercialController(AuthService auth, CommercialService commercial,
+                               CommercialClaimService claims) {
         this.auth = auth;
         this.commercial = commercial;
+        this.claims = claims;
     }
 
     /** 商品列表（含限购余量与奖励预览）。 */
@@ -113,6 +116,45 @@ public class CommercialController {
         AuthService.Session s = session(token);
         return ApiResponse.ok("", commercial.orders(s.playerId(),
                 limit == null ? 50 : limit, offset == null ? 0 : offset));
+    }
+
+    /**
+     * 我的领取权益清单。
+     *
+     * <p>每行给 {@code {template, refId, tier, dropId, scope, status, reason}}，
+     * {@code status} ∈ {@code CLAIMABLE / CLAIMED / LOCKED}；
+     * {@code LOCKED} 一定带中文原因（如「未持有有效月卡」「角色等级不足（需 10 级）」）。
+     *
+     * <p><b>不受支付总开关限制</b>：开关管的是「买」，不是「领已买的」。
+     * 开关关着时月卡玩家照样要能领每日礼包，否则就是收了钱不给货。
+     */
+    @GetMapping("/benefits")
+    public ApiResponse<Map<String, Object>> benefits(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token) {
+        AuthService.Session s = session(token);
+        return ApiResponse.ok("", claims.benefits(s.playerId()));
+    }
+
+    /**
+     * 领取一份权益。请求体 {@code {template, tier?, refId?, rid}}。
+     *
+     * <p><b>tier</b>：{@code FUND_TIER} 必填（要领哪一档）；{@code VIP_BENEFIT} 多档时用它指定
+     * 需要的那一档（值等于该档的 VIP 等级）；其它模板不需要。
+     * <p><b>refId</b>：可选，同一模板有多行时指定是哪一行（例如限时礼包的哪一期）。
+     *
+     * <p>同一个 rid 重放返回同一份结果（资产只发一次）；
+     * 换 rid 再领同一份权益会拿到「已领取」，<b>不会二次发奖</b>。
+     */
+    @PostMapping("/claim")
+    public ApiResponse<Map<String, Object>> claim(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = session(token);
+        String rid = rid(body);
+        String template = required(body, "template");
+        int tier = intOf(body, "tier", 0);
+        int refId = intOf(body, "refId", 0);
+        return ApiResponse.ok(rid, claims.claim(s.playerId(), template, tier, refId, rid));
     }
 
     // ---------------------------------------------------------------- 内部
