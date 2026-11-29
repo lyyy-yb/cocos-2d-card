@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-29T08:29:06.678Z",
+  "checkedAt": "2026-11-29T09:23:11.639Z",
   "ok": true,
   "results": [
     {
@@ -7,7 +7,7 @@
       "script": "lab/runners/checksum/checksum-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 642,
+      "durationMs": 279,
       "tail": [
         "[checksum] OK   win-v1.json BR_DUMP_0",
         "[checksum] 跨语言对拍 status=0",
@@ -19,7 +19,7 @@
       "script": "lab/runners/negative/negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 284,
+      "durationMs": 120,
       "tail": [
         "[negative] OK   字段顺序反转",
         "[negative] OK   原样本仍然通过",
@@ -31,7 +31,7 @@
       "script": "lab/runners/parity/parity-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 542,
+      "durationMs": 290,
       "tail": [
         "[parity] OK   1014 AUTH_LOGOUT",
         "[parity] OK   50100 REST-only cmd 走 WS 必须 50100",
@@ -43,7 +43,7 @@
       "script": "lab/runners/replay/replay-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 1651,
+      "durationMs": 129,
       "tail": [
         "[replay] OK   wave1-world-boss-v2.json checksumOk=true skillCasts=13 end=true v2",
         "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
@@ -55,9 +55,9 @@
       "script": "lab/runners/performance/performance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 409,
+      "durationMs": 166,
       "tail": [
-        "[performance] checksum avg=0.0812ms p95=0.2576ms n=550",
+        "[performance] checksum avg=0.0851ms p95=0.2284ms n=550",
         "[performance] 客户端数据 verdict=FAIL:fps,p95FrameMs；服务端 bench 文件=0",
         "[performance] 报告 lab\\reports\\latest\\performance.json"
       ]
@@ -67,7 +67,7 @@
       "script": "lab/runners/release/release-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 827,
+      "durationMs": 201,
       "tail": [
         "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
         "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",
@@ -79,7 +79,7 @@
       "script": "lab/runners/wave1-balance/wave1-balance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 175,
+      "durationMs": 81,
       "tail": [
         "[wave1-balance] OK   Boss 3 阶段数",
         "[wave1-balance] OK   Boss 3 阶段阈值递减",
@@ -91,7 +91,7 @@
       "script": "lab/runners/check-wave2-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 121,
+      "durationMs": 78,
       "tail": [
         "[波2内容][OK] arena 1 / mail 3 / rank 4，term 类型、drop 引用、赛季与机器人参数全部通过"
       ]
@@ -101,7 +101,7 @@
       "script": "lab/runners/wave2-negative/wave2-negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 115,
+      "durationMs": 83,
       "tail": [
         "[wave2-negative] OK   mail.claim.replay 契约级用例通过",
         "[wave2-negative] OK   rank.season.reset 契约级用例通过",
@@ -113,7 +113,7 @@
       "script": "lab/runners/check-wave2b-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 156,
+      "durationMs": 83,
       "tail": [
         "[波2b] OK   赛季奖励档位 drop 对齐",
         "[波2b] OK   赛季奖励档位词条可解析",

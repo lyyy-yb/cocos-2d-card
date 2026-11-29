@@ -62,6 +62,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest(properties = {
         "game.ops-token=" + MailOpsTokenFixtures.OPS_TOKEN,
+        // 发信是双层门：运营令牌（本类测的）+ 运营开关（2a-wave2 加，默认关）。
+        // 本类要验"令牌对了就放行"，开关必须显式打开，否则正确令牌也会被 FEATURE_LOCKED 拦下。
+        "game.ops.mail-send-enabled=true",
         "game.config-dir=../../shared-config"})
 @ActiveProfiles("db")
 @AutoConfigureMockMvc
