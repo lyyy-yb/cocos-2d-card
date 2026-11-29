@@ -7,6 +7,7 @@ import { protoWs } from '../net/ProtoWsTransport';
 import { LobbyView } from './LobbyView';
 import { BattleView } from './BattleView';
 import { TaskView } from './TaskView';
+import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
 import { preloadSkin } from './framework/UISkin';
@@ -167,6 +168,18 @@ export class App {
             cache: 'none',
             build: (root, params) => {
                 const v = new TaskView();
+                v.attachRoot(root);
+                v.bindSkeleton();
+                v.init(params);
+                return v;
+            },
+        });
+        uiManager.register('card-detail', {
+            layer: 'full',
+            cache: 'none',
+            modal: true,
+            build: (root, params) => {
+                const v = new CardDetailView();
                 v.attachRoot(root);
                 v.bindSkeleton();
                 v.init(params);
