@@ -6,18 +6,18 @@
 
 | 项 | 值 |
 |---|---|
-| 资产槽位总数 | 250 |
+| 资产槽位总数 | 460 |
 | 其中占位图 | 0 |
-| 正式美术 | 250 |
+| 正式美术 | 460 |
 | 缺失资源 | 0 |
-| 资源总体积 | 12.24MB |
+| 资源总体积 | 4.91MB |
 
 ## 分 bundle
 
 | bundle | 文件数 | 体积 | 预算 | 占用 |
 |---|---|---|---|---|
-| role | 99 | 6.65MB | 8.00MB | 83.12% |
-| skill | 156 | 5.59MB | 8.00MB | 69.88% |
+| role | 189 | 2.83MB | 8.00MB | 35.35% |
+| skill | 276 | 2.08MB | 8.00MB | 26.01% |
 
 ## 各 bundle 最大的 10 个文件
 
@@ -25,31 +25,31 @@
 
 | 文件 | 体积 |
 |---|---|
-| role/80014/battle.png | 115.3KB |
-| role/10008/battle.png | 115.1KB |
-| role/80016/battle.png | 111.1KB |
-| role/10004/battle.png | 110.3KB |
-| role/80003/battle.png | 110.2KB |
-| role/10002/battle.png | 110.0KB |
-| role/80013/battle.png | 109.1KB |
-| role/80004/battle.png | 108.6KB |
-| role/10003/battle.png | 107.9KB |
-| role/80005/battle.png | 107.4KB |
+| role/10008/battle.png | 29.0KB |
+| role/10022/battle.png | 28.3KB |
+| role/10028/battle.png | 27.3KB |
+| role/10037/battle.png | 26.4KB |
+| role/10017/battle.png | 26.3KB |
+| role/80003/battle.png | 25.5KB |
+| role/80014/battle.png | 25.3KB |
+| role/10004/battle.png | 25.2KB |
+| role/10013/battle.png | 25.0KB |
+| role/80013/battle.png | 24.9KB |
 
 ### skill
 
 | 文件 | 体积 |
 |---|---|
-| skill/20201/effect.png | 78.5KB |
-| skill/21021/effect.png | 77.9KB |
-| skill/20001/effect.png | 77.3KB |
-| skill/20131/effect.png | 71.5KB |
-| skill/20133/effect.png | 70.9KB |
-| skill/20003/effect.png | 70.1KB |
-| skill/21025/effect.png | 70.0KB |
-| skill/21027/effect.png | 68.2KB |
-| skill/21020/effect.png | 67.1KB |
-| skill/21028/effect.png | 67.1KB |
+| skill/20001/effect.png | 18.4KB |
+| skill/20360/effect.png | 17.1KB |
+| skill/20329/effect.png | 16.2KB |
+| skill/20349/effect.png | 15.5KB |
+| skill/20003/effect.png | 15.3KB |
+| skill/21025/effect.png | 15.2KB |
+| skill/20354/effect.png | 15.0KB |
+| skill/20338/effect.png | 14.8KB |
+| skill/20337/effect.png | 14.6KB |
+| skill/21021/effect.png | 14.5KB |
 
 ## 缺失清单
 

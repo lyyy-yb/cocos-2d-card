@@ -1,9 +1,10 @@
 {
   "table": "stage-plan",
-  "status": "PROPOSAL_AWAITING_MINIMAX_BATTLEMODE",
-  "note": "主线 5~10 章规划草案。第 3/4 道墙为 703/1003（第 2 道墙 403 不动），需 MiniMax 在 2a-wave3 扩展 BattleMode 后对齐再进 stage.json。推荐战力由 lab/tools/StagePowerProbe.java 现算。",
+  "status": "LANDED_IN_WAVE3B",
+  "note": "主线 5~10 章已按 MiniMax 偶数章末关口径进 stage.json；墙为 603/803/1003（原草案 703 降级为普通关）。掉落号段按现网规律重排为 5001/6001/7001/8001/5101/5201，详见 doc/contracts/wave3b-mainline-walls.md。",
   "proposedWallStages": [
-    703,
+    603,
+    803,
     1003
   ],
   "rows": [

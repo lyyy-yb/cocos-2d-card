@@ -100,6 +100,36 @@
         "portrait": "person_510",
         "placeholder": true
       }
-    }
+    },
+    { "id": 511, "nameTerm": 10011, "alignment": "雄", "bioTerm": 40015, "art": { "portrait": "person_511", "placeholder": true } },
+    { "id": 512, "nameTerm": 10012, "alignment": "雄", "bioTerm": 40016, "art": { "portrait": "person_512", "placeholder": true } },
+    { "id": 513, "nameTerm": 10013, "alignment": "雄", "bioTerm": 40017, "art": { "portrait": "person_513", "placeholder": true } },
+    { "id": 514, "nameTerm": 10014, "alignment": "万人敌", "bioTerm": 40018, "art": { "portrait": "person_514", "placeholder": true } },
+    { "id": 515, "nameTerm": 10015, "alignment": "万人敌", "bioTerm": 40019, "art": { "portrait": "person_515", "placeholder": true } },
+    { "id": 516, "nameTerm": 10016, "alignment": "万人敌", "bioTerm": 40020, "art": { "portrait": "person_516", "placeholder": true } },
+    { "id": 517, "nameTerm": 10017, "alignment": "万人敌", "bioTerm": 40021, "art": { "portrait": "person_517", "placeholder": true } },
+    { "id": 518, "nameTerm": 10018, "alignment": "卧龙", "bioTerm": 40022, "art": { "portrait": "person_518", "placeholder": true } },
+    { "id": 519, "nameTerm": 10019, "alignment": "卧龙", "bioTerm": 40023, "art": { "portrait": "person_519", "placeholder": true } },
+    { "id": 520, "nameTerm": 10020, "alignment": "隐忍", "bioTerm": 40024, "art": { "portrait": "person_520", "placeholder": true } },
+    { "id": 521, "nameTerm": 10021, "alignment": "飞将", "bioTerm": 40025, "art": { "portrait": "person_521", "placeholder": true } },
+    { "id": 522, "nameTerm": 10022, "alignment": "飞将", "bioTerm": 40026, "art": { "portrait": "person_522", "placeholder": true } },
+    { "id": 523, "nameTerm": 10023, "alignment": "卧龙", "bioTerm": 40027, "art": { "portrait": "person_523", "placeholder": true } },
+    { "id": 524, "nameTerm": 10024, "alignment": "万人敌", "bioTerm": 40028, "art": { "portrait": "person_524", "placeholder": true } },
+    { "id": 525, "nameTerm": 10025, "alignment": "卧龙", "bioTerm": 40029, "art": { "portrait": "person_525", "placeholder": true } },
+    { "id": 526, "nameTerm": 10026, "alignment": "硬骨", "bioTerm": 40030, "art": { "portrait": "person_526", "placeholder": true } },
+    { "id": 527, "nameTerm": 10027, "alignment": "万人敌", "bioTerm": 40031, "art": { "portrait": "person_527", "placeholder": true } },
+    { "id": 528, "nameTerm": 10028, "alignment": "飞将", "bioTerm": 40032, "art": { "portrait": "person_528", "placeholder": true } },
+    { "id": 529, "nameTerm": 10029, "alignment": "闭月", "bioTerm": 40033, "art": { "portrait": "person_529", "placeholder": true } },
+    { "id": 530, "nameTerm": 10030, "alignment": "神医", "bioTerm": 40034, "art": { "portrait": "person_530", "placeholder": true } },
+    { "id": 531, "nameTerm": 10031, "alignment": "闭月", "bioTerm": 40035, "art": { "portrait": "person_531", "placeholder": true } },
+    { "id": 532, "nameTerm": 10032, "alignment": "闭月", "bioTerm": 40036, "art": { "portrait": "person_532", "placeholder": true } },
+    { "id": 533, "nameTerm": 10033, "alignment": "硬骨", "bioTerm": 40037, "art": { "portrait": "person_533", "placeholder": true } },
+    { "id": 534, "nameTerm": 10034, "alignment": "硬骨", "bioTerm": 40038, "art": { "portrait": "person_534", "placeholder": true } },
+    { "id": 535, "nameTerm": 10035, "alignment": "硬骨", "bioTerm": 40039, "art": { "portrait": "person_535", "placeholder": true } },
+    { "id": 536, "nameTerm": 10036, "alignment": "万人敌", "bioTerm": 40040, "art": { "portrait": "person_536", "placeholder": true } },
+    { "id": 537, "nameTerm": 10037, "alignment": "飞将", "bioTerm": 40041, "art": { "portrait": "person_537", "placeholder": true } },
+    { "id": 538, "nameTerm": 10038, "alignment": "硬骨", "bioTerm": 40042, "art": { "portrait": "person_538", "placeholder": true } },
+    { "id": 539, "nameTerm": 10039, "alignment": "硬骨", "bioTerm": 40043, "art": { "portrait": "person_539", "placeholder": true } },
+    { "id": 540, "nameTerm": 10040, "alignment": "卧龙", "bioTerm": 40044, "art": { "portrait": "person_540", "placeholder": true } }
   ]
 }

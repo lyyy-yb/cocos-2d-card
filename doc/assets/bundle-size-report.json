@@ -1,112 +1,112 @@
 {
   "bundles": {
     "role": {
-      "bytes": 6972872,
-      "size": "6.65MB",
+      "bytes": 2965154,
+      "size": "2.83MB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 83.12,
-      "fileCount": 99,
+      "usage": 35.35,
+      "fileCount": 189,
       "largest": [
         {
-          "path": "role/80014/battle.png",
-          "bytes": 118078
-        },
-        {
           "path": "role/10008/battle.png",
-          "bytes": 117904
+          "bytes": 29685
         },
         {
-          "path": "role/80016/battle.png",
-          "bytes": 113763
+          "path": "role/10022/battle.png",
+          "bytes": 29006
         },
         {
-          "path": "role/10004/battle.png",
-          "bytes": 112904
+          "path": "role/10028/battle.png",
+          "bytes": 27994
+        },
+        {
+          "path": "role/10037/battle.png",
+          "bytes": 27009
+        },
+        {
+          "path": "role/10017/battle.png",
+          "bytes": 26980
         },
         {
           "path": "role/80003/battle.png",
-          "bytes": 112881
+          "bytes": 26159
         },
         {
-          "path": "role/10002/battle.png",
-          "bytes": 112687
+          "path": "role/80014/battle.png",
+          "bytes": 25901
+        },
+        {
+          "path": "role/10004/battle.png",
+          "bytes": 25844
+        },
+        {
+          "path": "role/10013/battle.png",
+          "bytes": 25572
         },
         {
           "path": "role/80013/battle.png",
-          "bytes": 111732
-        },
-        {
-          "path": "role/80004/battle.png",
-          "bytes": 111164
-        },
-        {
-          "path": "role/10003/battle.png",
-          "bytes": 110506
-        },
-        {
-          "path": "role/80005/battle.png",
-          "bytes": 110003
+          "bytes": 25536
         }
       ]
     },
     "skill": {
-      "bytes": 5861602,
-      "size": "5.59MB",
+      "bytes": 2182014,
+      "size": "2.08MB",
       "budget": 8388608,
       "budgetSize": "8.00MB",
-      "usage": 69.88,
-      "fileCount": 156,
+      "usage": 26.01,
+      "fileCount": 276,
       "largest": [
         {
-          "path": "skill/20201/effect.png",
-          "bytes": 80373
-        },
-        {
-          "path": "skill/21021/effect.png",
-          "bytes": 79801
-        },
-        {
           "path": "skill/20001/effect.png",
-          "bytes": 79199
+          "bytes": 18864
         },
         {
-          "path": "skill/20131/effect.png",
-          "bytes": 73173
+          "path": "skill/20360/effect.png",
+          "bytes": 17513
         },
         {
-          "path": "skill/20133/effect.png",
-          "bytes": 72589
+          "path": "skill/20329/effect.png",
+          "bytes": 16563
+        },
+        {
+          "path": "skill/20349/effect.png",
+          "bytes": 15839
         },
         {
           "path": "skill/20003/effect.png",
-          "bytes": 71796
+          "bytes": 15635
         },
         {
           "path": "skill/21025/effect.png",
-          "bytes": 71637
+          "bytes": 15560
         },
         {
-          "path": "skill/21027/effect.png",
-          "bytes": 69867
+          "path": "skill/20354/effect.png",
+          "bytes": 15334
         },
         {
-          "path": "skill/21020/effect.png",
-          "bytes": 68758
+          "path": "skill/20338/effect.png",
+          "bytes": 15159
         },
         {
-          "path": "skill/21028/effect.png",
-          "bytes": 68678
+          "path": "skill/20337/effect.png",
+          "bytes": 14997
+        },
+        {
+          "path": "skill/21021/effect.png",
+          "bytes": 14810
         }
       ]
     }
   },
-  "totalBytes": 12834474,
-  "totalSize": "12.24MB",
+  "totalBytes": 5147168,
+  "totalSize": "4.91MB",
   "slots": {
-    "total": 250,
+    "total": 460,
     "placeholder": 0,
-    "real": 250
+    "real": 460
   },
   "missing": []
 }

@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-29T10:42:09.115Z",
+  "checkedAt": "2026-11-29T11:52:03.622Z",
   "kind": "wave2b-content-gaps",
-  "ok": false,
+  "ok": true,
   "cases": [
     {
       "name": "dungeon 101 配 exp",
@@ -281,12 +281,17 @@
     {
       "name": "装备启用状态合法",
       "ok": true,
-      "detail": "status=PENDING_SERVER_REGISTRY"
+      "detail": "status=ENABLE_EQUIP_DROPS"
     },
     {
-      "name": "正式 drop.json 未启用品道具键（PENDING）",
-      "ok": false,
-      "detail": "启用前 ConfigValidator 只认货币"
+      "name": "正式 drop 9213~9218 逐行等于草案（ENABLED）",
+      "ok": true,
+      "detail": "切换前必须经 config-excel/drop.xlsx → ExportMain 写回"
+    },
+    {
+      "name": "启用后非装备行仍只含货币",
+      "ok": true,
+      "detail": "防止误放开其他行"
     },
     {
       "name": "机器人档位覆盖全部 botTier",

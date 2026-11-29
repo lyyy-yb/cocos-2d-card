@@ -1,7 +1,7 @@
 {
   "table": "wave3-id-ranges",
-  "status": "RESERVED_ONLY",
-  "note": "只申请号段，不改权威表。roleId 10011~10040 / personId 511~540 / skillId 20301~20360；词条 NAME 10011~10040、BIO 40015~40044、SKILL_NAME 20047~20106、SKILL_DESC 30047~30106 均为当前 term.json 未占用号段。视觉签名已同步扩至 doc/assets/ART-STYLE.md §5.2/§5.3 与 tools/asset-pipeline/art-signatures.cjs。",
+  "status": "LANDED_IN_WAVE3B",
+  "note": "30 卡 10011~10040 / person 511~540 / 60 技能 20301~20360 已在 2c-wave3b 落 role/person/skill/buff 权威表；号段与视觉签名保持不变。",
   "roleRanges": {
     "roleId": [
       10011,
