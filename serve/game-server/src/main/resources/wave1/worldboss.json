@@ -1,0 +1,16 @@
+{
+  "table": "worldboss",
+  "note": "波 1 provisional 表：内容线出 shared-config/worldboss.json 即覆盖本表。胜负按伤害排名（WIN_DAMAGE_RANK），不打输赢只打伤害。",
+  "weeklyAttempts": 3,
+  "maxRounds": 30,
+  "bosses": [
+    {
+      "bossId": 1,
+      "name": "乱世巨兽",
+      "weeklyAttempts": 3,
+      "maxRounds": 30,
+      "rewards": [{"key": "silver", "count": 500}],
+      "enemies": [{"slot": 4, "roleId": 10008, "level": 3}]
+    }
+  ]
+}

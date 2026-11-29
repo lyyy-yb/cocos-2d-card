@@ -1,0 +1,77 @@
+package com.game.wave1;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+/**
+ * 波 1 玩法的配置读取。
+ *
+ * <p>配置来源分两层：
+ * <ol>
+ *   <li><b>shared-config 目录下的同名文件</b>——内容线的权威表，优先；</li>
+ *   <li><b>jar 内置的 provisional 表</b>（类路径 {@code wave1/}）——内容线的表还没落位时兜底。</li>
+ * </ol>
+ *
+ * <p>为什么要有兜底层：数值归内容线，服务端只消费。
+ * 内容线的表没到位时服务端也得能起来、能跑测试——
+ * 但 provisional 只是占位，上线前必须由内容线的同名文件覆盖。
+ *
+ * <p>各玩法自己定义 record 形状，本类只负责「把文件读成那个形状」，
+ * 不在这里堆一堆 getter——那是把四份配置塞进一个类里的开始。
+ */
+@Component
+public class Wave1Config {
+
+    private final Path configDir;
+    private final ObjectMapper json;
+
+    /**
+     * @param configDir shared-config 目录（相对进程工作目录或绝对路径）
+     * @param json      Spring 配好的 Jackson
+     */
+    public Wave1Config(@Value("${game.config-dir:../shared-config}") String configDir, ObjectMapper json) {
+        this.configDir = Path.of(configDir);
+        this.json = json;
+    }
+
+    /**
+     * 读一个玩法配置：shared-config 优先，否则读 jar 内 provisional。
+     *
+     * @param name 文件名（不含扩展名），如 dungeon / tower / worldboss
+     * @param type 目标形状，由调用方自己的 record 定义
+     * @param <T>  目标类型
+     * @return 解析后的配置对象
+     */
+    public <T> T read(String name, Class<T> type) {
+        Path p = configDir.resolve(name + ".json");
+        try {
+            if (Files.exists(p)) {
+                return json.readValue(p.toFile(), type);
+            }
+            try (InputStream in = getClass().getClassLoader()
+                    .getResourceAsStream("wave1/" + name + ".json")) {
+                if (in == null) {
+                    throw new IllegalStateException(
+                            "找不到玩法配置：" + name + ".json（shared-config 与内置 provisional 都没有）");
+                }
+                return json.readValue(in, type);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("读玩法配置失败：" + name + ".json", e);
+        }
+    }
+
+    /**
+     * 当前配置目录（给日志与报告用）。
+     *
+     * @return 配置目录路径
+     */
+    public String configDir() {
+        return configDir.toString();
+    }
+}

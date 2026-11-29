@@ -1,0 +1,27 @@
+{
+  "table": "achievement",
+  "note": "波 1 provisional 表：内容线出 shared-config/achievement.json 即覆盖本表。type 三选一：LEVEL（等级）、TOTAL_BATTLE（累计战斗次数）、STAGE_CLEAR（累计通关关卡数）。",
+  "achievements": [
+    {
+      "id": 1,
+      "name": "初露锋芒",
+      "type": "LEVEL",
+      "target": 5,
+      "rewards": [{"key": "silver", "count": 500}]
+    },
+    {
+      "id": 2,
+      "name": "百战之身",
+      "type": "TOTAL_BATTLE",
+      "target": 20,
+      "rewards": [{"key": "coin", "count": 50}]
+    },
+    {
+      "id": 3,
+      "name": "推进者",
+      "type": "STAGE_CLEAR",
+      "target": 10,
+      "rewards": [{"key": "silver", "count": 1000}]
+    }
+  ]
+}

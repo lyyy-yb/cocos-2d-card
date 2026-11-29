@@ -1,0 +1,54 @@
+{
+  "table": "dungeon",
+  "note": "波 1 provisional 表：内容线出 shared-config/dungeon.json 即覆盖本表（字段同名同义）。",
+  "modes": [
+    {
+      "modeId": 2,
+      "key": "EXP",
+      "name": "经验副本",
+      "dailyLimit": 3,
+      "staminaCost": 5,
+      "maxRounds": 30,
+      "levels": [
+        {
+          "level": 1,
+          "exp": 50,
+          "rewards": [{"key": "silver", "count": 200}],
+          "enemies": [{"slot": 1, "roleId": 10001, "level": 3}]
+        }
+      ]
+    },
+    {
+      "modeId": 3,
+      "key": "GOLD",
+      "name": "金币副本",
+      "dailyLimit": 3,
+      "staminaCost": 5,
+      "maxRounds": 30,
+      "levels": [
+        {
+          "level": 1,
+          "exp": 0,
+          "rewards": [{"key": "silver", "count": 500}],
+          "enemies": [{"slot": 1, "roleId": 10002, "level": 3}]
+        }
+      ]
+    },
+    {
+      "modeId": 4,
+      "key": "EQUIP",
+      "name": "装备副本",
+      "dailyLimit": 2,
+      "staminaCost": 8,
+      "maxRounds": 30,
+      "levels": [
+        {
+          "level": 1,
+          "exp": 0,
+          "rewards": [{"key": "silver", "count": 100}, {"key": "equip_sword_1", "count": 1}],
+          "enemies": [{"slot": 1, "roleId": 10003, "level": 3}]
+        }
+      ]
+    }
+  ]
+}
