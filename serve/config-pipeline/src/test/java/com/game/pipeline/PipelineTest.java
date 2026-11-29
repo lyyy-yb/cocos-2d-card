@@ -180,8 +180,10 @@ class PipelineTest {
             Path xlsx = tmp.resolve(table + ".xlsx");
             ExcelWriter.write(xlsx, table, existing.rows());
             TableData data = ExcelReader.read(xlsx, table);
+            // 带上逐行排版标志：跟 ExportMain 的真实导出路径保持一致，
+            // 表内混排（部分行紧凑、部分行展开）也要逐字节保真。
             String rendered = JsonTableWriter.write(table, data.values(),
-                    existing.compactRows(), existing.newline());
+                    existing.compactRows(), existing.newline(), existing.rowCompact());
             assertArrayEquals(original, rendered.getBytes(StandardCharsets.UTF_8),
                     table + " 表的 round-trip 不是逐字节等价：" + firstDiff(original,
                             rendered.getBytes(StandardCharsets.UTF_8)));

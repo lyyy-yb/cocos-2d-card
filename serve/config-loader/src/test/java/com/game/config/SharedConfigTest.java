@@ -44,11 +44,11 @@ class SharedConfigTest {
         SharedConfig cfg = load();
 
         assertFalse(cfg.configVersion().isBlank(), "configVersion 不能为空");
-        // role.json 里现在是 10 张武将卡 + 4 行君主模板。两者不能混为一谈：
+        // role.json 里现在是 40 张武将卡（MVP 10 + 波 3 内容扩容 30）+ 4 行君主模板。两者不能混为一谈：
         // 君主模板不进卡池，但它同样是"角色定义"，所以断言要分开数。
         long heroes = cfg.roles().values().stream().filter(RoleDef::isHero).count();
         long lords = cfg.roles().values().stream().filter(RoleDef::isLord).count();
-        assertEquals(10, heroes, "MVP 首批武将卡数量应为 10");
+        assertEquals(40, heroes, "武将卡数量应为 40（MVP 10 + 波 3 扩容 30）");
         assertEquals(4, lords, "君主模板必须四职业各一行，共 4 行");
         assertFalse(cfg.skills().isEmpty());
         assertFalse(cfg.buffs().isEmpty());
@@ -1220,7 +1220,9 @@ class SharedConfigTest {
     void stageOrder() {
         SharedConfig cfg = load();
         List<StageDef> order = cfg.stagesInOrder();
-        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403),
+        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403,
+                        501, 502, 503, 601, 602, 603, 701, 702, 703, 801, 802, 803, 901, 902, 903,
+                        1001, 1002, 1003),
                 order.stream().map(StageDef::id).toList());
         assertEquals(null, cfg.previousStage(101));
         assertEquals(102, cfg.previousStage(103).id());

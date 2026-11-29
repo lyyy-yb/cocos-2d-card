@@ -62,7 +62,7 @@ class ContentV1Test {
     @DisplayName("全部技能显式写 energyCost=0，不再依赖 Java 缺省值")
     void energyCostIsExplicitZero() {
         SharedConfig cfg = new ConfigLoader().load(CONFIG_DIR);
-        assertEquals(79, cfg.skills().size(), "阶段 1 技能 ID 数量发生变化");
+        assertEquals(139, cfg.skills().size(), "技能 ID 数量变化（内容线扩容后应同步更新）");
         for (SkillDef s : cfg.skills().values()) {
             assertNotNull(s.energyCost(), "skill id=" + s.id() + " 没有显式 energyCost");
             assertEquals(0, s.energyCost().intValue(),
@@ -85,10 +85,10 @@ class ContentV1Test {
     }
 
     @Test
-    @DisplayName("32 个武将的属性 / 阵营 / 职业 / 稀有度齐全，且稀有度即初始星级")
+    @DisplayName("武将属性/阵营/职业/稀有度齐全（MVP 32 + 波 3 扩容 30），稀有度即初始星级")
     void roleContentIsComplete() {
         SharedConfig cfg = new ConfigLoader().load(CONFIG_DIR);
-        assertEquals(32, cfg.roles().size(), "阶段 1 武将 ID 数量发生变化");
+        assertEquals(62, cfg.roles().size(), "武将 ID 数量变化（内容线扩容后应同步更新）");
         for (var role : cfg.roles().values()) {
             assertTrue(RoleDefProbe.campValid(role.camp()), "非法阵营：" + role.camp());
             assertTrue(RoleDefProbe.professionValid(role.profession()), "非法职业：" + role.profession());

@@ -45,7 +45,7 @@ class SkillAssemblerIntegrationTest {
         Map<Integer, SkillSpec> specs = assembler.assemble();
         assertEquals(config.skills().size(), specs.size(),
                 "有技能没转换过来——通常意味着某个字段不认识却被悄悄放过了");
-        assertEquals(79, specs.size(), "skill.json 行数变了，同步更新断言");
+        assertEquals(139, specs.size(), "skill.json 行数变了，同步更新断言");
         assertNotEquals(0L, specs.get(20001).id);
     }
 
@@ -293,7 +293,7 @@ class SkillAssemblerIntegrationTest {
         Map<Integer, BuffSpec> specs = assembler.assembleBuffs();
 
         assertEquals(config.buffs().size(), specs.size());
-        assertEquals(37, specs.size(), "buff.json 行数变了，同步更新断言");
+        assertEquals(67, specs.size(), "buff.json 行数变了，同步更新断言");
         for (BuffSpec b : specs.values()) {
             assertTrue(com.game.sim.BuffSpec.ATTRS.contains(b.attr),
                     "attr 逃出了白名单: " + b.attr);
