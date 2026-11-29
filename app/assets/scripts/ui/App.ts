@@ -125,6 +125,11 @@ export class App {
         button(this.root, '确定', 300, 90, 0, -400, async () => {
             try {
                 const r = await GameApi.initLord(profession, camp);
+                // 建号后 WS 必须重连：登录时连上的 session 绑定的是"未初始化玩家"，
+                // 之后走 WS 的调用（guide/profile/formation…）会被服务端 40400 拒绝。
+                // 本地真实服务端 E2E 抓到的（Fake Gateway 无 session 概念测不出来）。
+                protoWs.close();
+                void protoWs.connect().catch((e) => console.warn('[App] 建号后 WS 重连失败，继续 HTTP', e));
                 // 新号默认阵容：初始卡站前排中路，君主站中排中路——不布阵就开不了打，
                 // 而新手第一步就要求手动布阵会直接卡死在引导前
                 const slots: (number | string | null)[] = [null, r.linkedCardUid, null, null, 'LORD', null, null, null, null];

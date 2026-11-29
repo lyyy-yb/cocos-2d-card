@@ -8,7 +8,6 @@ import { uiManager } from './framework/UIManager';
 import { skinBackground, skinNode } from './framework/UISkin';
 import { DungeonView } from './DungeonView';
 import { TowerView, WorldBossView } from './TowerBossView';
-import { uiManager } from './framework/UIManager';
 import { wrap } from './PlotScreen';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
 import { button, CampColor, clear, fillRect, label, make, Palette, rect } from './Ui';
@@ -161,7 +160,10 @@ export class LobbyView extends UIBase {
             const x = -240 + i * 160;
             const chip = rect(this.body, 140, 64, this.stageSub === code ? Palette.gold : Palette.panelLight, x, 420, `chip:${code}`);
             label(chip, name, 26, this.stageSub === code ? Palette.bg : Palette.text);
-            chip.on(Node.EventType.TOUCH_END, () => { this.stageSub = code as typeof this.stageSub; this.show('stage'); });
+            chip.on(Node.EventType.TOUCH_END, () => {
+                console.log('[LobbyView] chip click', code, '→', this.stageSub);
+                this.stageSub = code as typeof this.stageSub; this.show('stage');
+            });
         }
         if (this.stageSub !== 'main') {
             // 波 1 玩法页：真实接口（REST），挑战统一走 BattleView

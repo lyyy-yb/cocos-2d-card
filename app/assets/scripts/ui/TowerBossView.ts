@@ -30,9 +30,11 @@ export class TowerView {
         label(card, `今日 ${info.todayAttempts}/${info.dailyAttemptLimit} 次 · 已通 ${info.clearedFloors} 层`, 20, Palette.dim, 0, -70);
         const can = info.todayAttempts < info.dailyAttemptLimit && !info.allCleared;
         const b = button(card, info.allCleared ? '已全部通关' : '挑战本层', 300, 84, 0, -140, async () => {
+            console.log('[TowerView] 挑战点击 can=', can);
             if (!can) { uiManager.toast(info.allCleared ? '塔已通关' : '今日次数已用完'); return; }
+            console.log('[TowerView] 调 towerChallenge');
             try {
-                const r: TowerChallenge = await wave1Api.towerChallenge();
+                const r: TowerChallenge = await wave1Api.towerChallenge(info.currentFloor);
                 this.onChallenge(toChallengeResult(r));
             } catch (e) {
                 uiManager.toast((e as Error).message);
@@ -66,7 +68,10 @@ export class WorldBossView {
             label(card, `Lv${b.level} · HP ${shortNum(b.hp)}`, 18, Palette.text, -230, -4);
             label(card, `开放 周${b.openDays.map((d) => dayNames[d]).join('/')} · 本周 ${b.attempts}/${b.weeklyAttempts} 次`, 16,
                 b.open ? Palette.dim : Palette.accent, -230, -34);
-            label(card, `我的伤害 ${shortNum(b.totalDamage)}${b.rank ? ` · 排名 ${b.rank}` : ''}`, 18, Palette.text, 80, -4);
+            // 未挑战过时服务端不下发 totalDamage/rank，客户端兜 0
+            const dmg = b.totalDamage ?? 0;
+            const rank = b.rank ?? 0;
+            label(card, `我的伤害 ${shortNum(dmg)}${rank ? ` · 排名 ${rank}` : ''}`, 18, Palette.text, 80, -4);
             const btn = button(card, b.open ? (b.remainingAttempts > 0 ? '挑战' : '次数用完') : '未开放', 150, 70, 230, 0, async () => {
                 if (!b.open || b.remainingAttempts <= 0) { return; }
                 try {

@@ -47,7 +47,7 @@ export interface WorldBoss {
     bossId: number; nameTerm: number; descTerm: number; roleId: number; level: number;
     hp: number; atk: number; def: number; openDays: number[]; open: boolean;
     modeId: number; maxRounds: number; weeklyAttempts: number; attempts: number;
-    remainingAttempts: number; totalDamage: number; bestDamage: number; rank: number | null;
+    remainingAttempts: number; totalDamage?: number; bestDamage?: number; rank?: number | null;
     rewards: Reward[]; rankRewards: Reward[]; bossPhases: { hpPctBelow: number; buffId: number }[];
     participateDropId: number;
 }
@@ -80,11 +80,13 @@ const rid = (): string => nextRid();
 
 export const wave1Api = {
     dungeonList: (): Promise<DungeonList> => HttpClient.get<DungeonList>('/api/dungeon/list'),
-    dungeonChallenge: (dungeonId: number): Promise<DungeonChallenge> =>
-        HttpClient.post<DungeonChallenge>('/api/dungeon/challenge', { rid: rid(), dungeonId }),
+    /** 副本挑战按 {modeId, level}（服务端 requireInt 口径；不是 dungeonId——本地 E2E 核对）。 */
+    dungeonChallenge: (modeId: number, level: number): Promise<DungeonChallenge> =>
+        HttpClient.post<DungeonChallenge>('/api/dungeon/challenge', { rid: rid(), modeId, level }),
     towerInfo: (): Promise<TowerInfo> => HttpClient.get<TowerInfo>('/api/tower/info'),
-    towerChallenge: (): Promise<TowerChallenge> =>
-        HttpClient.post<TowerChallenge>('/api/tower/challenge', { rid: rid() }),
+    /** 塔挑战必须带 floor（服务端 requireInt(body,"floor")——本地真实 E2E 抓到的契约缺口）。 */
+    towerChallenge: (floor: number): Promise<TowerChallenge> =>
+        HttpClient.post<TowerChallenge>('/api/tower/challenge', { rid: rid(), floor }),
     worldBossList: (): Promise<WorldBossList> => HttpClient.get<WorldBossList>('/api/worldboss/list'),
     worldBossChallenge: (bossId: number): Promise<WorldBossChallenge> =>
         HttpClient.post<WorldBossChallenge>('/api/worldboss/challenge', { rid: rid(), bossId }),

@@ -49,8 +49,9 @@ export class DungeonView {
                 const locked = playerLevel < lv.unlockLevel;
                 const x = -40 + j * 160;
                 const b = button(row, `第${lv.level}档`, 140, 64, x, 20, async () => {
+                    if (locked) { uiManager.toast(`Lv${lv.unlockLevel} 解锁`); return; }
                     if (m.remaining <= 0) { uiManager.toast('今日次数已用完'); return; }
-                    await this.challenge(lv);
+                    await this.challenge(m.modeId, lv);
                 }, locked ? Palette.panel : Palette.accent, 22);
                 b.getComponent(UITransform)?.setContentSize(140, 64);
                 label(row, locked ? `Lv${lv.unlockLevel} 解锁` : `敌 ${shortNum(lv.enemyPowerCalc)}${lv.firstClear ? ' ✓' : ''}`, 16,
@@ -60,9 +61,9 @@ export class DungeonView {
         label(this.root, '首通额外奖励 · 次数每日重置 · 结算以服务端为准', 18, Palette.dim, 0, -220);
     }
 
-    private async challenge(lv: DungeonLevel): Promise<void> {
+    private async challenge(modeId: number, lv: DungeonLevel): Promise<void> {
         try {
-            this.onChallenge(toChallengeResult(await wave1Api.dungeonChallenge(lv.id)));
+            this.onChallenge(toChallengeResult(await wave1Api.dungeonChallenge(modeId, lv.level)));
         } catch (e) {
             uiManager.toast((e as Error).message);
         }

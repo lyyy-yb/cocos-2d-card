@@ -1,4 +1,4 @@
-import { Sprite, SpriteFrame, Texture2D, assetManager, Node, UITransform } from 'cc';
+import { Graphics, Sprite, SpriteFrame, Texture2D, assetManager, Node, UITransform } from 'cc';
 import { findByName } from './PrefabSupport';
 
 /**
@@ -52,10 +52,21 @@ function frameOf(name: string, border?: [number, number, number, number]): Sprit
 export function skinNode(node: Node, name: string): Node | null {
     const sf = frameOf(name);
     if (!node || !sf) { console.warn('[UISkin] skinNode 缺素材或节点', name); return null; }
-    const g = node.getComponent('cc.Graphics');
-    if (g) { node.removeComponent(g); }
-    let sp = node.getComponent(Sprite);
-    if (!sp) { sp = node.addComponent(Sprite); }
+    // rect() 节点自带 Graphics；removeComponent 是延迟销毁，同帧 add Sprite 会撞"已有 renderable"。
+    // 做法：清空 Graphics 绘制（透明）并保留组件，Sprite 另挂到专用子节点上渲染。
+    const g = node.getComponent(Graphics);
+    if (g) { g.clear(); }
+    let spNode = node.getChildByName('__skin__');
+    if (!spNode) {
+        spNode = new Node('__skin__');
+        spNode.layer = node.layer;
+        spNode.addComponent(UITransform);
+        node.insertChild(spNode, 0);
+    }
+    const ut = node.getComponent(UITransform);
+    spNode.getComponent(UITransform)!.setContentSize(ut?.width ?? 0, ut?.height ?? 0);
+    let sp = spNode.getComponent(Sprite);
+    if (!sp) { sp = spNode.addComponent(Sprite); }
     sp.sizeMode = Sprite.SizeMode.CUSTOM;
     sp.type = (BORDER[name] ? Sprite.Type.SLICED : Sprite.Type.SIMPLE); // 无 border 的图（图标/整图）不能走九宫格
     sp.spriteFrame = sf;
