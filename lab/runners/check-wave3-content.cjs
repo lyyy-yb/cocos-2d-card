@@ -32,7 +32,8 @@ const termById = new Map(term.rows.map((r) => [r.id, r]));
 const dropById = new Map(drop.rows.map((r) => [r.id, r]));
 const CURRENCY_KEYS = new Set(['coin', 'silver', 'stamina', 'diamond']);
 const TYPES = new Set(['RECHARGE', 'FIRST_RECHARGE', 'MONTH_CARD', 'GIFT_PACK', 'VIP']);
-const ROW_FIELDS = ['id', 'type', 'nameTerm', 'price', 'currency', 'dropId', 'limit', 'vipLevel', 'days'];
+// 波 3b 在 9 字段末尾追加可选 descTerm；前 9 字段必须与 CommercialDef 一致。
+const ROW_FIELDS = ['id', 'type', 'nameTerm', 'price', 'currency', 'dropId', 'limit', 'vipLevel', 'days', 'descTerm'];
 const ANCHORS = {
   1: { type: 'FIRST_RECHARGE', price: 600, dropId: 9911, limit: 1, vipLevel: 0, days: 0 },
   2: { type: 'RECHARGE', price: 600, dropId: 9911, limit: 0, vipLevel: 0, days: 0 },
