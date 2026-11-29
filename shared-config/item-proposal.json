@@ -1,0 +1,19 @@
+{
+  "table": "item-proposal",
+  "status": "PENDING_SERVER_REGISTRY",
+  "note": "装备道具注册表草案。ConfigValidator.validateDrops 当前只接受 ItemKeys.CURRENCIES，直接把这里的 key 写进 drop.json 会让导表与 config-loader 测试失败。MiniMax 在 serve 增加 item 注册表并放开校验后，按 doc/contracts/wave2b-content-gaps.md §3 启用；本表当前只作为内容侧真相与 lab 门禁输入。nameTerm 复用锻造谷三档词条，避免新增孤立词条。",
+  "rows": [
+    {"key": "equip.weapon.t1", "nameTerm": 18007, "slot": "WEAPON", "tier": 1},
+    {"key": "equip.armor.t1", "nameTerm": 18007, "slot": "ARMOR", "tier": 1},
+    {"key": "equip.accessory.t1", "nameTerm": 18007, "slot": "ACCESSORY", "tier": 1},
+    {"key": "equip.weapon.t2", "nameTerm": 18007, "slot": "WEAPON", "tier": 2},
+    {"key": "equip.armor.t2", "nameTerm": 18007, "slot": "ARMOR", "tier": 2},
+    {"key": "equip.accessory.t2", "nameTerm": 18008, "slot": "ACCESSORY", "tier": 2},
+    {"key": "equip.weapon.t3", "nameTerm": 18008, "slot": "WEAPON", "tier": 3},
+    {"key": "equip.armor.t3", "nameTerm": 18008, "slot": "ARMOR", "tier": 3},
+    {"key": "equip.accessory.t3", "nameTerm": 18009, "slot": "ACCESSORY", "tier": 3},
+    {"key": "equip.weapon.t4", "nameTerm": 18009, "slot": "WEAPON", "tier": 4},
+    {"key": "equip.armor.t4", "nameTerm": 18009, "slot": "ARMOR", "tier": 4},
+    {"key": "equip.accessory.t4", "nameTerm": 18009, "slot": "ACCESSORY", "tier": 4}
+  ]
+}

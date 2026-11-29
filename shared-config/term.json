@@ -424,6 +424,14 @@
     { "id": 18521, "zh": "战力榜", "exZh": "", "type": "FEATURE_NAME" },
     { "id": 18522, "zh": "等级榜", "exZh": "", "type": "FEATURE_NAME" },
     { "id": 18523, "zh": "爬塔榜", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18524, "zh": "Boss伤害榜", "exZh": "", "type": "FEATURE_NAME" }
+    { "id": 18524, "zh": "Boss伤害榜", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18601, "zh": "新手守卫", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18602, "zh": "精锐守卫", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18603, "zh": "悍将守卫", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18604, "zh": "名将守卫", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18605, "zh": "传奇守卫", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18606, "zh": "赛季前列奖励", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18607, "zh": "赛季中位奖励", "exZh": "", "type": "FEATURE_NAME" },
+    { "id": 18608, "zh": "赛季参与奖励", "exZh": "", "type": "FEATURE_NAME" }
   ]
 }

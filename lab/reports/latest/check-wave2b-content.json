@@ -1,0 +1,308 @@
+{
+  "checkedAt": "2026-11-29T08:29:06.656Z",
+  "kind": "wave2b-content-gaps",
+  "ok": true,
+  "cases": [
+    {
+      "name": "dungeon 101 配 exp",
+      "ok": true,
+      "detail": "exp=300"
+    },
+    {
+      "name": "dungeon 101 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=300 期望=300"
+    },
+    {
+      "name": "dungeon 101 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=186296 现算=186296"
+    },
+    {
+      "name": "dungeon 102 配 exp",
+      "ok": true,
+      "detail": "exp=1200"
+    },
+    {
+      "name": "dungeon 102 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=1200 期望=1200"
+    },
+    {
+      "name": "dungeon 102 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=627886 现算=627886"
+    },
+    {
+      "name": "dungeon 103 配 exp",
+      "ok": true,
+      "detail": "exp=3600"
+    },
+    {
+      "name": "dungeon 103 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=3600 期望=3600"
+    },
+    {
+      "name": "dungeon 103 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=1283076 现算=1283076"
+    },
+    {
+      "name": "dungeon 201 配 exp",
+      "ok": true,
+      "detail": "exp=60"
+    },
+    {
+      "name": "dungeon 201 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=60 期望=60"
+    },
+    {
+      "name": "dungeon 201 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=204464 现算=204464"
+    },
+    {
+      "name": "dungeon 202 配 exp",
+      "ok": true,
+      "detail": "exp=240"
+    },
+    {
+      "name": "dungeon 202 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=240 期望=240"
+    },
+    {
+      "name": "dungeon 202 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=1017597 现算=1017597"
+    },
+    {
+      "name": "dungeon 203 配 exp",
+      "ok": true,
+      "detail": "exp=720"
+    },
+    {
+      "name": "dungeon 203 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=720 期望=720"
+    },
+    {
+      "name": "dungeon 203 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=1334652 现算=1334652"
+    },
+    {
+      "name": "dungeon 301 配 exp",
+      "ok": true,
+      "detail": "exp=80"
+    },
+    {
+      "name": "dungeon 301 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=80 期望=80"
+    },
+    {
+      "name": "dungeon 301 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=1533773 现算=1533773"
+    },
+    {
+      "name": "dungeon 302 配 exp",
+      "ok": true,
+      "detail": "exp=320"
+    },
+    {
+      "name": "dungeon 302 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=320 期望=320"
+    },
+    {
+      "name": "dungeon 302 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=2021411 现算=2021411"
+    },
+    {
+      "name": "dungeon 303 配 exp",
+      "ok": true,
+      "detail": "exp=960"
+    },
+    {
+      "name": "dungeon 303 exp 与定稿一致",
+      "ok": true,
+      "detail": "表值=960 期望=960"
+    },
+    {
+      "name": "dungeon 303 enemyPower 现算口径",
+      "ok": true,
+      "detail": "表值=2080543 现算=2080543"
+    },
+    {
+      "name": "EXP exp 逐档递增",
+      "ok": true,
+      "detail": "300,1200,3600"
+    },
+    {
+      "name": "EXP enemyPower 逐档递增",
+      "ok": true,
+      "detail": "186296,627886,1283076"
+    },
+    {
+      "name": "COIN exp 逐档递增",
+      "ok": true,
+      "detail": "60,240,720"
+    },
+    {
+      "name": "COIN enemyPower 逐档递增",
+      "ok": true,
+      "detail": "204464,1017597,1334652"
+    },
+    {
+      "name": "EQUIP exp 逐档递增",
+      "ok": true,
+      "detail": "80,320,960"
+    },
+    {
+      "name": "EQUIP enemyPower 逐档递增",
+      "ok": true,
+      "detail": "1533773,2021411,2080543"
+    },
+    {
+      "name": "const 存在 player.max_level",
+      "ok": true,
+      "detail": "value=100"
+    },
+    {
+      "name": "const 存在 player.exp_base",
+      "ok": true,
+      "detail": "value=200"
+    },
+    {
+      "name": "const 存在 player.exp_step",
+      "ok": true,
+      "detail": "value=30"
+    },
+    {
+      "name": "const 存在 player.exp_quad_pct",
+      "ok": true,
+      "detail": "value=300"
+    },
+    {
+      "name": "经验曲线 1→2 = 200",
+      "ok": true,
+      "detail": "expToNext(1)=200"
+    },
+    {
+      "name": "经验曲线 40→41 = 1415",
+      "ok": true,
+      "detail": "expToNext(40)=1415"
+    },
+    {
+      "name": "经验曲线等级上限 100",
+      "ok": true,
+      "detail": "max=100"
+    },
+    {
+      "name": "到 40 级累计 30582",
+      "ok": true,
+      "detail": "cum=30582"
+    },
+    {
+      "name": "经验曲线严格递增",
+      "ok": true,
+      "detail": "1..99"
+    },
+    {
+      "name": "Boss 1 分档数对齐 rankDropIds",
+      "ok": true,
+      "detail": "tiers=5 drops=5"
+    },
+    {
+      "name": "Boss 1 分档万分比合法",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "Boss 1 分档严格递减",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "Boss 2 分档数对齐 rankDropIds",
+      "ok": true,
+      "detail": "tiers=5 drops=5"
+    },
+    {
+      "name": "Boss 2 分档万分比合法",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "Boss 2 分档严格递减",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "Boss 3 分档数对齐 rankDropIds",
+      "ok": true,
+      "detail": "tiers=5 drops=5"
+    },
+    {
+      "name": "Boss 3 分档万分比合法",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "Boss 3 分档严格递减",
+      "ok": true,
+      "detail": "[5000,2000,1000,500,100]"
+    },
+    {
+      "name": "道具 key 唯一",
+      "ok": true,
+      "detail": "rows=12"
+    },
+    {
+      "name": "道具 nameTerm 可解析",
+      "ok": true,
+      "detail": "18007,18007,18007,18007,18007,18008,18008,18008,18009,18009,18009,18009"
+    },
+    {
+      "name": "草案 drop 引用已注册道具",
+      "ok": true,
+      "detail": "未注册 key 会被拦下"
+    },
+    {
+      "name": "草案 drop 复用正式 drop id",
+      "ok": true,
+      "detail": "9213,9214,9215,9216,9217,9218"
+    },
+    {
+      "name": "正式 drop.json 未启用品道具键",
+      "ok": true,
+      "detail": "启用前 ConfigValidator 只认货币"
+    },
+    {
+      "name": "机器人档位覆盖全部 botTier",
+      "ok": true,
+      "detail": "botCount=20"
+    },
+    {
+      "name": "机器人档位词条可解析",
+      "ok": true,
+      "detail": "18601,18602,18603,18604,18605"
+    },
+    {
+      "name": "赛季奖励档位 drop 对齐",
+      "ok": true,
+      "detail": "[{\"nameTerm\":18606,\"dropId\":9832},{\"nameTerm\":18607,\"dropId\":9833},{\"nameTerm\":18608,\"dropId\":9834}]"
+    },
+    {
+      "name": "赛季奖励档位词条可解析",
+      "ok": true,
+      "detail": "18606,18607,18608"
+    }
+  ],
+  "reproduce": "node lab/runners/check-wave2b-content.cjs"
+}
