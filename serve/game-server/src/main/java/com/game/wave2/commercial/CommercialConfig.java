@@ -44,10 +44,14 @@ public class CommercialConfig {
 
     /** 这次是从哪一层读到的（给日志与报告用）。 */
     private final String source;
+    /** false = 权威表缺文件直接失败（默认）；true = 允许回退 jar 内 provisional（仅本地开发）。 */
+    private final boolean allowProvisional;
 
     public CommercialConfig(@Value("${game.config-dir:../shared-config}") String configDir,
+                            @Value("${game.config.allow-provisional:false}") boolean allowProvisional,
                             ObjectMapper json) {
         this.configDir = Path.of(configDir);
+        this.allowProvisional = allowProvisional;
         this.json = json;
         Loaded loaded = load();
         this.products = loaded.rows();
@@ -102,6 +106,12 @@ public class CommercialConfig {
             } catch (IOException e) {
                 throw new IllegalStateException("读商业化商品表失败：" + p.toAbsolutePath(), e);
             }
+        }
+        if (!allowProvisional) {
+            throw new IllegalStateException(
+                    "shared-config 缺表：" + p.toAbsolutePath()
+                            + "。jar 内 provisional 只是过期快照，生产/联调不许静默回退——"
+                            + "补齐权威表；本地开发确要兜底，显式加 game.config.allow-provisional=true。");
         }
         try (InputStream in = getClass().getClassLoader()
                 .getResourceAsStream(CLASSPATH_FALLBACK)) {

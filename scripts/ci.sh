@@ -127,3 +127,29 @@ echo "  5. 对拍负向     OK"
 echo "  6. 配置全表校验 OK（在全量测试内）"
 echo "  7. 版本对齐     OK（在全量测试内）"
 echo "=============================================================================="
+
+# ------------------------------------------------------------------------------
+# 可选门：验收机器人全墙位（默认关——12 号×两墙约半分钟，×墙数才是全量）。
+# 开法：CI_ACCEPTANCE=1 bash scripts/ci.sh
+# 墙位数量来自配置显式声明（stage.json 的 wall:true）；没有声明时退回 0/1 两个墙位
+# （旧公式口径）。墙数变了这里不用改：越界的 wall-index 会被机器人自己的断言拦下并说清。
+# ------------------------------------------------------------------------------
+if [ "${CI_ACCEPTANCE:-0}" = "1" ]; then
+  DECLARED=$(grep -o '"wall": *true' "$REPO_ROOT/shared-config/stage.json" | wc -l)
+  if [ "$DECLARED" -gt 0 ]; then
+    IDX_LIST=$(seq 0 $((DECLARED - 1)))
+  else
+    IDX_LIST="0 1"
+  fi
+  for IDX in $IDX_LIST; do
+    step "验收机器人：wall-index=$IDX（CI_ACCEPTANCE 可选门）"
+    cd "$SERVE_DIR"
+    set +e
+    mvn -B -pl game-server test -Dsurefire.excludedGroups= \
+      -Dtest=AcceptanceTest -Dgame.acceptance.wall-index="$IDX" 2>&1 | tee "$LOG_DIR/acceptance-$IDX.log"
+    ACC_RC=${PIPESTATUS[0]}
+    set -e
+    [ "$ACC_RC" -eq 0 ] || fail "验收机器人 wall-index=$IDX 失败（退出码 $ACC_RC），日志：$LOG_DIR/acceptance-$IDX.log"
+  done
+  echo "[CI] 验收机器人全墙位 OK（共 $(( $(echo $IDX_LIST | wc -w) )) 道墙）"
+fi

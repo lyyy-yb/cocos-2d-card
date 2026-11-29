@@ -106,9 +106,16 @@
           <version>3.2.5</version>
           <configuration>
             <argLine>-Dfile.encoding=UTF-8</argLine>
-            <!-- 验收机器人（M3AcceptanceTest，抽卡真随机、跑十几秒）不进默认构建；
-                 单独跑：mvn -pl game-server test -Dsurefire.excludedGroups= -Dtest=M3AcceptanceTest -->
+            <!-- 验收机器人（AcceptanceTest，抽卡真随机、12 号×两墙约半分钟）不进默认构建；
+                 单独跑：mvn -pl game-server test -Dsurefire.excludedGroups= -Dtest=AcceptanceTest；
+                 全墙位：bash scripts/ci.sh 带 CI_ACCEPTANCE=1 -->
             <excludedGroups>${surefire.excludedGroups}</excludedGroups>
+            <systemPropertyVariables>
+              <!-- 测试进程允许 provisional 兜底：game-server 的 fail-fast 守卫默认拦截
+                   shared-config 缺表，而测试期有些表本来就没落位（如 commercial-benefit
+                   在内容线迁表完成前）。生产/联调不受影响——application.yml 默认 false。 -->
+              <game.config.allow-provisional>true</game.config.allow-provisional>
+            </systemPropertyVariables>
           </configuration>
         </plugin>
         <plugin>

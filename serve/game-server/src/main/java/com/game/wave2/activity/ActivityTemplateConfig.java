@@ -78,10 +78,14 @@ public class ActivityTemplateConfig {
 
     /** JSON 工具：params 要能读成 Map<String,Object>，所以整个表都用 Jackson 走一遍。 */
     private final ObjectMapper json;
+    /** false = 权威表缺文件直接失败（默认）；true = 允许回退 jar 内 provisional（仅本地开发）。 */
+    private final boolean allowProvisional;
 
     public ActivityTemplateConfig(@Value("${game.config-dir:../shared-config}") String configDir,
+                                  @Value("${game.config.allow-provisional:false}") boolean allowProvisional,
                                   ObjectMapper json) {
         this.json = json;
+        this.allowProvisional = allowProvisional;
         List<Row> loaded = load(configDir, json);
         this.rows = List.copyOf(loaded);
         Map<String, Row> map = new LinkedHashMap<>();
@@ -120,7 +124,13 @@ public class ActivityTemplateConfig {
         if (Files.exists(p)) {
             return parseFile(p, json);
         }
-        // jar 内兜底
+        // jar 内兜底（默认关：缺表 fail-fast，逼权威表落位）。
+        if (!allowProvisional) {
+            throw new IllegalStateException(
+                    "shared-config 缺表：" + p.toAbsolutePath()
+                            + "。jar 内 provisional 只是过期快照，生产/联调不许静默回退——"
+                            + "补齐权威表；本地开发确要兜底，显式加 game.config.allow-provisional=true。");
+        }
         try (InputStream in = ActivityTemplateConfig.class.getClassLoader()
                 .getResourceAsStream(CLASSPATH_FALLBACK)) {
             if (in == null) {

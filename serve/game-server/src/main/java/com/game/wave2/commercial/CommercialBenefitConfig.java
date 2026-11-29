@@ -60,12 +60,16 @@ public class CommercialBenefitConfig {
 
     /** 这次是从哪一层读到的（给日志与接口返回用）。 */
     private final String source;
+    /** false = 权威表缺文件直接失败（默认）；true = 允许回退 jar 内 provisional（仅本地开发）。 */
+    private final boolean allowProvisional;
 
     public CommercialBenefitConfig(@Value("${game.config-dir:../shared-config}") String configDir,
                                    @Value("${game.commercial.benefit-file:}") String benefitFile,
+                                   @Value("${game.config.allow-provisional:false}") boolean allowProvisional,
                                    ResourceLoader resources,
                                    ObjectMapper json) {
         this.configDir = Path.of(configDir);
+        this.allowProvisional = allowProvisional;
         this.benefitFile = benefitFile == null ? "" : benefitFile.trim();
         this.resources = resources;
         this.json = json;
@@ -120,7 +124,13 @@ public class CommercialBenefitConfig {
             }
         }
 
-        // 3) jar 内 provisional 兜底。
+        // 3) jar 内 provisional 兜底（默认关：缺表 fail-fast，逼权威表落位）。
+        if (!allowProvisional) {
+            throw new IllegalStateException(
+                    "shared-config 缺表：" + p.toAbsolutePath()
+                            + "。jar 内 provisional 只是过期快照，生产/联调不许静默回退——"
+                            + "补齐权威表；本地开发确要兜底，显式加 game.config.allow-provisional=true。");
+        }
         try (InputStream in = getClass().getClassLoader().getResourceAsStream(CLASSPATH_FALLBACK)) {
             if (in == null) {
                 log.warn("没有商业化领取权益表：shared-config/{} 与 jar 内 {} 都没有。"
