@@ -6,12 +6,11 @@ import java.util.List;
 /**
  * 擂台配置（{@code shared-config/arena.json} 的一行，形状照契约 §1.3）。
  *
- * <p><b>这张表是内容线的</b>：数值（赛季天数、每日次数、匹配档、积分、奖励、机器人阶梯）
- * 全在表里，服务端只消费。表还没落位时读 jar 内的 provisional 副本
- * （{@code wave2/arena.json}），形状与权威表逐字段一致——
- * <b>形状不一致就会出现"同一个读取器、两种文件形状"</b>，那正是波 1 踩过的坑。
+ * <p><b>这张表是内容线的，也是唯一一份</b>：数值（赛季天数、每日次数、匹配档、积分、
+ * 奖励、机器人阶梯）全在表里，服务端只消费。jar 内<b>不再</b>打包 provisional 副本——
+ * 两份表并存就是两份真相（收口决定，见 {@link ArenaConfig}）。
  *
- * <p>契约 §1.3 的示例行：
+ * <p>契约 §1.3 的示例行（数字已被内容线更新为权威表的值）：
  * <pre>{@code
  * {"id":1,"nameTerm":18501,"seasonDays":7,"dailyCount":5,
  *  "matchRangePct":30,"winScore":10,"loseScore":-2,
@@ -28,10 +27,13 @@ import java.util.List;
  * @param loseScore          负一场加多少积分（可为负）
  * @param winDropId          胜利奖励（引用 drop.json；0 = 不发）
  * @param loseDropId         失败安慰奖（引用 drop.json；0 = 不发）
- * @param seasonRewardDropIds 赛季结算奖励，<b>数组顺序 = 名次档</b>（见 {@code ArenaService#settleSeason}）
- * @param botPowerBase       机器人战力阶梯的起点
- * @param botPowerStep       机器人战力阶梯的步长
- * @param botCount           机器人阶梯有多少级
+ * @param seasonRewardDropIds 赛季结算奖励，<b>数组顺序 = 名次档：第 1 项 = 第 1 名</b>
+ *                        （见 {@code ArenaSeasonService#settleSeason}）
+ * @param botPowerBase       机器人阶梯的<b>形状参数</b>之一：与 {@code botPowerStep} 一起
+ *                        决定档间相对步长 {@code botPowerStep / botPowerBase}（表值 20%）；
+ *                        不再是绝对档位的起点（收口决定，见 {@code ArenaService#botLadder}）
+ * @param botPowerStep       机器人阶梯的<b>形状参数</b>之一：档间相对步长的分子
+ * @param botCount           机器人阶梯有多少档（档数）
  * @param modeId             战斗模式 id（进 {@code battle_report.battle_mode}，只能追加不能改）
  */
 @JsonIgnoreProperties(ignoreUnknown = true)

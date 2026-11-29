@@ -26,10 +26,15 @@ import org.springframework.web.bind.annotation.RestController;
  * <p><b>幂等位置</b>：领附件的 rid 层在 {@link MailService#claim} 里面
  * （业务失败由服务层 release），控制器不再包一层——两层包 rid 会互相踩。
  *
- * <p><b>发信接口的权限</b>：目前只校验登录态，<b>没有</b>运营级鉴权。
- * 契约 §3.3 给了 {@code POST /api/mail/send} 这个 cmd，但没定「谁能发」；
- * 上线前必须补管理角色 / 独立运营令牌，否则任何登录玩家都能给全服发信。
- * 这一点已写进 doc/reports/2a-wave2-3-邮件与公告.md 的部署注意。
+ * <p><b>发信接口的权限</b>：登录态 + <b>运营令牌</b>两道门（令牌见下方 {@code opsToken}）。
+ * 契约 §3.3 给了 {@code POST /api/mail/send} 这个 cmd，但没定「谁能发」，
+ * 所以阶段 3 GM 系统落地前用过渡性运营令牌顶上：令牌正确才放行；
+ * 令牌不对、或者服务器压根没配令牌，一律拒绝（未配置 = 接口关闭，默认安全）。
+ *
+ * <p><b>已知边界</b>：过渡方案只认令牌、<b>不认角色</b>——任何登录玩家只要拿到令牌
+ * 就能发信（{@code playerId = 0} 还是全服广播）。阶段 3 GM 系统落地后要换成角色 / 权限鉴权。
+ * 负向用例见 {@code serve/game-server/src/test/java/com/game/biz/MailOpsTokenAuthIntegrationTest.java}，
+ * 现状口径见 {@code doc/reports/2a-wave2-5-mail鉴权负向测试.md}。
  */
 @Profile("!local")
 @RestController

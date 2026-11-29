@@ -2,63 +2,58 @@ package com.game.wave2.arena;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * 擂台配置的读取（两层）。
+ * 擂台配置的读取：<b>只读内容线的权威表 {@code shared-config/arena.json}</b>。
  *
- * <p><b>第一层：{@code shared-config/arena.json}</b>——内容线的权威表，优先。
- * <p><b>第二层：jar 内 {@code wave2/arena.json}</b>——权威表还没落位时的 provisional 副本。
+ * <p><b>收口决定：jar 内不再留 provisional 副本</b>。内容线已经出了权威表，
+ * 服务端 jar 里再打包一份 {@code wave2/arena.json} 就是<b>两份真相</b>——
+ * 两份表一旦对不上，「服务端现在跑的是哪一份」就没人说得清了，
+ * 而过期的那份还恰好是会出错的那份（机器人阶梯过期 ⇒ 中期玩家匹配不到对手）。
  *
- * <p>为什么要有兜底层：数值归内容线，服务端只消费；但内容线的表没到位时服务端也得能起来、
- * 能跑测试。所以 provisional <b>只是权威表 schema 的一行样例</b>（形状逐字段一致），
- * 而不是"另一套形状的配置文件"。
+ * <p>所以口径是：
+ * <ul>
+ *   <li><b>只读 {@code shared-config/arena.json}</b>（{@code game.config-dir} 目录下）；</li>
+ *   <li><b>读不到就启动即报错</b>——构造函数里就加载，缺文件直接让 Spring 装配失败，
+ *       错误信息写清「缺少 shared-config/arena.json（擂台配置归内容线）」。</li>
+ * </ul>
  *
- * <p>与波 1 的 {@code Wave1Config} 同一口径，差别只有一处：jar 内兜底路径在
- * {@code wave2/} 而不是 {@code wave1/}——{@code Wave1Config} 的类路径前缀写死在
- * {@code wave1/}，波 2 的表不该寄存在波 1 的目录底下，所以这一层自己读。
+ * <p><b>宁可起不来，也不能带着一份过期数据开打。</b>
  */
 @Component
 public class ArenaConfig {
 
-    /** 内容线的权威表文件名（放在 {@code game.config-dir} 下）。 */
+    /** 内容线的权威表文件名（放在 {@code game.config-dir} 目录下）。 */
     private static final String FILE_NAME = "arena.json";
-
-    /** jar 内 provisional 副本的类路径。 */
-    private static final String CLASSPATH = "wave2/arena.json";
 
     private final Path configDir;
     private final ObjectMapper json;
 
-    /** 解析后的配置行；缓存是因为每次读都要走一次文件 IO，而配置在一次运行期内不变。 */
-    private volatile ArenaDef cached;
+    /**
+     * 解析后的配置行。
+     *
+     * <p><b>启动期就加载</b>（不是第一次用时懒加载）：表读不到、表坏了、行不对，
+     * 都应该在服务起来之前就炸，而不是等到第一个玩家点开擂台才发现。
+     */
+    private final ArenaDef def;
 
     public ArenaConfig(@Value("${game.config-dir:../shared-config}") String configDir, ObjectMapper json) {
         this.configDir = Path.of(configDir);
         this.json = json;
+        this.def = load();
     }
 
     /**
-     * 擂台配置。
+     * 擂台配置（内容线权威表的那一行）。
      *
-     * @return 配置行；表读不到就抛异常（配置坏了就该在启动时失败，不要静默编一份数值）
+     * @return 配置行
      */
     public ArenaDef def() {
-        ArenaDef d = cached;
-        if (d == null) {
-            synchronized (this) {
-                d = cached;
-                if (d == null) {
-                    d = load();
-                    cached = d;
-                }
-            }
-        }
-        return d;
+        return def;
     }
 
     /** 当前配置目录（给日志与报告用）。 */
@@ -67,33 +62,26 @@ public class ArenaConfig {
     }
 
     private ArenaDef load() {
-        ArenaDef.Table table = read();
+        Path p = configDir.resolve(FILE_NAME);
+        if (!Files.exists(p)) {
+            throw new IllegalStateException(
+                    "缺少 shared-config/arena.json（擂台配置归内容线）：" + p.toAbsolutePath()
+                            + "（jar 内已不再打包 provisional 副本；擂台配置只有内容线这一份真相）");
+        }
+        ArenaDef.Table table;
+        try {
+            table = json.readValue(p.toFile(), ArenaDef.Table.class);
+        } catch (IOException e) {
+            throw new IllegalStateException("读擂台配置失败：" + p.toAbsolutePath(), e);
+        }
         if (table.rows().isEmpty()) {
-            throw new IllegalStateException("arena.json 里一行配置都没有");
+            throw new IllegalStateException("shared-config/arena.json 里一行配置都没有");
         }
         for (ArenaDef row : table.rows()) {
             if (row.id() == 1) {
                 return row;
             }
         }
-        throw new IllegalStateException("arena.json 里没有 id=1 的配置行");
-    }
-
-    private ArenaDef.Table read() {
-        Path p = configDir.resolve(FILE_NAME);
-        try {
-            if (Files.exists(p)) {
-                return json.readValue(p.toFile(), ArenaDef.Table.class);
-            }
-            try (InputStream in = getClass().getClassLoader().getResourceAsStream(CLASSPATH)) {
-                if (in == null) {
-                    throw new IllegalStateException(
-                            "找不到擂台配置：" + FILE_NAME + "（shared-config 与 jar 内 provisional 都没有）");
-                }
-                return json.readValue(in, ArenaDef.Table.class);
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("读擂台配置失败：" + FILE_NAME, e);
-        }
+        throw new IllegalStateException("shared-config/arena.json 里没有 id=1 的配置行");
     }
 }

@@ -2,7 +2,10 @@ package com.game.biz;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.game.config.DropDef;
+import com.game.config.RoleDef;
 import com.game.config.SharedConfig;
+import com.game.wave2.arena.ArenaConfig;
+import com.game.wave2.arena.ArenaDef;
 import com.game.wave2.arena.ArenaSeasonService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,6 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -49,23 +53,29 @@ class ArenaServiceIntegrationTest {
     /** 战斗模式 id：擂台 = 41（Wave1Mode.ARENA）。 */
     private static final int MODE_ARENA = 41;
 
-    /** 胜一场的积分（arena.json 的 provisional 值）。 */
+    /** 胜一场的积分（内容线权威表 `arena.json` 的 `winScore`）。 */
     private static final int WIN_SCORE = 10;
 
-    /** 负一场的积分（可以是负）。 */
+    /** 负一场的积分（可以是负；权威表的 `loseScore`）。 */
     private static final int LOSE_SCORE = -2;
 
     /**
-     * 胜者档掉落。
+     * 胜者档掉落（内容线权威表 `arena.json` 的 `winDropId`）。
      *
-     * <p>注意：9802 的值比 9801 大（coin60/silver6000 vs coin30/silver3000），
-     * 所以配置里 `winDropId=9802`、`loseDropId=9801`——
-     * **赢的那一档必须大于输的那一档**，否则打输比打赢拿得多。
+     * <p>9830 = coin30/silver1500，9831 = coin5/silver300：
+     * <b>赢的那一档必须大于输的那一档</b>，否则打输比打赢拿得多。
      */
-    private static final int WIN_DROP = 9802;
+    private static final int WIN_DROP = 9830;
 
-    /** 安慰档掉落（比胜者档小）。 */
-    private static final int LOSE_DROP = 9801;
+    /** 安慰档掉落（比胜者档小；权威表的 `loseDropId`）。 */
+    private static final int LOSE_DROP = 9831;
+
+    /** 赛季名次档：<b>数组第 1 项 = 第 1 名</b>（9832 最大，逐名次递减到 9834）。 */
+    private static final int SEASON_DROP_1ST = 9832;
+
+    private static final int SEASON_DROP_2ND = 9833;
+
+    private static final int SEASON_DROP_3RD = 9834;
 
     /** 每日挑战次数。 */
     private static final int DAILY_COUNT = 5;
@@ -90,6 +100,9 @@ class ArenaServiceIntegrationTest {
 
     @Autowired
     private ArenaSeasonService seasons;
+
+    @Autowired
+    private ArenaConfig arenaConfig;
 
     @Autowired
     private SharedConfig sharedConfig;
@@ -148,6 +161,116 @@ class ArenaServiceIntegrationTest {
             }
         }
         assertTrue(found, "同服同档的玩家应当出现在候选对手里: " + data2);
+    }
+
+    // ------------------------------------------------------------ 收口：配置来源
+
+    @Test
+    @DisplayName("配置读的是内容线的权威表：modeId=41、胜者档 9830，jar 内不再有 provisional 副本")
+    void configComesFromContentLineAuthority() {
+        ArenaDef def = arenaConfig.def();
+        assertEquals(MODE_ARENA, def.modeId(), "擂台的战斗模式 id 来自权威表: " + def);
+        assertEquals(WIN_DROP, def.winDropId(), "胜者档应当是权威表的 9830: " + def);
+        assertEquals(LOSE_DROP, def.loseDropId(), "安慰档应当是权威表的 9831: " + def);
+        assertEquals(List.of(SEASON_DROP_1ST, SEASON_DROP_2ND, SEASON_DROP_3RD), def.seasonRewardDropIds(),
+                "赛季名次档：数组第 1 项 = 第 1 名: " + def);
+        assertEquals(20, def.botCount(), "机器人档数来自权威表: " + def);
+        assertEquals(7, def.seasonDays(), "赛季天数来自权威表: " + def);
+        assertEquals(5, def.dailyCount(), "每日次数来自权威表: " + def);
+        assertEquals(30, def.matchRangePct(), "匹配档来自权威表: " + def);
+
+        // 方向：赢的那一档必须大于输的那一档（否则打输比打赢拿得多）
+        assertTrue(amountOf("coin", WIN_DROP) > amountOf("coin", LOSE_DROP),
+                "胜者档必须大于安慰档（coin）");
+        assertTrue(amountOf("silver", WIN_DROP) > amountOf("silver", LOSE_DROP),
+                "胜者档必须大于安慰档（silver）");
+        // 名次档随名次递减：第 1 名（数组第 1 项）最大
+        assertTrue(amountOf("diamond", SEASON_DROP_1ST) > amountOf("diamond", SEASON_DROP_2ND)
+                        && amountOf("diamond", SEASON_DROP_2ND) > amountOf("diamond", SEASON_DROP_3RD),
+                "名次档必须随名次递减：第 1 名最大");
+        assertTrue(amountOf("coin", SEASON_DROP_1ST) > amountOf("coin", SEASON_DROP_3RD),
+                "名次档的 coin 也必须随名次递减");
+
+        // jar 内不再打包 provisional 副本：擂台配置只有内容线这一份真相
+        assertNull(getClass().getClassLoader().getResource("wave2/arena.json"),
+                "jar 内不应再有 wave2/arena.json（provisional 已删）");
+    }
+
+    // ------------------------------------------------------------ 收口：机器人阶梯
+
+    @Test
+    @DisplayName("中期玩家（高战力）也能拿到对手：机器人围绕他的战力生成，±30% 内就有档")
+    void midGamePlayerGetsBotsAroundHisPower() throws Exception {
+        int serverId = testServerId();
+        resetArena(serverId);
+        long playerId = newInitializedPlayer(serverId, TEST_CARD_LEVEL);
+        String token = tokenOf(playerId);
+
+        Map<String, Object> data = map(getJson(token, "/api/arena/opponents").get("data"));
+        long myPower = num64(data.get("playerPower"));
+        assertTrue(myPower > 0, "玩家应当有战力: " + data);
+
+        List<Map<String, Object>> bots = new ArrayList<>();
+        for (Object o : (List<?>) data.get("opponents")) {
+            Map<String, Object> row = map(o);
+            if (Boolean.TRUE.equals(row.get("bot"))) {
+                bots.add(row);
+            }
+        }
+        assertTrue(bots.size() > 0, "中期玩家也要有对手可打（不能是空榜）: " + data);
+
+        long closest = Long.MAX_VALUE;
+        for (Map<String, Object> bot : bots) {
+            long power = num64(bot.get("power"));
+            assertTrue(power > 0, "机器人要有战力: " + bot);
+            assertTrue(num64(bot.get("playerId")) < 0, "机器人 id 必须是负数（-(档号+1)）: " + bot);
+            // 围绕玩家战力：每一档都落在玩家战力的 0.4 ~ 2 倍之间（不是 1 级新号的机器人）
+            assertTrue(power >= (long) (myPower * 0.4) && power <= myPower * 2L,
+                    "机器人战力应当围绕玩家战力（" + myPower + "），实际: " + bot);
+            closest = Math.min(closest, Math.abs(power - myPower));
+        }
+        assertTrue(closest <= (long) (myPower * 0.3),
+                "至少要有一档机器人落在玩家战力 ±30% 内: myPower=" + myPower + " bots=" + bots);
+        System.out.println("[arena收口] 中期玩家战力=" + myPower + " 机器人=" + bots);
+    }
+
+    @Test
+    @DisplayName("机器人档位稳定：同一玩家两次刷新拿到同一批对手（客户端列表不跳动）")
+    void botLadderIsStableAcrossRefreshes() throws Exception {
+        int serverId = testServerId();
+        resetArena(serverId);
+        long playerId = newInitializedPlayer(serverId, TEST_CARD_LEVEL);
+        String token = tokenOf(playerId);
+
+        List<String> first = botSignature(map(getJson(token, "/api/arena/opponents").get("data")));
+        List<String> second = botSignature(map(getJson(token, "/api/arena/opponents").get("data")));
+        assertTrue(!first.isEmpty(), "应当有机器人可断言: " + first);
+        assertEquals(first, second, "同一玩家的两次刷新应当拿到同一批机器人（id 与战力都不变）");
+    }
+
+    @Test
+    @DisplayName("机器人阵容是真怪物 role（80001~80005 一类），不是君主模板 9000x")
+    void botLineupUsesRealMonstersNotLordTemplates() throws Exception {
+        int serverId = testServerId();
+        resetArena(serverId);
+        long playerId = newInitializedPlayer(serverId, TEST_CARD_LEVEL);
+        String token = tokenOf(playerId);
+
+        String rid = newRid("monster");
+        Map<String, Object> resp = challenge(token, rid, -1L);
+        assertEquals(0, num(resp.get("code")), "挑战机器人应当成功: " + resp);
+
+        List<Map<String, Object>> enemies = enemyUnitsOf(playerId, rid);
+        assertTrue(!enemies.isEmpty(), "机器人应当有上场单位");
+        for (Map<String, Object> u : enemies) {
+            int cardId = num(u.get("cardId"));
+            RoleDef role = sharedConfig.roles().get(cardId);
+            assertNotNull(role, "战报里的单位应当能在 role.json 找到: " + u);
+            assertTrue(role.isMonster(),
+                    "机器人只能用真怪物 role（不是君主模板 9000x）: " + u);
+            assertTrue(cardId < 90000, "机器人不能用君主模板（9000x）: " + u);
+        }
+        System.out.println("[arena收口] 机器人上场单位=" + enemies);
     }
 
     // ------------------------------------------------------------ 挑战
@@ -325,10 +448,10 @@ class ArenaServiceIntegrationTest {
         setScore(serverId, seasonId, second, 20);
         setScore(serverId, seasonId, third, 10);
 
-        long silverBefore = silverOf(first) + silverOf(second) + silverOf(third);
-        long firstBefore = silverOf(first);
-        long secondBefore = silverOf(second);
-        long thirdBefore = silverOf(third);
+        long diamondBefore = diamondOf(first) + diamondOf(second) + diamondOf(third);
+        long diamondBeforeFirst = diamondOf(first);
+        long diamondBeforeSecond = diamondOf(second);
+        long diamondBeforeThird = diamondOf(third);
 
         Map<String, Object> settle = seasons.settleSeason(serverId, seasonId);
         assertEquals(Boolean.TRUE, settle.get("settled"), "第一次结算应当成功: " + settle);
@@ -337,21 +460,25 @@ class ArenaServiceIntegrationTest {
         assertEquals(3, num(settle.get("rewardedPlayers")), "三档都该发出去: " + settle);
 
         // 名次档：数组第 1 项 = 第 1 名，且 drop 值随名次递减
-        // （9812 最大 → 第 1 名拿 9812，第 3 名拿 9810）
-        assertEquals(amountOf("silver", 9810) + amountOf("silver", 9811) + amountOf("silver", 9812),
-                silverOf(first) + silverOf(second) + silverOf(third) - silverBefore,
+        // （9832 最大 → 第 1 名拿 9832，第 3 名拿 9834）
+        assertEquals(amountOf("diamond", SEASON_DROP_1ST) + amountOf("diamond", SEASON_DROP_2ND)
+                        + amountOf("diamond", SEASON_DROP_3RD),
+                diamondOf(first) + diamondOf(second) + diamondOf(third) - diamondBefore,
                 "三个人应当各拿到自己名次档的奖励");
-        assertEquals(amountOf("silver", 9812), silverOf(first) - firstBefore, "第 1 名应当拿到最大的一档");
-        assertEquals(amountOf("silver", 9811), silverOf(second) - secondBefore, "第 2 名应当拿到第 2 档");
-        assertEquals(amountOf("silver", 9810), silverOf(third) - thirdBefore, "第 3 名应当拿到第 3 档");
+        assertEquals(amountOf("diamond", SEASON_DROP_1ST), diamondOf(first) - diamondBefore,
+                "第 1 名应当拿数组第 1 项（9832，最大的一档）");
+        assertEquals(amountOf("diamond", SEASON_DROP_2ND), diamondOf(second) - diamondBefore,
+                "第 2 名应当拿数组第 2 项（9833）");
+        assertEquals(amountOf("diamond", SEASON_DROP_3RD), diamondOf(third) - diamondBefore,
+                "第 3 名应当拿数组第 3 项（9834）");
 
         // 重复结算：不再发
-        long silverAfterFirst = silverOf(first) + silverOf(second) + silverOf(third);
+        long diamondAfterFirst = diamondOf(first) + diamondOf(second) + diamondOf(third);
         Map<String, Object> again = seasons.settleSeason(serverId, seasonId);
         assertEquals(Boolean.FALSE, again.get("settled"), "重复结算应当被识别为已结算: " + again);
         assertEquals(Boolean.TRUE, again.get("alreadySettled"));
         assertEquals(0, num(again.get("rewardedPlayers")), "重复结算不得再发奖: " + again);
-        assertEquals(silverAfterFirst, silverOf(first) + silverOf(second) + silverOf(third),
+        assertEquals(diamondAfterFirst, diamondOf(first) + diamondOf(second) + diamondOf(third),
                 "重复结算后余额不得变化");
     }
 
@@ -431,8 +558,26 @@ class ArenaServiceIntegrationTest {
         return uids.get(0);
     }
 
+    /** 候选对手里的机器人签名（id + 战力），用来比「两次刷新是不是同一批」。 */
+    private List<String> botSignature(Map<String, Object> data) {
+        List<String> out = new ArrayList<>();
+        for (Object o : (List<?>) data.get("opponents")) {
+            Map<String, Object> row = map(o);
+            if (Boolean.TRUE.equals(row.get("bot"))) {
+                out.add(row.get("playerId") + "@" + row.get("power") + "#" + row.get("level"));
+            }
+        }
+        return out;
+    }
+
     private long silverOf(long playerId) {
         Long v = jdbc.queryForObject("SELECT silver FROM wallet WHERE player_id = ?", Long.class, playerId);
+        return v == null ? 0L : v;
+    }
+
+    /** 钻石余额（赛季名次档发的是 diamond + coin）。 */
+    private long diamondOf(long playerId) {
+        Long v = jdbc.queryForObject("SELECT diamond FROM wallet WHERE player_id = ?", Long.class, playerId);
         return v == null ? 0L : v;
     }
 
@@ -523,6 +668,21 @@ class ArenaServiceIntegrationTest {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> map(Object v) {
         return (Map<String, Object>) v;
+    }
+
+    /** 数值（long）。响应里的战力是 long，Integer 装不下时用这个。 */
+    private static long num64(Object v) {
+        if (v instanceof Number n) {
+            return n.longValue();
+        }
+        if (v == null) {
+            return 0L;
+        }
+        try {
+            return Long.parseLong(String.valueOf(v));
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
     }
 
     private static int num(Object v) {

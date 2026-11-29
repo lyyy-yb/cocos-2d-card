@@ -25,13 +25,17 @@ function check(name, ok, detail) {
   cases.push({ name, ok, detail });
 }
 
-// --- 副本判据：3 种 × 3 档，enemyPower 档间倍数在 3~6 之间（与 1~40 级成长同量级）
+// --- 副本判据：3 种 × 3 档。波 2b 起 enemyPower 对齐服务端 lineups.power 现算值，
+//     档间不再满足旧的 3~6 倍（EQUIP 三档怪物等级 10/25/40 但都是同一批怪），
+//     改判为严格递增 + 首末倍数 ≥1.3；精确值由 check-wave2b-content.cjs 逐行锁定。
 for (const type of ['EXP', 'COIN', 'EQUIP']) {
   const rows = dungeon.rows.filter((r) => r.type === type).sort((a, b) => a.id - b.id);
   check(`副本 ${type} 档数`, rows.length === 3, `实际 ${rows.length}`);
   const powers = rows.map((r) => r.enemyPower);
   const ratios = powers.slice(1).map((p, i) => +(p / powers[i]).toFixed(2));
-  check(`副本 ${type} 档间梯度`, ratios.every((r) => r >= 3 && r <= 6), `powers=${powers} ratios=${ratios}`);
+  const span = +(powers[powers.length - 1] / powers[0]).toFixed(2);
+  check(`副本 ${type} 档间梯度`, ratios.every((r) => r > 1.01 && r <= 6) && span >= 1.3,
+    `powers=${powers} ratios=${ratios} span=${span}`);
   const staminas = rows.map((r) => r.stamina);
   check(`副本 ${type} 体力递增`, staminas.every((v, i) => i === 0 || v > staminas[i - 1]), `stamina=${staminas}`);
 }

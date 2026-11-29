@@ -24,6 +24,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -422,7 +423,7 @@ class DungeonServiceIntegrationTest {
     // ------------------------------------------------------------ 面板与配置契约
 
     @Test
-    @DisplayName("副本面板：下发「是否已解锁 + 差几级」，并把未配经验的副本标出来")
+    @DisplayName("副本面板：下发「是否已解锁 + 差几级」，并把已配经验的档位标出来")
     void listCarriesUnlockAndExpFlags() {
         TestPlayer p = readyPlayer();
         int playerLevel = lordLevel(p.playerId());
@@ -446,10 +447,11 @@ class DungeonServiceIntegrationTest {
         assertEquals(tierOf(MODE_EXP, 2).unlockLevel() - playerLevel,
                 ((Number) t2.get("levelGap")).intValue(), "要下发差几级，客户端据此显示灰按钮");
 
-        // exp：权威表当前没有这一列 → 面板必须标「未配经验」，不能悄悄显示 0 经验。
-        assertEquals(0L, ((Number) t1.get("exp")).longValue());
-        assertEquals(false, t1.get("expConfigured"));
-        assertEquals("未配经验", t1.get("expNote"));
+        // exp：波 2b 起权威表已配经验（101=300）→ 面板回读表值且不再标「未配经验」。
+        // 这里随内容表从「验证缺口」改为「验证闭合」，业务实现未动。
+        assertEquals(300L, ((Number) t1.get("exp")).longValue());
+        assertEquals(true, t1.get("expConfigured"));
+        assertFalse(t1.containsKey("expNote"));
     }
 
     @Test
