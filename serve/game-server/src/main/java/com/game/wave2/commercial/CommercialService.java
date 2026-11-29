@@ -63,6 +63,14 @@ public class CommercialService {
     /** 我的订单默认条数。 */
     private static final int DEFAULT_ORDER_LIMIT = 50;
 
+    /**
+     * 「渠道没上报实付金额」的哨兵值。
+     *
+     * <p>为什么允许缺省：mock 通道是内部自测用的，老调用方（管理脚本、既有测试）
+     * 不带这个字段。带上金额的调用方才走比对——真渠道接入后这个哨兵就不该再出现。
+     */
+    public static final long AMOUNT_UNSPECIFIED = -1L;
+
     /** 我的订单最大条数。 */
     private static final int MAX_ORDER_LIMIT = 200;
 
@@ -287,6 +295,25 @@ public class CommercialService {
      */
     @Transactional
     public Map<String, Object> mockPay(long playerId, String orderId, String rid) {
+        return mockPay(playerId, orderId, AMOUNT_UNSPECIFIED, rid);
+    }
+
+    /**
+     * 模拟发货（带渠道上报的实付金额）。
+     *
+     * <p><b>为什么要有金额</b>：真渠道回调一定会带「玩家实际付了多少」，
+     * 服务端必须拿它跟订单里的金额快照比对——不一致就是少付/多付，不能发货。
+     * mock 通道以前不带这个字段（它直接把订单推成 PAID），于是「金额不符」这一类异常
+     * 根本没法被表达：负向用例只能被 @Disabled 掉，等于这一类事故没有防线。
+     *
+     * <p><b>比的是订单快照，不是商品现价</b>：订单创建时把价格快照进了 amount，
+     * 回调要比的是「渠道报的数」与「这个快照」是否一致。拿商品现价去比，
+     * 会让「下单之后内容线改了价格」的老订单永远发不出货。
+     *
+     * @param reportedAmount 渠道上报的实付金额（分）；{@link #AMOUNT_UNSPECIFIED} 表示渠道没带，跳过比对
+     */
+    @Transactional
+    public Map<String, Object> mockPay(long playerId, String orderId, long reportedAmount, String rid) {
         if (!mockPayEnabledProperty) {
             throw new BizException(ErrorCode.FEATURE_LOCKED,
                     "模拟发货未开启（game.commercial.mock-pay-enabled=false）");
@@ -300,7 +327,7 @@ public class CommercialService {
             return codec.readMap(cached);
         }
         try {
-            Map<String, Object> data = mockPayLocked(playerId, orderId, rid);
+            Map<String, Object> data = mockPayLocked(playerId, orderId, reportedAmount, rid);
             idem.complete(rid, EP_MOCK_PAY, playerId, codec.write(data));
             return data;
         } catch (RuntimeException e) {
@@ -309,11 +336,19 @@ public class CommercialService {
         }
     }
 
-    private Map<String, Object> mockPayLocked(long playerId, String orderId, String rid) {
+    private Map<String, Object> mockPayLocked(long playerId, String orderId, long reportedAmount,
+                                              String rid) {
         Map<String, Object> order = findOrder(orderId);
         if (order == null || longOf(order.get("player_id")) != playerId) {
             // 别人的订单与不存在的订单，回同一个错：不然就成了探测他人订单的接口
             throw new BizException(ErrorCode.NOT_FOUND, "订单不存在: " + orderId);
+        }
+        // 金额比对放在状态迁移之前：被拒的回调不能把订单推成 PAID，也不能留下发奖痕迹。
+        long orderAmount = longOf(order.get("amount"));
+        if (reportedAmount != AMOUNT_UNSPECIFIED && reportedAmount != orderAmount) {
+            throw new BizException(ErrorCode.BIZ_ERROR,
+                    "回调金额与订单金额不符：订单 " + orderAmount + " 分，回调 "
+                            + reportedAmount + " 分");
         }
         CommercialDef p = products.find(intOf(order.get("product_id")));
         if (p == null) {
@@ -322,8 +357,10 @@ public class CommercialService {
                             + order.get("product_id") + "）");
         }
 
-        // 1) PENDING → PAID。影响行数 = 1 才是「我付的」；已是 PAID 时靠下面的 rewarded 分支补发奖。
-        int moved = jdbc.update("UPDATE commercial_order SET status = ?, paid_at = NOW() "
+        // 1) PENDING → PAID。影响行数**故意不取**：moved==0 有两种含义
+        //    （本来就不是 PENDING / 已经是 PAID），拿它判状态会把 CANCELLED 订单也发出去；
+        //    下面的「回读状态」才是权威判据。已是 PAID 时靠下面的 rewarded 分支补发奖。
+        jdbc.update("UPDATE commercial_order SET status = ?, paid_at = NOW() "
                 + "WHERE order_id = ? AND status = ?",
                 CommercialDef.STATUS_PAID, orderId, CommercialDef.STATUS_PENDING);
         Map<String, Object> current = findOrder(orderId);
@@ -380,11 +417,16 @@ public class CommercialService {
      * @param rid     客户端请求 id（幂等键，必填）
      */
     public Map<String, Object> mockPay(String orderId, String rid) {
+        return mockPay(orderId, AMOUNT_UNSPECIFIED, rid);
+    }
+
+    /** 模拟发货（管理端按订单号发货，带渠道上报的实付金额）。 */
+    public Map<String, Object> mockPay(String orderId, long reportedAmount, String rid) {
         Map<String, Object> order = findOrder(orderId);
         if (order == null) {
             throw new BizException(ErrorCode.NOT_FOUND, "订单不存在: " + orderId);
         }
-        return mockPay(longOf(order.get("player_id")), orderId, rid);
+        return mockPay(longOf(order.get("player_id")), orderId, reportedAmount, rid);
     }
 
     // ---------------------------------------------------------------- 我的订单

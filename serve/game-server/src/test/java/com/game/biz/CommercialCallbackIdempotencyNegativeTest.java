@@ -244,24 +244,21 @@ class CommercialCallbackIdempotencyNegativeTest {
     // ------------------------------------------------------------ 用例 3：回调金额与订单金额不符
 
     @Test
-    @org.junit.jupiter.api.Disabled(
-            "当前实现缺陷：mockPay 全程不比对任何金额（CommercialService.java:302-360），"
-                    + "把 commercial_order.amount 改成与商品标价不符的值后回调，照样发货。"
-                    + "详见 doc/contracts/wave3b-callback-idempotency.md 的缺陷清单 D-01")
     @DisplayName("用例3：回调金额与订单金额不符——必须拒绝，订单状态不变、资产不变")
     void mismatchedAmountCallbackMustBeRejected() {
         Player p = newPlayer();
         commercial.setPaymentEnabledOverride(true);
         String orderId = placeOrder(p.playerId(), PRODUCT_RECHARGE);
 
-        // 把订单金额改成 1 分（商品标价是 600 分）：模拟「回调金额与订单金额不符」
-        jdbc.update("UPDATE commercial_order SET amount = 1 WHERE order_id = ?", orderId);
+        // 渠道上报「只付了 300 分」，而订单快照是 600 分：少付必须拒，不能发货。
+        // 比的是**订单行里的 amount**（下单时的价格快照），不是商品现价——
+        // 拿现价比会让「下单之后内容线改了价格」的老订单永远发不出货。
 
         long silverBefore = silverOf(p.playerId());
         long coinBefore = coinOf(p.playerId());
 
         BizException e = assertThrows(BizException.class,
-                () -> commercial.mockPay(p.playerId(), orderId, rid("amount-mismatch")),
+                () -> commercial.mockPay(p.playerId(), orderId, 300L, rid("amount-mismatch")),
                 "金额不符必须被拒，不能发货");
         assertEquals(ErrorCode.BIZ_ERROR, e.code(), "金额不符应当被拒，实际: " + e.getMessage());
 
@@ -374,7 +371,8 @@ class CommercialCallbackIdempotencyNegativeTest {
         assertEquals("PENDING", statusOf(orderId), "刚下单应当是 PENDING");
         assertEquals(0, rewardedOf(orderId), "刚下单还没发奖");
 
-        Map<String, Object> r = commercial.mockPay(p.playerId(), orderId, rid("happy-path"));
+        // 带上渠道上报的实付金额（= 订单快照 600 分）：金额对得上才放行。
+        Map<String, Object> r = commercial.mockPay(p.playerId(), orderId, 600L, rid("happy-path"));
         assertEquals("PAID", r.get("status"));
         assertEquals(Boolean.TRUE, r.get("rewarded"));
         assertEquals(Boolean.FALSE, r.get("replayed"));

@@ -101,9 +101,12 @@ public class CommercialController {
         String rid = rid(body);
         String orderId = required(body, "orderId");
         long playerId = longOf(body, "playerId", 0L);
+        // amount = 渠道上报的实付金额（分）。不带就不比对（老调用方兼容）；
+        // 带了就必须与订单金额一致，否则拒绝发货。
+        long amount = longOf(body, "amount", CommercialService.AMOUNT_UNSPECIFIED);
         Map<String, Object> data = playerId > 0
-                ? commercial.mockPay(playerId, orderId, rid)
-                : commercial.mockPay(orderId, rid);
+                ? commercial.mockPay(playerId, orderId, amount, rid)
+                : commercial.mockPay(orderId, amount, rid);
         return ApiResponse.ok(rid, data);
     }
 
