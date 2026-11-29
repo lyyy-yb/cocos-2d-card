@@ -2,11 +2,18 @@ import { Node } from 'cc';
 import { MailItem, wave2Api } from '../net/Wave2Api';
 import { configService } from '../config/ConfigService';
 import { rewardText } from './LobbyView';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 
 /** 邮件页（波 2）：列表（未读/已领标记）+ 领取附件（幂等走 rid，服务端保证）。 */
-export class MailView {
-    constructor(private readonly root: Node, private readonly onChanged: () => void) {}
+export class MailView extends UIBase {
+    constructor(private readonly onChanged: () => void) {
+        super();
+    }
+
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         for (const c of this.root.children.slice()) { c.destroy(); }

@@ -741,8 +741,8 @@ function adaptReport(raw: ProtoChallengeResponse['report']): unknown {
         result: raw.result,
         rounds: raw.rounds,
         durationMs: raw.elapsedTicks,
-        units: raw.units,
-        events: raw.events.map((row) => {
+        units: (raw.units ?? []) as typeof raw.units,
+        events: (raw.events ?? []).map((row) => {
             const event: Record<string, unknown> = { t: row.t, type: row.type };
             for (const field of row.fields) {
                 event[field.key] = protoEventValue(field);

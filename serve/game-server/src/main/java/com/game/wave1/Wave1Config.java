@@ -22,6 +22,12 @@ import org.springframework.stereotype.Component;
  * 但 provisional 只是<b>权威表 schema 的最小样例</b>（取权威表的前几行原样拷贝），
  * 形状必须与权威表逐字段一致，否则「同一个读取器、两种文件形状」又会撞车。
  *
+ * <p><b>兜底默认是关的</b>（{@code game.config.allow-provisional=false}）：
+ * provisional 是快照，内容线每次出表它就旧一截；部署漏拷 shared-config 时，
+ * 静默回退等于「服务器跑着过期数值还没人知道」（波 2b provisional 复活事故的同款坑）。
+ * 所以权威表缺文件直接启动失败，逼人补表；只有本地开发
+ * （{@code application-local.yml} 已显式放开）才允许兜底。
+ *
  * <p><b>文件名以内容线为准</b>：{@code dungeon / tower / world-boss / achievement /
  * daily-task / signin}（注意是连字符，不是 provisional 时期的 {@code worldboss / dailytask}）。
  * 类路径兜底文件用同一个名字，所以两层的文件名不可能再对不上。
@@ -33,14 +39,20 @@ import org.springframework.stereotype.Component;
 public class Wave1Config {
 
     private final Path configDir;
+    /** false = 权威表缺文件直接失败（默认）；true = 允许回退 jar 内 provisional（仅本地开发）。 */
+    private final boolean allowProvisional;
     private final ObjectMapper json;
 
     /**
      * @param configDir shared-config 目录（相对进程工作目录或绝对路径）
+     * @param allowProvisional 是否允许 classpath provisional 兜底（默认 false，生产必须 false）
      * @param json      Spring 配好的 Jackson
      */
-    public Wave1Config(@Value("${game.config-dir:../shared-config}") String configDir, ObjectMapper json) {
+    public Wave1Config(@Value("${game.config-dir:../shared-config}") String configDir,
+                       @Value("${game.config.allow-provisional:false}") boolean allowProvisional,
+                       ObjectMapper json) {
         this.configDir = Path.of(configDir);
+        this.allowProvisional = allowProvisional;
         this.json = json;
     }
 
@@ -57,6 +69,12 @@ public class Wave1Config {
         try {
             if (Files.exists(p)) {
                 return json.readValue(p.toFile(), type);
+            }
+            if (!allowProvisional) {
+                throw new IllegalStateException(
+                        "shared-config 缺表：" + p.toAbsolutePath()
+                                + "。jar 内 provisional 只是过期快照，生产/联调不许静默回退——"
+                                + "补齐权威表；本地开发确要兜底，显式加 game.config.allow-provisional=true。");
             }
             try (InputStream in = getClass().getClassLoader()
                     .getResourceAsStream("wave1/" + name + ".json")) {

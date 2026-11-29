@@ -1,5 +1,5 @@
 {
-  "ver": "1.1.50",
+  "ver": "1.1.0",
   "importer": "prefab",
   "imported": true,
   "uuid": "6619b5d5-1886-7bed-7689-f2d989fa68c4",
@@ -7,7 +7,5 @@
     ".json"
   ],
   "subMetas": {},
-  "userData": {
-    "syncNodeName": "ui-lobby"
-  }
+  "userData": {}
 }

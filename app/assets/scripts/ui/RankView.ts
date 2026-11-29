@@ -1,15 +1,22 @@
 import { Node } from 'cc';
 import { RankList, wave2Api } from '../net/Wave2Api';
+import { UIBase } from './framework/UIBase';
 import { label, Palette, rect } from './Ui';
 import { ArenaSettleView } from './ArenaSettleView';
 
 /** 排行榜页（波 2）：四榜切换（战力/等级/塔/Boss 伤害），榜单 top10 + 我的排名。 */
-export class RankView {
+export class RankView extends UIBase {
     private static TYPES: [string, string][] = [
         ['POWER', '战力'], ['LEVEL', '等级'], ['TOWER', '塔'], ['BOSS_DAMAGE', 'Boss伤害'],
     ];
 
-    constructor(private readonly root: Node, private readonly onSettle: () => void) {}
+    constructor(private readonly onSettle: () => void) {
+        super();
+    }
+
+    init(_params: unknown): void {
+        void this.render();
+    }
 
     async render(): Promise<void> {
         let picked = RankView.TYPES[0][0];

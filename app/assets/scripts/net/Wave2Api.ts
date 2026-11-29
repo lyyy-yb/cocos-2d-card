@@ -47,6 +47,24 @@ export interface MailClaim {
     balances: Record<string, number>; duplicated?: boolean; replayed?: boolean;
 }
 
+
+/** 活动实例（活动框架，波 3）：enabled=0 的模板不注册实例，列表为空。 */
+export interface ActivityInfo {
+    /** 模板类型：SIGNIN / ACCUM_RECHARGE / EXCHANGE 等。 */
+    type: string;
+    activityId: string;
+    nameTerm?: number;
+    /** 开关状态与时间窗（服务端口径，客户端只展示）。 */
+    enabled?: boolean;
+    startAt?: string;
+    endAt?: string;
+    /** 档位/天数列表（七日 = 第几天，累充 = 档位）。 */
+    targets?: { target: number; claimable: boolean; claimed: boolean; dropId?: number }[];
+    /** 当前可领的档（不传 target 时领它）。 */
+    claimableTarget?: number;
+}
+export interface ActivityList { items: ActivityInfo[] }
+
 /** rid 统一走 HttpClient 之外的 nextRid（与 Wave1Api 同款）。 */
 import { nextRid } from './HttpClient';
 
@@ -64,4 +82,11 @@ export const wave2Api = {
         HttpClient.post<MailClaim>('/api/mail/claim', { rid: nextRid(), mailId }),
     mailRead: (mailId: string): Promise<{ mailId: string }> =>
         HttpClient.post<MailClaim>(`/api/mail/read`, { rid: nextRid(), mailId }) as unknown as Promise<{ mailId: string }>,
+    activityList: (): Promise<ActivityList> =>
+        HttpClient.get<ActivityList>('/api/activity/list').catch(() => ({ items: [] } as ActivityList)),
+    /** 活动领奖：不传 target 领当前可领档；七日/累充可指定第几档。 */
+    activityClaim: (activityId: string, target?: number): Promise<Record<string, unknown>> =>
+        HttpClient.post<Record<string, unknown>>('/api/activity/claim',
+            target != null ? { rid: nextRid(), activityId, target } : { rid: nextRid(), activityId }),
 };
+

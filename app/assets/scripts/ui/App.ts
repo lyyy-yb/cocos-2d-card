@@ -11,6 +11,8 @@ import { RankView } from './RankView';
 import { ArenaSettleView } from './ArenaSettleView';
 import { MailView } from './MailView';
 import { ShopView } from './ShopView';
+import { BenefitsView } from './BenefitsView';
+import { ActivityView } from './ActivityView';
 import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
@@ -176,7 +178,7 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new RankView(root, () => {
+                const v = new RankView(() => {
                     uiManager.open('arena-settle', {}).catch((e) => uiManager.toast((e as Error).message));
                 });
                 v.attachRoot(root);
@@ -187,9 +189,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new ArenaSettleView(root);
+                const v = new ArenaSettleView();
                 v.attachRoot(root);
-                v.render();
                 return v;
             },
         });
@@ -197,9 +198,27 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root) => {
-                const v = new ShopView(root);
+                const v = new ShopView();
                 v.attachRoot(root);
-                v.render();
+                return v;
+            },
+        });
+
+        uiManager.register('benefits', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new BenefitsView(() => uiManager.close('benefits'));
+                v.attachRoot(root);
+                return v;
+            },
+        });
+        uiManager.register('activity', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new ActivityView(() => uiManager.close('activity'));
+                v.attachRoot(root);
                 return v;
             },
         });
@@ -207,9 +226,8 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root, params) => {
-                const v = new MailView(root, () => uiManager.close('mail'));
+                const v = new MailView(() => uiManager.close('mail'));
                 v.attachRoot(root);
-                v.init(params);
                 return v;
             },
         });

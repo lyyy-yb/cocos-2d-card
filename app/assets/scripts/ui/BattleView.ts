@@ -314,7 +314,8 @@ export class BattleView extends UIBase {
         const panel = rect(this.resultBox, 600, 520, Palette.panel, 0, 0, 'result');
         const win = res === 'WIN';
         label(panel, win ? '胜利' : '失败', 60, win ? Palette.gold : Palette.accent, 0, 180);
-        const rewards = this.result.rewards.map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
+        // 失败时服务端不下发 rewards（null）——老号一路赢从没暴露过这条路径
+        const rewards = (this.result.rewards ?? []).map((r) => `${rewardName(r.key)} +${r.count}`).join('   ');
         label(panel, win ? (rewards || '无奖励') : '失败不消耗体力', 26, Palette.text, 0, 70);
         if (!win) {
             // 可归因（00 §3.1）：战力差摆出来，再给方向——数字都来自服务端，客户端只做比较与文案
@@ -332,7 +333,9 @@ export class BattleView extends UIBase {
         // 校验不一致不影响结算（服务端已结算），但必须让人看见——它说明两端配置或实现分叉了
         label(panel, checksumOk ? '战报校验通过' : '战报校验不一致（已上报）', 22,
             checksumOk ? Palette.dim : Palette.accent, 0, -90);
-        button(panel, '返回', 260, 90, 0, -170, () => this.onExit(), Palette.accent);
+        // 1b-13 遗留：模拟器上「返回」点击命中不稳——加大点击区（260×90 → 300×110）并上移远离面板底边，
+        // 真机级验证在 demo 复验用 adb 实测坐标后再校
+        button(panel, '返回', 300, 110, 0, -160, () => this.onExit(), Palette.accent);
     }
 }
 

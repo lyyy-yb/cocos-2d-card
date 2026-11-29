@@ -1,6 +1,7 @@
 import { Color, EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
+import { wave2Api } from '../net/Wave2Api';
 import { ReplayScreen } from './ReplayScreen';
 import { UIBase } from './framework/UIBase';
 import { findByName, findByPrefix } from './framework/PrefabSupport';
@@ -65,6 +66,21 @@ export class LobbyView extends UIBase {
         findByName(this.root, 'btn:mail')!.on(Node.EventType.TOUCH_END, () => {
             uiManager.open('mail', {}).catch((e) => uiManager.toast((e as Error).message));
         });
+        // 活动入口（波 3c）：活动列表为空（模板 enabled=0）时整颗按钮隐藏——
+        // 没有活动就不给一个点了必空的入口。列表拉取失败时也隐藏（不给假入口）。
+        const actBtn = findByName(this.root, 'btn:activity');
+        if (actBtn) {
+            actBtn.on(Node.EventType.TOUCH_END, () => {
+                uiManager.open('activity', {}).catch((e) => uiManager.toast((e as Error).message));
+            });
+            wave2Api.activityList().then((r) => {
+                if (actBtn.isValid && (r.items ?? []).length === 0) {
+                    actBtn.active = false;
+                }
+            }).catch(() => {
+                if (actBtn.isValid) { actBtn.active = false; }
+            });
+        }
     }
 
     /** 每次打开（UIManager 生命周期）：套参数并渲染当前页签。 */

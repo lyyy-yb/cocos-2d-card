@@ -22,6 +22,10 @@ game:
   # 相对路径以进程工作目录为基准。打包后由启动脚本用绝对路径覆盖。
   config-dir: ../shared-config
   strict-config-version: true
+  # jar 内 provisional 兜底开关：默认关——shared-config 缺表直接启动失败，
+  # 逼人补权威表（provisional 是过期快照，部署漏拷配置时静默回退 = 跑着旧数值没人知道）。
+  # 本地开发在 application-local.yml 里显式放开。
+  allow-provisional: false
 
 logging:
   level:

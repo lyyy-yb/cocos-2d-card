@@ -55,6 +55,10 @@ export abstract class UIBase {
         }
         this.cleanupFns = [];
         if (this.root && this.root.isValid) {
+            // 先显式从父层摘除再 destroy：destroy 是帧末生效，窗口期内节点仍挂在层上，
+            // 引擎给同层新节点做事件重挂（NodeEventProcessor.reattach）时会扫到它已销毁的
+            // 组件 → 'Cannot read properties of null (reading length)'（波 3c 模拟器回归实测）。
+            this.root.removeFromParent();
             this.root.destroy();
         }
     }
