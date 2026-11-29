@@ -18,6 +18,8 @@ import java.util.Set;
  * @param id       商品 id（订单里落这个值）
  * @param type     商品类型，见 {@link #TYPES}
  * @param nameTerm 商品名字条 id（0 = 还没配文案，内容线补）
+ * @param descTerm 商品描述词条 id（0 = 无描述；权益说明文案：VIP 权益 / 月卡每日奖励 / 基金档位 / 首充与礼包）。
+ *                 波 3c 纳入：此前该字段只在内容线表里、服务端解析时被 {@code ignoreUnknown} 静默丢弃。
  * @param price    支付金额，**单位：分**（600 = 6 元）
  * @param currency 币种（本轮只有 CNY）
  * @param dropId   奖励，引用 drop.json（0 = 无奖励，商业化商品不该为 0）
@@ -30,6 +32,7 @@ public record CommercialDef(
         int id,
         String type,
         int nameTerm,
+        int descTerm,
         long price,
         String currency,
         int dropId,

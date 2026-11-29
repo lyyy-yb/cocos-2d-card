@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-29T13:22:59.696Z",
+  "checkedAt": "2026-11-29T14:45:21.338Z",
   "kind": "wave25-plan-landed",
   "ok": true,
   "cases": [
@@ -14,9 +14,9 @@
       "detail": "LANDED_IN_WAVE3B"
     },
     {
-      "name": "墙口径已改为 603/803/1003",
+      "name": "墙口径已按用户拍板回正为 703/1003（第 3/4 道）",
       "ok": true,
-      "detail": "[603,803,1003]"
+      "detail": "[703,1003]"
     },
     {
       "name": "stage.json 已含全部 18 关",

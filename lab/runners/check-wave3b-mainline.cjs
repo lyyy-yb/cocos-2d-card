@@ -3,8 +3,8 @@
  * 波 3b 主线 5~10 章门禁（纯 lab）。
  *
  * 覆盖：章节/关卡连号、词条与 drop 引用、体力与等级梯度、
- * 墙号来自偶数章末（603/803/1003）且按「考阵容」配怪，
- * 703 降级普通关，等级曲线锚点。
+ * 墙位=配置显式声明（wall:true，203/403/703/1003，用户拍板）且按「考阵容」配怪，
+ * 703 Boss 关 +9 级尖峰，等级曲线锚点。
  *
  * 用法：node lab/runners/check-wave3b-mainline.cjs
  */
@@ -91,34 +91,48 @@ for (let ch = 6; ch <= 10; ch++) {
   const cl = Math.max(...cur.monsters.map((m) => m.level));
   check(`第 ${ch} 章首关等级比上章首关高 10 级`, cl - pl === 10, `${cl} - ${pl}`);
 }
-const wallLevels = [403,603,803,1003].map((id) => {
+const wallIds = stage.rows.filter((r) => r.wall === true).map((r) => r.id);
+check('墙号=203/403/703/1003（配置显式声明 wall:true，用户拍板）',
+  JSON.stringify(wallIds) === JSON.stringify([203,403,703,1003]), wallIds.join(','));
+check('wall=false 已落到其余全部行',
+  stage.rows.every((r) => r.wall === (r.id === 203 || r.id === 403 || r.id === 703 || r.id === 1003)),
+  '显式声明是完全覆盖，漏标会静默退出验收基线');
+
+const wallLevels = wallIds.map((id) => {
   const r = stage.rows.find((x) => x.id === id);
   return Math.max(...r.monsters.map((m) => m.level));
 });
 check('墙等级逐道递增且不越过 100', wallLevels.every((v, i) => i === 0 || v > wallLevels[i - 1])
   && wallLevels[wallLevels.length - 1] <= 100, wallLevels.join(','));
 
-// --- 墙口径（偶数章末） -------------------------------------------------
-const walls = stage.rows.filter((r) => r.chapterId % 2 === 0 && r.order === 3).map((r) => r.id);
-check('墙号=203/403/603/803/1003',
-  JSON.stringify(walls) === JSON.stringify([203,403,603,803,1003]), walls.join(','));
-
 const wallNeed = {
-  603: [80009, 80017, 80018],
-  803: [80016, 80008, 80012, 80017],
-  1003: [80009, 80016, 80017, 80018],
+  703: [80009, 80010, 80008],
+  1003: [80009, 80008, 80010],
 };
 for (const [sid, need] of Object.entries(wallNeed)) {
-  const r = newStages.find((x) => x.id === Number(sid));
+  const r = stage.rows.find((x) => x.id === Number(sid));
   const got = new Set(r.monsters.map((m) => m.roleId));
   check(`墙 ${sid} 考阵容怪物齐备`, need.every((id) => got.has(id)),
     `需要 ${need.join('/')} 实际 ${[...got].join('/')}`);
   check(`墙 ${sid} 怪物数≥5`, r.monsters.length >= 5, `monsters=${r.monsters.length}`);
 }
-const s703 = newStages.find((r) => r.id === 703);
-check('703 已降级普通关（3 怪、无 10008）',
-  s703.monsters.length === 3 && !s703.monsters.some((m) => m.roleId === 10008),
-  JSON.stringify(s703.monsters.map((m) => m.roleId)));
+const s703 = stage.rows.find((r) => r.id === 703);
+const s702 = stage.rows.find((r) => r.id === 702);
+const lv702 = Math.max(...s702.monsters.map((m) => m.level));
+const lv703 = Math.max(...s703.monsters.map((m) => m.level));
+check('703 恢复 Boss 关并做 +9 级尖峰（403 口径：章末比前一关 +9）',
+  s703.monsters.length >= 5 && lv703 - lv702 === 9,
+  `702=${lv702} → 703=${lv703}，monsters=${s703.monsters.length}`);
+const s1003 = stage.rows.find((r) => r.id === 1003);
+const s1002 = stage.rows.find((r) => r.id === 1002);
+const lv1002 = Math.max(...s1002.monsters.map((m) => m.level));
+const lv1003 = Math.max(...s1003.monsters.map((m) => m.level));
+check('1003 满编 Boss 关（等级受 card.max_level=100 封顶，强度由阵容承担）',
+  s1003.monsters.length >= 5 && lv1003 === 100 && lv1003 > lv1002,
+  `1002=${lv1002} → 1003=${lv1003}，monsters=${s1003.monsters.length}`);
+check('603/803 保持普通章末（非墙）',
+  stage.rows.filter((r) => r.id === 603 || r.id === 803).every((r) => r.wall === false),
+  '603/803');
 
 // --- 经验曲线锚点 -------------------------------------------------------
 const kv = new Map(constRows.map((r) => [r.key, Number(r.value)]));
@@ -136,7 +150,7 @@ const result = {
   checkedAt: new Date().toISOString(),
   kind: 'wave3b-mainline',
   ok,
-  walls,
+  walls: wallIds,
   checks,
   reproduce: 'node lab/runners/check-wave3b-mainline.cjs',
 };
