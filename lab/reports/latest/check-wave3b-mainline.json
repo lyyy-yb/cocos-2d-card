@@ -1,0 +1,1515 @@
+{
+  "checkedAt": "2026-11-29T13:22:59.874Z",
+  "kind": "wave3b-mainline",
+  "ok": true,
+  "walls": [
+    203,
+    403,
+    603,
+    803,
+    1003
+  ],
+  "checks": [
+    {
+      "name": "chapter 10 行",
+      "ok": true,
+      "detail": "rows=10"
+    },
+    {
+      "name": "chapter id 1..10 连号",
+      "ok": true,
+      "detail": "1,2,3,4,5,6,7,8,9,10"
+    },
+    {
+      "name": "章节 5 termId=12005 可解析",
+      "ok": true,
+      "detail": "江东初定"
+    },
+    {
+      "name": "章节 5 termId=12005 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 6 termId=12006 可解析",
+      "ok": true,
+      "detail": "赤壁鏖兵"
+    },
+    {
+      "name": "章节 6 termId=12006 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 7 termId=12007 可解析",
+      "ok": true,
+      "detail": "入川之争"
+    },
+    {
+      "name": "章节 7 termId=12007 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 8 termId=12008 可解析",
+      "ok": true,
+      "detail": "汉中攻防"
+    },
+    {
+      "name": "章节 8 termId=12008 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 9 termId=12009 可解析",
+      "ok": true,
+      "detail": "襄樊之战"
+    },
+    {
+      "name": "章节 9 termId=12009 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 10 termId=12010 可解析",
+      "ok": true,
+      "detail": "三国归晋"
+    },
+    {
+      "name": "章节 10 termId=12010 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "stage 30 行",
+      "ok": true,
+      "detail": "rows=30"
+    },
+    {
+      "name": "stage 无 modeId 字段",
+      "ok": true,
+      "detail": "主线走 PVE=1"
+    },
+    {
+      "name": "新增 18 关",
+      "ok": true,
+      "detail": "rows=18"
+    },
+    {
+      "name": "新增关卡 id 连号且章内 3 关",
+      "ok": true,
+      "detail": "501,502,503,601,602,603,701,702,703,801,802,803,901,902,903,1001,1002,1003"
+    },
+    {
+      "name": "stage 501 termId=13028 可解析",
+      "ok": true,
+      "detail": "江东初定·前哨"
+    },
+    {
+      "name": "stage 501 termId=13028 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 501 plotBefore termId=15019 可解析",
+      "ok": true,
+      "detail": "刘备：江东已定，当以仁德安民。\n孙权：此役之后，"
+    },
+    {
+      "name": "stage 501 plotBefore termId=15019 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 501 first dropId=5001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":100},{\"key\":\"silver\",\"count\":11000}]"
+    },
+    {
+      "name": "stage 501 first dropId=5001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":100},{\"key\":\"silver\",\"count\":11000}]"
+    },
+    {
+      "name": "stage 501 repeat dropId=5002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":51},{\"key\":\"silver\",\"count\":5100}]"
+    },
+    {
+      "name": "stage 501 repeat dropId=5002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":51},{\"key\":\"silver\",\"count\":5100}]"
+    },
+    {
+      "name": "stage 501 idle dropId=9028 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 501 idle dropId=9028 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 501 体力 17~22",
+      "ok": true,
+      "detail": "stamina=17"
+    },
+    {
+      "name": "stage 501 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 501 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 501 怪物等级 1..100",
+      "ok": true,
+      "detail": "[45,45,45]"
+    },
+    {
+      "name": "stage 501 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80008,80009,80010]"
+    },
+    {
+      "name": "stage 502 termId=13029 可解析",
+      "ok": true,
+      "detail": "江东初定·渡江"
+    },
+    {
+      "name": "stage 502 termId=13029 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 502 first dropId=5001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":100},{\"key\":\"silver\",\"count\":11000}]"
+    },
+    {
+      "name": "stage 502 first dropId=5001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":100},{\"key\":\"silver\",\"count\":11000}]"
+    },
+    {
+      "name": "stage 502 repeat dropId=5002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":51},{\"key\":\"silver\",\"count\":5100}]"
+    },
+    {
+      "name": "stage 502 repeat dropId=5002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":51},{\"key\":\"silver\",\"count\":5100}]"
+    },
+    {
+      "name": "stage 502 idle dropId=9029 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 502 idle dropId=9029 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 502 体力 17~22",
+      "ok": true,
+      "detail": "stamina=17"
+    },
+    {
+      "name": "stage 502 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 502 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 502 怪物等级 1..100",
+      "ok": true,
+      "detail": "[47,47,47]"
+    },
+    {
+      "name": "stage 502 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80008,80009,80010]"
+    },
+    {
+      "name": "stage 503 termId=13030 可解析",
+      "ok": true,
+      "detail": "江东初定·归心"
+    },
+    {
+      "name": "stage 503 termId=13030 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 503 plotAfter termId=15020 可解析",
+      "ok": true,
+      "detail": "周瑜：赤壁天险，正可借火攻破敌。\n诸葛亮：连环计"
+    },
+    {
+      "name": "stage 503 plotAfter termId=15020 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 503 first dropId=5003 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":105},{\"key\":\"silver\",\"count\":11500}]"
+    },
+    {
+      "name": "stage 503 first dropId=5003 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":105},{\"key\":\"silver\",\"count\":11500}]"
+    },
+    {
+      "name": "stage 503 repeat dropId=5004 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":54},{\"key\":\"silver\",\"count\":5400}]"
+    },
+    {
+      "name": "stage 503 repeat dropId=5004 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":54},{\"key\":\"silver\",\"count\":5400}]"
+    },
+    {
+      "name": "stage 503 idle dropId=9030 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 503 idle dropId=9030 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
+    },
+    {
+      "name": "stage 503 体力 17~22",
+      "ok": true,
+      "detail": "stamina=17"
+    },
+    {
+      "name": "stage 503 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 503 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6,8]"
+    },
+    {
+      "name": "stage 503 怪物等级 1..100",
+      "ok": true,
+      "detail": "[50,50,53,50,50]"
+    },
+    {
+      "name": "stage 503 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80008,80009,10004,80010,80008]"
+    },
+    {
+      "name": "stage 601 termId=13031 可解析",
+      "ok": true,
+      "detail": "赤壁鏖兵·粮道"
+    },
+    {
+      "name": "stage 601 termId=13031 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 601 plotBefore termId=15021 可解析",
+      "ok": true,
+      "detail": "刘备：入川取益州，方成大业。\n赵云：此关险峻，需"
+    },
+    {
+      "name": "stage 601 plotBefore termId=15021 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 601 first dropId=6001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":110},{\"key\":\"silver\",\"count\":12000}]"
+    },
+    {
+      "name": "stage 601 first dropId=6001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":110},{\"key\":\"silver\",\"count\":12000}]"
+    },
+    {
+      "name": "stage 601 repeat dropId=6002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":56},{\"key\":\"silver\",\"count\":5600}]"
+    },
+    {
+      "name": "stage 601 repeat dropId=6002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":56},{\"key\":\"silver\",\"count\":5600}]"
+    },
+    {
+      "name": "stage 601 idle dropId=9031 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 601 idle dropId=9031 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 601 体力 17~22",
+      "ok": true,
+      "detail": "stamina=18"
+    },
+    {
+      "name": "stage 601 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 601 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 601 怪物等级 1..100",
+      "ok": true,
+      "detail": "[55,55,55]"
+    },
+    {
+      "name": "stage 601 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80016,80017,80018]"
+    },
+    {
+      "name": "stage 602 termId=13032 可解析",
+      "ok": true,
+      "detail": "赤壁鏖兵·火计"
+    },
+    {
+      "name": "stage 602 termId=13032 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 602 first dropId=6001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":110},{\"key\":\"silver\",\"count\":12000}]"
+    },
+    {
+      "name": "stage 602 first dropId=6001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":110},{\"key\":\"silver\",\"count\":12000}]"
+    },
+    {
+      "name": "stage 602 repeat dropId=6002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":56},{\"key\":\"silver\",\"count\":5600}]"
+    },
+    {
+      "name": "stage 602 repeat dropId=6002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":56},{\"key\":\"silver\",\"count\":5600}]"
+    },
+    {
+      "name": "stage 602 idle dropId=9032 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 602 idle dropId=9032 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 602 体力 17~22",
+      "ok": true,
+      "detail": "stamina=18"
+    },
+    {
+      "name": "stage 602 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 602 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 602 怪物等级 1..100",
+      "ok": true,
+      "detail": "[57,57,57]"
+    },
+    {
+      "name": "stage 602 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80016,80017,80018]"
+    },
+    {
+      "name": "stage 603 termId=13033 可解析",
+      "ok": true,
+      "detail": "赤壁鏖兵·连环"
+    },
+    {
+      "name": "stage 603 termId=13033 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 603 plotAfter termId=15022 可解析",
+      "ok": true,
+      "detail": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请"
+    },
+    {
+      "name": "stage 603 plotAfter termId=15022 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 603 first dropId=6003 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":115},{\"key\":\"silver\",\"count\":12500}]"
+    },
+    {
+      "name": "stage 603 first dropId=6003 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":115},{\"key\":\"silver\",\"count\":12500}]"
+    },
+    {
+      "name": "stage 603 repeat dropId=6004 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":59},{\"key\":\"silver\",\"count\":5900}]"
+    },
+    {
+      "name": "stage 603 repeat dropId=6004 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":59},{\"key\":\"silver\",\"count\":5900}]"
+    },
+    {
+      "name": "stage 603 idle dropId=9033 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 603 idle dropId=9033 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
+    },
+    {
+      "name": "stage 603 体力 17~22",
+      "ok": true,
+      "detail": "stamina=18"
+    },
+    {
+      "name": "stage 603 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 603 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,4,6]"
+    },
+    {
+      "name": "stage 603 怪物等级 1..100",
+      "ok": true,
+      "detail": "[60,60,60,60,63]"
+    },
+    {
+      "name": "stage 603 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80009,80009,80017,80018]"
+    },
+    {
+      "name": "stage 701 termId=13034 可解析",
+      "ok": true,
+      "detail": "入川之争·剑门"
+    },
+    {
+      "name": "stage 701 termId=13034 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 701 plotBefore termId=15023 可解析",
+      "ok": true,
+      "detail": "关羽：樊城之下，水势已成。\n司马懿：此役之后，天"
+    },
+    {
+      "name": "stage 701 plotBefore termId=15023 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 701 first dropId=7001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":120},{\"key\":\"silver\",\"count\":13000}]"
+    },
+    {
+      "name": "stage 701 first dropId=7001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":120},{\"key\":\"silver\",\"count\":13000}]"
+    },
+    {
+      "name": "stage 701 repeat dropId=7002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":61},{\"key\":\"silver\",\"count\":6100}]"
+    },
+    {
+      "name": "stage 701 repeat dropId=7002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":61},{\"key\":\"silver\",\"count\":6100}]"
+    },
+    {
+      "name": "stage 701 idle dropId=9034 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 701 idle dropId=9034 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 701 体力 17~22",
+      "ok": true,
+      "detail": "stamina=19"
+    },
+    {
+      "name": "stage 701 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 701 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 701 怪物等级 1..100",
+      "ok": true,
+      "detail": "[65,65,65]"
+    },
+    {
+      "name": "stage 701 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80011,80012,80013]"
+    },
+    {
+      "name": "stage 702 termId=13035 可解析",
+      "ok": true,
+      "detail": "入川之争·益州"
+    },
+    {
+      "name": "stage 702 termId=13035 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 702 first dropId=7001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":120},{\"key\":\"silver\",\"count\":13000}]"
+    },
+    {
+      "name": "stage 702 first dropId=7001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":120},{\"key\":\"silver\",\"count\":13000}]"
+    },
+    {
+      "name": "stage 702 repeat dropId=7002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":61},{\"key\":\"silver\",\"count\":6100}]"
+    },
+    {
+      "name": "stage 702 repeat dropId=7002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":61},{\"key\":\"silver\",\"count\":6100}]"
+    },
+    {
+      "name": "stage 702 idle dropId=9035 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 702 idle dropId=9035 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 702 体力 17~22",
+      "ok": true,
+      "detail": "stamina=19"
+    },
+    {
+      "name": "stage 702 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 702 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 702 怪物等级 1..100",
+      "ok": true,
+      "detail": "[67,67,67]"
+    },
+    {
+      "name": "stage 702 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80011,80012,80013]"
+    },
+    {
+      "name": "stage 703 termId=13036 可解析",
+      "ok": true,
+      "detail": "入川之争·定军"
+    },
+    {
+      "name": "stage 703 termId=13036 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 703 plotAfter termId=15024 可解析",
+      "ok": true,
+      "detail": "司马懿：大势已归于一统。\n君主：三国归晋，霸业方"
+    },
+    {
+      "name": "stage 703 plotAfter termId=15024 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 703 first dropId=7003 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":125},{\"key\":\"silver\",\"count\":13500}]"
+    },
+    {
+      "name": "stage 703 first dropId=7003 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":125},{\"key\":\"silver\",\"count\":13500}]"
+    },
+    {
+      "name": "stage 703 repeat dropId=7004 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":64},{\"key\":\"silver\",\"count\":6400}]"
+    },
+    {
+      "name": "stage 703 repeat dropId=7004 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":64},{\"key\":\"silver\",\"count\":6400}]"
+    },
+    {
+      "name": "stage 703 idle dropId=9036 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 703 idle dropId=9036 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
+    },
+    {
+      "name": "stage 703 体力 17~22",
+      "ok": true,
+      "detail": "stamina=19"
+    },
+    {
+      "name": "stage 703 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 703 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 703 怪物等级 1..100",
+      "ok": true,
+      "detail": "[70,70,70]"
+    },
+    {
+      "name": "stage 703 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80011,80012,80013]"
+    },
+    {
+      "name": "stage 801 termId=13037 可解析",
+      "ok": true,
+      "detail": "汉中攻防·阳平"
+    },
+    {
+      "name": "stage 801 termId=13037 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 801 plotBefore termId=15025 可解析",
+      "ok": true,
+      "detail": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请"
+    },
+    {
+      "name": "stage 801 plotBefore termId=15025 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 801 first dropId=8001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":130},{\"key\":\"silver\",\"count\":14000}]"
+    },
+    {
+      "name": "stage 801 first dropId=8001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":130},{\"key\":\"silver\",\"count\":14000}]"
+    },
+    {
+      "name": "stage 801 repeat dropId=8002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":66},{\"key\":\"silver\",\"count\":6600}]"
+    },
+    {
+      "name": "stage 801 repeat dropId=8002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":66},{\"key\":\"silver\",\"count\":6600}]"
+    },
+    {
+      "name": "stage 801 idle dropId=9037 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 801 idle dropId=9037 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 801 体力 17~22",
+      "ok": true,
+      "detail": "stamina=20"
+    },
+    {
+      "name": "stage 801 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 801 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 801 怪物等级 1..100",
+      "ok": true,
+      "detail": "[75,75,75]"
+    },
+    {
+      "name": "stage 801 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 802 termId=13038 可解析",
+      "ok": true,
+      "detail": "汉中攻防·定军山"
+    },
+    {
+      "name": "stage 802 termId=13038 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 802 first dropId=8001 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":130},{\"key\":\"silver\",\"count\":14000}]"
+    },
+    {
+      "name": "stage 802 first dropId=8001 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":130},{\"key\":\"silver\",\"count\":14000}]"
+    },
+    {
+      "name": "stage 802 repeat dropId=8002 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":66},{\"key\":\"silver\",\"count\":6600}]"
+    },
+    {
+      "name": "stage 802 repeat dropId=8002 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":66},{\"key\":\"silver\",\"count\":6600}]"
+    },
+    {
+      "name": "stage 802 idle dropId=9038 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 802 idle dropId=9038 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 802 体力 17~22",
+      "ok": true,
+      "detail": "stamina=20"
+    },
+    {
+      "name": "stage 802 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 802 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 802 怪物等级 1..100",
+      "ok": true,
+      "detail": "[77,77,77]"
+    },
+    {
+      "name": "stage 802 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 803 termId=13039 可解析",
+      "ok": true,
+      "detail": "汉中攻防·汉中"
+    },
+    {
+      "name": "stage 803 termId=13039 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 803 plotAfter termId=15026 可解析",
+      "ok": true,
+      "detail": "诸葛亮：汉中已定，便可图取襄樊。\n刘备：全军听令"
+    },
+    {
+      "name": "stage 803 plotAfter termId=15026 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 803 first dropId=8003 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":135},{\"key\":\"silver\",\"count\":14500}]"
+    },
+    {
+      "name": "stage 803 first dropId=8003 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":135},{\"key\":\"silver\",\"count\":14500}]"
+    },
+    {
+      "name": "stage 803 repeat dropId=8004 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":69},{\"key\":\"silver\",\"count\":6900}]"
+    },
+    {
+      "name": "stage 803 repeat dropId=8004 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":69},{\"key\":\"silver\",\"count\":6900}]"
+    },
+    {
+      "name": "stage 803 idle dropId=9039 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 803 idle dropId=9039 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
+    },
+    {
+      "name": "stage 803 体力 17~22",
+      "ok": true,
+      "detail": "stamina=20"
+    },
+    {
+      "name": "stage 803 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 803 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,4,6,8]"
+    },
+    {
+      "name": "stage 803 怪物等级 1..100",
+      "ok": true,
+      "detail": "[80,80,80,80,83,80]"
+    },
+    {
+      "name": "stage 803 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80016,80016,80008,80008,80012,80017]"
+    },
+    {
+      "name": "stage 901 termId=13040 可解析",
+      "ok": true,
+      "detail": "襄樊之战·樊城"
+    },
+    {
+      "name": "stage 901 termId=13040 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 901 plotBefore termId=15027 可解析",
+      "ok": true,
+      "detail": "关羽：樊城之下，水势已成。\n关平：父帅，魏军援兵"
+    },
+    {
+      "name": "stage 901 plotBefore termId=15027 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 901 first dropId=5101 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":140},{\"key\":\"silver\",\"count\":15000}]"
+    },
+    {
+      "name": "stage 901 first dropId=5101 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":140},{\"key\":\"silver\",\"count\":15000}]"
+    },
+    {
+      "name": "stage 901 repeat dropId=5102 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":71},{\"key\":\"silver\",\"count\":7100}]"
+    },
+    {
+      "name": "stage 901 repeat dropId=5102 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":71},{\"key\":\"silver\",\"count\":7100}]"
+    },
+    {
+      "name": "stage 901 idle dropId=9040 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 901 idle dropId=9040 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 901 体力 17~22",
+      "ok": true,
+      "detail": "stamina=21"
+    },
+    {
+      "name": "stage 901 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 901 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 901 怪物等级 1..100",
+      "ok": true,
+      "detail": "[85,85,85]"
+    },
+    {
+      "name": "stage 901 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 902 termId=13041 可解析",
+      "ok": true,
+      "detail": "襄樊之战·水淹"
+    },
+    {
+      "name": "stage 902 termId=13041 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 902 first dropId=5101 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":140},{\"key\":\"silver\",\"count\":15000}]"
+    },
+    {
+      "name": "stage 902 first dropId=5101 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":140},{\"key\":\"silver\",\"count\":15000}]"
+    },
+    {
+      "name": "stage 902 repeat dropId=5102 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":71},{\"key\":\"silver\",\"count\":7100}]"
+    },
+    {
+      "name": "stage 902 repeat dropId=5102 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":71},{\"key\":\"silver\",\"count\":7100}]"
+    },
+    {
+      "name": "stage 902 idle dropId=9041 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 902 idle dropId=9041 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 902 体力 17~22",
+      "ok": true,
+      "detail": "stamina=21"
+    },
+    {
+      "name": "stage 902 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 902 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 902 怪物等级 1..100",
+      "ok": true,
+      "detail": "[87,87,87]"
+    },
+    {
+      "name": "stage 902 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 903 termId=13042 可解析",
+      "ok": true,
+      "detail": "襄樊之战·归途"
+    },
+    {
+      "name": "stage 903 termId=13042 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 903 plotAfter termId=15028 可解析",
+      "ok": true,
+      "detail": "司马懿：水淹七军，关羽势不可挡。\n曹操：暂避锋芒"
+    },
+    {
+      "name": "stage 903 plotAfter termId=15028 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 903 first dropId=5103 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":145},{\"key\":\"silver\",\"count\":15500}]"
+    },
+    {
+      "name": "stage 903 first dropId=5103 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":145},{\"key\":\"silver\",\"count\":15500}]"
+    },
+    {
+      "name": "stage 903 repeat dropId=5104 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":74},{\"key\":\"silver\",\"count\":7400}]"
+    },
+    {
+      "name": "stage 903 repeat dropId=5104 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":74},{\"key\":\"silver\",\"count\":7400}]"
+    },
+    {
+      "name": "stage 903 idle dropId=9042 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 903 idle dropId=9042 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
+    },
+    {
+      "name": "stage 903 体力 17~22",
+      "ok": true,
+      "detail": "stamina=21"
+    },
+    {
+      "name": "stage 903 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 903 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6,8]"
+    },
+    {
+      "name": "stage 903 怪物等级 1..100",
+      "ok": true,
+      "detail": "[90,90,93,90,90]"
+    },
+    {
+      "name": "stage 903 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,10005,80015,80009]"
+    },
+    {
+      "name": "stage 1001 termId=13043 可解析",
+      "ok": true,
+      "detail": "三国归晋·洛阳"
+    },
+    {
+      "name": "stage 1001 termId=13043 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1001 plotBefore termId=15029 可解析",
+      "ok": true,
+      "detail": "司马懿：天下大势，将归于一统。\n曹丕：洛阳已定，"
+    },
+    {
+      "name": "stage 1001 plotBefore termId=15029 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1001 first dropId=5201 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":150},{\"key\":\"silver\",\"count\":16000}]"
+    },
+    {
+      "name": "stage 1001 first dropId=5201 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":150},{\"key\":\"silver\",\"count\":16000}]"
+    },
+    {
+      "name": "stage 1001 repeat dropId=5202 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":76},{\"key\":\"silver\",\"count\":7600}]"
+    },
+    {
+      "name": "stage 1001 repeat dropId=5202 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":76},{\"key\":\"silver\",\"count\":7600}]"
+    },
+    {
+      "name": "stage 1001 idle dropId=9043 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1001 idle dropId=9043 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1001 体力 17~22",
+      "ok": true,
+      "detail": "stamina=22"
+    },
+    {
+      "name": "stage 1001 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1001 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1001 怪物等级 1..100",
+      "ok": true,
+      "detail": "[95,95,95]"
+    },
+    {
+      "name": "stage 1001 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 1002 termId=13044 可解析",
+      "ok": true,
+      "detail": "三国归晋·长安"
+    },
+    {
+      "name": "stage 1002 termId=13044 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1002 first dropId=5201 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":150},{\"key\":\"silver\",\"count\":16000}]"
+    },
+    {
+      "name": "stage 1002 first dropId=5201 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":150},{\"key\":\"silver\",\"count\":16000}]"
+    },
+    {
+      "name": "stage 1002 repeat dropId=5202 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":76},{\"key\":\"silver\",\"count\":7600}]"
+    },
+    {
+      "name": "stage 1002 repeat dropId=5202 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":76},{\"key\":\"silver\",\"count\":7600}]"
+    },
+    {
+      "name": "stage 1002 idle dropId=9044 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1002 idle dropId=9044 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1002 体力 17~22",
+      "ok": true,
+      "detail": "stamina=22"
+    },
+    {
+      "name": "stage 1002 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1002 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1002 怪物等级 1..100",
+      "ok": true,
+      "detail": "[97,97,97]"
+    },
+    {
+      "name": "stage 1002 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80010,80015]"
+    },
+    {
+      "name": "stage 1003 termId=13045 可解析",
+      "ok": true,
+      "detail": "三国归晋·归晋"
+    },
+    {
+      "name": "stage 1003 termId=13045 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1003 plotAfter termId=15030 可解析",
+      "ok": true,
+      "detail": "君主：三国归晋，霸业方成。\n诸葛亮：此役之后，天"
+    },
+    {
+      "name": "stage 1003 plotAfter termId=15030 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1003 first dropId=5203 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":155},{\"key\":\"silver\",\"count\":16500}]"
+    },
+    {
+      "name": "stage 1003 first dropId=5203 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":155},{\"key\":\"silver\",\"count\":16500}]"
+    },
+    {
+      "name": "stage 1003 repeat dropId=5204 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":79},{\"key\":\"silver\",\"count\":7900}]"
+    },
+    {
+      "name": "stage 1003 repeat dropId=5204 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":79},{\"key\":\"silver\",\"count\":7900}]"
+    },
+    {
+      "name": "stage 1003 idle dropId=9045 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1003 idle dropId=9045 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
+    },
+    {
+      "name": "stage 1003 体力 17~22",
+      "ok": true,
+      "detail": "stamina=22"
+    },
+    {
+      "name": "stage 1003 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1003 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,4,6,8]"
+    },
+    {
+      "name": "stage 1003 怪物等级 1..100",
+      "ok": true,
+      "detail": "[100,100,100,100,100,100]"
+    },
+    {
+      "name": "stage 1003 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80009,80009,80016,80016,80017,80018]"
+    },
+    {
+      "name": "第 5 章关内等级递增",
+      "ok": true,
+      "detail": "45,47,53"
+    },
+    {
+      "name": "第 6 章关内等级递增",
+      "ok": true,
+      "detail": "55,57,63"
+    },
+    {
+      "name": "第 7 章关内等级递增",
+      "ok": true,
+      "detail": "65,67,70"
+    },
+    {
+      "name": "第 8 章关内等级递增",
+      "ok": true,
+      "detail": "75,77,83"
+    },
+    {
+      "name": "第 9 章关内等级递增",
+      "ok": true,
+      "detail": "85,87,93"
+    },
+    {
+      "name": "第 10 章关内等级递增",
+      "ok": true,
+      "detail": "95,97,100"
+    },
+    {
+      "name": "第 6 章首关等级比上章首关高 10 级",
+      "ok": true,
+      "detail": "55 - 45"
+    },
+    {
+      "name": "第 7 章首关等级比上章首关高 10 级",
+      "ok": true,
+      "detail": "65 - 55"
+    },
+    {
+      "name": "第 8 章首关等级比上章首关高 10 级",
+      "ok": true,
+      "detail": "75 - 65"
+    },
+    {
+      "name": "第 9 章首关等级比上章首关高 10 级",
+      "ok": true,
+      "detail": "85 - 75"
+    },
+    {
+      "name": "第 10 章首关等级比上章首关高 10 级",
+      "ok": true,
+      "detail": "95 - 85"
+    },
+    {
+      "name": "墙等级逐道递增且不越过 100",
+      "ok": true,
+      "detail": "40,63,83,100"
+    },
+    {
+      "name": "墙号=203/403/603/803/1003",
+      "ok": true,
+      "detail": "203,403,603,803,1003"
+    },
+    {
+      "name": "墙 603 考阵容怪物齐备",
+      "ok": true,
+      "detail": "需要 80009/80017/80018 实际 80009/80017/80018"
+    },
+    {
+      "name": "墙 603 怪物数≥5",
+      "ok": true,
+      "detail": "monsters=5"
+    },
+    {
+      "name": "墙 803 考阵容怪物齐备",
+      "ok": true,
+      "detail": "需要 80016/80008/80012/80017 实际 80016/80008/80012/80017"
+    },
+    {
+      "name": "墙 803 怪物数≥5",
+      "ok": true,
+      "detail": "monsters=6"
+    },
+    {
+      "name": "墙 1003 考阵容怪物齐备",
+      "ok": true,
+      "detail": "需要 80009/80016/80017/80018 实际 80009/80016/80017/80018"
+    },
+    {
+      "name": "墙 1003 怪物数≥5",
+      "ok": true,
+      "detail": "monsters=6"
+    },
+    {
+      "name": "703 已降级普通关（3 怪、无 10008）",
+      "ok": true,
+      "detail": "[80011,80012,80013]"
+    },
+    {
+      "name": "60 级累计经验 65106",
+      "ok": true,
+      "detail": "cum=65106"
+    },
+    {
+      "name": "83 级累计经验 121406",
+      "ok": true,
+      "detail": "cum=121406"
+    },
+    {
+      "name": "等级上限 100",
+      "ok": true,
+      "detail": "max=100"
+    },
+    {
+      "name": "墙等级锚点 60/83/100 均≤上限",
+      "ok": true,
+      "detail": "60/83/100"
+    }
+  ],
+  "reproduce": "node lab/runners/check-wave3b-mainline.cjs"
+}

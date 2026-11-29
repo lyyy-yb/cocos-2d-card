@@ -1,469 +1,67 @@
 {
   "table": "role",
   "rows": [
-    {
-      "id": 10001,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "SHU",
-      "profession": "GUARD",
-      "historyTag": "正史",
-      "base": {
-        "hp": 18600,
-        "atk": 2400,
-        "pdef": 1495,
-        "mdef": 1105,
-        "spd": 100
-      },
-      "skills": [
-        20001,
-        20101,
-        20102,
-        20103
-      ],
-      "rarityColor": "#C62828",
-      "art": {
-        "icon": "role_10001",
-        "battle": "role_10001_b",
-        "placeholder": true
-      },
-      "personId": 501,
-      "version": "BASE"
-    },
-    {
-      "id": 10002,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "SHU",
-      "profession": "WARRIOR",
-      "historyTag": "正史",
-      "base": {
-        "hp": 15800,
-        "atk": 2900,
-        "pdef": 1035,
-        "mdef": 765,
-        "spd": 95
-      },
-      "skills": [
-        20002,
-        20111,
-        20112,
-        20113
-      ],
-      "rarityColor": "#C62828",
-      "art": {
-        "icon": "role_10002",
-        "battle": "role_10002_b",
-        "placeholder": true
-      },
-      "personId": 502,
-      "version": "BASE"
-    },
-    {
-      "id": 10003,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "SHU",
-      "profession": "WARRIOR",
-      "historyTag": "正史",
-      "base": {
-        "hp": 14200,
-        "atk": 3200,
-        "pdef": 1093,
-        "mdef": 807,
-        "spd": 125
-      },
-      "skills": [
-        20003,
-        20121,
-        20122,
-        20123
-      ],
-      "rarityColor": "#C62828",
-      "art": {
-        "icon": "role_10003",
-        "battle": "role_10003_b",
-        "placeholder": true
-      },
-      "personId": 503,
-      "version": "BASE"
-    },
-    {
-      "id": 10004,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "SHU",
-      "profession": "STRATEGIST",
-      "historyTag": "正史",
-      "base": {
-        "hp": 12800,
-        "atk": 2700,
-        "pdef": 723,
-        "mdef": 977,
-        "spd": 110
-      },
-      "skills": [
-        20004,
-        20131,
-        20132,
-        20133
-      ],
-      "rarityColor": "#C62828",
-      "art": {
-        "icon": "role_10004",
-        "battle": "role_10004_b",
-        "placeholder": true
-      },
-      "personId": 504,
-      "version": "BASE"
-    },
-    {
-      "id": 10005,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "WEI",
-      "profession": "WARRIOR",
-      "historyTag": "正史",
-      "base": {
-        "hp": 17200,
-        "atk": 2650,
-        "pdef": 1323,
-        "mdef": 977,
-        "spd": 105
-      },
-      "skills": [
-        20005,
-        20141,
-        20142,
-        20143
-      ],
-      "rarityColor": "#1565C0",
-      "art": {
-        "icon": "role_10005",
-        "battle": "role_10005_b",
-        "placeholder": true
-      },
-      "personId": 505,
-      "version": "BASE"
-    },
-    {
-      "id": 10006,
-      "roleType": "HERO",
-      "rarity": 4,
-      "camp": "WEI",
-      "profession": "GUARD",
-      "historyTag": "正史",
-      "base": {
-        "hp": 19800,
-        "atk": 2100,
-        "pdef": 1667,
-        "mdef": 1233,
-        "spd": 88
-      },
-      "skills": [
-        20151,
-        20152,
-        20006,
-        20153
-      ],
-      "rarityColor": "#1565C0",
-      "art": {
-        "icon": "role_10006",
-        "battle": "role_10006_b",
-        "placeholder": true
-      },
-      "personId": 506,
-      "version": "BASE"
-    },
-    {
-      "id": 10007,
-      "roleType": "HERO",
-      "rarity": 5,
-      "camp": "WEI",
-      "profession": "STRATEGIST",
-      "historyTag": "正史",
-      "base": {
-        "hp": 13400,
-        "atk": 2900,
-        "pdef": 765,
-        "mdef": 1035,
-        "spd": 108
-      },
-      "skills": [
-        20007,
-        20161,
-        20162,
-        20163
-      ],
-      "rarityColor": "#6A1B9A",
-      "art": {
-        "icon": "role_10007",
-        "battle": "role_10007_b",
-        "placeholder": true
-      },
-      "personId": 507,
-      "version": "BASE"
-    },
-    {
-      "id": 10008,
-      "roleType": "HERO",
-      "rarity": 6,
-      "camp": "DEMON",
-      "profession": "WARRIOR",
-      "historyTag": "正史",
-      "base": {
-        "hp": 17600,
-        "atk": 3600,
-        "pdef": 1150,
-        "mdef": 850,
-        "spd": 115
-      },
-      "skills": [
-        20008,
-        20171,
-        20172,
-        20173
-      ],
-      "rarityColor": "#EF6C00",
-      "art": {
-        "icon": "role_10008",
-        "battle": "role_10008_b",
-        "placeholder": true
-      },
-      "personId": 508,
-      "version": "BASE"
-    },
-    {
-      "id": 10009,
-      "roleType": "HERO",
-      "rarity": 4,
-      "camp": "GOD",
-      "profession": "SUPPORT",
-      "historyTag": "演义",
-      "base": {
-        "hp": 12600,
-        "atk": 2400,
-        "pdef": 697,
-        "mdef": 943,
-        "spd": 120
-      },
-      "skills": [
-        20009,
-        20181,
-        20182,
-        20183
-      ],
-      "rarityColor": "#AD1457",
-      "art": {
-        "icon": "role_10009",
-        "battle": "role_10009_b",
-        "placeholder": true
-      },
-      "personId": 509,
-      "version": "BASE"
-    },
-    {
-      "id": 10010,
-      "roleType": "HERO",
-      "rarity": 4,
-      "camp": "GOD",
-      "profession": "SUPPORT",
-      "historyTag": "正史",
-      "base": {
-        "hp": 13900,
-        "atk": 2200,
-        "pdef": 748,
-        "mdef": 1012,
-        "spd": 105
-      },
-      "skills": [
-        20010,
-        20191,
-        20192,
-        20193
-      ],
-      "rarityColor": "#2E7D32",
-      "art": {
-        "icon": "role_10010",
-        "battle": "role_10010_b",
-        "placeholder": true
-      },
-      "personId": 510,
-      "version": "BASE"
-    },
-    {
-      "id": 90001,
-      "roleType": "LORD",
-      "rarity": 0,
-      "camp": "ANY",
-      "profession": "WARRIOR",
-      "historyTag": "虚构",
-      "base": {
-        "hp": 15000,
-        "atk": 2000,
-        "pdef": 1380,
-        "mdef": 1020,
-        "spd": 100
-      },
-      "skills": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "pointsPerLevel": 5,
-      "pointValue": {
-        "hp": 120,
-        "atk": 12,
-        "pdef": 12,
-        "mdef": 8,
-        "spd": 1
-      },
-      "rarityColor": "#9E9E9E",
-      "art": {
-        "icon": "role_90001",
-        "battle": "role_90001_b",
-        "placeholder": true
-      },
-      "personId": 0,
-      "version": "BASE",
-      "nameTerm": 90001,
-      "bioTerm": 40011
-    },
-    {
-      "id": 90002,
-      "roleType": "LORD",
-      "rarity": 0,
-      "camp": "ANY",
-      "profession": "STRATEGIST",
-      "historyTag": "虚构",
-      "base": {
-        "hp": 12000,
-        "atk": 2200,
-        "pdef": 765,
-        "mdef": 1035,
-        "spd": 110
-      },
-      "skills": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "pointsPerLevel": 5,
-      "pointValue": {
-        "hp": 100,
-        "atk": 14,
-        "pdef": 8,
-        "mdef": 10,
-        "spd": 1
-      },
-      "rarityColor": "#9E9E9E",
-      "art": {
-        "icon": "role_90002",
-        "battle": "role_90002_b",
-        "placeholder": true
-      },
-      "personId": 0,
-      "version": "BASE",
-      "nameTerm": 90002,
-      "bioTerm": 40012
-    },
-    {
-      "id": 90003,
-      "roleType": "LORD",
-      "rarity": 0,
-      "camp": "ANY",
-      "profession": "SUPPORT",
-      "historyTag": "虚构",
-      "base": {
-        "hp": 12500,
-        "atk": 1900,
-        "pdef": 808,
-        "mdef": 1092,
-        "spd": 115
-      },
-      "skills": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "pointsPerLevel": 5,
-      "pointValue": {
-        "hp": 105,
-        "atk": 11,
-        "pdef": 8,
-        "mdef": 10,
-        "spd": 2
-      },
-      "rarityColor": "#9E9E9E",
-      "art": {
-        "icon": "role_90003",
-        "battle": "role_90003_b",
-        "placeholder": true
-      },
-      "personId": 0,
-      "version": "BASE",
-      "nameTerm": 90003,
-      "bioTerm": 40013
-    },
-    {
-      "id": 90004,
-      "roleType": "LORD",
-      "rarity": 0,
-      "camp": "ANY",
-      "profession": "GUARD",
-      "historyTag": "虚构",
-      "base": {
-        "hp": 17500,
-        "atk": 1700,
-        "pdef": 1725,
-        "mdef": 1275,
-        "spd": 92
-      },
-      "skills": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "pointsPerLevel": 5,
-      "pointValue": {
-        "hp": 150,
-        "atk": 10,
-        "pdef": 14,
-        "mdef": 10,
-        "spd": 1
-      },
-      "rarityColor": "#9E9E9E",
-      "art": {
-        "icon": "role_90004",
-        "battle": "role_90004_b",
-        "placeholder": true
-      },
-      "personId": 0,
-      "version": "BASE",
-      "nameTerm": 90004,
-      "bioTerm": 40014
-    },
-    {"id": 80001, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 7000, "atk": 1100, "pdef": 600, "mdef": 450, "spd": 90}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80001", "battle": "mob_80001_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0},
-    {"id": 80002, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 5200, "atk": 1250, "pdef": 380, "mdef": 560, "spd": 95}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80002", "battle": "mob_80002_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0},
-    {"id": 80003, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 12000, "atk": 1300, "pdef": 900, "mdef": 700, "spd": 85}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80003", "battle": "mob_80003_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0},
-    {"id": 80004, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 9000, "atk": 1500, "pdef": 760, "mdef": 560, "spd": 105}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80004", "battle": "mob_80004_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0},
-    {"id": 80005, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 15000, "atk": 1200, "pdef": 1150, "mdef": 850, "spd": 80}, "skills": [0,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80005", "battle": "mob_80005_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0},
-    {"id": 80006, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 25000, "atk": 4000, "pdef": 1500, "mdef": 1100, "spd": 105}, "skills": [20201,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80006", "battle": "mob_80006_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11006, "bioTerm": 0},
-    {"id": 80007, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 17000, "atk": 4500, "pdef": 900, "mdef": 1300, "spd": 110}, "skills": [20202,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80007", "battle": "mob_80007_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11007, "bioTerm": 0},
-    {"id": 80008, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 30000, "atk": 4800, "pdef": 1700, "mdef": 1200, "spd": 110}, "skills": [20203,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80008", "battle": "mob_80008_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11008, "bioTerm": 0},
-    {"id": 80009, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 45000, "atk": 3200, "pdef": 40000, "mdef": 1200, "spd": 85}, "skills": [20204,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80009", "battle": "mob_80009_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11009, "bioTerm": 0},
-    {"id": 80010, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 22000, "atk": 5500, "pdef": 1000, "mdef": 1500, "spd": 115}, "skills": [20205,0,0,0], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80010", "battle": "mob_80010_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11010, "bioTerm": 0},
-    {"id": 80011, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 16000, "atk": 2600, "pdef": 900, "mdef": 700, "spd": 100}, "skills": [21023,21024,21028,21033], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80011", "battle": "mob_80011_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0},
-    {"id": 80012, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 12000, "atk": 2800, "pdef": 600, "mdef": 900, "spd": 105}, "skills": [21026,21027,21029,21030], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80012", "battle": "mob_80012_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0},
-    {"id": 80013, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "SUPPORT", "historyTag": "虚构", "base": {"hp": 14000, "atk": 2000, "pdef": 800, "mdef": 1000, "spd": 95}, "skills": [21031,21025,21007,21032], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80013", "battle": "mob_80013_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0},
-    {"id": 80014, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": {"hp": 22000, "atk": 2200, "pdef": 1300, "mdef": 900, "spd": 90}, "skills": [21001,21002,21004,21003], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80014", "battle": "mob_80014_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0},
-    {"id": 80015, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 18000, "atk": 3000, "pdef": 900, "mdef": 800, "spd": 110}, "skills": [21005,21006,21015,21016], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80015", "battle": "mob_80015_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0},
-    {"id": 80016, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": {"hp": 15000, "atk": 3400, "pdef": 800, "mdef": 700, "spd": 115}, "skills": [21017,21018,21009,21010], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80016", "battle": "mob_80016_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11006, "bioTerm": 0},
-    {"id": 80017, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "SUPPORT", "historyTag": "虚构", "base": {"hp": 17000, "atk": 2400, "pdef": 900, "mdef": 1100, "spd": 100}, "skills": [21011,21012,21013,21014], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80017", "battle": "mob_80017_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11007, "bioTerm": 0},
-    {"id": 80018, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": {"hp": 19000, "atk": 3100, "pdef": 700, "mdef": 1000, "spd": 108}, "skills": [21008,21019,21020,21021], "rarityColor": "#9E9E9E", "art": {"icon": "mob_80018", "battle": "mob_80018_b", "placeholder": true}, "personId": 0, "version": "BASE", "nameTerm": 11008, "bioTerm": 0}
+    { "id": 10001, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 18600, "atk": 2400, "pdef": 1495, "mdef": 1105, "spd": 100 }, "skills": [20001, 20101, 20102, 20103], "rarityColor": "#C62828", "art": { "icon": "role_10001", "battle": "role_10001_b", "placeholder": true }, "personId": 501, "version": "BASE" },
+    { "id": 10002, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 15800, "atk": 2900, "pdef": 1035, "mdef": 765, "spd": 95 }, "skills": [20002, 20111, 20112, 20113], "rarityColor": "#C62828", "art": { "icon": "role_10002", "battle": "role_10002_b", "placeholder": true }, "personId": 502, "version": "BASE" },
+    { "id": 10003, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 14200, "atk": 3200, "pdef": 1093, "mdef": 807, "spd": 125 }, "skills": [20003, 20121, 20122, 20123], "rarityColor": "#C62828", "art": { "icon": "role_10003", "battle": "role_10003_b", "placeholder": true }, "personId": 503, "version": "BASE" },
+    { "id": 10004, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 12800, "atk": 2700, "pdef": 723, "mdef": 977, "spd": 110 }, "skills": [20004, 20131, 20132, 20133], "rarityColor": "#C62828", "art": { "icon": "role_10004", "battle": "role_10004_b", "placeholder": true }, "personId": 504, "version": "BASE" },
+    { "id": 10005, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 17200, "atk": 2650, "pdef": 1323, "mdef": 977, "spd": 105 }, "skills": [20005, 20141, 20142, 20143], "rarityColor": "#1565C0", "art": { "icon": "role_10005", "battle": "role_10005_b", "placeholder": true }, "personId": 505, "version": "BASE" },
+    { "id": 10006, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 19800, "atk": 2100, "pdef": 1667, "mdef": 1233, "spd": 88 }, "skills": [20151, 20152, 20006, 20153], "rarityColor": "#1565C0", "art": { "icon": "role_10006", "battle": "role_10006_b", "placeholder": true }, "personId": 506, "version": "BASE" },
+    { "id": 10007, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 13400, "atk": 2900, "pdef": 765, "mdef": 1035, "spd": 108 }, "skills": [20007, 20161, 20162, 20163], "rarityColor": "#6A1B9A", "art": { "icon": "role_10007", "battle": "role_10007_b", "placeholder": true }, "personId": 507, "version": "BASE" },
+    { "id": 10008, "roleType": "HERO", "rarity": 6, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 17600, "atk": 3600, "pdef": 1150, "mdef": 850, "spd": 115 }, "skills": [20008, 20171, 20172, 20173], "rarityColor": "#EF6C00", "art": { "icon": "role_10008", "battle": "role_10008_b", "placeholder": true }, "personId": 508, "version": "BASE" },
+    { "id": 10009, "roleType": "HERO", "rarity": 4, "camp": "GOD", "profession": "SUPPORT", "historyTag": "演义", "base": { "hp": 12600, "atk": 2400, "pdef": 697, "mdef": 943, "spd": 120 }, "skills": [20009, 20181, 20182, 20183], "rarityColor": "#AD1457", "art": { "icon": "role_10009", "battle": "role_10009_b", "placeholder": true }, "personId": 509, "version": "BASE" },
+    { "id": 10010, "roleType": "HERO", "rarity": 4, "camp": "GOD", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 13900, "atk": 2200, "pdef": 748, "mdef": 1012, "spd": 105 }, "skills": [20010, 20191, 20192, 20193], "rarityColor": "#2E7D32", "art": { "icon": "role_10010", "battle": "role_10010_b", "placeholder": true }, "personId": 510, "version": "BASE" },
+    { "id": 90001, "roleType": "LORD", "rarity": 0, "camp": "ANY", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 15000, "atk": 2000, "pdef": 1380, "mdef": 1020, "spd": 100 }, "skills": [0, 0, 0, 0], "pointsPerLevel": 5, "pointValue": { "hp": 120, "atk": 12, "pdef": 12, "mdef": 8, "spd": 1 }, "rarityColor": "#9E9E9E", "art": { "icon": "role_90001", "battle": "role_90001_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 90001, "bioTerm": 40011 },
+    { "id": 90002, "roleType": "LORD", "rarity": 0, "camp": "ANY", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 12000, "atk": 2200, "pdef": 765, "mdef": 1035, "spd": 110 }, "skills": [0, 0, 0, 0], "pointsPerLevel": 5, "pointValue": { "hp": 100, "atk": 14, "pdef": 8, "mdef": 10, "spd": 1 }, "rarityColor": "#9E9E9E", "art": { "icon": "role_90002", "battle": "role_90002_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 90002, "bioTerm": 40012 },
+    { "id": 90003, "roleType": "LORD", "rarity": 0, "camp": "ANY", "profession": "SUPPORT", "historyTag": "虚构", "base": { "hp": 12500, "atk": 1900, "pdef": 808, "mdef": 1092, "spd": 115 }, "skills": [0, 0, 0, 0], "pointsPerLevel": 5, "pointValue": { "hp": 105, "atk": 11, "pdef": 8, "mdef": 10, "spd": 2 }, "rarityColor": "#9E9E9E", "art": { "icon": "role_90003", "battle": "role_90003_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 90003, "bioTerm": 40013 },
+    { "id": 90004, "roleType": "LORD", "rarity": 0, "camp": "ANY", "profession": "GUARD", "historyTag": "虚构", "base": { "hp": 17500, "atk": 1700, "pdef": 1725, "mdef": 1275, "spd": 92 }, "skills": [0, 0, 0, 0], "pointsPerLevel": 5, "pointValue": { "hp": 150, "atk": 10, "pdef": 14, "mdef": 10, "spd": 1 }, "rarityColor": "#9E9E9E", "art": { "icon": "role_90004", "battle": "role_90004_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 90004, "bioTerm": 40014 },
+    { "id": 80001, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 7000, "atk": 1100, "pdef": 600, "mdef": 450, "spd": 90 }, "skills": [0, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80001", "battle": "mob_80001_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0 },
+    { "id": 80002, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 5200, "atk": 1250, "pdef": 380, "mdef": 560, "spd": 95 }, "skills": [0, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80002", "battle": "mob_80002_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0 },
+    { "id": 80003, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": { "hp": 12000, "atk": 1300, "pdef": 900, "mdef": 700, "spd": 85 }, "skills": [0, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80003", "battle": "mob_80003_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0 },
+    { "id": 80004, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 9000, "atk": 1500, "pdef": 760, "mdef": 560, "spd": 105 }, "skills": [0, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80004", "battle": "mob_80004_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0 },
+    { "id": 80005, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": { "hp": 15000, "atk": 1200, "pdef": 1150, "mdef": 850, "spd": 80 }, "skills": [0, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80005", "battle": "mob_80005_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0 },
+    { "id": 80006, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 25000, "atk": 4000, "pdef": 1500, "mdef": 1100, "spd": 105 }, "skills": [20201, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80006", "battle": "mob_80006_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11006, "bioTerm": 0 },
+    { "id": 80007, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 17000, "atk": 4500, "pdef": 900, "mdef": 1300, "spd": 110 }, "skills": [20202, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80007", "battle": "mob_80007_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11007, "bioTerm": 0 },
+    { "id": 80008, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 30000, "atk": 4800, "pdef": 1700, "mdef": 1200, "spd": 110 }, "skills": [20203, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80008", "battle": "mob_80008_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11008, "bioTerm": 0 },
+    { "id": 80009, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": { "hp": 45000, "atk": 3200, "pdef": 40000, "mdef": 1200, "spd": 85 }, "skills": [20204, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80009", "battle": "mob_80009_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11009, "bioTerm": 0 },
+    { "id": 80010, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 22000, "atk": 5500, "pdef": 1000, "mdef": 1500, "spd": 115 }, "skills": [20205, 0, 0, 0], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80010", "battle": "mob_80010_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11010, "bioTerm": 0 },
+    { "id": 80011, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 16000, "atk": 2600, "pdef": 900, "mdef": 700, "spd": 100 }, "skills": [21023, 21024, 21028, 21033], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80011", "battle": "mob_80011_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11001, "bioTerm": 0 },
+    { "id": 80012, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 12000, "atk": 2800, "pdef": 600, "mdef": 900, "spd": 105 }, "skills": [21026, 21027, 21029, 21030], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80012", "battle": "mob_80012_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11002, "bioTerm": 0 },
+    { "id": 80013, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "SUPPORT", "historyTag": "虚构", "base": { "hp": 14000, "atk": 2000, "pdef": 800, "mdef": 1000, "spd": 95 }, "skills": [21031, 21025, 21007, 21032], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80013", "battle": "mob_80013_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11003, "bioTerm": 0 },
+    { "id": 80014, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "GUARD", "historyTag": "虚构", "base": { "hp": 22000, "atk": 2200, "pdef": 1300, "mdef": 900, "spd": 90 }, "skills": [21001, 21002, 21004, 21003], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80014", "battle": "mob_80014_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11004, "bioTerm": 0 },
+    { "id": 80015, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 18000, "atk": 3000, "pdef": 900, "mdef": 800, "spd": 110 }, "skills": [21005, 21006, 21015, 21016], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80015", "battle": "mob_80015_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11005, "bioTerm": 0 },
+    { "id": 80016, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "WARRIOR", "historyTag": "虚构", "base": { "hp": 15000, "atk": 3400, "pdef": 800, "mdef": 700, "spd": 115 }, "skills": [21017, 21018, 21009, 21010], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80016", "battle": "mob_80016_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11006, "bioTerm": 0 },
+    { "id": 80017, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "SUPPORT", "historyTag": "虚构", "base": { "hp": 17000, "atk": 2400, "pdef": 900, "mdef": 1100, "spd": 100 }, "skills": [21011, 21012, 21013, 21014], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80017", "battle": "mob_80017_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11007, "bioTerm": 0 },
+    { "id": 80018, "roleType": "MONSTER", "rarity": 0, "camp": "DEMON", "profession": "STRATEGIST", "historyTag": "虚构", "base": { "hp": 19000, "atk": 3100, "pdef": 700, "mdef": 1000, "spd": 108 }, "skills": [21008, 21019, 21020, 21021], "rarityColor": "#9E9E9E", "art": { "icon": "mob_80018", "battle": "mob_80018_b", "placeholder": true }, "personId": 0, "version": "BASE", "nameTerm": 11008, "bioTerm": 0 },
+    { "id": 10011, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 13500, "atk": 2500, "pdef": 820, "mdef": 1100, "spd": 115 }, "skills": [20301, 20302, 20182, 20183], "rarityColor": "#C62828", "art": { "icon": "role_10011", "battle": "role_10011_b", "placeholder": true }, "personId": 511, "version": "BASE" },
+    { "id": 10012, "roleType": "HERO", "rarity": 5, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 15000, "atk": 3200, "pdef": 1100, "mdef": 820, "spd": 110 }, "skills": [20303, 20304, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10012", "battle": "role_10012_b", "placeholder": true }, "personId": 512, "version": "BASE" },
+    { "id": 10013, "roleType": "HERO", "rarity": 5, "camp": "WU", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 13000, "atk": 3000, "pdef": 780, "mdef": 1050, "spd": 110 }, "skills": [20305, 20306, 20132, 20133], "rarityColor": "#2E7D32", "art": { "icon": "role_10013", "battle": "role_10013_b", "placeholder": true }, "personId": 513, "version": "BASE" },
+    { "id": 10014, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 15000, "atk": 3200, "pdef": 1100, "mdef": 820, "spd": 110 }, "skills": [20307, 20308, 20112, 20113], "rarityColor": "#1565C0", "art": { "icon": "role_10014", "battle": "role_10014_b", "placeholder": true }, "personId": 514, "version": "BASE" },
+    { "id": 10015, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20309, 20310, 20112, 20113], "rarityColor": "#1565C0", "art": { "icon": "role_10015", "battle": "role_10015_b", "placeholder": true }, "personId": 515, "version": "BASE" },
+    { "id": 10016, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 17000, "atk": 2200, "pdef": 1450, "mdef": 1080, "spd": 88 }, "skills": [20311, 20312, 20102, 20103], "rarityColor": "#1565C0", "art": { "icon": "role_10016", "battle": "role_10016_b", "placeholder": true }, "personId": 516, "version": "BASE" },
+    { "id": 10017, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 17000, "atk": 2200, "pdef": 1450, "mdef": 1080, "spd": 88 }, "skills": [20313, 20314, 20102, 20103], "rarityColor": "#1565C0", "art": { "icon": "role_10017", "battle": "role_10017_b", "placeholder": true }, "personId": 517, "version": "BASE" },
+    { "id": 10018, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 11800, "atk": 2700, "pdef": 700, "mdef": 950, "spd": 108 }, "skills": [20315, 20316, 20132, 20133], "rarityColor": "#1565C0", "art": { "icon": "role_10018", "battle": "role_10018_b", "placeholder": true }, "personId": 518, "version": "BASE" },
+    { "id": 10019, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 13000, "atk": 3000, "pdef": 780, "mdef": 1050, "spd": 110 }, "skills": [20317, 20318, 20132, 20133], "rarityColor": "#1565C0", "art": { "icon": "role_10019", "battle": "role_10019_b", "placeholder": true }, "personId": 519, "version": "BASE" },
+    { "id": 10020, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 11800, "atk": 2700, "pdef": 700, "mdef": 950, "spd": 108 }, "skills": [20319, 20320, 20132, 20133], "rarityColor": "#1565C0", "art": { "icon": "role_10020", "battle": "role_10020_b", "placeholder": true }, "personId": 520, "version": "BASE" },
+    { "id": 10021, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 15000, "atk": 3200, "pdef": 1100, "mdef": 820, "spd": 110 }, "skills": [20321, 20322, 20112, 20113], "rarityColor": "#C62828", "art": { "icon": "role_10021", "battle": "role_10021_b", "placeholder": true }, "personId": 521, "version": "BASE" },
+    { "id": 10022, "roleType": "HERO", "rarity": 4, "camp": "SHU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20323, 20324, 20112, 20113], "rarityColor": "#C62828", "art": { "icon": "role_10022", "battle": "role_10022_b", "placeholder": true }, "personId": 522, "version": "BASE" },
+    { "id": 10023, "roleType": "HERO", "rarity": 4, "camp": "SHU", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 11800, "atk": 2700, "pdef": 700, "mdef": 950, "spd": 108 }, "skills": [20325, 20326, 20132, 20133], "rarityColor": "#C62828", "art": { "icon": "role_10023", "battle": "role_10023_b", "placeholder": true }, "personId": 523, "version": "BASE" },
+    { "id": 10024, "roleType": "HERO", "rarity": 4, "camp": "SHU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20327, 20328, 20112, 20113], "rarityColor": "#C62828", "art": { "icon": "role_10024", "battle": "role_10024_b", "placeholder": true }, "personId": 524, "version": "BASE" },
+    { "id": 10025, "roleType": "HERO", "rarity": 5, "camp": "WU", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 13000, "atk": 3000, "pdef": 780, "mdef": 1050, "spd": 110 }, "skills": [20329, 20330, 20132, 20133], "rarityColor": "#2E7D32", "art": { "icon": "role_10025", "battle": "role_10025_b", "placeholder": true }, "personId": 525, "version": "BASE" },
+    { "id": 10026, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20331, 20332, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10026", "battle": "role_10026_b", "placeholder": true }, "personId": 526, "version": "BASE" },
+    { "id": 10027, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20333, 20334, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10027", "battle": "role_10027_b", "placeholder": true }, "personId": 527, "version": "BASE" },
+    { "id": 10028, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20335, 20336, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10028", "battle": "role_10028_b", "placeholder": true }, "personId": 528, "version": "BASE" },
+    { "id": 10029, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 13500, "atk": 2500, "pdef": 820, "mdef": 1100, "spd": 115 }, "skills": [20337, 20338, 20182, 20183], "rarityColor": "#1565C0", "art": { "icon": "role_10029", "battle": "role_10029_b", "placeholder": true }, "personId": 529, "version": "BASE" },
+    { "id": 10030, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 12200, "atk": 2250, "pdef": 750, "mdef": 1000, "spd": 112 }, "skills": [20339, 20340, 20182, 20183], "rarityColor": "#1565C0", "art": { "icon": "role_10030", "battle": "role_10030_b", "placeholder": true }, "personId": 530, "version": "BASE" },
+    { "id": 10031, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 12200, "atk": 2250, "pdef": 750, "mdef": 1000, "spd": 112 }, "skills": [20341, 20342, 20182, 20183], "rarityColor": "#2E7D32", "art": { "icon": "role_10031", "battle": "role_10031_b", "placeholder": true }, "personId": 531, "version": "BASE" },
+    { "id": 10032, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "SUPPORT", "historyTag": "正史", "base": { "hp": 12200, "atk": 2250, "pdef": 750, "mdef": 1000, "spd": 112 }, "skills": [20343, 20344, 20182, 20183], "rarityColor": "#2E7D32", "art": { "icon": "role_10032", "battle": "role_10032_b", "placeholder": true }, "personId": 532, "version": "BASE" },
+    { "id": 10033, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20345, 20346, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10033", "battle": "role_10033_b", "placeholder": true }, "personId": 533, "version": "BASE" },
+    { "id": 10034, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20347, 20348, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10034", "battle": "role_10034_b", "placeholder": true }, "personId": 534, "version": "BASE" },
+    { "id": 10035, "roleType": "HERO", "rarity": 4, "camp": "WU", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20349, 20350, 20112, 20113], "rarityColor": "#2E7D32", "art": { "icon": "role_10035", "battle": "role_10035_b", "placeholder": true }, "personId": 535, "version": "BASE" },
+    { "id": 10036, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20351, 20352, 20112, 20113], "rarityColor": "#1565C0", "art": { "icon": "role_10036", "battle": "role_10036_b", "placeholder": true }, "personId": 536, "version": "BASE" },
+    { "id": 10037, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "WARRIOR", "historyTag": "正史", "base": { "hp": 13500, "atk": 2850, "pdef": 980, "mdef": 730, "spd": 106 }, "skills": [20353, 20354, 20112, 20113], "rarityColor": "#1565C0", "art": { "icon": "role_10037", "battle": "role_10037_b", "placeholder": true }, "personId": 537, "version": "BASE" },
+    { "id": 10038, "roleType": "HERO", "rarity": 5, "camp": "WEI", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 19000, "atk": 2500, "pdef": 1600, "mdef": 1200, "spd": 92 }, "skills": [20355, 20356, 20102, 20103], "rarityColor": "#1565C0", "art": { "icon": "role_10038", "battle": "role_10038_b", "placeholder": true }, "personId": 538, "version": "BASE" },
+    { "id": 10039, "roleType": "HERO", "rarity": 4, "camp": "WEI", "profession": "GUARD", "historyTag": "正史", "base": { "hp": 17000, "atk": 2200, "pdef": 1450, "mdef": 1080, "spd": 88 }, "skills": [20357, 20358, 20102, 20103], "rarityColor": "#1565C0", "art": { "icon": "role_10039", "battle": "role_10039_b", "placeholder": true }, "personId": 539, "version": "BASE" },
+    { "id": 10040, "roleType": "HERO", "rarity": 5, "camp": "SHU", "profession": "STRATEGIST", "historyTag": "正史", "base": { "hp": 13000, "atk": 3000, "pdef": 780, "mdef": 1050, "spd": 110 }, "skills": [20359, 20360, 20132, 20133], "rarityColor": "#C62828", "art": { "icon": "role_10040", "battle": "role_10040_b", "placeholder": true }, "personId": 540, "version": "BASE" }
   ]
 }

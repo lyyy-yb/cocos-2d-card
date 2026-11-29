@@ -223,7 +223,7 @@ public class BattleService {
             monsters.add(new StageDef.Monster(e.slot(), e.roleId(), e.level()));
         }
         StageDef enemyStage = new StageDef(req.battleId(), 0, 0, 0, 0, 0, 0,
-                req.maxRounds(), 0, 0, 0, monsters);
+                req.maxRounds(), 0, 0, 0, false, monsters);
         LineupService.Side enemy = lineups.enemySide(enemyStage);
         List<LineupService.Side> sides = List.of(mine, enemy);
 

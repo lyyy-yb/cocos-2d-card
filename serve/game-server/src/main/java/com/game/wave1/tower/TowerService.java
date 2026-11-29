@@ -532,7 +532,7 @@ public class TowerService {
         if (enemies == null || enemies.isEmpty()) {
             return 0L;
         }
-        StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, enemies);
+        StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, enemies);
         return lineups.power(lineups.enemySide(stage));
     }
 

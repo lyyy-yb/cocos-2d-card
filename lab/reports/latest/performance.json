@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-29T10:42:08.521Z",
+  "checkedAt": "2026-11-29T13:22:59.035Z",
   "ok": true,
   "note": "ok=true 表示演练与采样完成，不代表游戏性能达标；客户端数据未到位时 verdict=NO_DATA。",
   "labPerf": {
@@ -20,9 +20,9 @@
     "v1Count": 3,
     "v2Count": 8,
     "iterations": 550,
-    "avgMs": 0.09,
-    "p95Ms": 0.2656,
-    "maxMs": 1.0788,
+    "avgMs": 0.0764,
+    "p95Ms": 0.216,
+    "maxMs": 0.8358,
     "note": "v2 样例当前为契约合成（synthetic=true）；真实战报到位后自动纳入，不改动 runner。"
   },
   "clientPerf": {

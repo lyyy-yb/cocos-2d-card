@@ -310,7 +310,9 @@ class BattleServiceIntegrationTest {
         battle.challenge(playerId, 101, rid());
 
         List<Map<String, Object>> list = battle.stageList(playerId);
-        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403),
+        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403,
+                        501, 502, 503, 601, 602, 603, 701, 702, 703,
+                        801, 802, 803, 901, 902, 903, 1001, 1002, 1003),
                 list.stream().map(m -> m.get("stageId")).toList());
         assertEquals(true, list.get(0).get("cleared"));
         assertEquals(true, list.get(1).get("unlocked"));

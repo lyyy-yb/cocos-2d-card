@@ -866,7 +866,7 @@ public class ArenaService {
             monsters.add(new StageDef.Monster(i, pool.get(i), level));
         }
         StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0,
-                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, monsters);
+                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, false, monsters);
         return lineups.toUnits(lineups.enemySide(stage));
     }
 
@@ -877,7 +877,7 @@ public class ArenaService {
             monsters.add(new StageDef.Monster(i, pool.get(i), level));
         }
         StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0,
-                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, monsters);
+                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, false, monsters);
         return lineups.power(lineups.enemySide(stage));
     }
 
@@ -888,7 +888,7 @@ public class ArenaService {
             monsters.add(new StageDef.Monster(i, pool.get(i), level));
         }
         StageDef stage = new StageDef(0, 0, 0, 0, 0, 0, 0,
-                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, monsters);
+                sharedConfig.requireConstInt("battle.max_rounds"), 0, 0, 0, false, monsters);
         List<LineupService.Member> members = lineups.enemySide(stage).members();
         return members.isEmpty() ? "DEMON" : members.get(0).raw().camp();
     }

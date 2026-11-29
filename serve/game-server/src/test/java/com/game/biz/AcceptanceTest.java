@@ -124,14 +124,24 @@ class AcceptanceTest {
     /** 抽卡是真随机（SecureRandom），一个号的结果不说明问题：跑几个新号看分布。 */
     static final int RUNS = 6;
     /**
-     * 墙 = <b>偶数章的最后一关</b>（203 / 403 / …），从 stage.json 推导，<b>不写死关卡号</b>。
+     * 墙 = <b>配置显式声明</b>的关卡（stage.json 行上的 {@code wall:true}）；
+     * 一行都没声明时才回退旧公式「偶数章的最后一关」。
      *
-     * <p>为什么：主线要加到 5~10 章。写死 203/403 的话新墙永远不会被验到——
-     * 「验收只覆盖了前两章」这种事，不写出来就没人发现。
+     * <p>为什么不能一直用公式：内容线的墙位<b>不服从</b>「偶数章」——
+     * 第 3 道墙定在 703（第 7 章 = 奇数章）、第 4 道墙定在 1003（第 10 章）。
+     * 公式推不出这两道墙，硬推出来的 603/803 是<b>错的关卡</b>；
+     * 而且错得静悄悄：墙照样推得出来，只是推出来的不是那一关。
      *
-     * <p>章内最后一关取 {@code order} 最大的一关；墙取<b>偶数章</b>（奇数章末关是普通关）。
+     * <p>为什么保留回退：stage.json 现在还没标 {@code wall:true}。
+     * 内容线把 5~10 章进表时会把 203/403/703/1003 四行<b>全部</b>标上；
+     * 在那之前验收基线必须还是 203/403，不能因为服务端先改了表结构就漂。
+     *
+     * <p>注意：显式声明会<b>完全覆盖</b>公式，不是并集——
+     * 内容线漏标 {@code wall:true} 的墙会直接退出验收基线（不是报错，是静默少一道墙）。
      */
     private final List<Integer> walls = new ArrayList<>();
+    /** 墙的来源（写进报告，便于复核这次验收跑的是哪套口径）。 */
+    private String wallSource = "";
     private int wall1;
     private int wall2;
     /** 每道墙允许"首战就赢"的号数上限（运气好的抽卡）。 */
@@ -139,25 +149,81 @@ class AcceptanceTest {
     private final Map<Integer, Integer> firstTryWins = new LinkedHashMap<>();
 
     /**
-     * 从 stage.json 推导墙的位置：每章最后一关里，偶数章的那一关是墙。
+     * 验收推到第几道墙（0 = 第一道墙，1 = 第二道墙，默认第二道）。
+     *
+     * <p>为什么留这个口子：主线加到 5~10 章后墙有 4 道。
+     * 默认口径不变（还是第二道墙，跑的时间和以前一样），但内容线进表后可以用
+     * {@code -Dgame.acceptance.wall-index=3} 把验收推到 1003，不用改代码就能验新墙。
+     */
+    private static int wallIndex() {
+        return Integer.parseInt(System.getProperty("game.acceptance.wall-index", "1"));
+    }
+
+    /**
+     * 墙的位置：优先读配置显式声明（{@code wall:true}），没有声明才回退旧公式。
      */
     @BeforeEach
     void resolveWalls() {
-        Map<Integer, Integer> lastOfChapter = new LinkedHashMap<>();
-        for (StageDef s : config.stagesInOrder()) {
-            lastOfChapter.merge(s.chapterId(), s.id(), Math::max);
+        List<StageDef> all = config.stagesInOrder();
+        List<Integer> declared = new ArrayList<>();
+        for (StageDef s : all) {
+            if (s.wall()) {
+                declared.add(s.id());
+            }
         }
         walls.clear();
-        lastOfChapter.forEach((chapterId, stageId) -> {
-            if (chapterId % 2 == 0) {
-                walls.add(stageId);
+        if (!declared.isEmpty()) {
+            walls.addAll(declared);
+            wallSource = "配置显式声明（wall:true）";
+        } else {
+            Map<Integer, Integer> lastOfChapter = new LinkedHashMap<>();
+            for (StageDef s : all) {
+                lastOfChapter.merge(s.chapterId(), s.id(), Math::max);
             }
-        });
+            lastOfChapter.forEach((chapterId, stageId) -> {
+                if (chapterId % 2 == 0) {
+                    walls.add(stageId);
+                }
+            });
+            wallSource = "旧公式回退（偶数章末关）";
+        }
         walls.sort(Integer::compareTo);
         assertTrue(walls.size() >= 2,
                 "至少要能推出两道墙才能验收，stage.json 现在推出 " + walls.size() + " 道");
+        int index = wallIndex();
+        assertTrue(index >= 0 && index < walls.size(),
+                "game.acceptance.wall-index=" + index + " 越界：现在只有 " + walls.size() + " 道墙");
         wall1 = walls.get(0);
-        wall2 = walls.get(1);
+        wall2 = walls.get(index);
+    }
+
+    /**
+     * 墙的结构性检查：墙必须是章末关、每章至多一道。
+     *
+     * <p>为什么单独一条：墙的位置一旦错了，验收照样能跑完，只是验的不是那一关——
+     * 这种错不能靠「跑绿了」兜住，必须有一条只检查结构的断言。
+     */
+    @Test
+    @DisplayName("验收基线：墙是章末关、每章至多一道")
+    void wallsAreChapterGates() {
+        Map<Integer, Integer> lastOrderOfChapter = new LinkedHashMap<>();
+        for (StageDef s : config.stagesInOrder()) {
+            lastOrderOfChapter.merge(s.chapterId(), s.order(), Math::max);
+        }
+        Map<Integer, Integer> wallCountOfChapter = new LinkedHashMap<>();
+        for (int wallId : walls) {
+            StageDef s = config.requireStage(wallId);
+            wallCountOfChapter.merge(s.chapterId(), 1, Integer::sum);
+        }
+        for (int wallId : walls) {
+            StageDef s = config.requireStage(wallId);
+            assertTrue(lastOrderOfChapter.get(s.chapterId()).intValue() == s.order(),
+                    "墙 " + wallId + " 必须是本章最后一关（来源：" + wallSource + "）");
+            assertTrue(wallCountOfChapter.getOrDefault(s.chapterId(), 0) == 1,
+                    "每章至多一道墙，第 " + s.chapterId() + " 章有 "
+                            + wallCountOfChapter.getOrDefault(s.chapterId(), 0) + " 道");
+        }
+        assertTrue(walls.size() >= 2, "至少要能推出两道墙才能验收，现在只有 " + walls.size() + " 道");
     }
 
     @Test

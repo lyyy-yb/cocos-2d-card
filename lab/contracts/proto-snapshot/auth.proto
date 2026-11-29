@@ -28,6 +28,10 @@ message LoginRequest {
   string phone = 1;      // 手机号；游客登录留空
   bool guest = 2;        // true = 游客登录
   int64 server_id = 3;   // 目标区服
+  // 安装级设备号（客户端生成 UUID 并持久化）。游客登录带上它 → 同一设备复用同一个游客账号，
+  // 不再「冷启一次 = 一个新号」。换机不继承（设备号是安装级）。
+  // 只作游客账号的去重键，**不是登录凭据**：手机号账号不按设备号合并。
+  string device_id = 4;
 }
 message LoginResponse {
   int64 account_id = 1;

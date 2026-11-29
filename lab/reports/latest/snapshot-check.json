@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-28T07:34:35.994Z",
-  "baselineCommit": null,
-  "checkedFiles": 21,
+  "checkedAt": "2026-11-29T13:22:53.325Z",
+  "baselineCommit": "7822ad5",
+  "checkedFiles": 25,
   "ok": true,
   "mismatches": [],
   "reproduce": "node lab/contracts/verify-snapshot.cjs"

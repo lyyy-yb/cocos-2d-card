@@ -15,6 +15,7 @@ import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -87,13 +88,21 @@ public class AuthService {
      * {@link #findOrCreateGuestAccount}）；手机号登录完全忽略它——
      * 否则拿到别人设备号就能顶号。
      *
+     * <p><b>为什么用 READ COMMITTED</b>：并发冷启时，同一设备的多个请求会落在
+     * 不同的登录事务上，后到的那个必须看到先到的那个**刚提交的账号与角色**。
+     * MySQL 默认的 REPEATABLE READ 会把读视图定死在事务的第一次普通读上——
+     * 那样后到的请求永远看不见对方的提交：撞唯一键后重查是空的，
+     * 连防沉迷读的账号行也会查不到（实测 6 线程必现）。
+     * 副作用是好的：READ COMMITTED 下普通 SELECT 不加间隙锁，
+     * 上轮那个「并发冷启互等成死锁」的根因也一并消失。
+     *
      * @param phone    手机号；游客登录传 null
      * @param serverId 区服
      * @param guest    是否游客登录
      * @param deviceId 安装级设备号（客户端生成的 UUID）；可为 null
      * @return 登录结果（playerId / token / 档案）
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> login(String phone, long serverId, boolean guest, String deviceId) {
         new ServerService(jdbc).requireEnterable(serverId);
 
@@ -344,6 +353,16 @@ public class AuthService {
             jdbc.update("INSERT INTO account (phone, provider, device_id) VALUES (?, 'GUEST', ?)", loginId, dev);
         } catch (DuplicateKeyException dup) {
             // 并发冷启：唯一索引把后来的请求拦下来了 → 重查复用同一个账号
+            //
+            // 为什么这里重查能看见对方那行：login 整个事务用 READ COMMITTED
+            //（见 login 的 javadoc），每条语句都读**最新已提交**的数据，
+            // 不是第一次普通读定死的快照。撞唯一键的那一刻，对方那笔已经提交了，
+            // 所以这里一定能查到。
+            //
+            // 为什么不用 FOR UPDATE：登录事务后面还要往 player 里插一行，
+            // 而 player.account_id 上有指向 account 的外键——插子行要再拿一次父行的锁。
+            // 拿着父行的排他锁去插子行，会和另一个同样在等父行锁的事务形成死锁环
+            //（实测：6 线程并发冷启必现 Deadlock found when trying to get lock）。
             List<Long> again = jdbc.query(
                     "SELECT id FROM account WHERE provider = 'GUEST' AND device_id = ?",
                     (rs, i) -> rs.getLong(1), dev);
@@ -425,6 +444,16 @@ public class AuthService {
                 settle.grantInitial(playerId, null);
                 return playerId;
             } catch (org.springframework.dao.DuplicateKeyException dup) {
+                // 两种冲突要分开看：
+                //   1) 同一个账号 + 同一区服已经建过号（并发冷启撞 uk_account_server）
+                //      → 直接用那个号，别再试名字：换名字解决不了这个冲突；
+                //   2) 角色名被别人占了（uk_server_name）→ 换个名字再试。
+                List<Long> again = jdbc.query(
+                        "SELECT id FROM player WHERE account_id = ? AND server_id = ?",
+                        (rs, i) -> rs.getLong(1), accountId, serverId);
+                if (!again.isEmpty()) {
+                    return again.get(0);
+                }
                 // 名字被占用或并发插入，换个名字再试
             }
         }

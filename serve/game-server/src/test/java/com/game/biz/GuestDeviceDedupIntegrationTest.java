@@ -46,12 +46,21 @@ class GuestDeviceDedupIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    /**
+     * 设备号前缀：每次 JVM 运行都带一个唯一后缀。
+     *
+     * <p>为什么不能只用自增序号：序号在每次 JVM 启动时都从同一个值开始，
+     * 同一个库里跑第二遍时就会复用上一遍的设备号 → 游客账号被复用 →
+     * 当日在线时长累加到上限 → 用例被 PlaytimeGuard 拒掉（假红）。
+     * 回归要能反复跑，设备号就必须每次运行都换。
+     */
+    private static final String RUN = Long.toString(System.nanoTime(), 36);
     private static final AtomicLong SEQ = new AtomicLong(9000);
 
     @Test
     @DisplayName("同一设备号两次游客登录 → 复用同一个账号")
     void sameDeviceReusesAccount() {
-        String device = "dev-" + SEQ.incrementAndGet();
+        String device = "dev-" + RUN + "-" + SEQ.incrementAndGet();
         Map<String, Object> first = auth.login(null, 1L, true, device);
         Map<String, Object> second = auth.login(null, 1L, true, device);
 
@@ -65,8 +74,8 @@ class GuestDeviceDedupIntegrationTest {
     @Test
     @DisplayName("不同设备号 → 不同账号")
     void differentDevicesMakeDifferentAccounts() {
-        Map<String, Object> a = auth.login(null, 1L, true, "dev-" + SEQ.incrementAndGet());
-        Map<String, Object> b = auth.login(null, 1L, true, "dev-" + SEQ.incrementAndGet());
+        Map<String, Object> a = auth.login(null, 1L, true, "dev-" + RUN + "-" + SEQ.incrementAndGet());
+        Map<String, Object> b = auth.login(null, 1L, true, "dev-" + RUN + "-" + SEQ.incrementAndGet());
 
         assertNotEquals(a.get("accountId"), b.get("accountId"), "不同设备必须是不同账号");
     }
@@ -86,7 +95,7 @@ class GuestDeviceDedupIntegrationTest {
     void deviceIdDoesNotMergePhoneAccounts() {
         String phone = "139" + String.format("%08d", Math.floorMod(
                 System.nanoTime() + SEQ.incrementAndGet(), 100_000_000L));
-        String device = "dev-" + SEQ.incrementAndGet();
+        String device = "dev-" + RUN + "-" + SEQ.incrementAndGet();
 
         Map<String, Object> first = auth.login(phone, 1L, false, device);
         Map<String, Object> second = auth.login(phone, 1L, false, device);
@@ -100,7 +109,7 @@ class GuestDeviceDedupIntegrationTest {
     @Test
     @DisplayName("同一设备并发冷启 → 只落一个账号（唯一索引兜底）")
     void concurrentColdStartCreatesOneAccount() throws Exception {
-        String device = "dev-race-" + SEQ.incrementAndGet();
+        String device = "dev-race-" + RUN + "-" + SEQ.incrementAndGet();
         int threads = 6;
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(threads);
@@ -128,9 +137,9 @@ class GuestDeviceDedupIntegrationTest {
     @Test
     @DisplayName("换机 = 换设备号 → 不继承账号")
     void newDeviceDoesNotInheritAccount() {
-        String deviceA = "dev-" + SEQ.incrementAndGet();
+        String deviceA = "dev-" + RUN + "-" + SEQ.incrementAndGet();
         Map<String, Object> onDeviceA = auth.login(null, 1L, true, deviceA);
-        Map<String, Object> onDeviceB = auth.login(null, 1L, true, "dev-" + SEQ.incrementAndGet());
+        Map<String, Object> onDeviceB = auth.login(null, 1L, true, "dev-" + RUN + "-" + SEQ.incrementAndGet());
 
         assertNotEquals(onDeviceA.get("accountId"), onDeviceB.get("accountId"),
                 "设备号是安装级的，换机不继承游客账号");
