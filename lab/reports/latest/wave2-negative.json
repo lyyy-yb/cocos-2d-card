@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-29T03:07:09.351Z",
+  "mode": "contract-only",
+  "ok": true,
+  "cases": [
+    "arena.challenge.duplicate-rid",
+    "mail.claim.replay",
+    "rank.season.reset"
+  ],
+  "checks": [
+    {
+      "at": "arena.challenge.duplicate-rid",
+      "ok": true,
+      "why": "契约级用例通过"
+    },
+    {
+      "at": "mail.claim.replay",
+      "ok": true,
+      "why": "契约级用例通过"
+    },
+    {
+      "at": "rank.season.reset",
+      "ok": true,
+      "why": "契约级用例通过"
+    }
+  ],
+  "reproduce": "node lab/runners/wave2-negative/wave2-negative-runner.cjs"
+}

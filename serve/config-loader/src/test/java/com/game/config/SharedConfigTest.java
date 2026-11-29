@@ -160,17 +160,18 @@ class SharedConfigTest {
         // 但波 1 的七张内容表仍由服务端 Wave1Config 直接读 JSON，SharedConfig 尚未加载它们
         // （schema-change-wave1-content.md 的 E4 待评审项）。这里按权威表的实际引用补齐 used 集合，
         // 让「没有孤儿词条」这条门禁的语义保持不变——只改测试，不改生产加载器。
-        orphan.removeAll(wave1TermRefs());
+        orphan.removeAll(waveContentTermRefs());
         assertTrue(orphan.isEmpty(),
                 "term.json 有 " + orphan.size() + " 条没有任何表引用的孤立词条: " + orphan
                         + "（删表或改 id 后忘了清词条）");
     }
 
-    /** 波 1 七张内容表里实际被引用的词条 id；ConfigLoader 加载新表后可删除本方法。 */
-    private static Set<Integer> wave1TermRefs() {
+    /** 波 1/2 内容表里实际被引用的词条 id；ConfigLoader 加载新表后可删除本方法。 */
+    private static Set<Integer> waveContentTermRefs() {
         String[] files = {"dungeon.json", "tower.json", "world-boss.json", "daily-task.json",
-                "activity-box.json", "achievement.json", "signin.json", "seven-day.json"};
-        Pattern ref = Pattern.compile("\"(?:nameTerm|descTerm|termId|titleTerm|iconTerm)\"\\s*:\\s*(\\d+)");
+                "activity-box.json", "achievement.json", "signin.json", "seven-day.json",
+                "arena.json", "mail.json", "rank.json"};
+        Pattern ref = Pattern.compile("\"(?:nameTerm|descTerm|bodyTerm|termId|titleTerm|iconTerm)\"\\s*:\\s*(\\d+)");
         Set<Integer> used = new TreeSet<>();
         for (String file : files) {
             Path p = configDir().resolve(file);

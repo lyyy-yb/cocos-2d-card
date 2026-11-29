@@ -228,6 +228,15 @@
     { "id": 9914, "items": [{ "key": "silver", "count": 20000 }, { "key": "coin", "count": 200 }] },
     { "id": 9915, "items": [{ "key": "silver", "count": 25000 }, { "key": "coin", "count": 250 }] },
     { "id": 9916, "items": [{ "key": "silver", "count": 30000 }, { "key": "coin", "count": 300 }] },
-    { "id": 9917, "items": [{ "key": "silver", "count": 35000 }, { "key": "coin", "count": 350 }] }
+    { "id": 9917, "items": [{ "key": "silver", "count": 35000 }, { "key": "coin", "count": 350 }] },
+    { "id": 9830, "items": [{ "key": "coin", "count": 30 }, { "key": "silver", "count": 1500 }] },
+    { "id": 9831, "items": [{ "key": "coin", "count": 5 }, { "key": "silver", "count": 300 }] },
+    { "id": 9832, "items": [{ "key": "diamond", "count": 100 }, { "key": "coin", "count": 200 }] },
+    { "id": 9833, "items": [{ "key": "diamond", "count": 60 }, { "key": "coin", "count": 120 }] },
+    { "id": 9834, "items": [{ "key": "diamond", "count": 30 }, { "key": "coin", "count": 60 }] },
+    { "id": 9835, "items": [{ "key": "diamond", "count": 50 }, { "key": "coin", "count": 100 }] },
+    { "id": 9836, "items": [{ "key": "diamond", "count": 50 }, { "key": "coin", "count": 100 }] },
+    { "id": 9837, "items": [{ "key": "diamond", "count": 50 }, { "key": "coin", "count": 100 }] },
+    { "id": 9838, "items": [{ "key": "diamond", "count": 50 }, { "key": "coin", "count": 100 }] }
   ]
 }

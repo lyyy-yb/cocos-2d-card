@@ -1,0 +1,7 @@
+{
+  "table": "arena",
+  "note": "擂台配置。schema 来源 doc/contracts/wave2-arena-mail-rank.md §1.3 + schema-wave2-content-review.md §2.1；modeId=41 只追加不改既有。赛季按 arena_season.start_at 起算，seasonDays 只描述长度。",
+  "rows": [
+    {"id": 1, "nameTerm": 18501, "descTerm": 18502, "seasonDays": 7, "dailyCount": 5, "matchRangePct": 30, "winScore": 10, "loseScore": -2, "winDropId": 9830, "loseDropId": 9831, "seasonRewardDropIds": [9832, 9833, 9834], "botPowerBase": 100000, "botPowerStep": 20000, "botCount": 20, "modeId": 41}
+  ]
+}

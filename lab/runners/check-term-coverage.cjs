@@ -22,7 +22,7 @@ const SCAN_DIRS = [
   path.join(ROOT, 'shared-config'),
   path.join(ROOT, 'lab/fixtures'),
 ];
-const TERM_REF_RE = /"(?:descTerm|nameTerm|titleTerm|termId|iconTerm)"\s*:\s*(\d+)/g;
+const TERM_REF_RE = /"(?:descTerm|nameTerm|bodyTerm|titleTerm|termId|iconTerm)"\s*:\s*(\d+)/g;
 
 const missing = [];
 
