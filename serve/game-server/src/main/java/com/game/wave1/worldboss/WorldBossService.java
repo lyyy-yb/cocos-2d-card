@@ -60,6 +60,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       周期结束后的首次访问惰性结算上一周期，按全服累计伤害排名发奖，结算过一次不重复发。</li>
  * </ol>
  *
+ * <p><b>结算口径可切换，但默认名次</b>：表里另有一套 {@code damageTierThresholds}
+ * （伤害占 boss.hp 的万分比阈值），作为<b>备选口径</b>由
+ * {@link WorldBossSettleMode} 切换，默认 {@code rank}（名次）。
+ * 两套口径<b>二选一，同一次结算只发一份</b>，细节见 {@link WorldBossRankSettler}。
+ *
  * <p><b>为什么幂等做在服务层而不是控制器层</b>：幂等要挡住的是「同一个 rid 重复累计伤害、重复发奖」，
  * 这件事只要有一个调用方绕过控制器就失效了。而幂等的 claim/complete 又不能和业务放进同一个事务：
  * 业务失败回滚会把 idem 记录一起带走，release 就没东西可删，"失败后同一个 rid 永远重试不了"。
@@ -269,6 +274,10 @@ public class WorldBossService {
             rankRewards.add(r);
         }
         m.put("rankRewards", rankRewards);
+        // 结算口径与分档阈值一并下发：客户端要按「当前发的是名次奖还是分档奖」展示奖励表，
+        // 不然切了口径客户端还在按名次展示，玩家看到的档位与实际到账对不上。
+        m.put("settleMode", settler.mode().key());
+        m.put("damageTierThresholds", b.damageTierThresholds());
         return m;
     }
 

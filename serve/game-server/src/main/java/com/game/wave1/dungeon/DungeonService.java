@@ -13,6 +13,7 @@ import com.game.sim.BattleMode;
 import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Mode;
 import com.game.wave1.Wave1Time;
+import com.game.wave1.exp.PlayerExpService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,9 +48,12 @@ import org.springframework.transaction.annotation.Transactional;
  * 列表接口同时下发「是否已解锁 + 差几级」，客户端据此把按钮置灰。
  * 等级口径见 {@link #playerLevelOf}（为什么不能只读 {@code player.level}）。
  *
- * <p><b>exp 是可选字段</b>：权威表当前没有这一列，服务端按"有就用、没有就点名报警"处理
+ * <p><b>exp 是可选字段</b>：服务端按"有就用、没有就点名报警"处理
  * （见 {@link #warnMissingExp}），不静默当成 0 蒙混过去——"经验副本不发经验"这件事
  * 从玩家侧看是"打了没反应"，不点名就永远查不到是谁的表缺了哪一列。
+ *
+ * <p><b>经验与升级</b>：发放一律走 {@link PlayerExpService}（唯一口径）：加经验、循环升级、
+ * 写等级榜在同一事务里完成。这里只拿它回传的"实际入账经验"填响应里的 {@code expGained}。
  *
  * <p><b>扫荡</b>：{@link #sweep} 与主线扫荡同一形态——体力一次扣齐、掉落一次发齐，
  * 不真打、不产战报，但每日次数照扣（扫荡不能绕过次数上限）。
@@ -73,6 +77,7 @@ public class DungeonService {
     private final SettleService settle;
     private final IdleService idle;
     private final LineupService lineups;
+    private final PlayerExpService expService;
 
     /**
      * 配置缓存。
@@ -84,7 +89,8 @@ public class DungeonService {
     private volatile List<Mode> modes;
 
     public DungeonService(JdbcTemplate jdbc, Wave1Config wave1Config, SharedConfig sharedConfig,
-                          BattleService battle, SettleService settle, IdleService idle, LineupService lineups) {
+                          BattleService battle, SettleService settle, IdleService idle, LineupService lineups,
+                          PlayerExpService expService) {
         this.jdbc = jdbc;
         this.wave1Config = wave1Config;
         this.sharedConfig = sharedConfig;
@@ -92,6 +98,7 @@ public class DungeonService {
         this.settle = settle;
         this.idle = idle;
         this.lineups = lineups;
+        this.expService = expService;
     }
 
     /**
@@ -251,7 +258,8 @@ public class DungeonService {
                         REASON_DUNGEON, rid);
             }
             // 经验：表里配了 exp 才发；没配就是 0（读表时已经点名报过 WARN）。
-            expGained = grantExp(playerId, tier.exp());
+            // 升级口径只有一处（PlayerExpService）：加经验、循环升级、写等级榜在同一事务里。
+            expGained = expService.grantExp(playerId, tier.exp()).expGained();
         } else {
             if (firstClear) {
                 // 输了要撤掉刚才占的首通行：打过一次不等于首通已发。
@@ -356,7 +364,7 @@ public class DungeonService {
         Map<String, Long> balances = changes.isEmpty() ? Map.of()
                 : settle.settle(playerId, changes, SettleService.REASON_SWEEP, rid);
         // 经验：与挑战同一口径（表里配了才发），扫荡按次数一起给。
-        long expGained = grantExp(playerId, tier.exp() * times);
+        long expGained = expService.grantExp(playerId, tier.exp() * times).expGained();
 
         // 次数照扣：扫荡不能绕过每日次数上限。
         long serverId = requireServerId(playerId);
@@ -507,14 +515,15 @@ public class DungeonService {
     /**
      * 玩家等级（解锁门槛按它判）。
      *
-     * <p><b>为什么不只读 player.level</b>：全仓没有一处推进 {@code player.level}
+     * <p><b>为什么不只读 player.level</b>：早期全仓没有一处推进 {@code player.level}
      * （只有 {@code player_card.level} 与 {@code player.power} 在动），它恒为 1。
      * 只按它拦，所有玩家连第 1 档（unlockLevel=5）都进不去，副本功能等于死掉。
+     * 现在 {@code player.level} 由 {@link PlayerExpService} 按经验曲线维护，但它起步比
+     * 君主等级慢（玩家要先攒经验才追得上），单读它会让门槛忽高忽低。
      *
      * <p><b>为什么取两者较大值</b>：君主等级 = 链接卡等级，是当前唯一有真实数值、
      * 随卡升级推进的等级（与 {@code TaskService} 的 LORD_LEVEL 同一条 SQL）；
-     * {@code player.level} 也先读着——内容线补上等级曲线并开始维护它之后，
-     * 这道门槛会自动跟着走，不用再改服务端。
+     * {@code player.level} 也读着——玩家等级补上来后这道门槛会自动跟着走，不用再改服务端。
      */
     private int playerLevelOf(long playerId) {
         Integer playerLevel = firstInt(jdbc.queryForList(
@@ -538,24 +547,6 @@ public class DungeonService {
             throw new BizException(ErrorCode.FEATURE_LOCKED,
                     "需要 " + tier.unlockLevel() + " 级才能挑战（当前 " + level + " 级）");
         }
-    }
-
-    /**
-     * 加玩家经验。
-     *
-     * <p><b>不走结算</b>：结算（{@link SettleService}）只认 coin/silver/stamina/diamond
-     * 与道具 id，把经验塞进去会被当成道具落进 {@code player_item}——玩家背包里凭空多出一个
-     * "exp"道具，而经验栏纹丝不动。
-     *
-     * <p>代价：经验没有流水（{@code asset_log} 记的是钱包余额语义）。经验来源只能看
-     * 战报与接口响应里的 {@code expGained}。
-     */
-    private long grantExp(long playerId, long exp) {
-        if (exp <= 0) {
-            return 0L;
-        }
-        jdbc.update("UPDATE player SET exp = exp + ? WHERE id = ?", exp, playerId);
-        return exp;
     }
 
     /**

@@ -3,6 +3,7 @@ package com.game.wave1.daily;
 import com.game.config.TaskDef;
 import com.game.wave1.Wave1DailyCounter;
 import com.game.wave1.Wave1Progress;
+import com.game.wave1.signin.SigninService;
 import java.util.Set;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,9 +27,23 @@ import org.springframework.stereotype.Component;
  *   <li><b>状态类</b>（{@code LORD_LEVEL} / {@code POWER} / {@code LINEUP_SIZE}）：
  *       是「现在是什么」的事，本来就没有「累计」这一说 → 走
  *       {@link Wave1Progress}，取当前值（与主线任务、成就同一份查询）。</li>
- *   <li><b>表外的 {@code SIGNIN}</b>：今日是否已签到，同样是「现在是什么」，
- *       仍走 {@link Wave1Progress}（它内部认这个条件，真相在 {@code signin_record}）。</li>
+ *   <li><b>表外的 {@code SIGNIN}</b>：<b>本周期内是否签过</b>，单独一条路
+ *       （{@link SigninService#signedSince}）——理由见下面「SIGNIN 的窗口」。</li>
  * </ul>
+ *
+ * <h3>SIGNIN 的窗口：周期窗口，不是自然日</h3>
+ *
+ * <p>每日任务的其它条件要么是「当日累计」（事件类，窗口 = 周期窗口）、
+ * 要么是「现在是什么」（状态类）。SIGNIN 属于后者，但它问的不是「自然日今天签没签」，
+ * 而是「<b>这个周期内</b>签过没有」——
+ * 因为每日任务的周期按 05:00 切，而签到面板按自然日历：
+ * 00:00~05:00 之间签到记在自然日 D，每日任务此刻却属 D−1 周期，
+ * 照「自然日今天」判会算出一个与周期对不上的答案。
+ *
+ * <p>所以这里判「{@code signin_day_record.sign_date >= 周期起点}」，
+ * 真相来源是逐日明细表（{@link SigninService#signedSince}），
+ * <b>不按自然日 today 判</b>。具体边界（补签算不算、同一天跨切分点的行为）
+ * 见 {@link SigninService#signedSince} 的说明。
  *
  * <p><b>不认识的 cond 仍然要炸出来</b>：不在这两类里的条件一律交给
  * {@link Wave1Progress}，由它抛 {@code CONFIG_VERSION_MISMATCH}。
@@ -67,11 +82,14 @@ public class DailyTaskProgress {
 
     private final Wave1DailyCounter counter;
     private final Wave1Progress progress;
+    private final SigninService signin;
     private final JdbcTemplate jdbc;
 
-    public DailyTaskProgress(Wave1DailyCounter counter, Wave1Progress progress, JdbcTemplate jdbc) {
+    public DailyTaskProgress(Wave1DailyCounter counter, Wave1Progress progress,
+                             SigninService signin, JdbcTemplate jdbc) {
         this.counter = counter;
         this.progress = progress;
+        this.signin = signin;
         this.jdbc = jdbc;
     }
 
@@ -85,8 +103,13 @@ public class DailyTaskProgress {
      * @return 当前进度值
      */
     public long of(long playerId, String cond, int target, String source) {
+        if (Wave1Progress.SIGNIN.equals(cond)) {
+            // SIGNIN：按每日任务的<b>周期窗口</b>判（本周期内签过没有），
+            // 不按自然日今天——两条口径的边界见 SigninService#signedSince。
+            return signin.signedSince(playerId, DailyPeriod.today()) ? 1L : 0L;
+        }
         if (!EVENT_CONDS.contains(cond)) {
-            // 状态类（LORD_LEVEL / POWER / LINEUP_SIZE）与表外的 SIGNIN：取当前值。
+            // 状态类（LORD_LEVEL / POWER / LINEUP_SIZE）：取当前值。
             // 不认识的条件也走这里，由 Wave1Progress 抛 CONFIG_VERSION_MISMATCH。
             return progress.of(playerId, cond, target, source);
         }

@@ -51,6 +51,11 @@ public final class ConfigLoader {
                     readTable(dir, "stage.json", StageDef.class).rows(), StageDef::id);
             Map<Integer, DropDef> drops = byInt(
                     readTable(dir, "drop.json", DropDef.class).rows(), DropDef::id);
+            // 道具注册表：表名 item，文件是内容线起的 item-proposal.json。
+            // 两者故意不同名——改名会让内容线的门禁脚本找不到文件；
+            // 对应关系登记在 version.json 的 tables 里。
+            Map<String, ItemDef> items = byKey(
+                    readTable(dir, "item-proposal.json", ItemDef.class).rows(), ItemDef::key);
             Map<Integer, GachaDef> gachas = byInt(
                     readTable(dir, "gacha.json", GachaDef.class).rows(), GachaDef::id);
             Map<Integer, TaskDef> tasks = byInt(
@@ -66,7 +71,8 @@ public final class ConfigLoader {
                     new LinkedHashMap<>(consts), camps,
                     new LinkedHashMap<>(chapters), new LinkedHashMap<>(stages),
                     new LinkedHashMap<>(drops), new LinkedHashMap<>(gachas),
-                    new LinkedHashMap<>(tasks), new LinkedHashMap<>(guides));
+                    new LinkedHashMap<>(tasks), new LinkedHashMap<>(guides),
+                    new LinkedHashMap<>(items));
 
             List<String> errors = validator.validate(config, version);
             if (!errors.isEmpty()) {

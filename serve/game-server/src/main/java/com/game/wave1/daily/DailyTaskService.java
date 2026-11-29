@@ -43,9 +43,12 @@ import org.springframework.transaction.annotation.Transactional;
  * 进度条件表换成 {@code daily-task.json}、领奖记录换成按天重置的表。
  *
  * <p><b>与签到的复用关系</b>：{@code SIGNIN} 类任务的进度来自
- * {@link com.game.wave1.Wave1Progress#SIGNIN} → {@code SigninService#signedToday}——「今天签没签」只有一个真相来源，
- * 就是 {@code signin_record}；这里不去翻别的表，也不自己记一份。
- * （当前权威表里没有 SIGNIN 条件，但映射保留，内容线随时可以加。）
+ * {@link com.game.wave1.daily.DailyTaskProgress} → {@code SigninService#signedSince}——
+ * 判据是「{@code signin_day_record.sign_date} ≥ <b>周期起点</b>」，
+ * 即<b>本周期内有没有签过</b>，而不是「自然日今天签没签」。
+ * 每日任务的周期按 05:00 切、签到面板按自然日历，00:00~05:00 之间两者错开 5 小时，
+ * 按自然日判会算出一个与周期对不上的答案；真相来源只有逐日明细表一份，
+ * 这里不自己记一份。（当前权威表里没有 SIGNIN 条件，但映射保留，内容线随时可以加。）
  */
 @Profile("!local")
 @Service
