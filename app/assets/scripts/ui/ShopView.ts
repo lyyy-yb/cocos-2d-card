@@ -1,0 +1,75 @@
+import { EventTouch, Node } from 'cc';
+import { Commodity, TYPE_NAME, commerceApi, fmtYuan } from '../net/CommerceApi';
+import { label, Palette, rect } from './Ui';
+
+/**
+ * 商城页（波 3 商业化）：commercial.json 商品按类型分组展示。
+ * 支付总开关在服务端（const.payment.enabled）——购买点击直接尝试创建订单，
+ * 服务端按开关拒绝并返回原因，客户端只展示返回的消息（铁律：数值/开关不进客户端）。
+ * 版号与支付资质到位后打开开关即可，界面零改动。
+ */
+export class ShopView {
+    constructor(private readonly root: Node) {}
+
+    async render(): Promise<void> {
+        for (const c of this.root.children.slice()) { c.destroy(); }
+        let rows: Commodity[];
+        try {
+            const list = await commerceApi.list();
+            rows = list.rows ?? [];
+        } catch (e) {
+            label(this.root, `读取商城失败：${(e as Error).message}`, 24, Palette.accent, 0, 0);
+            return;
+        }
+        if (rows.length === 0) {
+            label(this.root, '商城暂未开放', 26, Palette.dim, 0, 0);
+            return;
+        }
+        label(this.root, '商城', 40, Palette.gold, 0, 420);
+
+        const groups: [string, string][] = [
+            ['FIRST_RECHARGE', '首充特惠（账号限购一次）'],
+            ['RECHARGE', '充值'],
+            ['MONTH_CARD', '月卡（每日领取）'],
+            ['GIFT_PACK', '超值礼包'],
+            ['VIP', 'VIP'],
+        ];
+        let y = 360;
+        for (const [type, name] of groups) {
+            const group = rows.filter((r) => r.type === type);
+            if (group.length === 0) { continue; }
+            label(this.root, name, 26, Palette.gold, -330, y - 30);
+            group.forEach((c, i) => {
+                const card = rect(this.root, 300, 96, Palette.panelLight, -170 + (i % 2) * 340, y - Math.floor(i / 2) * 110);
+                card.getComponent(UITransform)?.setContentSize(300, 96);
+                label(card, fmtYuan(c.price) + ' 元', 26, Palette.gold, -110, 24);
+                label(card, TYPE_NAME[c.type] + (c.vipLevel ? ` VIP${c.vipLevel}` : '')
+                    + (c.days ? ` · ${c.days}天` : ''), 16, Palette.dim, -110, -14);
+                const b = rect(card, 110, 44, Palette.accent, 90, 0, 'btn');
+                label(b, c.limit ? `限${c.limit}次` : '购买', 18, Palette.text);
+                b.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                    e.propagationStopped = true;
+                    this.buy(c);
+                });
+            });
+            y -= group.length <= 2 ? 130 : group.length * 115 + 30;
+        }
+        label(this.root, '支付通道未开放 · 版号与支付资质到位后开放', 18, Palette.dim, 0, -520, 'paynote');
+    }
+
+    private async buy(c: Commodity): Promise<void> {
+        // 支付总开关在服务端：开关关闭时拒绝创建订单并返回原因，客户端只展示。
+        try {
+            const r = await commerceApi.createOrder(c.id);
+            this.toast(`订单已创建 ${String(r.orderId).slice(0, 8)}（待支付）`);
+        } catch (e) {
+            this.toast((e as Error).message);
+        }
+    }
+
+    private toast(msg: string): void {
+        const n = rect(this.root, 460, 80, Palette.panel, 0, -480, 'toast');
+        label(n, msg, 22, Palette.gold);
+        setTimeout(() => n.isValid && n.destroy(), 2200);
+    }
+}

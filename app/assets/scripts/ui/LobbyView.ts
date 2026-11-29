@@ -104,11 +104,15 @@ export class LobbyView extends UIBase {
                 this.renderFormation();
                 break;
             case 'shop':
-                // 商城（充值 / 礼包）属于 M4；M2 先在这里放招募
+                // 招募保留；商城（充值/礼包/月卡/VIP）改走 full 层 ShopView（波 3 商业化）
                 if (this.locked('GACHA')) {
                     this.renderLocked('GACHA');
                 } else {
                     this.renderGacha();
+                    const shopEntry = button(this.body, '商城 · 充值 / 月卡 / VIP', 480, 76, 0, -380,
+                        () => { uiManager.open('shop', {}).catch((e) => this.toast((e as Error).message)); },
+                        Palette.gold, 24);
+                    shopEntry.getComponent(UITransform)?.setContentSize(480, 76);
                 }
                 break;
             default:
