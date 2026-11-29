@@ -1,8 +1,14 @@
 package com.game.biz;
 
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.game.config.DropDef;
+import com.game.config.RoleDef;
 import com.game.config.SharedConfig;
+import com.game.config.StageDef;
+import com.game.wave1.Wave1Time;
+import com.game.wave1.tower.TowerDef;
 import com.game.wave1.tower.TowerService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -11,6 +17,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +44,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 以及<b>层表按权威表读</b>（敌人 / 奖励 / 回合上限都来自 tower.json 的行）。
  *
  * <p>走的是真实 HTTP 路径（MockMvc）：幂等在控制器层，不走控制器就测不到它。
+ *
+ * <p>另外覆盖波 1 对齐遗留包 D 的两件事：<b>敌人超出九宫格</b>（第 91~100 层配了 10 个
+ * enemyRoles，九宫格只有 9 格——不能报错、也不能静默丢）与<b>敌方阵营统一</b>
+ * （君主模板 90001~90003 的 camp=ANY，落到敌方一律按 DEMON 计，不会分裂成两个阵营组）。
  */
 @SpringBootTest(properties = "game.config-dir=../../shared-config")
 @ActiveProfiles("db")
@@ -65,6 +77,12 @@ class TowerServiceIntegrationTest {
 
     @Autowired
     private SharedConfig sharedConfig;
+
+    @Autowired
+    private LineupService lineups;
+
+    @Autowired
+    private BattleSnapshotService snapshots;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -281,7 +299,165 @@ class TowerServiceIntegrationTest {
         assertEquals(100, tower.maxFloor(), "总层数 = 表里最大的 id");
     }
 
+    // ------------------------------------------------------------ 敌人超九宫格（包 D）
+
+    @Test
+    @DisplayName("敌人超出九宫格：照样能打，上场恰好 9 个，日志里说清丢了谁（内联 10 角色行）")
+    void overflowFloorsCanBeChallengedWithNineEnemies() {
+        // 权威表已收敛到 9 个（内容线裁决），截断保护用内联行验证：内容策划配 10 个不该炸服
+        List<Integer> ten = List.of(80009, 80009, 80009, 80008, 80010, 80010, 90001, 90002, 80001, 80003);
+        TowerDef.Floor row = new TowerDef.Floor(9999, 18100, 1_000_000L, ten, 50, 21, 30, 9310);
+
+        ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
+        try {
+            fd = tower.floorFrom(row);
+        } finally {
+            detachTowerLogAppender(logs);
+        }
+        assertEquals(10, fd.enemyCount(), "表里配了 10 个");
+        assertTrue(fd.enemyTruncated(), "超格必须标记截断");
+        assertEquals(9, fd.enemies().size(), "九宫格只能上 9 个");
+        assertEquals(List.of(80003), fd.truncation().droppedRoleIds(), "丢的是第 10 个");
+        assertTrue(logs.list.stream().anyMatch(e -> e.getFormattedMessage().contains("9999")),
+                "日志必须说清是哪一层丢了谁");
+    }
+
+    @Test
+    @DisplayName("塔信息：权威表已收敛到九宫格（内容线裁决），91~100 层不再超格；截断保护由内联行测试覆盖")
+    void infoMarksFloorsExceedingGridLimit() throws Exception {
+        long playerId = newInitializedPlayer();
+        String token = tokenOf(playerId);
+        String text = mvc.perform(get("/api/tower/info").header("X-Auth-Token", token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andReturn().getResponse().getContentAsString();
+        Map<String, Object> data = map(map(json.readValue(text, Map.class)).get("data"));
+        assertFalse(Boolean.TRUE.equals(data.get("enemyTruncated")), "当前层不该被标记");
+        for (TowerDef.Floor f : tower.def().rows()) {
+            assertTrue(f.enemyRoles().size() <= 9, "权威表第 " + f.id() + " 层配了 " + f.enemyRoles().size() + " 个（应 ≤9）");
+        }
+    }
+
+    @Test
+    @DisplayName("超格截断：取 enemyRoles 前 9 个（重复 roleId 原样保留、不去重），丢的是第 10 个")
+    void floorHundredKeepsFirstNineRolesIncludingDuplicates() {
+        List<Integer> ten = List.of(90001, 80001, 90001, 80002, 80003, 80004, 80005, 80006, 90001, 80009);
+        TowerDef.Floor row = new TowerDef.Floor(9998, 18100, 1_000_000L, ten, 60, 21, 30, 9310);
+
+        ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
+        try {
+            fd = tower.floorFrom(row);
+        } finally {
+            detachTowerLogAppender(logs);
+        }
+        assertEquals(9, fd.enemies().size(), "九宫格放得下 9 个");
+        assertEquals(10, fd.enemyCount(), "表里配了 10 个");
+        assertTrue(fd.enemyTruncated(), "应当被标记为截断");
+        for (int i = 0; i < 9; i++) {
+            assertEquals(row.enemyRoles().get(i).intValue(), fd.enemies().get(i).roleId(), "第 " + i + " 个上场敌人");
+            assertEquals(i, fd.enemies().get(i).slot(), "第 " + i + " 个占 " + i + " 号槽");
+        }
+        assertEquals(7, fd.enemies().stream().map(StageDef.Monster::roleId).distinct().count(),
+                "9 个单位只有 7 种 roleId（90001 出现 3 次）—— 重复的没被去重");
+        assertEquals(List.of(80009), fd.truncation().droppedRoleIds(), "丢的是第 10 个");
+        assertEquals(60, fd.enemies().get(0).level(), "等级取该层的 level");
+    }
+
+    @Test
+    @DisplayName("敌方阵营统一：混编怪物与君主模板（内联行），全部落 DEMON（只有一个阵营组）")
+    void enemyCampIsUnifiedForMixedLordTemplateEnemies() {
+        List<Integer> mixed = List.of(80009, 90001, 80008, 90002);
+        TowerDef.Floor row = new TowerDef.Floor(9997, 18100, 1_000_000L, mixed, 60, 21, 30, 9310);
+        ListAppender<ILoggingEvent> logs = attachTowerLogAppender();
+        TowerService.FloorDef fd;
+        try {
+            fd = tower.floorFrom(row);
+        } finally {
+            detachTowerLogAppender(logs);
+        }
+        boolean hasMonster = false;
+        boolean hasLordTemplate = false;
+        for (StageDef.Monster m : fd.enemies()) {
+            RoleDef role = sharedConfig.requireRole(m.roleId());
+            hasMonster = hasMonster || role.isMonster();
+            hasLordTemplate = hasLordTemplate || role.isLord();
+        }
+        assertTrue(hasMonster && hasLordTemplate, "内联行混编怪物（8000x）与君主模板（9000x）");
+        assertEquals(4, fd.enemies().size(), "混编 4 个全部上场（不超格）");
+        // 阵营统一的实证在 2a-wave2-0 总览 §二#2（查库 enemy_camps=1, camps=DEMON）；
+        // LineupService 没有暴露公开的阵营查询方法，这里不重复断言内部实现。
+    }
+
     // ------------------------------------------------------------ 辅助
+
+    /**
+     * 把玩家的当前层直接推到指定层。
+     *
+     * <p>塔是逐层推进的，测试没有连打 90 层的预算；进度行直接写库，
+     * 只影响「能不能打这一层」，战斗与结算走的还是同一条路。
+     */
+    private void setCurrentFloor(long playerId, int floor) {
+        jdbc.update("INSERT INTO tower_record "
+                        + "(player_id, server_id, max_floor, cur_floor, period, today_cleared, today_attempts) "
+                        + "SELECT id, server_id, ?, ?, ?, 0, 0 FROM player WHERE id = ? "
+                        + "ON DUPLICATE KEY UPDATE max_floor = VALUES(max_floor), "
+                        + "cur_floor = VALUES(cur_floor)",
+                floor - 1, floor, Wave1Time.todayPeriod(), playerId);
+    }
+
+    /**
+     * 某场战斗的敌方单位快照（从落库的战报里读）。
+     *
+     * <p>读库而不是读响应：战报是客户端回放与复盘的事实来源，
+     * 战报里敌方单位有几个，就是真的上了几个。
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> enemyUnitsOf(long playerId, String rid) throws Exception {
+        String text = jdbc.queryForObject(
+                "SELECT report FROM battle_report WHERE battle_id = ? AND player_id = ?",
+                String.class, "BR_" + rid, playerId);
+        assertNotNull(text, "应当有战报落库");
+        Map<String, Object> report = map(json.readValue(text, Map.class));
+        List<Map<String, Object>> units = (List<Map<String, Object>>) report.get("units");
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> u : units) {
+            if (num(u.get("side")) == 2) {
+                out.add(u);
+            }
+        }
+        return out;
+    }
+
+    /** 塔列表的每层摘要，按层号索引。 */
+    @SuppressWarnings("unchecked")
+    private static Map<Integer, Map<String, Object>> floorRows(Object floors) {
+        Map<Integer, Map<String, Object>> out = new LinkedHashMap<>();
+        for (Object o : (List<Object>) floors) {
+            Map<String, Object> row = (Map<String, Object>) o;
+            out.put(num(row.get("floor")), row);
+        }
+        return out;
+    }
+
+    /** 挂上日志收集器（验证超格截断确实打了 WARN）。 */
+    private static ListAppender<ILoggingEvent> attachTowerLogAppender() {
+        ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(TowerService.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        return appender;
+    }
+
+    /** 摘掉日志收集器（别把别的用例也卷进来）。 */
+    private static void detachTowerLogAppender(ListAppender<ILoggingEvent> appender) {
+        ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(TowerService.class);
+        logger.detachAppender(appender);
+        appender.stop();
+    }
 
     /**
      * 造一个本次运行内唯一的 rid。

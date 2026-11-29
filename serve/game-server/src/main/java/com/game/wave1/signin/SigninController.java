@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 签到接口：签到状态 / 领取签到奖励。 */
+/** 签到接口：签到状态 / 领取签到奖励 / 补签昨天。 */
 @Profile("!local")
 @RestController
 public class SigninController {
@@ -45,6 +45,20 @@ public class SigninController {
             @RequestBody Map<String, Object> body) {
         AuthService.Session s = session(token);
         return idempotent(body, "signin.claim", s, () -> signin.claim(s.playerId(), rid(body)));
+    }
+
+    /**
+     * 补签昨天（漏签的那天）。请求体 {@code {rid}}；同 rid 重放返回同一份结果，不会补两次。
+     *
+     * <p>服务端口径见 {@link SigninService#makeup(long, String)}：
+     * 只能补昨天、每日限 1 次、消耗 coin、计入连续签到。
+     */
+    @PostMapping("/api/signin/makeup")
+    public ApiResponse<Map<String, Object>> makeup(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestBody Map<String, Object> body) {
+        AuthService.Session s = session(token);
+        return idempotent(body, "signin.makeup", s, () -> signin.makeup(s.playerId(), rid(body)));
     }
 
     private ApiResponse<Map<String, Object>> idempotent(Map<String, Object> body, String endpoint,

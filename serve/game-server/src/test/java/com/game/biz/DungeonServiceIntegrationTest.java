@@ -1,7 +1,9 @@
 package com.game.biz;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.game.common.ApiResponse;
 import com.game.common.BizException;
+import com.game.common.ErrorCode;
 import com.game.config.DropDef;
 import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Config;
@@ -279,6 +281,192 @@ class DungeonServiceIntegrationTest {
         assertEquals(1, reportCount(p.playerId()), "同一 rid 不能落两份战报");
     }
 
+    // ------------------------------------------------------------ 等级门槛
+
+    @Test
+    @DisplayName("等级不足：挑战被拒（FEATURE_LOCKED），不占次数、不扣体力、不落战报")
+    void challengeBelowUnlockLevelIsRejected() {
+        TestPlayer p = readyPlayer();
+        // 经验副本第 2 档的门槛取自权威表，不写死数字（内容线改表时测试不用改）。
+        int unlockLevel = tierOf(MODE_EXP, 2).unlockLevel();
+        int playerLevel = lordLevel(p.playerId());
+        assertTrue(playerLevel < unlockLevel, "本用例的前提：玩家 " + playerLevel
+                + " 级 < 门槛 " + unlockLevel + " 级");
+
+        BizException e = assertThrows(BizException.class,
+                () -> dungeon.challenge(p.playerId(), MODE_EXP, 2, rid()));
+
+        assertEquals(ErrorCode.FEATURE_LOCKED, e.code(),
+                "等级不足要用 FEATURE_LOCKED，客户端据此把按钮置灰");
+        assertTrue(e.getMessage().contains("需要 " + unlockLevel + " 级"), "实际: " + e.getMessage());
+        assertEquals(0, attempts(p.playerId(), MODE_EXP), "被拒的请求不该占次数");
+        assertEquals(0, reportCount(p.playerId()), "被拒的请求不该落战报");
+        assertEquals(0, floorLogCount(p.playerId(), MODE_EXP, 2), "被拒的请求不该占首通");
+    }
+
+    // ------------------------------------------------------------ 扫荡
+
+    @Test
+    @DisplayName("扫荡成功：体力一次扣齐、掉落一次发齐、attempts 按次数增加、不落战报")
+    void sweepSettlesInOneBatch() {
+        TestPlayer p = readyPlayer();
+        int dungeonId = tierOf(MODE_EXP, 1).id();
+        int dropId = dropIdsOf(MODE_EXP, 1)[0];
+        jdbc.update("UPDATE wallet SET stamina = 60 WHERE player_id = ?", p.playerId());
+        markCleared(p.playerId(), MODE_EXP, 1);
+
+        Map<String, Long> before = settle.walletOf(p.playerId());
+        int times = 2;
+
+        ApiResponse<Map<String, Object>> resp =
+                controller.sweep(p.token(), sweepBody(rid(), dungeonId, times));
+
+        assertEquals(0, resp.getCode(), "业务成功必须走统一外壳的 code=0");
+        Map<String, Object> data = resp.getData();
+        assertEquals(dungeonId, ((Number) data.get("dungeonId")).intValue());
+        assertEquals(times, ((Number) data.get("times")).intValue());
+
+        Map<String, Long> after = settle.walletOf(p.playerId());
+        assertEquals(before.get("stamina") - EXP_T1_STAMINA * times, after.get("stamina"),
+                "体力要一次扣齐（不是扣一次）");
+        assertEquals(before.get("silver") + amountOf("silver", dropId) * times, after.get("silver"),
+                "掉落要一次发齐，且只发常规 drop——首通 drop 不发（首通奖励通关时才有）");
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> rewards = (List<Map<String, Object>>) data.get("rewards");
+        assertEquals(List.of(Map.of("key", "silver", "count", amountOf("silver", dropId) * times)), rewards,
+                "响应里的奖励清单也要一次发齐");
+
+        assertEquals(times, attempts(p.playerId(), MODE_EXP), "扫荡次数照扣：按次数增加");
+        assertEquals(0, reportCount(p.playerId()), "扫荡不产生战报");
+    }
+
+    @Test
+    @DisplayName("扫荡次数超出今日上限被拒：不扣体力、不占次数、不发奖")
+    void sweepBeyondDailyCountIsRejected() {
+        TestPlayer p = readyPlayer();
+        int dungeonId = tierOf(MODE_EXP, 1).id();
+        jdbc.update("UPDATE wallet SET stamina = 60 WHERE player_id = ?", p.playerId());
+        markCleared(p.playerId(), MODE_EXP, 1);
+        // 今日已用 2 次（上限 3），再扫 2 次就超了。
+        jdbc.update("INSERT INTO dungeon_record (player_id, server_id, mode_id, period, attempts, clears) "
+                + "SELECT id, server_id, ?, ?, 2, 2 FROM player WHERE id = ?",
+                MODE_EXP, Wave1Time.todayPeriod(), p.playerId());
+        Map<String, Long> before = settle.walletOf(p.playerId());
+
+        BizException e = assertThrows(BizException.class,
+                () -> dungeon.sweep(p.playerId(), dungeonId, 2, rid()));
+
+        assertTrue(e.getMessage().contains("次数"), "实际: " + e.getMessage());
+        assertEquals(2, attempts(p.playerId(), MODE_EXP), "被拒不占次数");
+        assertEquals(before.get("stamina"), settle.walletOf(p.playerId()).get("stamina"), "被拒不扣体力");
+        assertEquals(before.get("silver"), settle.walletOf(p.playerId()).get("silver"), "被拒不发奖");
+    }
+
+    @Test
+    @DisplayName("扫荡体力不足被拒：不扣体力、不占次数、不发奖")
+    void sweepWithoutEnoughStaminaIsRejected() {
+        TestPlayer p = readyPlayer();
+        int dungeonId = tierOf(MODE_EXP, 1).id();
+        markCleared(p.playerId(), MODE_EXP, 1);
+        jdbc.update("UPDATE wallet SET stamina = 0 WHERE player_id = ?", p.playerId());
+
+        BizException e = assertThrows(BizException.class,
+                () -> dungeon.sweep(p.playerId(), dungeonId, 2, rid()));
+
+        assertTrue(e.getMessage().contains("体力不足"), "实际: " + e.getMessage());
+        assertEquals(0, attempts(p.playerId(), MODE_EXP), "被拒不占次数");
+        assertEquals(0L, settle.walletOf(p.playerId()).get("stamina").longValue());
+    }
+
+    @Test
+    @DisplayName("没通关过就扫荡：被拒（先去打一次），不扣体力、不占次数、不发奖")
+    void sweepBeforeFirstClearIsRejected() {
+        TestPlayer p = readyPlayer();
+        int dungeonId = tierOf(MODE_EXP, 1).id();
+        Map<String, Long> before = settle.walletOf(p.playerId());
+
+        BizException e = assertThrows(BizException.class,
+                () -> dungeon.sweep(p.playerId(), dungeonId, 1, rid()));
+
+        assertTrue(e.getMessage().contains("先去打一次"), "实际: " + e.getMessage());
+        assertEquals(0, attempts(p.playerId(), MODE_EXP), "被拒不占次数");
+        assertEquals(before.get("stamina"), settle.walletOf(p.playerId()).get("stamina"), "被拒不扣体力");
+        assertEquals(before.get("silver"), settle.walletOf(p.playerId()).get("silver"), "被拒不发奖");
+        assertEquals(0, reportCount(p.playerId()));
+    }
+
+    @Test
+    @DisplayName("同一 rid 重放扫荡：只结算一次——不重复扣体力、不重复发奖、不重复占次数")
+    void sweepSameRidReplayDoesNotDoubleReward() {
+        TestPlayer p = readyPlayer();
+        int dungeonId = tierOf(MODE_EXP, 1).id();
+        jdbc.update("UPDATE wallet SET stamina = 60 WHERE player_id = ?", p.playerId());
+        markCleared(p.playerId(), MODE_EXP, 1);
+
+        String rid = rid();
+        Map<String, Object> body = sweepBody(rid, dungeonId, 2);
+
+        ApiResponse<Map<String, Object>> first = controller.sweep(p.token(), body);
+        assertEquals(0, first.getCode());
+        Map<String, Long> afterFirst = settle.walletOf(p.playerId());
+
+        ApiResponse<Map<String, Object>> second = controller.sweep(p.token(), body);
+
+        assertEquals(0, second.getCode(), "重放不是失败：拿回的还是同一份结果");
+        assertEquals(afterFirst, settle.walletOf(p.playerId()), "同一 rid 不能重复扣体力 / 重复发奖");
+        assertEquals(2, attempts(p.playerId(), MODE_EXP), "同一 rid 不能重复占次数");
+        assertEquals(0, reportCount(p.playerId()));
+    }
+
+    // ------------------------------------------------------------ 面板与配置契约
+
+    @Test
+    @DisplayName("副本面板：下发「是否已解锁 + 差几级」，并把未配经验的副本标出来")
+    void listCarriesUnlockAndExpFlags() {
+        TestPlayer p = readyPlayer();
+        int playerLevel = lordLevel(p.playerId());
+
+        Map<String, Object> list = dungeon.list(p.playerId());
+        assertEquals(playerLevel, ((Number) list.get("playerLevel")).intValue(), "面板要下发玩家等级");
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> modes = (List<Map<String, Object>>) list.get("modes");
+        Map<String, Object> exp = modes.stream()
+                .filter(m -> ((Number) m.get("modeId")).intValue() == MODE_EXP)
+                .findFirst().orElseThrow();
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> levels = (List<Map<String, Object>>) exp.get("levels");
+
+        Map<String, Object> t1 = levels.get(0);
+        Map<String, Object> t2 = levels.get(1);
+        assertEquals(true, t1.get("unlocked"), "等级够的档位要标已解锁");
+        assertEquals(0, ((Number) t1.get("levelGap")).intValue(), "已解锁就不差级");
+        assertEquals(false, t2.get("unlocked"), "等级不够的档位要标未解锁");
+        assertEquals(tierOf(MODE_EXP, 2).unlockLevel() - playerLevel,
+                ((Number) t2.get("levelGap")).intValue(), "要下发差几级，客户端据此显示灰按钮");
+
+        // exp：权威表当前没有这一列 → 面板必须标「未配经验」，不能悄悄显示 0 经验。
+        assertEquals(0L, ((Number) t1.get("exp")).longValue());
+        assertEquals(false, t1.get("expConfigured"));
+        assertEquals("未配经验", t1.get("expNote"));
+    }
+
+    @Test
+    @DisplayName("DungeonDef：exp 是可选字段——表里没写按 0，写了按值取")
+    void expFieldIsOptional() throws Exception {
+        ObjectMapper json = new ObjectMapper();
+        DungeonDef withoutExp = json.readValue(
+                "{\"rows\":[{\"id\":101,\"type\":\"EXP\",\"unlockLevel\":5,\"stamina\":6}]}",
+                DungeonDef.class);
+        assertEquals(0L, withoutExp.rows().get(0).exp(), "表里没写 exp 时按 0（= 不发经验）");
+
+        DungeonDef withExp = json.readValue(
+                "{\"rows\":[{\"id\":101,\"type\":\"EXP\",\"unlockLevel\":5,\"stamina\":6,\"exp\":250}]}",
+                DungeonDef.class);
+        assertEquals(250L, withExp.rows().get(0).exp(), "表里写了 exp 就按值取");
+    }
+
     // ------------------------------------------------------------ 辅助
 
     /** 测试玩家：id + 会话令牌。 */
@@ -396,6 +584,36 @@ class DungeonServiceIntegrationTest {
         Integer n = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM battle_report WHERE player_id = ?", Integer.class, playerId);
         return n == null ? 0 : n;
+    }
+
+    /**
+     * 把某一档标成「已通关」：直接写首通行。
+     *
+     * <p>扫荡的前置就是"这一档打过"，这里把前置造出来，断言才不会挂在数值平衡上
+     * （第 1 档今天能不能打赢是内容线的事，扫荡的账不该跟着它一起飘）。
+     */
+    private void markCleared(long playerId, int modeId, int level) {
+        jdbc.update("INSERT IGNORE INTO dungeon_floor_log (player_id, server_id, mode_id, level, battle_id) "
+                + "SELECT id, server_id, ?, ?, 'BR_test_sweep' FROM player WHERE id = ?",
+                modeId, level, playerId);
+    }
+
+    /** 扫荡请求体：{rid, dungeonId, times}。 */
+    private static Map<String, Object> sweepBody(String rid, int dungeonId, int times) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("rid", rid);
+        body.put("dungeonId", dungeonId);
+        body.put("times", times);
+        return body;
+    }
+
+    /** 君主等级（= 链接卡等级，与 TaskService 的 LORD_LEVEL 同一条口径）。 */
+    private int lordLevel(long playerId) {
+        List<Integer> rows = jdbc.queryForList(
+                "SELECT COALESCE(MAX(c.level), 0) FROM player_lord l "
+                        + "JOIN player_card c ON c.card_uid = l.linked_card_uid WHERE l.player_id = ?",
+                Integer.class, playerId);
+        return rows.isEmpty() ? 0 : rows.get(0);
     }
 
     private static List<Object> empty() {

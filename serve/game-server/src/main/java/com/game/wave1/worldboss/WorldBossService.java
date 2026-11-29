@@ -12,13 +12,15 @@ import com.game.config.SharedConfig;
 import com.game.sim.BattleMode;
 import com.game.wave1.Wave1Config;
 import com.game.wave1.Wave1Mode;
-import com.game.wave1.Wave1Time;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -30,7 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p><b>三件事的口径都在这里，只有一份实现</b>：
  * <ol>
- *   <li><b>次数</b>：{@code world_boss_record.attempts} 按 ISO 周（{@link Wave1Time#weekPeriod()}）计，
+ *   <li><b>次数</b>：{@code world_boss_record.attempts} 按 ISO 周（{@link WorldBossClock#weekPeriod()}）计，
  *       周期进了主键（player_id, boss_id, period），<b>跨周自动重置</b>——不靠定时任务去清零，
  *       那样跨周那一瞬间必然有一批人还卡在「次数已用完」。</li>
  *   <li><b>伤害</b>：只从战报事件流里统计（{@link #damageOf}），不另算一套。
@@ -42,8 +44,21 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p><b>配置来自 {@code world-boss.json}</b>（内容线权威表）：Boss 的 hp / atk / def 是显式值
  * （hp 是全服共享血条总量），经 {@link BattleService.Wave1Enemy} 覆盖到敌方单位上；
  * {@code bossPhases} 映射成引擎的 {@link BattleMode.BossPhase}；参战奖励走
- * {@code participateDropId} → drop.json。{@code openDays} 与 {@code rankDropIds} 只下发：
- * 开放日拦截与按名次结算都是产品规则，本工作包不擅自加（见 2a-wave1-config-alignment.md）。
+ * {@code participateDropId} → drop.json。
+ *
+ * <p><b>表注的三条规则现在都有实现（本工作包补齐）</b>：
+ * <ol>
+ *   <li><b>开放日（{@code openDays}）</b>：周内第几天能打（1=周一…7=周日）。
+ *       不在开放日就拒绝挑战（{@link ErrorCode#FEATURE_LOCKED}，报错里写清开放日）。
+ *       <b>开放日 ≠ 次数</b>：{@code weeklyAttempts=3} 是「每周 3 次」，
+ *       跨开放日累计扣减（周一用掉一次，周三还能再打两次）；
+ *       {@code openDays} 只决定「哪天能打」。两个都要查、都要扣。</li>
+ *   <li><b>全服共享血条</b>：见 {@link WorldBossHp}——血条按
+ *       {@code (boss_id, server_id, period)} 共享，扣血是条件更新（并发不会扣成负数），
+ *       单次挑战最多计入 {@code hp/10}，血条打空即本周期已击杀。</li>
+ *   <li><b>名次结算（{@code rankDropIds}）</b>：见 {@link WorldBossRankSettler}——
+ *       周期结束后的首次访问惰性结算上一周期，按全服累计伤害排名发奖，结算过一次不重复发。</li>
+ * </ol>
  *
  * <p><b>为什么幂等做在服务层而不是控制器层</b>：幂等要挡住的是「同一个 rid 重复累计伤害、重复发奖」，
  * 这件事只要有一个调用方绕过控制器就失效了。而幂等的 claim/complete 又不能和业务放进同一个事务：
@@ -54,6 +69,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Profile("!local")
 @Service
 public class WorldBossService {
+
+    private static final Logger log = LoggerFactory.getLogger(WorldBossService.class);
 
     /** 结算来源，写进 asset_log.reason，便于日报与客诉按来源聚合。 */
     public static final String REASON_WORLD_BOSS = "WORLD_BOSS";
@@ -95,6 +112,9 @@ public class WorldBossService {
     private final IdempotentService idem;
     private final IdempotentCodec codec;
     private final TransactionTemplate tx;
+    private final WorldBossClock clock;
+    private final WorldBossHp hp;
+    private final WorldBossRankSettler settler;
 
     /** 配置缓存：与副本 / 塔同一口径，改表即重启。 */
     private volatile WorldBossDef cached;
@@ -102,7 +122,8 @@ public class WorldBossService {
     public WorldBossService(JdbcTemplate jdbc, Wave1Config config, SharedConfig sharedConfig,
                             BattleService battle, SettleService settle, LineupService lineups,
                             IdempotentService idem, IdempotentCodec codec,
-                            PlatformTransactionManager txManager) {
+                            PlatformTransactionManager txManager,
+                            WorldBossClock clock, WorldBossHp hp, WorldBossRankSettler settler) {
         this.jdbc = jdbc;
         this.config = config;
         this.sharedConfig = sharedConfig;
@@ -112,6 +133,9 @@ public class WorldBossService {
         this.idem = idem;
         this.codec = codec;
         this.tx = new TransactionTemplate(txManager);
+        this.clock = clock;
+        this.hp = hp;
+        this.settler = settler;
     }
 
     // ---------------------------------------------------------------- 列表 + 排行
@@ -125,8 +149,12 @@ public class WorldBossService {
      */
     public Map<String, Object> list(long playerId, Integer bossIdFilter) {
         WorldBossDef def = loadDef();
-        String period = Wave1Time.weekPeriod();
+        String period = clock.weekPeriod();
         int serverId = serverIdOf(playerId);
+
+        // 结算上一周期（惰性）：玩家打开列表就是一次访问，
+        // 顺带把上一个周期该发的名次奖补上——不用等定时任务准点跑。
+        WorldBossRankSettler.SettleResult settled = settleQuietly(serverId, def);
 
         Map<Integer, Map<String, Object>> mine = myRecords(playerId, period);
         List<Map<String, Object>> bosses = new ArrayList<>();
@@ -134,14 +162,31 @@ public class WorldBossService {
             if (bossIdFilter != null && b.id() != bossIdFilter) {
                 continue;
             }
-            bosses.add(bossView(b, mine.get(b.id())));
+            bosses.add(bossView(b, mine.get(b.id()), serverId, period));
         }
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("period", period);
+        data.put("today", clock.today().toString());
+        data.put("rankSettle", Map.of("periods", settled.periods(),
+                "grantedPlayers", settled.grantedPlayers()));
         data.put("bosses", bosses);
         data.put("ranking", ranking(serverId, period, bossIdFilter));
         return data;
+    }
+
+    /**
+     * 触发上一周期的名次结算；结算失败<b>不</b>让玩家打不了 Boss。
+     *
+     * <p>结算失败时标记没写进去，下一次访问会重试——所以这里吞掉异常是安全的。
+     */
+    private WorldBossRankSettler.SettleResult settleQuietly(int serverId, WorldBossDef def) {
+        try {
+            return settler.settle(serverId, def);
+        } catch (RuntimeException e) {
+            log.warn("世界 Boss 名次结算失败（server={}）：{}", serverId, e.getMessage());
+            return WorldBossRankSettler.SettleResult.none();
+        }
     }
 
     /**
@@ -182,9 +227,11 @@ public class WorldBossService {
         return out;
     }
 
-    /** 一个 Boss 的视图：配置 + 本周自己的记录。 */
-    private Map<String, Object> bossView(WorldBossDef.Boss b, Map<String, Object> rec) {
+    /** 一个 Boss 的视图：配置 + 本周自己的记录 + 全服共享血条的现状。 */
+    private Map<String, Object> bossView(WorldBossDef.Boss b, Map<String, Object> rec,
+                                         int serverId, String period) {
         int attempts = intOf(rec == null ? null : rec.get("attempts"));
+        WorldBossHp.Bar bar = hp.load(b.id(), serverId, period, b.hp());
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("bossId", b.id());
         m.put("nameTerm", b.nameTerm());
@@ -195,12 +242,18 @@ public class WorldBossService {
         m.put("atk", b.atk());
         m.put("def", b.def());
         m.put("openDays", b.openDays());
-        m.put("open", b.openOn(Wave1Time.today()));
+        m.put("openDaysText", openDaysText(b));
+        m.put("open", b.openOn(clock.today()));
         m.put("modeId", b.modeId());
         m.put("maxRounds", maxRoundsOf(b));
         m.put("weeklyAttempts", b.weeklyAttempts());
         m.put("attempts", attempts);
         m.put("remainingAttempts", Math.max(0, b.weeklyAttempts() - attempts));
+        // 全服共享血条：玩家看到的「这条血还剩多少、还能不能打」全在这儿
+        m.put("hpTotal", bar.totalHp());
+        m.put("hpLeft", bar.hpLeft());
+        m.put("bossKilled", bar.killed());
+        m.put("maxDamagePerChallenge", WorldBossHp.cap(bar.totalHp()));
         m.put("damage", longOf(rec == null ? null : rec.get("damage")));
         m.put("bestDamage", longOf(rec == null ? null : rec.get("best_damage")));
         m.put("bossPhases", b.bossPhases());
@@ -241,6 +294,8 @@ public class WorldBossService {
             throw new BizException(ErrorCode.BIZ_ERROR, "请求正在处理中，请稍后重试");
         }
         try {
+            // 挑战也是一次访问：先把上一周期的名次奖补上（幂等，结算器自己保证）
+            settleQuietly(serverIdOf(playerId), loadDef());
             Map<String, Object> data = tx.execute(status -> doChallenge(playerId, rid, bossId));
             if (data == null) {
                 throw new BizException(ErrorCode.INTERNAL_ERROR, "世界 Boss 挑战没有产出结果");
@@ -264,15 +319,30 @@ public class WorldBossService {
     private Map<String, Object> doChallenge(long playerId, String rid, int bossId) {
         WorldBossDef def = loadDef();
         WorldBossDef.Boss boss = findBoss(def, bossId);
-        String period = Wave1Time.weekPeriod();
+        String period = clock.weekPeriod();
+        LocalDate today = clock.today();
         int maxAttempts = boss.weeklyAttempts();
         int maxRounds = maxRoundsOf(boss);
         int serverId = serverIdOf(playerId);
 
-        // 1) 占次数：条件更新（attempts < 上限）保证并发挑战不会超发
+        // 0) 开放日拦截：openDays 是周内第几天（1=周一…7=周日），不在就不许打。
+        //    开放日只决定「哪天能打」，不决定「本周几次」——次数是另一条规则（见 reserveAttempt）。
+        if (!boss.openOn(today)) {
+            throw new BizException(ErrorCode.FEATURE_LOCKED,
+                    "世界 Boss 今天不开放（开放日：" + openDaysText(boss) + "）");
+        }
+
+        // 1) 全服共享血条：本周第一次挑战时按配置 hp 建行；
+        //    血条已被打空 = 本周期该 Boss 已被击杀，不再接受挑战（跨周自动是新的一条）。
+        WorldBossHp.Bar bar = hp.ensure(boss.id(), serverId, period, boss.hp());
+        if (bar.killed()) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "世界 Boss 本周已被击杀（下周血条重置）");
+        }
+
+        // 2) 占次数：条件更新（attempts < 上限）保证并发挑战不会超发
         reserveAttempt(playerId, serverId, bossId, period, maxAttempts);
 
-        // 2) 开打：胜负规则用「按伤害排名」，不打输赢只打伤害。
+        // 3) 开打：胜负规则用「按伤害排名」，不打输赢只打伤害。
         //    Boss 属性用表里的显式值（hp 是全服共享血条总量），不走 role × level 成长。
         List<BattleService.Wave1Enemy> enemies = List.of(new BattleService.Wave1Enemy(
                 BOSS_SLOT, boss.roleId(), boss.level(), boss.hp(), boss.atk(), boss.def()));
@@ -289,14 +359,21 @@ public class WorldBossService {
                 List.of(), REASON_WORLD_BOSS);
         Map<String, Object> out = battle.challengeWave1(playerId, rid, req);
 
-        // 3) 伤害只从事件流里算
+        // 4) 伤害只从事件流里算（唯一口径：客户端播的就是这份事件流）
         @SuppressWarnings("unchecked")
         Map<String, Object> report = (Map<String, Object>) out.get("report");
-        long damage = damageOf(report);
+        long rawDamage = damageOf(report);
         String battleId = String.valueOf(report.get("battleId"));
         String result = String.valueOf(report.get("result"));
 
-        // 4) 落明细与累计
+        // 5) 计入全服共享血条：单次挑战最多计入 hp/10（表注「防止一人秒杀」），
+        //    扣不动（血被并发扣空）就按 0 算，并在结果里说明。
+        //    榜单、累计与血条用的是同一个被封顶后的数，不会出现分叉。
+        long damage = hp.deduct(boss.id(), serverId, period,
+                WorldBossHp.capForBar(rawDamage, bar.totalHp()));
+        WorldBossHp.Bar after = hp.load(boss.id(), serverId, period, boss.hp());
+
+        // 6) 落明细与累计
         jdbc.update("INSERT INTO world_boss_battle (battle_id, player_id, server_id, boss_id, "
                         + "period, damage, result) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 battleId, playerId, serverId, bossId, period, damage, result);
@@ -305,7 +382,8 @@ public class WorldBossService {
                         + "WHERE player_id = ? AND boss_id = ? AND period = ?",
                 damage, damage, playerId, bossId, period);
 
-        // 5) 奖励：不论胜负都发参战那份（participateDropId）
+        // 7) 奖励：不论胜负都发参战那份（participateDropId）
+        //    ——参战奖「打了就有」，当场发；名次奖等结算（见 WorldBossRankSettler）。
         List<DropDef.Item> granted = grantedItems(sharedConfig.dropItems(boss.participateDropId()));
         Map<String, Long> balances = grantRewards(playerId, rid, granted);
 
@@ -314,14 +392,62 @@ public class WorldBossService {
         out.put("bossId", bossId);
         out.put("nameTerm", boss.nameTerm());
         out.put("period", period);
+        // damage = 真正计入共享血条（也进榜单）的伤害；rawDamage = 事件流原始累加。
+        // 两者一般相等；原始伤害超过 hp/10 时，被封顶的是 damage。
         out.put("damage", damage);
+        out.put("rawDamage", rawDamage);
         out.put("totalDamage", longOf(rec.get("damage")));
         out.put("attempts", attempts);
         out.put("remainingAttempts", Math.max(0, maxAttempts - attempts));
         out.put("bestDamage", longOf(rec.get("best_damage")));
+        out.put("openDays", boss.openDays());
+        out.put("openDaysText", openDaysText(boss));
+        // 全服共享血条的现状：剩多少血、本次扣了多少、还打不打得
+        out.put("hpTotal", bar.totalHp());
+        out.put("hpLeft", after.hpLeft());
+        out.put("hpDeducted", damage);
+        out.put("bossKilled", after.killed());
+        out.put("maxDamagePerChallenge", WorldBossHp.cap(bar.totalHp()));
         out.put("rewards", rewardRows(granted));
         out.put("balances", balances);
         return out;
+    }
+
+    /**
+     * 开放日的中文说明（周一/周三/周五）。
+     *
+     * <p>报错里必须把开放日写出来：只说「今天不开放」，玩家会以为是 bug 或者在骂客服，
+     * 而「周一/周三/周五」一句话就说清了什么时候能来。
+     *
+     * @param boss Boss 配置
+     * @return 例如「周一/周三/周五」；没配开放日 = 每天都开
+     */
+    static String openDaysText(WorldBossDef.Boss boss) {
+        if (boss.openDays().isEmpty()) {
+            return "每天";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int day : boss.openDays()) {
+            if (sb.length() > 0) {
+                sb.append('/');
+            }
+            sb.append(weekdayName(day));
+        }
+        return sb.toString();
+    }
+
+    /** ISO 周几 → 中文（1=周一 … 7=周日）。 */
+    private static String weekdayName(int isoDay) {
+        return switch (isoDay) {
+            case 1 -> "周一";
+            case 2 -> "周二";
+            case 3 -> "周三";
+            case 4 -> "周四";
+            case 5 -> "周五";
+            case 6 -> "周六";
+            case 7 -> "周日";
+            default -> "周" + isoDay;
+        };
     }
 
     /**

@@ -1,0 +1,33 @@
+{
+  "note": "波 2 并发/幂等负向用例。默认跑契约级校验（用例结构 + 配置字段 + 不变量声明）；设置 LAB_WAVE2_BASE_URL 后对 arena/mail 两个写接口做真实重放对比。服务端波 2 落地后由集成为其接上真库。",
+  "cases": [
+    {
+      "id": "arena.challenge.duplicate-rid",
+      "title": "擂台重复挑战：同一 rid 重放应返回同一战报，不重复扣分/发奖",
+      "endpoint": "/api/arena/challenge",
+      "method": "POST",
+      "rid": "lab-arena-dup-20261129-1",
+      "repeat": 2,
+      "expect": { "sameBattleId": true, "singleScoreDelta": true, "code": 0 },
+      "relatedConfig": { "file": "arena.json", "fields": ["winDropId", "loseDropId", "seasonRewardDropIds", "modeId"] }
+    },
+    {
+      "id": "mail.claim.replay",
+      "title": "邮件重复领奖：同一 rid 重放应返回同一结果，附件只入账一次",
+      "endpoint": "/api/mail/claim",
+      "method": "POST",
+      "rid": "lab-mail-claim-20261129-1",
+      "repeat": 2,
+      "expect": { "sameResult": true, "claimedOnce": true, "code": 0 },
+      "relatedConfig": { "file": "mail.json", "fields": ["titleTerm", "bodyTerm", "dropId"] }
+    },
+    {
+      "id": "rank.season.reset",
+      "title": "排行榜赛季重置：上一季分数不得泄漏到新季；同分按 playerId 升序稳定",
+      "endpoint": "/api/rank/list",
+      "method": "GET",
+      "expect": { "prevSeasonScoreHidden": true, "stableTieBreak": true },
+      "relatedConfig": { "file": "rank.json", "fields": ["code", "nameTerm", "rewardDropIds"] }
+    }
+  ]
+}

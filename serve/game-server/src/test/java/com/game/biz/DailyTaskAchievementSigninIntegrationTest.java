@@ -5,8 +5,10 @@ import com.game.common.ErrorCode;
 import com.game.config.SharedConfig;
 import com.game.wave1.Wave1Progress;
 import com.game.wave1.achievement.AchievementService;
+import com.game.wave1.daily.DailyPeriod;
 import com.game.wave1.daily.DailyTaskService;
 import com.game.wave1.signin.SigninService;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -216,35 +218,85 @@ class DailyTaskAchievementSigninIntegrationTest {
     // ------------------------------------------------------------ cond 映射
 
     @Test
-    @DisplayName("CLEAR_STAGE 两种用法都按表走：target=0 是任意关卡累计通关次数（每日任务第 1 行），target=关卡 id 是那关通了没有（成就）")
+    @DisplayName("CLEAR_STAGE 两种用法都按表走：每日任务 target=0 是「当日任意关卡通关次数」，target=关卡 id 是那关当天通了没有；成就是终身累计，不受影响")
     void clearStageProgressSupportsBothTargetForms() {
         long p = newPlayer();
 
         Map<String, Object> before = dailyTasks.list(p);
         Map<String, Object> anyStage = taskWith(before, "cond", "CLEAR_STAGE", "target", 0);
         assertEquals(3L, ((Number) anyStage.get("goal")).longValue(), "daily-task.json 第 1 行：通关任意关卡 3 次");
-        assertEquals(0L, anyStage.get("progress"), "新号一关没通");
+        assertEquals(0L, anyStage.get("progress"), "新号今天一关没通");
 
-        // 通关 3 关（各 1 次）：累计 3 次；其中 101 也算"通了"
+        // 历史累计通关（player_stage）：每日任务不认它，只认「今天」
         jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
                 + "SELECT id, server_id, 101, 1 FROM player WHERE id = ?", p);
         jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
                 + "SELECT id, server_id, 102, 1 FROM player WHERE id = ?", p);
         jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
                 + "SELECT id, server_id, 103, 2 FROM player WHERE id = ?", p);
+        // 今天真打了两场（战报）
+        insertBattleReport(p, 101, "WIN", 0);
+        insertBattleReport(p, 102, "WIN", 0);
 
         Map<String, Object> after = dailyTasks.list(p);
         Map<String, Object> t = taskWith(after, "cond", "CLEAR_STAGE", "target", 0);
-        assertEquals(3L, t.get("progress"), "累计通关 1 + 1 + 2 = 4 次，进度按 goal=3 封顶显示 3");
-        assertEquals(true, t.get("completed"));
-        assertEquals(true, t.get("claimable"));
+        assertEquals(2L, t.get("progress"), "每日任务只认今天的 2 场，历史累计 4 次不算");
+        assertEquals(false, t.get("completed"), "goal=3，今天只打了 2 场 → 没完成");
+        assertEquals(false, t.get("claimable"));
 
         Map<String, Object> al = achievements.list(p);
         Map<String, Object> a101 = achievementWith(al, "cond", "CLEAR_STAGE", "target", 101);
-        assertEquals(1L, a101.get("progress"), "101 通了 → 1");
+        assertEquals(1L, a101.get("progress"), "101 通了 → 1（成就走终身累计）");
         assertEquals(true, a101.get("claimable"));
         Map<String, Object> a203 = achievementWith(al, "cond", "CLEAR_STAGE", "target", 203);
         assertEquals(0L, a203.get("progress"), "203 没通 → 0");
+    }
+
+    @Test
+    @DisplayName("每日任务进度是「当日累计」：今天打的算，前天打的不算（历史累计通关 9 次也不算数）")
+    void dailyTaskProgressCountsOnlyToday() {
+        long p = newPlayer();
+
+        // 今天：101 通 1 次、102 通 2 次
+        insertBattleReport(p, 101, "WIN", 0);
+        insertBattleReport(p, 102, "WIN", 0);
+        insertBattleReport(p, 102, "WIN", 0);
+        // 前天：101 通 5 次——当日累计里不该出现
+        insertBattleReport(p, 101, "WIN", 2);
+        // 历史累计（终身口径的数据源）也铺上，防止有人把终身累计当成当日进度
+        jdbc.update("INSERT INTO player_stage (player_id, server_id, stage_id, clear_count) "
+                + "SELECT id, server_id, 101, 9 FROM player WHERE id = ?", p);
+
+        Map<String, Object> list = dailyTasks.list(p);
+
+        Map<String, Object> anyStage = taskWith(list, "cond", "CLEAR_STAGE", "target", 0);
+        assertEquals(3L, anyStage.get("progress"),
+                "当日累计 = 今天的 3 场；前天的 5 场与历史累计 9 次都不算");
+
+        Map<String, Object> stage101 = taskWith(list, "cond", "CLEAR_STAGE", "target", 101);
+        assertEquals(1L, stage101.get("progress"),
+                "101 当日只通了 1 次（历史上通了 9 次也不算数）");
+    }
+
+    @Test
+    @DisplayName("每日任务 05:00 重置：04:59 还属于前一天，05:01 已经翻页（周期口径与内容线权威表一致）")
+    void dailyTaskPeriodResetsAtFiveAm() {
+        // 05:00 之前算前一天：这条是「凌晨 4 点打的任务不会被 5 点重置清零」的前提
+        assertEquals("2026-11-28", DailyPeriod.periodOf(LocalDateTime.of(2026, 11, 29, 4, 59)));
+        assertEquals("2026-11-29", DailyPeriod.periodOf(LocalDateTime.of(2026, 11, 29, 5, 0)));
+        assertEquals("2026-11-29", DailyPeriod.periodOf(LocalDateTime.of(2026, 11, 29, 5, 1)));
+        assertEquals("2026-11-29", DailyPeriod.periodOf(LocalDateTime.of(2026, 11, 29, 23, 59)));
+        assertEquals("2026-11-29", DailyPeriod.periodOf(LocalDateTime.of(2026, 11, 30, 4, 59)),
+                "第二天凌晨 4 点仍属于 11-29 那个周期");
+
+        // 接口下发的 period 与周期口径一致（跨过 5 点时前后两个取值都算通过）
+        long p = newPlayer();
+        String before = DailyPeriod.today();
+        Map<String, Object> list = dailyTasks.list(p);
+        String after = DailyPeriod.today();
+        Object period = list.get("period");
+        assertTrue(before.equals(period) || after.equals(period),
+                "列表的 period 必须是 05:00 口径的周期标签，实际 " + period);
     }
 
     @Test
@@ -305,6 +357,19 @@ class DailyTaskAchievementSigninIntegrationTest {
             }
         }
         return sum;
+    }
+
+    /**
+     * 插一条战报（战斗流水）。
+     *
+     * @param daysAgo created_at 往前推几天（0 = 现在）
+     */
+    private void insertBattleReport(long playerId, int stageId, String result, int daysAgo) {
+        jdbc.update("INSERT INTO battle_report "
+                + "(battle_id, player_id, server_id, stage_id, config_version, seed, checksum, result, report, created_at) "
+                + "SELECT ?, id, server_id, ?, 'test-cfg', 'seed', 'checksum', ?, '[]', TIMESTAMPADD(DAY, ?, NOW()) "
+                + "FROM player WHERE id = ?",
+                "battle-" + SEQ.incrementAndGet() + "-" + System.nanoTime(), stageId, result, -daysAgo, playerId);
     }
 
     private long newPlayer() {

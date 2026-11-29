@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -40,15 +42,23 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>奖励只认 dropId</b>：常规奖励 {@code dropId}、首通额外 {@code firstDropId}，
  * 都经 {@link SharedConfig#dropItems} 从 drop.json 解——与主线 / 任务 / 抽卡同一套。
- * 权威表没有「玩家经验」字段，所以副本不再直接加 {@code player.exp}。
  *
- * <p><b>unlockLevel 只下发不拦截</b>：服务端目前没有维护中的玩家等级
- * （{@code player.level} 从不更新，君主等级 = 链接卡等级），按哪个等级拦需要产品拍板，
- * 这里先把内容线的值原样给客户端展示。
+ * <p><b>unlockLevel 现在是真的拦</b>：玩家等级不到 {@code unlockLevel} 就打不了，
+ * 列表接口同时下发「是否已解锁 + 差几级」，客户端据此把按钮置灰。
+ * 等级口径见 {@link #playerLevelOf}（为什么不能只读 {@code player.level}）。
+ *
+ * <p><b>exp 是可选字段</b>：权威表当前没有这一列，服务端按"有就用、没有就点名报警"处理
+ * （见 {@link #warnMissingExp}），不静默当成 0 蒙混过去——"经验副本不发经验"这件事
+ * 从玩家侧看是"打了没反应"，不点名就永远查不到是谁的表缺了哪一列。
+ *
+ * <p><b>扫荡</b>：{@link #sweep} 与主线扫荡同一形态——体力一次扣齐、掉落一次发齐，
+ * 不真打、不产战报，但每日次数照扣（扫荡不能绕过次数上限）。
  */
 @Profile("!local")
 @Service
 public class DungeonService {
+
+    private static final Logger log = LoggerFactory.getLogger(DungeonService.class);
 
     /** 结算来源，写进 asset_log.reason：日报与客诉按来源聚合时能认出副本收益。 */
     public static final String REASON_DUNGEON = "DUNGEON";
@@ -103,10 +113,14 @@ public class DungeonService {
         }
     }
 
+    /** 扫荡用的定位结果：一档副本 = 副本 + 档号 + 权威表行。 */
+    private record TierRef(Mode mode, int levelNo, DungeonDef.Row tier) {
+    }
+
     // ---------------------------------------------------------------- 查询
 
     /**
-     * 副本面板：三种副本 + 今日已用次数 / 上限 + 每档是否已首通。
+     * 副本面板：三种副本 + 今日已用次数 / 上限 + 每档是否已首通 + 是否已解锁。
      *
      * <p>次数与首通都<b>真读库</b>：面板是玩家决定"今天还打不打"的唯一依据，
      * 拿假数据糊弄过去，玩家打完了才发现次数没了——这是最容易出客诉的一处。
@@ -118,6 +132,7 @@ public class DungeonService {
         String period = Wave1Time.todayPeriod();
         // 体力先结算恢复再回：面板上的体力必须是"现在就能用"的数。
         idle.regenStamina(playerId);
+        int playerLevel = playerLevelOf(playerId);
 
         List<Map<String, Object>> modeViews = new ArrayList<>();
         for (Mode mode : modes()) {
@@ -139,6 +154,11 @@ public class DungeonService {
                 l.put("nameTerm", tier.nameTerm());
                 l.put("descTerm", tier.descTerm());
                 l.put("unlockLevel", tier.unlockLevel());
+                // 解锁状态：客户端据此把按钮置灰，并显示"还差几级"。
+                // 服务端也拦一道（requireUnlocked），这里的下发只是给玩家看——
+                // 客户端的灰按钮是提示，不是权限。
+                l.put("unlocked", playerLevel >= tier.unlockLevel());
+                l.put("levelGap", Math.max(0, tier.unlockLevel() - playerLevel));
                 l.put("staminaCost", tier.stamina());
                 l.put("maxRounds", maxRoundsOf(tier));
                 l.put("enemyPower", tier.enemyPower());
@@ -149,6 +169,13 @@ public class DungeonService {
                 l.put("firstDropId", tier.firstDropId());
                 l.put("rewards", rewardRows(sharedConfig.dropItems(tier.dropId())));
                 l.put("firstRewards", rewardRows(sharedConfig.dropItems(tier.firstDropId())));
+                // 经验：exp 是可选字段，表里没配就是 0（不发经验）。
+                // 这里把"没配"标出来，客户端才能显示"未配经验"而不是显示 0 经验。
+                l.put("exp", tier.exp());
+                l.put("expConfigured", tier.exp() > 0);
+                if (tier.exp() <= 0) {
+                    l.put("expNote", "未配经验");
+                }
                 levels.add(l);
             }
             m.put("levels", levels);
@@ -156,6 +183,7 @@ public class DungeonService {
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("period", period);
+        out.put("playerLevel", playerLevel);
         out.put("modes", modeViews);
         out.put("stamina", settle.walletOf(playerId).getOrDefault(SettleService.STAMINA, 0L));
         return out;
@@ -179,6 +207,10 @@ public class DungeonService {
         Mode mode = requireMode(modeId);
         DungeonDef.Row tier = requireTier(mode, levelNo);
         String period = Wave1Time.todayPeriod();
+
+        // 等级门槛先判：等级不够是"这一档还没开"，不是"今天次数用完了"。
+        // 错误码用 FEATURE_LOCKED（40300），客户端据此把按钮置灰，而不是弹"明天再来"。
+        requireUnlocked(playerId, tier);
 
         // 顺序：先看次数、再看体力。次数用完是"今天不用来了"，体力不够是"等一会儿再来"，
         // 客户端的引导完全不同；反过来提示，玩家会以为是自己体力出了问题。
@@ -210,6 +242,7 @@ public class DungeonService {
         Map<String, Object> out = battle.challengeWave1(playerId, rid, req);
 
         boolean won = "WIN".equals(String.valueOf(out.get("result")));
+        long expGained = 0L;
         if (won) {
             // 体力与主线同一口径：赢了才扣，输了不扣（失败不扣资源）。
             if (tier.stamina() > 0) {
@@ -217,6 +250,8 @@ public class DungeonService {
                         List.of(new SettleService.Change(SettleService.STAMINA, -tier.stamina())),
                         REASON_DUNGEON, rid);
             }
+            // 经验：表里配了 exp 才发；没配就是 0（读表时已经点名报过 WARN）。
+            expGained = grantExp(playerId, tier.exp());
         } else {
             if (firstClear) {
                 // 输了要撤掉刚才占的首通行：打过一次不等于首通已发。
@@ -237,7 +272,107 @@ public class DungeonService {
         out.put("level", levelNo);
         out.put("dungeonId", tier.id());
         out.put("firstClear", won && firstClear);
+        out.put("expGained", expGained);
+        out.put("playerLevel", playerLevelOf(playerId));
         out.put("balances", balancesWith(out.get("balances"), playerId));
+        Progress after = progressOf(playerId, mode.modeId(), period);
+        out.put("attempts", after.attempts());
+        out.put("clears", after.clears());
+        out.put("remaining", remainingOf(mode, after));
+        return out;
+    }
+
+    // ---------------------------------------------------------------- 扫荡
+
+    /**
+     * 扫荡一档副本：不真打，按 {@code dropId} 直接发掉落。
+     *
+     * <p>形态照主线 {@link BattleService#sweep}：<b>体力一次扣齐、掉落一次发齐</b>，
+     * 同一笔 settle——不会出现"扫到一半体力不够、前几次已发奖"的半成品。
+     *
+     * <p><b>首通奖励不发</b>：扫荡的前提是"这一档已经打过"，首通那份早就在通关时发过了；
+     * 没打过就不能扫（直接拒绝，提示先去打一次），所以扫荡永远撞不上首通奖励。
+     *
+     * <p><b>不产生战报</b>：扫荡没有战斗过程可回放（与主线扫荡同口径），不写 battle_report；
+     * 但每日次数照扣（attempts += times）——扫荡不能绕过每日次数上限。
+     *
+     * @param playerId  扫荡者
+     * @param dungeonId 权威表里的行 id（101 / 201 / 301 …）
+     * @param times     扫荡次数
+     * @param rid       请求 id（幂等键，同时进资产流水）
+     * @return 结算结果 + 副本专属字段
+     */
+    @Transactional
+    public Map<String, Object> sweep(long playerId, int dungeonId, int times, String rid) {
+        TierRef ref = requireTierByDungeonId(dungeonId);
+        Mode mode = ref.mode();
+        DungeonDef.Row tier = ref.tier();
+
+        // 次数上限先查：参数错就别谈别的。
+        int maxTimes = sharedConfig.requireConstInt("sweep.max_times");
+        if (times < 1 || times > maxTimes) {
+            throw new BizException(ErrorCode.PARAM_INVALID,
+                    "扫荡次数必须在 1~" + maxTimes + "，实际 " + times);
+        }
+
+        // 等级门槛：不到级连这一档都没开，扫荡更谈不上（与挑战同一道门）。
+        requireUnlocked(playerId, tier);
+
+        // 首通前置：没通关过就不能扫。没打过就发首通奖 = 白送首通奖，
+        // 没打过就发常规奖 = 跳过战斗白拿掉落，两条路都不该开。
+        if (!floorCleared(playerId, mode.modeId(), ref.levelNo())) {
+            throw new BizException(ErrorCode.BIZ_ERROR,
+                    "还没通关过这一档，先去打一次再扫荡（扫荡只发常规奖励，首通奖励通关时才有）");
+        }
+
+        String period = Wave1Time.todayPeriod();
+        Progress progress = progressOf(playerId, mode.modeId(), period);
+        if (mode.dailyCount() > 0 && progress.attempts() + times > mode.dailyCount()) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "今日「" + mode.type() + "」副本次数不够：还剩 "
+                    + remainingOf(mode, progress) + " 次，扫荡要 " + times + " 次（上限 "
+                    + mode.dailyCount() + " 次）");
+        }
+
+        // 体力：先结算自然恢复再判断；一次扣齐 times × stamina。
+        idle.regenStamina(playerId);
+        long cost = (long) tier.stamina() * times;
+        long stamina = settle.walletOf(playerId).getOrDefault(SettleService.STAMINA, 0L);
+        if (cost > 0 && stamina < cost) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "体力不足：扫荡 " + times + " 次需要 " + cost
+                    + " 点，当前 " + stamina + " 点");
+        }
+
+        // 一次发齐：体力与掉落同一笔 settle。
+        List<SettleService.Change> changes = new ArrayList<>();
+        if (cost > 0) {
+            changes.add(new SettleService.Change(SettleService.STAMINA, -cost));
+        }
+        List<Map<String, Object>> rewards = new ArrayList<>();
+        for (DropDef.Item it : sharedConfig.dropItems(tier.dropId())) {
+            long count = it.count() * times;
+            changes.add(new SettleService.Change(it.key(), count));
+            rewards.add(Map.of("key", it.key(), "count", count));
+        }
+        Map<String, Long> balances = changes.isEmpty() ? Map.of()
+                : settle.settle(playerId, changes, SettleService.REASON_SWEEP, rid);
+        // 经验：与挑战同一口径（表里配了才发），扫荡按次数一起给。
+        long expGained = grantExp(playerId, tier.exp() * times);
+
+        // 次数照扣：扫荡不能绕过每日次数上限。
+        long serverId = requireServerId(playerId);
+        bumpProgressBy(playerId, serverId, mode.modeId(), period, times, times);
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("dungeonId", tier.id());
+        out.put("modeId", mode.modeId());
+        out.put("type", mode.type());
+        out.put("level", ref.levelNo());
+        out.put("times", times);
+        out.put("staminaCost", cost);
+        out.put("rewards", rewards);
+        out.put("expGained", expGained);
+        out.put("balances", balances);
+        out.put("playerLevel", playerLevelOf(playerId));
         Progress after = progressOf(playerId, mode.modeId(), period);
         out.put("attempts", after.attempts());
         out.put("clears", after.clears());
@@ -257,9 +392,29 @@ public class DungeonService {
         List<Mode> m = modes;
         if (m == null) {
             m = group(wave1Config.read("dungeon", DungeonDef.class));
+            warnMissingExp(m);
             modes = m;
         }
         return m;
+    }
+
+    /**
+     * 表里没配 exp 的档位：一条一条点名报出来。
+     *
+     * <p>不静默的理由：经验副本不发经验这件事，从玩家侧看是"打了没反应"，
+     * 从运营侧看是"这功能没做"——不点名，就永远查不到是谁的表缺了哪一列。
+     * 只在读表时打一次（配置是缓存的），不会刷屏。
+     */
+    private void warnMissingExp(List<Mode> modeList) {
+        for (Mode mode : modeList) {
+            for (int i = 0; i < mode.tiers().size(); i++) {
+                DungeonDef.Row tier = mode.tiers().get(i);
+                if (tier.exp() <= 0) {
+                    log.warn("dungeon.json 的 id={} 没有 exp 字段，{}不发经验（type={}，modeId={}，第 {} 档）",
+                            tier.id(), typeName(mode.type()), mode.type(), mode.modeId(), i + 1);
+                }
+            }
+        }
     }
 
     private static List<Mode> group(DungeonDef def) {
@@ -329,6 +484,78 @@ public class DungeonService {
                     "副本档位不存在：" + mode.type() + " 第 " + levelNo + " 档");
         }
         return tier;
+    }
+
+    /**
+     * 按权威表的行 id 找档位（扫荡接口用 {@code dungeonId}，而不是 modeId + 档号）。
+     *
+     * <p>客户端列表里拿到什么就传什么，少一次"档号 → 行 id"的换算，
+     * 就少一处对不上的可能。
+     */
+    private TierRef requireTierByDungeonId(int dungeonId) {
+        for (Mode mode : modes()) {
+            for (int i = 0; i < mode.tiers().size(); i++) {
+                DungeonDef.Row tier = mode.tiers().get(i);
+                if (tier.id() == dungeonId) {
+                    return new TierRef(mode, i + 1, tier);
+                }
+            }
+        }
+        throw new BizException(ErrorCode.PARAM_INVALID, "副本不存在：dungeonId=" + dungeonId);
+    }
+
+    /**
+     * 玩家等级（解锁门槛按它判）。
+     *
+     * <p><b>为什么不只读 player.level</b>：全仓没有一处推进 {@code player.level}
+     * （只有 {@code player_card.level} 与 {@code player.power} 在动），它恒为 1。
+     * 只按它拦，所有玩家连第 1 档（unlockLevel=5）都进不去，副本功能等于死掉。
+     *
+     * <p><b>为什么取两者较大值</b>：君主等级 = 链接卡等级，是当前唯一有真实数值、
+     * 随卡升级推进的等级（与 {@code TaskService} 的 LORD_LEVEL 同一条 SQL）；
+     * {@code player.level} 也先读着——内容线补上等级曲线并开始维护它之后，
+     * 这道门槛会自动跟着走，不用再改服务端。
+     */
+    private int playerLevelOf(long playerId) {
+        Integer playerLevel = firstInt(jdbc.queryForList(
+                "SELECT level FROM player WHERE id = ?", Integer.class, playerId));
+        Integer lordLevel = firstInt(jdbc.queryForList(
+                "SELECT COALESCE(MAX(c.level), 0) FROM player_lord l "
+                        + "JOIN player_card c ON c.card_uid = l.linked_card_uid WHERE l.player_id = ?",
+                Integer.class, playerId));
+        return Math.max(playerLevel == null ? 0 : playerLevel, lordLevel == null ? 0 : lordLevel);
+    }
+
+    /**
+     * 等级门槛：不到级不让打。
+     *
+     * <p>拦在服务端而不是只下发：客户端的灰按钮是"提示"，不是"权限"——
+     * 改个包就能绕过，等级门槛就等于没有。
+     */
+    private void requireUnlocked(long playerId, DungeonDef.Row tier) {
+        int level = playerLevelOf(playerId);
+        if (level < tier.unlockLevel()) {
+            throw new BizException(ErrorCode.FEATURE_LOCKED,
+                    "需要 " + tier.unlockLevel() + " 级才能挑战（当前 " + level + " 级）");
+        }
+    }
+
+    /**
+     * 加玩家经验。
+     *
+     * <p><b>不走结算</b>：结算（{@link SettleService}）只认 coin/silver/stamina/diamond
+     * 与道具 id，把经验塞进去会被当成道具落进 {@code player_item}——玩家背包里凭空多出一个
+     * "exp"道具，而经验栏纹丝不动。
+     *
+     * <p>代价：经验没有流水（{@code asset_log} 记的是钱包余额语义）。经验来源只能看
+     * 战报与接口响应里的 {@code expGained}。
+     */
+    private long grantExp(long playerId, long exp) {
+        if (exp <= 0) {
+            return 0L;
+        }
+        jdbc.update("UPDATE player SET exp = exp + ? WHERE id = ?", exp, playerId);
+        return exp;
     }
 
     /**
@@ -448,6 +675,7 @@ public class DungeonService {
             return new Progress(0, 0);
         }
         Map<String, Object> row = rows.get(0);
+
         return new Progress(((Number) row.get("attempts")).intValue(),
                 ((Number) row.get("clears")).intValue());
     }
@@ -460,11 +688,23 @@ public class DungeonService {
      * 是两件事，合成一个就再也分不清首通判定和次数判定。
      */
     private void bumpProgress(long playerId, long serverId, int modeId, String period, boolean won) {
-        int clearDelta = won ? 1 : 0;
+        bumpProgressBy(playerId, serverId, modeId, period, 1, won ? 1 : 0);
+    }
+
+    /**
+     * 记 N 次消耗（挑战 1 次 / 扫荡 N 次）。
+     *
+     * <p>扫荡也走这里：attempts 按次数加，扫荡因此绕不过每日次数上限。
+     * clears 同样按次数加——副本的"通关数"只用于面板展示（首通判定走
+     * {@code dungeon_floor_log}），不像主线的 clear_count 承担着解锁职责，
+     * 所以这里不存在"扫荡刷高解锁"的问题。
+     */
+    private void bumpProgressBy(long playerId, long serverId, int modeId, String period,
+                                int attempts, int clears) {
         jdbc.update("INSERT INTO dungeon_record (player_id, server_id, mode_id, period, attempts, clears) "
-                        + "VALUES (?, ?, ?, ?, 1, ?) "
-                        + "ON DUPLICATE KEY UPDATE attempts = attempts + 1, clears = clears + ?",
-                playerId, serverId, modeId, period, clearDelta, clearDelta);
+                        + "VALUES (?, ?, ?, ?, ?, ?) "
+                        + "ON DUPLICATE KEY UPDATE attempts = attempts + ?, clears = clears + ?",
+                playerId, serverId, modeId, period, attempts, clears, attempts, clears);
     }
 
     /** 剩余次数；dailyCount <= 0 表示不限次。 */
@@ -504,6 +744,22 @@ public class DungeonService {
             out.add(Map.of("key", item.key(), "count", item.count()));
         }
         return out;
+    }
+
+    /** 副本类型的中文名（给日志与"未配经验"标注用）。 */
+    private static String typeName(String type) {
+        String t = type == null ? "" : type;
+        return switch (t) {
+            case "EXP" -> "经验副本";
+            case "COIN" -> "金币副本";
+            case "EQUIP" -> "装备副本";
+            default -> t + "副本";
+        };
+    }
+
+    /** 取第一行；没有行返回 null（queryForObject 在查不到时会抛异常，不用来判空）。 */
+    private static Integer firstInt(List<Integer> rows) {
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     /** 今日次数与通关数。 */

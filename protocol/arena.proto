@@ -1,0 +1,129 @@
+// arena.proto
+//
+// 擂台（arena）：异步 PVP。挑战别人的**防守阵容快照**，一场定胜负，赛季积分排名。
+//
+// cmd 分配：1200 擂台信息 / 1201 候选对手 / 1202 挑战 / 1203 挑战记录 / 1204 赛季积分榜
+//
+// 字段与 REST 的 /api/arena/info、/api/arena/opponents、/api/arena/challenge、
+// /api/arena/records、/api/arena/rank 一一对应。
+//
+// 口径（契约 doc/contracts/wave2-arena-mail-rank.md §1）：
+//   - 防守阵容在赛季内**第一次被挑战时冻结**（arena_defense），之后对手改阵不影响这份快照；
+//   - 对手来源：同服战力落在自己 ±30% 区间内的真人，**不足时用机器人填充**；
+//   - 机器人是按战力档配平的小怪阵容（botPowerBase / botPowerStep / botCount）；
+//   - 每日次数按 Asia/Shanghai 归零（周期口径与波 1 同一处）；
+//   - 挑战带 rid 走幂等（arena.challenge），同一 rid 只结算一次；
+//   - 战报进 battle_report：battle_mode = 41（ARENA）、stage_id = 0，
+//     战报 id 是 BR_<rid>，擂台自己的挑战记录 id 是 ARENA_<rid>。
+syntax = "proto3";
+package net;
+
+// 候选对手（真人与机器人共用一条消息，用 bot 区分）。
+message ArenaOpponent {
+  int64 player_id = 1;  // 机器人是负数（-(档号 + 1)）
+  string name = 2;
+  bool bot = 3;
+  int64 power = 4;      // 战力：真人取 player.power，机器人取现算值
+  string camp = 5;      // 阵营
+  int64 score = 6;      // 赛季积分
+  int32 wins = 7;
+  int32 losses = 8;
+  bool frozen = 9;      // 防守阵是否已冻结（本赛季内第一次被挑战时冻结）
+  int32 bot_tier = 10;  // 仅机器人：战力档号
+  int32 level = 11;     // 仅机器人：等级
+}
+
+// 挑战记录的一行。
+message ArenaRecordEntry {
+  string battle_id = 1;      // ARENA_<rid>
+  int64 defender_id = 2;     // 0 = 机器人
+  string defender_name = 3;
+  bool defender_is_bot = 4;
+  string result = 5;         // WIN / LOSE / DRAW
+  int64 score_delta = 6;     // 本次积分变化
+  string created_at = 7;
+}
+
+// 积分榜的一行。
+message ArenaRankEntry {
+  int32 rank = 1;      // 名次（1 起，同分并列：1、1、3）
+  int64 player_id = 2;
+  string name = 3;
+  int64 score = 4;     // 赛季积分
+}
+
+// 对应旧 REST：GET /api/arena/info（cmd=1200）
+message ArenaInfoRequest {}
+message ArenaInfoResponse {
+  int32 mode_id = 1;          // 战斗模式 id（41 = ARENA）
+  int32 season_id = 2;
+  string season_start_at = 3; // yyyy-MM-dd HH:mm:ss
+  string season_end_at = 4;
+  int32 season_state = 5;     // 0 = 进行中，1 = 已结算
+  int32 season_days = 6;
+  int64 score = 7;            // 我的赛季积分
+  int32 wins = 8;
+  int32 losses = 9;
+  int32 rank = 10;            // 我的名次；-1 = 不在榜上
+  int32 daily_count = 11;     // 每日挑战次数上限
+  int32 daily_uses = 12;      // 今天已用次数
+  int32 remaining_uses = 13;  // 今天还剩几次
+  int32 win_score = 14;       // 胜一场加多少积分
+  int32 lose_score = 15;      // 负一场加多少积分（可为负）
+  int32 match_range_pct = 16; // 匹配分档百分比（30 = ±30%）
+  int64 player_power = 17;    // 我的战力（现算）
+}
+
+// 对应旧 REST：GET /api/arena/opponents（cmd=1201）
+message ArenaOpponentsRequest {}
+message ArenaOpponentsResponse {
+  int32 season_id = 1;
+  int64 player_power = 2;
+  int32 match_range_pct = 3;
+  int32 real_count = 4;              // 真人对手数
+  int32 bot_count = 5;               // 机器人对手数
+  repeated ArenaOpponent opponents = 6;
+}
+
+// 对应旧 REST：POST /api/arena/challenge（cmd=1202）
+message ArenaChallengeRequest {
+  string rid = 1;         // 幂等键（必填）
+  int64 defender_id = 2;  // 对手：正数 = 玩家 id，负数 = 机器人
+}
+message ArenaChallengeResponse {
+  string result = 1;      // WIN / LOSE / DRAW
+  bool won = 2;
+  int64 score_delta = 3;  // 本次积分变化
+  int64 score = 4;        // 我的赛季积分（本次之后）
+  int32 wins = 5;
+  int32 losses = 6;
+  int32 daily_uses = 7;
+  int32 daily_count = 8;
+  int32 remaining_uses = 9;
+  int32 season_id = 10;
+  int64 defender_id = 11;
+  bool defender_is_bot = 12;
+  int64 defender_power = 13;
+  int32 stage_id = 14;    // 非关卡玩法没有主线关卡号，恒为 0
+  int32 battle_mode = 15; // 恒为 41（ARENA）
+  string battle_id = 16;  // ARENA_<rid>（擂台挑战记录）
+  int32 rounds = 17;
+}
+
+// 对应旧 REST：GET /api/arena/records（cmd=1203）
+message ArenaRecordsRequest {}
+message ArenaRecordsResponse {
+  int32 season_id = 1;
+  repeated ArenaRecordEntry records = 2;
+}
+
+// 对应旧 REST：GET /api/arena/rank（cmd=1204）
+message ArenaRankRequest {}
+message ArenaRankResponse {
+  int32 season_id = 1;
+  repeated ArenaRankEntry entries = 2; // 前 N 名，同分并列
+  int32 my_rank = 3;                  // 我的名次；-1 = 不在榜上
+  int64 my_score = 4;
+  bool ranked = 5;
+  int32 top_n = 6;
+}

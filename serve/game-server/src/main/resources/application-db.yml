@@ -18,6 +18,17 @@ spring:
       connection-timeout: 10000
       pool-name: sanguo-pool
 
+  data:
+    # Redis：排行榜的热榜层（真相仍在 MySQL；Redis 挂了自动降级读 MySQL）。
+    # 密码**走环境变量**，不进仓库：服务器的密码在 /srv/sanguo/.env 的 REDIS_PASSWORD。
+    # 本机没起 Redis 时留空即可——RedisTemplate 是懒连接，不配也不会影响服务启动。
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+      connect-timeout: 2s
+
   flyway:
     enabled: true
     # 只向前兼容：已执行的脚本校验和对不上就拒绝启动，不自动 repair。
@@ -31,6 +42,13 @@ spring:
 game:
   # 开发期 web 预览（Cocos 编辑器预览 7456 端口、web-mobile 构建本地起的静态服务）跨域访问用
   cors-allowed-origins: "http://localhost:*,http://127.0.0.1:*"
+  ops:
+    # 运营操作开关。默认全关：这些操作会给玩家发资产或改全服状态，
+    # 仓库里还没有 GM/运营角色体系，所以走「显式打开才生效」的路子
+    # （与波 3「支付开关默认关」同一个思路）。
+    arena-settle-enabled: ${ARENA_SETTLE_ENABLED:false}
+    # 发信（能发全服邮件、能带附件）同理：默认关，打开前必须先定运营鉴权口径
+    mail-send-enabled: ${MAIL_SEND_ENABLED:false}
 
 logging:
   level:

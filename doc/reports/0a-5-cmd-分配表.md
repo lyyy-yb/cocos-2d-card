@@ -85,3 +85,77 @@
 2. **rid 由客户端生成 UUID v4**（服务端已按 `(player_id, rid)` 做幂等，
    见 0a-2）：带资产变动的请求（战斗、扫荡、升级、抽卡、领奖、布阵、建号）
    都要带 rid。
+
+---
+
+## 波 1 / 波 2 号段追加（2026-11-29）
+
+> 波 1 的五个玩法此前只有 REST，没进过 WS。本次统一编号，
+> **号已分配、迁移待做**——服务端在 WS 侧尚未实现这些 cmd 时按 50100（还没迁到 WS）回，
+> 客户端先按本表做常量表。
+
+### 波 1（11xx 段）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1110 | GET /api/dungeon/list | DUNGEON_LIST | 副本列表（含今日次数、首通、未解锁状态） |
+| 1111 | POST /api/dungeon/challenge | DUNGEON_CHALLENGE | 挑战副本 |
+| 1112 | POST /api/dungeon/sweep | DUNGEON_SWEEP | 扫荡副本（对齐遗留新增） |
+| 1120 | GET /api/tower/info | TOWER_INFO | 塔进度（当前层、最高层、今日次数、敌方战力） |
+| 1121 | POST /api/tower/challenge | TOWER_CHALLENGE | 挑战塔层 |
+| 1130 | GET /api/worldboss/list | WORLD_BOSS_LIST | 世界 Boss 列表（含开放日、本周次数、共享血条、全服排行） |
+| 1131 | POST /api/worldboss/challenge | WORLD_BOSS_CHALLENGE | 挑战世界 Boss |
+| 1140 | GET /api/daily-task/list | DAILY_TASK_LIST | 每日任务列表（当日进度） |
+| 1141 | POST /api/daily-task/claim | DAILY_TASK_CLAIM | 领每日任务奖励 |
+| 1150 | GET /api/achievement/list | ACHIEVEMENT_LIST | 成就列表 |
+| 1151 | POST /api/achievement/claim | ACHIEVEMENT_CLAIM | 领成就奖励 |
+| 1160 | GET /api/signin/state | SIGNIN_STATE | 签到状态（本月天数、连续、今天能不能签） |
+| 1161 | POST /api/signin/claim | SIGNIN_CLAIM | 签到 |
+| 1162 | POST /api/signin/makeup | SIGNIN_MAKEUP | 补签（对齐遗留新增，每日限 1 次） |
+| 1170 | GET /api/activity-box/list | ACTIVITY_BOX_LIST | 活跃度宝箱（对齐遗留新增） |
+| 1171 | POST /api/activity-box/claim | ACTIVITY_BOX_CLAIM | 领活跃度宝箱 |
+
+### 波 2（预留号段，未占号）
+
+| 号段 | 玩法 | 备注 |
+|---|---|---|
+| 1200~1209 | 擂台 arena | 1200~1204 已占号，见下 |
+| 1210~1219 | 排行榜 rank | 走 Redis ZSET 按服（1210~1212 已占号，见下） |
+| 1220~1229 | 邮件 / 公告 mail | 领奖幂等 + WS 推送 |
+| 10020~10029 | 波 2 推送 | 邮件新信 / 公告 / 排行变动 |
+
+**号段只预留、不占号**：契约冻结（`doc/contracts/`）出来之后再逐个落地，
+避免"先占后废"把号段搞脏。
+
+### 波 2 擂台（arena，1200 段已占号）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1200 | GET /api/arena/info | ARENA_INFO | 擂台信息：当前赛季、我的积分与名次、今日剩余次数 |
+| 1201 | GET /api/arena/opponents | ARENA_OPPONENTS | 候选对手：同服 ±30% 战力真人 + 机器人填充 |
+| 1202 | POST /api/arena/challenge | ARENA_CHALLENGE | 挑战（rid 必填，幂等） |
+| 1203 | GET /api/arena/records | ARENA_RECORDS | 我的挑战记录 |
+| 1204 | GET /api/arena/rank | ARENA_RANK | 赛季积分榜（前 N 名 + 我的名次） |
+| 1205 | POST /api/arena/settle | ARENA_SETTLE | 赛季结算（按名次发奖）；**默认关闭**（`game.ops.arena-settle-enabled`），打开前需先定运营鉴权 |
+
+> 契约：`doc/contracts/wave2-arena-mail-rank.md` §1；实现与口径见 `doc/reports/2a-wave2-1-擂台.md`。
+> 战报：`battle_report.battle_mode = 41`（ARENA）、`stage_id = 0`；战报 id `BR_<rid>`，擂台挑战记录 id `ARENA_<rid>`。
+> 防守阵容赛季内第一次被挑战时冻结；真人不足时用机器人填充；赛季按 `seasonDays` 天滚动（不是自然周）。
+
+### 波 2 排行榜（rank，1210 段已占号）
+
+| cmd | 旧 REST 端点 | 常量名 | 说明 |
+|---|---|---|---|
+| 1210 | GET /api/rank/list | RANK_LIST | 榜列表：前 100 名 + 我的名次 |
+| 1211 | GET /api/rank/me | RANK_ME | 只回我的名次与分数 |
+| 1212 | POST /api/rank/rebuild | RANK_REBUILD | 按服重建榜（管理，从 MySQL 灌回 Redis） |
+
+> 契约：`doc/contracts/wave2-arena-mail-rank.md` §2；实现与口径见 `doc/reports/2a-wave2-2-排行榜.md`。
+> 名次口径：分数降序 + playerId 升序，**同分共享名次**（1、1、3）；榜只回前 100 名 + 我的名次。
+> MySQL 是真相、Redis 是热榜：Redis 不可用时读榜自动降级读 MySQL（`from_cache=false`）。
+
+### 三条纪律（不变）
+
+1. **同一个 cmd 号不允许给两个接口用**——它是路由键，不是编号。
+2. **改号必须先改本表并知会客户端**（`WsCmd.java` 与本表同源）。
+3. **带资产变动的请求都要带 rid**（副本/塔/Boss/领奖/签到/补签/宝箱/扫荡一律要）。

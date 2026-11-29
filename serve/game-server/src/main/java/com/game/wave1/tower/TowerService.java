@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -30,7 +32,12 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>层表来自 {@code tower.json}</b>（内容线权威表）：一行一层，100 行就是 100 层，
  * 没有公式推导、没有服务端内置的层数上限。表里没给的东西（每日次数、敌人站位）
- * 在这里定口径，见 {@link #DEFAULT_DAILY_ATTEMPT_LIMIT} 与 {@link #enemiesOf}。
+ * 在这里定口径，见 {@link #DEFAULT_DAILY_ATTEMPT_LIMIT} 与 {@link #enemyPlan}。
+ *
+ * <p><b>敌人超过九宫格上限怎么办</b>：权威表第 91~100 层配了 10 个 {@code enemyRoles}，
+ * 九宫格只有 9 个槽。口径是<b>取前 9 个</b>，而且<b>不静默丢</b>——
+ * 打 WARN（层号 / 配置数量 / 上场数量 / 丢掉的 roleId）+ 接口给这一层打
+ * {@code enemyTruncated} 标记。详见 {@link #enemyPlan}。
  *
  * <p><b>当前层与历史最高层分开记</b>：{@code cur_floor} 是下一次能打的层，
  * {@code max_floor} 是历史最高层（成就与奖励的依据）。两者在塔里恰好相等，
@@ -70,10 +77,15 @@ public class TowerService {
 
     /**
      * 九宫格上限：引擎 {@code BattleInput} 校验 slot ∈ 0~8 且同侧不可重复。
-     * 权威表第 91~100 层给了 10 个 {@code enemyRoles}，多出的那个放不下，只取前 9 个
-     * （已在 2a-wave1-config-alignment.md 里提给内容线裁决）。
+     *
+     * <p>内容线权威表 {@code tower.json} 的<b>第 91~100 层给了 10 个 {@code enemyRoles}</b>，
+     * 九宫格放不下第 10 个。口径见 {@link #enemyPlan}：<b>取前 9 个</b>，
+     * 同时打 WARN 并在接口里给这一层打截断标记——<b>静默丢配置是最坏的一种丢法</b>。
      */
-    private static final int MAX_GRID = 9;
+    public static final int MAX_GRID = 9;
+
+    /** 本包的日志。 */
+    private static final Logger log = LoggerFactory.getLogger(TowerService.class);
 
     private final JdbcTemplate jdbc;
     private final Wave1Config config;
@@ -93,9 +105,58 @@ public class TowerService {
         this.lineups = lineups;
     }
 
-    /** 一层的完整定义：敌人 + 奖励 + 该层的回合上限。 */
+    /**
+     * 一层的完整定义：敌人 + 奖励 + 该层的回合上限 + 超格截断信息。
+     *
+     * @param floor              层号
+     * @param enemies            上场敌人（最多 {@link #MAX_GRID} 个）
+     * @param rewards            通关奖励
+     * @param maxRounds          回合上限
+     * @param enemyPowerInTable 表里手填的敌方战力（给内容线对账用）
+     * @param truncation         超格截断信息（表里配的敌人超过九宫格上限时才有内容）
+     */
     public record FloorDef(int floor, List<StageDef.Monster> enemies, List<DropDef.Item> rewards,
-                           int maxRounds, long enemyPowerInTable) {
+                           int maxRounds, long enemyPowerInTable, EnemyTruncation truncation) {
+
+        /** 表里配了几个敌人（可能大于上场数）。 */
+        public int enemyCount() {
+            return truncation == null ? enemies.size() : truncation.configuredCount();
+        }
+
+        /** 本层是否发生了超格截断（配置敌人超过九宫格上限）。 */
+        public boolean enemyTruncated() {
+            return truncation != null && truncation.truncated();
+        }
+    }
+
+    /**
+     * 一层的敌人编排结果：上场单位 + 超格截断信息。
+     *
+     * @param enemies    上场单位（按 enemyRoles 顺序落 0~8 号槽）
+     * @param truncation 截断信息
+     */
+    public record EnemyPlan(List<StageDef.Monster> enemies, EnemyTruncation truncation) {
+    }
+
+    /**
+     * 敌人超出九宫格时的截断信息。
+     *
+     * @param floor           层号
+     * @param configuredCount 表里配了几个敌人（{@code enemyRoles} 的长度）
+     * @param fieldedCount    实际上了几个（最多 {@link #MAX_GRID}）
+     * @param droppedRoleIds  被丢掉的 roleId（按 enemyRoles 原顺序）
+     */
+    public record EnemyTruncation(int floor, int configuredCount, int fieldedCount,
+                                  List<Integer> droppedRoleIds) {
+
+        public EnemyTruncation {
+            droppedRoleIds = droppedRoleIds == null ? List.of() : List.copyOf(droppedRoleIds);
+        }
+
+        /** 是否发生了截断。 */
+        public boolean truncated() {
+            return !droppedRoleIds.isEmpty();
+        }
     }
 
     /** 塔进度（{@code tower_record} 一行）。 */
@@ -145,30 +206,76 @@ public class TowerService {
     public FloorDef floorOf(int floor) {
         for (TowerDef.Floor f : def().rows()) {
             if (f.id() == floor) {
-                return new FloorDef(floor, enemiesOf(f),
-                        sharedConfig.dropItems(f.dropId()), maxRoundsOf(f), f.enemyPower());
+                return floorFrom(f);
             }
         }
         return null;
     }
 
     /**
+     * 按一行表定义组装层（与 {@link #floorOf} 同一套截断/告警逻辑）。
+     * 单测用它喂内联行验证截断：权威表已收敛到九宫格 9 个（内容线裁决），
+     * 但截断保护必须保留——内容策划配 10 个不该炸服。
+     */
+    public FloorDef floorFrom(TowerDef.Floor f) {
+        EnemyPlan plan = enemyPlan(f);
+        warnIfTruncated(plan.truncation());
+        return new FloorDef(f.id(), plan.enemies(),
+                sharedConfig.dropItems(f.dropId()), maxRoundsOf(f), f.enemyPower(),
+                plan.truncation());
+    }
+
+    /**
      * 一层的敌人：{@code enemyRoles} 按顺序落 0~8 号槽，等级取该层的 {@code level}。
      *
      * <p>权威表只给了角色列表没给站位，这里定一条最简单的口径：第 i 个角色站 i 号槽
-     * （阅读顺序铺满九宫格）。多于 9 个的截掉——引擎的 slot 硬上限是 9。
+     * （阅读顺序铺满九宫格）。
+     *
+     * <p><b>超格口径：超过九宫格上限就取前 9 个</b>（{@code enemyRoles} 的前 9 个，顺序不变）。
+     * 权威表第 91~100 层配了 10 个，第 10 个没有槽位放。服务端<b>不擅自改内容线的表</b>，
+     * 但也<b>不静默丢</b>：截断会打一条 WARN（见 {@link #warnIfTruncated}），
+     * 并在接口里给这一层打上 {@code enemyTruncated} 标记，让客户端能提示「本层敌人过多」。
+     *
+     * <p><b>enemyRoles 里出现重复 roleId 是允许的</b>：同一个模板可以出多个实例
+     * （第 100 层就是 90001×2、90002×2）。这是内容线的设计，<b>不是脏数据</b>，
+     * 所以这里原样保留、<b>不去重</b>——去重会让这一层凭空少两个敌人。
+     *
+     * @param f 一层的配置
+     * @return 上场敌人 + 截断信息
      */
-    static List<StageDef.Monster> enemiesOf(TowerDef.Floor f) {
-        List<StageDef.Monster> out = new ArrayList<>(Math.min(f.enemyRoles().size(), MAX_GRID));
-        for (int i = 0; i < f.enemyRoles().size() && i < MAX_GRID; i++) {
-            Integer roleId = f.enemyRoles().get(i);
+    static EnemyPlan enemyPlan(TowerDef.Floor f) {
+        List<Integer> roles = f.enemyRoles();
+        List<StageDef.Monster> out = new ArrayList<>(Math.min(roles.size(), MAX_GRID));
+        for (int i = 0; i < roles.size() && i < MAX_GRID; i++) {
+            Integer roleId = roles.get(i);
             if (roleId == null || roleId <= 0) {
                 throw new IllegalStateException("tower.json 第 " + f.id() + " 层的第 " + (i + 1)
                         + " 个 enemyRoles 非法：" + roleId);
             }
             out.add(new StageDef.Monster(i, roleId, f.level()));
         }
-        return out;
+        List<Integer> dropped = roles.size() > MAX_GRID
+                ? List.copyOf(roles.subList(MAX_GRID, roles.size()))
+                : List.of();
+        return new EnemyPlan(out, new EnemyTruncation(f.id(), roles.size(), out.size(), dropped));
+    }
+
+    /**
+     * 超格截断的告警：层号、配置数量、实际上场数量、丢掉的 roleId 一个都不能少。
+     *
+     * <p><b>每碰到一次就打一条</b>，不去重：这是内容线还没改的表，
+     * 玩家每打一次这类层就该被提醒一次，直到表被改成 9 个为止。
+     */
+    private static void warnIfTruncated(EnemyTruncation t) {
+        if (t == null || !t.truncated()) {
+            return;
+        }
+        log.warn("试炼塔第 {} 层的敌人超出九宫格上限（{} 格）：配置 {} 个，上场 {} 个，"
+                        + "丢弃的 roleId={}（按 enemyRoles 顺序取前 {} 个）。"
+                        + "请内容线确认：该层应砍到 {} 个，还是这层本意就是要 {} 个"
+                        + "（九宫格放不下，需要另开机制）。",
+                t.floor(), MAX_GRID, t.configuredCount(), t.fieldedCount(),
+                t.droppedRoleIds(), MAX_GRID, MAX_GRID, t.configuredCount());
     }
 
     /** 回合上限：表里没写（<= 0）就用 const 表的全局上限。 */
@@ -241,6 +348,10 @@ public class TowerService {
         FloorDef cur = floorOf(p.curFloor());
         out.put("maxRounds", cur == null ? sharedConfig.requireConstInt("battle.max_rounds") : cur.maxRounds());
         out.put("enemies", cur == null ? List.of() : enemyPreview(cur.enemies()));
+        // 超格截断：当前层配了几个敌人、有没有被截断（客户端据此提示「本层敌人过多」）
+        out.put("enemyCount", cur == null ? 0 : cur.enemyCount());
+        out.put("enemyTruncated", cur != null && cur.enemyTruncated());
+        out.put("floors", floorSummaries());
         out.put("enemyPower", cur == null ? 0L : enemyPower(cur.enemies()));
         out.put("enemyPowerInTable", cur == null ? 0L : cur.enemyPowerInTable());
         out.put("playerPower", playerPower(playerId));
@@ -340,6 +451,9 @@ public class TowerService {
         out.put("todayCleared", after.todayCleared());
         out.put("dailyAttemptLimit", limit);
         out.put("maxFloor", maxFloor);
+        // 本层的敌人超格情况（配置几个、上场几个、有没有被截断）
+        out.put("enemyCount", fd.enemyCount());
+        out.put("enemyTruncated", fd.enemyTruncated());
         out.put("stageId", 0);
         out.put("battleMode", Wave1Mode.TOWER);
         return out;
@@ -434,6 +548,33 @@ public class TowerService {
         } catch (BizException e) {
             return 0L;
         }
+    }
+
+    /**
+     * 每层的摘要（客户端塔列表用）。
+     *
+     * <p>超格的层带 {@code enemyTruncated=true} 与 {@code enemyCount}（表里配了几个），
+     * 客户端据此提示「本层敌人过多」；{@code droppedRoleIds} 只在真截断时才给，
+     * 那是给排查用的，正常流程用不上。
+     *
+     * <p>这里只算不报警：{@code /api/tower/info} 一次要过 100 层，
+     * 每层都打 WARN 会把日志刷爆。当前层的告警在 {@link #floorOf} 里打。
+     */
+    private List<Map<String, Object>> floorSummaries() {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (TowerDef.Floor f : def().rows()) {
+            EnemyTruncation t = enemyPlan(f).truncation();
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("floor", f.id());
+            row.put("nameTerm", f.nameTerm());
+            row.put("enemyCount", t.configuredCount());
+            row.put("enemyTruncated", t.truncated());
+            if (t.truncated()) {
+                row.put("droppedRoleIds", t.droppedRoleIds());
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     /** 当前层敌人预览（客户端摆位用）。 */
