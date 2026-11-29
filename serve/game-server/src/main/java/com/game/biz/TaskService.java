@@ -108,9 +108,31 @@ public class TaskService {
 
     /** 按条件现查进度。新增条件：TaskDef.CONDS 加枚举 + 这里加分支，校验器会拦住只加了一半的情况。 */
     long progress(long playerId, TaskDef t) {
-        return switch (t.cond()) {
-            case TaskDef.CLEAR_STAGE -> count("SELECT COUNT(*) FROM player_stage "
-                    + "WHERE player_id = ? AND stage_id = ? AND clear_count > 0", playerId, t.target()) > 0 ? 1 : 0;
+        return progress(playerId, t.cond(), t.target());
+    }
+
+    /**
+     * 按 {@code cond} 现查进度——主线任务、每日任务、成就共用这一份映射。
+     *
+     * <p>波 1 的 {@code daily-task.json} / {@code achievement.json}（内容线权威表）的 {@code cond}
+     * 列复用 {@link TaskDef#CONDS} 口径，所以进度查询也只能有一份：
+     * 各写一套迟早出现「主线说君主 5 级、成就说 4 级」。公开给
+     * {@code com.game.wave1.Wave1Progress} 调用。
+     *
+     * @param playerId 玩家
+     * @param cond     条件，见 {@link TaskDef#CONDS}
+     * @param target   条件对象：{@code CLEAR_STAGE} 填关卡 id，其它条件填 0
+     * @return 当前进度值
+     */
+    public long progress(long playerId, String cond, int target) {
+        return switch (cond) {
+            // target = 关卡 id：「这一关通了没有」；target = 0：「任意关卡通了几次」——
+            // 内容线 daily-task.json 第 1 行就是这么用的（CLEAR_STAGE / target 0 / goal 3）。
+            // 主线 task.json 的 CLEAR_STAGE 都带关卡 id，走不到 target=0 这一支。
+            case TaskDef.CLEAR_STAGE -> target == 0
+                    ? count("SELECT COALESCE(SUM(clear_count), 0) FROM player_stage WHERE player_id = ?", playerId)
+                    : count("SELECT COUNT(*) FROM player_stage "
+                            + "WHERE player_id = ? AND stage_id = ? AND clear_count > 0", playerId, target) > 0 ? 1 : 0;
             case TaskDef.LORD_LEVEL -> count("SELECT COALESCE(MAX(c.level), 0) FROM player_lord l "
                     + "JOIN player_card c ON c.card_uid = l.linked_card_uid WHERE l.player_id = ?", playerId);
             // 现算并落库：player.power 只在升级时刷新，抽卡 / 换阵后读库会是旧值（M3 验收机器人发现，新号甚至是 0）
@@ -125,7 +147,7 @@ public class TaskService {
                     SettleService.REASON_IDLE, SettleService.REASON_QUICK_IDLE);
             case TaskDef.SWEEP -> count("SELECT COUNT(DISTINCT rid) FROM asset_log "
                     + "WHERE player_id = ? AND reason = ?", playerId, SettleService.REASON_SWEEP);
-            default -> throw new IllegalStateException("未实现的任务条件: " + t.cond());
+            default -> throw new IllegalStateException("未实现的任务条件: " + cond);
         };
     }
 

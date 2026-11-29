@@ -1,0 +1,9 @@
+{
+  "table": "achievement",
+  "note": "波 1 provisional 表：内容线权威表 schema 的最小样例（行从 shared-config/achievement.json 原样拷贝）。shared-config/achievement.json 存在时优先生效；本表只为「权威表没落位」兜底，保证测试独立。形状必须与权威表逐字段一致——两边形状一旦分叉就是 2a-wave1-config-alignment 修的那次撞车。",
+  "rows": [
+    {"id": 1, "nameTerm": 18431, "descTerm": 18451, "category": "GROWTH", "cond": "LORD_LEVEL", "target": 0, "goal": 5, "dropId": 9801},
+    {"id": 4, "nameTerm": 18434, "descTerm": 18454, "category": "GROWTH", "cond": "POWER", "target": 0, "goal": 100000, "dropId": 9804},
+    {"id": 6, "nameTerm": 18436, "descTerm": 18456, "category": "STAGE", "cond": "CLEAR_STAGE", "target": 101, "goal": 1, "dropId": 9806}
+  ]
+}

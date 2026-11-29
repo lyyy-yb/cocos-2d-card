@@ -1,0 +1,230 @@
+{
+  "checkedAt": "2026-11-29T02:28:17.578Z",
+  "kind": "wave1-content-static-criteria",
+  "ok": true,
+  "cases": [
+    {
+      "name": "副本 EXP 档数",
+      "ok": true,
+      "detail": "实际 3"
+    },
+    {
+      "name": "副本 EXP 档间梯度",
+      "ok": true,
+      "detail": "powers=90000,420000,1500000 ratios=4.67,3.57"
+    },
+    {
+      "name": "副本 EXP 体力递增",
+      "ok": true,
+      "detail": "stamina=6,9,12"
+    },
+    {
+      "name": "副本 COIN 档数",
+      "ok": true,
+      "detail": "实际 3"
+    },
+    {
+      "name": "副本 COIN 档间梯度",
+      "ok": true,
+      "detail": "powers=100000,460000,1650000 ratios=4.6,3.59"
+    },
+    {
+      "name": "副本 COIN 体力递增",
+      "ok": true,
+      "detail": "stamina=6,9,12"
+    },
+    {
+      "name": "副本 EQUIP 档数",
+      "ok": true,
+      "detail": "实际 3"
+    },
+    {
+      "name": "副本 EQUIP 档间梯度",
+      "ok": true,
+      "detail": "powers=260000,780000,2400000 ratios=3,3.08"
+    },
+    {
+      "name": "副本 EQUIP 体力递增",
+      "ok": true,
+      "detail": "stamina=10,12,15"
+    },
+    {
+      "name": "塔层数",
+      "ok": true,
+      "detail": "实际 100"
+    },
+    {
+      "name": "塔层号连续",
+      "ok": true,
+      "detail": "id=1..100"
+    },
+    {
+      "name": "塔指数系数",
+      "ok": true,
+      "detail": "CAGR=1.1019 (期望 ~1.098)"
+    },
+    {
+      "name": "塔第10层关底上浮",
+      "ok": true,
+      "detail": "318000 vs 259000"
+    },
+    {
+      "name": "塔第20层关底上浮",
+      "ok": true,
+      "detail": "871000 vs 673000"
+    },
+    {
+      "name": "塔第30层关底上浮",
+      "ok": true,
+      "detail": "2248000 vs 1745000"
+    },
+    {
+      "name": "塔第40层关底上浮",
+      "ok": true,
+      "detail": "5800000 vs 4526000"
+    },
+    {
+      "name": "塔第50层关底上浮",
+      "ok": true,
+      "detail": "15100000 vs 11745000"
+    },
+    {
+      "name": "塔第60层关底上浮",
+      "ok": true,
+      "detail": "39100000 vs 30390000"
+    },
+    {
+      "name": "塔第70层关底上浮",
+      "ok": true,
+      "detail": "101200000 vs 78880000"
+    },
+    {
+      "name": "塔第80层关底上浮",
+      "ok": true,
+      "detail": "263000000 vs 204600000"
+    },
+    {
+      "name": "塔第90层关底上浮",
+      "ok": true,
+      "detail": "683000000 vs 530000000"
+    },
+    {
+      "name": "塔第100层关底上浮",
+      "ok": true,
+      "detail": "1776000000 vs 1379000000"
+    },
+    {
+      "name": "塔第11层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "313000 vs 259000"
+    },
+    {
+      "name": "塔第21层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "814000 vs 673000"
+    },
+    {
+      "name": "塔第31层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "2112000 vs 1745000"
+    },
+    {
+      "name": "塔第41层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "5479000 vs 4526000"
+    },
+    {
+      "name": "塔第51层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "14180000 vs 11745000"
+    },
+    {
+      "name": "塔第61层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "36800000 vs 30390000"
+    },
+    {
+      "name": "塔第71层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "95400000 vs 78880000"
+    },
+    {
+      "name": "塔第81层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "247000000 vs 204600000"
+    },
+    {
+      "name": "塔第91层回落但仍高于前关底前一层",
+      "ok": true,
+      "detail": "642000000 vs 530000000"
+    },
+    {
+      "name": "Boss 1 单伤上限可配置",
+      "ok": true,
+      "detail": "hp=120000000 cap=12000000"
+    },
+    {
+      "name": "Boss 1 阶段数",
+      "ok": true,
+      "detail": "phases=2"
+    },
+    {
+      "name": "Boss 1 阶段阈值递减",
+      "ok": true,
+      "detail": "thresholds=5000,2000"
+    },
+    {
+      "name": "Boss 2 单伤上限可配置",
+      "ok": true,
+      "detail": "hp=900000000 cap=90000000"
+    },
+    {
+      "name": "Boss 2 阶段数",
+      "ok": true,
+      "detail": "phases=2"
+    },
+    {
+      "name": "Boss 2 阶段阈值递减",
+      "ok": true,
+      "detail": "thresholds=6000,2500"
+    },
+    {
+      "name": "Boss 3 单伤上限可配置",
+      "ok": true,
+      "detail": "hp=6500000000 cap=650000000"
+    },
+    {
+      "name": "Boss 3 阶段数",
+      "ok": true,
+      "detail": "phases=3"
+    },
+    {
+      "name": "Boss 3 阶段阈值递减",
+      "ok": true,
+      "detail": "thresholds=7000,4000,1500"
+    }
+  ],
+  "realEngineCriteria": {
+    "note": "以下判据需 MiniMax 用真实 BattleMode 跑，当前分支只交付判据与输入，不做引擎复跑。",
+    "commands": [
+      "cd serve && mvn -q -pl tools exec:java -Dexec.mainClass=com.game.tools.BalanceSweepMain -Dexec.args=<configDir>",
+      "node lab/runners/wave1-balance/wave1-balance-runner.cjs"
+    ],
+    "dungeon": [
+      "3 种副本在推荐战力下 3~5 回合内通关",
+      "扫荡与手动战斗结算一致",
+      "modeId 11/12/13 配置存在且 allowEnergy=false"
+    ],
+    "tower": [
+      "第 1/10/50/100 层用推荐战力可通关，第 101 层不存在",
+      "关底层战斗回合数 ≤ 22",
+      "modeId=21 的 winRule=SURVIVE_ROUNDS"
+    ],
+    "worldBoss": [
+      "单次伤害 ≤ hp/10",
+      "全服伤害排名结算幂等",
+      "modeId=31 的 winRule=DAMAGE_RANK"
+    ]
+  },
+  "reproduce": "node lab/runners/wave1-balance/wave1-balance-runner.cjs"
+}

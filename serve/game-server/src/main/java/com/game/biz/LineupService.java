@@ -85,12 +85,25 @@ public class LineupService {
         }
     }
 
+    /**
+     * 敌方单位落到 {@code camp=ANY} 行上时按哪个阵营计。
+     *
+     * <p>波 1 的权威表（tower 91~100 层、dungeon 装备三档、world-boss 全部 Boss）把
+     * role.json 的君主模板行 90001~90003 当"神魔卡"配成了敌人，这些行 {@code camp=ANY}
+     * （ANY 的本义是"由玩家选阵营"）。敌方没有玩家来选，而阵营加成要求每个单位都有具体阵营，
+     * 所以定一条口径：敌方的 ANY 一律按 {@code DEMON} 计——主线怪物全部是 DEMON，
+     * 敌方"没写阵营"与"默认魔阵营"是同一件事。主线 stage.json 没用到 ANY 行，此规则对主线无影响。
+     * 已提给内容线确认（见 doc/reports/2a-wave1-config-alignment.md）。
+     */
+    private static final String ENEMY_ANY_CAMP = "DEMON";
+
     /** 关卡怪物：引用 role.json 的卡，按关卡给的等级取属性、带原卡技能。 */
     public Side enemySide(StageDef stage) {
         List<Member> members = new ArrayList<>();
         for (StageDef.Monster m : stage.monsters()) {
             RoleDef role = config.requireRole(m.roleId());
-            members.add(member(m.slot(), role, role.id(), m.level(), role.camp(),
+            String camp = "ANY".equals(role.camp()) ? ENEMY_ANY_CAMP : role.camp();
+            members.add(member(m.slot(), role, role.id(), m.level(), camp,
                     toArray(role.skills()), false));
         }
         return new Side(SIDE_ENEMY, members);

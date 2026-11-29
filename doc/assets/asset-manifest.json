@@ -1780,5 +1780,191 @@
       "source": "ai"
     }
   },
+  "ui": {
+    "badge-slot": {
+      "path": "ui/atlas/badge-slot.png",
+      "bytes": 396,
+      "sha256": "83d9c0885026afe2412ca08e55eb76a6be7c6b835adac9dc7d3aec36ebae5fc2",
+      "width": 80,
+      "height": 80,
+      "source": "ui-render"
+    },
+    "bg-city": {
+      "path": "ui/atlas/bg-city.png",
+      "bytes": 1396906,
+      "sha256": "295ef6812866ef75f8fd351ccf331e8dcfab79d6ff28bb7553fb9356490fbc2d",
+      "width": 736,
+      "height": 1344,
+      "source": "ui-render"
+    },
+    "bg-citygate": {
+      "path": "ui/atlas/bg-citygate.png",
+      "bytes": 1146860,
+      "sha256": "c5145e01f69abf2a7236f9f67dacce8c3cf842cf95540157ff52e79dae427912",
+      "width": 736,
+      "height": 1344,
+      "source": "ui-render"
+    },
+    "bg-field": {
+      "path": "ui/atlas/bg-field.png",
+      "bytes": 1307249,
+      "sha256": "33ae085a37ce5f0deba391a04f8f4b6d59d5e884f8cd88d283561be6ecb89005",
+      "width": 736,
+      "height": 1344,
+      "source": "ui-render"
+    },
+    "btn-disabled": {
+      "path": "ui/atlas/btn-disabled.png",
+      "bytes": 946,
+      "sha256": "2be8c37eaeedf604255c73c4b09a76464d32d78f231bc005221db3879628bc3d",
+      "width": 480,
+      "height": 160,
+      "source": "ui-render"
+    },
+    "btn-normal": {
+      "path": "ui/atlas/btn-normal.png",
+      "bytes": 1066,
+      "sha256": "6e71691377292c16ab6e648b7db65b7feab0e6a68e1286166d073c3af47d414c",
+      "width": 480,
+      "height": 160,
+      "source": "ui-render"
+    },
+    "btn-primary": {
+      "path": "ui/atlas/btn-primary.png",
+      "bytes": 1064,
+      "sha256": "e1c5d3a8299439c65d7d47b0df1e6a9a783bb1ac0ef1bc1a1c5036d6192e6dbd",
+      "width": 480,
+      "height": 160,
+      "source": "ui-render"
+    },
+    "card-r0": {
+      "path": "ui/atlas/card-r0.png",
+      "bytes": 2431,
+      "sha256": "18c9b4f776ea2d31d8d36756ee75516373d919bc872528e3c680127b0ddb45af",
+      "width": 400,
+      "height": 560,
+      "source": "ui-render"
+    },
+    "card-r4": {
+      "path": "ui/atlas/card-r4.png",
+      "bytes": 2436,
+      "sha256": "cafaecbc7b352996a01f747bfa1b36b61b2cfdb2a887231a1d8515f730170369",
+      "width": 400,
+      "height": 560,
+      "source": "ui-render"
+    },
+    "card-r5": {
+      "path": "ui/atlas/card-r5.png",
+      "bytes": 2438,
+      "sha256": "164a874161a23f00fa9b9a8753e0d97905221a9bf39de9c9a26373cee9904058",
+      "width": 400,
+      "height": 560,
+      "source": "ui-render"
+    },
+    "card-r6": {
+      "path": "ui/atlas/card-r6.png",
+      "bytes": 2438,
+      "sha256": "bd1cc52c9185e28d85f3896cb4cbfedfbd591d88894cfa72821a49dff6e55c13",
+      "width": 400,
+      "height": 560,
+      "source": "ui-render"
+    },
+    "hud-bar": {
+      "path": "ui/atlas/hud-bar.png",
+      "bytes": 1856,
+      "sha256": "7bcec3e0120e65e89dd231b420b72ce55c63cfe1451d0ec1e5d32b513a2c0bf4",
+      "width": 1500,
+      "height": 240,
+      "source": "ui-render"
+    },
+    "panel-dialog": {
+      "path": "ui/atlas/panel-dialog.png",
+      "bytes": 5682,
+      "sha256": "b94c54f1bbdcb773e0ce420b9e1e9dbdb121a33a3a0423b85fed714cbd578b0b",
+      "width": 1240,
+      "height": 880,
+      "source": "ui-render"
+    },
+    "panel-main": {
+      "path": "ui/atlas/panel-main.png",
+      "bytes": 12575,
+      "sha256": "4b2724261c87ad6ccb93b6bf613ddcf9bce4d32107bd284ece26d49a3f2ba5b9",
+      "width": 1500,
+      "height": 1800,
+      "source": "ui-render"
+    },
+    "red-dot": {
+      "path": "ui/atlas/red-dot.png",
+      "bytes": 343,
+      "sha256": "35f4d7657ad66113ec312a5ada7a9c45d4e5e970b264ef95e85a0c7c87f4e666",
+      "width": 48,
+      "height": 48,
+      "source": "ui-render"
+    },
+    "tabbar": {
+      "path": "ui/atlas/tabbar.png",
+      "bytes": 2136,
+      "sha256": "d5a47ff06ff976c5b75741b0c040dba23cff913f68881e38e6d4af38d1aa2a9f",
+      "width": 1500,
+      "height": 280,
+      "source": "ui-render"
+    },
+    "tabicon-bag": {
+      "path": "ui/atlas/tabicon-bag.png",
+      "bytes": 548075,
+      "sha256": "28574095368d8daaa5fce5783ca2105d0892d0815f7516ca230d27a80edb88d5",
+      "width": 736,
+      "height": 736,
+      "source": "ui-render"
+    },
+    "tabicon-formation": {
+      "path": "ui/atlas/tabicon-formation.png",
+      "bytes": 535543,
+      "sha256": "cf912166b20a09f85dd7c6a029158e194b6240a763691a6e0b99a11e06001560",
+      "width": 736,
+      "height": 736,
+      "source": "ui-render"
+    },
+    "tabicon-hero": {
+      "path": "ui/atlas/tabicon-hero.png",
+      "bytes": 620778,
+      "sha256": "6b880a326b5fd5a6b917fa220302ed129cf695519830382e2b483a538659ba11",
+      "width": 736,
+      "height": 736,
+      "source": "ui-render"
+    },
+    "tabicon-shop": {
+      "path": "ui/atlas/tabicon-shop.png",
+      "bytes": 601933,
+      "sha256": "fa08c4180cad223bd5ade82e3b8cb57bdbaa71641d746f9bd9e170429df8015e",
+      "width": 736,
+      "height": 736,
+      "source": "ui-render"
+    },
+    "tabicon-stage": {
+      "path": "ui/atlas/tabicon-stage.png",
+      "bytes": 624720,
+      "sha256": "0907766c0b44b7109b21a7e6a88c32ad4da703792dea1606a70880c0ea6c0cda",
+      "width": 736,
+      "height": 736,
+      "source": "ui-render"
+    },
+    "texture-plain": {
+      "path": "ui/atlas/texture-plain.png",
+      "bytes": 1893,
+      "sha256": "c9c32197462c5fcbc06652025aaebdfde4cbfc58098a8a791c6cda3544ba716c",
+      "width": 512,
+      "height": 512,
+      "source": "ui-render"
+    },
+    "title-bar": {
+      "path": "ui/atlas/title-bar.png",
+      "bytes": 1164,
+      "sha256": "dcdac40318f1044263cd229ee0c5c871b440147ef2efdfb5e927e0ace999ae6b",
+      "width": 800,
+      "height": 120,
+      "source": "ui-render"
+    }
+  },
   "missing": []
 }

@@ -1,0 +1,10 @@
+{
+  "table": "dailyTask",
+  "note": "波 1 provisional 表：内容线权威表 schema 的最小样例（行从 shared-config/daily-task.json 原样拷贝）。shared-config/daily-task.json 存在时优先生效；本表只为「权威表没落位」兜底，保证测试独立。形状必须与权威表逐字段一致——两边形状一旦分叉就是 2a-wave1-config-alignment 修的那次撞车。",
+  "rows": [
+    {"id": 1, "descTerm": 18401, "cond": "CLEAR_STAGE", "target": 0, "goal": 3, "activity": 20, "dropId": 9601},
+    {"id": 2, "descTerm": 18402, "cond": "IDLE_CLAIM", "target": 0, "goal": 1, "activity": 10, "dropId": 9602},
+    {"id": 5, "descTerm": 18405, "cond": "LORD_LEVEL", "target": 0, "goal": 1, "activity": 10, "dropId": 9605},
+    {"id": 8, "descTerm": 18408, "cond": "CLEAR_STAGE", "target": 101, "goal": 1, "activity": 10, "dropId": 9608}
+  ]
+}

@@ -1,0 +1,345 @@
+{
+  "name" : "wave1-tower-v2",
+  "version" : "v2",
+  "title" : "试炼塔：modeId=5 的爬塔战斗（多方敌人）",
+  "covers" : "试炼塔模式的战斗模式 id 与多敌布局",
+  "engine" : true,
+  "synthetic" : false,
+  "battleMode" : 5,
+  "winRule" : "ANNIHILATE",
+  "source" : "serve/tools/src/main/java/com/game/tools/Wave1FixtureMain.java（真实引擎生成）",
+  "battleId" : "BR_WAVE1_TOWER_V2",
+  "seed" : "3177975306117908264",
+  "configVersion" : "0.20.0",
+  "result" : "WIN",
+  "rounds" : 2,
+  "durationMs" : 16220000,
+  "checksum" : "8d7c0c02ffc3f86f",
+  "units" : [ {
+    "unitId" : "p0",
+    "cardId" : 10001,
+    "side" : 1,
+    "slot" : 0,
+    "isLord" : true,
+    "hp" : 19886,
+    "maxHp" : 19886,
+    "atk" : 2599,
+    "pdef" : 1598,
+    "mdef" : 1181,
+    "spd" : 102,
+    "camp" : "ANY",
+    "skills" : [ 20001, 20101, 20102, 20103 ],
+    "icon" : "role_10001"
+  }, {
+    "unitId" : "p1",
+    "cardId" : 10002,
+    "side" : 1,
+    "slot" : 1,
+    "isLord" : false,
+    "hp" : 16892,
+    "maxHp" : 16892,
+    "atk" : 3140,
+    "pdef" : 1106,
+    "mdef" : 817,
+    "spd" : 96,
+    "camp" : "ANY",
+    "skills" : [ 20002, 20111, 20112, 20113 ],
+    "icon" : "role_10002"
+  }, {
+    "unitId" : "p2",
+    "cardId" : 10003,
+    "side" : 1,
+    "slot" : 2,
+    "isLord" : false,
+    "hp" : 15182,
+    "maxHp" : 15182,
+    "atk" : 3465,
+    "pdef" : 1168,
+    "mdef" : 862,
+    "spd" : 127,
+    "camp" : "ANY",
+    "skills" : [ 20003, 20121, 20122, 20123 ],
+    "icon" : "role_10003"
+  }, {
+    "unitId" : "e0",
+    "cardId" : 80001,
+    "side" : 2,
+    "slot" : 0,
+    "isLord" : false,
+    "hp" : 7891,
+    "maxHp" : 7891,
+    "atk" : 1268,
+    "pdef" : 676,
+    "mdef" : 507,
+    "spd" : 93,
+    "camp" : "ANY",
+    "skills" : [ 0, 0, 0, 0 ],
+    "icon" : "role_80001"
+  }, {
+    "unitId" : "e1",
+    "cardId" : 80002,
+    "side" : 2,
+    "slot" : 1,
+    "isLord" : false,
+    "hp" : 5861,
+    "maxHp" : 5861,
+    "atk" : 1440,
+    "pdef" : 428,
+    "mdef" : 631,
+    "spd" : 98,
+    "camp" : "ANY",
+    "skills" : [ 0, 0, 0, 0 ],
+    "icon" : "role_80002"
+  }, {
+    "unitId" : "e2",
+    "cardId" : 80003,
+    "side" : 2,
+    "slot" : 2,
+    "isLord" : false,
+    "hp" : 13527,
+    "maxHp" : 13527,
+    "atk" : 1498,
+    "pdef" : 1014,
+    "mdef" : 789,
+    "spd" : 88,
+    "camp" : "ANY",
+    "skills" : [ 0, 0, 0, 0 ],
+    "icon" : "role_80003"
+  } ],
+  "events" : [ {
+    "t" : 0,
+    "type" : "BATTLE_START",
+    "configVersion" : "0.20.0"
+  }, {
+    "t" : 0,
+    "type" : "ROUND_START",
+    "round" : 1
+  }, {
+    "t" : 0,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 20102
+  }, {
+    "t" : 0,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 507,
+    "rounds" : 99
+  }, {
+    "t" : 0,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 20103
+  }, {
+    "t" : 0,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 510,
+    "rounds" : 3,
+    "warn" : "触发超限：技能 20103（同一事件链内每个单位的每条被动最多触发一次）"
+  }, {
+    "t" : 7875000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "e1",
+    "skillId" : 20003
+  }, {
+    "t" : 7875000,
+    "type" : "DAMAGE",
+    "src" : "p2",
+    "dst" : "e1",
+    "value" : 5861,
+    "crit" : false,
+    "hpAfter" : 0,
+    "skillId" : 20003
+  }, {
+    "t" : 7875000,
+    "type" : "UNIT_DEAD",
+    "unitId" : "e1"
+  }, {
+    "t" : 7875000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "p2",
+    "skillId" : 20123
+  }, {
+    "t" : 7875000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p2",
+    "buffId" : 514,
+    "rounds" : 3,
+    "warn" : "触发超限：技能 20123（同一事件链内每个单位的每条被动最多触发一次）"
+  }, {
+    "t" : 9804000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "e0,e2",
+    "skillId" : 20101
+  }, {
+    "t" : 9804000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e0",
+    "value" : 6577,
+    "crit" : true,
+    "hpAfter" : 1314,
+    "skillId" : 20101
+  }, {
+    "t" : 9804000,
+    "type" : "DAMAGE",
+    "src" : "p0",
+    "dst" : "e2",
+    "value" : 4007,
+    "crit" : false,
+    "hpAfter" : 9520,
+    "skillId" : 20101
+  }, {
+    "t" : 9804000,
+    "type" : "BUFF_ADD",
+    "unitId" : "e0",
+    "buffId" : 508,
+    "rounds" : 2
+  }, {
+    "t" : 9804000,
+    "type" : "BUFF_ADD",
+    "unitId" : "e2",
+    "buffId" : 508,
+    "rounds" : 2
+  }, {
+    "t" : 9804000,
+    "type" : "SKILL_CAST",
+    "caster" : "p0",
+    "targets" : "p0",
+    "skillId" : 20103
+  }, {
+    "t" : 9804000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p0",
+    "buffId" : 510,
+    "rounds" : 3,
+    "warn" : "触发超限：技能 20103（同一事件链内每个单位的每条被动最多触发一次）"
+  }, {
+    "t" : 10417000,
+    "type" : "SKILL_CAST",
+    "caster" : "p1",
+    "targets" : "e0",
+    "skillId" : 20111
+  }, {
+    "t" : 10417000,
+    "type" : "DAMAGE",
+    "src" : "p1",
+    "dst" : "e0",
+    "value" : 1314,
+    "crit" : false,
+    "hpAfter" : 0,
+    "skillId" : 20111
+  }, {
+    "t" : 10417000,
+    "type" : "UNIT_DEAD",
+    "unitId" : "e0"
+  }, {
+    "t" : 11364000,
+    "type" : "SKILL_CAST",
+    "caster" : "e2",
+    "targets" : "p2",
+    "skillId" : 0
+  }, {
+    "t" : 11364000,
+    "type" : "DAMAGE",
+    "src" : "e2",
+    "dst" : "p2",
+    "value" : 1219,
+    "crit" : false,
+    "hpAfter" : 13963,
+    "skillId" : 0
+  }, {
+    "t" : 15749000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "p2,e2",
+    "skillId" : 20121
+  }, {
+    "t" : 15749000,
+    "type" : "DAMAGE",
+    "src" : "p2",
+    "dst" : "e2",
+    "value" : 8047,
+    "crit" : false,
+    "hpAfter" : 1473,
+    "skillId" : 20121
+  }, {
+    "t" : 15749000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p2",
+    "buffId" : 509,
+    "rounds" : 2
+  }, {
+    "t" : 15749000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "p2",
+    "skillId" : 20123
+  }, {
+    "t" : 15749000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p2",
+    "buffId" : 514,
+    "rounds" : 3,
+    "warn" : "触发超限：技能 20123（同一事件链内每个单位的每条被动最多触发一次）"
+  }, {
+    "t" : 16220000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "e2",
+    "skillId" : 0
+  }, {
+    "t" : 16220000,
+    "type" : "DAMAGE",
+    "src" : "p2",
+    "dst" : "e2",
+    "value" : 1473,
+    "crit" : false,
+    "hpAfter" : 0,
+    "skillId" : 0
+  }, {
+    "t" : 16220000,
+    "type" : "UNIT_DEAD",
+    "unitId" : "e2"
+  }, {
+    "t" : 16220000,
+    "type" : "SKILL_CAST",
+    "caster" : "p2",
+    "targets" : "p2",
+    "skillId" : 20123
+  }, {
+    "t" : 16220000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p2",
+    "buffId" : 514,
+    "rounds" : 3,
+    "warn" : "触发超限：技能 20123（同一事件链内每个单位的每条被动最多触发一次）"
+  }, {
+    "t" : 16220000,
+    "type" : "ROUND_START",
+    "round" : 2
+  }, {
+    "t" : 16220000,
+    "type" : "SKILL_CAST",
+    "caster" : "p1",
+    "targets" : "p1",
+    "skillId" : 20112
+  }, {
+    "t" : 16220000,
+    "type" : "BUFF_ADD",
+    "unitId" : "p1",
+    "buffId" : 511,
+    "rounds" : 2
+  }, {
+    "t" : 16220000,
+    "type" : "BATTLE_END",
+    "result" : "WIN"
+  } ],
+  "damageDealt" : 27279
+}
