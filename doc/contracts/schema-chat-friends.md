@@ -2,8 +2,8 @@
 
 > **日期**：2026-11-30　**状态**：待评审（内容线 + 集成方）
 > **分支**：`2a-wave4`（服务端线顺手出单，波 5 直接用）
-> **范围**：世界聊天 + 好友（申请/同意/拒绝/删除/拉黑/搜索）
-> **不在本单**：私聊、联盟聊天、聊天频道细分、聊天红包、举报流程（原因见 §2）
+> **范围**：世界聊天 + 好友（申请/同意/拒绝/删除/拉黑/搜索）+ **好友私聊（仅好友之间，离线消息落库）**
+> **不在本单**：联盟聊天（随公会 P1）、聊天频道细分、聊天红包、举报流程（原因见 §2）
 > **依据**：`doc/00-开发计划.md` §3.3 社交行；`docs/analysis/02-玩法系统分析.md`
 > **同波另两份**：`schema-card-growth.md`、`schema-equipment.md`（口径风格一致）
 
@@ -54,7 +54,7 @@
 | --- | --- | --- |
 | C1 | **MVP 只做 WORLD 一个频道**；channel 是枚举字段（WORLD / GUILD / PRIVATE / SYSTEM），只实现 WORLD | 计划明说频道细分不做；但字段先留好，公会（P1）落地零迁移 |
 | C2 | **广播范围 = 同服**（server_id 相同） | 跨服是 P1；同服最简单也不会串服 |
-| C3 | **消息落库**（`chat_message`），保留 180 天 | 国内合规要求聊天可追溯；客诉也要能查。量很小（几百 DAU × 每天 20 条 = 几千条/天） |
+| C3 | **消息落库**，保留 180 天；**私聊消息必须落库**（对方离线时上线要能读到） | 合规要求聊天可追溯；私聊是「有对象」的对话，离线不可读等于没发 |
 | C4 | **Redis 存最近 N 条**（默认 50）给「刚进频道」看几屏历史 | Redis 挂了只降级成「没有历史」，不影响发消息 |
 | C5 | **发言不是资产变动 → 不带 rid**；防连发靠冷却 + 每分钟上限 | rid 是幂等用的，聊天没有幂等需求 |
 | C6 | **纯文本**，长度上限 60 字；不支持表情/图片 | 图片要审核、要存对象存储，MVP 不做 |
@@ -62,6 +62,8 @@
 | C8 | **功能开放走 guide 新功能码 `CHAT`**（stageId 门槛） | 沿用既有唯一闸门，不另造一套 |
 | C9 | 公告/系统消息走**邮件/公告模块**，不进世界聊天 | 两个模块语义不同：公告是运营单播，聊天是玩家互播 |
 | C10 | 每条消息带 **serverId + 自增 id（seq）**，客户端按 seq 去重与排序 | 断线重连时靠 seq 补齐，不靠时间戳 |
+| C11 | **私聊只允许好友之间**；陌生人私聊直接拒 | 陌生人私聊是骚扰与诈骗的入口；把权限绑在好友关系上，规则最简单 |
+| C12 | 私聊按**双向好友关系**判定（与好友列表同一口径） | 否则会出现「A 能私聊 B、B 看不到 A」的怪事 |
 
 ### 2.2 好友
 
@@ -155,8 +157,9 @@ CREATE TABLE IF NOT EXISTS `friend_relation` (
 
 | 方法 | 路径 | 请求体 | 响应 |
 | --- | --- | --- | --- |
-| POST | `/api/chat/send` | `{channel, content}` | `{seq, serverId, playerId, playerName, content, createdAt}` |
+| POST | `/api/chat/send` | `{channel, content, targetPlayerId?}` | 响应含 seq/serverId/playerId/playerName/content/createdAt；`channel=PRIVATE` 必须带 targetPlayerId |
 | GET | `/api/chat/history` | `?channel=WORLD&limit=50` | `{items: [...], source: "redis"|"db"}` |
+| GET | `/api/chat/private` | `?targetPlayerId=xx&limit=50` | 与该好友的私聊历史（**落库读**，离线也能读） |
 
 ### 5.2 REST（好友）
 
@@ -185,8 +188,8 @@ public static final int FRIEND_BASE = 1280;
 - **只占号段、不实现**（与波 2/波 3/波 4 一致）：先实现 REST，
   WS 逐个 cmd 迁移；没迁的 cmd 客户端走 REST（`ErrorCode.NOT_MIGRATED`）。
 - **推送号段**（服务端 → 客户端）：
-  `PUSH_CHAT_MESSAGE = 10030`（世界聊天广播）、`PUSH_FRIEND_REQUEST = 10031`（好友申请通知）、
-  `PUSH_FRIEND_RESULT = 10032`（申请被同意或拒绝的结果通知）。
+  `PUSH_CHAT_MESSAGE = 10030`（世界聊天广播）、`PUSH_CHAT_PRIVATE = 10031`（私聊定向推送）、`PUSH_FRIEND_REQUEST = 10032`（好友申请通知）、
+  `PUSH_FRIEND_RESULT = 10033`（申请被同意或拒绝的结果通知）。
   既有推送号段从 10020 起（波 2 的邮件/公告/排行变动），新增落在 10030+，不占用旧号。
 
 ---
@@ -205,6 +208,14 @@ public static final int FRIEND_BASE = 1280;
 7. Redis LPUSH chat:hist:{serverId}:WORLD，再 LTRIM 到 history_limit 条
 8. 广播：WS 推 PUSH_CHAT_MESSAGE 给同服在线玩家（按拉黑关系过滤）
 9. 返回 {seq, serverId, playerId, playerName, content, createdAt}
+
+**私聊分支（channel=PRIVATE）**多三步：
+
+```
+1. 必须带 targetPlayerId，且不能是自己
+2. 与目标是**双向好友** → 否则 40001「对方不是你的好友」
+3. 落库 channel=PRIVATE（对方离线时上线能读到），并定向推 PUSH_CHAT_PRIVATE 给对方
+```
 ```
 
 > 广播时按拉黑关系过滤：给每个接收者算一次「发送者是否被该接收者拉黑」，是就跳过。
@@ -214,7 +225,7 @@ public static final int FRIEND_BASE = 1280;
 
 ```
 申请：
-1. 不能加自己；目标存在且同服
+1. 不能加自己；目标存在且同服；**目标未开放 FRIEND 功能时不接受申请**（双方功能码不一致会让人困惑）
 2. 已有双向 ACCEPTED → 40001「已经是好友」
 3. 目标拉黑过我（A→B BLOCKED 存在）→ 40001「对方拒绝接收你的好友申请」（不暴露拉黑事实）
 4. 每小时申请上限（const.friend.max_request_per_hour）
@@ -273,6 +284,10 @@ public static final int FRIEND_BASE = 1280;
 | N14 | 拉黑后对方发言 | 拉黑方收不到该消息 |
 | N15 | 删好友 | 双方列表都消失 |
 | N16 | 同一 rid 重复同意 | 幂等 |
+| N17 | **陌生人私聊** | 40001「对方不是你的好友」，不落库不推送 |
+| N18 | 私聊消息落库，对方离线时上线能读到 | 历史接口能取到，且**只有对方能读到** |
+| N19 | 删除好友后再私聊 | 40001（好友关系是私聊权限的唯一来源） |
+| N20 | 拉黑后对方私聊我 | 40001；我私聊对方也 40001（拉黑是双向断联） |
 
 ---
 
@@ -307,6 +322,8 @@ public static final int FRIEND_BASE = 1280;
 | R5 | 删号后聊天记录外键报错 | `player_id` 不建外键 |
 | R6 | 合规要求聊天留痕但没留 | 本单明确落库 + 180 天保留期（S5/S6） |
 | R7 | 拉黑暴露隐私（对方知道被拉黑） | N9：不暴露，统一回「对方拒绝接收你的好友申请」 |
+| R8 | 私聊被用来骚扰 | 只允许好友私聊 + 同世界频道的频率限制 + 拉黑后双向断联 |
+| R9 | 私聊消息量比世界广播大 | 落库同表、按会话查；好友互聊量级远小于世界广播 |
 
 ---
 
@@ -321,6 +338,7 @@ public static final int FRIEND_BASE = 1280;
 | A5 | 好友数上限触发时**不产生半条关系** |
 | A6 | 消息保留期清理脚本可跑，不锁表 |
 | A7 | `git branch --contains` 仅含实现分支 |
+| A8 | 陌生人私聊被拒；好友私聊落库、对方离线上线可读；删好友/拉黑后私聊被拒 |
 
 ---
 
@@ -328,7 +346,7 @@ public static final int FRIEND_BASE = 1280;
 
 | # | 事项 | 倾向 |
 | --- | --- | --- |
-| A | 私聊要不要做 | 本波不做；但 channel 字段已留位 |
+| A | 私聊范围 | MVP 做**仅好友之间**的私聊（离线落库）；陌生人私聊直接拒 |
 | B | 聊天举报 | P1；MVP 不做 |
 | C | 好友赠送礼物（进价/送礼） | P1；社交不该和商业化耦合 |
 | D | 公会聊天 | 随公会（P1） |

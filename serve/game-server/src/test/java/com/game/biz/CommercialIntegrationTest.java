@@ -5,6 +5,7 @@ import com.game.common.ErrorCode;
 import com.game.wave2.commercial.CommercialService;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -142,6 +143,10 @@ class CommercialIntegrationTest {
 
         // 商品列表这时能看到商品，并带上限购余量
         Map<String, Object> list = commercial.products(playerId);
+        // 响应形状钉死（波 4b：客户端只读 items + paymentEnabled，形状不能再漂）：
+        // 多一个键客户端就得多认一个字段，少一个键要等它真去读才炸。
+        assertEquals(Set.of("items", "paymentEnabled"), list.keySet(),
+                "商品列表的响应键必须恰好是 {items, paymentEnabled}，实际: " + list.keySet());
         List<?> items = (List<?>) list.get("items");
         assertFalse(items.isEmpty(), "开关打开后商品列表不能是空的");
     }
