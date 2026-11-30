@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-11-30T09:40:40.447Z",
+  "checkedAt": "2026-11-30T15:18:49.215Z",
   "ok": true,
   "candidate": {
-    "commit": "fb612a52bb8e30314af9fc756ce5656ffe046e38",
+    "commit": "efcc4b489978fc01263044220cd1524dbdb9f99c",
     "branch": "2c-wave5b",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
@@ -19,25 +19,25 @@
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.331Z",
+      "checkedAt": "2026-11-30T15:18:48.132Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.503Z",
+      "checkedAt": "2026-11-30T15:18:48.287Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.877Z",
+      "checkedAt": "2026-11-30T15:18:48.650Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:40.042Z",
+      "checkedAt": "2026-11-30T15:18:48.836Z",
       "missing": false
     },
     {

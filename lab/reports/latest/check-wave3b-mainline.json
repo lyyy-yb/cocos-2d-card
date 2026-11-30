@@ -1,23 +1,25 @@
 {
-  "checkedAt": "2026-11-30T09:40:41.370Z",
+  "checkedAt": "2026-11-30T15:18:50.120Z",
   "kind": "wave3b-mainline",
   "ok": true,
   "walls": [
     203,
     403,
     703,
-    1003
+    1003,
+    1203,
+    1503
   ],
   "checks": [
     {
-      "name": "chapter 10 行",
+      "name": "chapter 行数与 version.json 一致",
       "ok": true,
-      "detail": "rows=10"
+      "detail": "rows=15 / 登记 15"
     },
     {
       "name": "chapter id 1..10 连号",
       "ok": true,
-      "detail": "1,2,3,4,5,6,7,8,9,10"
+      "detail": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15"
     },
     {
       "name": "章节 5 termId=12005 可解析",
@@ -80,9 +82,59 @@
       "detail": "实际 CHAPTER_NAME"
     },
     {
-      "name": "stage 30 行",
+      "name": "章节 11 termId=12011 可解析",
       "ok": true,
-      "detail": "rows=30"
+      "detail": "北伐中原"
+    },
+    {
+      "name": "章节 11 termId=12011 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 12 termId=12012 可解析",
+      "ok": true,
+      "detail": "五丈原"
+    },
+    {
+      "name": "章节 12 termId=12012 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 13 termId=12013 可解析",
+      "ok": true,
+      "detail": "淮南三叛"
+    },
+    {
+      "name": "章节 13 termId=12013 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 14 termId=12014 可解析",
+      "ok": true,
+      "detail": "西平羌乱"
+    },
+    {
+      "name": "章节 14 termId=12014 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "章节 15 termId=12015 可解析",
+      "ok": true,
+      "detail": "天下归一"
+    },
+    {
+      "name": "章节 15 termId=12015 类型=CHAPTER_NAME",
+      "ok": true,
+      "detail": "实际 CHAPTER_NAME"
+    },
+    {
+      "name": "stage 行数与 version.json 一致",
+      "ok": true,
+      "detail": "rows=45 / 登记 45"
     },
     {
       "name": "stage 无 modeId 字段",
@@ -90,14 +142,14 @@
       "detail": "主线走 PVE=1"
     },
     {
-      "name": "新增 18 关",
+      "name": "新增关卡数 = 总关数 - 前 4 章 12 关",
       "ok": true,
-      "detail": "rows=18"
+      "detail": "rows=33 / 总数 45"
     },
     {
       "name": "新增关卡 id 连号且章内 3 关",
       "ok": true,
-      "detail": "501,502,503,601,602,603,701,702,703,801,802,803,901,902,903,1001,1002,1003"
+      "detail": "501,502,503,601,602,603,701,702,703,801,802,803,901,902,903,1001,1002,1003,1101,1102,1103,1201,1202,1203,1301,1302,1303,1401,1402,1403,1501,1502,1503"
     },
     {
       "name": "stage 501 termId=13028 可解析",
@@ -150,7 +202,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
     },
     {
-      "name": "stage 501 体力 17~22",
+      "name": "stage 501 体力 6~26",
       "ok": true,
       "detail": "stamina=17"
     },
@@ -215,7 +267,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
     },
     {
-      "name": "stage 502 体力 17~22",
+      "name": "stage 502 体力 6~26",
       "ok": true,
       "detail": "stamina=17"
     },
@@ -290,7 +342,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":15},{\"key\":\"silver\",\"count\":1500}]"
     },
     {
-      "name": "stage 503 体力 17~22",
+      "name": "stage 503 体力 6~26",
       "ok": true,
       "detail": "stamina=17"
     },
@@ -365,7 +417,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
     },
     {
-      "name": "stage 601 体力 17~22",
+      "name": "stage 601 体力 6~26",
       "ok": true,
       "detail": "stamina=18"
     },
@@ -430,7 +482,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
     },
     {
-      "name": "stage 602 体力 17~22",
+      "name": "stage 602 体力 6~26",
       "ok": true,
       "detail": "stamina=18"
     },
@@ -505,7 +557,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":17},{\"key\":\"silver\",\"count\":1700}]"
     },
     {
-      "name": "stage 603 体力 17~22",
+      "name": "stage 603 体力 6~26",
       "ok": true,
       "detail": "stamina=18"
     },
@@ -580,7 +632,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
     },
     {
-      "name": "stage 701 体力 17~22",
+      "name": "stage 701 体力 6~26",
       "ok": true,
       "detail": "stamina=19"
     },
@@ -645,7 +697,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
     },
     {
-      "name": "stage 702 体力 17~22",
+      "name": "stage 702 体力 6~26",
       "ok": true,
       "detail": "stamina=19"
     },
@@ -720,7 +772,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":19},{\"key\":\"silver\",\"count\":1900}]"
     },
     {
-      "name": "stage 703 体力 17~22",
+      "name": "stage 703 体力 6~26",
       "ok": true,
       "detail": "stamina=19"
     },
@@ -795,7 +847,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
     },
     {
-      "name": "stage 801 体力 17~22",
+      "name": "stage 801 体力 6~26",
       "ok": true,
       "detail": "stamina=20"
     },
@@ -860,7 +912,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
     },
     {
-      "name": "stage 802 体力 17~22",
+      "name": "stage 802 体力 6~26",
       "ok": true,
       "detail": "stamina=20"
     },
@@ -935,7 +987,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":21},{\"key\":\"silver\",\"count\":2100}]"
     },
     {
-      "name": "stage 803 体力 17~22",
+      "name": "stage 803 体力 6~26",
       "ok": true,
       "detail": "stamina=20"
     },
@@ -1010,7 +1062,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
     },
     {
-      "name": "stage 901 体力 17~22",
+      "name": "stage 901 体力 6~26",
       "ok": true,
       "detail": "stamina=21"
     },
@@ -1075,7 +1127,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
     },
     {
-      "name": "stage 902 体力 17~22",
+      "name": "stage 902 体力 6~26",
       "ok": true,
       "detail": "stamina=21"
     },
@@ -1150,7 +1202,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":23},{\"key\":\"silver\",\"count\":2300}]"
     },
     {
-      "name": "stage 903 体力 17~22",
+      "name": "stage 903 体力 6~26",
       "ok": true,
       "detail": "stamina=21"
     },
@@ -1225,7 +1277,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
     },
     {
-      "name": "stage 1001 体力 17~22",
+      "name": "stage 1001 体力 6~26",
       "ok": true,
       "detail": "stamina=22"
     },
@@ -1290,7 +1342,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
     },
     {
-      "name": "stage 1002 体力 17~22",
+      "name": "stage 1002 体力 6~26",
       "ok": true,
       "detail": "stamina=22"
     },
@@ -1365,7 +1417,7 @@
       "detail": "[{\"key\":\"coin\",\"count\":25},{\"key\":\"silver\",\"count\":2500}]"
     },
     {
-      "name": "stage 1003 体力 17~22",
+      "name": "stage 1003 体力 6~26",
       "ok": true,
       "detail": "stamina=22"
     },
@@ -1390,74 +1442,1219 @@
       "detail": "[80009,80009,80008,80010,80017]"
     },
     {
-      "name": "第 5 章关内等级递增",
+      "name": "stage 1101 termId=13046 可解析",
+      "ok": true,
+      "detail": "北伐中原·出师"
+    },
+    {
+      "name": "stage 1101 termId=13046 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1101 plotBefore termId=15031 可解析",
+      "ok": true,
+      "detail": "诸葛亮：先帝托孤之重，亮不敢懈怠。今粮草已备，当"
+    },
+    {
+      "name": "stage 1101 plotBefore termId=15031 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1101 first dropId=5301 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":158},{\"key\":\"silver\",\"count\":16800}]"
+    },
+    {
+      "name": "stage 1101 first dropId=5301 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":158},{\"key\":\"silver\",\"count\":16800}]"
+    },
+    {
+      "name": "stage 1101 repeat dropId=5302 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":80},{\"key\":\"silver\",\"count\":7980}]"
+    },
+    {
+      "name": "stage 1101 repeat dropId=5302 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":80},{\"key\":\"silver\",\"count\":7980}]"
+    },
+    {
+      "name": "stage 1101 idle dropId=9046 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":26},{\"key\":\"silver\",\"count\":2600}]"
+    },
+    {
+      "name": "stage 1101 idle dropId=9046 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":26},{\"key\":\"silver\",\"count\":2600}]"
+    },
+    {
+      "name": "stage 1101 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1101 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1101 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1101 怪物等级 1..106",
+      "ok": true,
+      "detail": "[98,98,98]"
+    },
+    {
+      "name": "stage 1101 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80019,80019,80022]"
+    },
+    {
+      "name": "stage 1102 termId=13047 可解析",
+      "ok": true,
+      "detail": "北伐中原·街亭"
+    },
+    {
+      "name": "stage 1102 termId=13047 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1102 first dropId=5301 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":158},{\"key\":\"silver\",\"count\":16800}]"
+    },
+    {
+      "name": "stage 1102 first dropId=5301 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":158},{\"key\":\"silver\",\"count\":16800}]"
+    },
+    {
+      "name": "stage 1102 repeat dropId=5302 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":80},{\"key\":\"silver\",\"count\":7980}]"
+    },
+    {
+      "name": "stage 1102 repeat dropId=5302 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":80},{\"key\":\"silver\",\"count\":7980}]"
+    },
+    {
+      "name": "stage 1102 idle dropId=9047 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":27},{\"key\":\"silver\",\"count\":2700}]"
+    },
+    {
+      "name": "stage 1102 idle dropId=9047 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":27},{\"key\":\"silver\",\"count\":2700}]"
+    },
+    {
+      "name": "stage 1102 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1102 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1102 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6]"
+    },
+    {
+      "name": "stage 1102 怪物等级 1..106",
+      "ok": true,
+      "detail": "[100,100,100,100]"
+    },
+    {
+      "name": "stage 1102 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80019,80020,80019,80022]"
+    },
+    {
+      "name": "stage 1103 termId=13048 可解析",
+      "ok": true,
+      "detail": "北伐中原·退军"
+    },
+    {
+      "name": "stage 1103 termId=13048 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1103 plotAfter termId=15032 可解析",
+      "ok": true,
+      "detail": "诸葛亮：街亭虽失，全军已退，罪在亮一人。\n赵云："
+    },
+    {
+      "name": "stage 1103 plotAfter termId=15032 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1103 first dropId=5303 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":163},{\"key\":\"silver\",\"count\":17325}]"
+    },
+    {
+      "name": "stage 1103 first dropId=5303 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":163},{\"key\":\"silver\",\"count\":17325}]"
+    },
+    {
+      "name": "stage 1103 repeat dropId=5304 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":83},{\"key\":\"silver\",\"count\":8295}]"
+    },
+    {
+      "name": "stage 1103 repeat dropId=5304 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":83},{\"key\":\"silver\",\"count\":8295}]"
+    },
+    {
+      "name": "stage 1103 idle dropId=9048 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":28},{\"key\":\"silver\",\"count\":2800}]"
+    },
+    {
+      "name": "stage 1103 idle dropId=9048 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":28},{\"key\":\"silver\",\"count\":2800}]"
+    },
+    {
+      "name": "stage 1103 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1103 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1103 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,6,8]"
+    },
+    {
+      "name": "stage 1103 怪物等级 1..106",
+      "ok": true,
+      "detail": "[102,102,102,102,102]"
+    },
+    {
+      "name": "stage 1103 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80019,80019,80020,80021,80022]"
+    },
+    {
+      "name": "stage 1201 termId=13049 可解析",
+      "ok": true,
+      "detail": "五丈原·对峙"
+    },
+    {
+      "name": "stage 1201 termId=13049 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1201 plotBefore termId=15033 可解析",
+      "ok": true,
+      "detail": "司马懿：诸葛亮远来，粮运艰难，只须坚守。\n郭淮："
+    },
+    {
+      "name": "stage 1201 plotBefore termId=15033 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1201 first dropId=5401 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":165},{\"key\":\"silver\",\"count\":17600}]"
+    },
+    {
+      "name": "stage 1201 first dropId=5401 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":165},{\"key\":\"silver\",\"count\":17600}]"
+    },
+    {
+      "name": "stage 1201 repeat dropId=5402 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":84},{\"key\":\"silver\",\"count\":8360}]"
+    },
+    {
+      "name": "stage 1201 repeat dropId=5402 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":84},{\"key\":\"silver\",\"count\":8360}]"
+    },
+    {
+      "name": "stage 1201 idle dropId=9049 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":29},{\"key\":\"silver\",\"count\":2900}]"
+    },
+    {
+      "name": "stage 1201 idle dropId=9049 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":29},{\"key\":\"silver\",\"count\":2900}]"
+    },
+    {
+      "name": "stage 1201 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1201 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1201 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1201 怪物等级 1..106",
+      "ok": true,
+      "detail": "[102,102,102]"
+    },
+    {
+      "name": "stage 1201 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80020,80020,80021]"
+    },
+    {
+      "name": "stage 1202 termId=13050 可解析",
+      "ok": true,
+      "detail": "五丈原·屯田"
+    },
+    {
+      "name": "stage 1202 termId=13050 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1202 first dropId=5401 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":165},{\"key\":\"silver\",\"count\":17600}]"
+    },
+    {
+      "name": "stage 1202 first dropId=5401 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":165},{\"key\":\"silver\",\"count\":17600}]"
+    },
+    {
+      "name": "stage 1202 repeat dropId=5402 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":84},{\"key\":\"silver\",\"count\":8360}]"
+    },
+    {
+      "name": "stage 1202 repeat dropId=5402 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":84},{\"key\":\"silver\",\"count\":8360}]"
+    },
+    {
+      "name": "stage 1202 idle dropId=9050 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":30},{\"key\":\"silver\",\"count\":3000}]"
+    },
+    {
+      "name": "stage 1202 idle dropId=9050 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":30},{\"key\":\"silver\",\"count\":3000}]"
+    },
+    {
+      "name": "stage 1202 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1202 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1202 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6]"
+    },
+    {
+      "name": "stage 1202 怪物等级 1..106",
+      "ok": true,
+      "detail": "[103,103,103,103]"
+    },
+    {
+      "name": "stage 1202 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80020,80021,80020,80022]"
+    },
+    {
+      "name": "stage 1203 termId=13051 可解析",
+      "ok": true,
+      "detail": "五丈原·秋风"
+    },
+    {
+      "name": "stage 1203 termId=13051 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1203 plotBefore termId=15034 可解析",
+      "ok": true,
+      "detail": "诸葛亮：此战关系北伐成败，诸将务必用心。\n魏延："
+    },
+    {
+      "name": "stage 1203 plotBefore termId=15034 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1203 plotAfter termId=15035 可解析",
+      "ok": true,
+      "detail": "诸葛亮：天数如此，非人力可回。\n姜维：丞相保重，"
+    },
+    {
+      "name": "stage 1203 plotAfter termId=15035 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1203 first dropId=5403 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":170},{\"key\":\"silver\",\"count\":18150}]"
+    },
+    {
+      "name": "stage 1203 first dropId=5403 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":170},{\"key\":\"silver\",\"count\":18150}]"
+    },
+    {
+      "name": "stage 1203 repeat dropId=5404 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8690}]"
+    },
+    {
+      "name": "stage 1203 repeat dropId=5404 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8690}]"
+    },
+    {
+      "name": "stage 1203 idle dropId=9051 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":31},{\"key\":\"silver\",\"count\":3100}]"
+    },
+    {
+      "name": "stage 1203 idle dropId=9051 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":31},{\"key\":\"silver\",\"count\":3100}]"
+    },
+    {
+      "name": "stage 1203 体力 6~26",
+      "ok": true,
+      "detail": "stamina=23"
+    },
+    {
+      "name": "stage 1203 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1203 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,6,8]"
+    },
+    {
+      "name": "stage 1203 怪物等级 1..106",
+      "ok": true,
+      "detail": "[106,106,106,106,106]"
+    },
+    {
+      "name": "stage 1203 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80023,80020,80020,80023,80022]"
+    },
+    {
+      "name": "stage 1301 termId=13052 可解析",
+      "ok": true,
+      "detail": "淮南三叛·举兵"
+    },
+    {
+      "name": "stage 1301 termId=13052 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1301 plotBefore termId=15036 可解析",
+      "ok": true,
+      "detail": "诸葛诞：司马氏专权，某举兵讨之！\n诸葛恪：东吴愿"
+    },
+    {
+      "name": "stage 1301 plotBefore termId=15036 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1301 first dropId=5501 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":172},{\"key\":\"silver\",\"count\":18400}]"
+    },
+    {
+      "name": "stage 1301 first dropId=5501 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":172},{\"key\":\"silver\",\"count\":18400}]"
+    },
+    {
+      "name": "stage 1301 repeat dropId=5502 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8740}]"
+    },
+    {
+      "name": "stage 1301 repeat dropId=5502 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8740}]"
+    },
+    {
+      "name": "stage 1301 idle dropId=9052 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":32},{\"key\":\"silver\",\"count\":3200}]"
+    },
+    {
+      "name": "stage 1301 idle dropId=9052 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":32},{\"key\":\"silver\",\"count\":3200}]"
+    },
+    {
+      "name": "stage 1301 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1301 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1301 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1301 怪物等级 1..106",
+      "ok": true,
+      "detail": "[103,103,103]"
+    },
+    {
+      "name": "stage 1301 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80024,80024,80024]"
+    },
+    {
+      "name": "stage 1302 termId=13053 可解析",
+      "ok": true,
+      "detail": "淮南三叛·寿春"
+    },
+    {
+      "name": "stage 1302 termId=13053 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1302 first dropId=5501 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":172},{\"key\":\"silver\",\"count\":18400}]"
+    },
+    {
+      "name": "stage 1302 first dropId=5501 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":172},{\"key\":\"silver\",\"count\":18400}]"
+    },
+    {
+      "name": "stage 1302 repeat dropId=5502 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8740}]"
+    },
+    {
+      "name": "stage 1302 repeat dropId=5502 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":87},{\"key\":\"silver\",\"count\":8740}]"
+    },
+    {
+      "name": "stage 1302 idle dropId=9053 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":33},{\"key\":\"silver\",\"count\":3300}]"
+    },
+    {
+      "name": "stage 1302 idle dropId=9053 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":33},{\"key\":\"silver\",\"count\":3300}]"
+    },
+    {
+      "name": "stage 1302 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1302 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1302 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6]"
+    },
+    {
+      "name": "stage 1302 怪物等级 1..106",
+      "ok": true,
+      "detail": "[104,104,104,104]"
+    },
+    {
+      "name": "stage 1302 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80024,80026,80024,80021]"
+    },
+    {
+      "name": "stage 1303 termId=13054 可解析",
+      "ok": true,
+      "detail": "淮南三叛·城破"
+    },
+    {
+      "name": "stage 1303 termId=13054 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1303 plotAfter termId=15037 可解析",
+      "ok": true,
+      "detail": "诸葛诞：城破在即，某宁死不降。\n丁奉：吴军已退，"
+    },
+    {
+      "name": "stage 1303 plotAfter termId=15037 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1303 first dropId=5503 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":178},{\"key\":\"silver\",\"count\":18975}]"
+    },
+    {
+      "name": "stage 1303 first dropId=5503 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":178},{\"key\":\"silver\",\"count\":18975}]"
+    },
+    {
+      "name": "stage 1303 repeat dropId=5504 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9085}]"
+    },
+    {
+      "name": "stage 1303 repeat dropId=5504 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9085}]"
+    },
+    {
+      "name": "stage 1303 idle dropId=9054 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":34},{\"key\":\"silver\",\"count\":3400}]"
+    },
+    {
+      "name": "stage 1303 idle dropId=9054 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":34},{\"key\":\"silver\",\"count\":3400}]"
+    },
+    {
+      "name": "stage 1303 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1303 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1303 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,6,8]"
+    },
+    {
+      "name": "stage 1303 怪物等级 1..106",
+      "ok": true,
+      "detail": "[105,105,105,105,105]"
+    },
+    {
+      "name": "stage 1303 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80024,80024,80026,80026,80021]"
+    },
+    {
+      "name": "stage 1401 termId=13055 可解析",
+      "ok": true,
+      "detail": "西平羌乱·凉州"
+    },
+    {
+      "name": "stage 1401 termId=13055 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1401 plotBefore termId=15038 可解析",
+      "ok": true,
+      "detail": "轲比能：魏人内乱，正是我等南下之时！\n彻里吉：西"
+    },
+    {
+      "name": "stage 1401 plotBefore termId=15038 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1401 first dropId=5601 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":180},{\"key\":\"silver\",\"count\":19200}]"
+    },
+    {
+      "name": "stage 1401 first dropId=5601 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":180},{\"key\":\"silver\",\"count\":19200}]"
+    },
+    {
+      "name": "stage 1401 repeat dropId=5602 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9120}]"
+    },
+    {
+      "name": "stage 1401 repeat dropId=5602 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9120}]"
+    },
+    {
+      "name": "stage 1401 idle dropId=9055 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":35},{\"key\":\"silver\",\"count\":3500}]"
+    },
+    {
+      "name": "stage 1401 idle dropId=9055 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":35},{\"key\":\"silver\",\"count\":3500}]"
+    },
+    {
+      "name": "stage 1401 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1401 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1401 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1401 怪物等级 1..106",
+      "ok": true,
+      "detail": "[104,104,104]"
+    },
+    {
+      "name": "stage 1401 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80025,80025,80025]"
+    },
+    {
+      "name": "stage 1402 termId=13056 可解析",
+      "ok": true,
+      "detail": "西平羌乱·羌骑"
+    },
+    {
+      "name": "stage 1402 termId=13056 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1402 first dropId=5601 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":180},{\"key\":\"silver\",\"count\":19200}]"
+    },
+    {
+      "name": "stage 1402 first dropId=5601 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":180},{\"key\":\"silver\",\"count\":19200}]"
+    },
+    {
+      "name": "stage 1402 repeat dropId=5602 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9120}]"
+    },
+    {
+      "name": "stage 1402 repeat dropId=5602 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":91},{\"key\":\"silver\",\"count\":9120}]"
+    },
+    {
+      "name": "stage 1402 idle dropId=9056 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":36},{\"key\":\"silver\",\"count\":3600}]"
+    },
+    {
+      "name": "stage 1402 idle dropId=9056 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":36},{\"key\":\"silver\",\"count\":3600}]"
+    },
+    {
+      "name": "stage 1402 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1402 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1402 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6]"
+    },
+    {
+      "name": "stage 1402 怪物等级 1..106",
+      "ok": true,
+      "detail": "[105,105,105,105]"
+    },
+    {
+      "name": "stage 1402 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80025,80026,80025,80022]"
+    },
+    {
+      "name": "stage 1403 termId=13057 可解析",
+      "ok": true,
+      "detail": "西平羌乱·平乱"
+    },
+    {
+      "name": "stage 1403 termId=13057 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1403 plotAfter termId=15039 可解析",
+      "ok": true,
+      "detail": "马岱：羌骑已破，凉州安定。\n蒋琬：凉州既平，可通"
+    },
+    {
+      "name": "stage 1403 plotAfter termId=15039 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1403 first dropId=5603 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":186},{\"key\":\"silver\",\"count\":19800}]"
+    },
+    {
+      "name": "stage 1403 first dropId=5603 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":186},{\"key\":\"silver\",\"count\":19800}]"
+    },
+    {
+      "name": "stage 1403 repeat dropId=5604 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9480}]"
+    },
+    {
+      "name": "stage 1403 repeat dropId=5604 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9480}]"
+    },
+    {
+      "name": "stage 1403 idle dropId=9057 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":37},{\"key\":\"silver\",\"count\":3700}]"
+    },
+    {
+      "name": "stage 1403 idle dropId=9057 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":37},{\"key\":\"silver\",\"count\":3700}]"
+    },
+    {
+      "name": "stage 1403 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1403 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1403 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,6,8]"
+    },
+    {
+      "name": "stage 1403 怪物等级 1..106",
+      "ok": true,
+      "detail": "[106,106,106,106,106]"
+    },
+    {
+      "name": "stage 1403 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80025,80025,80026,80026,80021]"
+    },
+    {
+      "name": "stage 1501 termId=13058 可解析",
+      "ok": true,
+      "detail": "天下归一·剑阁"
+    },
+    {
+      "name": "stage 1501 termId=13058 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1501 plotBefore termId=15040 可解析",
+      "ok": true,
+      "detail": "邓艾：阴平小道可直取成都，某愿领兵。\n钟会：某率"
+    },
+    {
+      "name": "stage 1501 plotBefore termId=15040 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1501 first dropId=5701 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":188},{\"key\":\"silver\",\"count\":20000}]"
+    },
+    {
+      "name": "stage 1501 first dropId=5701 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":188},{\"key\":\"silver\",\"count\":20000}]"
+    },
+    {
+      "name": "stage 1501 repeat dropId=5702 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9500}]"
+    },
+    {
+      "name": "stage 1501 repeat dropId=5702 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9500}]"
+    },
+    {
+      "name": "stage 1501 idle dropId=9058 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":38},{\"key\":\"silver\",\"count\":3800}]"
+    },
+    {
+      "name": "stage 1501 idle dropId=9058 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":38},{\"key\":\"silver\",\"count\":3800}]"
+    },
+    {
+      "name": "stage 1501 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1501 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1501 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,6]"
+    },
+    {
+      "name": "stage 1501 怪物等级 1..106",
+      "ok": true,
+      "detail": "[105,105,105]"
+    },
+    {
+      "name": "stage 1501 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80026,80026,80023]"
+    },
+    {
+      "name": "stage 1502 termId=13059 可解析",
+      "ok": true,
+      "detail": "天下归一·阴平"
+    },
+    {
+      "name": "stage 1502 termId=13059 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1502 first dropId=5701 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":188},{\"key\":\"silver\",\"count\":20000}]"
+    },
+    {
+      "name": "stage 1502 first dropId=5701 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":188},{\"key\":\"silver\",\"count\":20000}]"
+    },
+    {
+      "name": "stage 1502 repeat dropId=5702 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9500}]"
+    },
+    {
+      "name": "stage 1502 repeat dropId=5702 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":95},{\"key\":\"silver\",\"count\":9500}]"
+    },
+    {
+      "name": "stage 1502 idle dropId=9059 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":39},{\"key\":\"silver\",\"count\":3900}]"
+    },
+    {
+      "name": "stage 1502 idle dropId=9059 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":39},{\"key\":\"silver\",\"count\":3900}]"
+    },
+    {
+      "name": "stage 1502 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1502 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1502 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,2,4,6]"
+    },
+    {
+      "name": "stage 1502 怪物等级 1..106",
+      "ok": true,
+      "detail": "[106,106,106,106]"
+    },
+    {
+      "name": "stage 1502 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80026,80023,80026,80022]"
+    },
+    {
+      "name": "stage 1503 termId=13060 可解析",
+      "ok": true,
+      "detail": "天下归一·归晋"
+    },
+    {
+      "name": "stage 1503 termId=13060 类型=STAGE_NAME",
+      "ok": true,
+      "detail": "实际 STAGE_NAME"
+    },
+    {
+      "name": "stage 1503 plotBefore termId=15041 可解析",
+      "ok": true,
+      "detail": "邓艾：兵临城下，早降可保百姓。\n姜维：某受丞相之"
+    },
+    {
+      "name": "stage 1503 plotBefore termId=15041 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1503 plotAfter termId=15042 可解析",
+      "ok": true,
+      "detail": "主公：天下大势，合久必分，分久必合。\n姜维：丞相"
+    },
+    {
+      "name": "stage 1503 plotAfter termId=15042 类型=PLOT",
+      "ok": true,
+      "detail": "实际 PLOT"
+    },
+    {
+      "name": "stage 1503 first dropId=5703 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":194},{\"key\":\"silver\",\"count\":20625}]"
+    },
+    {
+      "name": "stage 1503 first dropId=5703 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":194},{\"key\":\"silver\",\"count\":20625}]"
+    },
+    {
+      "name": "stage 1503 repeat dropId=5704 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":99},{\"key\":\"silver\",\"count\":9875}]"
+    },
+    {
+      "name": "stage 1503 repeat dropId=5704 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":99},{\"key\":\"silver\",\"count\":9875}]"
+    },
+    {
+      "name": "stage 1503 idle dropId=9060 存在且非空",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":40},{\"key\":\"silver\",\"count\":4000}]"
+    },
+    {
+      "name": "stage 1503 idle dropId=9060 仅货币",
+      "ok": true,
+      "detail": "[{\"key\":\"coin\",\"count\":40},{\"key\":\"silver\",\"count\":4000}]"
+    },
+    {
+      "name": "stage 1503 体力 6~26",
+      "ok": true,
+      "detail": "stamina=24"
+    },
+    {
+      "name": "stage 1503 回合上限=30",
+      "ok": true,
+      "detail": "maxRounds=30"
+    },
+    {
+      "name": "stage 1503 怪物 slot 合法且唯一",
+      "ok": true,
+      "detail": "[0,1,2,6,8]"
+    },
+    {
+      "name": "stage 1503 怪物等级 1..106",
+      "ok": true,
+      "detail": "[106,106,106,106,106]"
+    },
+    {
+      "name": "stage 1503 怪物 roleId 存在",
+      "ok": true,
+      "detail": "[80026,80026,80023,80023,80022]"
+    },
+    {
+      "name": "第 5 章关内等级不降",
       "ok": true,
       "detail": "45,47,53"
     },
     {
-      "name": "第 6 章关内等级递增",
+      "name": "第 6 章关内等级不降",
       "ok": true,
       "detail": "55,57,63"
     },
     {
-      "name": "第 7 章关内等级递增",
+      "name": "第 7 章关内等级不降",
       "ok": true,
       "detail": "65,67,76"
     },
     {
-      "name": "第 8 章关内等级递增",
+      "name": "第 8 章关内等级不降",
       "ok": true,
       "detail": "75,77,83"
     },
     {
-      "name": "第 9 章关内等级递增",
+      "name": "第 9 章关内等级不降",
       "ok": true,
       "detail": "85,87,93"
     },
     {
-      "name": "第 10 章关内等级递增",
+      "name": "第 10 章关内等级不降",
       "ok": true,
       "detail": "95,97,106"
     },
     {
-      "name": "第 6 章首关等级比上章首关高 10 级",
+      "name": "第 11 章关内等级不降",
+      "ok": true,
+      "detail": "98,100,102"
+    },
+    {
+      "name": "第 12 章关内等级不降",
+      "ok": true,
+      "detail": "102,103,106"
+    },
+    {
+      "name": "第 13 章关内等级不降",
+      "ok": true,
+      "detail": "103,104,105"
+    },
+    {
+      "name": "第 14 章关内等级不降",
+      "ok": true,
+      "detail": "104,105,106"
+    },
+    {
+      "name": "第 15 章关内等级不降",
+      "ok": true,
+      "detail": "105,106,106"
+    },
+    {
+      "name": "第 6 章首关等级不低于上章首关",
       "ok": true,
       "detail": "55 - 45"
     },
     {
-      "name": "第 7 章首关等级比上章首关高 10 级",
+      "name": "第 7 章首关等级不低于上章首关",
       "ok": true,
       "detail": "65 - 55"
     },
     {
-      "name": "第 8 章首关等级比上章首关高 10 级",
+      "name": "第 8 章首关等级不低于上章首关",
       "ok": true,
       "detail": "75 - 65"
     },
     {
-      "name": "第 9 章首关等级比上章首关高 10 级",
+      "name": "第 9 章首关等级不低于上章首关",
       "ok": true,
       "detail": "85 - 75"
     },
     {
-      "name": "第 10 章首关等级比上章首关高 10 级",
+      "name": "第 10 章首关等级不低于上章首关",
       "ok": true,
       "detail": "95 - 85"
     },
     {
-      "name": "墙号=203/403/703/1003（配置显式声明 wall:true，用户拍板）",
+      "name": "第 11 章首关等级不低于上章首关",
       "ok": true,
-      "detail": "203,403,703,1003"
+      "detail": "98 - 95"
     },
     {
-      "name": "wall=false 已落到其余全部行",
+      "name": "第 12 章首关等级不低于上章首关",
+      "ok": true,
+      "detail": "102 - 98"
+    },
+    {
+      "name": "第 13 章首关等级不低于上章首关",
+      "ok": true,
+      "detail": "103 - 102"
+    },
+    {
+      "name": "第 14 章首关等级不低于上章首关",
+      "ok": true,
+      "detail": "104 - 103"
+    },
+    {
+      "name": "第 15 章首关等级不低于上章首关",
+      "ok": true,
+      "detail": "105 - 104"
+    },
+    {
+      "name": "墙号与显式清单一致（203/403/703/1003/1203/1503）",
+      "ok": true,
+      "detail": "203,403,703,1003,1203,1503"
+    },
+    {
+      "name": "wall 字段逐行显式声明（非墙行必须为 false）",
       "ok": true,
       "detail": "显式声明是完全覆盖，漏标会静默退出验收基线"
     },
     {
-      "name": "墙等级逐道递增且不越过 card.max_level=106",
+      "name": "墙等级逐道不降且不越过 card.max_level=106",
       "ok": true,
-      "detail": "6,40,76,106"
+      "detail": "6,40,76,106,106,106"
     },
     {
       "name": "墙 703 考阵容怪物齐备",

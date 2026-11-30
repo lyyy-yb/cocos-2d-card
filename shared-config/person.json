@@ -130,6 +130,306 @@
     { "id": 537, "nameTerm": 10037, "alignment": "飞将", "bioTerm": 40041, "art": { "portrait": "person_537", "placeholder": true } },
     { "id": 538, "nameTerm": 10038, "alignment": "硬骨", "bioTerm": 40042, "art": { "portrait": "person_538", "placeholder": true } },
     { "id": 539, "nameTerm": 10039, "alignment": "硬骨", "bioTerm": 40043, "art": { "portrait": "person_539", "placeholder": true } },
-    { "id": 540, "nameTerm": 10040, "alignment": "卧龙", "bioTerm": 40044, "art": { "portrait": "person_540", "placeholder": true } }
+    { "id": 540, "nameTerm": 10040, "alignment": "卧龙", "bioTerm": 40044, "art": { "portrait": "person_540", "placeholder": true } },
+    {
+      "id": 541,
+      "nameTerm": 10041,
+      "alignment": "硬骨",
+      "bioTerm": 40045,
+      "art": {
+        "portrait": "person_541",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 542,
+      "nameTerm": 10042,
+      "alignment": "硬骨",
+      "bioTerm": 40046,
+      "art": {
+        "portrait": "person_542",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 543,
+      "nameTerm": 10043,
+      "alignment": "硬骨",
+      "bioTerm": 40047,
+      "art": {
+        "portrait": "person_543",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 544,
+      "nameTerm": 10044,
+      "alignment": "万人敌",
+      "bioTerm": 40048,
+      "art": {
+        "portrait": "person_544",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 545,
+      "nameTerm": 10045,
+      "alignment": "万人敌",
+      "bioTerm": 40049,
+      "art": {
+        "portrait": "person_545",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 546,
+      "nameTerm": 10046,
+      "alignment": "卧龙",
+      "bioTerm": 40050,
+      "art": {
+        "portrait": "person_546",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 547,
+      "nameTerm": 10047,
+      "alignment": "卧龙",
+      "bioTerm": 40051,
+      "art": {
+        "portrait": "person_547",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 548,
+      "nameTerm": 10048,
+      "alignment": "卧龙",
+      "bioTerm": 40052,
+      "art": {
+        "portrait": "person_548",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 549,
+      "nameTerm": 10049,
+      "alignment": "隐忍",
+      "bioTerm": 40053,
+      "art": {
+        "portrait": "person_549",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 550,
+      "nameTerm": 10050,
+      "alignment": "硬骨",
+      "bioTerm": 40054,
+      "art": {
+        "portrait": "person_550",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 551,
+      "nameTerm": 10051,
+      "alignment": "万人敌",
+      "bioTerm": 40055,
+      "art": {
+        "portrait": "person_551",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 552,
+      "nameTerm": 10052,
+      "alignment": "常胜将军",
+      "bioTerm": 40056,
+      "art": {
+        "portrait": "person_552",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 553,
+      "nameTerm": 10053,
+      "alignment": "隐忍",
+      "bioTerm": 40057,
+      "art": {
+        "portrait": "person_553",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 554,
+      "nameTerm": 10054,
+      "alignment": "卧龙",
+      "bioTerm": 40058,
+      "art": {
+        "portrait": "person_554",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 555,
+      "nameTerm": 10055,
+      "alignment": "雄",
+      "bioTerm": 40059,
+      "art": {
+        "portrait": "person_555",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 556,
+      "nameTerm": 10056,
+      "alignment": "卧龙",
+      "bioTerm": 40060,
+      "art": {
+        "portrait": "person_556",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 557,
+      "nameTerm": 10057,
+      "alignment": "硬骨",
+      "bioTerm": 40061,
+      "art": {
+        "portrait": "person_557",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 558,
+      "nameTerm": 10058,
+      "alignment": "硬骨",
+      "bioTerm": 40062,
+      "art": {
+        "portrait": "person_558",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 559,
+      "nameTerm": 10059,
+      "alignment": "卧龙",
+      "bioTerm": 40063,
+      "art": {
+        "portrait": "person_559",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 560,
+      "nameTerm": 10060,
+      "alignment": "卧龙",
+      "bioTerm": 40064,
+      "art": {
+        "portrait": "person_560",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 561,
+      "nameTerm": 10061,
+      "alignment": "闭月",
+      "bioTerm": 40065,
+      "art": {
+        "portrait": "person_561",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 562,
+      "nameTerm": 10062,
+      "alignment": "硬骨",
+      "bioTerm": 40066,
+      "art": {
+        "portrait": "person_562",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 563,
+      "nameTerm": 10063,
+      "alignment": "雄",
+      "bioTerm": 40067,
+      "art": {
+        "portrait": "person_563",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 564,
+      "nameTerm": 10064,
+      "alignment": "飞将",
+      "bioTerm": 40068,
+      "art": {
+        "portrait": "person_564",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 565,
+      "nameTerm": 10065,
+      "alignment": "飞将",
+      "bioTerm": 40069,
+      "art": {
+        "portrait": "person_565",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 566,
+      "nameTerm": 10066,
+      "alignment": "万人敌",
+      "bioTerm": 40070,
+      "art": {
+        "portrait": "person_566",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 567,
+      "nameTerm": 10067,
+      "alignment": "卧龙",
+      "bioTerm": 40071,
+      "art": {
+        "portrait": "person_567",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 568,
+      "nameTerm": 10068,
+      "alignment": "雄",
+      "bioTerm": 40072,
+      "art": {
+        "portrait": "person_568",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 569,
+      "nameTerm": 10069,
+      "alignment": "飞将",
+      "bioTerm": 40073,
+      "art": {
+        "portrait": "person_569",
+        "placeholder": true
+      }
+    },
+    {
+      "id": 570,
+      "nameTerm": 10070,
+      "alignment": "雄",
+      "bioTerm": 40074,
+      "art": {
+        "portrait": "person_570",
+        "placeholder": true
+      }
+    }
   ]
 }

@@ -9,15 +9,15 @@
   "tables": {
     "person": {
       "file": "person.json",
-      "rows": 40
+      "rows": 70
     },
     "role": {
       "file": "role.json",
-      "rows": 62
+      "rows": 100
     },
     "skill": {
       "file": "skill.json",
-      "rows": 139
+      "rows": 207
     },
     "buff": {
       "file": "buff.json",
@@ -29,7 +29,7 @@
     },
     "term": {
       "file": "term.json",
-      "rows": 825
+      "rows": 1091
     },
     "const": {
       "file": "const.json",
@@ -37,19 +37,19 @@
     },
     "chapter": {
       "file": "chapter.json",
-      "rows": 10
+      "rows": 15
     },
     "stage": {
       "file": "stage.json",
-      "rows": 30
+      "rows": 45
     },
     "drop": {
       "file": "drop.json",
-      "rows": 296
+      "rows": 331
     },
     "item": {
       "file": "item-proposal.json",
-      "rows": 58
+      "rows": 88
     },
     "gacha": {
       "file": "gacha.json",
@@ -65,7 +65,7 @@
     },
     "card-growth": {
       "file": "card-growth.json",
-      "rows": 40
+      "rows": 70
     },
     "equip-set": {
       "file": "equip-set.json",

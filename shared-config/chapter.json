@@ -10,6 +10,11 @@
     { "id": 7, "order": 7, "nameTerm": 12007 },
     { "id": 8, "order": 8, "nameTerm": 12008 },
     { "id": 9, "order": 9, "nameTerm": 12009 },
-    { "id": 10, "order": 10, "nameTerm": 12010 }
+    { "id": 10, "order": 10, "nameTerm": 12010 },
+    { "id": 11, "order": 11, "nameTerm": 12011 },
+    { "id": 12, "order": 12, "nameTerm": 12012 },
+    { "id": 13, "order": 13, "nameTerm": 12013 },
+    { "id": 14, "order": 14, "nameTerm": 12014 },
+    { "id": 15, "order": 15, "nameTerm": 12015 }
   ]
 }

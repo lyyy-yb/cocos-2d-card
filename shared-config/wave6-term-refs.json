@@ -1,0 +1,126 @@
+{
+  "table": "wave6-term-refs",
+  "note": "波 6 内容侧词条引用台账：item-proposal 等草案表被 noOrphanTerms 扫描规则跳过，这里登记其 nameTerm 引用；服务端不加载本表。",
+  "rows": [
+    {
+      "termId": 18975,
+      "owner": "shard.card10041"
+    },
+    {
+      "termId": 18976,
+      "owner": "shard.card10042"
+    },
+    {
+      "termId": 18977,
+      "owner": "shard.card10043"
+    },
+    {
+      "termId": 18978,
+      "owner": "shard.card10044"
+    },
+    {
+      "termId": 18979,
+      "owner": "shard.card10045"
+    },
+    {
+      "termId": 18980,
+      "owner": "shard.card10046"
+    },
+    {
+      "termId": 18981,
+      "owner": "shard.card10047"
+    },
+    {
+      "termId": 18982,
+      "owner": "shard.card10048"
+    },
+    {
+      "termId": 18983,
+      "owner": "shard.card10049"
+    },
+    {
+      "termId": 18984,
+      "owner": "shard.card10050"
+    },
+    {
+      "termId": 18985,
+      "owner": "shard.card10051"
+    },
+    {
+      "termId": 18986,
+      "owner": "shard.card10052"
+    },
+    {
+      "termId": 18987,
+      "owner": "shard.card10053"
+    },
+    {
+      "termId": 18988,
+      "owner": "shard.card10054"
+    },
+    {
+      "termId": 18989,
+      "owner": "shard.card10055"
+    },
+    {
+      "termId": 18990,
+      "owner": "shard.card10056"
+    },
+    {
+      "termId": 18991,
+      "owner": "shard.card10057"
+    },
+    {
+      "termId": 18992,
+      "owner": "shard.card10058"
+    },
+    {
+      "termId": 18993,
+      "owner": "shard.card10059"
+    },
+    {
+      "termId": 18994,
+      "owner": "shard.card10060"
+    },
+    {
+      "termId": 18995,
+      "owner": "shard.card10061"
+    },
+    {
+      "termId": 18996,
+      "owner": "shard.card10062"
+    },
+    {
+      "termId": 18997,
+      "owner": "shard.card10063"
+    },
+    {
+      "termId": 18998,
+      "owner": "shard.card10064"
+    },
+    {
+      "termId": 18999,
+      "owner": "shard.card10065"
+    },
+    {
+      "termId": 19000,
+      "owner": "shard.card10066"
+    },
+    {
+      "termId": 19001,
+      "owner": "shard.card10067"
+    },
+    {
+      "termId": 19002,
+      "owner": "shard.card10068"
+    },
+    {
+      "termId": 19003,
+      "owner": "shard.card10069"
+    },
+    {
+      "termId": 19004,
+      "owner": "shard.card10070"
+    }
+  ]
+}

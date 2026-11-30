@@ -60,12 +60,16 @@ check('词条引用台账覆盖 18901~18944', termRefs.length === 44
   && Array.from({ length: 44 }, (_, i) => 18901 + i).every((id) => termRefs.some((r) => r.nameTerm === id)),
   `${termRefs.length} 行`);
 
-check('item 表 58 行（12 装备 + 4 头盔 + 40 碎片 + 2 石材）', itemRows.length === 58,
-  String(itemRows.length));
+// 行数读 version.json 的登记值，不写死：波 4b 是 58 行，波 6 追加 30 张碎片后是 88 行。
+// 写死行数的断言一到下一波就变假红，反而会掩盖真问题。
+const itemRegistered = read('shared-config/version.json').tables.item.rows;
+check('item 表行数与 version.json 登记一致', itemRows.length === itemRegistered,
+  `${itemRows.length} / 登记 ${itemRegistered}`);
+check('item 表不少于波 4b 基线（58 行）', itemRows.length >= 58, String(itemRows.length));
 check('HELMET 四档齐全', [1, 2, 3, 4].every((t) => items.has(`equip.helmet.t${t}`)),
   [1, 2, 3, 4].map((t) => `equip.helmet.t${t}`).join(','));
-check('40 张新卡碎片逐张登记', heroes.slice(10).every((id) => items.has(`shard.card${id}`)),
-  heroes.slice(10).map((id) => `shard.card${id}`).join(','));
+check('全部武将卡碎片逐张登记', heroes.slice(10).every((id) => items.has(`shard.card${id}`)),
+  `${heroes.slice(10).length} 张`);
 check('突破石/强化石已登记', items.has('item.breakthrough.stone') && items.has('item.enhance.stone'), '2/2');
 check('道具 nameTerm 全部存在', itemRows.every((r) => termIds.has(r.nameTerm)), '逐行检查');
 const equipRows = itemRows.filter((r) => ['WEAPON', 'ARMOR', 'HELMET', 'ACCESSORY'].includes(r.slot));

@@ -7,7 +7,7 @@
  * stage.xlsx 没有 wall 列，验收一直走旧公式回退，603/803 被当成墙跑绿。
  *
  * 本门禁做纯结构检查（不跑战斗）：
- *   1. stage.json 的 wall=true 集合 == {203,403,703,1003}（用户 2026-11-29 拍板）；
+ *   1. stage.json 的 wall=true 集合 == {203,403,703,1003,1203,1503}（波 3c 四墙 + 波 6 两墙）；
  *   2. 每行 wall 字段显式存在（不许靠缺省 false 混过去——Excel 往返时缺列会静默丢字段）；
  *   3. config-excel/stage.xlsx 有 wall 列且四行真值、其余假值（Excel 才是策划的输入源）；
  *   4. 每道墙都是本章最后一关（与服务端 ConfigValidator.validateStages 同口径）。
@@ -20,7 +20,9 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, saveReport } = require('./lib/runner-utils.cjs');
 
-const EXPECTED_WALLS = [203, 403, 703, 1003];
+// 墙位清单显式维护（波 3c：203/403/703/1003；波 6 追加 1203/1503）。
+// 加墙必须同步改这里、check-wave3b-mainline.cjs 与服务端 AcceptanceTest 的 wall-index 枚举。
+const EXPECTED_WALLS = [203, 403, 703, 1003, 1203, 1503];
 
 const cases = [];
 const check = (name, ok, detail) => cases.push({ name, ok: !!ok, detail });
@@ -30,13 +32,13 @@ const rows = stage.rows;
 
 // --- 1. wall=true 集合 ----------------------------------------------------
 const declared = rows.filter((r) => r.wall === true).map((r) => r.id).sort((a, b) => a - b);
-check('wall=true 集合 == 203/403/703/1003',
+check('wall=true 集合与显式清单一致',
   JSON.stringify(declared) === JSON.stringify(EXPECTED_WALLS),
   `实际 ${declared.join(',') || '（空）'}`);
 
 // --- 2. 每行 wall 字段显式存在且为布尔 -------------------------------------
 const missing = rows.filter((r) => typeof r.wall !== 'boolean').map((r) => r.id);
-check('全部 30 行 wall 字段显式为布尔', missing.length === 0,
+check(`全部 ${rows.length} 行 wall 字段显式为布尔`, missing.length === 0,
   missing.length ? `缺字段行 ${missing.join(',')}` : '显式声明是完全覆盖，缺省=false 会静默漏墙');
 
 // --- 3. stage.xlsx 有 wall 列 ----------------------------------------------
@@ -130,7 +132,7 @@ if (fs.existsSync(XLSX)) {
         check('stage.xlsx wall 列逐行与 stage.json 一致', mismatches.length === 0,
           mismatches.length ? mismatches.join(', ') : 'wall 列为布尔类型且逐行一致');
         const trueRows = rows.map((r, i) => [r, i]).filter(([r]) => r.wall).map(([, i]) => i + 2);
-        check('stage.xlsx 恰有 4 个 wall=true 单元格', boolByCell.size === rows.length
+        check(`stage.xlsx 恰有 ${EXPECTED_WALLS.length} 个 wall=true 单元格`, boolByCell.size === rows.length
           && trueRows.every((rowNo) => boolByCell.get(rowNo) === true),
           `布尔单元格 ${boolByCell.size} 个，真值行 ${trueRows.join(',')}`);
       }

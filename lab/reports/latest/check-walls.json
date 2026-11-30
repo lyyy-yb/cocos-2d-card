@@ -1,21 +1,23 @@
 {
-  "checkedAt": "2026-11-30T09:40:41.605Z",
+  "checkedAt": "2026-11-30T15:18:50.364Z",
   "kind": "walls",
   "ok": true,
   "walls": [
     203,
     403,
     703,
-    1003
+    1003,
+    1203,
+    1503
   ],
   "cases": [
     {
-      "name": "wall=true 集合 == 203/403/703/1003",
+      "name": "wall=true 集合与显式清单一致",
       "ok": true,
-      "detail": "实际 203,403,703,1003"
+      "detail": "实际 203,403,703,1003,1203,1503"
     },
     {
-      "name": "全部 30 行 wall 字段显式为布尔",
+      "name": "全部 45 行 wall 字段显式为布尔",
       "ok": true,
       "detail": "显式声明是完全覆盖，缺省=false 会静默漏墙"
     },
@@ -50,9 +52,9 @@
       "detail": "wall 列为布尔类型且逐行一致"
     },
     {
-      "name": "stage.xlsx 恰有 4 个 wall=true 单元格",
+      "name": "stage.xlsx 恰有 6 个 wall=true 单元格",
       "ok": true,
-      "detail": "布尔单元格 30 个，真值行 7,13,22,31"
+      "detail": "布尔单元格 45 个，真值行 7,13,22,31,37,46"
     },
     {
       "name": "墙 203 是第 2 章最后一关",
@@ -71,6 +73,16 @@
     },
     {
       "name": "墙 1003 是第 10 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    },
+    {
+      "name": "墙 1203 是第 12 章最后一关",
+      "ok": true,
+      "detail": "order=3"
+    },
+    {
+      "name": "墙 1503 是第 15 章最后一关",
       "ok": true,
       "detail": "order=3"
     }

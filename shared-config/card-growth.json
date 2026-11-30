@@ -2680,6 +2680,2016 @@
         "shardsPerStar": 2,
         "silver": 200
       }
+    },
+    {
+      "roleId": 10041,
+      "shardKey": "shard.card10041",
+      "shardNameTerm": 18975,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10042,
+      "shardKey": "shard.card10042",
+      "shardNameTerm": 18976,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10043,
+      "shardKey": "shard.card10043",
+      "shardNameTerm": 18977,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10044,
+      "shardKey": "shard.card10044",
+      "shardNameTerm": 18978,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10045,
+      "shardKey": "shard.card10045",
+      "shardNameTerm": 18979,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10046,
+      "shardKey": "shard.card10046",
+      "shardNameTerm": 18980,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10047,
+      "shardKey": "shard.card10047",
+      "shardNameTerm": 18981,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10048,
+      "shardKey": "shard.card10048",
+      "shardNameTerm": 18982,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10049,
+      "shardKey": "shard.card10049",
+      "shardNameTerm": 18983,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10050,
+      "shardKey": "shard.card10050",
+      "shardNameTerm": 18984,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10051,
+      "shardKey": "shard.card10051",
+      "shardNameTerm": 18985,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10052,
+      "shardKey": "shard.card10052",
+      "shardNameTerm": 18986,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10053,
+      "shardKey": "shard.card10053",
+      "shardNameTerm": 18987,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10054,
+      "shardKey": "shard.card10054",
+      "shardNameTerm": 18988,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10055,
+      "shardKey": "shard.card10055",
+      "shardNameTerm": 18989,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10056,
+      "shardKey": "shard.card10056",
+      "shardNameTerm": 18990,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10057,
+      "shardKey": "shard.card10057",
+      "shardNameTerm": 18991,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10058,
+      "shardKey": "shard.card10058",
+      "shardNameTerm": 18992,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10059,
+      "shardKey": "shard.card10059",
+      "shardNameTerm": 18993,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10060,
+      "shardKey": "shard.card10060",
+      "shardNameTerm": 18994,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10061,
+      "shardKey": "shard.card10061",
+      "shardNameTerm": 18995,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10062,
+      "shardKey": "shard.card10062",
+      "shardNameTerm": 18996,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10063,
+      "shardKey": "shard.card10063",
+      "shardNameTerm": 18997,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10064,
+      "shardKey": "shard.card10064",
+      "shardNameTerm": 18998,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10065,
+      "shardKey": "shard.card10065",
+      "shardNameTerm": 18999,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10066,
+      "shardKey": "shard.card10066",
+      "shardNameTerm": 19000,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10067,
+      "shardKey": "shard.card10067",
+      "shardNameTerm": 19001,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10068,
+      "shardKey": "shard.card10068",
+      "shardNameTerm": 19002,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10069,
+      "shardKey": "shard.card10069",
+      "shardNameTerm": 19003,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
+    },
+    {
+      "roleId": 10070,
+      "shardKey": "shard.card10070",
+      "shardNameTerm": 19004,
+      "composeCost": {
+        "shards": 50,
+        "silver": 0
+      },
+      "starCost": [
+        {
+          "shards": 10,
+          "silver": 1000
+        },
+        {
+          "shards": 20,
+          "silver": 3000
+        },
+        {
+          "shards": 40,
+          "silver": 8000
+        },
+        {
+          "shards": 80,
+          "silver": 20000
+        },
+        {
+          "shards": 150,
+          "silver": 50000
+        },
+        {
+          "shards": 250,
+          "silver": 100000
+        }
+      ],
+      "breakthroughCost": [
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 10,
+          "silver": 5000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 20,
+          "silver": 12000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 35,
+          "silver": 25000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 55,
+          "silver": 45000
+        },
+        {
+          "itemKey": "item.breakthrough.stone",
+          "count": 80,
+          "silver": 70000
+        }
+      ],
+      "decompose": {
+        "shards": 5,
+        "shardsPerStar": 2,
+        "silver": 200
+      }
     }
   ]
 }

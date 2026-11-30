@@ -1,0 +1,208 @@
+{
+  "checkedAt": "2026-11-30T15:18:50.838Z",
+  "ok": true,
+  "failed": 0,
+  "total": 40,
+  "cases": [
+    {
+      "name": "章节 11~15 存在（id 与 order 对齐）",
+      "ok": true,
+      "detail": "11,12,13,14,15"
+    },
+    {
+      "name": "章名词条 12011~12015 全部存在",
+      "ok": true,
+      "detail": "12011,12012,12013,12014,12015"
+    },
+    {
+      "name": "11~15 章各 3 关、共 15 关",
+      "ok": true,
+      "detail": "15 关"
+    },
+    {
+      "name": "stage id = chapterId*100 + order",
+      "ok": true,
+      "detail": "全部一致"
+    },
+    {
+      "name": "关名词条 13046~13060 全部存在且唯一",
+      "ok": true,
+      "detail": "13046,13047,13048,13049,13050,13051,13052,13053,13054,13055,13056,13057,13058,13059,13060"
+    },
+    {
+      "name": "剧情引用闭环（plotBefore / plotAfter 要么为 0 要么是 PLOT 词条）",
+      "ok": true,
+      "detail": "全部合法"
+    },
+    {
+      "name": "每章都有开场剧情（x01.plotBefore≠0）",
+      "ok": true,
+      "detail": "逐章检查"
+    },
+    {
+      "name": "每章都有结尾剧情（x03.plotAfter≠0）",
+      "ok": true,
+      "detail": "逐章检查"
+    },
+    {
+      "name": "剧情词条满足 PLOT 约束（≤8 行 / ≤6 说话人 / 每行 ≤40 字）",
+      "ok": true,
+      "detail": "逐段检查"
+    },
+    {
+      "name": "墙位恰为 1203 与 1503",
+      "ok": true,
+      "detail": "1203,1503"
+    },
+    {
+      "name": "掉落引用闭环（firstDropId / dropId / idleDropId 均存在）",
+      "ok": true,
+      "detail": "全部存在"
+    },
+    {
+      "name": "扫荡掉落 9046~9060 全部存在",
+      "ok": true,
+      "detail": "15/15"
+    },
+    {
+      "name": "章内掉落 5301~5704 每章 4 行齐全",
+      "ok": true,
+      "detail": "逐章检查"
+    },
+    {
+      "name": "每章内等级单调不降",
+      "ok": true,
+      "detail": "98→100→102 | 102→103→106 | 103→104→105 | 104→105→106 | 105→106→106"
+    },
+    {
+      "name": "各章首关等级单调不降（墙后回落不超出设计）",
+      "ok": true,
+      "detail": "98→102→103→104→105"
+    },
+    {
+      "name": "等级不超 card.max_level（106）",
+      "ok": true,
+      "detail": "106"
+    },
+    {
+      "name": "ch11 起点不低于 ch10 普通关（97）",
+      "ok": true,
+      "detail": "98"
+    },
+    {
+      "name": "体力按章递增且 ≥ 22",
+      "ok": true,
+      "detail": "ch11:23,ch12:23,ch13:24,ch14:24,ch15:24"
+    },
+    {
+      "name": "第二批 30 张卡全部入库",
+      "ok": true,
+      "detail": "30"
+    },
+    {
+      "name": "卡 id 连续 10041~10070",
+      "ok": true,
+      "detail": "逐张检查"
+    },
+    {
+      "name": "每张卡有 person 且 person.nameTerm 指向卡名",
+      "ok": true,
+      "detail": "逐张对齐"
+    },
+    {
+      "name": "卡名词条 10041~10070 全部存在且类型 NAME",
+      "ok": true,
+      "detail": "逐张检查"
+    },
+    {
+      "name": "稀有度在 4~6 且只出现 4/5 两档",
+      "ok": true,
+      "detail": "4,5"
+    },
+    {
+      "name": "阵容分布：5 星 6 张 / 4 星 24 张",
+      "ok": true,
+      "detail": "5★6 / 4★24"
+    },
+    {
+      "name": "职业分布 WARRIOR9 / GUARD6 / STRATEGIST8 / SUPPORT7",
+      "ok": true,
+      "detail": "{\"GUARD\":6,\"WARRIOR\":9,\"STRATEGIST\":8,\"SUPPORT\":7}"
+    },
+    {
+      "name": "阵营分布：四阵营各 7~8 张",
+      "ok": true,
+      "detail": "{\"SHU\":8,\"WEI\":7,\"WU\":7,\"DEMON\":8}"
+    },
+    {
+      "name": "每张卡 4 个技能：2 ACTIVE + 2 PASSIVE，且全部存在",
+      "ok": true,
+      "detail": "逐张检查"
+    },
+    {
+      "name": "专属 ACTIVE 技能 20401~20460 连续且唯一",
+      "ok": true,
+      "detail": "60 个"
+    },
+    {
+      "name": "ACTIVE 技能的 nameTerm / descTerm 全部存在",
+      "ok": true,
+      "detail": "逐技能检查"
+    },
+    {
+      "name": "每张卡有 card-growth 行且碎片 key 已注册",
+      "ok": true,
+      "detail": "逐张对齐"
+    },
+    {
+      "name": "碎片词条 18975~19004 全部存在",
+      "ok": true,
+      "detail": "30/30"
+    },
+    {
+      "name": "词条引用台账覆盖 18975~19004",
+      "ok": true,
+      "detail": "30 行"
+    },
+    {
+      "name": "starCost 6 档 / breakthroughCost 5 档",
+      "ok": true,
+      "detail": "逐张检查"
+    },
+    {
+      "name": "新怪 80019~80026 共 8 只",
+      "ok": true,
+      "detail": "8"
+    },
+    {
+      "name": "新怪 nameTerm 11011~11018 全部存在",
+      "ok": true,
+      "detail": "逐只检查"
+    },
+    {
+      "name": "新怪技能 21034~21041 全部存在且带词条",
+      "ok": true,
+      "detail": "逐只检查"
+    },
+    {
+      "name": "关卡引用的怪物全部存在",
+      "ok": true,
+      "detail": "全部存在"
+    },
+    {
+      "name": "关卡不引用未定义的新怪（monsters 数 3~5）",
+      "ok": true,
+      "detail": "3,4,5,3,4,5,3,4,5,3,4,5,3,4,5"
+    },
+    {
+      "name": "同一关内 slot 不重复",
+      "ok": true,
+      "detail": "逐关检查"
+    },
+    {
+      "name": "version.json 行数登记一致",
+      "ok": true,
+      "detail": "{\"chapter\":15,\"stage\":45,\"role\":100,\"skill\":207,\"term\":1091,\"person\":70,\"drop\":331,\"item\":88,\"card-growth\":70}"
+    }
+  ]
+}

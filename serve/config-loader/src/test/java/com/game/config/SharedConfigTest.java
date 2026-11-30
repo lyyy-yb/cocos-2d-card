@@ -44,11 +44,11 @@ class SharedConfigTest {
         SharedConfig cfg = load();
 
         assertFalse(cfg.configVersion().isBlank(), "configVersion 不能为空");
-        // role.json 里现在是 40 张武将卡（MVP 10 + 波 3 内容扩容 30）+ 4 行君主模板。两者不能混为一谈：
-        // 君主模板不进卡池，但它同样是"角色定义"，所以断言要分开数。
+        // role.json 里现在是 70 张武将卡（MVP 10 + 波 3 扩容 30 + 波 6 第二批 30）+ 4 行君主模板。
+        // 两者不能混为一谈：君主模板不进卡池，但它同样是"角色定义"，所以断言要分开数。
         long heroes = cfg.roles().values().stream().filter(RoleDef::isHero).count();
         long lords = cfg.roles().values().stream().filter(RoleDef::isLord).count();
-        assertEquals(40, heroes, "武将卡数量应为 40（MVP 10 + 波 3 扩容 30）");
+        assertEquals(70, heroes, "武将卡数量应为 70（MVP 10 + 波 3 的 30 + 波 6 的 30）");
         assertEquals(4, lords, "君主模板必须四职业各一行，共 4 行");
         assertFalse(cfg.skills().isEmpty());
         assertFalse(cfg.buffs().isEmpty());
@@ -1220,10 +1220,14 @@ class SharedConfigTest {
     void stageOrder() {
         SharedConfig cfg = load();
         List<StageDef> order = cfg.stagesInOrder();
-        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403,
-                        501, 502, 503, 601, 602, 603, 701, 702, 703, 801, 802, 803, 901, 902, 903,
-                        1001, 1002, 1003),
-                order.stream().map(StageDef::id).toList());
+        List<Integer> ids = order.stream().map(StageDef::id).toList();
+        // 不写死全表：波 3b 是 10 章 30 关，波 6 扩到 15 章 45 关。
+        // 守的是「顺序按章节 order → 章内 order」这条规律，用首尾与采样点表示。
+        assertEquals(45, ids.size(), "15 章 × 3 关 = 45 关");
+        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403),
+                ids.subList(0, 12), "前 4 章顺序");
+        assertEquals(List.of(1301, 1302, 1303, 1401, 1402, 1403), ids.subList(36, 42), "第 13/14 章顺序");
+        assertEquals(List.of(1501, 1502, 1503), ids.subList(42, 45), "末章顺序");
         assertEquals(null, cfg.previousStage(101));
         assertEquals(102, cfg.previousStage(103).id());
         assertEquals(103, cfg.previousStage(201).id(), "跨章：第 2 章第 1 关的前一关是第 1 章最后一关");

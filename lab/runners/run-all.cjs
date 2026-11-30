@@ -22,6 +22,7 @@ const runners = [
   ['check-descterm', 'lab/runners/check-descterm.cjs'],
   ['check-wave4b-content', 'lab/runners/check-wave4b-content.cjs'],
   ['check-chat-content', 'lab/runners/check-chat-content.cjs'],
+  ['check-wave6-content', 'lab/runners/check-wave6-content.cjs'],
 ];
 
 const results = [];
