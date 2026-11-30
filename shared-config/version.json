@@ -5,7 +5,7 @@
   "clientVersion": "0.16.0",
   "minClientVersion": "0.1.0",
   "generatedAt": "2026-11-29T11:05:00+08:00",
-  "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。 0.20.0：阶段 1 内容 v1，补齐武将/技能 Excel 源表、显式能量消耗与成长/星级/突破常量；波 1.5 把 term-wave1 的 200 条扩展词条并入 term.json（客户端只同步主词条表），行数 212→412，数值未变；波 2 追加擂台/邮件/排行榜 12 条词条与 9 行 drop；波 2b 追加玩家等级经验曲线 4 个常量、8 条擂台档位词条；波 3 追加商业化/活动 30 条词条与 17 行 drop，新增 commercial.json 权威商品表与 activity-template.json 三模板参数表（enabled=0）。 波 3b：主线 5~10 章 6 章 18 关（墙 603/803/1003 按考阵容口径）、30 卡 60 技能 30 buff、商业化文案词条与活动参数填数。 波 3c：stage 全部 30 行显式声明 wall 布尔（203/403/703/1003=true，用户拍板回正），703 恢复 Boss 关 76 级尖峰、1003 封顶 100 级满编 Boss；新增 commercial-benefit.json 权威表（7 行，dropId 已填实，服务端 CommercialBenefitConfig 直读、不经本表行数门禁）。 波 4（服务端线 2a-wave4）：sqlVersion 24→25（新增迁移 V25__wave4_equip.sql：装备实例表 player_equip，并把波 3 时代堆在 player_item 里的 equip.* 搬迁成实例）；装备/套装/强化/养成四张新表（equip-set.json、equip-enhance.json、card-growth.json）由内容线出表后再登记进本文件 tables。 波 4b（内容线 2c-wave4b）：card.max_star 5→6、突破不改等级上限；新增 card-growth(40)/equip-set(1)/equip-enhance(3) 与第 4 部位 HELMET；item-proposal 登记 40 碎片+突破石+强化石（12→58 行），term 748→792，drop 首通档补头盔。 波 5：聊天/好友服务端（V26 两表），const 增 chat/friend 7 键，guide 增 CHAT/FRIEND 两行（服务端实现配套，数值按 schema 建议值）。",
+  "note": "本文件由导表工具生成，请勿手工修改。所有前端与服务端共用同一份配置。configVersion=数值表版本，进战报；clientVersion=客户端资源包版本；sqlVersion=数据库结构版本。 0.20.0：阶段 1 内容 v1，补齐武将/技能 Excel 源表、显式能量消耗与成长/星级/突破常量；波 1.5 把 term-wave1 的 200 条扩展词条并入 term.json（客户端只同步主词条表），行数 212→412，数值未变；波 2 追加擂台/邮件/排行榜 12 条词条与 9 行 drop；波 2b 追加玩家等级经验曲线 4 个常量、8 条擂台档位词条；波 3 追加商业化/活动 30 条词条与 17 行 drop，新增 commercial.json 权威商品表与 activity-template.json 三模板参数表（enabled=0）。 波 3b：主线 5~10 章 6 章 18 关（墙 603/803/1003 按考阵容口径）、30 卡 60 技能 30 buff、商业化文案词条与活动参数填数。 波 3c：stage 全部 30 行显式声明 wall 布尔（203/403/703/1003=true，用户拍板回正），703 恢复 Boss 关 76 级尖峰、1003 封顶 100 级满编 Boss；新增 commercial-benefit.json 权威表（7 行，dropId 已填实，服务端 CommercialBenefitConfig 直读、不经本表行数门禁）。 波 4（服务端线 2a-wave4）：sqlVersion 24→25（新增迁移 V25__wave4_equip.sql：装备实例表 player_equip，并把波 3 时代堆在 player_item 里的 equip.* 搬迁成实例）；装备/套装/强化/养成四张新表（equip-set.json、equip-enhance.json、card-growth.json）由内容线出表后再登记进本文件 tables。 波 4b（内容线 2c-wave4b）：card.max_star 5→6、突破不改等级上限；新增 card-growth(40)/equip-set(1)/equip-enhance(3) 与第 4 部位 HELMET；item-proposal 登记 40 碎片+突破石+强化石（12→58 行），term 748→792，drop 首通档补头盔。 波 5：聊天/好友服务端（V26 两表），const 增 chat/friend 7 键，guide 增 CHAT/FRIEND 两行（服务端实现配套，数值按 schema 建议值）。 波5b：签到合并配套词条 18970~18974（活动页 SIGNIN 走 SigninService 适配，补签/状态文案）；term 820→825。",
   "tables": {
     "person": {
       "file": "person.json",
@@ -29,7 +29,7 @@
     },
     "term": {
       "file": "term.json",
-"rows": 820
+      "rows": 825
     },
     "const": {
       "file": "const.json",

@@ -1,0 +1,69 @@
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10001: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10002: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10004: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10007: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10011: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10012: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10013: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10014: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10015: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10016: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10017: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10018: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10019: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10020: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10021: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10022: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10023: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10024: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10025: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10026: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10027: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10028: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10029: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10030: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10031: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10032: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10033: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10034: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10035: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10036: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10037: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10038: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10039: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+Unsupported skeleton data, 3.8.75 is deprecated, please export with a newer version of Spine.
+[verify-limb] 10040: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter
+[verify-limb] 全部通过：12 槽 / 7 动作 / 官方 3.8 解析器全命中
