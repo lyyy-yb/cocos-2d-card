@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T12:10:00.974Z",
+  "generatedAt": "2026-11-30T16:42:07.770Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "1f073b5",
+  "baselineCommit": "a51f689",
   "baselineRef": "main",
   "configVersion": "0.20.0",
   "files": [
@@ -164,32 +164,32 @@
     {
       "kind": "generated-ts",
       "path": "protocol/ts/net.js",
-      "sha256": "dcb2e58ae4ec053d4cde59ed7591bf618a79b6ba4d38ef80366587f8c97a4991",
-      "bytes": 1600186,
+      "sha256": "ddf82e85275385b3434758979a586d7171678cf4cb231251271084922869b2f9",
+      "bytes": 3675046,
       "snapshot": "lab/contracts/generated/ts/net.js",
-      "snapshotSha256": "dcb2e58ae4ec053d4cde59ed7591bf618a79b6ba4d38ef80366587f8c97a4991",
+      "snapshotSha256": "ddf82e85275385b3434758979a586d7171678cf4cb231251271084922869b2f9",
       "snapshotMatches": true
     },
     {
       "kind": "generated-ts",
       "path": "protocol/ts/net.d.ts",
-      "sha256": "86b1a26a5d7ba0fce0f3cf35b1180434059f550386a01dcfcaf87bf4030d07d0",
-      "bytes": 494507,
+      "sha256": "0bf793e2e09955c9d72117503fd99c720526e66f2d5f462bcbf998b2c9d53e03",
+      "bytes": 1084288,
       "snapshot": "lab/contracts/generated/ts/net.d.ts",
-      "snapshotSha256": "86b1a26a5d7ba0fce0f3cf35b1180434059f550386a01dcfcaf87bf4030d07d0",
+      "snapshotSha256": "0bf793e2e09955c9d72117503fd99c720526e66f2d5f462bcbf998b2c9d53e03",
       "snapshotMatches": true
     },
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/net/codec/Codec.ts",
-      "sha256": "9f1c0fa33ebd6c58cb8d0829499560b5055512d868297602f295a684453cbd84",
-      "bytes": 26653
+      "sha256": "0c9e5fa09536a663373cd679d533a32e62b6517942e01ff18afba361634caa50",
+      "bytes": 31567
     },
     {
       "kind": "client-contract",
       "path": "app/assets/scripts/net/protocol/Cmd.ts",
-      "sha256": "d48ab0a66a65b4d95034654fff74cfcdc2c888633c6348db36e37cf844407e3c",
-      "bytes": 2535
+      "sha256": "73fbd703eea7f5e5e69228f74e1b30677082b336495843354aba8f365afdec81",
+      "bytes": 3006
     },
     {
       "kind": "client-contract",
@@ -206,8 +206,8 @@
     {
       "kind": "version",
       "path": "shared-config/version.json",
-      "sha256": "bc6dbad838f9232d481408a08852f1674b999ba079462238f87b07a82291c0c2",
-      "bytes": 3628
+      "sha256": "299a978d364f4900ad49fb612d84f4b615f3568e6fe84e441ef926aa7344d832",
+      "bytes": 3926
     }
   ]
 }
