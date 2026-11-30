@@ -1,0 +1,51 @@
+{
+  "role": 10025,
+  "source": "wholes/10025-full.png",
+  "bboxPx": [
+    224,
+    14,
+    790,
+    1024
+  ],
+  "contentAspect": 0.5604,
+  "slices": {
+    "head": {
+      "piece": "head.png",
+      "cropY": [
+        14,
+        222
+      ],
+      "centerFromBottomFrac": 0.9,
+      "heightFrac": 0.2
+    },
+    "torso": {
+      "piece": "torso.png",
+      "cropY": [
+        155,
+        585
+      ],
+      "centerFromBottomFrac": 0.65,
+      "heightFrac": 0.42
+    },
+    "lower": {
+      "piece": "lower.png",
+      "cropY": [
+        519,
+        1024
+      ],
+      "centerFromBottomFrac": 0.25,
+      "heightFrac": 0.5
+    }
+  },
+  "weapon": {
+    "piece": "weapon.png",
+    "bboxPx": [
+      393,
+      13,
+      631,
+      1010
+    ],
+    "targetHeightUnits": 96,
+    "aspect": 0.2387
+  }
+}

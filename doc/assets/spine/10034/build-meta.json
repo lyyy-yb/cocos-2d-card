@@ -1,0 +1,47 @@
+{
+  "roleId": 10034,
+  "template": "general",
+  "templateLabel": "神将体型（重甲/长兵，关羽 10001 样品）",
+  "bones": 15,
+  "slots": [
+    {
+      "name": "lower",
+      "bone": "hip",
+      "piece": "lower",
+      "w": 352,
+      "h": 200,
+      "ay": -50
+    },
+    {
+      "name": "torso",
+      "bone": "torso",
+      "piece": "torso",
+      "w": 352,
+      "h": 170,
+      "ay": 70
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "piece": "head",
+      "w": 352,
+      "h": 82,
+      "ay": 75
+    },
+    {
+      "name": "weapon",
+      "bone": "weapon",
+      "piece": "weapon",
+      "w": 56,
+      "h": 240,
+      "ay": 48
+    }
+  ],
+  "animations": [
+    "idle",
+    "attack",
+    "skill",
+    "hit"
+  ],
+  "builtAt": "2026-11-30T01:36:22.748Z"
+}

@@ -42,7 +42,7 @@
     { "key": "power.w_hp", "value": 10000, "type": "long", "desc": "战力权重：生命（万分比）。校准时的锚点，固定 1 点血 = 1 战力，其余权重相对它调" },
     { "key": "power.w_spd", "value": 68600, "type": "long", "desc": "战力权重：速度（万分比），校准同上" },
     { "key": "power.w_skill", "value": 896000000, "type": "long", "desc": "战力权重：每个技能（万分比，即每技能 89600 战力：技能是玩家对小兵的主要优势），校准同上" },
-    { "key": "card.max_level", "value": 100, "type": "int", "desc": "卡牌等级上限（MVP）。君主等级取自链接卡，同受此限" },
+    { "key": "card.max_level", "value": 106, "type": "int", "desc": "卡牌等级上限。波 4 数值定稿提到 106：供 1003 尖峰 106 级怪使用；君主等级取自链接卡，同受此限" },
     { "key": "card.upgrade_silver_base", "value": 400, "type": "long", "desc": "卡牌升级银两：从 L 升到 L+1 花 base + step × (L-1)" },
     { "key": "card.upgrade_silver_step", "value": 80, "type": "long", "desc": "卡牌升级银两的逐级增量，见 card.upgrade_silver_base" },
     { "key": "growth.exp_num", "value": 27, "type": "int", "desc": "等级成长指数的分子：属性 = base × (1 + k × (lv−1)^(exp_num/exp_den))，27/20 = 1.35（02 §2.5）。用分数而不是小数：幂表按整数开方算，战斗与战力里不出现浮点" },
@@ -62,7 +62,7 @@
     { "key": "growth.breakthrough_attr_pct", "value": 800, "type": "int", "desc": "每次突破的属性加成，万分比（800 = 8%）" },
     { "key": "battle.energy_start", "value": 0, "type": "int", "desc": "能量制战斗的开局能量；allowEnergy=false 时不生效" },
     { "key": "battle.action_bar_start", "value": 0, "type": "int", "desc": "行动条开局位置；PUSH_BAR 效果在此基础上推移" },
-    { "key": "player.max_level", "value": 100, "type": "int", "desc": "玩家等级上限；与 card.max_level=100 对齐，经验曲线到 99→100 为止" },
+    { "key": "player.max_level", "value": 100, "type": "int", "desc": "玩家等级上限；经验曲线到 99→100 为止（与卡牌上限 106 解耦：卡牌可继续升到 106，玩家等级不随之提升）" },
     { "key": "player.exp_base", "value": 200, "type": "long", "desc": "1→2 级所需经验；expToNext(L)=base+step*(L-1)+floor(quad*(L-1)^2/10000)，L=1..99" },
     { "key": "player.exp_step", "value": 30, "type": "long", "desc": "等级经验曲线的线性步长；见 player.exp_base" },
     { "key": "player.exp_quad_pct", "value": 300, "type": "int", "desc": "等级经验曲线的二次项系数，万分比（300=0.03）；见 player.exp_base" }

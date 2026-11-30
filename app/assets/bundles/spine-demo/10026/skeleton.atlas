@@ -1,0 +1,51 @@
+lower.png
+size: 558, 506
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+lower
+  rotate: false
+  xy: 0, 0
+  size: 558, 506
+  orig: 558, 506
+  offset: 0, 0
+  index: -1
+
+torso.png
+size: 558, 431
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+torso
+  rotate: false
+  xy: 0, 0
+  size: 558, 431
+  orig: 558, 431
+  offset: 0, 0
+  index: -1
+
+head.png
+size: 558, 208
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+head
+  rotate: false
+  xy: 0, 0
+  size: 558, 208
+  orig: 558, 208
+  offset: 0, 0
+  index: -1
+
+weapon.png
+size: 166, 990
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  rotate: false
+  xy: 0, 0
+  size: 166, 990
+  orig: 166, 990
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,47 @@
+{
+  "roleId": 10025,
+  "template": "strategist",
+  "templateLabel": "谋士体型（袍服/羽扇，诸葛亮 10004 样品）",
+  "bones": 16,
+  "slots": [
+    {
+      "name": "lower",
+      "bone": "hip",
+      "piece": "lower",
+      "w": 224,
+      "h": 200,
+      "ay": -50
+    },
+    {
+      "name": "torso",
+      "bone": "torso",
+      "piece": "torso",
+      "w": 224,
+      "h": 170,
+      "ay": 70
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "piece": "head",
+      "w": 224,
+      "h": 82,
+      "ay": 75
+    },
+    {
+      "name": "weapon",
+      "bone": "weapon",
+      "piece": "weapon",
+      "w": 23,
+      "h": 96,
+      "ay": 19.2
+    }
+  ],
+  "animations": [
+    "idle",
+    "attack",
+    "skill",
+    "hit"
+  ],
+  "builtAt": "2026-11-30T01:36:09.454Z"
+}

@@ -21,7 +21,20 @@ SLICES = {
     'torso': (0.14, 0.56),
     'lower': (0.50, 1.00),
 }
-WEAPON_TARGET_H = {'10001': 240, '10004': 96}  # 骨架单位：青龙偃月刀长柄 / 羽扇短
+# 骨架单位：长柄兵器 240（青龙偃月刀/丈八蛇矛），短柄羽扇 96（白羽扇/暗紫羽扇）。
+# 量产角色未在表里登记时按 role.json 职业推导：WARRIOR/GUARD 长兵，STRATEGIST/SUPPORT 短器。
+WEAPON_TARGET_H = {'10001': 240, '10002': 240, '10004': 96, '10007': 96}
+
+
+def weapon_target_height(role_id):
+    key = str(role_id)
+    if key in WEAPON_TARGET_H:
+        return WEAPON_TARGET_H[key]
+    with open(os.path.join(ROOT, 'shared-config', 'role.json'), encoding='utf-8') as f:
+        role = next((r for r in json.load(f)['rows'] if r['id'] == int(role_id)), None)
+    if role is None:
+        raise KeyError('role.json 里找不到 ' + key)
+    return 240 if role.get('profession') in ('WARRIOR', 'GUARD') else 96
 
 
 def alpha_from_white(img):
@@ -111,7 +124,7 @@ def cut_role(role_id):
     manifest['weapon'] = {
         'piece': 'weapon.png',
         'bboxPx': list(wb),
-        'targetHeightUnits': WEAPON_TARGET_H[str(role_id)],
+        'targetHeightUnits': weapon_target_height(role_id),
         'aspect': round(wcrop.width / wcrop.height, 4),
     }
     print(f'[slice] {role_id}/weapon {wcrop.size}')

@@ -147,6 +147,27 @@ class CommercialIntegrationTest {
     }
 
     @Test
+    @DisplayName("商品列表下发 descTerm（18801+ 权益文案词条，波 4 联调）")
+    void productsExposeDescTerm() {
+        commercial.setPaymentEnabledOverride(true);
+        long playerId = newInitializedPlayer();
+
+        Map<String, Object> list = commercial.products(playerId);
+        List<?> items = (List<?>) list.get("items");
+        Map<?, ?> firstRecharge = items.stream()
+                .map((Object o) -> (Map<?, ?>) o)
+                .filter((Map<?, ?> m) -> intOf(m.get("id")) == PRODUCT_FIRST_RECHARGE)
+                .findFirst().orElseThrow();
+        Map<?, ?> vip = items.stream()
+                .map((Object o) -> (Map<?, ?>) o)
+                .filter((Map<?, ?> m) -> intOf(m.get("id")) == PRODUCT_VIP)
+                .findFirst().orElseThrow();
+
+        assertEquals(18808, intOf(firstRecharge.get("descTerm")), "首充文案词条必须下发");
+        assertEquals(18801, intOf(vip.get("descTerm")), "VIP1 权益文案词条必须下发");
+    }
+
+    @Test
     @DisplayName("同一个 rid 重放下单：同一份结果、只落一个订单")
     void sameRidReplaysSameOrder() {
         commercial.setPaymentEnabledOverride(true);
