@@ -37,6 +37,8 @@ export class ChatView {
     private connectedAtOpen = false;
     /** 推送触发的重绘合并：连续多条推送只刷新一次（整表重绘走 history 单一来源）。 */
     private repaintTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 刷新序号：并发刷新时只有最后一次的数据允许上屏，旧响应不盖新数据。 */
+    private refreshSeq = 0;
 
     constructor(private readonly root: Node) {}
 
@@ -111,6 +113,7 @@ export class ChatView {
     }
 
     private async refreshList(list: Node): Promise<void> {
+        const seq = ++this.refreshSeq;
         let items: ChatMessage[];
         let source = '';
         try {
@@ -123,7 +126,7 @@ export class ChatView {
             }
             return;
         }
-        if (!list.isValid) { return; }
+        if (!list.isValid || seq !== this.refreshSeq) { return; }
         clear(list);
         label(list, `最近 ${items.length} 条 · ${source === 'redis' ? 'Redis 历史' : '库'} · 实时推送`,
             14, Palette.dim, 0, 260);

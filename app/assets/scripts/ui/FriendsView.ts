@@ -22,6 +22,8 @@ export class FriendsView {
     private connectedAtOpen = false;
     /** 推送触发的刷新合并：连续多条推送只重拉一次。 */
     private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 刷新序号：并发刷新时只有最后一次的数据允许上屏，旧响应不盖新数据。 */
+    private refreshSeq = 0;
 
     constructor(private readonly root: Node) {}
 
@@ -71,6 +73,7 @@ export class FriendsView {
     }
 
     private async refresh(): Promise<void> {
+        const seq = ++this.refreshSeq;
         clear(this.root);
         label(this.root, '好友', 30, Palette.gold, 0, 400);
         let list: { friends: FriendInfo[]; maxCount: number };
@@ -83,6 +86,7 @@ export class FriendsView {
             label(this.root, `读取好友失败：${(e as Error).message}`, 20, Palette.accent, 0, 0);
             return;
         }
+        if (seq !== this.refreshSeq) { return; }
         const friends = list.friends ?? [];
 
         label(this.root, `好友 ${friends.length}/${list.maxCount}`, 24, Palette.gold, -200, 340);
