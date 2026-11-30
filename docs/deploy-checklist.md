@@ -15,6 +15,10 @@
 
 - [ ] 备份：`cp -r /srv/sanguo/app/shared-config /srv/sanguo/app/shared-config.bak-<旧版本号>`；jar 同理；
 - [ ] 上传 jar + shared-config（scp）；
+- [ ] **容器时区必须是 Asia/Shanghai**（compose `environment` 里 `TZ: Asia/Shanghai` + `JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Shanghai`）——
+  2026-12-01 实测：容器默认 UTC 而 JDBC `serverTimezone=Asia/Shanghai`，活动窗口 `00:00+08:00` 被存成 `08:00`，
+  签到活动 state=0「未开始」要晚 8 小时才开。所有时间窗功能（活动/签到切天/每日任务周期）都受影响。
+  重建容器后 `docker exec sanguo-game-server date` 必须显示 CST；
 - [ ] **`.env` 注入两个新变量**（首次/变更时）：
   - `GAME_OPS_TOKEN=<随机长串>`——运营令牌，`/api/mail/send` 需要它，未配置=发信关闭；
   - `REDIS_PASSWORD` 已在（Redis 部署时加过）；
@@ -27,7 +31,7 @@
 
 - [ ] **敏感词库 `shared-config/dict/sensitive-words.txt`**（225 条真词，wave5b）跟着 config 目录走——只换 jar 不换 config，聊天拦截还是旧词库；
 - [ ] **`GAME_OPS_TOKEN`**：未配置 = 发信与模拟发货关闭（默认安全）；GM 角色鉴权上线前它是唯一的运营鉴权；
-- [ ] **活动模板 `activity-template.json`**：SIGNIN / 累充 / 兑换三行 `enabled=0`，**保持 0**——SIGNIN 要等签到合并适配分支落地后才翻 1，提前翻会让玩家在活动页和签到面板各领一份。
+- [ ] **活动模板 `activity-template.json`**：SIGNIN 已随波 6 翻 `enabled=1`（签到合并落地，窗口 `SIGNIN_202612` 从 2026-12-01 起）；累充 / 兑换保持 0。**发布前核对一次** `SELECT COUNT(*) FROM activity_signin_record;`——预期 0（生产从未开过活动版签到，迁移是 no-op）；若非 0，按 `wave5-signin-merge-plan.md` §3.2 折叠规则单独处理，不要裸奔上线。
 
 ## 3. 部署后（必做，否则热榜是空的）
 
