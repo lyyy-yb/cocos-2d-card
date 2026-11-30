@@ -45,7 +45,12 @@ import org.springframework.transaction.annotation.Transactional;
  * 有行且 makeup=1 = 补签，有行且 makeup=0 = 正常签到，没有行 = 漏签——
  * 光看 {@code signin_record} 的 {@code sign_days} 分不出这三者。
  *
- * <p><b>两套口径并存，各司其职</b>（本轮明确写死，别处不要另立一套）：
+ * <p><b>签到发奖的唯一权威</b>（波 5 签到合并）：活动页的 SIGNIN（活动框架的
+ * {@code SigninTemplate}）不再独立发奖，describe / claim 都委托到本类——
+ * 同一玩家同一天在面板和活动页只能领到一份，判重、连签、补签只有这里一套口径。
+ * 面板与每日任务的分工见下，这条合并不改它们任何一个的语义。
+ *
+ * <p><b>两套时间口径并存，各司其职</b>（本轮明确写死，别处不要另立一套）：
  * <ul>
  *   <li><b>签到面板 = 自然日历</b>：{@code period} 列是自然月 {@code yyyy-MM}，
  *       「今天签没签」按自然日判（{@link #signedToday}）。玩家的心智是「今天签了没」，
@@ -104,6 +109,19 @@ public class SigninService {
     /** 一轮的天数 = 表里的行数。 */
     public int cycleDays() {
         return def.rows().size();
+    }
+
+    /**
+     * 周期档位定义（只读快照）：第几天 → 词条 / dropId / 补签价。
+     *
+     * <p>活动页的签到适配层（{@code SigninTemplate}）用同一份档位定义渲染，
+     * 保证「活动页显示的奖励」与「面板实际发的奖励」来自同一张权威表——
+     * 波 5 签到合并后活动页不再有自己的 {@code params.days} 档位口径。
+     *
+     * @return 一轮里全部档位（day 1..N 连续，构造时已校验）
+     */
+    public List<SigninDef.Day> days() {
+        return def.rows();
     }
 
     /**
