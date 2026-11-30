@@ -41,6 +41,8 @@ import com.game.wave1.tower.TowerService;
 import com.game.wave1.worldboss.WorldBossDef;
 import com.game.wave1.worldboss.WorldBossService;
 import com.game.wave2.mail.AnnouncementService;
+import com.game.wave5.ChatService;
+import com.game.wave5.FriendService;
 import com.game.wave2.mail.MailDef;
 import com.game.wave2.mail.MailService;
 import com.google.protobuf.ByteString;
@@ -125,6 +127,13 @@ public class WsCommandRouter {
     private final SigninService signin;
     private final ActivityBoxService activityBoxes;
 
+    /**
+     * 波 5 社交（聊天 / 好友）：与邮件公告同一个口径——业务全在 service 层，
+     * WS 与 REST 共用同一套逻辑，不复制第二份规则。
+     */
+    private final ChatService chat;
+    private final FriendService friends;
+
     public WsCommandRouter(AuthService auth, ServerService servers, BattleService battle,
                           BattleReportService battleReports,
                           CardService cards, GachaService gacha, IdleService idle,
@@ -136,7 +145,8 @@ public class WsCommandRouter {
                           DungeonService dungeon, TowerService tower,
                           WorldBossService worldBoss, DailyTaskService dailyTasks,
                           AchievementService achievements, SigninService signin,
-                          ActivityBoxService activityBoxes) {
+                          ActivityBoxService activityBoxes,
+                          ChatService chat, FriendService friends) {
         this.auth = auth;
         this.servers = servers;
         this.battle = battle;
@@ -162,6 +172,8 @@ public class WsCommandRouter {
         this.achievements = achievements;
         this.signin = signin;
         this.activityBoxes = activityBoxes;
+        this.chat = chat;
+        this.friends = friends;
     }
 
 
@@ -214,6 +226,16 @@ public class WsCommandRouter {
                 case MailDef.ANNOUNCEMENT_LIST ->
                         reply(req, announcementList(serverId(session)));
                 case MailDef.MAIL_SEND -> reply(req, mailSend(playerId, serverId(session), req));
+
+                // ---- 波 5：聊天与好友（1270~1284）。
+                //      与邮件公告同一个口径：业务全在 service 层，WS 与 REST 共用同一套逻辑。
+                case WsCmd.CHAT_SEND -> reply(req, chatSend(playerId, serverId(session), req));
+                case WsCmd.CHAT_HISTORY -> reply(req, chatHistory(playerId, serverId(session), req));
+                case WsCmd.FRIEND_LIST -> reply(req, friendList(playerId));
+                case WsCmd.FRIEND_REQUESTS -> reply(req, friendRequests(playerId));
+                case WsCmd.FRIEND_REQUEST -> reply(req, friendRequest(playerId, serverId(session), req));
+                case WsCmd.FRIEND_AGREE -> reply(req, friendAgree(playerId, req));
+                case WsCmd.FRIEND_REJECT -> reply(req, friendReject(playerId, req));
 
                 // ---- 波 1：副本 / 试炼塔 / 世界 Boss / 每日任务 / 成就 / 签到 / 活跃度宝箱（1110~1171）。
                 //      与邮件公告同一个口径：业务全在 service 层，WS 与 REST 共用同一套逻辑，
@@ -1682,6 +1704,182 @@ public class WsCommandRouter {
      */
     private static String ridOf(String bodyRid, Frame req) {
         return bodyRid == null || bodyRid.isBlank() ? req.getRid() : bodyRid.trim();
+    }
+
+    // ---------------------------------------------------------------- 波 5：聊天与好友
+
+    /** 发消息（cmd 1270）。不带 rid：发言不是资产变动，防重发靠冷却 + 每分钟上限。 */
+    private Message chatSend(long playerId, long serverId, Frame req) {
+        net.Social.ChatSendRequest body = parse(req, net.Social.ChatSendRequest::parseFrom);
+        ChatService.SendResult r = chat.send(playerId, serverId,
+                body.getChannel().isBlank() ? "WORLD" : body.getChannel(),
+                body.getContent(),
+                body.getTargetPlayerId() > 0 ? body.getTargetPlayerId() : null);
+        return net.Social.ChatSendResponse.newBuilder()
+                .setSeq(longOf(r.message().get("seq")))
+                .setPlayerId(longOf(r.message().get("playerId")))
+                .setPlayerName(str(r.message().get("playerName")))
+                .setChannel(str(r.message().get("channel")))
+                .setContent(str(r.message().get("content")))
+                .setCreatedAt(str(r.message().get("createdAt")))
+                .setDelivered(r.receivers().size())
+                .build();
+    }
+
+    /** 聊天历史（cmd 1271）。 */
+    private Message chatHistory(long playerId, long serverId, Frame req) {
+        net.Social.ChatHistoryRequest body = parse(req, net.Social.ChatHistoryRequest::parseFrom);
+        int limit = Math.min(Math.max(body.getLimit(), 1), 50);
+        Map<String, Object> data = chat.history(playerId, serverId,
+                body.getChannel().isBlank() ? "WORLD" : body.getChannel(), limit,
+                body.getTargetPlayerId() > 0 ? body.getTargetPlayerId() : null);
+        net.Social.ChatHistoryResponse.Builder b = net.Social.ChatHistoryResponse.newBuilder()
+                .setSource(str(data.get("source")));
+        Object items = data.get("items");
+        if (items instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof Map<?, ?> m) {
+                    b.addItems(chatItem(m));
+                }
+            }
+        }
+        return b.build();
+    }
+
+    private net.Social.ChatItem chatItem(Map<?, ?> m) {
+        return net.Social.ChatItem.newBuilder()
+                .setSeq(longOf(m.get("seq")))
+                .setPlayerId(longOf(m.get("playerId")))
+                .setPlayerName(str(m.get("playerName")))
+                .setChannel(str(m.get("channel")))
+                .setContent(str(m.get("content")))
+                .setCreatedAt(str(m.get("createdAt")))
+                .build();
+    }
+
+    /** 好友列表（cmd 1280）。 */
+    private Message friendList(long playerId) {
+        Map<String, Object> data = friends.list(playerId);
+        net.Social.FriendListResponse.Builder b = net.Social.FriendListResponse.newBuilder()
+                .setMaxCount(intOf(data.get("maxCount")));
+        Object list = data.get("friends");
+        if (list instanceof List<?> items) {
+            for (Object o : items) {
+                if (o instanceof Map<?, ?> m) {
+                    b.addFriends(friendItem(m));
+                }
+            }
+        }
+        return b.build();
+    }
+
+    /** 收到的申请（cmd 1281）。 */
+    private Message friendRequests(long playerId) {
+        Map<String, Object> data = friends.requests(playerId);
+        net.Social.FriendRequestsResponse.Builder b = net.Social.FriendRequestsResponse.newBuilder();
+        Object list = data.get("items");
+        if (list instanceof List<?> items) {
+            for (Object o : items) {
+                if (o instanceof Map<?, ?> m) {
+                    b.addItems(friendItem(m));
+                }
+            }
+        }
+        return b.build();
+    }
+
+    private net.Social.FriendItem friendItem(Map<?, ?> m) {
+        return net.Social.FriendItem.newBuilder()
+                .setPlayerId(longOf(m.get("playerId")))
+                .setName(str(m.get("name")))
+                .build();
+    }
+
+    /** 申请加好友（cmd 1282）。rid 必填：同 rid 重放不产生第二条申请。 */
+    private Message friendRequest(long playerId, long serverId, Frame req) {
+        net.Social.FriendRequestRequest body = parse(req, net.Social.FriendRequestRequest::parseFrom);
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        return withIdempotency(rid, "friend.request", playerId,
+                () -> {
+                    Map<String, Object> data = friends.request(playerId, serverId, body.getTargetPlayerId());
+                    return net.Social.FriendRequestResponse.newBuilder()
+                            .setTargetId(longOf(data.get("targetId")))
+                            .setName(str(data.get("name")))
+                            .build();
+                },
+                bytes -> net.Social.FriendRequestResponse.parseFrom(bytes));
+    }
+
+    /** 同意申请（cmd 1283）。 */
+    private Message friendAgree(long playerId, Frame req) {
+        net.Social.FriendAgreeRequest body = parse(req, net.Social.FriendAgreeRequest::parseFrom);
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        return withIdempotency(rid, "friend.agree", playerId,
+                () -> {
+                    Map<String, Object> data = friends.agree(playerId, body.getPlayerId());
+                    return net.Social.FriendAgreeResponse.newBuilder()
+                            .setPlayerId(longOf(data.get("playerId")))
+                            .setName(str(data.get("name")))
+                            .build();
+                },
+                bytes -> net.Social.FriendAgreeResponse.parseFrom(bytes));
+    }
+
+    /** 拒绝申请（cmd 1284）。 */
+    private Message friendReject(long playerId, Frame req) {
+        net.Social.FriendRejectRequest body = parse(req, net.Social.FriendRejectRequest::parseFrom);
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        return withIdempotency(rid, "friend.reject", playerId,
+                () -> {
+                    friends.reject(playerId, body.getPlayerId());
+                    return net.Social.FriendRejectResponse.newBuilder()
+                            .setPlayerId(body.getPlayerId())
+                            .build();
+                },
+                bytes -> net.Social.FriendRejectResponse.parseFrom(bytes));
+    }
+
+    /**
+     * WS 幂等包装：同 rid 重放同一份响应。
+     *
+     * <p>缓存存的是 protobuf 字节（Base64）——WS 的响应体是二进制，不是 JSON。
+     * <p>失败要 release：否则那个 rid 被永久占住，客户端再也重试不了。
+     */
+    private Message withIdempotency(String rid, String endpoint, long playerId,
+                                    java.util.function.Supplier<Message> action,
+                                    ProtoParser parseBack) {
+        IdempotentService.Claim claim = idem.claim(rid, endpoint, playerId);
+        if (!claim.fresh()) {
+            String cached = claim.cachedResponse();
+            if (cached == null) {
+                throw new com.game.common.BizException(ErrorCode.BIZ_ERROR, "请求正在处理中，请稍后重试");
+            }
+            try {
+                return parseBack.parse(Base64.getDecoder().decode(cached));
+            } catch (Exception e) {
+                throw new com.game.common.BizException(ErrorCode.BIZ_ERROR, "幂等缓存解码失败");
+            }
+        }
+        try {
+            Message response = action.get();
+            idem.complete(rid, endpoint, playerId,
+                    Base64.getEncoder().encodeToString(response.toByteArray()));
+            return response;
+        } catch (RuntimeException e) {
+            idem.release(rid, endpoint, playerId);
+            throw e;
+        }
+    }
+
+    /**
+     * 幂等缓存里的 protobuf 字节 → 消息。
+     *
+     * <p>单独一个接口而不是 {@code Function<byte[], Message>}：
+     * {@code parseFrom} 抛的是受检异常，{@code Function.apply} 不允许抛——
+     * 用 lambda 直接包会在编译期就红。
+     */
+    private interface ProtoParser {
+        Message parse(byte[] bytes) throws Exception;
     }
 
     // ---------------------------------------------------------------- 帧工具

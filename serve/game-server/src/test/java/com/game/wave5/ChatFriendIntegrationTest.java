@@ -197,7 +197,7 @@ class ChatFriendIntegrationTest {
         friends.request(a, 1L, b);
         friends.agree(b, a);
         chat.send(a, 1L, "PRIVATE", "在吗", b);
-        var history = chat.history(1L, a, "PRIVATE", 50, b);
+        var history = chat.history(a, 1L, "PRIVATE", 50, b);
         assertTrue(((java.util.List<?>) history.get("items")).size() >= 1, "好友私聊落库后历史可读");
 
         // C 陌生人私聊 → 拒（N17）
@@ -242,7 +242,7 @@ class ChatFriendIntegrationTest {
         b = player("b6");
         var r = chat.send(a, 1L, "WORLD", "世界频道第一条", null);
         assertNotNull(r.message().get("seq"), "消息要落库拿到 seq");
-        var hist = chat.history(1L, a, "WORLD", 50, null);
+        var hist = chat.history(a, 1L, "WORLD", 50, null);
         assertTrue(((java.util.List<?>) hist.get("items")).stream()
                 .anyMatch(m -> "世界频道第一条".equals(((Map<?, ?>) m).get("content"))),
                 "历史里要有刚发的消息（离线玩家上线后从历史读）");

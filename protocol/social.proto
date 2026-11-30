@@ -1,0 +1,106 @@
+// social.proto
+//
+// 社交（聊天 / 好友）的 WS 请求与响应（波 5b 迁移）。
+// 号段：聊天 1270~1279（WsCmd.CHAT_BASE）、好友 1280~1289（WsCmd.FRIEND_BASE）。
+// 契约见 doc/contracts/schema-chat-friends.md §5。
+//
+// 硬性规则同其它 proto：禁用 map 字段；字段号不许改（改一个字段号两端就再也对不上）。
+// 推送（10030~10033）在 push.proto 里，不在这里。
+syntax = "proto3";
+// proto 包与其它文件一致写 net：Java 侧的外层类名取自文件名（Social），
+// 所以消息的 Java 全名是 net.Social.XxxRequest（外层类 Social + 嵌套消息）。
+package net;
+
+// ---------------------------------------------------------------- 聊天 1270~1279
+
+// 对应 REST：POST /api/chat/send（cmd=1270）。**不带 rid**：发言不是资产变动，
+// 防重发靠冷却 + 每分钟上限（契约 C5）。
+message ChatSendRequest {
+  string channel = 1;         // WORLD / PRIVATE
+  string content = 2;
+  int64 target_player_id = 3;  // PRIVATE 必填
+}
+
+message ChatSendResponse {
+  int64 seq = 1;              // 消息 id（客户端按它排序去重）
+  int64 player_id = 2;
+  string player_name = 3;
+  string channel = 4;
+  string content = 5;
+  string created_at = 6;
+  int32 delivered = 7;         // 实际送达的在线玩家数（过滤后真送到的）
+}
+
+// 对应 REST：GET /api/chat/history（cmd=1271）
+message ChatHistoryRequest {
+  string channel = 1;
+  int32 limit = 2;
+  int64 target_player_id = 3;   // PRIVATE 必填
+}
+
+message ChatHistoryResponse {
+  repeated ChatItem items = 1;
+  string source = 2;            // redis / db：历史来自缓存还是回表
+}
+
+message ChatItem {
+  int64 seq = 1;
+  int64 player_id = 2;
+  string player_name = 3;
+  string channel = 4;
+  string content = 5;
+  string created_at = 6;
+}
+
+// ---------------------------------------------------------------- 好友 1280~1289
+
+message FriendListRequest {}
+
+message FriendListResponse {
+  repeated FriendItem friends = 1;
+  int32 max_count = 2;
+}
+
+message FriendItem {
+  int64 player_id = 1;
+  string name = 2;
+}
+
+// 收到的申请（cmd=1281）
+message FriendRequestsRequest {}
+
+message FriendRequestsResponse {
+  repeated FriendItem items = 1;
+}
+
+// 申请加好友（cmd=1282）。rid 必填：同 rid 重放不产生第二条申请。
+message FriendRequestRequest {
+  string rid = 1;
+  int64 target_player_id = 2;
+}
+
+message FriendRequestResponse {
+  int64 target_id = 1;
+  string name = 2;
+}
+
+// 同意申请（cmd=1283）
+message FriendAgreeRequest {
+  string rid = 1;
+  int64 player_id = 2;          // 申请人
+}
+
+message FriendAgreeResponse {
+  int64 player_id = 1;
+  string name = 2;
+}
+
+// 拒绝申请（cmd=1284）
+message FriendRejectRequest {
+  string rid = 1;
+  int64 player_id = 2;
+}
+
+message FriendRejectResponse {
+  int64 player_id = 1;
+}

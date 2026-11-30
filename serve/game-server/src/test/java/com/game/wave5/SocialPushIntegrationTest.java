@@ -212,7 +212,7 @@ class SocialPushIntegrationTest {
         assertEquals(0, sb.pushed.size(), "拉黑方不该收到对方的消息");
         assertEquals(0, sa.pushed.size(), "发送者自己也不收广播");
         // 但消息确实落库了（历史是真相，推送只是快了一步）
-        var hist = chat.history(1L, a, "WORLD", 50, null);
+        var hist = chat.history(a, 1L, "WORLD", 50, null);
         assertTrue(((List<?>) hist.get("items")).stream()
                 .anyMatch(m -> "你收不到这条".equals(((Map<?, ?>) m).get("content"))),
                 "消息要照常落库——拉黑只是不看，不是没发");
@@ -256,7 +256,7 @@ class SocialPushIntegrationTest {
         var r = chat.send(a, 1L, "WORLD", "这条推送会失败", null);
 
         assertNotNull(r.message().get("seq"), "推送失败不能把发消息变成失败");
-        var hist = chat.history(1L, a, "WORLD", 50, null);
+        var hist = chat.history(a, 1L, "WORLD", 50, null);
         assertTrue(((List<?>) hist.get("items")).stream()
                 .anyMatch(m -> "这条推送会失败".equals(((Map<?, ?>) m).get("content"))),
                 "消息仍然要落库");

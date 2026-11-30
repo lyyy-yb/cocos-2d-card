@@ -179,7 +179,14 @@ public class ChatService {
     }
 
     /** 历史：WORLD 走 Redis（挂了降级查库）；PRIVATE 走会话 key。 */
-    public Map<String, Object> history(long serverId, long playerId, String channel, int limit, Long targetPlayerId) {
+    /**
+     * <p><b>2026-11-30 修参数顺序</b>：原来签名是 {@code (serverId, playerId, ...)}，
+     * 而三个调用点（REST 的 history / private、WS 的 cmd 1271）都按 {@code (playerId, serverId)} 传——
+     * 于是「server_id = 玩家 id」去查，**聊天历史永远是空的**。
+     * 现在统一成 {@code (playerId, serverId, ...)}，与 {@link #send} 和
+     * {@code FriendService.request} 的顺序一致，调用点不用动。
+     */
+    public Map<String, Object> history(long playerId, long serverId, String channel, int limit, Long targetPlayerId) {
         String scopeKey = "WORLD".equals(channel)
                 ? "chat:hist:" + serverId + ":WORLD"
                 : "chat:hist:p" + Math.min(playerId, targetPlayerId == null ? playerId : targetPlayerId)
