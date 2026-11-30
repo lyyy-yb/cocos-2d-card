@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T08:44:42.368Z",
+  "generatedAt": "2026-11-30T12:10:00.974Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "8fe5095",
+  "baselineCommit": "1f073b5",
   "baselineRef": "main",
   "configVersion": "0.20.0",
   "files": [
@@ -119,10 +119,10 @@
     {
       "kind": "proto",
       "path": "protocol/push.proto",
-      "sha256": "bfe3116e7df97561b5907d51be41a242e3080d03c54c4577c356383bc23f3a53",
-      "bytes": 875,
+      "sha256": "a28da22efef0ae61583a7a1db412d09f831bc5bee6ff0becef95056ebbd543c6",
+      "bytes": 2429,
       "snapshot": "lab/contracts/proto-snapshot/push.proto",
-      "snapshotSha256": "bfe3116e7df97561b5907d51be41a242e3080d03c54c4577c356383bc23f3a53",
+      "snapshotSha256": "a28da22efef0ae61583a7a1db412d09f831bc5bee6ff0becef95056ebbd543c6",
       "snapshotMatches": true
     },
     {
@@ -130,6 +130,12 @@
       "path": "protocol/rank.proto",
       "sha256": "7f2e44a679def68836f8b169eaf8a3a3fd7c26becff5a028e2c1250b5bd9cdfe",
       "bytes": 2890
+    },
+    {
+      "kind": "proto",
+      "path": "protocol/social.proto",
+      "sha256": "fb348e72ce3ce4b3fe1cc94775ad1fa59839e3f7109e9af1106e75b693ae0abb",
+      "bytes": 3420
     },
     {
       "kind": "proto",
@@ -200,8 +206,8 @@
     {
       "kind": "version",
       "path": "shared-config/version.json",
-      "sha256": "4d1cd9febd08631decdc73f9b4fc22008b5bc03ecfe86a117feeb92c2ade8990",
-      "bytes": 3494
+      "sha256": "bc6dbad838f9232d481408a08852f1674b999ba079462238f87b07a82291c0c2",
+      "bytes": 3628
     }
   ]
 }

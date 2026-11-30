@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-11-30T09:40:40.447Z",
+  "checkedAt": "2026-11-30T12:09:28.217Z",
   "ok": true,
   "candidate": {
-    "commit": "fb612a52bb8e30314af9fc756ce5656ffe046e38",
-    "branch": "2c-wave5b",
+    "commit": "c520f0dcaf0ed2b91325d7428adb46fa57cc270c",
+    "branch": "main",
     "configVersion": "0.20.0",
     "clientVersion": "0.16.0",
     "sqlVersion": 26
@@ -12,32 +12,32 @@
   "gateSummary": [
     {
       "name": "snapshot-check",
-      "ok": true,
-      "checkedAt": "2026-11-30T08:44:42.578Z",
+      "ok": false,
+      "checkedAt": "2026-11-30T11:54:38.109Z",
       "missing": false
     },
     {
       "name": "checksum",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.331Z",
+      "checkedAt": "2026-11-30T12:09:27.334Z",
       "missing": false
     },
     {
       "name": "negative",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.503Z",
+      "checkedAt": "2026-11-30T12:09:27.468Z",
       "missing": false
     },
     {
       "name": "parity",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:39.877Z",
+      "checkedAt": "2026-11-30T12:09:27.746Z",
       "missing": false
     },
     {
       "name": "replay",
       "ok": true,
-      "checkedAt": "2026-11-30T09:40:40.042Z",
+      "checkedAt": "2026-11-30T12:09:27.879Z",
       "missing": false
     },
     {
