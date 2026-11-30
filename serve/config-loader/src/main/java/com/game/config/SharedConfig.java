@@ -37,6 +37,7 @@ public final class SharedConfig {
     private final Map<Integer, EquipSetDef> equipSets;
     /** 装备强化档位表（波 4，可选表）。 */
     private final Map<Integer, EquipEnhanceDef> equipEnhance;
+    private final Map<Integer, EquipDecomposeDef> equipDecompose;
     private final Map<Integer, GachaDef> gachas;
     private final Map<Integer, TaskDef> tasks;
     private final Map<Integer, GuideDef> guides;
@@ -150,7 +151,7 @@ public final class SharedConfig {
                  Map<String, ItemDef> items) {
         this(version, persons, roles, skills, buffs, terms, consts, camps,
                 chapters, stages, drops, gachas, tasks, guides, items,
-                Map.of(), Map.of(), Map.of());
+                Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     /**
@@ -175,7 +176,8 @@ public final class SharedConfig {
                  Map<String, ItemDef> items,
                  Map<Integer, CardGrowthDef> cardGrowth,
                  Map<Integer, EquipSetDef> equipSets,
-                 Map<Integer, EquipEnhanceDef> equipEnhance) {
+                 Map<Integer, EquipEnhanceDef> equipEnhance,
+                 Map<Integer, EquipDecomposeDef> equipDecompose) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -192,6 +194,7 @@ public final class SharedConfig {
         this.cardGrowth = Collections.unmodifiableMap(new LinkedHashMap<>(cardGrowth));
         this.equipSets = Collections.unmodifiableMap(new LinkedHashMap<>(equipSets));
         this.equipEnhance = Collections.unmodifiableMap(new LinkedHashMap<>(equipEnhance));
+        this.equipDecompose = Collections.unmodifiableMap(new LinkedHashMap<>(equipDecompose));
         this.gachas = Collections.unmodifiableMap(new LinkedHashMap<>(gachas));
         this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
         List<GuideDef> sortedGuides = new ArrayList<>(guides.values());
@@ -490,6 +493,11 @@ public final class SharedConfig {
     /** 装备强化档位表。key 是强化等级。 */
     public Map<Integer, EquipEnhanceDef> equipEnhance() {
         return equipEnhance;
+    }
+
+    /** 波 5：装备分解口径表（tier → 产出）。可选表，文件不在则空。 */
+    public Map<Integer, EquipDecomposeDef> equipDecompose() {
+        return equipDecompose;
     }
 
     /** 取道具；不存在返回空。 */

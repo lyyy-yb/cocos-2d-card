@@ -33,6 +33,11 @@ public class WsSessionRegistry {
     }
 
     /** 某玩家的全部在线连接。 */
+    /** 在线玩家 id 集合（聊天世界广播用：接收者候选）。 */
+    public java.util.Set<Long> playerIds() {
+        return java.util.Collections.unmodifiableSet(byPlayer.keySet());
+    }
+
     public Set<WebSocketSession> of(long playerId) {
         return byPlayer.getOrDefault(playerId, Set.of());
     }

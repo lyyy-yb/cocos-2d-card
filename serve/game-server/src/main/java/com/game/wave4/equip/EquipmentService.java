@@ -3,6 +3,7 @@ package com.game.wave4.equip;
 import com.game.biz.SettleService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.EquipDecomposeDef;
 import com.game.config.EquipEnhanceDef;
 import com.game.config.EquipSetDef;
 import com.game.config.ItemDef;
@@ -260,6 +261,67 @@ public class EquipmentService implements EquipmentBonusSource {
         out.put("attrs", statsOf(def, level + 1));
         out.put("balances", balances);
         return out;
+    }
+
+    /**
+     * 分解装备（波 5，口径表 equip-decompose-proposal.json）：
+     * 产出强化石 + 银两（按 tier），已强化再返 50% 的强化消耗；
+     * 已穿戴的必须先卸下；锁定语义本波没有（装备无锁定字段）。
+     * 分解即销毁实例（DELETE player_equip 行）——不可逆，前端要二次确认。
+     */
+    @Transactional
+    public Map<String, Object> decompose(long playerId, long equipUid, String rid) {
+        Map<String, Object> row = equipOf(playerId, equipUid);
+        ItemDef def = requireItem(row);
+        int tier = def.tier();
+        int enhanceLevel = intOf(row.get("enhance_level"));
+        if (row.get("card_uid") != null) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "已穿戴的装备要先卸下才能分解");
+        }
+        EquipDecomposeDef rule = config.equipDecompose().get(tier);
+        if (rule == null) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "缺少 " + tier + " 阶装备的分解口径（equip-decompose-proposal 表）");
+        }
+        List<SettleService.Change> changes = new ArrayList<>();
+        changes.add(new SettleService.Change(rule.stoneItemKey(), rule.stoneCount()));
+        long silver = rule.silver();
+        if (enhanceLevel > 0) {
+            // 已强化过的返还一部分强化消耗（口径：enhanceSilverRefundPct 万分比）
+            var enhanceCost = config.equipEnhance().values().stream()
+                    .filter(e -> e.level() == enhanceLevel).findFirst().orElse(null);
+            if (enhanceCost != null) {
+                silver += enhanceCost.silver() * rule.enhanceSilverRefundPct() / 10000;
+                if (enhanceCost.stoneCount() > 0) {
+                    long refundStones = enhanceCost.stoneCount() * rule.enhanceStoneRefundPct() / 10000;
+                    changes.add(new SettleService.Change(rule.stoneItemKey(), refundStones));
+                }
+            }
+        }
+        changes.add(new SettleService.Change(SettleService.SILVER, silver));
+        int deleted = jdbc.update("DELETE FROM player_equip WHERE equip_uid = ? AND player_id = ?",
+                equipUid, playerId);
+        if (deleted != 1) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "装备实例删除失败，请重试");
+        }
+        Map<String, Long> balances = settle.settle(playerId, changes, "equip_decompose", rid);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("equipUid", equipUid);
+        out.put("itemKey", def.key());
+        out.put("tier", tier);
+        long stonesBack = rule.stoneCount()
+                + (enhanceLevel > 0 ? enhanceStonesRefunded(rule, enhanceLevel) : 0);
+        out.put("gain", List.of(
+                Map.of("key", rule.stoneItemKey(), "count", stonesBack),
+                Map.of("key", SettleService.SILVER, "count", silver)));
+        out.put("balances", balances);
+        return out;
+    }
+
+    /** 已强化部分的强化石返还量（口径 pct 万分比，逐级累加的简化实现：只返最高一级的 pct 份）。 */
+    private long enhanceStonesRefunded(EquipDecomposeDef rule, int enhanceLevel) {
+        var cost = config.equipEnhance().values().stream()
+                .filter(e -> e.level() == enhanceLevel).findFirst().orElse(null);
+        return cost == null ? 0 : cost.stoneCount() * rule.enhanceStoneRefundPct() / 10000;
     }
 
     // ---------------------------------------------------------------- 内部
