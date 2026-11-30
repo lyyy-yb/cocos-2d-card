@@ -183,6 +183,8 @@ CREATE TABLE IF NOT EXISTS `friend_relation` (
 public static final int CHAT_BASE = 1270;
 /** 波 5 好友号段：1280~1289（申请 1280 / 同意 1281 / 拒绝 1282 / 删除 1283 / 拉黑 1284 / 列表 1285）。 */
 public static final int FRIEND_BASE = 1280;
+// 1286 = 收到的申请（只读，客户端好友页需要；契约首版未单列，波 5b 复核补位）
+// 1287~1289 保留：解除拉黑 / 搜索 / 已发送申请，仍走 REST，未迁 WS
 ```
 
 - **只占号段、不实现**（与波 2/波 3/波 4 一致）：先实现 REST，

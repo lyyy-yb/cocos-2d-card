@@ -227,15 +227,17 @@ public class WsCommandRouter {
                         reply(req, announcementList(serverId(session)));
                 case MailDef.MAIL_SEND -> reply(req, mailSend(playerId, serverId(session), req));
 
-                // ---- 波 5：聊天与好友（1270~1284）。
+                // ---- 波 5：聊天与好友（1270~1286）。
                 //      与邮件公告同一个口径：业务全在 service 层，WS 与 REST 共用同一套逻辑。
                 case WsCmd.CHAT_SEND -> reply(req, chatSend(playerId, serverId(session), req));
                 case WsCmd.CHAT_HISTORY -> reply(req, chatHistory(playerId, serverId(session), req));
-                case WsCmd.FRIEND_LIST -> reply(req, friendList(playerId));
-                case WsCmd.FRIEND_REQUESTS -> reply(req, friendRequests(playerId));
                 case WsCmd.FRIEND_REQUEST -> reply(req, friendRequest(playerId, serverId(session), req));
                 case WsCmd.FRIEND_AGREE -> reply(req, friendAgree(playerId, req));
                 case WsCmd.FRIEND_REJECT -> reply(req, friendReject(playerId, req));
+                case WsCmd.FRIEND_REMOVE -> reply(req, friendRemove(playerId, req));
+                case WsCmd.FRIEND_BLOCK -> reply(req, friendBlock(playerId, req));
+                case WsCmd.FRIEND_LIST -> reply(req, friendList(playerId));
+                case WsCmd.FRIEND_REQUESTS -> reply(req, friendRequests(playerId));
 
                 // ---- 波 1：副本 / 试炼塔 / 世界 Boss / 每日任务 / 成就 / 签到 / 活跃度宝箱（1110~1171）。
                 //      与邮件公告同一个口径：业务全在 service 层，WS 与 REST 共用同一套逻辑，
@@ -1757,7 +1759,7 @@ public class WsCommandRouter {
                 .build();
     }
 
-    /** 好友列表（cmd 1280）。 */
+    /** 好友列表（cmd 1285）。 */
     private Message friendList(long playerId) {
         Map<String, Object> data = friends.list(playerId);
         net.Social.FriendListResponse.Builder b = net.Social.FriendListResponse.newBuilder()
@@ -1773,7 +1775,7 @@ public class WsCommandRouter {
         return b.build();
     }
 
-    /** 收到的申请（cmd 1281）。 */
+    /** 收到的申请（cmd 1286，契约补位）。 */
     private Message friendRequests(long playerId) {
         Map<String, Object> data = friends.requests(playerId);
         net.Social.FriendRequestsResponse.Builder b = net.Social.FriendRequestsResponse.newBuilder();
@@ -1795,7 +1797,7 @@ public class WsCommandRouter {
                 .build();
     }
 
-    /** 申请加好友（cmd 1282）。rid 必填：同 rid 重放不产生第二条申请。 */
+    /** 申请加好友（cmd 1280）。rid 必填：同 rid 重放不产生第二条申请。 */
     private Message friendRequest(long playerId, long serverId, Frame req) {
         net.Social.FriendRequestRequest body = parse(req, net.Social.FriendRequestRequest::parseFrom);
         String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
@@ -1810,7 +1812,7 @@ public class WsCommandRouter {
                 bytes -> net.Social.FriendRequestResponse.parseFrom(bytes));
     }
 
-    /** 同意申请（cmd 1283）。 */
+    /** 同意申请（cmd 1281）。 */
     private Message friendAgree(long playerId, Frame req) {
         net.Social.FriendAgreeRequest body = parse(req, net.Social.FriendAgreeRequest::parseFrom);
         String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
@@ -1825,7 +1827,7 @@ public class WsCommandRouter {
                 bytes -> net.Social.FriendAgreeResponse.parseFrom(bytes));
     }
 
-    /** 拒绝申请（cmd 1284）。 */
+    /** 拒绝申请（cmd 1282）。 */
     private Message friendReject(long playerId, Frame req) {
         net.Social.FriendRejectRequest body = parse(req, net.Social.FriendRejectRequest::parseFrom);
         String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
@@ -1837,6 +1839,34 @@ public class WsCommandRouter {
                             .build();
                 },
                 bytes -> net.Social.FriendRejectResponse.parseFrom(bytes));
+    }
+
+    /** 删除好友（cmd 1283）。rid 必填：同 rid 重放不会重复删（N15 双向删除）。 */
+    private Message friendRemove(long playerId, Frame req) {
+        net.Social.FriendRemoveRequest body = parse(req, net.Social.FriendRemoveRequest::parseFrom);
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        return withIdempotency(rid, "friend.remove", playerId,
+                () -> {
+                    friends.remove(playerId, body.getPlayerId());
+                    return net.Social.FriendRemoveResponse.newBuilder()
+                            .setPlayerId(body.getPlayerId())
+                            .build();
+                },
+                bytes -> net.Social.FriendRemoveResponse.parseFrom(bytes));
+    }
+
+    /** 拉黑（cmd 1284）。rid 必填：拉黑同时删除双向好友（契约 F3），重放不产生第二条 BLOCKED。 */
+    private Message friendBlock(long playerId, Frame req) {
+        net.Social.FriendBlockRequest body = parse(req, net.Social.FriendBlockRequest::parseFrom);
+        String rid = body.getRid().isBlank() ? req.getRid() : body.getRid().trim();
+        return withIdempotency(rid, "friend.block", playerId,
+                () -> {
+                    friends.block(playerId, body.getPlayerId());
+                    return net.Social.FriendBlockResponse.newBuilder()
+                            .setPlayerId(body.getPlayerId())
+                            .build();
+                },
+                bytes -> net.Social.FriendBlockResponse.parseFrom(bytes));
     }
 
     /**

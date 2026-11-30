@@ -66,14 +66,14 @@ message FriendItem {
   string name = 2;
 }
 
-// 收到的申请（cmd=1281）
+// 收到的申请（cmd=1286，补位）
 message FriendRequestsRequest {}
 
 message FriendRequestsResponse {
   repeated FriendItem items = 1;
 }
 
-// 申请加好友（cmd=1282）。rid 必填：同 rid 重放不产生第二条申请。
+// 申请加好友（cmd=1280）。rid 必填：同 rid 重放不产生第二条申请。
 message FriendRequestRequest {
   string rid = 1;
   int64 target_player_id = 2;
@@ -84,7 +84,7 @@ message FriendRequestResponse {
   string name = 2;
 }
 
-// 同意申请（cmd=1283）
+// 同意申请（cmd=1281）
 message FriendAgreeRequest {
   string rid = 1;
   int64 player_id = 2;          // 申请人
@@ -95,12 +95,32 @@ message FriendAgreeResponse {
   string name = 2;
 }
 
-// 拒绝申请（cmd=1284）
+// 拒绝申请（cmd=1282）
 message FriendRejectRequest {
   string rid = 1;
   int64 player_id = 2;
 }
 
 message FriendRejectResponse {
+  int64 player_id = 1;
+}
+
+// 删除好友（cmd=1283）。rid 必填：同 rid 重放不会重复删。
+message FriendRemoveRequest {
+  string rid = 1;
+  int64 player_id = 2;
+}
+
+message FriendRemoveResponse {
+  int64 player_id = 1;
+}
+
+// 拉黑（cmd=1284）。rid 必填：拉黑同时删除双向好友（契约 F3）。
+message FriendBlockRequest {
+  string rid = 1;
+  int64 player_id = 2;
+}
+
+message FriendBlockResponse {
   int64 player_id = 1;
 }

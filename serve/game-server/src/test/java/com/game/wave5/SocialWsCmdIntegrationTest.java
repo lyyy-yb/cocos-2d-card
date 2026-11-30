@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 聊天 / 好友的 WS cmd 迁移用例（波 5b）：cmd 1270~1284。
+ * 聊天 / 好友的 WS cmd 迁移用例（波 5b）：cmd 1270~1286（编号以契约为准）。
  *
  * <p>不打真实 WebSocket：直接调路由的 {@code handle(session, frame)}，
  * session 用假的（只带 playerId / serverId 两个属性）。
@@ -117,7 +117,7 @@ class SocialWsCmdIntegrationTest {
     }
 
     @Test
-    @DisplayName("cmd 1280~1284：好友列表 / 申请 / 同意，同 rid 重放幂等")
+    @DisplayName("cmd 1280~1286：申请 / 同意 / 列表 / 删除 / 拉黑，同 rid 重放幂等")
     void friendCommands() throws Exception {
         long a = player(1L);
         long b = player(1L);
@@ -135,7 +135,7 @@ class SocialWsCmdIntegrationTest {
                 .build().toByteArray();
         Frame req1 = router.handle(session(a), frame(WsCmd.FRIEND_REQUEST, reqBody, "rid-friend-req-1"));
         Frame req2 = router.handle(session(a), frame(WsCmd.FRIEND_REQUEST, reqBody, "rid-friend-req-1"));
-        assertEquals(0, req1.getCode(), "cmd 1282 要成功");
+        assertEquals(0, req1.getCode(), "cmd 1280 要成功");
         assertEquals(0, req2.getCode(), "同 rid 重放也要成功");
         assertEquals(net.Social.FriendRequestResponse.parseFrom(req1.getBody()).getTargetId(),
                 net.Social.FriendRequestResponse.parseFrom(req2.getBody()).getTargetId(),
@@ -151,12 +151,46 @@ class SocialWsCmdIntegrationTest {
                         .setRid("rid-friend-agree-1")
                         .setPlayerId(a)
                         .build().toByteArray(), "rid-friend-agree-1"));
-        assertEquals(0, agree.getCode(), "cmd 1283 要成功");
+        assertEquals(0, agree.getCode(), "cmd 1281 要成功");
 
         Frame list2 = router.handle(session(a), frame(WsCmd.FRIEND_LIST,
                 net.Social.FriendListRequest.newBuilder().build().toByteArray(), "rid-list-2"));
         assertEquals(1, net.Social.FriendListResponse.parseFrom(list2.getBody()).getFriendsCount(),
                 "同意后好友列表应有一条");
+
+        // 收到申请列表（cmd 1286）：B 在看 A 的申请时应有记录；同意后列表清空
+        Frame requests = router.handle(session(b), frame(WsCmd.FRIEND_REQUESTS,
+                net.Social.FriendRequestsRequest.newBuilder().build().toByteArray(), "rid-reqs-1"));
+        assertEquals(0, requests.getCode(), "cmd 1286 要成功");
+
+        // 删除好友（cmd 1283）：A 删 B，双方列表都清空
+        Frame remove = router.handle(session(a), frame(WsCmd.FRIEND_REMOVE,
+                net.Social.FriendRemoveRequest.newBuilder()
+                        .setRid("rid-friend-remove-1").setPlayerId(b)
+                        .build().toByteArray(), "rid-friend-remove-1"));
+        assertEquals(0, remove.getCode(), "cmd 1283 要成功");
+        Frame listAfterRemove = router.handle(session(a), frame(WsCmd.FRIEND_LIST,
+                net.Social.FriendListRequest.newBuilder().build().toByteArray(), "rid-list-3"));
+        assertEquals(0, net.Social.FriendListResponse.parseFrom(listAfterRemove.getBody()).getFriendsCount(),
+                "删除后好友列表应为空");
+
+        // 拉黑（cmd 1284）：写单向 BLOCKED；同 rid 重放不产生第二行
+        byte[] blockBody = net.Social.FriendBlockRequest.newBuilder()
+                .setRid("rid-friend-block-1").setPlayerId(b)
+                .build().toByteArray();
+        Frame block1 = router.handle(session(a), frame(WsCmd.FRIEND_BLOCK, blockBody, "rid-friend-block-1"));
+        Frame block2 = router.handle(session(a), frame(WsCmd.FRIEND_BLOCK, blockBody, "rid-friend-block-1"));
+        assertEquals(0, block1.getCode(), "cmd 1284 要成功");
+        assertEquals(0, block2.getCode(), "同 rid 重放也要成功");
+        Integer blocked = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM friend_relation WHERE player_id = ? AND target_id = ? AND state = 'BLOCKED'",
+                Integer.class, a, b);
+        assertEquals(1, blocked, "拉黑只应有一行 BLOCKED");
+        Integer accepted = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM friend_relation WHERE state = 'ACCEPTED' "
+                        + "AND ((player_id = ? AND target_id = ?) OR (player_id = ? AND target_id = ?))",
+                Integer.class, a, b, b, a);
+        assertEquals(0, accepted, "拉黑必须同时删掉双向好友（F3）");
     }
 
     // ------------------------------------------------------------ 辅助

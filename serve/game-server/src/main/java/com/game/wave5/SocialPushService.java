@@ -44,19 +44,32 @@ public class SocialPushService {
      * <p><b>为什么不能直接用 registry.playerIds()</b>：那是**全服**在线玩家，
      * 世界频道的广播范围是同服（契约 C2）——直接用会把 A 服的消息推给 B 服的玩家。
      *
-     * <p>大服上这会扫全服玩家表；真到那个量级得把「在线玩家集合」放进 Redis，
-     * 那是榜 / 推送的基建，不在本轮范围。
+     * <p><b>为什么从在线集合出发、而不是查「该服全部玩家再过滤」</b>（2026-11-30 复核改）：
+     * 世界频道是热路径，每发一条消息都 `SELECT id FROM player WHERE server_id = ?`
+     * 会把「该服注册玩家总数」全捞出来——大服上是几千行，且随注册量线性增长。
+     * 从在线集合（通常几百）出发做分批 `IN`，成本只跟在线人数走；空在线直接返回，不查库。
      */
     public List<Long> onlinePlayersOfServer(long serverId) {
-        List<Long> players = jdbc.queryForList(
-                "SELECT id FROM player WHERE server_id = ?", Long.class, serverId);
-        List<Long> online = new ArrayList<>();
-        for (Long pid : players) {
-            if (!registry.of(pid).isEmpty()) {
-                online.add(pid);
-            }
+        java.util.Set<Long> online = registry.playerIds();
+        if (online.isEmpty()) {
+            return List.of();
         }
-        return online;
+        List<Long> ids = new ArrayList<>(online);
+        List<Long> result = new ArrayList<>();
+        final int batch = 500;
+        for (int from = 0; from < ids.size(); from += batch) {
+            List<Long> chunk = ids.subList(from, Math.min(from + batch, ids.size()));
+            String marks = String.join(",", java.util.Collections.nCopies(chunk.size(), "?"));
+            Object[] args = new Object[chunk.size() + 1];
+            args[0] = serverId;
+            for (int i = 0; i < chunk.size(); i++) {
+                args[i + 1] = chunk.get(i);
+            }
+            result.addAll(jdbc.queryForList(
+                    "SELECT id FROM player WHERE server_id = ? AND id IN (" + marks + ")",
+                    Long.class, args));
+        }
+        return result;
     }
 
     /** 推给一个玩家的全部在线连接。 */

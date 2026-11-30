@@ -4,6 +4,8 @@ import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.SharedConfig;
 import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +22,8 @@ import java.util.Map;
  */
 @Service
 public class FriendService {
+
+    private static final Logger log = LoggerFactory.getLogger(FriendService.class);
 
     private final JdbcTemplate jdbc;
     private final ChatFriendRepo repo;
@@ -155,7 +159,8 @@ public class FriendService {
                             .setCreatedAt(now())
                             .build());
         } catch (Exception e) {
-            // 推不达不算丢：申请已落库，对方上线拉 requests 兜底
+            // 推不达不算丢：申请已落库，对方上线拉 requests 兜底。只记 WARN 不抛
+            log.warn("好友申请推送失败 from={} to={} {}", fromPlayerId, toPlayerId, e.toString());
         }
     }
 
@@ -170,7 +175,8 @@ public class FriendService {
                             .setCreatedAt(now())
                             .build());
         } catch (Exception e) {
-            // 推不达不算丢
+            // 推不达不算丢：结果已落库，列表接口是真相。只记 WARN 不抛
+            log.warn("好友结果推送失败 to={} result={} {}", toPlayerId, result, e.toString());
         }
     }
 

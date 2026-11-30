@@ -4,6 +4,8 @@ import com.game.biz.SensitiveWordService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.SharedConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,8 @@ import java.util.Set;
  */
 @Service
 public class ChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
     private final JdbcTemplate jdbc;
     private final ChatFriendRepo repo;
@@ -166,7 +170,10 @@ public class ChatService {
                                 .build());
             }
         } catch (Exception e) {
-            // 推不达不算丢：落库成功就算发出去了��
+            // 推不达不算丢：消息已落库，客户端重连后从 history 兜底。
+            // 只记 WARN 不抛：推送失败不该让「发消息」变成失败
+            //（SocialPushService 内部已按连接记日志，这里兜的是组装/编码异常）。
+            log.warn("聊天推送组装失败 channel={} receivers={} {}", channel, receiverIds.size(), e.toString());
         }
     }
 
