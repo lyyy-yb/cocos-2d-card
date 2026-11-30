@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
@@ -194,12 +195,16 @@ class SigninMergeIntegrationTest {
         assertEquals(coinAfterMakeup, settle.walletOf(p).get("coin"), "被拒的补签不能扣钱");
         assertEquals(1, countMakeupCostRows(p), "补签扣费流水仍然只能有一笔");
 
-        // 活动页领取「今天」（补签吃掉了第 1 档，现在是第 2 档）：只发奖，不再扣补签费
-        Map<String, Object> r = activity.claim(p, activityId, 2, rid("mk-3"));
-        assertEquals(Boolean.FALSE, r.get("makeup"), "活动页领取是今天这一档，不是补签");
+        // 活动页领取「今天这一档」（只发奖，不再扣补签费）。
+        // 月界注意（2026-12-01 集成实测翻车）：补签消耗的是「昨天的周期」的档位；
+        // 跨周期时今天的周期重新从第 1 档数起（面板口径：周期=自然月），
+        // 所以下一个可领档位读今天的 state，不写死 2。
+        int nextDay = ((Number) signin.state(p).get("cycleDay")).intValue();
+        Map<String, Object> r = activity.claim(p, activityId, nextDay, rid("mk-3"));
+        assertEquals(Boolean.FALSE, r.get("makeup"), "活动页领取是今天这一档，不止补签");
         assertEquals(0, ((Number) r.get("makeupCost")).intValue(), "活动页领取不扣补签费");
-        assertEquals(coinAfterMakeup + amountOf("coin", 9902), settle.walletOf(p).get("coin"),
-                "活动页领取只加第 2 档奖励，不再扣 50");
+        assertEquals(coinAfterMakeup + amountOf("coin", 9900 + nextDay), settle.walletOf(p).get("coin"),
+                "活动页领取只加第 " + nextDay + " 档奖励，不再扣 50");
         assertEquals(1, countMakeupCostRows(p), "全程补签扣费只能有一笔");
     }
 
@@ -242,14 +247,27 @@ class SigninMergeIntegrationTest {
         signin.makeup(p, rid("agree-3"));
         Map<String, Object> st2 = signin.state(p);
         assertEquals(Boolean.FALSE, st2.get("makeupAvailable"), "补过后不能再补");
-        assertEquals(2, ((Number) st2.get("signDays")).intValue(), "面板签 1 次 + 补签 1 次");
-        assertEquals(3, ((Number) st2.get("cycleDay")).intValue(), "档位推进到第 3 档");
+        // 月界注意（2026-12-01 集成实测翻车）：补签记在「昨天的周期」的行；
+        // 今天的周期的 signDays/cycleDay 只含今天的签到。同周期 2/3，跨周期（每月 1 号）1/2。
+        boolean samePeriod = YearMonth.from(LocalDate.now(ZONE).minusDays(1))
+                .equals(YearMonth.now(ZONE));
+        int signed = samePeriod ? 2 : 1;
+        assertEquals(signed, ((Number) st2.get("signDays")).intValue(),
+                "面板签 1 次" + (samePeriod ? " + 补签 1 次（同周期）" : "（补签记在上月周期）"));
+        assertEquals(signed + 1, ((Number) st2.get("cycleDay")).intValue(), "档位随周期内签到数推进");
         Map<String, Object> item2 = findSigninItem(activity.list(p), activityId);
         assertEquals(st2.get("makeupAvailable"), item2.get("makeupAvailable"), "补签状态两边一致");
         assertEquals(st2.get("cycleDay"), item2.get("currentDay"), "两边指到的档位仍然一致");
         assertEquals(Boolean.TRUE, targetOf(item2, 1).get("claimed"), "面板签的第 1 档");
-        assertEquals(Boolean.TRUE, targetOf(item2, 2).get("claimed"), "补签吃掉的第 2 档");
-        assertEquals(Boolean.FALSE, targetOf(item2, 2).get("claimable"), "已消耗的档不可领");
+        if (samePeriod) {
+            assertEquals(Boolean.TRUE, targetOf(item2, 2).get("claimed"), "补签吃掉的第 2 档");
+            assertEquals(Boolean.FALSE, targetOf(item2, 2).get("claimable"), "已消耗的档不可领");
+        } else {
+            // 跨周期：补签吃的是上月的档，本月第 2 档未消耗；且今天已从面板签过，
+            // claimable = current && !signedToday = false——第 2 档明天才开放
+            assertEquals(Boolean.FALSE, targetOf(item2, 2).get("claimed"), "本月第 2 档未被补签消耗");
+            assertEquals(Boolean.FALSE, targetOf(item2, 2).get("claimable"), "今天已签，第 2 档明天才开放");
+        }
     }
 
     // ------------------------------------------------------------ 5. 镜像失败不影响发奖

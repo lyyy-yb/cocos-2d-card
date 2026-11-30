@@ -73,8 +73,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "game.commercial.mock-pay-enabled=true",
         // 运营令牌：mock-pay 的第二道门（没配 = 接口完全关闭）
         "game.ops-token=ops-token-commercial-callback-test",
-        // 独立测试库：不碰主库 sanguo
-        "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/sanguo_w2"
+        // 独立测试库：不碰主库 sanguo。库名可用系统属性覆盖（-Dgame.test.db.w2=完整 URL）：
+        // 多线并行时别的分支可能把钉库迁到自己的 Flyway 版本（如 GM 线 V27 把 sanguo_w2 迁到
+        // v27，而 main 只有 V26——Flyway validate 拒绝启动，整类全错）。覆盖后集成/CI
+        // 可以指向全新库名，互不干扰（2026-12-01 波 6 集成实测）。
+        "spring.datasource.url=${game.test.db.w2:jdbc:mysql://127.0.0.1:3306/sanguo_w2}"
                 + "?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai"
                 + "&allowPublicKeyRetrieval=true&useSSL=false"})
 @ActiveProfiles("db")

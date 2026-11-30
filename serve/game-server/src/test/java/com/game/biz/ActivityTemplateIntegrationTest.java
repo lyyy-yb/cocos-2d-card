@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 参数直接取内容线的模板表，保证测的是「同一份参数」。
  */
 @SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/sanguo_w3?useUnicode=true"
+        "spring.datasource.url=${game.test.db.w3:jdbc:mysql://127.0.0.1:3306/sanguo_w3}?useUnicode=true"
                 + "&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai"
                 + "&allowPublicKeyRetrieval=true&useSSL=false",
         "game.config-dir=../../shared-config"
@@ -241,17 +241,20 @@ class ActivityTemplateIntegrationTest {
                 "补签扣费必须有独立来源的流水");
         assertTrue(hasLog(playerId, "silver", 2000, SigninService.REASON_SIGNIN), "签到奖励要有流水");
 
-        // 补签吃掉一个周期档位 → 活动页现在该领第 2 档；领第 2 档不扣补签费
-        Map<String, Object> r = activity.claim(playerId, activityId, 2, rid("s2"));
-        assertEquals(2, ((Number) r.get("day")).intValue(), "活动页领取的是权威表指到的第 2 档");
+        // 补签吃掉一个周期档位 → 活动页现在该领下一档；领下一档不扣补签费。
+        // 月界注意（2026-12-01 集成实测翻车）：补签记在「昨天的周期」的行；跨周期时
+        // 今天的周期重新从第 1 档数起，该领哪档读权威 state，不写死 2。
+        int nextDay = ((Number) signin.state(playerId).get("cycleDay")).intValue();
+        Map<String, Object> r = activity.claim(playerId, activityId, nextDay, rid("s2"));
+        assertEquals(nextDay, ((Number) r.get("day")).intValue(), "活动页领取的是权威表指到的档位");
         assertEquals(Boolean.FALSE, r.get("makeup"), "活动页领今天不扣补签费");
         assertEquals(0, ((Number) r.get("makeupCost")).intValue(), "活动页领取的补签费必须是 0");
-        long expectSilver = amountOf("silver", 9902);
+        long expectSilver = amountOf("silver", 9900 + nextDay);
         assertEquals(afterMakeup.get("silver") + expectSilver, settle.walletOf(playerId).get("silver"),
-                "第 2 档奖励按权威表 dropId（9902）发");
+                "第 " + nextDay + " 档奖励按权威表 dropId（" + (9900 + nextDay) + "）发");
 
-        // 镜像记的是「领到的档位」（第 2 档），与权威逐日记录（今天的签到）并存
-        assertEquals(1, dayRecordCount(playerId, activityId, 2), "镜像按领到的档位落库");
+        // 镜像记的是「领到的档位」，与权威逐日记录（今天的签到）并存
+        assertEquals(1, dayRecordCount(playerId, activityId, nextDay), "镜像按领到的档位落库");
         assertEquals(Boolean.TRUE, signin.state(playerId).get("signedToday"), "面板同步已签");
     }
 

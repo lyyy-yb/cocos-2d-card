@@ -147,7 +147,7 @@ check('波5b 引用台账覆盖 5 条', refs5b.length === 5
 const activity = read('shared-config/activity-template.json');
 const signin = activity.rows.find((r) => r.type === 'SIGNIN');
 const p = signin?.params || {};
-check('SIGNIN enabled=0（等 Claude 适配分支落地）', signin?.enabled === 0,
+check('SIGNIN enabled=1（波 6 签到合并已落地，活动页委托 SigninService）', signin?.enabled === 1,
   String(signin?.enabled));
 check('SIGNIN params 声明 SigninService 权威 + 镜像表', p.authority === 'SIGNIN_SERVICE'
   && p.mirrorRecord === 'activity_signin_record' && p.cycleDays === 7,

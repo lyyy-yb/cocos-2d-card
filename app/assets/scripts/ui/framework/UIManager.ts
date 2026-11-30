@@ -113,6 +113,13 @@ class UIManagerImpl {
         const lt = layerNode.getComponent(UITransform)!;
         t.setContentSize(lt.contentSize.width, lt.contentSize.height);
 
+        // full 层垫不透明底（2026-12-01 模拟器实测：整层页面的行/卡多是透明面板，
+        // 叠两层时下层页面内容直接从行间透出来，观感等同花屏）。
+        // 「压暗下层」是遮罩（150 黑）的职责，「遮住下层」是这层底的职责，两者缺一不可。
+        if (def.layer === 'full') {
+            rect(viewRoot, lt.contentSize.width, lt.contentSize.height, Palette.bg, 0, 0, 'opaque-bg');
+        }
+
         const view = def.build(viewRoot, params ?? null);
         if (!view.root) {
             view.attachRoot(viewRoot);

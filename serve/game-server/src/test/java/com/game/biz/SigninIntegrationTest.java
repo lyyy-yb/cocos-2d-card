@@ -235,12 +235,17 @@ class SigninIntegrationTest {
         assertEquals(1, ((Number) row.get("makeup")).intValue(), "补签要标 makeup=1");
         assertEquals(50L, ((Number) row.get("makeup_cost")).longValue());
 
-        // 月度行：档位 +1、last_day 记昨天（今天还没签）
-        Map<String, Object> state = signin.state(p);
-        assertEquals(1, state.get("signDays"), "补签也吃一个周期档位");
-        assertEquals(yesterday(), state.get("lastDay"));
-        assertEquals(false, state.get("signedToday"), "补签不等于今天签到");
-        assertEquals(false, state.get("makeupAvailable"), "昨天已经补过了，不能再补");
+        // 月度行：档位 +1、last_day 记昨天。月界注意（2026-12-01 集成实测翻车）：
+        // 补签落在「昨天的周期」——1 号补的昨天属于上月，state() 读的是今天（本月）的行，
+        // 跨周期时它的 signDays/lastDay 不含这笔补签，必须直接查目标周期行。
+        String targetPeriod = YearMonth.from(LocalDate.parse(yesterday())).toString();
+        Map<String, Object> monthRow = jdbc.queryForMap(
+                "SELECT sign_days, streak, last_day FROM signin_record WHERE player_id = ? AND period = ?",
+                p, targetPeriod);
+        assertEquals(1, ((Number) monthRow.get("sign_days")).intValue(), "补签也吃一个周期档位");
+        assertEquals(yesterday(), monthRow.get("last_day"), "月度行的 last_day 是昨天");
+        assertEquals(false, signin.state(p).get("signedToday"), "补签不等于今天签到");
+        assertEquals(false, signin.state(p).get("makeupAvailable"), "昨天已经补过了，不能再补");
     }
 
     @Test
@@ -272,7 +277,11 @@ class SigninIntegrationTest {
         Map<String, Object> r = signin.makeup(p, rid());
         assertEquals(2, r.get("streak"), "昨天接回链上 → 连续 2 天");
         assertEquals(2, r.get("signDays"), "补签也吃一个周期档位");
-        assertEquals(yesterday(), signin.state(p).get("lastDay"));
+        // last_day 断言查目标周期行（月界注意见 makeupSignsYesterday：state() 读今天的周期，
+        // 1 号补上月 30 号的昨天，state 里看不到这笔）。
+        assertEquals(yesterday(), jdbc.queryForObject(
+                "SELECT last_day FROM signin_record WHERE player_id = ? AND period = ?",
+                String.class, p, YearMonth.from(LocalDate.parse(yesterday())).toString()));
     }
 
     @Test

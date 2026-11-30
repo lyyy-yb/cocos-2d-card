@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T12:09:29.417Z",
+  "checkedAt": "2026-11-30T16:29:19.453Z",
   "kind": "wave5-chat-content",
   "ok": true,
   "cases": [
@@ -129,9 +129,9 @@
       "detail": "5 行"
     },
     {
-      "name": "SIGNIN enabled=0（等 Claude 适配分支落地）",
+      "name": "SIGNIN enabled=1（波 6 签到合并已落地，活动页委托 SigninService）",
       "ok": true,
-      "detail": "0"
+      "detail": "1"
     },
     {
       "name": "SIGNIN params 声明 SigninService 权威 + 镜像表",

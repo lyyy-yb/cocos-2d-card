@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "game.config-dir=../../shared-config",
         "game.commercial.mock-pay-enabled=true",
         "game.commercial.benefit-file=classpath:commercial-benefit-test.json",
-        "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/sanguo_w1?useUnicode=true"
+        "spring.datasource.url=${game.test.db.w1:jdbc:mysql://127.0.0.1:3306/sanguo_w1}?useUnicode=true"
                 + "&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai"
                 + "&allowPublicKeyRetrieval=true&useSSL=false"})
 @ActiveProfiles("db")

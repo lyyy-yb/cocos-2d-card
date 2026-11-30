@@ -111,8 +111,9 @@ check('commercial 1/2/5/7 价格锚点未漂移',
     const want = {1:600,2:600,5:3000,7:9800};
     return r && r.price === want[id];
   }), '首充/6元/月卡/VIP1');
-check('activity 3 模板仍是 SIGNIN/ACCUMULATE/EXCHANGE 且 enabled=0',
-  activity.rows.length === 3 && activity.rows.every((r) => r.enabled === 0)
+check('activity 3 模板 SIGNIN=1（波 6 合并落地）/ACCUMULATE=0/EXCHANGE=0',
+  activity.rows.length === 3
+    && activity.rows.every((r) => r.enabled === (r.type === 'SIGNIN' ? 1 : 0))
     && ['SIGNIN','ACCUMULATE','EXCHANGE'].every((t) => activity.rows.some((r) => r.type === t)),
   activity.rows.map((r) => `${r.type}:${r.enabled}`).join(','));
 

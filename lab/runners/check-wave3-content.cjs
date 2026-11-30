@@ -141,7 +141,10 @@ check('活动模板类型为 SIGNIN/ACCUMULATE/EXCHANGE',
   aRows.map((r) => r.type).join(','));
 const configIds = aRows.map((r) => r.configId);
 check('活动 configId 唯一', new Set(configIds).size === configIds.length, configIds.join(','));
-check('活动模板 enabled=0（只登记不注册）', aRows.every((r) => r.enabled === 0),
+// 波 6 签到合并落地：SIGNIN 翻 1（活动页委托 SigninService，见 wave5-signin-merge-plan）；
+// ACCUMULATE/EXCHANGE 仍 0——enabled=0 = 只登记参数、不注册实例（ActivityTemplateBootstrap 冻结口径）。
+check('活动模板 enabled：SIGNIN=1（合并已落地），ACCUMULATE/EXCHANGE=0（只登记不注册）',
+  aRows.every((r) => r.enabled === (r.type === 'SIGNIN' ? 1 : 0)),
   aRows.map((r) => `${r.type}:${r.enabled}`).join(','));
 
 for (const r of aRows) {
