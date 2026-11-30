@@ -1,0 +1,131 @@
+{
+  "roleId": 10011,
+  "template": "strategist",
+  "templateLabel": "谋士体型（袍服/羽扇，诸葛亮 10004 样品）",
+  "bones": 16,
+  "slots": [
+    {
+      "name": "lower",
+      "bone": "hip",
+      "piece": "lower",
+      "w": 122,
+      "h": 88,
+      "x": 0,
+      "y": 6.05
+    },
+    {
+      "name": "torso",
+      "bone": "torso",
+      "piece": "torso",
+      "w": 150,
+      "h": 164,
+      "x": 0,
+      "y": 72.11
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "piece": "head",
+      "w": 100,
+      "h": 84,
+      "x": 0,
+      "y": 73.01
+    },
+    {
+      "name": "upper_arm_l",
+      "bone": "upper_arm_l",
+      "piece": "upper_arm_l",
+      "w": 114,
+      "h": 91,
+      "x": -40.56,
+      "y": 29.45
+    },
+    {
+      "name": "forearm_l",
+      "bone": "forearm_l",
+      "piece": "forearm_l",
+      "w": 114,
+      "h": 77,
+      "x": -40.56,
+      "y": 11.44
+    },
+    {
+      "name": "upper_arm_r",
+      "bone": "upper_arm_r",
+      "piece": "upper_arm_r",
+      "w": 120,
+      "h": 91,
+      "x": 37.63,
+      "y": 29.45
+    },
+    {
+      "name": "forearm_r",
+      "bone": "forearm_r",
+      "piece": "forearm_r",
+      "w": 120,
+      "h": 77,
+      "x": 37.63,
+      "y": 11.44
+    },
+    {
+      "name": "thigh_l",
+      "bone": "thigh_l",
+      "piece": "thigh_l",
+      "w": 98,
+      "h": 75,
+      "x": -38.34,
+      "y": -42.62
+    },
+    {
+      "name": "shin_l",
+      "bone": "shin_l",
+      "piece": "shin_l",
+      "w": 98,
+      "h": 70,
+      "x": -38.34,
+      "y": -31.84
+    },
+    {
+      "name": "thigh_r",
+      "bone": "thigh_r",
+      "piece": "thigh_r",
+      "w": 95,
+      "h": 75,
+      "x": 39.71,
+      "y": -42.62
+    },
+    {
+      "name": "shin_r",
+      "bone": "shin_r",
+      "piece": "shin_r",
+      "w": 95,
+      "h": 70,
+      "x": 39.71,
+      "y": -31.84
+    },
+    {
+      "name": "weapon",
+      "bone": "weapon",
+      "piece": "weapon",
+      "w": 25,
+      "h": 96,
+      "x": 0,
+      "y": 19.2
+    }
+  ],
+  "animations": [
+    "idle",
+    "attack",
+    "skill",
+    "hit",
+    "die",
+    "cast-win",
+    "enter"
+  ],
+  "quality": {
+    "pass": 12,
+    "total": 12,
+    "rate": 1
+  },
+  "builtAt": "2026-11-30T06:27:58.335Z"
+}

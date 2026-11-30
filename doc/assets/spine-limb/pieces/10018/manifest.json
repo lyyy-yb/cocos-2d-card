@@ -1,0 +1,383 @@
+{
+  "role": 10018,
+  "template": "strategist",
+  "source": "doc/assets/spine/wholes/10018-full.png",
+  "bboxPx": [
+    196,
+    4,
+    825,
+    1019
+  ],
+  "pieces": {
+    "lower": {
+      "file": "doc/assets/spine-limb/pieces/10018/lower.png",
+      "box": [
+        372,
+        512,
+        649,
+        735
+      ],
+      "size": [
+        277,
+        223
+      ],
+      "pivot": [
+        138.5,
+        18.0
+      ],
+      "bone": "lower"
+    },
+    "torso": {
+      "file": "doc/assets/spine-limb/pieces/10018/torso.png",
+      "box": [
+        341,
+        146,
+        680,
+        562
+      ],
+      "size": [
+        339,
+        416
+      ],
+      "pivot": [
+        169.5,
+        18.0
+      ],
+      "bone": "torso"
+    },
+    "head": {
+      "file": "doc/assets/spine-limb/pieces/10018/head.png",
+      "box": [
+        397,
+        4,
+        624,
+        217
+      ],
+      "size": [
+        227,
+        213
+      ],
+      "pivot": [
+        113.5,
+        18.0
+      ],
+      "bone": "head"
+    },
+    "upper_arm_l": {
+      "file": "doc/assets/spine-limb/pieces/10018/upper_arm_l.png",
+      "box": [
+        209,
+        232,
+        466,
+        464
+      ],
+      "size": [
+        257,
+        232
+      ],
+      "pivot": [
+        128.5,
+        18.0
+      ],
+      "bone": "upper_arm_l"
+    },
+    "forearm_l": {
+      "file": "doc/assets/spine-limb/pieces/10018/forearm_l.png",
+      "box": [
+        209,
+        419,
+        466,
+        613
+      ],
+      "size": [
+        257,
+        194
+      ],
+      "pivot": [
+        128.5,
+        18.0
+      ],
+      "bone": "forearm_l"
+    },
+    "upper_arm_r": {
+      "file": "doc/assets/spine-limb/pieces/10018/upper_arm_r.png",
+      "box": [
+        542,
+        232,
+        812,
+        464
+      ],
+      "size": [
+        270,
+        232
+      ],
+      "pivot": [
+        135.0,
+        18.0
+      ],
+      "bone": "upper_arm_r"
+    },
+    "forearm_r": {
+      "file": "doc/assets/spine-limb/pieces/10018/forearm_r.png",
+      "box": [
+        542,
+        419,
+        812,
+        613
+      ],
+      "size": [
+        270,
+        194
+      ],
+      "pivot": [
+        135.0,
+        18.0
+      ],
+      "bone": "forearm_r"
+    },
+    "thigh_l": {
+      "file": "doc/assets/spine-limb/pieces/10018/thigh_l.png",
+      "box": [
+        327,
+        689,
+        503,
+        880
+      ],
+      "size": [
+        176,
+        191
+      ],
+      "pivot": [
+        88.0,
+        18.0
+      ],
+      "bone": "thigh_l"
+    },
+    "shin_l": {
+      "file": "doc/assets/spine-limb/pieces/10018/shin_l.png",
+      "box": [
+        327,
+        841,
+        503,
+        1019
+      ],
+      "size": [
+        176,
+        178
+      ],
+      "pivot": [
+        88.0,
+        18.0
+      ],
+      "bone": "shin_l"
+    },
+    "thigh_r": {
+      "file": "doc/assets/spine-limb/pieces/10018/thigh_r.png",
+      "box": [
+        524,
+        689,
+        695,
+        880
+      ],
+      "size": [
+        171,
+        191
+      ],
+      "pivot": [
+        85.5,
+        18.0
+      ],
+      "bone": "thigh_r"
+    },
+    "shin_r": {
+      "file": "doc/assets/spine-limb/pieces/10018/shin_r.png",
+      "box": [
+        524,
+        841,
+        695,
+        1019
+      ],
+      "size": [
+        171,
+        178
+      ],
+      "pivot": [
+        85.5,
+        18.0
+      ],
+      "bone": "shin_r"
+    },
+    "weapon": {
+      "file": "doc/assets/spine-limb/pieces/10018/weapon.png",
+      "box": [
+        0,
+        0,
+        233,
+        1009
+      ],
+      "size": [
+        233,
+        1009
+      ],
+      "pivot": [
+        116.5,
+        302.7
+      ],
+      "bone": "weapon",
+      "targetHeightUnits": 96,
+      "aspect": 0.2309
+    }
+  },
+  "qc": {
+    "lower": {
+      "pass": true,
+      "coverage": 0.7067,
+      "alphaBBox": [
+        0,
+        0,
+        277,
+        177
+      ],
+      "reason": ""
+    },
+    "torso": {
+      "pass": true,
+      "coverage": 0.2555,
+      "alphaBBox": [
+        41,
+        0,
+        300,
+        416
+      ],
+      "reason": ""
+    },
+    "head": {
+      "pass": true,
+      "coverage": 0.3499,
+      "alphaBBox": [
+        19,
+        0,
+        210,
+        213
+      ],
+      "reason": ""
+    },
+    "upper_arm_l": {
+      "pass": true,
+      "coverage": 0.4374,
+      "alphaBBox": [
+        32,
+        0,
+        245,
+        232
+      ],
+      "reason": ""
+    },
+    "forearm_l": {
+      "pass": true,
+      "coverage": 0.6199,
+      "alphaBBox": [
+        0,
+        0,
+        245,
+        194
+      ],
+      "reason": ""
+    },
+    "upper_arm_r": {
+      "pass": true,
+      "coverage": 0.5167,
+      "alphaBBox": [
+        0,
+        0,
+        238,
+        232
+      ],
+      "reason": ""
+    },
+    "forearm_r": {
+      "pass": true,
+      "coverage": 0.694,
+      "alphaBBox": [
+        0,
+        0,
+        270,
+        194
+      ],
+      "reason": ""
+    },
+    "thigh_l": {
+      "pass": true,
+      "coverage": 0.768,
+      "alphaBBox": [
+        12,
+        0,
+        171,
+        191
+      ],
+      "reason": ""
+    },
+    "shin_l": {
+      "pass": true,
+      "coverage": 0.477,
+      "alphaBBox": [
+        9,
+        0,
+        171,
+        178
+      ],
+      "reason": ""
+    },
+    "thigh_r": {
+      "pass": true,
+      "coverage": 0.754,
+      "alphaBBox": [
+        10,
+        0,
+        161,
+        191
+      ],
+      "reason": ""
+    },
+    "shin_r": {
+      "pass": true,
+      "coverage": 0.4758,
+      "alphaBBox": [
+        10,
+        0,
+        162,
+        178
+      ],
+      "reason": ""
+    },
+    "weapon": {
+      "pass": true,
+      "coverage": 0.4877,
+      "alphaBBox": [
+        0,
+        0,
+        233,
+        1009
+      ],
+      "reason": ""
+    }
+  },
+  "preview": {
+    "frames": {
+      "idle": "doc/assets/spine-limb/10018/preview-idle.png",
+      "attack": "doc/assets/spine-limb/10018/preview-attack.png",
+      "skill": "doc/assets/spine-limb/10018/preview-skill.png",
+      "hit": "doc/assets/spine-limb/10018/preview-hit.png",
+      "die": "doc/assets/spine-limb/10018/preview-die.png",
+      "cast-win": "doc/assets/spine-limb/10018/preview-cast_win.png",
+      "enter": "doc/assets/spine-limb/10018/preview-enter.png"
+    },
+    "sheet": "doc/assets/spine-limb/10018/preview-sheet.png"
+  },
+  "elapsedMs": 1497,
+  "quality": {
+    "pass": 12,
+    "total": 12,
+    "rate": 1.0
+  }
+}

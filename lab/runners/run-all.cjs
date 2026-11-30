@@ -21,6 +21,7 @@ const runners = [
   ['check-walls', 'lab/runners/check-walls.cjs'],
   ['check-descterm', 'lab/runners/check-descterm.cjs'],
   ['check-wave4b-content', 'lab/runners/check-wave4b-content.cjs'],
+  ['check-chat-content', 'lab/runners/check-chat-content.cjs'],
 ];
 
 const results = [];
