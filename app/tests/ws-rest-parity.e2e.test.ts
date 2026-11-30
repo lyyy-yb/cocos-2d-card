@@ -1,7 +1,25 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AuthToken, HttpClient, NetworkConfig } from '../assets/scripts/net/HttpClient';
+import { AuthToken, HttpClient, NetworkConfig, nextRid } from '../assets/scripts/net/HttpClient';
 import { Cmd } from '../assets/scripts/net/protocol/Cmd';
-import { protoWs } from '../assets/scripts/net/ProtoWsTransport';
+import { protoWs, WS_SUBPROTOCOL } from '../assets/scripts/net/ProtoWsTransport';
+import { WsClient } from '../assets/scripts/net/WebSocketClient';
+import {
+    ProtobufCodec,
+    decodePushChatMessage,
+    decodePushChatPrivate,
+    decodePushFriendRequest,
+    decodePushFriendResult,
+    encodeProtoBody,
+    unwrapProtoFrame,
+} from '../assets/scripts/net/codec/Codec';
+import { ApiError, ErrorCode } from '../assets/scripts/net/ApiEnvelope';
+import type {
+    ChatHistory,
+    ChatMessage,
+    ChatSendResult,
+    FriendList,
+    FriendRequestList,
+} from '../assets/scripts/net/SocialApi';
 import type {
     AssetLogRow,
     BagResult,
@@ -126,6 +144,115 @@ function lordProjection(row: LordInfo): LordInfo {
         linkedLevel: row.linkedLevel,
     };
 }
+
+// ---------------------------------------------------------------- 波 6：社交对拍辅助（1270/1271/1280~1286 + 10030~10033）
+//
+// CHAT/FRIEND 门槛 = 通关 201（guide.json）。测试号通过 API 真打 101→201 解锁：
+// 体力只在胜利时扣（BattleService.challenge），战斗 seed 派生自 playerId——
+// 同号同关卡同阵容的胜负是确定的，打不赢就换一个新号（新 playerId 新 seed）。
+// 全都推不过的极端情况下，用未推关新号做「错误路径对拍」：
+// 未开放时 WS 与 REST 必须回同一个 40300 FEATURE_LOCKED 与同一文案。
+
+interface SocialAccount {
+    token: string;
+    playerId: number;
+}
+
+const randomPhone = (): string => `13${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+
+/** HttpClient 的 X-Auth-Token 读全局 AuthToken：操作 B 号时临时切换，用完还原。 */
+async function withToken<T>(token: string, fn: () => Promise<T>): Promise<T> {
+    const prev = AuthToken.token;
+    AuthToken.token = token;
+    try {
+        return await fn();
+    } finally {
+        AuthToken.token = prev;
+    }
+}
+
+/** 建号 + 布阵 + 真打 101→201（解锁 CHAT/FRIEND）；推不过换号重试，全败返回 null。 */
+async function createPushedAccount(configVersion: string, maxTries = 5): Promise<SocialAccount | null> {
+    for (let i = 0; i < maxTries; i++) {
+        const login = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', {
+            phone: randomPhone(),
+            serverId: 1,
+        });
+        await withToken(login.token, async () => {
+            const init = await HttpClient.post<InitLordResult>('/api/player/init', {
+                profession: 'WARRIOR',
+                camp: 'SHU',
+            });
+            await HttpClient.post('/api/formation/save', {
+                type: 'MAIN',
+                slots: [null, init.linkedCardUid, null, null, 'LORD', null, null, null, null],
+            });
+        });
+        let pushed = true;
+        await withToken(login.token, async () => {
+            for (const stageId of [101, 102, 103, 201]) {
+                const r = await HttpClient.post<{ result: string }>('/api/battle/challenge', {
+                    stageId,
+                    configVersion,
+                });
+                if (r.result !== 'WIN') {
+                    pushed = false;
+                    return;
+                }
+            }
+        });
+        if (pushed) {
+            return { token: login.token, playerId: login.playerId };
+        }
+    }
+    return null;
+}
+
+/** A 号（protoWs 单例）之外的第二条 WS（B 号）：换票也走 B 的 token。 */
+async function connectSecondWs(token: string, wsUrl: string): Promise<WsClient> {
+    const raw = await withToken(token, () => HttpClient.raw<{ ticket?: string }>('POST', '/api/ws/ticket'));
+    if (!raw.ticket) {
+        throw new Error('B 号换票失败');
+    }
+    const client = new WsClient();
+    client.configure(new ProtobufCodec());
+    // 测试不重连：不传 onProtocols，断线后沿用初始票据（用后即焚，仅本用例存活期内有效）
+    await client.connect(wsUrl, [WS_SUBPROTOCOL, `ticket.${raw.ticket}`]);
+    return client;
+}
+
+/** 裸 WsClient 上的业务请求：encode/unwrap 与 protoWs 同一套。 */
+function wsRequest<T>(client: WsClient, cmd: number, body: unknown): Promise<T> {
+    return client.request(cmd, encodeProtoBody(cmd, body), nextRid())
+        .then((frame) => unwrapProtoFrame<T>(cmd, frame));
+}
+
+/** 等一条推送；超时显式失败——推送不达不能让对拍静默通过。 */
+function waitForPush<T>(client: WsClient, cmd: number, decode: (body: unknown) => T, ms = 5000): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        const timer = setTimeout(() => {
+            unsub();
+            reject(new Error(`等待 cmd=${cmd} 推送超时(${ms}ms)`));
+        }, ms);
+        const unsub = client.subscribe(cmd, (frame) => {
+            clearTimeout(timer);
+            unsub();
+            resolve(decode(frame.body));
+        });
+    });
+}
+
+/** 捕获业务错误（两条通道的 40300 对拍用）。 */
+async function bizError(p: Promise<unknown>): Promise<ApiError> {
+    try {
+        await p;
+        throw new Error('期望业务失败，但成功了');
+    } catch (e) {
+        return e as ApiError;
+    }
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 beforeAll(() => {
     NetworkConfig.baseUrl = BASE_URL;
@@ -305,4 +432,194 @@ describe.skipIf(!RUN_E2E)('B1~B5 REST/WS 对照', () => {
         const wsAssetLog = await protoWs.request<AssetLogRow[]>(Cmd.ASSET_LOG, { itemKey: walletKey, limit: 10 });
         expect(wsAssetLog).toEqual(restAssetLog);
     }, 60000);
+
+    it('波 6 社交 9 cmd：WS/REST 对拍 + 10030~10033 推送', async () => {
+        // configVersion 不写死：战闸要求与 /api/version 上报的服务端值精确一致
+        const ver = await HttpClient.raw<{ configVersion: string }>('GET', '/api/version', undefined, {
+            clientVersion: CONFIG_VERSION,
+        });
+        const cfg = ver.configVersion;
+
+        const a = await createPushedAccount(cfg);
+        const b = await createPushedAccount(cfg);
+        if (!a || !b) {
+            // 兜底：两个号都没推过 201（战斗种子极端不利）→ 用未推关新号做错误路径对拍
+            const fresh = await HttpClient.raw<LoginResult>('POST', '/api/auth/login', {
+                phone: randomPhone(),
+                serverId: 1,
+            });
+            AuthToken.token = fresh.token;
+            await protoWs.connect();
+            const restChatErr = await bizError(HttpClient.post('/api/chat/send', { channel: 'WORLD', content: 'x' }));
+            const wsChatErr = await bizError(protoWs.request(Cmd.CHAT_SEND, { channel: 'WORLD', content: 'x' }));
+            expect(restChatErr.code).toBe(ErrorCode.FEATURE_LOCKED);
+            expect(wsChatErr.code).toBe(restChatErr.code);
+            expect(wsChatErr.message).toBe(restChatErr.message);
+            const restFriendErr = await bizError(HttpClient.post('/api/friend/request', {
+                rid: nextRid(),
+                targetPlayerId: 999999999,
+            }));
+            const wsFriendErr = await bizError(protoWs.request(Cmd.FRIEND_REQUEST, {
+                rid: nextRid(),
+                targetPlayerId: 999999999,
+            }));
+            expect(restFriendErr.code).toBe(ErrorCode.FEATURE_LOCKED);
+            expect(wsFriendErr.code).toBe(restFriendErr.code);
+            expect(wsFriendErr.message).toBe(restFriendErr.message);
+            return;
+        }
+
+        AuthToken.token = a.token;
+        await protoWs.connect();
+        const wsB = await connectSecondWs(b.token, WS_URL);
+        try {
+            // 聊天投影：REST 历史行带 serverId、WS 响应不带（social.proto 未定义）→ 按 proto 口径投影后比
+            const chatProj = (m: ChatMessage) => ({
+                seq: m.seq,
+                playerId: m.playerId,
+                playerName: m.playerName,
+                channel: m.channel,
+                content: m.content,
+                createdAt: m.createdAt,
+            });
+
+            // ── 1271 世界历史：两条通道同形（空历史即可）──
+            const restHist = await withToken(a.token, () =>
+                HttpClient.get<ChatHistory>('/api/chat/history', { channel: 'WORLD', limit: '30' }));
+            const wsHist = await protoWs.request<ChatHistory>(Cmd.CHAT_HISTORY, { channel: 'WORLD', limit: 30 });
+            expect(wsHist.source).toBe(restHist.source);
+            expect((wsHist.items ?? []).map(chatProj)).toEqual((restHist.items ?? []).map(chatProj));
+
+            // ── R1 申请：A(WS 1280) → B 收 10032 → B 1286 对拍 → B(REST 1282) 拒绝 → A 收 10033 REJECTED ──
+            const pushReq = waitForPush(wsB, Cmd.PUSH_FRIEND_REQUEST, (body) => decodePushFriendRequest(body));
+            const wsReq = await protoWs.request<{ targetId: number; name: string }>(Cmd.FRIEND_REQUEST, {
+                rid: nextRid(),
+                targetPlayerId: b.playerId,
+            });
+            expect(wsReq.targetId).toBe(b.playerId);
+            const gotReq = await pushReq;
+            expect(gotReq.fromPlayerId).toBe(a.playerId);
+            expect(gotReq.fromPlayerName.length).toBeGreaterThan(0);
+
+            const restReqsB = await withToken(b.token, () =>
+                HttpClient.get<FriendRequestList>('/api/friend/requests'));
+            const wsReqsB = await wsRequest<FriendRequestList>(wsB, Cmd.FRIEND_REQUESTS, {});
+            expect(wsReqsB).toEqual(restReqsB);
+            expect(wsReqsB.items.map((r) => r.playerId)).toContain(a.playerId);
+
+            const pushRej = waitForPush(protoWs, Cmd.PUSH_FRIEND_RESULT, (body) => decodePushFriendResult(body));
+            await withToken(b.token, () =>
+                HttpClient.post('/api/friend/reject', { rid: nextRid(), playerId: a.playerId }));
+            const gotRej = await pushRej;
+            expect(gotRej.playerId).toBe(b.playerId);
+            expect(gotRej.result).toBe('REJECTED');
+
+            // ── R2 再申请：A(REST 1280) → B(WS 1281) 同意 → A 收 10033 ACCEPTED ──
+            const restReq = await withToken(a.token, () =>
+                HttpClient.post<{ targetId: number; name: string }>('/api/friend/request', {
+                    rid: nextRid(),
+                    targetPlayerId: b.playerId,
+                }));
+            expect(restReq.targetId).toBe(b.playerId);
+            const pushAcc = waitForPush(protoWs, Cmd.PUSH_FRIEND_RESULT, (body) => decodePushFriendResult(body));
+            const wsAgree = await wsRequest<{ playerId: number; name: string }>(wsB, Cmd.FRIEND_AGREE, {
+                rid: nextRid(),
+                playerId: a.playerId,
+            });
+            expect(wsAgree.playerId).toBe(a.playerId);
+            const gotAcc = await pushAcc;
+            expect(gotAcc.playerId).toBe(b.playerId);
+            expect(gotAcc.result).toBe('ACCEPTED');
+
+            // ── 私聊：A(WS 1270 PRIVATE) → B 收 10031 → B 私聊历史两条通道对拍 ──
+            // 发言冷却按玩家计（含私聊），与后面的世界发言隔开 ≥3.2s
+            await sleep(3300);
+            const pushPriv = waitForPush(wsB, Cmd.PUSH_CHAT_PRIVATE, (body) => decodePushChatPrivate(body));
+            const wsPriv = await protoWs.request<ChatSendResult>(Cmd.CHAT_SEND, {
+                channel: 'PRIVATE',
+                content: '波6私聊对拍',
+                targetPlayerId: b.playerId,
+            });
+            expect(wsPriv.seq).toBeGreaterThan(0);
+            expect(wsPriv.content).toBe('波6私聊对拍');
+            const gotPriv = await pushPriv;
+            expect(gotPriv.playerId).toBe(a.playerId);
+            expect(gotPriv.channel).toBe('PRIVATE');
+            expect(gotPriv.content).toBe('波6私聊对拍');
+            const restPrivHist = await withToken(b.token, () =>
+                HttpClient.get<ChatHistory>('/api/chat/private', { targetPlayerId: String(a.playerId), limit: '30' }));
+            const wsPrivHist = await wsRequest<ChatHistory>(wsB, Cmd.CHAT_HISTORY, {
+                channel: 'PRIVATE',
+                limit: 30,
+                targetPlayerId: a.playerId,
+            });
+            expect(wsPrivHist.source).toBe(restPrivHist.source);
+            expect((wsPrivHist.items ?? []).map(chatProj)).toEqual((restPrivHist.items ?? []).map(chatProj));
+
+            // ── 世界发言 1270：WS 与 REST 各一条（冷却 3s，隔开）；10030 只推给他人（B 在线收得到）──
+            await sleep(3300);
+            const pushWorldB1 = waitForPush(wsB, Cmd.PUSH_CHAT_MESSAGE, (body) => decodePushChatMessage(body));
+            const wsWorld = await protoWs.request<ChatSendResult>(Cmd.CHAT_SEND, {
+                channel: 'WORLD',
+                content: '波6世界对拍-WS',
+            });
+            expect(wsWorld.seq).toBeGreaterThan(0);
+            expect(wsWorld.delivered).toBeGreaterThanOrEqual(0);
+            const gotWorld1 = await pushWorldB1;
+            expect(gotWorld1.playerId).toBe(a.playerId);
+            expect(gotWorld1.channel).toBe('WORLD');
+            expect(gotWorld1.content).toBe('波6世界对拍-WS');
+
+            await sleep(3300);
+            const pushWorldB2 = waitForPush(wsB, Cmd.PUSH_CHAT_MESSAGE, (body) => decodePushChatMessage(body));
+            const restWorld = await withToken(a.token, () =>
+                HttpClient.post<ChatSendResult>('/api/chat/send', {
+                    channel: 'WORLD',
+                    content: '波6世界对拍-REST',
+                }));
+            expect(restWorld.seq).toBeGreaterThan(0);
+            const gotWorld2 = await pushWorldB2;
+            expect(gotWorld2.content).toBe('波6世界对拍-REST');
+
+            // ── 1285 好友列表：A、B 两条通道互相都看得到对方 ──
+            const restListA = await withToken(a.token, () => HttpClient.get<FriendList>('/api/friend/list'));
+            const wsListA = await protoWs.request<FriendList>(Cmd.FRIEND_LIST, {});
+            expect(wsListA).toEqual(restListA);
+            expect(wsListA.friends.map((f) => f.playerId)).toContain(b.playerId);
+            const restListB = await withToken(b.token, () => HttpClient.get<FriendList>('/api/friend/list'));
+            const wsListB = await wsRequest<FriendList>(wsB, Cmd.FRIEND_LIST, {});
+            expect(wsListB).toEqual(restListB);
+            expect(wsListB.friends.map((f) => f.playerId)).toContain(a.playerId);
+
+            // ── 1283 删好友：A(WS) 删除 → 双方列表一致消失 ──
+            await protoWs.request(Cmd.FRIEND_REMOVE, { rid: nextRid(), playerId: b.playerId });
+            const wsListA2 = await protoWs.request<FriendList>(Cmd.FRIEND_LIST, {});
+            expect(wsListA2.friends.map((f) => f.playerId)).not.toContain(b.playerId);
+            const restListB2 = await withToken(b.token, () => HttpClient.get<FriendList>('/api/friend/list'));
+            expect(restListB2.friends.map((f) => f.playerId)).not.toContain(a.playerId);
+
+            // ── 复交：B(REST 1280) → A(REST 1281) ──
+            await withToken(b.token, () =>
+                HttpClient.post('/api/friend/request', { rid: nextRid(), targetPlayerId: a.playerId }));
+            await withToken(a.token, () =>
+                HttpClient.post('/api/friend/agree', { rid: nextRid(), playerId: b.playerId }));
+
+            // ── 1283 REST 路径：A(REST) 删除 ──
+            await withToken(a.token, () =>
+                HttpClient.post('/api/friend/remove', { rid: nextRid(), playerId: b.playerId }));
+            const restListB3 = await withToken(b.token, () => HttpClient.get<FriendList>('/api/friend/list'));
+            expect(restListB3.friends.map((f) => f.playerId)).not.toContain(a.playerId);
+
+            // ── 1284 拉黑：REST 一次 + WS 幂等重复一次（BLOCKED 行 ON DUPLICATE 保持）──
+            await withToken(a.token, () =>
+                HttpClient.post('/api/friend/block', { rid: nextRid(), playerId: b.playerId }));
+            const wsBlock = await protoWs.request<{ playerId: number }>(Cmd.FRIEND_BLOCK, {
+                rid: nextRid(),
+                playerId: b.playerId,
+            });
+            expect(wsBlock.playerId).toBe(b.playerId);
+        } finally {
+            wsB.close();
+        }
+    }, 120000);
 });
