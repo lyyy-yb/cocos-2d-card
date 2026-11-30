@@ -67,6 +67,9 @@ public final class ConfigLoader {
             Map<Integer, EquipEnhanceDef> equipEnhance = byInt(
                     readOptionalTable(dir, "equip-enhance.json", EquipEnhanceDef.class).rows(),
                     EquipEnhanceDef::level);
+            Map<Integer, EquipDecomposeDef> equipDecompose = byInt(
+                    readOptionalTable(dir, "equip-decompose-proposal.json", EquipDecomposeDef.class).rows(),
+                    EquipDecomposeDef::tier);
             Map<Integer, GachaDef> gachas = byInt(
                     readTable(dir, "gacha.json", GachaDef.class).rows(), GachaDef::id);
             Map<Integer, TaskDef> tasks = byInt(
@@ -84,7 +87,8 @@ public final class ConfigLoader {
                     new LinkedHashMap<>(drops), new LinkedHashMap<>(gachas),
                     new LinkedHashMap<>(tasks), new LinkedHashMap<>(guides),
                     new LinkedHashMap<>(items), new LinkedHashMap<>(cardGrowth),
-                    new LinkedHashMap<>(equipSets), new LinkedHashMap<>(equipEnhance));
+                    new LinkedHashMap<>(equipSets), new LinkedHashMap<>(equipEnhance),
+                    new LinkedHashMap<>(equipDecompose));
 
             List<String> errors = validator.validate(config, version);
             if (!errors.isEmpty()) {

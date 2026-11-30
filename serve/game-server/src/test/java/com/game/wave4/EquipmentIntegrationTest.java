@@ -79,6 +79,35 @@ class EquipmentIntegrationTest {
     /** 套装 1：武器 + 衣 两件档。 */
     private static final int SET_ID = 1;
 
+    // ------------------------------------------------------------ 分解（波 5）
+
+    @Test
+    @DisplayName("分解：tier1 装备按口径产出强化石 + 银两，实例销毁")
+    void decomposeGainsPerTierRule() {
+        TestPlayer p = player();
+        grantEquip(p, "equip.weapon.t1", 1);   // t1 口径：1 石 + 200 银两
+        long uid = equipUidOf(p.playerId(), "equip.weapon.t1");
+
+        var r = equips.decompose(p.playerId(), uid, rid());
+
+        assertEquals(0L, equipCount(p.playerId(), "equip.weapon.t1"), "实例要销毁");
+        assertEquals(1L, itemCount(p.playerId(), ENHANCE_STONE), "强化石按口径 +1");
+        assertEquals("equip.weapon.t1", r.get("itemKey"));
+    }
+
+    @Test
+    @DisplayName("分解别人的装备被拒（只能分解自己名下的实例）")
+    void decomposeOthersEquipmentIsRejected() {
+        TestPlayer p = player();
+        TestPlayer other = player();
+        grantEquip(p, "equip.weapon.t1", 1);
+        long uid = equipUidOf(p.playerId(), "equip.weapon.t1");
+
+        assertThrows(BizException.class, () -> equips.decompose(other.playerId(), uid, rid()),
+                "只能分解自己名下的装备实例");
+        assertEquals(1L, equipCount(p.playerId(), "equip.weapon.t1"), "被拒后装备还在");
+    }
+
     // ------------------------------------------------------------ 发放
 
     @Test
