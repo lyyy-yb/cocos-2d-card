@@ -1,13 +1,109 @@
 {
   "table": "equip-drop-proposal",
   "status": "PENDING_SERVER_REGISTRY",
-  "note": "装备副本 9213/9214/9215/9216/9217/9218 的目标掉落草案：保留现有货币项，各追加一件装备道具。当前 drop.json 仍只含货币，待 MiniMax 放开 ItemKeys/ConfigValidator 后整行覆盖过去；覆盖后需同步跑 check-wave2b-content.cjs 的新口径。",
+  "note": "装备副本 9213/9214/9215/9216/9217/9218 目标掉落；9214/9216/9218 追加对应档位头盔（固定必掉）。formal drop.json 逐行一致。",
   "rows": [
-    {"id": 9213, "items": [{"key": "coin", "count": 120}, {"key": "equip.weapon.t1", "count": 1}]},
-    {"id": 9214, "items": [{"key": "coin", "count": 60}, {"key": "silver", "count": 4000}, {"key": "equip.armor.t1", "count": 1}]},
-    {"id": 9215, "items": [{"key": "coin", "count": 264}, {"key": "equip.weapon.t2", "count": 1}]},
-    {"id": 9216, "items": [{"key": "coin", "count": 132}, {"key": "silver", "count": 8800}, {"key": "equip.armor.t2", "count": 1}]},
-    {"id": 9217, "items": [{"key": "coin", "count": 581}, {"key": "equip.weapon.t3", "count": 1}]},
-    {"id": 9218, "items": [{"key": "coin", "count": 290}, {"key": "silver", "count": 19360}, {"key": "equip.accessory.t3", "count": 1}]}
+    {
+      "id": 9213,
+      "items": [
+        {
+          "key": "coin",
+          "count": 120
+        },
+        {
+          "key": "equip.weapon.t1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 9214,
+      "items": [
+        {
+          "key": "coin",
+          "count": 60
+        },
+        {
+          "key": "silver",
+          "count": 4000
+        },
+        {
+          "key": "equip.armor.t1",
+          "count": 1
+        },
+        {
+          "key": "equip.helmet.t1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 9215,
+      "items": [
+        {
+          "key": "coin",
+          "count": 264
+        },
+        {
+          "key": "equip.weapon.t2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 9216,
+      "items": [
+        {
+          "key": "coin",
+          "count": 132
+        },
+        {
+          "key": "silver",
+          "count": 8800
+        },
+        {
+          "key": "equip.armor.t2",
+          "count": 1
+        },
+        {
+          "key": "equip.helmet.t2",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 9217,
+      "items": [
+        {
+          "key": "coin",
+          "count": 581
+        },
+        {
+          "key": "equip.weapon.t3",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": 9218,
+      "items": [
+        {
+          "key": "coin",
+          "count": 290
+        },
+        {
+          "key": "silver",
+          "count": 19360
+        },
+        {
+          "key": "equip.accessory.t3",
+          "count": 1
+        },
+        {
+          "key": "equip.helmet.t3",
+          "count": 1
+        }
+      ]
+    }
   ]
 }
