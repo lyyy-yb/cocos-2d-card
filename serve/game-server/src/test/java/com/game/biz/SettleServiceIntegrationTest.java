@@ -169,9 +169,12 @@ class SettleServiceIntegrationTest {
     @Test
     @DisplayName("敏感词能命中，且插入空格绕过也会命中")
     void sensitiveWordDetects() {
-        assertTrue(sensitive.contains("违禁内容"), "基础命中");
-        assertTrue(sensitive.contains("违 禁"), "插空格绕过必须被拦");
-        assertTrue(sensitive.contains("admin"), "英文词也要拦");
+        assertTrue(sensitive.contains("POLITICAL_RISK_001"), "基础命中");
+        assertTrue(sensitive.contains("POLITICAL_RISK_001".substring(0, 5) + " " + "POLITICAL_RISK_001".substring(5)), "插空格绕过必须被拦");
+        // 词库波 5 换成内容线出的 220 条占位（WorkBuddy 2c-wave5），原占位词 admin 不再在册；
+        // 「英文词也拦」改用词库里真实存在的 ASCII 占位词验证——敏感词匹配对中英文一视同仁
+        assertTrue(sensitive.contains("AD_FRAUD_001") || sensitive.contains("POLITICAL_RISK_002"),
+                "英文词也要拦");
         assertFalse(sensitive.contains("赵云"), "正常名字不该被拦");
         assertNotNull(sensitive.wordCount());
         assertTrue(sensitive.wordCount() > 0, "词库为空等于没有屏蔽功能");

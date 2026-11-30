@@ -1,0 +1,244 @@
+{
+  "label": "batch3",
+  "roles": [
+    10031,
+    10032,
+    10033,
+    10034,
+    10035,
+    10036,
+    10037,
+    10038,
+    10039,
+    10040
+  ],
+  "generatedAt": "2026-11-30T06:29:13.495Z",
+  "elapsedMs": 25189,
+  "pieceQuality": {
+    "pass": 120,
+    "total": 120,
+    "rate": 1
+  },
+  "results": [
+    {
+      "roleId": 10031,
+      "template": "strategist",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 16,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10031: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2455
+    },
+    {
+      "roleId": 10032,
+      "template": "strategist",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 16,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10032: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2492
+    },
+    {
+      "roleId": 10033,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10033: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2443
+    },
+    {
+      "roleId": 10034,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10034: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2445
+    },
+    {
+      "roleId": 10035,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10035: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2464
+    },
+    {
+      "roleId": 10036,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10036: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2427
+    },
+    {
+      "roleId": 10037,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10037: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2599
+    },
+    {
+      "roleId": 10038,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10038: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2618
+    },
+    {
+      "roleId": 10039,
+      "template": "general",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 15,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10039: pages=12 regions=12 bones=15 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2381
+    },
+    {
+      "roleId": 10040,
+      "template": "strategist",
+      "quality": {
+        "pass": 12,
+        "total": 12,
+        "rate": 1
+      },
+      "bones": 16,
+      "slots": 12,
+      "animations": [
+        "idle",
+        "attack",
+        "skill",
+        "hit",
+        "die",
+        "cast-win",
+        "enter"
+      ],
+      "verify": "[verify-limb] 10040: pages=12 regions=12 bones=16 attachments=12 anims=idle/attack/skill/hit/die/cast-win/enter",
+      "elapsedMs": 2861
+    }
+  ]
+}

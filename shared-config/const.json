@@ -395,43 +395,43 @@
       "key": "chat.max_length",
       "value": 60,
       "type": "int",
-      "desc": "单条聊天消息最大字数"
+      "desc": "单条聊天消息最大字数；服务端按此长度拒绝超长消息"
     },
     {
       "key": "chat.cooldown_seconds",
       "value": 3,
       "type": "int",
-      "desc": "两次发言最小间隔（秒）"
+      "desc": "两次聊天发言最小间隔（秒）"
     },
     {
       "key": "chat.max_per_minute",
       "value": 10,
       "type": "int",
-      "desc": "每分钟发言条数上限"
+      "desc": "每名玩家每分钟聊天发言上限"
     },
     {
       "key": "chat.history_limit",
       "value": 50,
       "type": "int",
-      "desc": "Redis 缓存的历史条数（每服每频道）"
+      "desc": "Redis 缓存的每服每频道历史消息条数"
     },
     {
       "key": "chat.retention_days",
       "value": 180,
       "type": "int",
-      "desc": "落库消息保留天数"
+      "desc": "聊天消息落库保留天数，到期分批清理"
     },
     {
       "key": "friend.max_count",
       "value": 100,
       "type": "int",
-      "desc": "好友数上限（双向计）"
+      "desc": "好友数上限，按双向 ACCEPTED 关系计"
     },
     {
       "key": "friend.max_request_per_hour",
       "value": 20,
       "type": "int",
-      "desc": "每小时发起好友申请上限"
+      "desc": "每名玩家每小时可发起的好友申请数上限"
     }
   ]
 }

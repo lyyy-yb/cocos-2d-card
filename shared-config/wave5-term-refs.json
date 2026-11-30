@@ -1,0 +1,102 @@
+{
+  "table": "wave5-term-refs",
+  "note": "波 5 聊天/好友词条引用台账；guideProposal 与聊天提示文案暂不在权威表引用链中，服务端不加载本表。",
+  "rows": [
+    {
+      "nameTerm": 18945,
+      "source": "guideProposal.CHAT.nameTerm"
+    },
+    {
+      "nameTerm": 18946,
+      "source": "guideProposal.CHAT.descTerm"
+    },
+    {
+      "nameTerm": 18947,
+      "source": "guideProposal.FRIEND.nameTerm"
+    },
+    {
+      "nameTerm": 18948,
+      "source": "guideProposal.FRIEND.descTerm"
+    },
+    {
+      "nameTerm": 18949,
+      "source": "chat.worldWelcome"
+    },
+    {
+      "nameTerm": 18950,
+      "source": "friend.request.sent"
+    },
+    {
+      "nameTerm": 18951,
+      "source": "friend.agree.ok"
+    },
+    {
+      "nameTerm": 18952,
+      "source": "friend.reject.ok"
+    },
+    {
+      "nameTerm": 18953,
+      "source": "friend.request.incoming"
+    },
+    {
+      "nameTerm": 18954,
+      "source": "friend.result.agreed"
+    },
+    {
+      "nameTerm": 18955,
+      "source": "friend.result.rejected"
+    },
+    {
+      "nameTerm": 18956,
+      "source": "chat.private.notFriend"
+    },
+    {
+      "nameTerm": 18957,
+      "source": "chat.sensitiveBlocked"
+    },
+    {
+      "nameTerm": 18958,
+      "source": "chat.cooldown"
+    },
+    {
+      "nameTerm": 18959,
+      "source": "chat.rateLimit"
+    },
+    {
+      "nameTerm": 18960,
+      "source": "friend.already"
+    },
+    {
+      "nameTerm": 18961,
+      "source": "friend.blockedNoExplain"
+    },
+    {
+      "nameTerm": 18962,
+      "source": "friend.request.missing"
+    },
+    {
+      "nameTerm": 18963,
+      "source": "friend.maxCount"
+    },
+    {
+      "nameTerm": 18964,
+      "source": "friend.self"
+    },
+    {
+      "nameTerm": 18965,
+      "source": "player.notFound"
+    },
+    {
+      "nameTerm": 18966,
+      "source": "friend.removed"
+    },
+    {
+      "nameTerm": 18967,
+      "source": "friend.blocked"
+    },
+    {
+      "nameTerm": 18968,
+      "source": "friend.unblocked"
+    }
+  ]
+}

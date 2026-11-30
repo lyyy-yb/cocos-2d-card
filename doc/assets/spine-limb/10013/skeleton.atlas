@@ -1,0 +1,155 @@
+lower.png
+size: 395, 222
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+lower
+  rotate: false
+  xy: 0, 0
+  size: 395, 222
+  orig: 395, 222
+  offset: 0, 0
+  index: -1
+
+torso.png
+size: 485, 415
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+torso
+  rotate: false
+  xy: 0, 0
+  size: 485, 415
+  orig: 485, 415
+  offset: 0, 0
+  index: -1
+
+head.png
+size: 323, 212
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+head
+  rotate: false
+  xy: 0, 0
+  size: 323, 212
+  orig: 323, 212
+  offset: 0, 0
+  index: -1
+
+upper_arm_l.png
+size: 304, 231
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+upper_arm_l
+  rotate: false
+  xy: 0, 0
+  size: 304, 231
+  orig: 304, 231
+  offset: 0, 0
+  index: -1
+
+forearm_l.png
+size: 304, 193
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+forearm_l
+  rotate: false
+  xy: 0, 0
+  size: 304, 193
+  orig: 304, 193
+  offset: 0, 0
+  index: -1
+
+upper_arm_r.png
+size: 386, 231
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+upper_arm_r
+  rotate: false
+  xy: 0, 0
+  size: 386, 231
+  orig: 386, 231
+  offset: 0, 0
+  index: -1
+
+forearm_r.png
+size: 386, 193
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+forearm_r
+  rotate: false
+  xy: 0, 0
+  size: 386, 193
+  orig: 386, 193
+  offset: 0, 0
+  index: -1
+
+thigh_l.png
+size: 313, 190
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+thigh_l
+  rotate: false
+  xy: 0, 0
+  size: 313, 190
+  orig: 313, 190
+  offset: 0, 0
+  index: -1
+
+shin_l.png
+size: 313, 177
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+shin_l
+  rotate: false
+  xy: 0, 0
+  size: 313, 177
+  orig: 313, 177
+  offset: 0, 0
+  index: -1
+
+thigh_r.png
+size: 177, 190
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+thigh_r
+  rotate: false
+  xy: 0, 0
+  size: 177, 190
+  orig: 177, 190
+  offset: 0, 0
+  index: -1
+
+shin_r.png
+size: 177, 177
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+shin_r
+  rotate: false
+  xy: 0, 0
+  size: 177, 177
+  orig: 177, 177
+  offset: 0, 0
+  index: -1
+
+weapon.png
+size: 346, 964
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon
+  rotate: false
+  xy: 0, 0
+  size: 346, 964
+  orig: 346, 964
+  offset: 0, 0
+  index: -1

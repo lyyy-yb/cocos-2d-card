@@ -14,7 +14,8 @@ const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 
 const constRows = read('shared-config/const.json').rows;
 const constOf = (key) => constRows.find((r) => r.key === key);
-const termIds = new Set(read('shared-config/term.json').rows.map((r) => r.id));
+const terms = read('shared-config/term.json').rows;
+const termIds = new Set(terms.map((r) => r.id));
 const roles = read('shared-config/role.json').rows;
 const heroes = roles.filter((r) => r.roleType === 'HERO').map((r) => r.id);
 const itemRows = read('shared-config/item-proposal.json').rows;
@@ -107,7 +108,7 @@ check('草案与正式 drop 逐行一致', draft.every((r) =>
   JSON.stringify(byId.get(r.id)) === JSON.stringify(r)), `${draft.length} 行`);
 
 const v = version.tables;
-check('version.json 行数登记一致', v.term.rows === 792 && v.item.rows === itemRows.length
+check('version.json 行数登记一致', v.term.rows === terms.length && v.item.rows === itemRows.length
   && v['card-growth'].rows === growth.length && v['equip-set'].rows === sets.length
   && v['equip-enhance'].rows === enhance.length,
   JSON.stringify({ term: v.term.rows, item: v.item.rows, cg: v['card-growth'].rows,
