@@ -236,7 +236,24 @@ git branch --contains <commit>   →  只有 2a-wave4
 
 ---
 
-## 9. 还没做的
+## 9. 内容线已按契约出表，服务端零改动即生效（合并 main 后复核）
+
+main 把波 4b 内容线（`e349dcc`）的表带进来了，三张表与 const 7 键**与契约逐条对得上**：
+
+| 表 / 键 | 实际值 | 契约里的值 |
+| --- | --- | --- |
+| `card-growth.json` | 40 行；roleId 10001 的 starCost **6 档**、breakthroughCost 5 档 | `card.max_star=6` → 6 档 ✓；max_breakthrough=5 → 5 档 ✓ |
+| 碎片 key | `shard.card10001` | **`shard.card<roleId>`**（段首必须字母的那版口径）✓ |
+| `equip-set.json` | 1 行；bonus2 hp 800 / atk 160… | 契约 §3.2 同款结构 ✓ |
+| `equip-enhance.json` | 3 档，attrPct **500 / 1100 / 1800** | 契约 §3.3 样例逐字一致 ✓ |
+| const | `chat.max_length=60`、`cooldown=3`、`max_per_minute=10`、`history_limit=50`、`retention_days=180`、`friend.max_count=100`、`max_request_per_hour=20` | 契约 §4.1 七键逐个一致 ✓ |
+
+**服务端这边零改动**：`ConfigValidator.validateCardGrowth` / `validateEquipment` 第一次跑在真数据上，
+`config-loader` 63/63 直接绿——**契约里的校验规则本来就是给内容线用的，写对了就不用返工**。
+
+---
+
+## 10. 还没做的
 
 | # | 事项 | 谁 |
 | --- | --- | --- |
