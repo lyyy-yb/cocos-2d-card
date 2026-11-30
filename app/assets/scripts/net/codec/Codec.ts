@@ -225,7 +225,7 @@ export function decodePushBalance(body: unknown): Record<string, number> {
 
 /** 10030 世界聊天推送 → ChatMessage（与 1271 历史行同形状；推送附 serverId）。 */
 export function decodePushChatMessage(body: unknown): ChatMessage {
-    const raw = decodePushByName('PushChatMessage', body) as ProtoPushChat;
+    const raw = decodePushByName('PushChatMessage', body) as unknown as ProtoPushChat;
     return {
         seq: raw.seq,
         serverId: raw.serverId,
@@ -239,7 +239,7 @@ export function decodePushChatMessage(body: unknown): ChatMessage {
 
 /** 10031 私聊推送 → ChatMessage + 会话对端（targetId/targetName）。 */
 export function decodePushChatPrivate(body: unknown): ChatMessage & { targetId: number; targetName: string } {
-    const raw = decodePushByName('PushChatPrivate', body) as ProtoPushChat;
+    const raw = decodePushByName('PushChatPrivate', body) as unknown as ProtoPushChat;
     return {
         seq: raw.seq,
         serverId: raw.serverId,
@@ -255,7 +255,7 @@ export function decodePushChatPrivate(body: unknown): ChatMessage & { targetId: 
 
 /** 10032 好友申请推送。 */
 export function decodePushFriendRequest(body: unknown): FriendRequestPush {
-    const raw = decodePushByName('PushFriendRequest', body) as ProtoPushFriendRequest;
+    const raw = decodePushByName('PushFriendRequest', body) as unknown as ProtoPushFriendRequest;
     return {
         fromPlayerId: raw.fromPlayerId,
         fromPlayerName: raw.fromPlayerName,
@@ -265,7 +265,7 @@ export function decodePushFriendRequest(body: unknown): FriendRequestPush {
 
 /** 10033 好友申请结果推送（ACCEPTED / REJECTED；BLOCKED/REMOVED 有意不推，契约 R7）。 */
 export function decodePushFriendResult(body: unknown): FriendResultPush {
-    const raw = decodePushByName('PushFriendResult', body) as ProtoPushFriendResult;
+    const raw = decodePushByName('PushFriendResult', body) as unknown as ProtoPushFriendResult;
     return {
         playerId: raw.playerId,
         playerName: raw.playerName,
@@ -777,6 +777,14 @@ interface ProtoPushFriendResult {
  */
 function millisToLocalIso(ms: number): string {
     return new Date(ms).toISOString().slice(0, 19);
+}
+
+/** 波 1 扫荡响应（1061）：原代码 as ProtoSweepResponse 但接口一直没登记，这里补上。 */
+interface ProtoSweepResponse {
+    stageId: number;
+    times: number;
+    rewards: ProtoReward[];
+    balances: ProtoBalance[];
 }
 
 /** MiniMax 0a-7 的阶段 0 战报 proto 形状（动态字段行，保序）。 */

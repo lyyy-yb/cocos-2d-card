@@ -1,5 +1,5 @@
 import { Label, Node, UITransform } from 'cc';
-import { FriendInfo, socialApi } from '../net/SocialApi';
+import { FriendInfo, FriendList, socialApi } from '../net/SocialApi';
 import { protoWs } from '../net/ProtoWsTransport';
 import { button, clear, fillRect, label, make, Palette, rect } from './Ui';
 
