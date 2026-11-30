@@ -46,7 +46,9 @@ check('guide 名/描述词条引用', [18945, 18946, 18947, 18948].every((id) =>
   '18945~18948');
 check('guide 行 tab 分配正确', chatGuide?.tab === 'stage' && friendGuide?.tab === 'hero',
   `${chatGuide?.tab}/${friendGuide?.tab}`);
-check('guide 权威表仍为 6 行（白名单未改）', version.tables.guide.rows === 6,
+// 集成裁决（2026-11-30）：CHAT/FRIEND 已进权威表 guide.json（8 行）——内容线出了 guide-proposal 草案，
+// 服务端（2a-wave5）为让 requireOpen 能起把它落进权威表并扩了 GuideDef 白名单；proposal 转为已消费。
+check('guide 权威表 8 行（含 CHAT/FRIEND）', version.tables.guide.rows === 8,
   String(version.tables.guide.rows));
 
 const expectedTerms = {
@@ -102,9 +104,11 @@ const categories = ['# 政治风险占位', '# 色情低俗占位', '# 广告/�
 const missingCategories = categories.filter((c) => !wordText.includes(c));
 check('敏感词三类分段齐全', missingCategories.length === 0, missingCategories.join(',') || '政治/色情/广告');
 
+// term 行数不写死：合并态 = 2c 社交词条 + 服务端引导词条 91001~91004；只断言与文件实际一致
+const termActual = read('shared-config/term.json').rows.length;
 check('version const/term 行数登记一致', version.tables.const.rows === 72
-  && version.tables.term.rows === 816,
-  `${version.tables.const.rows}/${version.tables.term.rows}`);
+  && version.tables.term.rows === termActual,
+  `${version.tables.const.rows}/${version.tables.term.rows} (term 实际 ${termActual})`);
 
 const ok = cases.every((c) => c.ok);
 saveReport('check-chat-content', {

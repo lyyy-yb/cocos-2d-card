@@ -1,13 +1,13 @@
 {
-  "checkedAt": "2026-11-30T06:37:25.283Z",
-  "ok": true,
+  "checkedAt": "2026-11-30T08:38:22.800Z",
+  "ok": false,
   "results": [
     {
       "name": "checksum",
       "script": "lab/runners/checksum/checksum-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 323,
+      "durationMs": 259,
       "tail": [
         "[checksum] OK   win-v1.json BR_DUMP_0",
         "[checksum] 跨语言对拍 status=0",
@@ -19,7 +19,7 @@
       "script": "lab/runners/negative/negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 169,
+      "durationMs": 140,
       "tail": [
         "[negative] OK   字段顺序反转",
         "[negative] OK   原样本仍然通过",
@@ -29,13 +29,13 @@
     {
       "name": "parity",
       "script": "lab/runners/parity/parity-runner.cjs",
-      "ok": true,
-      "status": 0,
-      "durationMs": 427,
+      "ok": false,
+      "status": 1,
+      "durationMs": 99,
       "tail": [
-        "[parity] OK   1014 AUTH_LOGOUT",
-        "[parity] OK   50100 REST-only cmd 走 WS 必须 50100",
-        "[parity] 33/33；报告 lab\\reports\\latest\\parity.json"
+        "}\r",
+        "\r",
+        "Node.js v26.1.0"
       ]
     },
     {
@@ -43,7 +43,7 @@
       "script": "lab/runners/replay/replay-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 172,
+      "durationMs": 140,
       "tail": [
         "[replay] OK   wave1-world-boss-v2.json checksumOk=true skillCasts=13 end=true v2",
         "[replay] OK   win-v1.json checksumOk=true skillCasts=28 end=true",
@@ -55,9 +55,9 @@
       "script": "lab/runners/performance/performance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 225,
+      "durationMs": 180,
       "tail": [
-        "[performance] checksum avg=0.0892ms p95=0.2652ms n=550",
+        "[performance] checksum avg=0.086ms p95=0.221ms n=550",
         "[performance] 客户端数据 verdict=FAIL:fps,p95FrameMs；服务端 bench 文件=0",
         "[performance] 报告 lab\\reports\\latest\\performance.json"
       ]
@@ -67,7 +67,7 @@
       "script": "lab/runners/release/release-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 395,
+      "durationMs": 234,
       "tail": [
         "[release] OK   混合改动 -> FULL_PACKAGE_UPDATE",
         "[release] manifestTool=true CDN=http://8.145.55.171:8090（文档口径）",
@@ -79,7 +79,7 @@
       "script": "lab/runners/wave1-balance/wave1-balance-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 115,
+      "durationMs": 98,
       "tail": [
         "[wave1-balance] OK   Boss 3 阶段数",
         "[wave1-balance] OK   Boss 3 阶段阈值递减",
@@ -91,7 +91,7 @@
       "script": "lab/runners/check-wave2-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 111,
+      "durationMs": 81,
       "tail": [
         "[波2内容][OK] arena 1 / mail 3 / rank 4，term 类型、drop 引用、赛季与机器人参数全部通过"
       ]
@@ -101,7 +101,7 @@
       "script": "lab/runners/wave2-negative/wave2-negative-runner.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 116,
+      "durationMs": 91,
       "tail": [
         "[wave2-negative] OK   mail.claim.replay 契约级用例通过",
         "[wave2-negative] OK   rank.season.reset 契约级用例通过",
@@ -113,7 +113,7 @@
       "script": "lab/runners/check-wave2b-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 131,
+      "durationMs": 111,
       "tail": [
         "[波2b] OK   赛季奖励档位 drop 对齐",
         "[波2b] OK   赛季奖励档位词条可解析",
@@ -125,7 +125,7 @@
       "script": "lab/runners/check-wave25-plan.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 143,
+      "durationMs": 96,
       "tail": [
         "[波2.5落地] OK   ART-STYLE §5.2 含新号段角色",
         "[波2.5落地] OK   ART-STYLE §5.3 含新技能",
@@ -137,7 +137,7 @@
       "script": "lab/runners/check-wave3-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 137,
+      "durationMs": 100,
       "tail": [
         "[波3] OK   负向 commercial.order.payment-disabled 声明了防重复不变量",
         "[波3] OK   负向 commercial.order.payment-disabled relatedConfig 字段存在",
@@ -149,7 +149,7 @@
       "script": "lab/runners/check-wave3b-mainline.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 150,
+      "durationMs": 98,
       "tail": [
         "[波3b主线] OK   等级上限 100",
         "[波3b主线] OK   墙等级锚点 60/83/100 均≤上限",
@@ -161,7 +161,7 @@
       "script": "lab/runners/check-wave3b-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 155,
+      "durationMs": 101,
       "tail": [
         "[波3b内容] OK   payment.enabled 默认关",
         "[波3b内容] OK   minor.daily_recharge_limit 不写死",
@@ -173,10 +173,10 @@
       "script": "lab/runners/check-walls.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 126,
+      "durationMs": 85,
       "tail": [
         "[墙位] OK   墙 1003 是第 10 章最后一关",
-        "[墙位] 报告 E:\\youxiworkspace\\game-2c-wave5\\lab\\reports\\latest\\check-walls.json",
+        "[墙位] 报告 E:\\youxiworkspace\\game-main\\lab\\reports\\latest\\check-walls.json",
         "[墙位] 全部通过"
       ]
     },
@@ -185,7 +185,7 @@
       "script": "lab/runners/check-descterm.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 131,
+      "durationMs": 88,
       "tail": [
         "[descTerm] OK   descTerm 词条全部存在 term.json — 全部命中",
         "[descTerm] OK   descTerm 文案非空 — 全部非空",
@@ -197,10 +197,10 @@
       "script": "lab/runners/check-wave4b-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 214,
+      "durationMs": 88,
       "tail": [
         "[wave4b] OK   草案与正式 drop 逐行一致 — 6 行",
-        "[wave4b] OK   version.json 行数登记一致 — {\"term\":816,\"item\":58,\"cg\":40,\"es\":1,\"ee\":3}",
+        "[wave4b] OK   version.json 行数登记一致 — {\"term\":820,\"item\":58,\"cg\":40,\"es\":1,\"ee\":3}",
         "[wave4b] 全部通过（30 项）"
       ]
     },
@@ -209,10 +209,10 @@
       "script": "lab/runners/check-chat-content.cjs",
       "ok": true,
       "status": 0,
-      "durationMs": 193,
+      "durationMs": 94,
       "tail": [
         "[chat] OK   敏感词三类分段齐全 — 政治/色情/广告",
-        "[chat] OK   version const/term 行数登记一致 — 72/816",
+        "[chat] OK   version const/term 行数登记一致 — 72/820 (term 实际 820)",
         "[chat] 全部通过（20 项）"
       ]
     }

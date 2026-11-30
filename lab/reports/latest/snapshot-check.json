@@ -1,8 +1,15 @@
 {
-  "checkedAt": "2026-11-30T05:43:18.965Z",
+  "checkedAt": "2026-11-30T08:44:09.248Z",
   "baselineCommit": "c7ce3f9",
   "checkedFiles": 25,
-  "ok": true,
-  "mismatches": [],
+  "ok": false,
+  "mismatches": [
+    {
+      "path": "shared-config/version.json",
+      "reason": "源文件相对冻结基线发生变化",
+      "expected": "c0d8696e64751ea9f73678bebefc924cde3a611b880aaafd68973d5afce59fa1",
+      "actual": "4d1cd9febd08631decdc73f9b4fc22008b5bc03ecfe86a117feeb92c2ade8990"
+    }
+  ],
   "reproduce": "node lab/contracts/verify-snapshot.cjs"
 }

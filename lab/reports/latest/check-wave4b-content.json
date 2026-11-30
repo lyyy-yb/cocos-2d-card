@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T06:37:25.010Z",
+  "checkedAt": "2026-11-30T08:38:22.690Z",
   "kind": "wave4b-content",
   "ok": true,
   "cases": [
@@ -151,7 +151,7 @@
     {
       "name": "version.json 行数登记一致",
       "ok": true,
-      "detail": "{\"term\":816,\"item\":58,\"cg\":40,\"es\":1,\"ee\":3}"
+      "detail": "{\"term\":820,\"item\":58,\"cg\":40,\"es\":1,\"ee\":3}"
     }
   ],
   "reproduce": "node lab/runners/check-wave4b-content.cjs"

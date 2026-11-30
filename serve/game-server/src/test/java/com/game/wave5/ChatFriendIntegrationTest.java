@@ -167,7 +167,7 @@ class ChatFriendIntegrationTest {
         b = player("b3");
         friends.request(a, 1L, b);
         friends.agree(b, a);
-        BizException sensitive = biz(() -> send(a, "这是一条违禁内容"));
+        BizException sensitive = biz(() -> send(a, "这是一条POLITICAL_RISK_001内容"));
         assertTrue(sensitive != null && sensitive.getMessage().contains("不合适"),
                 "违禁词必须拦截，实际：" + (sensitive == null ? "没拦" : sensitive.getMessage()));
         org.junit.jupiter.api.Assumptions.assumeTrue(redisUp(),
