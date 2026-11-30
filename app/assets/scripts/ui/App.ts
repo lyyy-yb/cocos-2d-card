@@ -11,6 +11,7 @@ import { RankView } from './RankView';
 import { ArenaSettleView } from './ArenaSettleView';
 import { MailView } from './MailView';
 import { ShopView } from './ShopView';
+import { SocialView } from './SocialView';
 import { BenefitsView } from './BenefitsView';
 import { ActivityView } from './ActivityView';
 import { CardDetailView } from './CardDetailView';
@@ -204,6 +205,16 @@ export class App {
             build: (root) => {
                 const v = new ArenaSettleView();
                 v.attachRoot(root);
+                return v;
+            },
+        });
+        uiManager.register('social', {
+            layer: 'full',
+            cache: 'none',
+            build: (root, params) => {
+                const v = new SocialView(root, () => uiManager.close('social'));
+                v.attachRoot(root);
+                v.render();
                 return v;
             },
         });
