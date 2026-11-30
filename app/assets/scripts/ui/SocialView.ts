@@ -27,6 +27,12 @@ export class SocialView {
     }
 
     private showTab(tab: 'chat' | 'friends'): void {
+        // 切 tab 会销毁旧内容节点，但推送订阅挂在 WsClient 上、不随节点销毁——
+        // 必须先显式退订，否则来回切换会堆积回调（波 6 订阅化的关键约束）。
+        this.chatView?.dispose();
+        this.friendsView?.dispose();
+        this.chatView = null;
+        this.friendsView = null;
         clear(this.body);
         const tabBtns = make('tabs', this.body, 700, 64, 0, 360);
         const mk = (code: string, name: string, x: number): void => {
@@ -48,9 +54,10 @@ export class SocialView {
         }
     }
 
-    /** 聊天页的轮询定时器要在切 tab / 关页时停掉（防泄漏）。 */
+    /** 聊天 / 好友页的推送订阅要在切 tab / 关页时退订（防泄漏与回调堆积）。 */
     onDestroy(): void {
-        this.chatView?.stopPoll();
+        this.chatView?.dispose();
+        this.friendsView?.dispose();
         this.friendsView = null;
         this.chatView = null;
     }

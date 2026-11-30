@@ -5,6 +5,1881 @@ import Long = require("long");
 export namespace net {
 
     /**
+     * Properties of an ArenaOpponent.
+     * @deprecated Use net.ArenaOpponent.$Properties instead.
+     */
+    interface IArenaOpponent extends net.ArenaOpponent.$Properties {
+    }
+
+    /** Represents an ArenaOpponent. */
+    class ArenaOpponent {
+
+        /**
+         * Constructs a new ArenaOpponent.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaOpponent.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaOpponent playerId. */
+        playerId: (number|Long);
+
+        /** ArenaOpponent name. */
+        name: string;
+
+        /** ArenaOpponent bot. */
+        bot: boolean;
+
+        /** ArenaOpponent power. */
+        power: (number|Long);
+
+        /** ArenaOpponent camp. */
+        camp: string;
+
+        /** ArenaOpponent score. */
+        score: (number|Long);
+
+        /** ArenaOpponent wins. */
+        wins: number;
+
+        /** ArenaOpponent losses. */
+        losses: number;
+
+        /** ArenaOpponent frozen. */
+        frozen: boolean;
+
+        /** ArenaOpponent botTier. */
+        botTier: number;
+
+        /** ArenaOpponent level. */
+        level: number;
+
+        /**
+         * Creates a new ArenaOpponent instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaOpponent instance
+         */
+        static create(properties: net.ArenaOpponent.$Shape): net.ArenaOpponent & net.ArenaOpponent.$Shape;
+        static create(properties?: net.ArenaOpponent.$Properties): net.ArenaOpponent;
+
+        /**
+         * Encodes the specified ArenaOpponent message. Does not implicitly {@link net.ArenaOpponent.verify|verify} messages.
+         * @param message ArenaOpponent message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaOpponent.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaOpponent message, length delimited. Does not implicitly {@link net.ArenaOpponent.verify|verify} messages.
+         * @param message ArenaOpponent message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaOpponent.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaOpponent message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaOpponent & net.ArenaOpponent.$Shape} ArenaOpponent
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaOpponent & net.ArenaOpponent.$Shape;
+
+        /**
+         * Decodes an ArenaOpponent message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaOpponent & net.ArenaOpponent.$Shape} ArenaOpponent
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaOpponent & net.ArenaOpponent.$Shape;
+
+        /**
+         * Verifies an ArenaOpponent message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaOpponent message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaOpponent
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaOpponent;
+
+        /**
+         * Creates a plain object from an ArenaOpponent message. Also converts values to other types if specified.
+         * @param message ArenaOpponent
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaOpponent, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaOpponent to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaOpponent
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaOpponent {
+
+        /** Properties of an ArenaOpponent. */
+        interface $Properties {
+
+            /** ArenaOpponent playerId */
+            playerId?: (number|Long|null);
+
+            /** ArenaOpponent name */
+            name?: (string|null);
+
+            /** ArenaOpponent bot */
+            bot?: (boolean|null);
+
+            /** ArenaOpponent power */
+            power?: (number|Long|null);
+
+            /** ArenaOpponent camp */
+            camp?: (string|null);
+
+            /** ArenaOpponent score */
+            score?: (number|Long|null);
+
+            /** ArenaOpponent wins */
+            wins?: (number|null);
+
+            /** ArenaOpponent losses */
+            losses?: (number|null);
+
+            /** ArenaOpponent frozen */
+            frozen?: (boolean|null);
+
+            /** ArenaOpponent botTier */
+            botTier?: (number|null);
+
+            /** ArenaOpponent level */
+            level?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaOpponent. */
+        type $Shape = net.ArenaOpponent.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRecordEntry.
+     * @deprecated Use net.ArenaRecordEntry.$Properties instead.
+     */
+    interface IArenaRecordEntry extends net.ArenaRecordEntry.$Properties {
+    }
+
+    /** Represents an ArenaRecordEntry. */
+    class ArenaRecordEntry {
+
+        /**
+         * Constructs a new ArenaRecordEntry.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRecordEntry.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaRecordEntry battleId. */
+        battleId: string;
+
+        /** ArenaRecordEntry defenderId. */
+        defenderId: (number|Long);
+
+        /** ArenaRecordEntry defenderName. */
+        defenderName: string;
+
+        /** ArenaRecordEntry defenderIsBot. */
+        defenderIsBot: boolean;
+
+        /** ArenaRecordEntry result. */
+        result: string;
+
+        /** ArenaRecordEntry scoreDelta. */
+        scoreDelta: (number|Long);
+
+        /** ArenaRecordEntry createdAt. */
+        createdAt: string;
+
+        /**
+         * Creates a new ArenaRecordEntry instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRecordEntry instance
+         */
+        static create(properties: net.ArenaRecordEntry.$Shape): net.ArenaRecordEntry & net.ArenaRecordEntry.$Shape;
+        static create(properties?: net.ArenaRecordEntry.$Properties): net.ArenaRecordEntry;
+
+        /**
+         * Encodes the specified ArenaRecordEntry message. Does not implicitly {@link net.ArenaRecordEntry.verify|verify} messages.
+         * @param message ArenaRecordEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRecordEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRecordEntry message, length delimited. Does not implicitly {@link net.ArenaRecordEntry.verify|verify} messages.
+         * @param message ArenaRecordEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRecordEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRecordEntry message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRecordEntry & net.ArenaRecordEntry.$Shape} ArenaRecordEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRecordEntry & net.ArenaRecordEntry.$Shape;
+
+        /**
+         * Decodes an ArenaRecordEntry message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRecordEntry & net.ArenaRecordEntry.$Shape} ArenaRecordEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRecordEntry & net.ArenaRecordEntry.$Shape;
+
+        /**
+         * Verifies an ArenaRecordEntry message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRecordEntry message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRecordEntry
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRecordEntry;
+
+        /**
+         * Creates a plain object from an ArenaRecordEntry message. Also converts values to other types if specified.
+         * @param message ArenaRecordEntry
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRecordEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRecordEntry to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRecordEntry
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRecordEntry {
+
+        /** Properties of an ArenaRecordEntry. */
+        interface $Properties {
+
+            /** ArenaRecordEntry battleId */
+            battleId?: (string|null);
+
+            /** ArenaRecordEntry defenderId */
+            defenderId?: (number|Long|null);
+
+            /** ArenaRecordEntry defenderName */
+            defenderName?: (string|null);
+
+            /** ArenaRecordEntry defenderIsBot */
+            defenderIsBot?: (boolean|null);
+
+            /** ArenaRecordEntry result */
+            result?: (string|null);
+
+            /** ArenaRecordEntry scoreDelta */
+            scoreDelta?: (number|Long|null);
+
+            /** ArenaRecordEntry createdAt */
+            createdAt?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRecordEntry. */
+        type $Shape = net.ArenaRecordEntry.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRankEntry.
+     * @deprecated Use net.ArenaRankEntry.$Properties instead.
+     */
+    interface IArenaRankEntry extends net.ArenaRankEntry.$Properties {
+    }
+
+    /** Represents an ArenaRankEntry. */
+    class ArenaRankEntry {
+
+        /**
+         * Constructs a new ArenaRankEntry.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRankEntry.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaRankEntry rank. */
+        rank: number;
+
+        /** ArenaRankEntry playerId. */
+        playerId: (number|Long);
+
+        /** ArenaRankEntry name. */
+        name: string;
+
+        /** ArenaRankEntry score. */
+        score: (number|Long);
+
+        /**
+         * Creates a new ArenaRankEntry instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRankEntry instance
+         */
+        static create(properties: net.ArenaRankEntry.$Shape): net.ArenaRankEntry & net.ArenaRankEntry.$Shape;
+        static create(properties?: net.ArenaRankEntry.$Properties): net.ArenaRankEntry;
+
+        /**
+         * Encodes the specified ArenaRankEntry message. Does not implicitly {@link net.ArenaRankEntry.verify|verify} messages.
+         * @param message ArenaRankEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRankEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRankEntry message, length delimited. Does not implicitly {@link net.ArenaRankEntry.verify|verify} messages.
+         * @param message ArenaRankEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRankEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRankEntry message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRankEntry & net.ArenaRankEntry.$Shape} ArenaRankEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRankEntry & net.ArenaRankEntry.$Shape;
+
+        /**
+         * Decodes an ArenaRankEntry message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRankEntry & net.ArenaRankEntry.$Shape} ArenaRankEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRankEntry & net.ArenaRankEntry.$Shape;
+
+        /**
+         * Verifies an ArenaRankEntry message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRankEntry message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRankEntry
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRankEntry;
+
+        /**
+         * Creates a plain object from an ArenaRankEntry message. Also converts values to other types if specified.
+         * @param message ArenaRankEntry
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRankEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRankEntry to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRankEntry
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRankEntry {
+
+        /** Properties of an ArenaRankEntry. */
+        interface $Properties {
+
+            /** ArenaRankEntry rank */
+            rank?: (number|null);
+
+            /** ArenaRankEntry playerId */
+            playerId?: (number|Long|null);
+
+            /** ArenaRankEntry name */
+            name?: (string|null);
+
+            /** ArenaRankEntry score */
+            score?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRankEntry. */
+        type $Shape = net.ArenaRankEntry.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaInfoRequest.
+     * @deprecated Use net.ArenaInfoRequest.$Properties instead.
+     */
+    interface IArenaInfoRequest extends net.ArenaInfoRequest.$Properties {
+    }
+
+    /** Represents an ArenaInfoRequest. */
+    class ArenaInfoRequest {
+
+        /**
+         * Constructs a new ArenaInfoRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaInfoRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new ArenaInfoRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaInfoRequest instance
+         */
+        static create(properties: net.ArenaInfoRequest.$Shape): net.ArenaInfoRequest & net.ArenaInfoRequest.$Shape;
+        static create(properties?: net.ArenaInfoRequest.$Properties): net.ArenaInfoRequest;
+
+        /**
+         * Encodes the specified ArenaInfoRequest message. Does not implicitly {@link net.ArenaInfoRequest.verify|verify} messages.
+         * @param message ArenaInfoRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaInfoRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaInfoRequest message, length delimited. Does not implicitly {@link net.ArenaInfoRequest.verify|verify} messages.
+         * @param message ArenaInfoRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaInfoRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaInfoRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaInfoRequest & net.ArenaInfoRequest.$Shape} ArenaInfoRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaInfoRequest & net.ArenaInfoRequest.$Shape;
+
+        /**
+         * Decodes an ArenaInfoRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaInfoRequest & net.ArenaInfoRequest.$Shape} ArenaInfoRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaInfoRequest & net.ArenaInfoRequest.$Shape;
+
+        /**
+         * Verifies an ArenaInfoRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaInfoRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaInfoRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaInfoRequest;
+
+        /**
+         * Creates a plain object from an ArenaInfoRequest message. Also converts values to other types if specified.
+         * @param message ArenaInfoRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaInfoRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaInfoRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaInfoRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaInfoRequest {
+
+        /** Properties of an ArenaInfoRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaInfoRequest. */
+        type $Shape = net.ArenaInfoRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaInfoResponse.
+     * @deprecated Use net.ArenaInfoResponse.$Properties instead.
+     */
+    interface IArenaInfoResponse extends net.ArenaInfoResponse.$Properties {
+    }
+
+    /** Represents an ArenaInfoResponse. */
+    class ArenaInfoResponse {
+
+        /**
+         * Constructs a new ArenaInfoResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaInfoResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaInfoResponse modeId. */
+        modeId: number;
+
+        /** ArenaInfoResponse seasonId. */
+        seasonId: number;
+
+        /** ArenaInfoResponse seasonStartAt. */
+        seasonStartAt: string;
+
+        /** ArenaInfoResponse seasonEndAt. */
+        seasonEndAt: string;
+
+        /** ArenaInfoResponse seasonState. */
+        seasonState: number;
+
+        /** ArenaInfoResponse seasonDays. */
+        seasonDays: number;
+
+        /** ArenaInfoResponse score. */
+        score: (number|Long);
+
+        /** ArenaInfoResponse wins. */
+        wins: number;
+
+        /** ArenaInfoResponse losses. */
+        losses: number;
+
+        /** ArenaInfoResponse rank. */
+        rank: number;
+
+        /** ArenaInfoResponse dailyCount. */
+        dailyCount: number;
+
+        /** ArenaInfoResponse dailyUses. */
+        dailyUses: number;
+
+        /** ArenaInfoResponse remainingUses. */
+        remainingUses: number;
+
+        /** ArenaInfoResponse winScore. */
+        winScore: number;
+
+        /** ArenaInfoResponse loseScore. */
+        loseScore: number;
+
+        /** ArenaInfoResponse matchRangePct. */
+        matchRangePct: number;
+
+        /** ArenaInfoResponse playerPower. */
+        playerPower: (number|Long);
+
+        /**
+         * Creates a new ArenaInfoResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaInfoResponse instance
+         */
+        static create(properties: net.ArenaInfoResponse.$Shape): net.ArenaInfoResponse & net.ArenaInfoResponse.$Shape;
+        static create(properties?: net.ArenaInfoResponse.$Properties): net.ArenaInfoResponse;
+
+        /**
+         * Encodes the specified ArenaInfoResponse message. Does not implicitly {@link net.ArenaInfoResponse.verify|verify} messages.
+         * @param message ArenaInfoResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaInfoResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaInfoResponse message, length delimited. Does not implicitly {@link net.ArenaInfoResponse.verify|verify} messages.
+         * @param message ArenaInfoResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaInfoResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaInfoResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaInfoResponse & net.ArenaInfoResponse.$Shape} ArenaInfoResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaInfoResponse & net.ArenaInfoResponse.$Shape;
+
+        /**
+         * Decodes an ArenaInfoResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaInfoResponse & net.ArenaInfoResponse.$Shape} ArenaInfoResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaInfoResponse & net.ArenaInfoResponse.$Shape;
+
+        /**
+         * Verifies an ArenaInfoResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaInfoResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaInfoResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaInfoResponse;
+
+        /**
+         * Creates a plain object from an ArenaInfoResponse message. Also converts values to other types if specified.
+         * @param message ArenaInfoResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaInfoResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaInfoResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaInfoResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaInfoResponse {
+
+        /** Properties of an ArenaInfoResponse. */
+        interface $Properties {
+
+            /** ArenaInfoResponse modeId */
+            modeId?: (number|null);
+
+            /** ArenaInfoResponse seasonId */
+            seasonId?: (number|null);
+
+            /** ArenaInfoResponse seasonStartAt */
+            seasonStartAt?: (string|null);
+
+            /** ArenaInfoResponse seasonEndAt */
+            seasonEndAt?: (string|null);
+
+            /** ArenaInfoResponse seasonState */
+            seasonState?: (number|null);
+
+            /** ArenaInfoResponse seasonDays */
+            seasonDays?: (number|null);
+
+            /** ArenaInfoResponse score */
+            score?: (number|Long|null);
+
+            /** ArenaInfoResponse wins */
+            wins?: (number|null);
+
+            /** ArenaInfoResponse losses */
+            losses?: (number|null);
+
+            /** ArenaInfoResponse rank */
+            rank?: (number|null);
+
+            /** ArenaInfoResponse dailyCount */
+            dailyCount?: (number|null);
+
+            /** ArenaInfoResponse dailyUses */
+            dailyUses?: (number|null);
+
+            /** ArenaInfoResponse remainingUses */
+            remainingUses?: (number|null);
+
+            /** ArenaInfoResponse winScore */
+            winScore?: (number|null);
+
+            /** ArenaInfoResponse loseScore */
+            loseScore?: (number|null);
+
+            /** ArenaInfoResponse matchRangePct */
+            matchRangePct?: (number|null);
+
+            /** ArenaInfoResponse playerPower */
+            playerPower?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaInfoResponse. */
+        type $Shape = net.ArenaInfoResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaOpponentsRequest.
+     * @deprecated Use net.ArenaOpponentsRequest.$Properties instead.
+     */
+    interface IArenaOpponentsRequest extends net.ArenaOpponentsRequest.$Properties {
+    }
+
+    /** Represents an ArenaOpponentsRequest. */
+    class ArenaOpponentsRequest {
+
+        /**
+         * Constructs a new ArenaOpponentsRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaOpponentsRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new ArenaOpponentsRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaOpponentsRequest instance
+         */
+        static create(properties: net.ArenaOpponentsRequest.$Shape): net.ArenaOpponentsRequest & net.ArenaOpponentsRequest.$Shape;
+        static create(properties?: net.ArenaOpponentsRequest.$Properties): net.ArenaOpponentsRequest;
+
+        /**
+         * Encodes the specified ArenaOpponentsRequest message. Does not implicitly {@link net.ArenaOpponentsRequest.verify|verify} messages.
+         * @param message ArenaOpponentsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaOpponentsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaOpponentsRequest message, length delimited. Does not implicitly {@link net.ArenaOpponentsRequest.verify|verify} messages.
+         * @param message ArenaOpponentsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaOpponentsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaOpponentsRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaOpponentsRequest & net.ArenaOpponentsRequest.$Shape} ArenaOpponentsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaOpponentsRequest & net.ArenaOpponentsRequest.$Shape;
+
+        /**
+         * Decodes an ArenaOpponentsRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaOpponentsRequest & net.ArenaOpponentsRequest.$Shape} ArenaOpponentsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaOpponentsRequest & net.ArenaOpponentsRequest.$Shape;
+
+        /**
+         * Verifies an ArenaOpponentsRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaOpponentsRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaOpponentsRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaOpponentsRequest;
+
+        /**
+         * Creates a plain object from an ArenaOpponentsRequest message. Also converts values to other types if specified.
+         * @param message ArenaOpponentsRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaOpponentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaOpponentsRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaOpponentsRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaOpponentsRequest {
+
+        /** Properties of an ArenaOpponentsRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaOpponentsRequest. */
+        type $Shape = net.ArenaOpponentsRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaOpponentsResponse.
+     * @deprecated Use net.ArenaOpponentsResponse.$Properties instead.
+     */
+    interface IArenaOpponentsResponse extends net.ArenaOpponentsResponse.$Properties {
+    }
+
+    /** Represents an ArenaOpponentsResponse. */
+    class ArenaOpponentsResponse {
+
+        /**
+         * Constructs a new ArenaOpponentsResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaOpponentsResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaOpponentsResponse seasonId. */
+        seasonId: number;
+
+        /** ArenaOpponentsResponse playerPower. */
+        playerPower: (number|Long);
+
+        /** ArenaOpponentsResponse matchRangePct. */
+        matchRangePct: number;
+
+        /** ArenaOpponentsResponse realCount. */
+        realCount: number;
+
+        /** ArenaOpponentsResponse botCount. */
+        botCount: number;
+
+        /** ArenaOpponentsResponse opponents. */
+        opponents: net.ArenaOpponent.$Properties[];
+
+        /**
+         * Creates a new ArenaOpponentsResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaOpponentsResponse instance
+         */
+        static create(properties: net.ArenaOpponentsResponse.$Shape): net.ArenaOpponentsResponse & net.ArenaOpponentsResponse.$Shape;
+        static create(properties?: net.ArenaOpponentsResponse.$Properties): net.ArenaOpponentsResponse;
+
+        /**
+         * Encodes the specified ArenaOpponentsResponse message. Does not implicitly {@link net.ArenaOpponentsResponse.verify|verify} messages.
+         * @param message ArenaOpponentsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaOpponentsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaOpponentsResponse message, length delimited. Does not implicitly {@link net.ArenaOpponentsResponse.verify|verify} messages.
+         * @param message ArenaOpponentsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaOpponentsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaOpponentsResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaOpponentsResponse & net.ArenaOpponentsResponse.$Shape} ArenaOpponentsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaOpponentsResponse & net.ArenaOpponentsResponse.$Shape;
+
+        /**
+         * Decodes an ArenaOpponentsResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaOpponentsResponse & net.ArenaOpponentsResponse.$Shape} ArenaOpponentsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaOpponentsResponse & net.ArenaOpponentsResponse.$Shape;
+
+        /**
+         * Verifies an ArenaOpponentsResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaOpponentsResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaOpponentsResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaOpponentsResponse;
+
+        /**
+         * Creates a plain object from an ArenaOpponentsResponse message. Also converts values to other types if specified.
+         * @param message ArenaOpponentsResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaOpponentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaOpponentsResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaOpponentsResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaOpponentsResponse {
+
+        /** Properties of an ArenaOpponentsResponse. */
+        interface $Properties {
+
+            /** ArenaOpponentsResponse seasonId */
+            seasonId?: (number|null);
+
+            /** ArenaOpponentsResponse playerPower */
+            playerPower?: (number|Long|null);
+
+            /** ArenaOpponentsResponse matchRangePct */
+            matchRangePct?: (number|null);
+
+            /** ArenaOpponentsResponse realCount */
+            realCount?: (number|null);
+
+            /** ArenaOpponentsResponse botCount */
+            botCount?: (number|null);
+
+            /** ArenaOpponentsResponse opponents */
+            opponents?: (net.ArenaOpponent.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaOpponentsResponse. */
+        type $Shape = net.ArenaOpponentsResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaChallengeRequest.
+     * @deprecated Use net.ArenaChallengeRequest.$Properties instead.
+     */
+    interface IArenaChallengeRequest extends net.ArenaChallengeRequest.$Properties {
+    }
+
+    /** Represents an ArenaChallengeRequest. */
+    class ArenaChallengeRequest {
+
+        /**
+         * Constructs a new ArenaChallengeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaChallengeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaChallengeRequest rid. */
+        rid: string;
+
+        /** ArenaChallengeRequest defenderId. */
+        defenderId: (number|Long);
+
+        /**
+         * Creates a new ArenaChallengeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaChallengeRequest instance
+         */
+        static create(properties: net.ArenaChallengeRequest.$Shape): net.ArenaChallengeRequest & net.ArenaChallengeRequest.$Shape;
+        static create(properties?: net.ArenaChallengeRequest.$Properties): net.ArenaChallengeRequest;
+
+        /**
+         * Encodes the specified ArenaChallengeRequest message. Does not implicitly {@link net.ArenaChallengeRequest.verify|verify} messages.
+         * @param message ArenaChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaChallengeRequest message, length delimited. Does not implicitly {@link net.ArenaChallengeRequest.verify|verify} messages.
+         * @param message ArenaChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaChallengeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaChallengeRequest & net.ArenaChallengeRequest.$Shape} ArenaChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaChallengeRequest & net.ArenaChallengeRequest.$Shape;
+
+        /**
+         * Decodes an ArenaChallengeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaChallengeRequest & net.ArenaChallengeRequest.$Shape} ArenaChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaChallengeRequest & net.ArenaChallengeRequest.$Shape;
+
+        /**
+         * Verifies an ArenaChallengeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaChallengeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaChallengeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaChallengeRequest;
+
+        /**
+         * Creates a plain object from an ArenaChallengeRequest message. Also converts values to other types if specified.
+         * @param message ArenaChallengeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaChallengeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaChallengeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaChallengeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaChallengeRequest {
+
+        /** Properties of an ArenaChallengeRequest. */
+        interface $Properties {
+
+            /** ArenaChallengeRequest rid */
+            rid?: (string|null);
+
+            /** ArenaChallengeRequest defenderId */
+            defenderId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaChallengeRequest. */
+        type $Shape = net.ArenaChallengeRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaChallengeResponse.
+     * @deprecated Use net.ArenaChallengeResponse.$Properties instead.
+     */
+    interface IArenaChallengeResponse extends net.ArenaChallengeResponse.$Properties {
+    }
+
+    /** Represents an ArenaChallengeResponse. */
+    class ArenaChallengeResponse {
+
+        /**
+         * Constructs a new ArenaChallengeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaChallengeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaChallengeResponse result. */
+        result: string;
+
+        /** ArenaChallengeResponse won. */
+        won: boolean;
+
+        /** ArenaChallengeResponse scoreDelta. */
+        scoreDelta: (number|Long);
+
+        /** ArenaChallengeResponse score. */
+        score: (number|Long);
+
+        /** ArenaChallengeResponse wins. */
+        wins: number;
+
+        /** ArenaChallengeResponse losses. */
+        losses: number;
+
+        /** ArenaChallengeResponse dailyUses. */
+        dailyUses: number;
+
+        /** ArenaChallengeResponse dailyCount. */
+        dailyCount: number;
+
+        /** ArenaChallengeResponse remainingUses. */
+        remainingUses: number;
+
+        /** ArenaChallengeResponse seasonId. */
+        seasonId: number;
+
+        /** ArenaChallengeResponse defenderId. */
+        defenderId: (number|Long);
+
+        /** ArenaChallengeResponse defenderIsBot. */
+        defenderIsBot: boolean;
+
+        /** ArenaChallengeResponse defenderPower. */
+        defenderPower: (number|Long);
+
+        /** ArenaChallengeResponse stageId. */
+        stageId: number;
+
+        /** ArenaChallengeResponse battleMode. */
+        battleMode: number;
+
+        /** ArenaChallengeResponse battleId. */
+        battleId: string;
+
+        /** ArenaChallengeResponse rounds. */
+        rounds: number;
+
+        /**
+         * Creates a new ArenaChallengeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaChallengeResponse instance
+         */
+        static create(properties: net.ArenaChallengeResponse.$Shape): net.ArenaChallengeResponse & net.ArenaChallengeResponse.$Shape;
+        static create(properties?: net.ArenaChallengeResponse.$Properties): net.ArenaChallengeResponse;
+
+        /**
+         * Encodes the specified ArenaChallengeResponse message. Does not implicitly {@link net.ArenaChallengeResponse.verify|verify} messages.
+         * @param message ArenaChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaChallengeResponse message, length delimited. Does not implicitly {@link net.ArenaChallengeResponse.verify|verify} messages.
+         * @param message ArenaChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaChallengeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaChallengeResponse & net.ArenaChallengeResponse.$Shape} ArenaChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaChallengeResponse & net.ArenaChallengeResponse.$Shape;
+
+        /**
+         * Decodes an ArenaChallengeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaChallengeResponse & net.ArenaChallengeResponse.$Shape} ArenaChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaChallengeResponse & net.ArenaChallengeResponse.$Shape;
+
+        /**
+         * Verifies an ArenaChallengeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaChallengeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaChallengeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaChallengeResponse;
+
+        /**
+         * Creates a plain object from an ArenaChallengeResponse message. Also converts values to other types if specified.
+         * @param message ArenaChallengeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaChallengeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaChallengeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaChallengeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaChallengeResponse {
+
+        /** Properties of an ArenaChallengeResponse. */
+        interface $Properties {
+
+            /** ArenaChallengeResponse result */
+            result?: (string|null);
+
+            /** ArenaChallengeResponse won */
+            won?: (boolean|null);
+
+            /** ArenaChallengeResponse scoreDelta */
+            scoreDelta?: (number|Long|null);
+
+            /** ArenaChallengeResponse score */
+            score?: (number|Long|null);
+
+            /** ArenaChallengeResponse wins */
+            wins?: (number|null);
+
+            /** ArenaChallengeResponse losses */
+            losses?: (number|null);
+
+            /** ArenaChallengeResponse dailyUses */
+            dailyUses?: (number|null);
+
+            /** ArenaChallengeResponse dailyCount */
+            dailyCount?: (number|null);
+
+            /** ArenaChallengeResponse remainingUses */
+            remainingUses?: (number|null);
+
+            /** ArenaChallengeResponse seasonId */
+            seasonId?: (number|null);
+
+            /** ArenaChallengeResponse defenderId */
+            defenderId?: (number|Long|null);
+
+            /** ArenaChallengeResponse defenderIsBot */
+            defenderIsBot?: (boolean|null);
+
+            /** ArenaChallengeResponse defenderPower */
+            defenderPower?: (number|Long|null);
+
+            /** ArenaChallengeResponse stageId */
+            stageId?: (number|null);
+
+            /** ArenaChallengeResponse battleMode */
+            battleMode?: (number|null);
+
+            /** ArenaChallengeResponse battleId */
+            battleId?: (string|null);
+
+            /** ArenaChallengeResponse rounds */
+            rounds?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaChallengeResponse. */
+        type $Shape = net.ArenaChallengeResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRecordsRequest.
+     * @deprecated Use net.ArenaRecordsRequest.$Properties instead.
+     */
+    interface IArenaRecordsRequest extends net.ArenaRecordsRequest.$Properties {
+    }
+
+    /** Represents an ArenaRecordsRequest. */
+    class ArenaRecordsRequest {
+
+        /**
+         * Constructs a new ArenaRecordsRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRecordsRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new ArenaRecordsRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRecordsRequest instance
+         */
+        static create(properties: net.ArenaRecordsRequest.$Shape): net.ArenaRecordsRequest & net.ArenaRecordsRequest.$Shape;
+        static create(properties?: net.ArenaRecordsRequest.$Properties): net.ArenaRecordsRequest;
+
+        /**
+         * Encodes the specified ArenaRecordsRequest message. Does not implicitly {@link net.ArenaRecordsRequest.verify|verify} messages.
+         * @param message ArenaRecordsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRecordsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRecordsRequest message, length delimited. Does not implicitly {@link net.ArenaRecordsRequest.verify|verify} messages.
+         * @param message ArenaRecordsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRecordsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRecordsRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRecordsRequest & net.ArenaRecordsRequest.$Shape} ArenaRecordsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRecordsRequest & net.ArenaRecordsRequest.$Shape;
+
+        /**
+         * Decodes an ArenaRecordsRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRecordsRequest & net.ArenaRecordsRequest.$Shape} ArenaRecordsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRecordsRequest & net.ArenaRecordsRequest.$Shape;
+
+        /**
+         * Verifies an ArenaRecordsRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRecordsRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRecordsRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRecordsRequest;
+
+        /**
+         * Creates a plain object from an ArenaRecordsRequest message. Also converts values to other types if specified.
+         * @param message ArenaRecordsRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRecordsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRecordsRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRecordsRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRecordsRequest {
+
+        /** Properties of an ArenaRecordsRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRecordsRequest. */
+        type $Shape = net.ArenaRecordsRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRecordsResponse.
+     * @deprecated Use net.ArenaRecordsResponse.$Properties instead.
+     */
+    interface IArenaRecordsResponse extends net.ArenaRecordsResponse.$Properties {
+    }
+
+    /** Represents an ArenaRecordsResponse. */
+    class ArenaRecordsResponse {
+
+        /**
+         * Constructs a new ArenaRecordsResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRecordsResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaRecordsResponse seasonId. */
+        seasonId: number;
+
+        /** ArenaRecordsResponse records. */
+        records: net.ArenaRecordEntry.$Properties[];
+
+        /**
+         * Creates a new ArenaRecordsResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRecordsResponse instance
+         */
+        static create(properties: net.ArenaRecordsResponse.$Shape): net.ArenaRecordsResponse & net.ArenaRecordsResponse.$Shape;
+        static create(properties?: net.ArenaRecordsResponse.$Properties): net.ArenaRecordsResponse;
+
+        /**
+         * Encodes the specified ArenaRecordsResponse message. Does not implicitly {@link net.ArenaRecordsResponse.verify|verify} messages.
+         * @param message ArenaRecordsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRecordsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRecordsResponse message, length delimited. Does not implicitly {@link net.ArenaRecordsResponse.verify|verify} messages.
+         * @param message ArenaRecordsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRecordsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRecordsResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRecordsResponse & net.ArenaRecordsResponse.$Shape} ArenaRecordsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRecordsResponse & net.ArenaRecordsResponse.$Shape;
+
+        /**
+         * Decodes an ArenaRecordsResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRecordsResponse & net.ArenaRecordsResponse.$Shape} ArenaRecordsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRecordsResponse & net.ArenaRecordsResponse.$Shape;
+
+        /**
+         * Verifies an ArenaRecordsResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRecordsResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRecordsResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRecordsResponse;
+
+        /**
+         * Creates a plain object from an ArenaRecordsResponse message. Also converts values to other types if specified.
+         * @param message ArenaRecordsResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRecordsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRecordsResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRecordsResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRecordsResponse {
+
+        /** Properties of an ArenaRecordsResponse. */
+        interface $Properties {
+
+            /** ArenaRecordsResponse seasonId */
+            seasonId?: (number|null);
+
+            /** ArenaRecordsResponse records */
+            records?: (net.ArenaRecordEntry.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRecordsResponse. */
+        type $Shape = net.ArenaRecordsResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRankRequest.
+     * @deprecated Use net.ArenaRankRequest.$Properties instead.
+     */
+    interface IArenaRankRequest extends net.ArenaRankRequest.$Properties {
+    }
+
+    /** Represents an ArenaRankRequest. */
+    class ArenaRankRequest {
+
+        /**
+         * Constructs a new ArenaRankRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRankRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new ArenaRankRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRankRequest instance
+         */
+        static create(properties: net.ArenaRankRequest.$Shape): net.ArenaRankRequest & net.ArenaRankRequest.$Shape;
+        static create(properties?: net.ArenaRankRequest.$Properties): net.ArenaRankRequest;
+
+        /**
+         * Encodes the specified ArenaRankRequest message. Does not implicitly {@link net.ArenaRankRequest.verify|verify} messages.
+         * @param message ArenaRankRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRankRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRankRequest message, length delimited. Does not implicitly {@link net.ArenaRankRequest.verify|verify} messages.
+         * @param message ArenaRankRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRankRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRankRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRankRequest & net.ArenaRankRequest.$Shape} ArenaRankRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRankRequest & net.ArenaRankRequest.$Shape;
+
+        /**
+         * Decodes an ArenaRankRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRankRequest & net.ArenaRankRequest.$Shape} ArenaRankRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRankRequest & net.ArenaRankRequest.$Shape;
+
+        /**
+         * Verifies an ArenaRankRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRankRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRankRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRankRequest;
+
+        /**
+         * Creates a plain object from an ArenaRankRequest message. Also converts values to other types if specified.
+         * @param message ArenaRankRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRankRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRankRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRankRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRankRequest {
+
+        /** Properties of an ArenaRankRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRankRequest. */
+        type $Shape = net.ArenaRankRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ArenaRankResponse.
+     * @deprecated Use net.ArenaRankResponse.$Properties instead.
+     */
+    interface IArenaRankResponse extends net.ArenaRankResponse.$Properties {
+    }
+
+    /** Represents an ArenaRankResponse. */
+    class ArenaRankResponse {
+
+        /**
+         * Constructs a new ArenaRankResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ArenaRankResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ArenaRankResponse seasonId. */
+        seasonId: number;
+
+        /** ArenaRankResponse entries. */
+        entries: net.ArenaRankEntry.$Properties[];
+
+        /** ArenaRankResponse myRank. */
+        myRank: number;
+
+        /** ArenaRankResponse myScore. */
+        myScore: (number|Long);
+
+        /** ArenaRankResponse ranked. */
+        ranked: boolean;
+
+        /** ArenaRankResponse topN. */
+        topN: number;
+
+        /**
+         * Creates a new ArenaRankResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ArenaRankResponse instance
+         */
+        static create(properties: net.ArenaRankResponse.$Shape): net.ArenaRankResponse & net.ArenaRankResponse.$Shape;
+        static create(properties?: net.ArenaRankResponse.$Properties): net.ArenaRankResponse;
+
+        /**
+         * Encodes the specified ArenaRankResponse message. Does not implicitly {@link net.ArenaRankResponse.verify|verify} messages.
+         * @param message ArenaRankResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ArenaRankResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ArenaRankResponse message, length delimited. Does not implicitly {@link net.ArenaRankResponse.verify|verify} messages.
+         * @param message ArenaRankResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ArenaRankResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ArenaRankResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ArenaRankResponse & net.ArenaRankResponse.$Shape} ArenaRankResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ArenaRankResponse & net.ArenaRankResponse.$Shape;
+
+        /**
+         * Decodes an ArenaRankResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ArenaRankResponse & net.ArenaRankResponse.$Shape} ArenaRankResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ArenaRankResponse & net.ArenaRankResponse.$Shape;
+
+        /**
+         * Verifies an ArenaRankResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ArenaRankResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ArenaRankResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ArenaRankResponse;
+
+        /**
+         * Creates a plain object from an ArenaRankResponse message. Also converts values to other types if specified.
+         * @param message ArenaRankResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ArenaRankResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ArenaRankResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ArenaRankResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ArenaRankResponse {
+
+        /** Properties of an ArenaRankResponse. */
+        interface $Properties {
+
+            /** ArenaRankResponse seasonId */
+            seasonId?: (number|null);
+
+            /** ArenaRankResponse entries */
+            entries?: (net.ArenaRankEntry.$Properties[]|null);
+
+            /** ArenaRankResponse myRank */
+            myRank?: (number|null);
+
+            /** ArenaRankResponse myScore */
+            myScore?: (number|Long|null);
+
+            /** ArenaRankResponse ranked */
+            ranked?: (boolean|null);
+
+            /** ArenaRankResponse topN */
+            topN?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ArenaRankResponse. */
+        type $Shape = net.ArenaRankResponse.$Properties;
+    }
+
+    /**
      * Properties of a ServerListRequest.
      * @deprecated Use net.ServerListRequest.$Properties instead.
      */
@@ -395,6 +2270,9 @@ export namespace net {
         /** LoginRequest serverId. */
         serverId: (number|Long);
 
+        /** LoginRequest deviceId. */
+        deviceId: string;
+
         /**
          * Creates a new LoginRequest instance using the specified properties.
          * @param [properties] Properties to set
@@ -487,6 +2365,9 @@ export namespace net {
 
             /** LoginRequest serverId */
             serverId?: (number|Long|null);
+
+            /** LoginRequest deviceId */
+            deviceId?: (string|null);
 
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: Uint8Array[];
@@ -4546,6 +6427,9 @@ export namespace net {
         /** ERR_FEATURE_LOCKED value */
         ERR_FEATURE_LOCKED = 40300,
 
+        /** ERR_FORBIDDEN value */
+        ERR_FORBIDDEN = 40302,
+
         /** ERR_NOT_FOUND value */
         ERR_NOT_FOUND = 40400,
 
@@ -7713,6 +9597,1878 @@ export namespace net {
     }
 
     /**
+     * Properties of a MailItem.
+     * @deprecated Use net.MailItem.$Properties instead.
+     */
+    interface IMailItem extends net.MailItem.$Properties {
+    }
+
+    /** Represents a MailItem. */
+    class MailItem {
+
+        /**
+         * Constructs a new MailItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailItem mailId. */
+        mailId: string;
+
+        /** MailItem titleTerm. */
+        titleTerm: number;
+
+        /** MailItem bodyTerm. */
+        bodyTerm: number;
+
+        /** MailItem dropId. */
+        dropId: number;
+
+        /** MailItem expireAt. */
+        expireAt: (number|Long);
+
+        /** MailItem isRead. */
+        isRead: boolean;
+
+        /** MailItem claimed. */
+        claimed: boolean;
+
+        /** MailItem createdAt. */
+        createdAt: (number|Long);
+
+        /** MailItem rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /**
+         * Creates a new MailItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailItem instance
+         */
+        static create(properties: net.MailItem.$Shape): net.MailItem & net.MailItem.$Shape;
+        static create(properties?: net.MailItem.$Properties): net.MailItem;
+
+        /**
+         * Encodes the specified MailItem message. Does not implicitly {@link net.MailItem.verify|verify} messages.
+         * @param message MailItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailItem message, length delimited. Does not implicitly {@link net.MailItem.verify|verify} messages.
+         * @param message MailItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailItem & net.MailItem.$Shape} MailItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailItem & net.MailItem.$Shape;
+
+        /**
+         * Decodes a MailItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailItem & net.MailItem.$Shape} MailItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailItem & net.MailItem.$Shape;
+
+        /**
+         * Verifies a MailItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailItem
+         */
+        static fromObject(object: { [k: string]: any }): net.MailItem;
+
+        /**
+         * Creates a plain object from a MailItem message. Also converts values to other types if specified.
+         * @param message MailItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailItem {
+
+        /** Properties of a MailItem. */
+        interface $Properties {
+
+            /** MailItem mailId */
+            mailId?: (string|null);
+
+            /** MailItem titleTerm */
+            titleTerm?: (number|null);
+
+            /** MailItem bodyTerm */
+            bodyTerm?: (number|null);
+
+            /** MailItem dropId */
+            dropId?: (number|null);
+
+            /** MailItem expireAt */
+            expireAt?: (number|Long|null);
+
+            /** MailItem isRead */
+            isRead?: (boolean|null);
+
+            /** MailItem claimed */
+            claimed?: (boolean|null);
+
+            /** MailItem createdAt */
+            createdAt?: (number|Long|null);
+
+            /** MailItem rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailItem. */
+        type $Shape = net.MailItem.$Properties;
+    }
+
+    /**
+     * Properties of a MailListRequest.
+     * @deprecated Use net.MailListRequest.$Properties instead.
+     */
+    interface IMailListRequest extends net.MailListRequest.$Properties {
+    }
+
+    /** Represents a MailListRequest. */
+    class MailListRequest {
+
+        /**
+         * Constructs a new MailListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new MailListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailListRequest instance
+         */
+        static create(properties: net.MailListRequest.$Shape): net.MailListRequest & net.MailListRequest.$Shape;
+        static create(properties?: net.MailListRequest.$Properties): net.MailListRequest;
+
+        /**
+         * Encodes the specified MailListRequest message. Does not implicitly {@link net.MailListRequest.verify|verify} messages.
+         * @param message MailListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailListRequest message, length delimited. Does not implicitly {@link net.MailListRequest.verify|verify} messages.
+         * @param message MailListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailListRequest & net.MailListRequest.$Shape} MailListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailListRequest & net.MailListRequest.$Shape;
+
+        /**
+         * Decodes a MailListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailListRequest & net.MailListRequest.$Shape} MailListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailListRequest & net.MailListRequest.$Shape;
+
+        /**
+         * Verifies a MailListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.MailListRequest;
+
+        /**
+         * Creates a plain object from a MailListRequest message. Also converts values to other types if specified.
+         * @param message MailListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailListRequest {
+
+        /** Properties of a MailListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailListRequest. */
+        type $Shape = net.MailListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a MailListResponse.
+     * @deprecated Use net.MailListResponse.$Properties instead.
+     */
+    interface IMailListResponse extends net.MailListResponse.$Properties {
+    }
+
+    /** Represents a MailListResponse. */
+    class MailListResponse {
+
+        /**
+         * Constructs a new MailListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailListResponse items. */
+        items: net.MailItem.$Properties[];
+
+        /** MailListResponse unread. */
+        unread: number;
+
+        /** MailListResponse total. */
+        total: number;
+
+        /**
+         * Creates a new MailListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailListResponse instance
+         */
+        static create(properties: net.MailListResponse.$Shape): net.MailListResponse & net.MailListResponse.$Shape;
+        static create(properties?: net.MailListResponse.$Properties): net.MailListResponse;
+
+        /**
+         * Encodes the specified MailListResponse message. Does not implicitly {@link net.MailListResponse.verify|verify} messages.
+         * @param message MailListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailListResponse message, length delimited. Does not implicitly {@link net.MailListResponse.verify|verify} messages.
+         * @param message MailListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailListResponse & net.MailListResponse.$Shape} MailListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailListResponse & net.MailListResponse.$Shape;
+
+        /**
+         * Decodes a MailListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailListResponse & net.MailListResponse.$Shape} MailListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailListResponse & net.MailListResponse.$Shape;
+
+        /**
+         * Verifies a MailListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.MailListResponse;
+
+        /**
+         * Creates a plain object from a MailListResponse message. Also converts values to other types if specified.
+         * @param message MailListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailListResponse {
+
+        /** Properties of a MailListResponse. */
+        interface $Properties {
+
+            /** MailListResponse items */
+            items?: (net.MailItem.$Properties[]|null);
+
+            /** MailListResponse unread */
+            unread?: (number|null);
+
+            /** MailListResponse total */
+            total?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailListResponse. */
+        type $Shape = net.MailListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a MailClaimRequest.
+     * @deprecated Use net.MailClaimRequest.$Properties instead.
+     */
+    interface IMailClaimRequest extends net.MailClaimRequest.$Properties {
+    }
+
+    /** Represents a MailClaimRequest. */
+    class MailClaimRequest {
+
+        /**
+         * Constructs a new MailClaimRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailClaimRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailClaimRequest rid. */
+        rid: string;
+
+        /** MailClaimRequest mailId. */
+        mailId: string;
+
+        /**
+         * Creates a new MailClaimRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailClaimRequest instance
+         */
+        static create(properties: net.MailClaimRequest.$Shape): net.MailClaimRequest & net.MailClaimRequest.$Shape;
+        static create(properties?: net.MailClaimRequest.$Properties): net.MailClaimRequest;
+
+        /**
+         * Encodes the specified MailClaimRequest message. Does not implicitly {@link net.MailClaimRequest.verify|verify} messages.
+         * @param message MailClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailClaimRequest message, length delimited. Does not implicitly {@link net.MailClaimRequest.verify|verify} messages.
+         * @param message MailClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailClaimRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailClaimRequest & net.MailClaimRequest.$Shape} MailClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailClaimRequest & net.MailClaimRequest.$Shape;
+
+        /**
+         * Decodes a MailClaimRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailClaimRequest & net.MailClaimRequest.$Shape} MailClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailClaimRequest & net.MailClaimRequest.$Shape;
+
+        /**
+         * Verifies a MailClaimRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailClaimRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailClaimRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.MailClaimRequest;
+
+        /**
+         * Creates a plain object from a MailClaimRequest message. Also converts values to other types if specified.
+         * @param message MailClaimRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailClaimRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailClaimRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailClaimRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailClaimRequest {
+
+        /** Properties of a MailClaimRequest. */
+        interface $Properties {
+
+            /** MailClaimRequest rid */
+            rid?: (string|null);
+
+            /** MailClaimRequest mailId */
+            mailId?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailClaimRequest. */
+        type $Shape = net.MailClaimRequest.$Properties;
+    }
+
+    /**
+     * Properties of a MailClaimResponse.
+     * @deprecated Use net.MailClaimResponse.$Properties instead.
+     */
+    interface IMailClaimResponse extends net.MailClaimResponse.$Properties {
+    }
+
+    /** Represents a MailClaimResponse. */
+    class MailClaimResponse {
+
+        /**
+         * Constructs a new MailClaimResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailClaimResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailClaimResponse mailId. */
+        mailId: string;
+
+        /** MailClaimResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** MailClaimResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** MailClaimResponse claimed. */
+        claimed: boolean;
+
+        /** MailClaimResponse replayed. */
+        replayed: boolean;
+
+        /**
+         * Creates a new MailClaimResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailClaimResponse instance
+         */
+        static create(properties: net.MailClaimResponse.$Shape): net.MailClaimResponse & net.MailClaimResponse.$Shape;
+        static create(properties?: net.MailClaimResponse.$Properties): net.MailClaimResponse;
+
+        /**
+         * Encodes the specified MailClaimResponse message. Does not implicitly {@link net.MailClaimResponse.verify|verify} messages.
+         * @param message MailClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailClaimResponse message, length delimited. Does not implicitly {@link net.MailClaimResponse.verify|verify} messages.
+         * @param message MailClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailClaimResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailClaimResponse & net.MailClaimResponse.$Shape} MailClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailClaimResponse & net.MailClaimResponse.$Shape;
+
+        /**
+         * Decodes a MailClaimResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailClaimResponse & net.MailClaimResponse.$Shape} MailClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailClaimResponse & net.MailClaimResponse.$Shape;
+
+        /**
+         * Verifies a MailClaimResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailClaimResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailClaimResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.MailClaimResponse;
+
+        /**
+         * Creates a plain object from a MailClaimResponse message. Also converts values to other types if specified.
+         * @param message MailClaimResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailClaimResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailClaimResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailClaimResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailClaimResponse {
+
+        /** Properties of a MailClaimResponse. */
+        interface $Properties {
+
+            /** MailClaimResponse mailId */
+            mailId?: (string|null);
+
+            /** MailClaimResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** MailClaimResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** MailClaimResponse claimed */
+            claimed?: (boolean|null);
+
+            /** MailClaimResponse replayed */
+            replayed?: (boolean|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailClaimResponse. */
+        type $Shape = net.MailClaimResponse.$Properties;
+    }
+
+    /**
+     * Properties of a MailReadRequest.
+     * @deprecated Use net.MailReadRequest.$Properties instead.
+     */
+    interface IMailReadRequest extends net.MailReadRequest.$Properties {
+    }
+
+    /** Represents a MailReadRequest. */
+    class MailReadRequest {
+
+        /**
+         * Constructs a new MailReadRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailReadRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailReadRequest mailId. */
+        mailId: string;
+
+        /**
+         * Creates a new MailReadRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailReadRequest instance
+         */
+        static create(properties: net.MailReadRequest.$Shape): net.MailReadRequest & net.MailReadRequest.$Shape;
+        static create(properties?: net.MailReadRequest.$Properties): net.MailReadRequest;
+
+        /**
+         * Encodes the specified MailReadRequest message. Does not implicitly {@link net.MailReadRequest.verify|verify} messages.
+         * @param message MailReadRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailReadRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailReadRequest message, length delimited. Does not implicitly {@link net.MailReadRequest.verify|verify} messages.
+         * @param message MailReadRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailReadRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailReadRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailReadRequest & net.MailReadRequest.$Shape} MailReadRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailReadRequest & net.MailReadRequest.$Shape;
+
+        /**
+         * Decodes a MailReadRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailReadRequest & net.MailReadRequest.$Shape} MailReadRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailReadRequest & net.MailReadRequest.$Shape;
+
+        /**
+         * Verifies a MailReadRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailReadRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailReadRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.MailReadRequest;
+
+        /**
+         * Creates a plain object from a MailReadRequest message. Also converts values to other types if specified.
+         * @param message MailReadRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailReadRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailReadRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailReadRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailReadRequest {
+
+        /** Properties of a MailReadRequest. */
+        interface $Properties {
+
+            /** MailReadRequest mailId */
+            mailId?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailReadRequest. */
+        type $Shape = net.MailReadRequest.$Properties;
+    }
+
+    /**
+     * Properties of a MailReadResponse.
+     * @deprecated Use net.MailReadResponse.$Properties instead.
+     */
+    interface IMailReadResponse extends net.MailReadResponse.$Properties {
+    }
+
+    /** Represents a MailReadResponse. */
+    class MailReadResponse {
+
+        /**
+         * Constructs a new MailReadResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailReadResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailReadResponse mailId. */
+        mailId: string;
+
+        /** MailReadResponse isRead. */
+        isRead: boolean;
+
+        /** MailReadResponse unread. */
+        unread: number;
+
+        /**
+         * Creates a new MailReadResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailReadResponse instance
+         */
+        static create(properties: net.MailReadResponse.$Shape): net.MailReadResponse & net.MailReadResponse.$Shape;
+        static create(properties?: net.MailReadResponse.$Properties): net.MailReadResponse;
+
+        /**
+         * Encodes the specified MailReadResponse message. Does not implicitly {@link net.MailReadResponse.verify|verify} messages.
+         * @param message MailReadResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailReadResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailReadResponse message, length delimited. Does not implicitly {@link net.MailReadResponse.verify|verify} messages.
+         * @param message MailReadResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailReadResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailReadResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailReadResponse & net.MailReadResponse.$Shape} MailReadResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailReadResponse & net.MailReadResponse.$Shape;
+
+        /**
+         * Decodes a MailReadResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailReadResponse & net.MailReadResponse.$Shape} MailReadResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailReadResponse & net.MailReadResponse.$Shape;
+
+        /**
+         * Verifies a MailReadResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailReadResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailReadResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.MailReadResponse;
+
+        /**
+         * Creates a plain object from a MailReadResponse message. Also converts values to other types if specified.
+         * @param message MailReadResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailReadResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailReadResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailReadResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailReadResponse {
+
+        /** Properties of a MailReadResponse. */
+        interface $Properties {
+
+            /** MailReadResponse mailId */
+            mailId?: (string|null);
+
+            /** MailReadResponse isRead */
+            isRead?: (boolean|null);
+
+            /** MailReadResponse unread */
+            unread?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailReadResponse. */
+        type $Shape = net.MailReadResponse.$Properties;
+    }
+
+    /**
+     * Properties of an AnnouncementItem.
+     * @deprecated Use net.AnnouncementItem.$Properties instead.
+     */
+    interface IAnnouncementItem extends net.AnnouncementItem.$Properties {
+    }
+
+    /** Represents an AnnouncementItem. */
+    class AnnouncementItem {
+
+        /**
+         * Constructs a new AnnouncementItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AnnouncementItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AnnouncementItem announceId. */
+        announceId: string;
+
+        /** AnnouncementItem titleTerm. */
+        titleTerm: number;
+
+        /** AnnouncementItem bodyTerm. */
+        bodyTerm: number;
+
+        /** AnnouncementItem priority. */
+        priority: number;
+
+        /** AnnouncementItem startAt. */
+        startAt: (number|Long);
+
+        /** AnnouncementItem endAt. */
+        endAt: (number|Long);
+
+        /**
+         * Creates a new AnnouncementItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AnnouncementItem instance
+         */
+        static create(properties: net.AnnouncementItem.$Shape): net.AnnouncementItem & net.AnnouncementItem.$Shape;
+        static create(properties?: net.AnnouncementItem.$Properties): net.AnnouncementItem;
+
+        /**
+         * Encodes the specified AnnouncementItem message. Does not implicitly {@link net.AnnouncementItem.verify|verify} messages.
+         * @param message AnnouncementItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AnnouncementItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AnnouncementItem message, length delimited. Does not implicitly {@link net.AnnouncementItem.verify|verify} messages.
+         * @param message AnnouncementItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AnnouncementItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AnnouncementItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AnnouncementItem & net.AnnouncementItem.$Shape} AnnouncementItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AnnouncementItem & net.AnnouncementItem.$Shape;
+
+        /**
+         * Decodes an AnnouncementItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AnnouncementItem & net.AnnouncementItem.$Shape} AnnouncementItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AnnouncementItem & net.AnnouncementItem.$Shape;
+
+        /**
+         * Verifies an AnnouncementItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AnnouncementItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AnnouncementItem
+         */
+        static fromObject(object: { [k: string]: any }): net.AnnouncementItem;
+
+        /**
+         * Creates a plain object from an AnnouncementItem message. Also converts values to other types if specified.
+         * @param message AnnouncementItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AnnouncementItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AnnouncementItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AnnouncementItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AnnouncementItem {
+
+        /** Properties of an AnnouncementItem. */
+        interface $Properties {
+
+            /** AnnouncementItem announceId */
+            announceId?: (string|null);
+
+            /** AnnouncementItem titleTerm */
+            titleTerm?: (number|null);
+
+            /** AnnouncementItem bodyTerm */
+            bodyTerm?: (number|null);
+
+            /** AnnouncementItem priority */
+            priority?: (number|null);
+
+            /** AnnouncementItem startAt */
+            startAt?: (number|Long|null);
+
+            /** AnnouncementItem endAt */
+            endAt?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AnnouncementItem. */
+        type $Shape = net.AnnouncementItem.$Properties;
+    }
+
+    /**
+     * Properties of an AnnouncementListRequest.
+     * @deprecated Use net.AnnouncementListRequest.$Properties instead.
+     */
+    interface IAnnouncementListRequest extends net.AnnouncementListRequest.$Properties {
+    }
+
+    /** Represents an AnnouncementListRequest. */
+    class AnnouncementListRequest {
+
+        /**
+         * Constructs a new AnnouncementListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AnnouncementListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new AnnouncementListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AnnouncementListRequest instance
+         */
+        static create(properties: net.AnnouncementListRequest.$Shape): net.AnnouncementListRequest & net.AnnouncementListRequest.$Shape;
+        static create(properties?: net.AnnouncementListRequest.$Properties): net.AnnouncementListRequest;
+
+        /**
+         * Encodes the specified AnnouncementListRequest message. Does not implicitly {@link net.AnnouncementListRequest.verify|verify} messages.
+         * @param message AnnouncementListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AnnouncementListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AnnouncementListRequest message, length delimited. Does not implicitly {@link net.AnnouncementListRequest.verify|verify} messages.
+         * @param message AnnouncementListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AnnouncementListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AnnouncementListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AnnouncementListRequest & net.AnnouncementListRequest.$Shape} AnnouncementListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AnnouncementListRequest & net.AnnouncementListRequest.$Shape;
+
+        /**
+         * Decodes an AnnouncementListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AnnouncementListRequest & net.AnnouncementListRequest.$Shape} AnnouncementListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AnnouncementListRequest & net.AnnouncementListRequest.$Shape;
+
+        /**
+         * Verifies an AnnouncementListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AnnouncementListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AnnouncementListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.AnnouncementListRequest;
+
+        /**
+         * Creates a plain object from an AnnouncementListRequest message. Also converts values to other types if specified.
+         * @param message AnnouncementListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AnnouncementListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AnnouncementListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AnnouncementListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AnnouncementListRequest {
+
+        /** Properties of an AnnouncementListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AnnouncementListRequest. */
+        type $Shape = net.AnnouncementListRequest.$Properties;
+    }
+
+    /**
+     * Properties of an AnnouncementListResponse.
+     * @deprecated Use net.AnnouncementListResponse.$Properties instead.
+     */
+    interface IAnnouncementListResponse extends net.AnnouncementListResponse.$Properties {
+    }
+
+    /** Represents an AnnouncementListResponse. */
+    class AnnouncementListResponse {
+
+        /**
+         * Constructs a new AnnouncementListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AnnouncementListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AnnouncementListResponse items. */
+        items: net.AnnouncementItem.$Properties[];
+
+        /**
+         * Creates a new AnnouncementListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AnnouncementListResponse instance
+         */
+        static create(properties: net.AnnouncementListResponse.$Shape): net.AnnouncementListResponse & net.AnnouncementListResponse.$Shape;
+        static create(properties?: net.AnnouncementListResponse.$Properties): net.AnnouncementListResponse;
+
+        /**
+         * Encodes the specified AnnouncementListResponse message. Does not implicitly {@link net.AnnouncementListResponse.verify|verify} messages.
+         * @param message AnnouncementListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AnnouncementListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AnnouncementListResponse message, length delimited. Does not implicitly {@link net.AnnouncementListResponse.verify|verify} messages.
+         * @param message AnnouncementListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AnnouncementListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AnnouncementListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AnnouncementListResponse & net.AnnouncementListResponse.$Shape} AnnouncementListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AnnouncementListResponse & net.AnnouncementListResponse.$Shape;
+
+        /**
+         * Decodes an AnnouncementListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AnnouncementListResponse & net.AnnouncementListResponse.$Shape} AnnouncementListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AnnouncementListResponse & net.AnnouncementListResponse.$Shape;
+
+        /**
+         * Verifies an AnnouncementListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AnnouncementListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AnnouncementListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.AnnouncementListResponse;
+
+        /**
+         * Creates a plain object from an AnnouncementListResponse message. Also converts values to other types if specified.
+         * @param message AnnouncementListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AnnouncementListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AnnouncementListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AnnouncementListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AnnouncementListResponse {
+
+        /** Properties of an AnnouncementListResponse. */
+        interface $Properties {
+
+            /** AnnouncementListResponse items */
+            items?: (net.AnnouncementItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AnnouncementListResponse. */
+        type $Shape = net.AnnouncementListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a MailSendRequest.
+     * @deprecated Use net.MailSendRequest.$Properties instead.
+     */
+    interface IMailSendRequest extends net.MailSendRequest.$Properties {
+    }
+
+    /** Represents a MailSendRequest. */
+    class MailSendRequest {
+
+        /**
+         * Constructs a new MailSendRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailSendRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailSendRequest mailId. */
+        mailId: string;
+
+        /** MailSendRequest playerId. */
+        playerId: (number|Long);
+
+        /** MailSendRequest serverId. */
+        serverId: number;
+
+        /** MailSendRequest titleTerm. */
+        titleTerm: number;
+
+        /** MailSendRequest bodyTerm. */
+        bodyTerm: number;
+
+        /** MailSendRequest dropId. */
+        dropId: number;
+
+        /** MailSendRequest expireAt. */
+        expireAt: (number|Long);
+
+        /**
+         * Creates a new MailSendRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailSendRequest instance
+         */
+        static create(properties: net.MailSendRequest.$Shape): net.MailSendRequest & net.MailSendRequest.$Shape;
+        static create(properties?: net.MailSendRequest.$Properties): net.MailSendRequest;
+
+        /**
+         * Encodes the specified MailSendRequest message. Does not implicitly {@link net.MailSendRequest.verify|verify} messages.
+         * @param message MailSendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailSendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailSendRequest message, length delimited. Does not implicitly {@link net.MailSendRequest.verify|verify} messages.
+         * @param message MailSendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailSendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailSendRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailSendRequest & net.MailSendRequest.$Shape} MailSendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailSendRequest & net.MailSendRequest.$Shape;
+
+        /**
+         * Decodes a MailSendRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailSendRequest & net.MailSendRequest.$Shape} MailSendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailSendRequest & net.MailSendRequest.$Shape;
+
+        /**
+         * Verifies a MailSendRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailSendRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailSendRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.MailSendRequest;
+
+        /**
+         * Creates a plain object from a MailSendRequest message. Also converts values to other types if specified.
+         * @param message MailSendRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailSendRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailSendRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailSendRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailSendRequest {
+
+        /** Properties of a MailSendRequest. */
+        interface $Properties {
+
+            /** MailSendRequest mailId */
+            mailId?: (string|null);
+
+            /** MailSendRequest playerId */
+            playerId?: (number|Long|null);
+
+            /** MailSendRequest serverId */
+            serverId?: (number|null);
+
+            /** MailSendRequest titleTerm */
+            titleTerm?: (number|null);
+
+            /** MailSendRequest bodyTerm */
+            bodyTerm?: (number|null);
+
+            /** MailSendRequest dropId */
+            dropId?: (number|null);
+
+            /** MailSendRequest expireAt */
+            expireAt?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailSendRequest. */
+        type $Shape = net.MailSendRequest.$Properties;
+    }
+
+    /**
+     * Properties of a MailSendResponse.
+     * @deprecated Use net.MailSendResponse.$Properties instead.
+     */
+    interface IMailSendResponse extends net.MailSendResponse.$Properties {
+    }
+
+    /** Represents a MailSendResponse. */
+    class MailSendResponse {
+
+        /**
+         * Constructs a new MailSendResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailSendResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailSendResponse mailId. */
+        mailId: string;
+
+        /** MailSendResponse playerId. */
+        playerId: (number|Long);
+
+        /** MailSendResponse broadcast. */
+        broadcast: boolean;
+
+        /** MailSendResponse duplicated. */
+        duplicated: boolean;
+
+        /**
+         * Creates a new MailSendResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailSendResponse instance
+         */
+        static create(properties: net.MailSendResponse.$Shape): net.MailSendResponse & net.MailSendResponse.$Shape;
+        static create(properties?: net.MailSendResponse.$Properties): net.MailSendResponse;
+
+        /**
+         * Encodes the specified MailSendResponse message. Does not implicitly {@link net.MailSendResponse.verify|verify} messages.
+         * @param message MailSendResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailSendResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailSendResponse message, length delimited. Does not implicitly {@link net.MailSendResponse.verify|verify} messages.
+         * @param message MailSendResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailSendResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailSendResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailSendResponse & net.MailSendResponse.$Shape} MailSendResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailSendResponse & net.MailSendResponse.$Shape;
+
+        /**
+         * Decodes a MailSendResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailSendResponse & net.MailSendResponse.$Shape} MailSendResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailSendResponse & net.MailSendResponse.$Shape;
+
+        /**
+         * Verifies a MailSendResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailSendResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailSendResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.MailSendResponse;
+
+        /**
+         * Creates a plain object from a MailSendResponse message. Also converts values to other types if specified.
+         * @param message MailSendResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailSendResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailSendResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailSendResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailSendResponse {
+
+        /** Properties of a MailSendResponse. */
+        interface $Properties {
+
+            /** MailSendResponse mailId */
+            mailId?: (string|null);
+
+            /** MailSendResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** MailSendResponse broadcast */
+            broadcast?: (boolean|null);
+
+            /** MailSendResponse duplicated */
+            duplicated?: (boolean|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailSendResponse. */
+        type $Shape = net.MailSendResponse.$Properties;
+    }
+
+    /**
+     * Properties of a MailPushMessage.
+     * @deprecated Use net.MailPushMessage.$Properties instead.
+     */
+    interface IMailPushMessage extends net.MailPushMessage.$Properties {
+    }
+
+    /** Represents a MailPushMessage. */
+    class MailPushMessage {
+
+        /**
+         * Constructs a new MailPushMessage.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.MailPushMessage.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** MailPushMessage mailId. */
+        mailId: string;
+
+        /** MailPushMessage titleTerm. */
+        titleTerm: number;
+
+        /** MailPushMessage bodyTerm. */
+        bodyTerm: number;
+
+        /** MailPushMessage hasAttachment. */
+        hasAttachment: boolean;
+
+        /** MailPushMessage unread. */
+        unread: number;
+
+        /** MailPushMessage createdAt. */
+        createdAt: (number|Long);
+
+        /**
+         * Creates a new MailPushMessage instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MailPushMessage instance
+         */
+        static create(properties: net.MailPushMessage.$Shape): net.MailPushMessage & net.MailPushMessage.$Shape;
+        static create(properties?: net.MailPushMessage.$Properties): net.MailPushMessage;
+
+        /**
+         * Encodes the specified MailPushMessage message. Does not implicitly {@link net.MailPushMessage.verify|verify} messages.
+         * @param message MailPushMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.MailPushMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MailPushMessage message, length delimited. Does not implicitly {@link net.MailPushMessage.verify|verify} messages.
+         * @param message MailPushMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.MailPushMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MailPushMessage message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.MailPushMessage & net.MailPushMessage.$Shape} MailPushMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.MailPushMessage & net.MailPushMessage.$Shape;
+
+        /**
+         * Decodes a MailPushMessage message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.MailPushMessage & net.MailPushMessage.$Shape} MailPushMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.MailPushMessage & net.MailPushMessage.$Shape;
+
+        /**
+         * Verifies a MailPushMessage message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MailPushMessage message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MailPushMessage
+         */
+        static fromObject(object: { [k: string]: any }): net.MailPushMessage;
+
+        /**
+         * Creates a plain object from a MailPushMessage message. Also converts values to other types if specified.
+         * @param message MailPushMessage
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.MailPushMessage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MailPushMessage to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for MailPushMessage
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace MailPushMessage {
+
+        /** Properties of a MailPushMessage. */
+        interface $Properties {
+
+            /** MailPushMessage mailId */
+            mailId?: (string|null);
+
+            /** MailPushMessage titleTerm */
+            titleTerm?: (number|null);
+
+            /** MailPushMessage bodyTerm */
+            bodyTerm?: (number|null);
+
+            /** MailPushMessage hasAttachment */
+            hasAttachment?: (boolean|null);
+
+            /** MailPushMessage unread */
+            unread?: (number|null);
+
+            /** MailPushMessage createdAt */
+            createdAt?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a MailPushMessage. */
+        type $Shape = net.MailPushMessage.$Properties;
+    }
+
+    /**
+     * Properties of an AnnouncePushMessage.
+     * @deprecated Use net.AnnouncePushMessage.$Properties instead.
+     */
+    interface IAnnouncePushMessage extends net.AnnouncePushMessage.$Properties {
+    }
+
+    /** Represents an AnnouncePushMessage. */
+    class AnnouncePushMessage {
+
+        /**
+         * Constructs a new AnnouncePushMessage.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AnnouncePushMessage.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AnnouncePushMessage announceId. */
+        announceId: string;
+
+        /** AnnouncePushMessage titleTerm. */
+        titleTerm: number;
+
+        /** AnnouncePushMessage bodyTerm. */
+        bodyTerm: number;
+
+        /** AnnouncePushMessage priority. */
+        priority: number;
+
+        /** AnnouncePushMessage startAt. */
+        startAt: (number|Long);
+
+        /** AnnouncePushMessage endAt. */
+        endAt: (number|Long);
+
+        /**
+         * Creates a new AnnouncePushMessage instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AnnouncePushMessage instance
+         */
+        static create(properties: net.AnnouncePushMessage.$Shape): net.AnnouncePushMessage & net.AnnouncePushMessage.$Shape;
+        static create(properties?: net.AnnouncePushMessage.$Properties): net.AnnouncePushMessage;
+
+        /**
+         * Encodes the specified AnnouncePushMessage message. Does not implicitly {@link net.AnnouncePushMessage.verify|verify} messages.
+         * @param message AnnouncePushMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AnnouncePushMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AnnouncePushMessage message, length delimited. Does not implicitly {@link net.AnnouncePushMessage.verify|verify} messages.
+         * @param message AnnouncePushMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AnnouncePushMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AnnouncePushMessage message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AnnouncePushMessage & net.AnnouncePushMessage.$Shape} AnnouncePushMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AnnouncePushMessage & net.AnnouncePushMessage.$Shape;
+
+        /**
+         * Decodes an AnnouncePushMessage message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AnnouncePushMessage & net.AnnouncePushMessage.$Shape} AnnouncePushMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AnnouncePushMessage & net.AnnouncePushMessage.$Shape;
+
+        /**
+         * Verifies an AnnouncePushMessage message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AnnouncePushMessage message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AnnouncePushMessage
+         */
+        static fromObject(object: { [k: string]: any }): net.AnnouncePushMessage;
+
+        /**
+         * Creates a plain object from an AnnouncePushMessage message. Also converts values to other types if specified.
+         * @param message AnnouncePushMessage
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AnnouncePushMessage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AnnouncePushMessage to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AnnouncePushMessage
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AnnouncePushMessage {
+
+        /** Properties of an AnnouncePushMessage. */
+        interface $Properties {
+
+            /** AnnouncePushMessage announceId */
+            announceId?: (string|null);
+
+            /** AnnouncePushMessage titleTerm */
+            titleTerm?: (number|null);
+
+            /** AnnouncePushMessage bodyTerm */
+            bodyTerm?: (number|null);
+
+            /** AnnouncePushMessage priority */
+            priority?: (number|null);
+
+            /** AnnouncePushMessage startAt */
+            startAt?: (number|Long|null);
+
+            /** AnnouncePushMessage endAt */
+            endAt?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AnnouncePushMessage. */
+        type $Shape = net.AnnouncePushMessage.$Properties;
+    }
+
+    /**
      * Properties of a VersionRequest.
      * @deprecated Use net.VersionRequest.$Properties instead.
      */
@@ -8778,6 +12534,4065 @@ export namespace net {
     }
 
     /**
+     * Properties of a PushChatMessage.
+     * @deprecated Use net.PushChatMessage.$Properties instead.
+     */
+    interface IPushChatMessage extends net.PushChatMessage.$Properties {
+    }
+
+    /** Represents a PushChatMessage. */
+    class PushChatMessage {
+
+        /**
+         * Constructs a new PushChatMessage.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.PushChatMessage.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** PushChatMessage seq. */
+        seq: (number|Long);
+
+        /** PushChatMessage serverId. */
+        serverId: (number|Long);
+
+        /** PushChatMessage playerId. */
+        playerId: (number|Long);
+
+        /** PushChatMessage playerName. */
+        playerName: string;
+
+        /** PushChatMessage channel. */
+        channel: string;
+
+        /** PushChatMessage content. */
+        content: string;
+
+        /** PushChatMessage createdAt. */
+        createdAt: string;
+
+        /**
+         * Creates a new PushChatMessage instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns PushChatMessage instance
+         */
+        static create(properties: net.PushChatMessage.$Shape): net.PushChatMessage & net.PushChatMessage.$Shape;
+        static create(properties?: net.PushChatMessage.$Properties): net.PushChatMessage;
+
+        /**
+         * Encodes the specified PushChatMessage message. Does not implicitly {@link net.PushChatMessage.verify|verify} messages.
+         * @param message PushChatMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.PushChatMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified PushChatMessage message, length delimited. Does not implicitly {@link net.PushChatMessage.verify|verify} messages.
+         * @param message PushChatMessage message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.PushChatMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a PushChatMessage message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.PushChatMessage & net.PushChatMessage.$Shape} PushChatMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.PushChatMessage & net.PushChatMessage.$Shape;
+
+        /**
+         * Decodes a PushChatMessage message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.PushChatMessage & net.PushChatMessage.$Shape} PushChatMessage
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.PushChatMessage & net.PushChatMessage.$Shape;
+
+        /**
+         * Verifies a PushChatMessage message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a PushChatMessage message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns PushChatMessage
+         */
+        static fromObject(object: { [k: string]: any }): net.PushChatMessage;
+
+        /**
+         * Creates a plain object from a PushChatMessage message. Also converts values to other types if specified.
+         * @param message PushChatMessage
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.PushChatMessage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this PushChatMessage to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for PushChatMessage
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace PushChatMessage {
+
+        /** Properties of a PushChatMessage. */
+        interface $Properties {
+
+            /** PushChatMessage seq */
+            seq?: (number|Long|null);
+
+            /** PushChatMessage serverId */
+            serverId?: (number|Long|null);
+
+            /** PushChatMessage playerId */
+            playerId?: (number|Long|null);
+
+            /** PushChatMessage playerName */
+            playerName?: (string|null);
+
+            /** PushChatMessage channel */
+            channel?: (string|null);
+
+            /** PushChatMessage content */
+            content?: (string|null);
+
+            /** PushChatMessage createdAt */
+            createdAt?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a PushChatMessage. */
+        type $Shape = net.PushChatMessage.$Properties;
+    }
+
+    /**
+     * Properties of a PushChatPrivate.
+     * @deprecated Use net.PushChatPrivate.$Properties instead.
+     */
+    interface IPushChatPrivate extends net.PushChatPrivate.$Properties {
+    }
+
+    /** Represents a PushChatPrivate. */
+    class PushChatPrivate {
+
+        /**
+         * Constructs a new PushChatPrivate.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.PushChatPrivate.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** PushChatPrivate seq. */
+        seq: (number|Long);
+
+        /** PushChatPrivate serverId. */
+        serverId: (number|Long);
+
+        /** PushChatPrivate playerId. */
+        playerId: (number|Long);
+
+        /** PushChatPrivate playerName. */
+        playerName: string;
+
+        /** PushChatPrivate content. */
+        content: string;
+
+        /** PushChatPrivate createdAt. */
+        createdAt: string;
+
+        /** PushChatPrivate targetId. */
+        targetId: (number|Long);
+
+        /** PushChatPrivate targetName. */
+        targetName: string;
+
+        /**
+         * Creates a new PushChatPrivate instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns PushChatPrivate instance
+         */
+        static create(properties: net.PushChatPrivate.$Shape): net.PushChatPrivate & net.PushChatPrivate.$Shape;
+        static create(properties?: net.PushChatPrivate.$Properties): net.PushChatPrivate;
+
+        /**
+         * Encodes the specified PushChatPrivate message. Does not implicitly {@link net.PushChatPrivate.verify|verify} messages.
+         * @param message PushChatPrivate message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.PushChatPrivate.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified PushChatPrivate message, length delimited. Does not implicitly {@link net.PushChatPrivate.verify|verify} messages.
+         * @param message PushChatPrivate message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.PushChatPrivate.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a PushChatPrivate message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.PushChatPrivate & net.PushChatPrivate.$Shape} PushChatPrivate
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.PushChatPrivate & net.PushChatPrivate.$Shape;
+
+        /**
+         * Decodes a PushChatPrivate message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.PushChatPrivate & net.PushChatPrivate.$Shape} PushChatPrivate
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.PushChatPrivate & net.PushChatPrivate.$Shape;
+
+        /**
+         * Verifies a PushChatPrivate message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a PushChatPrivate message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns PushChatPrivate
+         */
+        static fromObject(object: { [k: string]: any }): net.PushChatPrivate;
+
+        /**
+         * Creates a plain object from a PushChatPrivate message. Also converts values to other types if specified.
+         * @param message PushChatPrivate
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.PushChatPrivate, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this PushChatPrivate to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for PushChatPrivate
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace PushChatPrivate {
+
+        /** Properties of a PushChatPrivate. */
+        interface $Properties {
+
+            /** PushChatPrivate seq */
+            seq?: (number|Long|null);
+
+            /** PushChatPrivate serverId */
+            serverId?: (number|Long|null);
+
+            /** PushChatPrivate playerId */
+            playerId?: (number|Long|null);
+
+            /** PushChatPrivate playerName */
+            playerName?: (string|null);
+
+            /** PushChatPrivate content */
+            content?: (string|null);
+
+            /** PushChatPrivate createdAt */
+            createdAt?: (string|null);
+
+            /** PushChatPrivate targetId */
+            targetId?: (number|Long|null);
+
+            /** PushChatPrivate targetName */
+            targetName?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a PushChatPrivate. */
+        type $Shape = net.PushChatPrivate.$Properties;
+    }
+
+    /**
+     * Properties of a PushFriendRequest.
+     * @deprecated Use net.PushFriendRequest.$Properties instead.
+     */
+    interface IPushFriendRequest extends net.PushFriendRequest.$Properties {
+    }
+
+    /** Represents a PushFriendRequest. */
+    class PushFriendRequest {
+
+        /**
+         * Constructs a new PushFriendRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.PushFriendRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** PushFriendRequest fromPlayerId. */
+        fromPlayerId: (number|Long);
+
+        /** PushFriendRequest fromPlayerName. */
+        fromPlayerName: string;
+
+        /** PushFriendRequest createdAt. */
+        createdAt: string;
+
+        /**
+         * Creates a new PushFriendRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns PushFriendRequest instance
+         */
+        static create(properties: net.PushFriendRequest.$Shape): net.PushFriendRequest & net.PushFriendRequest.$Shape;
+        static create(properties?: net.PushFriendRequest.$Properties): net.PushFriendRequest;
+
+        /**
+         * Encodes the specified PushFriendRequest message. Does not implicitly {@link net.PushFriendRequest.verify|verify} messages.
+         * @param message PushFriendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.PushFriendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified PushFriendRequest message, length delimited. Does not implicitly {@link net.PushFriendRequest.verify|verify} messages.
+         * @param message PushFriendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.PushFriendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a PushFriendRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.PushFriendRequest & net.PushFriendRequest.$Shape} PushFriendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.PushFriendRequest & net.PushFriendRequest.$Shape;
+
+        /**
+         * Decodes a PushFriendRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.PushFriendRequest & net.PushFriendRequest.$Shape} PushFriendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.PushFriendRequest & net.PushFriendRequest.$Shape;
+
+        /**
+         * Verifies a PushFriendRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a PushFriendRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns PushFriendRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.PushFriendRequest;
+
+        /**
+         * Creates a plain object from a PushFriendRequest message. Also converts values to other types if specified.
+         * @param message PushFriendRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.PushFriendRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this PushFriendRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for PushFriendRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace PushFriendRequest {
+
+        /** Properties of a PushFriendRequest. */
+        interface $Properties {
+
+            /** PushFriendRequest fromPlayerId */
+            fromPlayerId?: (number|Long|null);
+
+            /** PushFriendRequest fromPlayerName */
+            fromPlayerName?: (string|null);
+
+            /** PushFriendRequest createdAt */
+            createdAt?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a PushFriendRequest. */
+        type $Shape = net.PushFriendRequest.$Properties;
+    }
+
+    /**
+     * Properties of a PushFriendResult.
+     * @deprecated Use net.PushFriendResult.$Properties instead.
+     */
+    interface IPushFriendResult extends net.PushFriendResult.$Properties {
+    }
+
+    /** Represents a PushFriendResult. */
+    class PushFriendResult {
+
+        /**
+         * Constructs a new PushFriendResult.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.PushFriendResult.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** PushFriendResult playerId. */
+        playerId: (number|Long);
+
+        /** PushFriendResult playerName. */
+        playerName: string;
+
+        /** PushFriendResult result. */
+        result: string;
+
+        /** PushFriendResult createdAt. */
+        createdAt: string;
+
+        /**
+         * Creates a new PushFriendResult instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns PushFriendResult instance
+         */
+        static create(properties: net.PushFriendResult.$Shape): net.PushFriendResult & net.PushFriendResult.$Shape;
+        static create(properties?: net.PushFriendResult.$Properties): net.PushFriendResult;
+
+        /**
+         * Encodes the specified PushFriendResult message. Does not implicitly {@link net.PushFriendResult.verify|verify} messages.
+         * @param message PushFriendResult message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.PushFriendResult.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified PushFriendResult message, length delimited. Does not implicitly {@link net.PushFriendResult.verify|verify} messages.
+         * @param message PushFriendResult message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.PushFriendResult.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a PushFriendResult message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.PushFriendResult & net.PushFriendResult.$Shape} PushFriendResult
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.PushFriendResult & net.PushFriendResult.$Shape;
+
+        /**
+         * Decodes a PushFriendResult message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.PushFriendResult & net.PushFriendResult.$Shape} PushFriendResult
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.PushFriendResult & net.PushFriendResult.$Shape;
+
+        /**
+         * Verifies a PushFriendResult message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a PushFriendResult message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns PushFriendResult
+         */
+        static fromObject(object: { [k: string]: any }): net.PushFriendResult;
+
+        /**
+         * Creates a plain object from a PushFriendResult message. Also converts values to other types if specified.
+         * @param message PushFriendResult
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.PushFriendResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this PushFriendResult to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for PushFriendResult
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace PushFriendResult {
+
+        /** Properties of a PushFriendResult. */
+        interface $Properties {
+
+            /** PushFriendResult playerId */
+            playerId?: (number|Long|null);
+
+            /** PushFriendResult playerName */
+            playerName?: (string|null);
+
+            /** PushFriendResult result */
+            result?: (string|null);
+
+            /** PushFriendResult createdAt */
+            createdAt?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a PushFriendResult. */
+        type $Shape = net.PushFriendResult.$Properties;
+    }
+
+    /**
+     * Properties of a RankEntry.
+     * @deprecated Use net.RankEntry.$Properties instead.
+     */
+    interface IRankEntry extends net.RankEntry.$Properties {
+    }
+
+    /** Represents a RankEntry. */
+    class RankEntry {
+
+        /**
+         * Constructs a new RankEntry.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankEntry.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankEntry rank. */
+        rank: number;
+
+        /** RankEntry playerId. */
+        playerId: (number|Long);
+
+        /** RankEntry score. */
+        score: (number|Long);
+
+        /**
+         * Creates a new RankEntry instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankEntry instance
+         */
+        static create(properties: net.RankEntry.$Shape): net.RankEntry & net.RankEntry.$Shape;
+        static create(properties?: net.RankEntry.$Properties): net.RankEntry;
+
+        /**
+         * Encodes the specified RankEntry message. Does not implicitly {@link net.RankEntry.verify|verify} messages.
+         * @param message RankEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankEntry message, length delimited. Does not implicitly {@link net.RankEntry.verify|verify} messages.
+         * @param message RankEntry message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankEntry.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankEntry message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankEntry & net.RankEntry.$Shape} RankEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankEntry & net.RankEntry.$Shape;
+
+        /**
+         * Decodes a RankEntry message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankEntry & net.RankEntry.$Shape} RankEntry
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankEntry & net.RankEntry.$Shape;
+
+        /**
+         * Verifies a RankEntry message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankEntry message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankEntry
+         */
+        static fromObject(object: { [k: string]: any }): net.RankEntry;
+
+        /**
+         * Creates a plain object from a RankEntry message. Also converts values to other types if specified.
+         * @param message RankEntry
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankEntry to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankEntry
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankEntry {
+
+        /** Properties of a RankEntry. */
+        interface $Properties {
+
+            /** RankEntry rank */
+            rank?: (number|null);
+
+            /** RankEntry playerId */
+            playerId?: (number|Long|null);
+
+            /** RankEntry score */
+            score?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankEntry. */
+        type $Shape = net.RankEntry.$Properties;
+    }
+
+    /**
+     * Properties of a RankListRequest.
+     * @deprecated Use net.RankListRequest.$Properties instead.
+     */
+    interface IRankListRequest extends net.RankListRequest.$Properties {
+    }
+
+    /** Represents a RankListRequest. */
+    class RankListRequest {
+
+        /**
+         * Constructs a new RankListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankListRequest type. */
+        type: string;
+
+        /** RankListRequest serverId. */
+        serverId: number;
+
+        /** RankListRequest bossId. */
+        bossId: number;
+
+        /** RankListRequest period. */
+        period: string;
+
+        /**
+         * Creates a new RankListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankListRequest instance
+         */
+        static create(properties: net.RankListRequest.$Shape): net.RankListRequest & net.RankListRequest.$Shape;
+        static create(properties?: net.RankListRequest.$Properties): net.RankListRequest;
+
+        /**
+         * Encodes the specified RankListRequest message. Does not implicitly {@link net.RankListRequest.verify|verify} messages.
+         * @param message RankListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankListRequest message, length delimited. Does not implicitly {@link net.RankListRequest.verify|verify} messages.
+         * @param message RankListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankListRequest & net.RankListRequest.$Shape} RankListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankListRequest & net.RankListRequest.$Shape;
+
+        /**
+         * Decodes a RankListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankListRequest & net.RankListRequest.$Shape} RankListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankListRequest & net.RankListRequest.$Shape;
+
+        /**
+         * Verifies a RankListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.RankListRequest;
+
+        /**
+         * Creates a plain object from a RankListRequest message. Also converts values to other types if specified.
+         * @param message RankListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankListRequest {
+
+        /** Properties of a RankListRequest. */
+        interface $Properties {
+
+            /** RankListRequest type */
+            type?: (string|null);
+
+            /** RankListRequest serverId */
+            serverId?: (number|null);
+
+            /** RankListRequest bossId */
+            bossId?: (number|null);
+
+            /** RankListRequest period */
+            period?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankListRequest. */
+        type $Shape = net.RankListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a RankListResponse.
+     * @deprecated Use net.RankListResponse.$Properties instead.
+     */
+    interface IRankListResponse extends net.RankListResponse.$Properties {
+    }
+
+    /** Represents a RankListResponse. */
+    class RankListResponse {
+
+        /**
+         * Constructs a new RankListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankListResponse type. */
+        type: string;
+
+        /** RankListResponse serverId. */
+        serverId: number;
+
+        /** RankListResponse entries. */
+        entries: net.RankEntry.$Properties[];
+
+        /** RankListResponse myRank. */
+        myRank: (number|Long);
+
+        /** RankListResponse myScore. */
+        myScore: (number|Long);
+
+        /** RankListResponse ranked. */
+        ranked: boolean;
+
+        /** RankListResponse topN. */
+        topN: number;
+
+        /** RankListResponse fromCache. */
+        fromCache: boolean;
+
+        /** RankListResponse key. */
+        key: string;
+
+        /**
+         * Creates a new RankListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankListResponse instance
+         */
+        static create(properties: net.RankListResponse.$Shape): net.RankListResponse & net.RankListResponse.$Shape;
+        static create(properties?: net.RankListResponse.$Properties): net.RankListResponse;
+
+        /**
+         * Encodes the specified RankListResponse message. Does not implicitly {@link net.RankListResponse.verify|verify} messages.
+         * @param message RankListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankListResponse message, length delimited. Does not implicitly {@link net.RankListResponse.verify|verify} messages.
+         * @param message RankListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankListResponse & net.RankListResponse.$Shape} RankListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankListResponse & net.RankListResponse.$Shape;
+
+        /**
+         * Decodes a RankListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankListResponse & net.RankListResponse.$Shape} RankListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankListResponse & net.RankListResponse.$Shape;
+
+        /**
+         * Verifies a RankListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.RankListResponse;
+
+        /**
+         * Creates a plain object from a RankListResponse message. Also converts values to other types if specified.
+         * @param message RankListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankListResponse {
+
+        /** Properties of a RankListResponse. */
+        interface $Properties {
+
+            /** RankListResponse type */
+            type?: (string|null);
+
+            /** RankListResponse serverId */
+            serverId?: (number|null);
+
+            /** RankListResponse entries */
+            entries?: (net.RankEntry.$Properties[]|null);
+
+            /** RankListResponse myRank */
+            myRank?: (number|Long|null);
+
+            /** RankListResponse myScore */
+            myScore?: (number|Long|null);
+
+            /** RankListResponse ranked */
+            ranked?: (boolean|null);
+
+            /** RankListResponse topN */
+            topN?: (number|null);
+
+            /** RankListResponse fromCache */
+            fromCache?: (boolean|null);
+
+            /** RankListResponse key */
+            key?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankListResponse. */
+        type $Shape = net.RankListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a RankMeRequest.
+     * @deprecated Use net.RankMeRequest.$Properties instead.
+     */
+    interface IRankMeRequest extends net.RankMeRequest.$Properties {
+    }
+
+    /** Represents a RankMeRequest. */
+    class RankMeRequest {
+
+        /**
+         * Constructs a new RankMeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankMeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankMeRequest type. */
+        type: string;
+
+        /** RankMeRequest serverId. */
+        serverId: number;
+
+        /** RankMeRequest bossId. */
+        bossId: number;
+
+        /** RankMeRequest period. */
+        period: string;
+
+        /**
+         * Creates a new RankMeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankMeRequest instance
+         */
+        static create(properties: net.RankMeRequest.$Shape): net.RankMeRequest & net.RankMeRequest.$Shape;
+        static create(properties?: net.RankMeRequest.$Properties): net.RankMeRequest;
+
+        /**
+         * Encodes the specified RankMeRequest message. Does not implicitly {@link net.RankMeRequest.verify|verify} messages.
+         * @param message RankMeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankMeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankMeRequest message, length delimited. Does not implicitly {@link net.RankMeRequest.verify|verify} messages.
+         * @param message RankMeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankMeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankMeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankMeRequest & net.RankMeRequest.$Shape} RankMeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankMeRequest & net.RankMeRequest.$Shape;
+
+        /**
+         * Decodes a RankMeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankMeRequest & net.RankMeRequest.$Shape} RankMeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankMeRequest & net.RankMeRequest.$Shape;
+
+        /**
+         * Verifies a RankMeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankMeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankMeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.RankMeRequest;
+
+        /**
+         * Creates a plain object from a RankMeRequest message. Also converts values to other types if specified.
+         * @param message RankMeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankMeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankMeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankMeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankMeRequest {
+
+        /** Properties of a RankMeRequest. */
+        interface $Properties {
+
+            /** RankMeRequest type */
+            type?: (string|null);
+
+            /** RankMeRequest serverId */
+            serverId?: (number|null);
+
+            /** RankMeRequest bossId */
+            bossId?: (number|null);
+
+            /** RankMeRequest period */
+            period?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankMeRequest. */
+        type $Shape = net.RankMeRequest.$Properties;
+    }
+
+    /**
+     * Properties of a RankMeResponse.
+     * @deprecated Use net.RankMeResponse.$Properties instead.
+     */
+    interface IRankMeResponse extends net.RankMeResponse.$Properties {
+    }
+
+    /** Represents a RankMeResponse. */
+    class RankMeResponse {
+
+        /**
+         * Constructs a new RankMeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankMeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankMeResponse type. */
+        type: string;
+
+        /** RankMeResponse serverId. */
+        serverId: number;
+
+        /** RankMeResponse myRank. */
+        myRank: (number|Long);
+
+        /** RankMeResponse myScore. */
+        myScore: (number|Long);
+
+        /** RankMeResponse ranked. */
+        ranked: boolean;
+
+        /** RankMeResponse fromCache. */
+        fromCache: boolean;
+
+        /** RankMeResponse key. */
+        key: string;
+
+        /**
+         * Creates a new RankMeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankMeResponse instance
+         */
+        static create(properties: net.RankMeResponse.$Shape): net.RankMeResponse & net.RankMeResponse.$Shape;
+        static create(properties?: net.RankMeResponse.$Properties): net.RankMeResponse;
+
+        /**
+         * Encodes the specified RankMeResponse message. Does not implicitly {@link net.RankMeResponse.verify|verify} messages.
+         * @param message RankMeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankMeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankMeResponse message, length delimited. Does not implicitly {@link net.RankMeResponse.verify|verify} messages.
+         * @param message RankMeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankMeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankMeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankMeResponse & net.RankMeResponse.$Shape} RankMeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankMeResponse & net.RankMeResponse.$Shape;
+
+        /**
+         * Decodes a RankMeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankMeResponse & net.RankMeResponse.$Shape} RankMeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankMeResponse & net.RankMeResponse.$Shape;
+
+        /**
+         * Verifies a RankMeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankMeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankMeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.RankMeResponse;
+
+        /**
+         * Creates a plain object from a RankMeResponse message. Also converts values to other types if specified.
+         * @param message RankMeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankMeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankMeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankMeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankMeResponse {
+
+        /** Properties of a RankMeResponse. */
+        interface $Properties {
+
+            /** RankMeResponse type */
+            type?: (string|null);
+
+            /** RankMeResponse serverId */
+            serverId?: (number|null);
+
+            /** RankMeResponse myRank */
+            myRank?: (number|Long|null);
+
+            /** RankMeResponse myScore */
+            myScore?: (number|Long|null);
+
+            /** RankMeResponse ranked */
+            ranked?: (boolean|null);
+
+            /** RankMeResponse fromCache */
+            fromCache?: (boolean|null);
+
+            /** RankMeResponse key */
+            key?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankMeResponse. */
+        type $Shape = net.RankMeResponse.$Properties;
+    }
+
+    /**
+     * Properties of a RankRebuildRequest.
+     * @deprecated Use net.RankRebuildRequest.$Properties instead.
+     */
+    interface IRankRebuildRequest extends net.RankRebuildRequest.$Properties {
+    }
+
+    /** Represents a RankRebuildRequest. */
+    class RankRebuildRequest {
+
+        /**
+         * Constructs a new RankRebuildRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankRebuildRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankRebuildRequest type. */
+        type: string;
+
+        /** RankRebuildRequest serverId. */
+        serverId: number;
+
+        /** RankRebuildRequest bossId. */
+        bossId: number;
+
+        /** RankRebuildRequest period. */
+        period: string;
+
+        /**
+         * Creates a new RankRebuildRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankRebuildRequest instance
+         */
+        static create(properties: net.RankRebuildRequest.$Shape): net.RankRebuildRequest & net.RankRebuildRequest.$Shape;
+        static create(properties?: net.RankRebuildRequest.$Properties): net.RankRebuildRequest;
+
+        /**
+         * Encodes the specified RankRebuildRequest message. Does not implicitly {@link net.RankRebuildRequest.verify|verify} messages.
+         * @param message RankRebuildRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankRebuildRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankRebuildRequest message, length delimited. Does not implicitly {@link net.RankRebuildRequest.verify|verify} messages.
+         * @param message RankRebuildRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankRebuildRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankRebuildRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankRebuildRequest & net.RankRebuildRequest.$Shape} RankRebuildRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankRebuildRequest & net.RankRebuildRequest.$Shape;
+
+        /**
+         * Decodes a RankRebuildRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankRebuildRequest & net.RankRebuildRequest.$Shape} RankRebuildRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankRebuildRequest & net.RankRebuildRequest.$Shape;
+
+        /**
+         * Verifies a RankRebuildRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankRebuildRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankRebuildRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.RankRebuildRequest;
+
+        /**
+         * Creates a plain object from a RankRebuildRequest message. Also converts values to other types if specified.
+         * @param message RankRebuildRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankRebuildRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankRebuildRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankRebuildRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankRebuildRequest {
+
+        /** Properties of a RankRebuildRequest. */
+        interface $Properties {
+
+            /** RankRebuildRequest type */
+            type?: (string|null);
+
+            /** RankRebuildRequest serverId */
+            serverId?: (number|null);
+
+            /** RankRebuildRequest bossId */
+            bossId?: (number|null);
+
+            /** RankRebuildRequest period */
+            period?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankRebuildRequest. */
+        type $Shape = net.RankRebuildRequest.$Properties;
+    }
+
+    /**
+     * Properties of a RankRebuildResponse.
+     * @deprecated Use net.RankRebuildResponse.$Properties instead.
+     */
+    interface IRankRebuildResponse extends net.RankRebuildResponse.$Properties {
+    }
+
+    /** Represents a RankRebuildResponse. */
+    class RankRebuildResponse {
+
+        /**
+         * Constructs a new RankRebuildResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.RankRebuildResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** RankRebuildResponse type. */
+        type: string;
+
+        /** RankRebuildResponse serverId. */
+        serverId: number;
+
+        /** RankRebuildResponse written. */
+        written: number;
+
+        /** RankRebuildResponse total. */
+        total: number;
+
+        /** RankRebuildResponse redis. */
+        redis: boolean;
+
+        /** RankRebuildResponse skipped. */
+        skipped: boolean;
+
+        /** RankRebuildResponse key. */
+        key: string;
+
+        /**
+         * Creates a new RankRebuildResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns RankRebuildResponse instance
+         */
+        static create(properties: net.RankRebuildResponse.$Shape): net.RankRebuildResponse & net.RankRebuildResponse.$Shape;
+        static create(properties?: net.RankRebuildResponse.$Properties): net.RankRebuildResponse;
+
+        /**
+         * Encodes the specified RankRebuildResponse message. Does not implicitly {@link net.RankRebuildResponse.verify|verify} messages.
+         * @param message RankRebuildResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.RankRebuildResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified RankRebuildResponse message, length delimited. Does not implicitly {@link net.RankRebuildResponse.verify|verify} messages.
+         * @param message RankRebuildResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.RankRebuildResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a RankRebuildResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.RankRebuildResponse & net.RankRebuildResponse.$Shape} RankRebuildResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.RankRebuildResponse & net.RankRebuildResponse.$Shape;
+
+        /**
+         * Decodes a RankRebuildResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.RankRebuildResponse & net.RankRebuildResponse.$Shape} RankRebuildResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.RankRebuildResponse & net.RankRebuildResponse.$Shape;
+
+        /**
+         * Verifies a RankRebuildResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a RankRebuildResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns RankRebuildResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.RankRebuildResponse;
+
+        /**
+         * Creates a plain object from a RankRebuildResponse message. Also converts values to other types if specified.
+         * @param message RankRebuildResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.RankRebuildResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this RankRebuildResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for RankRebuildResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace RankRebuildResponse {
+
+        /** Properties of a RankRebuildResponse. */
+        interface $Properties {
+
+            /** RankRebuildResponse type */
+            type?: (string|null);
+
+            /** RankRebuildResponse serverId */
+            serverId?: (number|null);
+
+            /** RankRebuildResponse written */
+            written?: (number|null);
+
+            /** RankRebuildResponse total */
+            total?: (number|null);
+
+            /** RankRebuildResponse redis */
+            redis?: (boolean|null);
+
+            /** RankRebuildResponse skipped */
+            skipped?: (boolean|null);
+
+            /** RankRebuildResponse key */
+            key?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a RankRebuildResponse. */
+        type $Shape = net.RankRebuildResponse.$Properties;
+    }
+
+    /**
+     * Properties of a ChatSendRequest.
+     * @deprecated Use net.ChatSendRequest.$Properties instead.
+     */
+    interface IChatSendRequest extends net.ChatSendRequest.$Properties {
+    }
+
+    /** Represents a ChatSendRequest. */
+    class ChatSendRequest {
+
+        /**
+         * Constructs a new ChatSendRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ChatSendRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ChatSendRequest channel. */
+        channel: string;
+
+        /** ChatSendRequest content. */
+        content: string;
+
+        /** ChatSendRequest targetPlayerId. */
+        targetPlayerId: (number|Long);
+
+        /**
+         * Creates a new ChatSendRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatSendRequest instance
+         */
+        static create(properties: net.ChatSendRequest.$Shape): net.ChatSendRequest & net.ChatSendRequest.$Shape;
+        static create(properties?: net.ChatSendRequest.$Properties): net.ChatSendRequest;
+
+        /**
+         * Encodes the specified ChatSendRequest message. Does not implicitly {@link net.ChatSendRequest.verify|verify} messages.
+         * @param message ChatSendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ChatSendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatSendRequest message, length delimited. Does not implicitly {@link net.ChatSendRequest.verify|verify} messages.
+         * @param message ChatSendRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ChatSendRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatSendRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ChatSendRequest & net.ChatSendRequest.$Shape} ChatSendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ChatSendRequest & net.ChatSendRequest.$Shape;
+
+        /**
+         * Decodes a ChatSendRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ChatSendRequest & net.ChatSendRequest.$Shape} ChatSendRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ChatSendRequest & net.ChatSendRequest.$Shape;
+
+        /**
+         * Verifies a ChatSendRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatSendRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ChatSendRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ChatSendRequest;
+
+        /**
+         * Creates a plain object from a ChatSendRequest message. Also converts values to other types if specified.
+         * @param message ChatSendRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ChatSendRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatSendRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ChatSendRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ChatSendRequest {
+
+        /** Properties of a ChatSendRequest. */
+        interface $Properties {
+
+            /** ChatSendRequest channel */
+            channel?: (string|null);
+
+            /** ChatSendRequest content */
+            content?: (string|null);
+
+            /** ChatSendRequest targetPlayerId */
+            targetPlayerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a ChatSendRequest. */
+        type $Shape = net.ChatSendRequest.$Properties;
+    }
+
+    /**
+     * Properties of a ChatSendResponse.
+     * @deprecated Use net.ChatSendResponse.$Properties instead.
+     */
+    interface IChatSendResponse extends net.ChatSendResponse.$Properties {
+    }
+
+    /** Represents a ChatSendResponse. */
+    class ChatSendResponse {
+
+        /**
+         * Constructs a new ChatSendResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ChatSendResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ChatSendResponse seq. */
+        seq: (number|Long);
+
+        /** ChatSendResponse playerId. */
+        playerId: (number|Long);
+
+        /** ChatSendResponse playerName. */
+        playerName: string;
+
+        /** ChatSendResponse channel. */
+        channel: string;
+
+        /** ChatSendResponse content. */
+        content: string;
+
+        /** ChatSendResponse createdAt. */
+        createdAt: string;
+
+        /** ChatSendResponse delivered. */
+        delivered: number;
+
+        /**
+         * Creates a new ChatSendResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatSendResponse instance
+         */
+        static create(properties: net.ChatSendResponse.$Shape): net.ChatSendResponse & net.ChatSendResponse.$Shape;
+        static create(properties?: net.ChatSendResponse.$Properties): net.ChatSendResponse;
+
+        /**
+         * Encodes the specified ChatSendResponse message. Does not implicitly {@link net.ChatSendResponse.verify|verify} messages.
+         * @param message ChatSendResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ChatSendResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatSendResponse message, length delimited. Does not implicitly {@link net.ChatSendResponse.verify|verify} messages.
+         * @param message ChatSendResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ChatSendResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatSendResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ChatSendResponse & net.ChatSendResponse.$Shape} ChatSendResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ChatSendResponse & net.ChatSendResponse.$Shape;
+
+        /**
+         * Decodes a ChatSendResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ChatSendResponse & net.ChatSendResponse.$Shape} ChatSendResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ChatSendResponse & net.ChatSendResponse.$Shape;
+
+        /**
+         * Verifies a ChatSendResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatSendResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ChatSendResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ChatSendResponse;
+
+        /**
+         * Creates a plain object from a ChatSendResponse message. Also converts values to other types if specified.
+         * @param message ChatSendResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ChatSendResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatSendResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ChatSendResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ChatSendResponse {
+
+        /** Properties of a ChatSendResponse. */
+        interface $Properties {
+
+            /** ChatSendResponse seq */
+            seq?: (number|Long|null);
+
+            /** ChatSendResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** ChatSendResponse playerName */
+            playerName?: (string|null);
+
+            /** ChatSendResponse channel */
+            channel?: (string|null);
+
+            /** ChatSendResponse content */
+            content?: (string|null);
+
+            /** ChatSendResponse createdAt */
+            createdAt?: (string|null);
+
+            /** ChatSendResponse delivered */
+            delivered?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a ChatSendResponse. */
+        type $Shape = net.ChatSendResponse.$Properties;
+    }
+
+    /**
+     * Properties of a ChatHistoryRequest.
+     * @deprecated Use net.ChatHistoryRequest.$Properties instead.
+     */
+    interface IChatHistoryRequest extends net.ChatHistoryRequest.$Properties {
+    }
+
+    /** Represents a ChatHistoryRequest. */
+    class ChatHistoryRequest {
+
+        /**
+         * Constructs a new ChatHistoryRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ChatHistoryRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ChatHistoryRequest channel. */
+        channel: string;
+
+        /** ChatHistoryRequest limit. */
+        limit: number;
+
+        /** ChatHistoryRequest targetPlayerId. */
+        targetPlayerId: (number|Long);
+
+        /**
+         * Creates a new ChatHistoryRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatHistoryRequest instance
+         */
+        static create(properties: net.ChatHistoryRequest.$Shape): net.ChatHistoryRequest & net.ChatHistoryRequest.$Shape;
+        static create(properties?: net.ChatHistoryRequest.$Properties): net.ChatHistoryRequest;
+
+        /**
+         * Encodes the specified ChatHistoryRequest message. Does not implicitly {@link net.ChatHistoryRequest.verify|verify} messages.
+         * @param message ChatHistoryRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ChatHistoryRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatHistoryRequest message, length delimited. Does not implicitly {@link net.ChatHistoryRequest.verify|verify} messages.
+         * @param message ChatHistoryRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ChatHistoryRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatHistoryRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ChatHistoryRequest & net.ChatHistoryRequest.$Shape} ChatHistoryRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ChatHistoryRequest & net.ChatHistoryRequest.$Shape;
+
+        /**
+         * Decodes a ChatHistoryRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ChatHistoryRequest & net.ChatHistoryRequest.$Shape} ChatHistoryRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ChatHistoryRequest & net.ChatHistoryRequest.$Shape;
+
+        /**
+         * Verifies a ChatHistoryRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatHistoryRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ChatHistoryRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ChatHistoryRequest;
+
+        /**
+         * Creates a plain object from a ChatHistoryRequest message. Also converts values to other types if specified.
+         * @param message ChatHistoryRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ChatHistoryRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatHistoryRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ChatHistoryRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ChatHistoryRequest {
+
+        /** Properties of a ChatHistoryRequest. */
+        interface $Properties {
+
+            /** ChatHistoryRequest channel */
+            channel?: (string|null);
+
+            /** ChatHistoryRequest limit */
+            limit?: (number|null);
+
+            /** ChatHistoryRequest targetPlayerId */
+            targetPlayerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a ChatHistoryRequest. */
+        type $Shape = net.ChatHistoryRequest.$Properties;
+    }
+
+    /**
+     * Properties of a ChatHistoryResponse.
+     * @deprecated Use net.ChatHistoryResponse.$Properties instead.
+     */
+    interface IChatHistoryResponse extends net.ChatHistoryResponse.$Properties {
+    }
+
+    /** Represents a ChatHistoryResponse. */
+    class ChatHistoryResponse {
+
+        /**
+         * Constructs a new ChatHistoryResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ChatHistoryResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ChatHistoryResponse items. */
+        items: net.ChatItem.$Properties[];
+
+        /** ChatHistoryResponse source. */
+        source: string;
+
+        /**
+         * Creates a new ChatHistoryResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatHistoryResponse instance
+         */
+        static create(properties: net.ChatHistoryResponse.$Shape): net.ChatHistoryResponse & net.ChatHistoryResponse.$Shape;
+        static create(properties?: net.ChatHistoryResponse.$Properties): net.ChatHistoryResponse;
+
+        /**
+         * Encodes the specified ChatHistoryResponse message. Does not implicitly {@link net.ChatHistoryResponse.verify|verify} messages.
+         * @param message ChatHistoryResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ChatHistoryResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatHistoryResponse message, length delimited. Does not implicitly {@link net.ChatHistoryResponse.verify|verify} messages.
+         * @param message ChatHistoryResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ChatHistoryResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatHistoryResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ChatHistoryResponse & net.ChatHistoryResponse.$Shape} ChatHistoryResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ChatHistoryResponse & net.ChatHistoryResponse.$Shape;
+
+        /**
+         * Decodes a ChatHistoryResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ChatHistoryResponse & net.ChatHistoryResponse.$Shape} ChatHistoryResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ChatHistoryResponse & net.ChatHistoryResponse.$Shape;
+
+        /**
+         * Verifies a ChatHistoryResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatHistoryResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ChatHistoryResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ChatHistoryResponse;
+
+        /**
+         * Creates a plain object from a ChatHistoryResponse message. Also converts values to other types if specified.
+         * @param message ChatHistoryResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ChatHistoryResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatHistoryResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ChatHistoryResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ChatHistoryResponse {
+
+        /** Properties of a ChatHistoryResponse. */
+        interface $Properties {
+
+            /** ChatHistoryResponse items */
+            items?: (net.ChatItem.$Properties[]|null);
+
+            /** ChatHistoryResponse source */
+            source?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a ChatHistoryResponse. */
+        type $Shape = net.ChatHistoryResponse.$Properties;
+    }
+
+    /**
+     * Properties of a ChatItem.
+     * @deprecated Use net.ChatItem.$Properties instead.
+     */
+    interface IChatItem extends net.ChatItem.$Properties {
+    }
+
+    /** Represents a ChatItem. */
+    class ChatItem {
+
+        /**
+         * Constructs a new ChatItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ChatItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ChatItem seq. */
+        seq: (number|Long);
+
+        /** ChatItem playerId. */
+        playerId: (number|Long);
+
+        /** ChatItem playerName. */
+        playerName: string;
+
+        /** ChatItem channel. */
+        channel: string;
+
+        /** ChatItem content. */
+        content: string;
+
+        /** ChatItem createdAt. */
+        createdAt: string;
+
+        /**
+         * Creates a new ChatItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ChatItem instance
+         */
+        static create(properties: net.ChatItem.$Shape): net.ChatItem & net.ChatItem.$Shape;
+        static create(properties?: net.ChatItem.$Properties): net.ChatItem;
+
+        /**
+         * Encodes the specified ChatItem message. Does not implicitly {@link net.ChatItem.verify|verify} messages.
+         * @param message ChatItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ChatItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ChatItem message, length delimited. Does not implicitly {@link net.ChatItem.verify|verify} messages.
+         * @param message ChatItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ChatItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a ChatItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ChatItem & net.ChatItem.$Shape} ChatItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ChatItem & net.ChatItem.$Shape;
+
+        /**
+         * Decodes a ChatItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ChatItem & net.ChatItem.$Shape} ChatItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ChatItem & net.ChatItem.$Shape;
+
+        /**
+         * Verifies a ChatItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a ChatItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ChatItem
+         */
+        static fromObject(object: { [k: string]: any }): net.ChatItem;
+
+        /**
+         * Creates a plain object from a ChatItem message. Also converts values to other types if specified.
+         * @param message ChatItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ChatItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ChatItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ChatItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ChatItem {
+
+        /** Properties of a ChatItem. */
+        interface $Properties {
+
+            /** ChatItem seq */
+            seq?: (number|Long|null);
+
+            /** ChatItem playerId */
+            playerId?: (number|Long|null);
+
+            /** ChatItem playerName */
+            playerName?: (string|null);
+
+            /** ChatItem channel */
+            channel?: (string|null);
+
+            /** ChatItem content */
+            content?: (string|null);
+
+            /** ChatItem createdAt */
+            createdAt?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a ChatItem. */
+        type $Shape = net.ChatItem.$Properties;
+    }
+
+    /**
+     * Properties of a FriendListRequest.
+     * @deprecated Use net.FriendListRequest.$Properties instead.
+     */
+    interface IFriendListRequest extends net.FriendListRequest.$Properties {
+    }
+
+    /** Represents a FriendListRequest. */
+    class FriendListRequest {
+
+        /**
+         * Constructs a new FriendListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new FriendListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendListRequest instance
+         */
+        static create(properties: net.FriendListRequest.$Shape): net.FriendListRequest & net.FriendListRequest.$Shape;
+        static create(properties?: net.FriendListRequest.$Properties): net.FriendListRequest;
+
+        /**
+         * Encodes the specified FriendListRequest message. Does not implicitly {@link net.FriendListRequest.verify|verify} messages.
+         * @param message FriendListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendListRequest message, length delimited. Does not implicitly {@link net.FriendListRequest.verify|verify} messages.
+         * @param message FriendListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendListRequest & net.FriendListRequest.$Shape} FriendListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendListRequest & net.FriendListRequest.$Shape;
+
+        /**
+         * Decodes a FriendListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendListRequest & net.FriendListRequest.$Shape} FriendListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendListRequest & net.FriendListRequest.$Shape;
+
+        /**
+         * Verifies a FriendListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendListRequest;
+
+        /**
+         * Creates a plain object from a FriendListRequest message. Also converts values to other types if specified.
+         * @param message FriendListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendListRequest {
+
+        /** Properties of a FriendListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendListRequest. */
+        type $Shape = net.FriendListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendListResponse.
+     * @deprecated Use net.FriendListResponse.$Properties instead.
+     */
+    interface IFriendListResponse extends net.FriendListResponse.$Properties {
+    }
+
+    /** Represents a FriendListResponse. */
+    class FriendListResponse {
+
+        /**
+         * Constructs a new FriendListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendListResponse friends. */
+        friends: net.FriendItem.$Properties[];
+
+        /** FriendListResponse maxCount. */
+        maxCount: number;
+
+        /**
+         * Creates a new FriendListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendListResponse instance
+         */
+        static create(properties: net.FriendListResponse.$Shape): net.FriendListResponse & net.FriendListResponse.$Shape;
+        static create(properties?: net.FriendListResponse.$Properties): net.FriendListResponse;
+
+        /**
+         * Encodes the specified FriendListResponse message. Does not implicitly {@link net.FriendListResponse.verify|verify} messages.
+         * @param message FriendListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendListResponse message, length delimited. Does not implicitly {@link net.FriendListResponse.verify|verify} messages.
+         * @param message FriendListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendListResponse & net.FriendListResponse.$Shape} FriendListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendListResponse & net.FriendListResponse.$Shape;
+
+        /**
+         * Decodes a FriendListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendListResponse & net.FriendListResponse.$Shape} FriendListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendListResponse & net.FriendListResponse.$Shape;
+
+        /**
+         * Verifies a FriendListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendListResponse;
+
+        /**
+         * Creates a plain object from a FriendListResponse message. Also converts values to other types if specified.
+         * @param message FriendListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendListResponse {
+
+        /** Properties of a FriendListResponse. */
+        interface $Properties {
+
+            /** FriendListResponse friends */
+            friends?: (net.FriendItem.$Properties[]|null);
+
+            /** FriendListResponse maxCount */
+            maxCount?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendListResponse. */
+        type $Shape = net.FriendListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendItem.
+     * @deprecated Use net.FriendItem.$Properties instead.
+     */
+    interface IFriendItem extends net.FriendItem.$Properties {
+    }
+
+    /** Represents a FriendItem. */
+    class FriendItem {
+
+        /**
+         * Constructs a new FriendItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendItem playerId. */
+        playerId: (number|Long);
+
+        /** FriendItem name. */
+        name: string;
+
+        /**
+         * Creates a new FriendItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendItem instance
+         */
+        static create(properties: net.FriendItem.$Shape): net.FriendItem & net.FriendItem.$Shape;
+        static create(properties?: net.FriendItem.$Properties): net.FriendItem;
+
+        /**
+         * Encodes the specified FriendItem message. Does not implicitly {@link net.FriendItem.verify|verify} messages.
+         * @param message FriendItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendItem message, length delimited. Does not implicitly {@link net.FriendItem.verify|verify} messages.
+         * @param message FriendItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendItem & net.FriendItem.$Shape} FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendItem & net.FriendItem.$Shape;
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendItem & net.FriendItem.$Shape} FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendItem & net.FriendItem.$Shape;
+
+        /**
+         * Verifies a FriendItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendItem
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendItem;
+
+        /**
+         * Creates a plain object from a FriendItem message. Also converts values to other types if specified.
+         * @param message FriendItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendItem {
+
+        /** Properties of a FriendItem. */
+        interface $Properties {
+
+            /** FriendItem playerId */
+            playerId?: (number|Long|null);
+
+            /** FriendItem name */
+            name?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendItem. */
+        type $Shape = net.FriendItem.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRequestsRequest.
+     * @deprecated Use net.FriendRequestsRequest.$Properties instead.
+     */
+    interface IFriendRequestsRequest extends net.FriendRequestsRequest.$Properties {
+    }
+
+    /** Represents a FriendRequestsRequest. */
+    class FriendRequestsRequest {
+
+        /**
+         * Constructs a new FriendRequestsRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRequestsRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new FriendRequestsRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRequestsRequest instance
+         */
+        static create(properties: net.FriendRequestsRequest.$Shape): net.FriendRequestsRequest & net.FriendRequestsRequest.$Shape;
+        static create(properties?: net.FriendRequestsRequest.$Properties): net.FriendRequestsRequest;
+
+        /**
+         * Encodes the specified FriendRequestsRequest message. Does not implicitly {@link net.FriendRequestsRequest.verify|verify} messages.
+         * @param message FriendRequestsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRequestsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRequestsRequest message, length delimited. Does not implicitly {@link net.FriendRequestsRequest.verify|verify} messages.
+         * @param message FriendRequestsRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRequestsRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRequestsRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRequestsRequest & net.FriendRequestsRequest.$Shape} FriendRequestsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRequestsRequest & net.FriendRequestsRequest.$Shape;
+
+        /**
+         * Decodes a FriendRequestsRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRequestsRequest & net.FriendRequestsRequest.$Shape} FriendRequestsRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRequestsRequest & net.FriendRequestsRequest.$Shape;
+
+        /**
+         * Verifies a FriendRequestsRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRequestsRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRequestsRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRequestsRequest;
+
+        /**
+         * Creates a plain object from a FriendRequestsRequest message. Also converts values to other types if specified.
+         * @param message FriendRequestsRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRequestsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRequestsRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRequestsRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRequestsRequest {
+
+        /** Properties of a FriendRequestsRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRequestsRequest. */
+        type $Shape = net.FriendRequestsRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRequestsResponse.
+     * @deprecated Use net.FriendRequestsResponse.$Properties instead.
+     */
+    interface IFriendRequestsResponse extends net.FriendRequestsResponse.$Properties {
+    }
+
+    /** Represents a FriendRequestsResponse. */
+    class FriendRequestsResponse {
+
+        /**
+         * Constructs a new FriendRequestsResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRequestsResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRequestsResponse items. */
+        items: net.FriendItem.$Properties[];
+
+        /**
+         * Creates a new FriendRequestsResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRequestsResponse instance
+         */
+        static create(properties: net.FriendRequestsResponse.$Shape): net.FriendRequestsResponse & net.FriendRequestsResponse.$Shape;
+        static create(properties?: net.FriendRequestsResponse.$Properties): net.FriendRequestsResponse;
+
+        /**
+         * Encodes the specified FriendRequestsResponse message. Does not implicitly {@link net.FriendRequestsResponse.verify|verify} messages.
+         * @param message FriendRequestsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRequestsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRequestsResponse message, length delimited. Does not implicitly {@link net.FriendRequestsResponse.verify|verify} messages.
+         * @param message FriendRequestsResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRequestsResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRequestsResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRequestsResponse & net.FriendRequestsResponse.$Shape} FriendRequestsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRequestsResponse & net.FriendRequestsResponse.$Shape;
+
+        /**
+         * Decodes a FriendRequestsResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRequestsResponse & net.FriendRequestsResponse.$Shape} FriendRequestsResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRequestsResponse & net.FriendRequestsResponse.$Shape;
+
+        /**
+         * Verifies a FriendRequestsResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRequestsResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRequestsResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRequestsResponse;
+
+        /**
+         * Creates a plain object from a FriendRequestsResponse message. Also converts values to other types if specified.
+         * @param message FriendRequestsResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRequestsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRequestsResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRequestsResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRequestsResponse {
+
+        /** Properties of a FriendRequestsResponse. */
+        interface $Properties {
+
+            /** FriendRequestsResponse items */
+            items?: (net.FriendItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRequestsResponse. */
+        type $Shape = net.FriendRequestsResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRequestRequest.
+     * @deprecated Use net.FriendRequestRequest.$Properties instead.
+     */
+    interface IFriendRequestRequest extends net.FriendRequestRequest.$Properties {
+    }
+
+    /** Represents a FriendRequestRequest. */
+    class FriendRequestRequest {
+
+        /**
+         * Constructs a new FriendRequestRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRequestRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRequestRequest rid. */
+        rid: string;
+
+        /** FriendRequestRequest targetPlayerId. */
+        targetPlayerId: (number|Long);
+
+        /**
+         * Creates a new FriendRequestRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRequestRequest instance
+         */
+        static create(properties: net.FriendRequestRequest.$Shape): net.FriendRequestRequest & net.FriendRequestRequest.$Shape;
+        static create(properties?: net.FriendRequestRequest.$Properties): net.FriendRequestRequest;
+
+        /**
+         * Encodes the specified FriendRequestRequest message. Does not implicitly {@link net.FriendRequestRequest.verify|verify} messages.
+         * @param message FriendRequestRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRequestRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRequestRequest message, length delimited. Does not implicitly {@link net.FriendRequestRequest.verify|verify} messages.
+         * @param message FriendRequestRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRequestRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRequestRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRequestRequest & net.FriendRequestRequest.$Shape} FriendRequestRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRequestRequest & net.FriendRequestRequest.$Shape;
+
+        /**
+         * Decodes a FriendRequestRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRequestRequest & net.FriendRequestRequest.$Shape} FriendRequestRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRequestRequest & net.FriendRequestRequest.$Shape;
+
+        /**
+         * Verifies a FriendRequestRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRequestRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRequestRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRequestRequest;
+
+        /**
+         * Creates a plain object from a FriendRequestRequest message. Also converts values to other types if specified.
+         * @param message FriendRequestRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRequestRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRequestRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRequestRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRequestRequest {
+
+        /** Properties of a FriendRequestRequest. */
+        interface $Properties {
+
+            /** FriendRequestRequest rid */
+            rid?: (string|null);
+
+            /** FriendRequestRequest targetPlayerId */
+            targetPlayerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRequestRequest. */
+        type $Shape = net.FriendRequestRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRequestResponse.
+     * @deprecated Use net.FriendRequestResponse.$Properties instead.
+     */
+    interface IFriendRequestResponse extends net.FriendRequestResponse.$Properties {
+    }
+
+    /** Represents a FriendRequestResponse. */
+    class FriendRequestResponse {
+
+        /**
+         * Constructs a new FriendRequestResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRequestResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRequestResponse targetId. */
+        targetId: (number|Long);
+
+        /** FriendRequestResponse name. */
+        name: string;
+
+        /**
+         * Creates a new FriendRequestResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRequestResponse instance
+         */
+        static create(properties: net.FriendRequestResponse.$Shape): net.FriendRequestResponse & net.FriendRequestResponse.$Shape;
+        static create(properties?: net.FriendRequestResponse.$Properties): net.FriendRequestResponse;
+
+        /**
+         * Encodes the specified FriendRequestResponse message. Does not implicitly {@link net.FriendRequestResponse.verify|verify} messages.
+         * @param message FriendRequestResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRequestResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRequestResponse message, length delimited. Does not implicitly {@link net.FriendRequestResponse.verify|verify} messages.
+         * @param message FriendRequestResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRequestResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRequestResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRequestResponse & net.FriendRequestResponse.$Shape} FriendRequestResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRequestResponse & net.FriendRequestResponse.$Shape;
+
+        /**
+         * Decodes a FriendRequestResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRequestResponse & net.FriendRequestResponse.$Shape} FriendRequestResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRequestResponse & net.FriendRequestResponse.$Shape;
+
+        /**
+         * Verifies a FriendRequestResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRequestResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRequestResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRequestResponse;
+
+        /**
+         * Creates a plain object from a FriendRequestResponse message. Also converts values to other types if specified.
+         * @param message FriendRequestResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRequestResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRequestResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRequestResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRequestResponse {
+
+        /** Properties of a FriendRequestResponse. */
+        interface $Properties {
+
+            /** FriendRequestResponse targetId */
+            targetId?: (number|Long|null);
+
+            /** FriendRequestResponse name */
+            name?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRequestResponse. */
+        type $Shape = net.FriendRequestResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendAgreeRequest.
+     * @deprecated Use net.FriendAgreeRequest.$Properties instead.
+     */
+    interface IFriendAgreeRequest extends net.FriendAgreeRequest.$Properties {
+    }
+
+    /** Represents a FriendAgreeRequest. */
+    class FriendAgreeRequest {
+
+        /**
+         * Constructs a new FriendAgreeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendAgreeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendAgreeRequest rid. */
+        rid: string;
+
+        /** FriendAgreeRequest playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendAgreeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendAgreeRequest instance
+         */
+        static create(properties: net.FriendAgreeRequest.$Shape): net.FriendAgreeRequest & net.FriendAgreeRequest.$Shape;
+        static create(properties?: net.FriendAgreeRequest.$Properties): net.FriendAgreeRequest;
+
+        /**
+         * Encodes the specified FriendAgreeRequest message. Does not implicitly {@link net.FriendAgreeRequest.verify|verify} messages.
+         * @param message FriendAgreeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendAgreeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendAgreeRequest message, length delimited. Does not implicitly {@link net.FriendAgreeRequest.verify|verify} messages.
+         * @param message FriendAgreeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendAgreeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendAgreeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendAgreeRequest & net.FriendAgreeRequest.$Shape} FriendAgreeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendAgreeRequest & net.FriendAgreeRequest.$Shape;
+
+        /**
+         * Decodes a FriendAgreeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendAgreeRequest & net.FriendAgreeRequest.$Shape} FriendAgreeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendAgreeRequest & net.FriendAgreeRequest.$Shape;
+
+        /**
+         * Verifies a FriendAgreeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendAgreeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendAgreeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendAgreeRequest;
+
+        /**
+         * Creates a plain object from a FriendAgreeRequest message. Also converts values to other types if specified.
+         * @param message FriendAgreeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendAgreeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendAgreeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendAgreeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendAgreeRequest {
+
+        /** Properties of a FriendAgreeRequest. */
+        interface $Properties {
+
+            /** FriendAgreeRequest rid */
+            rid?: (string|null);
+
+            /** FriendAgreeRequest playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendAgreeRequest. */
+        type $Shape = net.FriendAgreeRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendAgreeResponse.
+     * @deprecated Use net.FriendAgreeResponse.$Properties instead.
+     */
+    interface IFriendAgreeResponse extends net.FriendAgreeResponse.$Properties {
+    }
+
+    /** Represents a FriendAgreeResponse. */
+    class FriendAgreeResponse {
+
+        /**
+         * Constructs a new FriendAgreeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendAgreeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendAgreeResponse playerId. */
+        playerId: (number|Long);
+
+        /** FriendAgreeResponse name. */
+        name: string;
+
+        /**
+         * Creates a new FriendAgreeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendAgreeResponse instance
+         */
+        static create(properties: net.FriendAgreeResponse.$Shape): net.FriendAgreeResponse & net.FriendAgreeResponse.$Shape;
+        static create(properties?: net.FriendAgreeResponse.$Properties): net.FriendAgreeResponse;
+
+        /**
+         * Encodes the specified FriendAgreeResponse message. Does not implicitly {@link net.FriendAgreeResponse.verify|verify} messages.
+         * @param message FriendAgreeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendAgreeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendAgreeResponse message, length delimited. Does not implicitly {@link net.FriendAgreeResponse.verify|verify} messages.
+         * @param message FriendAgreeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendAgreeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendAgreeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendAgreeResponse & net.FriendAgreeResponse.$Shape} FriendAgreeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendAgreeResponse & net.FriendAgreeResponse.$Shape;
+
+        /**
+         * Decodes a FriendAgreeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendAgreeResponse & net.FriendAgreeResponse.$Shape} FriendAgreeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendAgreeResponse & net.FriendAgreeResponse.$Shape;
+
+        /**
+         * Verifies a FriendAgreeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendAgreeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendAgreeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendAgreeResponse;
+
+        /**
+         * Creates a plain object from a FriendAgreeResponse message. Also converts values to other types if specified.
+         * @param message FriendAgreeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendAgreeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendAgreeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendAgreeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendAgreeResponse {
+
+        /** Properties of a FriendAgreeResponse. */
+        interface $Properties {
+
+            /** FriendAgreeResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** FriendAgreeResponse name */
+            name?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendAgreeResponse. */
+        type $Shape = net.FriendAgreeResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRejectRequest.
+     * @deprecated Use net.FriendRejectRequest.$Properties instead.
+     */
+    interface IFriendRejectRequest extends net.FriendRejectRequest.$Properties {
+    }
+
+    /** Represents a FriendRejectRequest. */
+    class FriendRejectRequest {
+
+        /**
+         * Constructs a new FriendRejectRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRejectRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRejectRequest rid. */
+        rid: string;
+
+        /** FriendRejectRequest playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendRejectRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRejectRequest instance
+         */
+        static create(properties: net.FriendRejectRequest.$Shape): net.FriendRejectRequest & net.FriendRejectRequest.$Shape;
+        static create(properties?: net.FriendRejectRequest.$Properties): net.FriendRejectRequest;
+
+        /**
+         * Encodes the specified FriendRejectRequest message. Does not implicitly {@link net.FriendRejectRequest.verify|verify} messages.
+         * @param message FriendRejectRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRejectRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRejectRequest message, length delimited. Does not implicitly {@link net.FriendRejectRequest.verify|verify} messages.
+         * @param message FriendRejectRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRejectRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRejectRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRejectRequest & net.FriendRejectRequest.$Shape} FriendRejectRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRejectRequest & net.FriendRejectRequest.$Shape;
+
+        /**
+         * Decodes a FriendRejectRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRejectRequest & net.FriendRejectRequest.$Shape} FriendRejectRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRejectRequest & net.FriendRejectRequest.$Shape;
+
+        /**
+         * Verifies a FriendRejectRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRejectRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRejectRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRejectRequest;
+
+        /**
+         * Creates a plain object from a FriendRejectRequest message. Also converts values to other types if specified.
+         * @param message FriendRejectRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRejectRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRejectRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRejectRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRejectRequest {
+
+        /** Properties of a FriendRejectRequest. */
+        interface $Properties {
+
+            /** FriendRejectRequest rid */
+            rid?: (string|null);
+
+            /** FriendRejectRequest playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRejectRequest. */
+        type $Shape = net.FriendRejectRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRejectResponse.
+     * @deprecated Use net.FriendRejectResponse.$Properties instead.
+     */
+    interface IFriendRejectResponse extends net.FriendRejectResponse.$Properties {
+    }
+
+    /** Represents a FriendRejectResponse. */
+    class FriendRejectResponse {
+
+        /**
+         * Constructs a new FriendRejectResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRejectResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRejectResponse playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendRejectResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRejectResponse instance
+         */
+        static create(properties: net.FriendRejectResponse.$Shape): net.FriendRejectResponse & net.FriendRejectResponse.$Shape;
+        static create(properties?: net.FriendRejectResponse.$Properties): net.FriendRejectResponse;
+
+        /**
+         * Encodes the specified FriendRejectResponse message. Does not implicitly {@link net.FriendRejectResponse.verify|verify} messages.
+         * @param message FriendRejectResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRejectResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRejectResponse message, length delimited. Does not implicitly {@link net.FriendRejectResponse.verify|verify} messages.
+         * @param message FriendRejectResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRejectResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRejectResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRejectResponse & net.FriendRejectResponse.$Shape} FriendRejectResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRejectResponse & net.FriendRejectResponse.$Shape;
+
+        /**
+         * Decodes a FriendRejectResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRejectResponse & net.FriendRejectResponse.$Shape} FriendRejectResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRejectResponse & net.FriendRejectResponse.$Shape;
+
+        /**
+         * Verifies a FriendRejectResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRejectResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRejectResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRejectResponse;
+
+        /**
+         * Creates a plain object from a FriendRejectResponse message. Also converts values to other types if specified.
+         * @param message FriendRejectResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRejectResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRejectResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRejectResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRejectResponse {
+
+        /** Properties of a FriendRejectResponse. */
+        interface $Properties {
+
+            /** FriendRejectResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRejectResponse. */
+        type $Shape = net.FriendRejectResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRemoveRequest.
+     * @deprecated Use net.FriendRemoveRequest.$Properties instead.
+     */
+    interface IFriendRemoveRequest extends net.FriendRemoveRequest.$Properties {
+    }
+
+    /** Represents a FriendRemoveRequest. */
+    class FriendRemoveRequest {
+
+        /**
+         * Constructs a new FriendRemoveRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRemoveRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRemoveRequest rid. */
+        rid: string;
+
+        /** FriendRemoveRequest playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendRemoveRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRemoveRequest instance
+         */
+        static create(properties: net.FriendRemoveRequest.$Shape): net.FriendRemoveRequest & net.FriendRemoveRequest.$Shape;
+        static create(properties?: net.FriendRemoveRequest.$Properties): net.FriendRemoveRequest;
+
+        /**
+         * Encodes the specified FriendRemoveRequest message. Does not implicitly {@link net.FriendRemoveRequest.verify|verify} messages.
+         * @param message FriendRemoveRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRemoveRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRemoveRequest message, length delimited. Does not implicitly {@link net.FriendRemoveRequest.verify|verify} messages.
+         * @param message FriendRemoveRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRemoveRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRemoveRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRemoveRequest & net.FriendRemoveRequest.$Shape} FriendRemoveRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRemoveRequest & net.FriendRemoveRequest.$Shape;
+
+        /**
+         * Decodes a FriendRemoveRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRemoveRequest & net.FriendRemoveRequest.$Shape} FriendRemoveRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRemoveRequest & net.FriendRemoveRequest.$Shape;
+
+        /**
+         * Verifies a FriendRemoveRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRemoveRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRemoveRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRemoveRequest;
+
+        /**
+         * Creates a plain object from a FriendRemoveRequest message. Also converts values to other types if specified.
+         * @param message FriendRemoveRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRemoveRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRemoveRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRemoveRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRemoveRequest {
+
+        /** Properties of a FriendRemoveRequest. */
+        interface $Properties {
+
+            /** FriendRemoveRequest rid */
+            rid?: (string|null);
+
+            /** FriendRemoveRequest playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRemoveRequest. */
+        type $Shape = net.FriendRemoveRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendRemoveResponse.
+     * @deprecated Use net.FriendRemoveResponse.$Properties instead.
+     */
+    interface IFriendRemoveResponse extends net.FriendRemoveResponse.$Properties {
+    }
+
+    /** Represents a FriendRemoveResponse. */
+    class FriendRemoveResponse {
+
+        /**
+         * Constructs a new FriendRemoveResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendRemoveResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendRemoveResponse playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendRemoveResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendRemoveResponse instance
+         */
+        static create(properties: net.FriendRemoveResponse.$Shape): net.FriendRemoveResponse & net.FriendRemoveResponse.$Shape;
+        static create(properties?: net.FriendRemoveResponse.$Properties): net.FriendRemoveResponse;
+
+        /**
+         * Encodes the specified FriendRemoveResponse message. Does not implicitly {@link net.FriendRemoveResponse.verify|verify} messages.
+         * @param message FriendRemoveResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendRemoveResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendRemoveResponse message, length delimited. Does not implicitly {@link net.FriendRemoveResponse.verify|verify} messages.
+         * @param message FriendRemoveResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendRemoveResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendRemoveResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendRemoveResponse & net.FriendRemoveResponse.$Shape} FriendRemoveResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendRemoveResponse & net.FriendRemoveResponse.$Shape;
+
+        /**
+         * Decodes a FriendRemoveResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendRemoveResponse & net.FriendRemoveResponse.$Shape} FriendRemoveResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendRemoveResponse & net.FriendRemoveResponse.$Shape;
+
+        /**
+         * Verifies a FriendRemoveResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendRemoveResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendRemoveResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendRemoveResponse;
+
+        /**
+         * Creates a plain object from a FriendRemoveResponse message. Also converts values to other types if specified.
+         * @param message FriendRemoveResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendRemoveResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendRemoveResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendRemoveResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendRemoveResponse {
+
+        /** Properties of a FriendRemoveResponse. */
+        interface $Properties {
+
+            /** FriendRemoveResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendRemoveResponse. */
+        type $Shape = net.FriendRemoveResponse.$Properties;
+    }
+
+    /**
+     * Properties of a FriendBlockRequest.
+     * @deprecated Use net.FriendBlockRequest.$Properties instead.
+     */
+    interface IFriendBlockRequest extends net.FriendBlockRequest.$Properties {
+    }
+
+    /** Represents a FriendBlockRequest. */
+    class FriendBlockRequest {
+
+        /**
+         * Constructs a new FriendBlockRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendBlockRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendBlockRequest rid. */
+        rid: string;
+
+        /** FriendBlockRequest playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendBlockRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendBlockRequest instance
+         */
+        static create(properties: net.FriendBlockRequest.$Shape): net.FriendBlockRequest & net.FriendBlockRequest.$Shape;
+        static create(properties?: net.FriendBlockRequest.$Properties): net.FriendBlockRequest;
+
+        /**
+         * Encodes the specified FriendBlockRequest message. Does not implicitly {@link net.FriendBlockRequest.verify|verify} messages.
+         * @param message FriendBlockRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendBlockRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendBlockRequest message, length delimited. Does not implicitly {@link net.FriendBlockRequest.verify|verify} messages.
+         * @param message FriendBlockRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendBlockRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendBlockRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendBlockRequest & net.FriendBlockRequest.$Shape} FriendBlockRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendBlockRequest & net.FriendBlockRequest.$Shape;
+
+        /**
+         * Decodes a FriendBlockRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendBlockRequest & net.FriendBlockRequest.$Shape} FriendBlockRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendBlockRequest & net.FriendBlockRequest.$Shape;
+
+        /**
+         * Verifies a FriendBlockRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendBlockRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendBlockRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendBlockRequest;
+
+        /**
+         * Creates a plain object from a FriendBlockRequest message. Also converts values to other types if specified.
+         * @param message FriendBlockRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendBlockRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendBlockRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendBlockRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendBlockRequest {
+
+        /** Properties of a FriendBlockRequest. */
+        interface $Properties {
+
+            /** FriendBlockRequest rid */
+            rid?: (string|null);
+
+            /** FriendBlockRequest playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendBlockRequest. */
+        type $Shape = net.FriendBlockRequest.$Properties;
+    }
+
+    /**
+     * Properties of a FriendBlockResponse.
+     * @deprecated Use net.FriendBlockResponse.$Properties instead.
+     */
+    interface IFriendBlockResponse extends net.FriendBlockResponse.$Properties {
+    }
+
+    /** Represents a FriendBlockResponse. */
+    class FriendBlockResponse {
+
+        /**
+         * Constructs a new FriendBlockResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.FriendBlockResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** FriendBlockResponse playerId. */
+        playerId: (number|Long);
+
+        /**
+         * Creates a new FriendBlockResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendBlockResponse instance
+         */
+        static create(properties: net.FriendBlockResponse.$Shape): net.FriendBlockResponse & net.FriendBlockResponse.$Shape;
+        static create(properties?: net.FriendBlockResponse.$Properties): net.FriendBlockResponse;
+
+        /**
+         * Encodes the specified FriendBlockResponse message. Does not implicitly {@link net.FriendBlockResponse.verify|verify} messages.
+         * @param message FriendBlockResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.FriendBlockResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendBlockResponse message, length delimited. Does not implicitly {@link net.FriendBlockResponse.verify|verify} messages.
+         * @param message FriendBlockResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.FriendBlockResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendBlockResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.FriendBlockResponse & net.FriendBlockResponse.$Shape} FriendBlockResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.FriendBlockResponse & net.FriendBlockResponse.$Shape;
+
+        /**
+         * Decodes a FriendBlockResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.FriendBlockResponse & net.FriendBlockResponse.$Shape} FriendBlockResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.FriendBlockResponse & net.FriendBlockResponse.$Shape;
+
+        /**
+         * Verifies a FriendBlockResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendBlockResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendBlockResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.FriendBlockResponse;
+
+        /**
+         * Creates a plain object from a FriendBlockResponse message. Also converts values to other types if specified.
+         * @param message FriendBlockResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.FriendBlockResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendBlockResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for FriendBlockResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace FriendBlockResponse {
+
+        /** Properties of a FriendBlockResponse. */
+        interface $Properties {
+
+            /** FriendBlockResponse playerId */
+            playerId?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a FriendBlockResponse. */
+        type $Shape = net.FriendBlockResponse.$Properties;
+    }
+
+    /**
      * Properties of a StageListRequest.
      * @deprecated Use net.StageListRequest.$Properties instead.
      */
@@ -9702,6 +17517,6687 @@ export namespace net {
 
         /** Shape of a TaskClaimResponse. */
         type $Shape = net.TaskClaimResponse.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonListRequest.
+     * @deprecated Use net.DungeonListRequest.$Properties instead.
+     */
+    interface IDungeonListRequest extends net.DungeonListRequest.$Properties {
+    }
+
+    /** Represents a DungeonListRequest. */
+    class DungeonListRequest {
+
+        /**
+         * Constructs a new DungeonListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new DungeonListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonListRequest instance
+         */
+        static create(properties: net.DungeonListRequest.$Shape): net.DungeonListRequest & net.DungeonListRequest.$Shape;
+        static create(properties?: net.DungeonListRequest.$Properties): net.DungeonListRequest;
+
+        /**
+         * Encodes the specified DungeonListRequest message. Does not implicitly {@link net.DungeonListRequest.verify|verify} messages.
+         * @param message DungeonListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonListRequest message, length delimited. Does not implicitly {@link net.DungeonListRequest.verify|verify} messages.
+         * @param message DungeonListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonListRequest & net.DungeonListRequest.$Shape} DungeonListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonListRequest & net.DungeonListRequest.$Shape;
+
+        /**
+         * Decodes a DungeonListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonListRequest & net.DungeonListRequest.$Shape} DungeonListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonListRequest & net.DungeonListRequest.$Shape;
+
+        /**
+         * Verifies a DungeonListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonListRequest;
+
+        /**
+         * Creates a plain object from a DungeonListRequest message. Also converts values to other types if specified.
+         * @param message DungeonListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonListRequest {
+
+        /** Properties of a DungeonListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonListRequest. */
+        type $Shape = net.DungeonListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonMonster.
+     * @deprecated Use net.DungeonMonster.$Properties instead.
+     */
+    interface IDungeonMonster extends net.DungeonMonster.$Properties {
+    }
+
+    /** Represents a DungeonMonster. */
+    class DungeonMonster {
+
+        /**
+         * Constructs a new DungeonMonster.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonMonster.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonMonster slot. */
+        slot: number;
+
+        /** DungeonMonster roleId. */
+        roleId: number;
+
+        /** DungeonMonster level. */
+        level: number;
+
+        /**
+         * Creates a new DungeonMonster instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonMonster instance
+         */
+        static create(properties: net.DungeonMonster.$Shape): net.DungeonMonster & net.DungeonMonster.$Shape;
+        static create(properties?: net.DungeonMonster.$Properties): net.DungeonMonster;
+
+        /**
+         * Encodes the specified DungeonMonster message. Does not implicitly {@link net.DungeonMonster.verify|verify} messages.
+         * @param message DungeonMonster message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonMonster.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonMonster message, length delimited. Does not implicitly {@link net.DungeonMonster.verify|verify} messages.
+         * @param message DungeonMonster message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonMonster.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonMonster message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonMonster & net.DungeonMonster.$Shape} DungeonMonster
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonMonster & net.DungeonMonster.$Shape;
+
+        /**
+         * Decodes a DungeonMonster message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonMonster & net.DungeonMonster.$Shape} DungeonMonster
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonMonster & net.DungeonMonster.$Shape;
+
+        /**
+         * Verifies a DungeonMonster message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonMonster message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonMonster
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonMonster;
+
+        /**
+         * Creates a plain object from a DungeonMonster message. Also converts values to other types if specified.
+         * @param message DungeonMonster
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonMonster, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonMonster to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonMonster
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonMonster {
+
+        /** Properties of a DungeonMonster. */
+        interface $Properties {
+
+            /** DungeonMonster slot */
+            slot?: (number|null);
+
+            /** DungeonMonster roleId */
+            roleId?: (number|null);
+
+            /** DungeonMonster level */
+            level?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonMonster. */
+        type $Shape = net.DungeonMonster.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonLevel.
+     * @deprecated Use net.DungeonLevel.$Properties instead.
+     */
+    interface IDungeonLevel extends net.DungeonLevel.$Properties {
+    }
+
+    /** Represents a DungeonLevel. */
+    class DungeonLevel {
+
+        /**
+         * Constructs a new DungeonLevel.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonLevel.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonLevel level. */
+        level: number;
+
+        /** DungeonLevel id. */
+        id: number;
+
+        /** DungeonLevel nameTerm. */
+        nameTerm: number;
+
+        /** DungeonLevel descTerm. */
+        descTerm: number;
+
+        /** DungeonLevel unlockLevel. */
+        unlockLevel: number;
+
+        /** DungeonLevel unlocked. */
+        unlocked: boolean;
+
+        /** DungeonLevel levelGap. */
+        levelGap: number;
+
+        /** DungeonLevel staminaCost. */
+        staminaCost: number;
+
+        /** DungeonLevel maxRounds. */
+        maxRounds: number;
+
+        /** DungeonLevel enemyPower. */
+        enemyPower: (number|Long);
+
+        /** DungeonLevel enemyPowerCalc. */
+        enemyPowerCalc: (number|Long);
+
+        /** DungeonLevel monsters. */
+        monsters: net.DungeonMonster.$Properties[];
+
+        /** DungeonLevel firstClear. */
+        firstClear: boolean;
+
+        /** DungeonLevel dropId. */
+        dropId: number;
+
+        /** DungeonLevel firstDropId. */
+        firstDropId: number;
+
+        /** DungeonLevel rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** DungeonLevel firstRewards. */
+        firstRewards: net.RewardItem.$Properties[];
+
+        /** DungeonLevel exp. */
+        exp: (number|Long);
+
+        /** DungeonLevel expConfigured. */
+        expConfigured: boolean;
+
+        /** DungeonLevel expNote. */
+        expNote: string;
+
+        /**
+         * Creates a new DungeonLevel instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonLevel instance
+         */
+        static create(properties: net.DungeonLevel.$Shape): net.DungeonLevel & net.DungeonLevel.$Shape;
+        static create(properties?: net.DungeonLevel.$Properties): net.DungeonLevel;
+
+        /**
+         * Encodes the specified DungeonLevel message. Does not implicitly {@link net.DungeonLevel.verify|verify} messages.
+         * @param message DungeonLevel message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonLevel.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonLevel message, length delimited. Does not implicitly {@link net.DungeonLevel.verify|verify} messages.
+         * @param message DungeonLevel message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonLevel.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonLevel message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonLevel & net.DungeonLevel.$Shape} DungeonLevel
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonLevel & net.DungeonLevel.$Shape;
+
+        /**
+         * Decodes a DungeonLevel message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonLevel & net.DungeonLevel.$Shape} DungeonLevel
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonLevel & net.DungeonLevel.$Shape;
+
+        /**
+         * Verifies a DungeonLevel message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonLevel message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonLevel
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonLevel;
+
+        /**
+         * Creates a plain object from a DungeonLevel message. Also converts values to other types if specified.
+         * @param message DungeonLevel
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonLevel, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonLevel to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonLevel
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonLevel {
+
+        /** Properties of a DungeonLevel. */
+        interface $Properties {
+
+            /** DungeonLevel level */
+            level?: (number|null);
+
+            /** DungeonLevel id */
+            id?: (number|null);
+
+            /** DungeonLevel nameTerm */
+            nameTerm?: (number|null);
+
+            /** DungeonLevel descTerm */
+            descTerm?: (number|null);
+
+            /** DungeonLevel unlockLevel */
+            unlockLevel?: (number|null);
+
+            /** DungeonLevel unlocked */
+            unlocked?: (boolean|null);
+
+            /** DungeonLevel levelGap */
+            levelGap?: (number|null);
+
+            /** DungeonLevel staminaCost */
+            staminaCost?: (number|null);
+
+            /** DungeonLevel maxRounds */
+            maxRounds?: (number|null);
+
+            /** DungeonLevel enemyPower */
+            enemyPower?: (number|Long|null);
+
+            /** DungeonLevel enemyPowerCalc */
+            enemyPowerCalc?: (number|Long|null);
+
+            /** DungeonLevel monsters */
+            monsters?: (net.DungeonMonster.$Properties[]|null);
+
+            /** DungeonLevel firstClear */
+            firstClear?: (boolean|null);
+
+            /** DungeonLevel dropId */
+            dropId?: (number|null);
+
+            /** DungeonLevel firstDropId */
+            firstDropId?: (number|null);
+
+            /** DungeonLevel rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** DungeonLevel firstRewards */
+            firstRewards?: (net.RewardItem.$Properties[]|null);
+
+            /** DungeonLevel exp */
+            exp?: (number|Long|null);
+
+            /** DungeonLevel expConfigured */
+            expConfigured?: (boolean|null);
+
+            /** DungeonLevel expNote */
+            expNote?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonLevel. */
+        type $Shape = net.DungeonLevel.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonMode.
+     * @deprecated Use net.DungeonMode.$Properties instead.
+     */
+    interface IDungeonMode extends net.DungeonMode.$Properties {
+    }
+
+    /** Represents a DungeonMode. */
+    class DungeonMode {
+
+        /**
+         * Constructs a new DungeonMode.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonMode.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonMode modeId. */
+        modeId: number;
+
+        /** DungeonMode type. */
+        type: string;
+
+        /** DungeonMode dailyLimit. */
+        dailyLimit: number;
+
+        /** DungeonMode attempts. */
+        attempts: number;
+
+        /** DungeonMode clears. */
+        clears: number;
+
+        /** DungeonMode remaining. */
+        remaining: number;
+
+        /** DungeonMode levels. */
+        levels: net.DungeonLevel.$Properties[];
+
+        /**
+         * Creates a new DungeonMode instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonMode instance
+         */
+        static create(properties: net.DungeonMode.$Shape): net.DungeonMode & net.DungeonMode.$Shape;
+        static create(properties?: net.DungeonMode.$Properties): net.DungeonMode;
+
+        /**
+         * Encodes the specified DungeonMode message. Does not implicitly {@link net.DungeonMode.verify|verify} messages.
+         * @param message DungeonMode message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonMode.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonMode message, length delimited. Does not implicitly {@link net.DungeonMode.verify|verify} messages.
+         * @param message DungeonMode message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonMode.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonMode message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonMode & net.DungeonMode.$Shape} DungeonMode
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonMode & net.DungeonMode.$Shape;
+
+        /**
+         * Decodes a DungeonMode message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonMode & net.DungeonMode.$Shape} DungeonMode
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonMode & net.DungeonMode.$Shape;
+
+        /**
+         * Verifies a DungeonMode message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonMode message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonMode
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonMode;
+
+        /**
+         * Creates a plain object from a DungeonMode message. Also converts values to other types if specified.
+         * @param message DungeonMode
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonMode, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonMode to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonMode
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonMode {
+
+        /** Properties of a DungeonMode. */
+        interface $Properties {
+
+            /** DungeonMode modeId */
+            modeId?: (number|null);
+
+            /** DungeonMode type */
+            type?: (string|null);
+
+            /** DungeonMode dailyLimit */
+            dailyLimit?: (number|null);
+
+            /** DungeonMode attempts */
+            attempts?: (number|null);
+
+            /** DungeonMode clears */
+            clears?: (number|null);
+
+            /** DungeonMode remaining */
+            remaining?: (number|null);
+
+            /** DungeonMode levels */
+            levels?: (net.DungeonLevel.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonMode. */
+        type $Shape = net.DungeonMode.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonListResponse.
+     * @deprecated Use net.DungeonListResponse.$Properties instead.
+     */
+    interface IDungeonListResponse extends net.DungeonListResponse.$Properties {
+    }
+
+    /** Represents a DungeonListResponse. */
+    class DungeonListResponse {
+
+        /**
+         * Constructs a new DungeonListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonListResponse period. */
+        period: string;
+
+        /** DungeonListResponse playerLevel. */
+        playerLevel: number;
+
+        /** DungeonListResponse modes. */
+        modes: net.DungeonMode.$Properties[];
+
+        /** DungeonListResponse stamina. */
+        stamina: (number|Long);
+
+        /**
+         * Creates a new DungeonListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonListResponse instance
+         */
+        static create(properties: net.DungeonListResponse.$Shape): net.DungeonListResponse & net.DungeonListResponse.$Shape;
+        static create(properties?: net.DungeonListResponse.$Properties): net.DungeonListResponse;
+
+        /**
+         * Encodes the specified DungeonListResponse message. Does not implicitly {@link net.DungeonListResponse.verify|verify} messages.
+         * @param message DungeonListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonListResponse message, length delimited. Does not implicitly {@link net.DungeonListResponse.verify|verify} messages.
+         * @param message DungeonListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonListResponse & net.DungeonListResponse.$Shape} DungeonListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonListResponse & net.DungeonListResponse.$Shape;
+
+        /**
+         * Decodes a DungeonListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonListResponse & net.DungeonListResponse.$Shape} DungeonListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonListResponse & net.DungeonListResponse.$Shape;
+
+        /**
+         * Verifies a DungeonListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonListResponse;
+
+        /**
+         * Creates a plain object from a DungeonListResponse message. Also converts values to other types if specified.
+         * @param message DungeonListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonListResponse {
+
+        /** Properties of a DungeonListResponse. */
+        interface $Properties {
+
+            /** DungeonListResponse period */
+            period?: (string|null);
+
+            /** DungeonListResponse playerLevel */
+            playerLevel?: (number|null);
+
+            /** DungeonListResponse modes */
+            modes?: (net.DungeonMode.$Properties[]|null);
+
+            /** DungeonListResponse stamina */
+            stamina?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonListResponse. */
+        type $Shape = net.DungeonListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonChallengeRequest.
+     * @deprecated Use net.DungeonChallengeRequest.$Properties instead.
+     */
+    interface IDungeonChallengeRequest extends net.DungeonChallengeRequest.$Properties {
+    }
+
+    /** Represents a DungeonChallengeRequest. */
+    class DungeonChallengeRequest {
+
+        /**
+         * Constructs a new DungeonChallengeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonChallengeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonChallengeRequest modeId. */
+        modeId: number;
+
+        /** DungeonChallengeRequest level. */
+        level: number;
+
+        /** DungeonChallengeRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new DungeonChallengeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonChallengeRequest instance
+         */
+        static create(properties: net.DungeonChallengeRequest.$Shape): net.DungeonChallengeRequest & net.DungeonChallengeRequest.$Shape;
+        static create(properties?: net.DungeonChallengeRequest.$Properties): net.DungeonChallengeRequest;
+
+        /**
+         * Encodes the specified DungeonChallengeRequest message. Does not implicitly {@link net.DungeonChallengeRequest.verify|verify} messages.
+         * @param message DungeonChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonChallengeRequest message, length delimited. Does not implicitly {@link net.DungeonChallengeRequest.verify|verify} messages.
+         * @param message DungeonChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonChallengeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonChallengeRequest & net.DungeonChallengeRequest.$Shape} DungeonChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonChallengeRequest & net.DungeonChallengeRequest.$Shape;
+
+        /**
+         * Decodes a DungeonChallengeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonChallengeRequest & net.DungeonChallengeRequest.$Shape} DungeonChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonChallengeRequest & net.DungeonChallengeRequest.$Shape;
+
+        /**
+         * Verifies a DungeonChallengeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonChallengeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonChallengeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonChallengeRequest;
+
+        /**
+         * Creates a plain object from a DungeonChallengeRequest message. Also converts values to other types if specified.
+         * @param message DungeonChallengeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonChallengeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonChallengeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonChallengeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonChallengeRequest {
+
+        /** Properties of a DungeonChallengeRequest. */
+        interface $Properties {
+
+            /** DungeonChallengeRequest modeId */
+            modeId?: (number|null);
+
+            /** DungeonChallengeRequest level */
+            level?: (number|null);
+
+            /** DungeonChallengeRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonChallengeRequest. */
+        type $Shape = net.DungeonChallengeRequest.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonChallengeResponse.
+     * @deprecated Use net.DungeonChallengeResponse.$Properties instead.
+     */
+    interface IDungeonChallengeResponse extends net.DungeonChallengeResponse.$Properties {
+    }
+
+    /** Represents a DungeonChallengeResponse. */
+    class DungeonChallengeResponse {
+
+        /**
+         * Constructs a new DungeonChallengeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonChallengeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonChallengeResponse modeId. */
+        modeId: number;
+
+        /** DungeonChallengeResponse type. */
+        type: string;
+
+        /** DungeonChallengeResponse level. */
+        level: number;
+
+        /** DungeonChallengeResponse dungeonId. */
+        dungeonId: number;
+
+        /** DungeonChallengeResponse result. */
+        result: string;
+
+        /** DungeonChallengeResponse firstClear. */
+        firstClear: boolean;
+
+        /** DungeonChallengeResponse expGained. */
+        expGained: (number|Long);
+
+        /** DungeonChallengeResponse playerLevel. */
+        playerLevel: number;
+
+        /** DungeonChallengeResponse attempts. */
+        attempts: number;
+
+        /** DungeonChallengeResponse clears. */
+        clears: number;
+
+        /** DungeonChallengeResponse remaining. */
+        remaining: number;
+
+        /** DungeonChallengeResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** DungeonChallengeResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** DungeonChallengeResponse report. */
+        report?: (battle.BattleReportV1.$Properties|null);
+
+        /** DungeonChallengeResponse stageId. */
+        stageId: number;
+
+        /** DungeonChallengeResponse battleMode. */
+        battleMode: number;
+
+        /** DungeonChallengeResponse rounds. */
+        rounds: number;
+
+        /**
+         * Creates a new DungeonChallengeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonChallengeResponse instance
+         */
+        static create(properties: net.DungeonChallengeResponse.$Shape): net.DungeonChallengeResponse & net.DungeonChallengeResponse.$Shape;
+        static create(properties?: net.DungeonChallengeResponse.$Properties): net.DungeonChallengeResponse;
+
+        /**
+         * Encodes the specified DungeonChallengeResponse message. Does not implicitly {@link net.DungeonChallengeResponse.verify|verify} messages.
+         * @param message DungeonChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonChallengeResponse message, length delimited. Does not implicitly {@link net.DungeonChallengeResponse.verify|verify} messages.
+         * @param message DungeonChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonChallengeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonChallengeResponse & net.DungeonChallengeResponse.$Shape} DungeonChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonChallengeResponse & net.DungeonChallengeResponse.$Shape;
+
+        /**
+         * Decodes a DungeonChallengeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonChallengeResponse & net.DungeonChallengeResponse.$Shape} DungeonChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonChallengeResponse & net.DungeonChallengeResponse.$Shape;
+
+        /**
+         * Verifies a DungeonChallengeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonChallengeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonChallengeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonChallengeResponse;
+
+        /**
+         * Creates a plain object from a DungeonChallengeResponse message. Also converts values to other types if specified.
+         * @param message DungeonChallengeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonChallengeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonChallengeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonChallengeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonChallengeResponse {
+
+        /** Properties of a DungeonChallengeResponse. */
+        interface $Properties {
+
+            /** DungeonChallengeResponse modeId */
+            modeId?: (number|null);
+
+            /** DungeonChallengeResponse type */
+            type?: (string|null);
+
+            /** DungeonChallengeResponse level */
+            level?: (number|null);
+
+            /** DungeonChallengeResponse dungeonId */
+            dungeonId?: (number|null);
+
+            /** DungeonChallengeResponse result */
+            result?: (string|null);
+
+            /** DungeonChallengeResponse firstClear */
+            firstClear?: (boolean|null);
+
+            /** DungeonChallengeResponse expGained */
+            expGained?: (number|Long|null);
+
+            /** DungeonChallengeResponse playerLevel */
+            playerLevel?: (number|null);
+
+            /** DungeonChallengeResponse attempts */
+            attempts?: (number|null);
+
+            /** DungeonChallengeResponse clears */
+            clears?: (number|null);
+
+            /** DungeonChallengeResponse remaining */
+            remaining?: (number|null);
+
+            /** DungeonChallengeResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** DungeonChallengeResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** DungeonChallengeResponse report */
+            report?: (battle.BattleReportV1.$Properties|null);
+
+            /** DungeonChallengeResponse stageId */
+            stageId?: (number|null);
+
+            /** DungeonChallengeResponse battleMode */
+            battleMode?: (number|null);
+
+            /** DungeonChallengeResponse rounds */
+            rounds?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonChallengeResponse. */
+        type $Shape = net.DungeonChallengeResponse.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonSweepRequest.
+     * @deprecated Use net.DungeonSweepRequest.$Properties instead.
+     */
+    interface IDungeonSweepRequest extends net.DungeonSweepRequest.$Properties {
+    }
+
+    /** Represents a DungeonSweepRequest. */
+    class DungeonSweepRequest {
+
+        /**
+         * Constructs a new DungeonSweepRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonSweepRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonSweepRequest dungeonId. */
+        dungeonId: number;
+
+        /** DungeonSweepRequest times. */
+        times: number;
+
+        /** DungeonSweepRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new DungeonSweepRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonSweepRequest instance
+         */
+        static create(properties: net.DungeonSweepRequest.$Shape): net.DungeonSweepRequest & net.DungeonSweepRequest.$Shape;
+        static create(properties?: net.DungeonSweepRequest.$Properties): net.DungeonSweepRequest;
+
+        /**
+         * Encodes the specified DungeonSweepRequest message. Does not implicitly {@link net.DungeonSweepRequest.verify|verify} messages.
+         * @param message DungeonSweepRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonSweepRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonSweepRequest message, length delimited. Does not implicitly {@link net.DungeonSweepRequest.verify|verify} messages.
+         * @param message DungeonSweepRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonSweepRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonSweepRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonSweepRequest & net.DungeonSweepRequest.$Shape} DungeonSweepRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonSweepRequest & net.DungeonSweepRequest.$Shape;
+
+        /**
+         * Decodes a DungeonSweepRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonSweepRequest & net.DungeonSweepRequest.$Shape} DungeonSweepRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonSweepRequest & net.DungeonSweepRequest.$Shape;
+
+        /**
+         * Verifies a DungeonSweepRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonSweepRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonSweepRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonSweepRequest;
+
+        /**
+         * Creates a plain object from a DungeonSweepRequest message. Also converts values to other types if specified.
+         * @param message DungeonSweepRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonSweepRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonSweepRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonSweepRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonSweepRequest {
+
+        /** Properties of a DungeonSweepRequest. */
+        interface $Properties {
+
+            /** DungeonSweepRequest dungeonId */
+            dungeonId?: (number|null);
+
+            /** DungeonSweepRequest times */
+            times?: (number|null);
+
+            /** DungeonSweepRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonSweepRequest. */
+        type $Shape = net.DungeonSweepRequest.$Properties;
+    }
+
+    /**
+     * Properties of a DungeonSweepResponse.
+     * @deprecated Use net.DungeonSweepResponse.$Properties instead.
+     */
+    interface IDungeonSweepResponse extends net.DungeonSweepResponse.$Properties {
+    }
+
+    /** Represents a DungeonSweepResponse. */
+    class DungeonSweepResponse {
+
+        /**
+         * Constructs a new DungeonSweepResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DungeonSweepResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DungeonSweepResponse dungeonId. */
+        dungeonId: number;
+
+        /** DungeonSweepResponse modeId. */
+        modeId: number;
+
+        /** DungeonSweepResponse type. */
+        type: string;
+
+        /** DungeonSweepResponse level. */
+        level: number;
+
+        /** DungeonSweepResponse times. */
+        times: number;
+
+        /** DungeonSweepResponse staminaCost. */
+        staminaCost: (number|Long);
+
+        /** DungeonSweepResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** DungeonSweepResponse expGained. */
+        expGained: (number|Long);
+
+        /** DungeonSweepResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** DungeonSweepResponse playerLevel. */
+        playerLevel: number;
+
+        /** DungeonSweepResponse attempts. */
+        attempts: number;
+
+        /** DungeonSweepResponse clears. */
+        clears: number;
+
+        /** DungeonSweepResponse remaining. */
+        remaining: number;
+
+        /**
+         * Creates a new DungeonSweepResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DungeonSweepResponse instance
+         */
+        static create(properties: net.DungeonSweepResponse.$Shape): net.DungeonSweepResponse & net.DungeonSweepResponse.$Shape;
+        static create(properties?: net.DungeonSweepResponse.$Properties): net.DungeonSweepResponse;
+
+        /**
+         * Encodes the specified DungeonSweepResponse message. Does not implicitly {@link net.DungeonSweepResponse.verify|verify} messages.
+         * @param message DungeonSweepResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DungeonSweepResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DungeonSweepResponse message, length delimited. Does not implicitly {@link net.DungeonSweepResponse.verify|verify} messages.
+         * @param message DungeonSweepResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DungeonSweepResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DungeonSweepResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DungeonSweepResponse & net.DungeonSweepResponse.$Shape} DungeonSweepResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DungeonSweepResponse & net.DungeonSweepResponse.$Shape;
+
+        /**
+         * Decodes a DungeonSweepResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DungeonSweepResponse & net.DungeonSweepResponse.$Shape} DungeonSweepResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DungeonSweepResponse & net.DungeonSweepResponse.$Shape;
+
+        /**
+         * Verifies a DungeonSweepResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DungeonSweepResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DungeonSweepResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.DungeonSweepResponse;
+
+        /**
+         * Creates a plain object from a DungeonSweepResponse message. Also converts values to other types if specified.
+         * @param message DungeonSweepResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DungeonSweepResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DungeonSweepResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DungeonSweepResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DungeonSweepResponse {
+
+        /** Properties of a DungeonSweepResponse. */
+        interface $Properties {
+
+            /** DungeonSweepResponse dungeonId */
+            dungeonId?: (number|null);
+
+            /** DungeonSweepResponse modeId */
+            modeId?: (number|null);
+
+            /** DungeonSweepResponse type */
+            type?: (string|null);
+
+            /** DungeonSweepResponse level */
+            level?: (number|null);
+
+            /** DungeonSweepResponse times */
+            times?: (number|null);
+
+            /** DungeonSweepResponse staminaCost */
+            staminaCost?: (number|Long|null);
+
+            /** DungeonSweepResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** DungeonSweepResponse expGained */
+            expGained?: (number|Long|null);
+
+            /** DungeonSweepResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** DungeonSweepResponse playerLevel */
+            playerLevel?: (number|null);
+
+            /** DungeonSweepResponse attempts */
+            attempts?: (number|null);
+
+            /** DungeonSweepResponse clears */
+            clears?: (number|null);
+
+            /** DungeonSweepResponse remaining */
+            remaining?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DungeonSweepResponse. */
+        type $Shape = net.DungeonSweepResponse.$Properties;
+    }
+
+    /**
+     * Properties of a TowerInfoRequest.
+     * @deprecated Use net.TowerInfoRequest.$Properties instead.
+     */
+    interface ITowerInfoRequest extends net.TowerInfoRequest.$Properties {
+    }
+
+    /** Represents a TowerInfoRequest. */
+    class TowerInfoRequest {
+
+        /**
+         * Constructs a new TowerInfoRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerInfoRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new TowerInfoRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerInfoRequest instance
+         */
+        static create(properties: net.TowerInfoRequest.$Shape): net.TowerInfoRequest & net.TowerInfoRequest.$Shape;
+        static create(properties?: net.TowerInfoRequest.$Properties): net.TowerInfoRequest;
+
+        /**
+         * Encodes the specified TowerInfoRequest message. Does not implicitly {@link net.TowerInfoRequest.verify|verify} messages.
+         * @param message TowerInfoRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerInfoRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerInfoRequest message, length delimited. Does not implicitly {@link net.TowerInfoRequest.verify|verify} messages.
+         * @param message TowerInfoRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerInfoRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerInfoRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerInfoRequest & net.TowerInfoRequest.$Shape} TowerInfoRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerInfoRequest & net.TowerInfoRequest.$Shape;
+
+        /**
+         * Decodes a TowerInfoRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerInfoRequest & net.TowerInfoRequest.$Shape} TowerInfoRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerInfoRequest & net.TowerInfoRequest.$Shape;
+
+        /**
+         * Verifies a TowerInfoRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerInfoRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerInfoRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerInfoRequest;
+
+        /**
+         * Creates a plain object from a TowerInfoRequest message. Also converts values to other types if specified.
+         * @param message TowerInfoRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerInfoRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerInfoRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerInfoRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerInfoRequest {
+
+        /** Properties of a TowerInfoRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerInfoRequest. */
+        type $Shape = net.TowerInfoRequest.$Properties;
+    }
+
+    /**
+     * Properties of a TowerEnemy.
+     * @deprecated Use net.TowerEnemy.$Properties instead.
+     */
+    interface ITowerEnemy extends net.TowerEnemy.$Properties {
+    }
+
+    /** Represents a TowerEnemy. */
+    class TowerEnemy {
+
+        /**
+         * Constructs a new TowerEnemy.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerEnemy.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** TowerEnemy slot. */
+        slot: number;
+
+        /** TowerEnemy roleId. */
+        roleId: number;
+
+        /** TowerEnemy level. */
+        level: number;
+
+        /**
+         * Creates a new TowerEnemy instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerEnemy instance
+         */
+        static create(properties: net.TowerEnemy.$Shape): net.TowerEnemy & net.TowerEnemy.$Shape;
+        static create(properties?: net.TowerEnemy.$Properties): net.TowerEnemy;
+
+        /**
+         * Encodes the specified TowerEnemy message. Does not implicitly {@link net.TowerEnemy.verify|verify} messages.
+         * @param message TowerEnemy message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerEnemy.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerEnemy message, length delimited. Does not implicitly {@link net.TowerEnemy.verify|verify} messages.
+         * @param message TowerEnemy message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerEnemy.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerEnemy message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerEnemy & net.TowerEnemy.$Shape} TowerEnemy
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerEnemy & net.TowerEnemy.$Shape;
+
+        /**
+         * Decodes a TowerEnemy message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerEnemy & net.TowerEnemy.$Shape} TowerEnemy
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerEnemy & net.TowerEnemy.$Shape;
+
+        /**
+         * Verifies a TowerEnemy message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerEnemy message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerEnemy
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerEnemy;
+
+        /**
+         * Creates a plain object from a TowerEnemy message. Also converts values to other types if specified.
+         * @param message TowerEnemy
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerEnemy, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerEnemy to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerEnemy
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerEnemy {
+
+        /** Properties of a TowerEnemy. */
+        interface $Properties {
+
+            /** TowerEnemy slot */
+            slot?: (number|null);
+
+            /** TowerEnemy roleId */
+            roleId?: (number|null);
+
+            /** TowerEnemy level */
+            level?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerEnemy. */
+        type $Shape = net.TowerEnemy.$Properties;
+    }
+
+    /**
+     * Properties of a TowerFloor.
+     * @deprecated Use net.TowerFloor.$Properties instead.
+     */
+    interface ITowerFloor extends net.TowerFloor.$Properties {
+    }
+
+    /** Represents a TowerFloor. */
+    class TowerFloor {
+
+        /**
+         * Constructs a new TowerFloor.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerFloor.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** TowerFloor floor. */
+        floor: number;
+
+        /** TowerFloor nameTerm. */
+        nameTerm: number;
+
+        /** TowerFloor enemyCount. */
+        enemyCount: number;
+
+        /** TowerFloor enemyTruncated. */
+        enemyTruncated: boolean;
+
+        /** TowerFloor droppedRoleIds. */
+        droppedRoleIds: number[];
+
+        /**
+         * Creates a new TowerFloor instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerFloor instance
+         */
+        static create(properties: net.TowerFloor.$Shape): net.TowerFloor & net.TowerFloor.$Shape;
+        static create(properties?: net.TowerFloor.$Properties): net.TowerFloor;
+
+        /**
+         * Encodes the specified TowerFloor message. Does not implicitly {@link net.TowerFloor.verify|verify} messages.
+         * @param message TowerFloor message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerFloor.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerFloor message, length delimited. Does not implicitly {@link net.TowerFloor.verify|verify} messages.
+         * @param message TowerFloor message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerFloor.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerFloor message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerFloor & net.TowerFloor.$Shape} TowerFloor
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerFloor & net.TowerFloor.$Shape;
+
+        /**
+         * Decodes a TowerFloor message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerFloor & net.TowerFloor.$Shape} TowerFloor
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerFloor & net.TowerFloor.$Shape;
+
+        /**
+         * Verifies a TowerFloor message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerFloor message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerFloor
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerFloor;
+
+        /**
+         * Creates a plain object from a TowerFloor message. Also converts values to other types if specified.
+         * @param message TowerFloor
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerFloor, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerFloor to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerFloor
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerFloor {
+
+        /** Properties of a TowerFloor. */
+        interface $Properties {
+
+            /** TowerFloor floor */
+            floor?: (number|null);
+
+            /** TowerFloor nameTerm */
+            nameTerm?: (number|null);
+
+            /** TowerFloor enemyCount */
+            enemyCount?: (number|null);
+
+            /** TowerFloor enemyTruncated */
+            enemyTruncated?: (boolean|null);
+
+            /** TowerFloor droppedRoleIds */
+            droppedRoleIds?: (number[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerFloor. */
+        type $Shape = net.TowerFloor.$Properties;
+    }
+
+    /**
+     * Properties of a TowerInfoResponse.
+     * @deprecated Use net.TowerInfoResponse.$Properties instead.
+     */
+    interface ITowerInfoResponse extends net.TowerInfoResponse.$Properties {
+    }
+
+    /** Represents a TowerInfoResponse. */
+    class TowerInfoResponse {
+
+        /**
+         * Constructs a new TowerInfoResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerInfoResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** TowerInfoResponse modeId. */
+        modeId: number;
+
+        /** TowerInfoResponse maxFloor. */
+        maxFloor: number;
+
+        /** TowerInfoResponse currentFloor. */
+        currentFloor: number;
+
+        /** TowerInfoResponse bestFloor. */
+        bestFloor: number;
+
+        /** TowerInfoResponse clearedFloors. */
+        clearedFloors: number;
+
+        /** TowerInfoResponse dailyAttemptLimit. */
+        dailyAttemptLimit: number;
+
+        /** TowerInfoResponse todayAttempts. */
+        todayAttempts: number;
+
+        /** TowerInfoResponse todayCleared. */
+        todayCleared: number;
+
+        /** TowerInfoResponse allCleared. */
+        allCleared: boolean;
+
+        /** TowerInfoResponse maxRounds. */
+        maxRounds: number;
+
+        /** TowerInfoResponse enemies. */
+        enemies: net.TowerEnemy.$Properties[];
+
+        /** TowerInfoResponse enemyCount. */
+        enemyCount: number;
+
+        /** TowerInfoResponse enemyTruncated. */
+        enemyTruncated: boolean;
+
+        /** TowerInfoResponse floors. */
+        floors: net.TowerFloor.$Properties[];
+
+        /** TowerInfoResponse enemyPower. */
+        enemyPower: (number|Long);
+
+        /** TowerInfoResponse enemyPowerInTable. */
+        enemyPowerInTable: (number|Long);
+
+        /** TowerInfoResponse playerPower. */
+        playerPower: (number|Long);
+
+        /**
+         * Creates a new TowerInfoResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerInfoResponse instance
+         */
+        static create(properties: net.TowerInfoResponse.$Shape): net.TowerInfoResponse & net.TowerInfoResponse.$Shape;
+        static create(properties?: net.TowerInfoResponse.$Properties): net.TowerInfoResponse;
+
+        /**
+         * Encodes the specified TowerInfoResponse message. Does not implicitly {@link net.TowerInfoResponse.verify|verify} messages.
+         * @param message TowerInfoResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerInfoResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerInfoResponse message, length delimited. Does not implicitly {@link net.TowerInfoResponse.verify|verify} messages.
+         * @param message TowerInfoResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerInfoResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerInfoResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerInfoResponse & net.TowerInfoResponse.$Shape} TowerInfoResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerInfoResponse & net.TowerInfoResponse.$Shape;
+
+        /**
+         * Decodes a TowerInfoResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerInfoResponse & net.TowerInfoResponse.$Shape} TowerInfoResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerInfoResponse & net.TowerInfoResponse.$Shape;
+
+        /**
+         * Verifies a TowerInfoResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerInfoResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerInfoResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerInfoResponse;
+
+        /**
+         * Creates a plain object from a TowerInfoResponse message. Also converts values to other types if specified.
+         * @param message TowerInfoResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerInfoResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerInfoResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerInfoResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerInfoResponse {
+
+        /** Properties of a TowerInfoResponse. */
+        interface $Properties {
+
+            /** TowerInfoResponse modeId */
+            modeId?: (number|null);
+
+            /** TowerInfoResponse maxFloor */
+            maxFloor?: (number|null);
+
+            /** TowerInfoResponse currentFloor */
+            currentFloor?: (number|null);
+
+            /** TowerInfoResponse bestFloor */
+            bestFloor?: (number|null);
+
+            /** TowerInfoResponse clearedFloors */
+            clearedFloors?: (number|null);
+
+            /** TowerInfoResponse dailyAttemptLimit */
+            dailyAttemptLimit?: (number|null);
+
+            /** TowerInfoResponse todayAttempts */
+            todayAttempts?: (number|null);
+
+            /** TowerInfoResponse todayCleared */
+            todayCleared?: (number|null);
+
+            /** TowerInfoResponse allCleared */
+            allCleared?: (boolean|null);
+
+            /** TowerInfoResponse maxRounds */
+            maxRounds?: (number|null);
+
+            /** TowerInfoResponse enemies */
+            enemies?: (net.TowerEnemy.$Properties[]|null);
+
+            /** TowerInfoResponse enemyCount */
+            enemyCount?: (number|null);
+
+            /** TowerInfoResponse enemyTruncated */
+            enemyTruncated?: (boolean|null);
+
+            /** TowerInfoResponse floors */
+            floors?: (net.TowerFloor.$Properties[]|null);
+
+            /** TowerInfoResponse enemyPower */
+            enemyPower?: (number|Long|null);
+
+            /** TowerInfoResponse enemyPowerInTable */
+            enemyPowerInTable?: (number|Long|null);
+
+            /** TowerInfoResponse playerPower */
+            playerPower?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerInfoResponse. */
+        type $Shape = net.TowerInfoResponse.$Properties;
+    }
+
+    /**
+     * Properties of a TowerChallengeRequest.
+     * @deprecated Use net.TowerChallengeRequest.$Properties instead.
+     */
+    interface ITowerChallengeRequest extends net.TowerChallengeRequest.$Properties {
+    }
+
+    /** Represents a TowerChallengeRequest. */
+    class TowerChallengeRequest {
+
+        /**
+         * Constructs a new TowerChallengeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerChallengeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** TowerChallengeRequest floor. */
+        floor: number;
+
+        /** TowerChallengeRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new TowerChallengeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerChallengeRequest instance
+         */
+        static create(properties: net.TowerChallengeRequest.$Shape): net.TowerChallengeRequest & net.TowerChallengeRequest.$Shape;
+        static create(properties?: net.TowerChallengeRequest.$Properties): net.TowerChallengeRequest;
+
+        /**
+         * Encodes the specified TowerChallengeRequest message. Does not implicitly {@link net.TowerChallengeRequest.verify|verify} messages.
+         * @param message TowerChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerChallengeRequest message, length delimited. Does not implicitly {@link net.TowerChallengeRequest.verify|verify} messages.
+         * @param message TowerChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerChallengeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerChallengeRequest & net.TowerChallengeRequest.$Shape} TowerChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerChallengeRequest & net.TowerChallengeRequest.$Shape;
+
+        /**
+         * Decodes a TowerChallengeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerChallengeRequest & net.TowerChallengeRequest.$Shape} TowerChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerChallengeRequest & net.TowerChallengeRequest.$Shape;
+
+        /**
+         * Verifies a TowerChallengeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerChallengeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerChallengeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerChallengeRequest;
+
+        /**
+         * Creates a plain object from a TowerChallengeRequest message. Also converts values to other types if specified.
+         * @param message TowerChallengeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerChallengeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerChallengeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerChallengeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerChallengeRequest {
+
+        /** Properties of a TowerChallengeRequest. */
+        interface $Properties {
+
+            /** TowerChallengeRequest floor */
+            floor?: (number|null);
+
+            /** TowerChallengeRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerChallengeRequest. */
+        type $Shape = net.TowerChallengeRequest.$Properties;
+    }
+
+    /**
+     * Properties of a TowerChallengeResponse.
+     * @deprecated Use net.TowerChallengeResponse.$Properties instead.
+     */
+    interface ITowerChallengeResponse extends net.TowerChallengeResponse.$Properties {
+    }
+
+    /** Represents a TowerChallengeResponse. */
+    class TowerChallengeResponse {
+
+        /**
+         * Constructs a new TowerChallengeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.TowerChallengeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** TowerChallengeResponse floor. */
+        floor: number;
+
+        /** TowerChallengeResponse result. */
+        result: string;
+
+        /** TowerChallengeResponse won. */
+        won: boolean;
+
+        /** TowerChallengeResponse firstClear. */
+        firstClear: boolean;
+
+        /** TowerChallengeResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** TowerChallengeResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** TowerChallengeResponse report. */
+        report?: (battle.BattleReportV1.$Properties|null);
+
+        /** TowerChallengeResponse currentFloor. */
+        currentFloor: number;
+
+        /** TowerChallengeResponse bestFloor. */
+        bestFloor: number;
+
+        /** TowerChallengeResponse todayAttempts. */
+        todayAttempts: number;
+
+        /** TowerChallengeResponse todayCleared. */
+        todayCleared: number;
+
+        /** TowerChallengeResponse dailyAttemptLimit. */
+        dailyAttemptLimit: number;
+
+        /** TowerChallengeResponse maxFloor. */
+        maxFloor: number;
+
+        /** TowerChallengeResponse enemyCount. */
+        enemyCount: number;
+
+        /** TowerChallengeResponse enemyTruncated. */
+        enemyTruncated: boolean;
+
+        /** TowerChallengeResponse stageId. */
+        stageId: number;
+
+        /** TowerChallengeResponse battleMode. */
+        battleMode: number;
+
+        /** TowerChallengeResponse rounds. */
+        rounds: number;
+
+        /**
+         * Creates a new TowerChallengeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns TowerChallengeResponse instance
+         */
+        static create(properties: net.TowerChallengeResponse.$Shape): net.TowerChallengeResponse & net.TowerChallengeResponse.$Shape;
+        static create(properties?: net.TowerChallengeResponse.$Properties): net.TowerChallengeResponse;
+
+        /**
+         * Encodes the specified TowerChallengeResponse message. Does not implicitly {@link net.TowerChallengeResponse.verify|verify} messages.
+         * @param message TowerChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.TowerChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified TowerChallengeResponse message, length delimited. Does not implicitly {@link net.TowerChallengeResponse.verify|verify} messages.
+         * @param message TowerChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.TowerChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a TowerChallengeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.TowerChallengeResponse & net.TowerChallengeResponse.$Shape} TowerChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.TowerChallengeResponse & net.TowerChallengeResponse.$Shape;
+
+        /**
+         * Decodes a TowerChallengeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.TowerChallengeResponse & net.TowerChallengeResponse.$Shape} TowerChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.TowerChallengeResponse & net.TowerChallengeResponse.$Shape;
+
+        /**
+         * Verifies a TowerChallengeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a TowerChallengeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns TowerChallengeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.TowerChallengeResponse;
+
+        /**
+         * Creates a plain object from a TowerChallengeResponse message. Also converts values to other types if specified.
+         * @param message TowerChallengeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.TowerChallengeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this TowerChallengeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for TowerChallengeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace TowerChallengeResponse {
+
+        /** Properties of a TowerChallengeResponse. */
+        interface $Properties {
+
+            /** TowerChallengeResponse floor */
+            floor?: (number|null);
+
+            /** TowerChallengeResponse result */
+            result?: (string|null);
+
+            /** TowerChallengeResponse won */
+            won?: (boolean|null);
+
+            /** TowerChallengeResponse firstClear */
+            firstClear?: (boolean|null);
+
+            /** TowerChallengeResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** TowerChallengeResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** TowerChallengeResponse report */
+            report?: (battle.BattleReportV1.$Properties|null);
+
+            /** TowerChallengeResponse currentFloor */
+            currentFloor?: (number|null);
+
+            /** TowerChallengeResponse bestFloor */
+            bestFloor?: (number|null);
+
+            /** TowerChallengeResponse todayAttempts */
+            todayAttempts?: (number|null);
+
+            /** TowerChallengeResponse todayCleared */
+            todayCleared?: (number|null);
+
+            /** TowerChallengeResponse dailyAttemptLimit */
+            dailyAttemptLimit?: (number|null);
+
+            /** TowerChallengeResponse maxFloor */
+            maxFloor?: (number|null);
+
+            /** TowerChallengeResponse enemyCount */
+            enemyCount?: (number|null);
+
+            /** TowerChallengeResponse enemyTruncated */
+            enemyTruncated?: (boolean|null);
+
+            /** TowerChallengeResponse stageId */
+            stageId?: (number|null);
+
+            /** TowerChallengeResponse battleMode */
+            battleMode?: (number|null);
+
+            /** TowerChallengeResponse rounds */
+            rounds?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a TowerChallengeResponse. */
+        type $Shape = net.TowerChallengeResponse.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossListRequest.
+     * @deprecated Use net.WorldBossListRequest.$Properties instead.
+     */
+    interface IWorldBossListRequest extends net.WorldBossListRequest.$Properties {
+    }
+
+    /** Represents a WorldBossListRequest. */
+    class WorldBossListRequest {
+
+        /**
+         * Constructs a new WorldBossListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossListRequest bossId. */
+        bossId: number;
+
+        /**
+         * Creates a new WorldBossListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossListRequest instance
+         */
+        static create(properties: net.WorldBossListRequest.$Shape): net.WorldBossListRequest & net.WorldBossListRequest.$Shape;
+        static create(properties?: net.WorldBossListRequest.$Properties): net.WorldBossListRequest;
+
+        /**
+         * Encodes the specified WorldBossListRequest message. Does not implicitly {@link net.WorldBossListRequest.verify|verify} messages.
+         * @param message WorldBossListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossListRequest message, length delimited. Does not implicitly {@link net.WorldBossListRequest.verify|verify} messages.
+         * @param message WorldBossListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossListRequest & net.WorldBossListRequest.$Shape} WorldBossListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossListRequest & net.WorldBossListRequest.$Shape;
+
+        /**
+         * Decodes a WorldBossListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossListRequest & net.WorldBossListRequest.$Shape} WorldBossListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossListRequest & net.WorldBossListRequest.$Shape;
+
+        /**
+         * Verifies a WorldBossListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossListRequest;
+
+        /**
+         * Creates a plain object from a WorldBossListRequest message. Also converts values to other types if specified.
+         * @param message WorldBossListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossListRequest {
+
+        /** Properties of a WorldBossListRequest. */
+        interface $Properties {
+
+            /** WorldBossListRequest bossId */
+            bossId?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossListRequest. */
+        type $Shape = net.WorldBossListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossPhase.
+     * @deprecated Use net.WorldBossPhase.$Properties instead.
+     */
+    interface IWorldBossPhase extends net.WorldBossPhase.$Properties {
+    }
+
+    /** Represents a WorldBossPhase. */
+    class WorldBossPhase {
+
+        /**
+         * Constructs a new WorldBossPhase.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossPhase.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossPhase hpPctBelow. */
+        hpPctBelow: (number|Long);
+
+        /** WorldBossPhase buffId. */
+        buffId: number;
+
+        /**
+         * Creates a new WorldBossPhase instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossPhase instance
+         */
+        static create(properties: net.WorldBossPhase.$Shape): net.WorldBossPhase & net.WorldBossPhase.$Shape;
+        static create(properties?: net.WorldBossPhase.$Properties): net.WorldBossPhase;
+
+        /**
+         * Encodes the specified WorldBossPhase message. Does not implicitly {@link net.WorldBossPhase.verify|verify} messages.
+         * @param message WorldBossPhase message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossPhase.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossPhase message, length delimited. Does not implicitly {@link net.WorldBossPhase.verify|verify} messages.
+         * @param message WorldBossPhase message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossPhase.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossPhase message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossPhase & net.WorldBossPhase.$Shape} WorldBossPhase
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossPhase & net.WorldBossPhase.$Shape;
+
+        /**
+         * Decodes a WorldBossPhase message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossPhase & net.WorldBossPhase.$Shape} WorldBossPhase
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossPhase & net.WorldBossPhase.$Shape;
+
+        /**
+         * Verifies a WorldBossPhase message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossPhase message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossPhase
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossPhase;
+
+        /**
+         * Creates a plain object from a WorldBossPhase message. Also converts values to other types if specified.
+         * @param message WorldBossPhase
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossPhase, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossPhase to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossPhase
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossPhase {
+
+        /** Properties of a WorldBossPhase. */
+        interface $Properties {
+
+            /** WorldBossPhase hpPctBelow */
+            hpPctBelow?: (number|Long|null);
+
+            /** WorldBossPhase buffId */
+            buffId?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossPhase. */
+        type $Shape = net.WorldBossPhase.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossRankReward.
+     * @deprecated Use net.WorldBossRankReward.$Properties instead.
+     */
+    interface IWorldBossRankReward extends net.WorldBossRankReward.$Properties {
+    }
+
+    /** Represents a WorldBossRankReward. */
+    class WorldBossRankReward {
+
+        /**
+         * Constructs a new WorldBossRankReward.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossRankReward.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossRankReward rank. */
+        rank: number;
+
+        /** WorldBossRankReward dropId. */
+        dropId: number;
+
+        /** WorldBossRankReward rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /**
+         * Creates a new WorldBossRankReward instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossRankReward instance
+         */
+        static create(properties: net.WorldBossRankReward.$Shape): net.WorldBossRankReward & net.WorldBossRankReward.$Shape;
+        static create(properties?: net.WorldBossRankReward.$Properties): net.WorldBossRankReward;
+
+        /**
+         * Encodes the specified WorldBossRankReward message. Does not implicitly {@link net.WorldBossRankReward.verify|verify} messages.
+         * @param message WorldBossRankReward message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossRankReward.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossRankReward message, length delimited. Does not implicitly {@link net.WorldBossRankReward.verify|verify} messages.
+         * @param message WorldBossRankReward message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossRankReward.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossRankReward message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossRankReward & net.WorldBossRankReward.$Shape} WorldBossRankReward
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossRankReward & net.WorldBossRankReward.$Shape;
+
+        /**
+         * Decodes a WorldBossRankReward message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossRankReward & net.WorldBossRankReward.$Shape} WorldBossRankReward
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossRankReward & net.WorldBossRankReward.$Shape;
+
+        /**
+         * Verifies a WorldBossRankReward message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossRankReward message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossRankReward
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossRankReward;
+
+        /**
+         * Creates a plain object from a WorldBossRankReward message. Also converts values to other types if specified.
+         * @param message WorldBossRankReward
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossRankReward, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossRankReward to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossRankReward
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossRankReward {
+
+        /** Properties of a WorldBossRankReward. */
+        interface $Properties {
+
+            /** WorldBossRankReward rank */
+            rank?: (number|null);
+
+            /** WorldBossRankReward dropId */
+            dropId?: (number|null);
+
+            /** WorldBossRankReward rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossRankReward. */
+        type $Shape = net.WorldBossRankReward.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossInfo.
+     * @deprecated Use net.WorldBossInfo.$Properties instead.
+     */
+    interface IWorldBossInfo extends net.WorldBossInfo.$Properties {
+    }
+
+    /** Represents a WorldBossInfo. */
+    class WorldBossInfo {
+
+        /**
+         * Constructs a new WorldBossInfo.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossInfo.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossInfo bossId. */
+        bossId: number;
+
+        /** WorldBossInfo nameTerm. */
+        nameTerm: number;
+
+        /** WorldBossInfo descTerm. */
+        descTerm: number;
+
+        /** WorldBossInfo roleId. */
+        roleId: number;
+
+        /** WorldBossInfo level. */
+        level: number;
+
+        /** WorldBossInfo hp. */
+        hp: (number|Long);
+
+        /** WorldBossInfo atk. */
+        atk: (number|Long);
+
+        /** WorldBossInfo def. */
+        def: (number|Long);
+
+        /** WorldBossInfo openDays. */
+        openDays: number[];
+
+        /** WorldBossInfo openDaysText. */
+        openDaysText: string;
+
+        /** WorldBossInfo open. */
+        open: boolean;
+
+        /** WorldBossInfo modeId. */
+        modeId: number;
+
+        /** WorldBossInfo maxRounds. */
+        maxRounds: number;
+
+        /** WorldBossInfo weeklyAttempts. */
+        weeklyAttempts: number;
+
+        /** WorldBossInfo attempts. */
+        attempts: number;
+
+        /** WorldBossInfo remainingAttempts. */
+        remainingAttempts: number;
+
+        /** WorldBossInfo hpTotal. */
+        hpTotal: (number|Long);
+
+        /** WorldBossInfo hpLeft. */
+        hpLeft: (number|Long);
+
+        /** WorldBossInfo bossKilled. */
+        bossKilled: boolean;
+
+        /** WorldBossInfo maxDamagePerChallenge. */
+        maxDamagePerChallenge: (number|Long);
+
+        /** WorldBossInfo damage. */
+        damage: (number|Long);
+
+        /** WorldBossInfo bestDamage. */
+        bestDamage: (number|Long);
+
+        /** WorldBossInfo bossPhases. */
+        bossPhases: net.WorldBossPhase.$Properties[];
+
+        /** WorldBossInfo participateDropId. */
+        participateDropId: number;
+
+        /** WorldBossInfo rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** WorldBossInfo rankRewards. */
+        rankRewards: net.WorldBossRankReward.$Properties[];
+
+        /**
+         * Creates a new WorldBossInfo instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossInfo instance
+         */
+        static create(properties: net.WorldBossInfo.$Shape): net.WorldBossInfo & net.WorldBossInfo.$Shape;
+        static create(properties?: net.WorldBossInfo.$Properties): net.WorldBossInfo;
+
+        /**
+         * Encodes the specified WorldBossInfo message. Does not implicitly {@link net.WorldBossInfo.verify|verify} messages.
+         * @param message WorldBossInfo message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossInfo.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossInfo message, length delimited. Does not implicitly {@link net.WorldBossInfo.verify|verify} messages.
+         * @param message WorldBossInfo message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossInfo.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossInfo message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossInfo & net.WorldBossInfo.$Shape} WorldBossInfo
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossInfo & net.WorldBossInfo.$Shape;
+
+        /**
+         * Decodes a WorldBossInfo message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossInfo & net.WorldBossInfo.$Shape} WorldBossInfo
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossInfo & net.WorldBossInfo.$Shape;
+
+        /**
+         * Verifies a WorldBossInfo message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossInfo message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossInfo
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossInfo;
+
+        /**
+         * Creates a plain object from a WorldBossInfo message. Also converts values to other types if specified.
+         * @param message WorldBossInfo
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossInfo, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossInfo to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossInfo
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossInfo {
+
+        /** Properties of a WorldBossInfo. */
+        interface $Properties {
+
+            /** WorldBossInfo bossId */
+            bossId?: (number|null);
+
+            /** WorldBossInfo nameTerm */
+            nameTerm?: (number|null);
+
+            /** WorldBossInfo descTerm */
+            descTerm?: (number|null);
+
+            /** WorldBossInfo roleId */
+            roleId?: (number|null);
+
+            /** WorldBossInfo level */
+            level?: (number|null);
+
+            /** WorldBossInfo hp */
+            hp?: (number|Long|null);
+
+            /** WorldBossInfo atk */
+            atk?: (number|Long|null);
+
+            /** WorldBossInfo def */
+            def?: (number|Long|null);
+
+            /** WorldBossInfo openDays */
+            openDays?: (number[]|null);
+
+            /** WorldBossInfo openDaysText */
+            openDaysText?: (string|null);
+
+            /** WorldBossInfo open */
+            open?: (boolean|null);
+
+            /** WorldBossInfo modeId */
+            modeId?: (number|null);
+
+            /** WorldBossInfo maxRounds */
+            maxRounds?: (number|null);
+
+            /** WorldBossInfo weeklyAttempts */
+            weeklyAttempts?: (number|null);
+
+            /** WorldBossInfo attempts */
+            attempts?: (number|null);
+
+            /** WorldBossInfo remainingAttempts */
+            remainingAttempts?: (number|null);
+
+            /** WorldBossInfo hpTotal */
+            hpTotal?: (number|Long|null);
+
+            /** WorldBossInfo hpLeft */
+            hpLeft?: (number|Long|null);
+
+            /** WorldBossInfo bossKilled */
+            bossKilled?: (boolean|null);
+
+            /** WorldBossInfo maxDamagePerChallenge */
+            maxDamagePerChallenge?: (number|Long|null);
+
+            /** WorldBossInfo damage */
+            damage?: (number|Long|null);
+
+            /** WorldBossInfo bestDamage */
+            bestDamage?: (number|Long|null);
+
+            /** WorldBossInfo bossPhases */
+            bossPhases?: (net.WorldBossPhase.$Properties[]|null);
+
+            /** WorldBossInfo participateDropId */
+            participateDropId?: (number|null);
+
+            /** WorldBossInfo rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** WorldBossInfo rankRewards */
+            rankRewards?: (net.WorldBossRankReward.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossInfo. */
+        type $Shape = net.WorldBossInfo.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossRankRow.
+     * @deprecated Use net.WorldBossRankRow.$Properties instead.
+     */
+    interface IWorldBossRankRow extends net.WorldBossRankRow.$Properties {
+    }
+
+    /** Represents a WorldBossRankRow. */
+    class WorldBossRankRow {
+
+        /**
+         * Constructs a new WorldBossRankRow.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossRankRow.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossRankRow rank. */
+        rank: number;
+
+        /** WorldBossRankRow playerId. */
+        playerId: (number|Long);
+
+        /** WorldBossRankRow name. */
+        name: string;
+
+        /** WorldBossRankRow damage. */
+        damage: (number|Long);
+
+        /**
+         * Creates a new WorldBossRankRow instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossRankRow instance
+         */
+        static create(properties: net.WorldBossRankRow.$Shape): net.WorldBossRankRow & net.WorldBossRankRow.$Shape;
+        static create(properties?: net.WorldBossRankRow.$Properties): net.WorldBossRankRow;
+
+        /**
+         * Encodes the specified WorldBossRankRow message. Does not implicitly {@link net.WorldBossRankRow.verify|verify} messages.
+         * @param message WorldBossRankRow message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossRankRow.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossRankRow message, length delimited. Does not implicitly {@link net.WorldBossRankRow.verify|verify} messages.
+         * @param message WorldBossRankRow message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossRankRow.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossRankRow message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossRankRow & net.WorldBossRankRow.$Shape} WorldBossRankRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossRankRow & net.WorldBossRankRow.$Shape;
+
+        /**
+         * Decodes a WorldBossRankRow message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossRankRow & net.WorldBossRankRow.$Shape} WorldBossRankRow
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossRankRow & net.WorldBossRankRow.$Shape;
+
+        /**
+         * Verifies a WorldBossRankRow message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossRankRow message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossRankRow
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossRankRow;
+
+        /**
+         * Creates a plain object from a WorldBossRankRow message. Also converts values to other types if specified.
+         * @param message WorldBossRankRow
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossRankRow, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossRankRow to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossRankRow
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossRankRow {
+
+        /** Properties of a WorldBossRankRow. */
+        interface $Properties {
+
+            /** WorldBossRankRow rank */
+            rank?: (number|null);
+
+            /** WorldBossRankRow playerId */
+            playerId?: (number|Long|null);
+
+            /** WorldBossRankRow name */
+            name?: (string|null);
+
+            /** WorldBossRankRow damage */
+            damage?: (number|Long|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossRankRow. */
+        type $Shape = net.WorldBossRankRow.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossRankSettle.
+     * @deprecated Use net.WorldBossRankSettle.$Properties instead.
+     */
+    interface IWorldBossRankSettle extends net.WorldBossRankSettle.$Properties {
+    }
+
+    /** Represents a WorldBossRankSettle. */
+    class WorldBossRankSettle {
+
+        /**
+         * Constructs a new WorldBossRankSettle.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossRankSettle.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossRankSettle periods. */
+        periods: number;
+
+        /** WorldBossRankSettle grantedPlayers. */
+        grantedPlayers: number;
+
+        /**
+         * Creates a new WorldBossRankSettle instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossRankSettle instance
+         */
+        static create(properties: net.WorldBossRankSettle.$Shape): net.WorldBossRankSettle & net.WorldBossRankSettle.$Shape;
+        static create(properties?: net.WorldBossRankSettle.$Properties): net.WorldBossRankSettle;
+
+        /**
+         * Encodes the specified WorldBossRankSettle message. Does not implicitly {@link net.WorldBossRankSettle.verify|verify} messages.
+         * @param message WorldBossRankSettle message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossRankSettle.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossRankSettle message, length delimited. Does not implicitly {@link net.WorldBossRankSettle.verify|verify} messages.
+         * @param message WorldBossRankSettle message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossRankSettle.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossRankSettle message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossRankSettle & net.WorldBossRankSettle.$Shape} WorldBossRankSettle
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossRankSettle & net.WorldBossRankSettle.$Shape;
+
+        /**
+         * Decodes a WorldBossRankSettle message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossRankSettle & net.WorldBossRankSettle.$Shape} WorldBossRankSettle
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossRankSettle & net.WorldBossRankSettle.$Shape;
+
+        /**
+         * Verifies a WorldBossRankSettle message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossRankSettle message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossRankSettle
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossRankSettle;
+
+        /**
+         * Creates a plain object from a WorldBossRankSettle message. Also converts values to other types if specified.
+         * @param message WorldBossRankSettle
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossRankSettle, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossRankSettle to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossRankSettle
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossRankSettle {
+
+        /** Properties of a WorldBossRankSettle. */
+        interface $Properties {
+
+            /** WorldBossRankSettle periods */
+            periods?: (number|null);
+
+            /** WorldBossRankSettle grantedPlayers */
+            grantedPlayers?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossRankSettle. */
+        type $Shape = net.WorldBossRankSettle.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossListResponse.
+     * @deprecated Use net.WorldBossListResponse.$Properties instead.
+     */
+    interface IWorldBossListResponse extends net.WorldBossListResponse.$Properties {
+    }
+
+    /** Represents a WorldBossListResponse. */
+    class WorldBossListResponse {
+
+        /**
+         * Constructs a new WorldBossListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossListResponse period. */
+        period: string;
+
+        /** WorldBossListResponse today. */
+        today: string;
+
+        /** WorldBossListResponse rankSettle. */
+        rankSettle?: (net.WorldBossRankSettle.$Properties|null);
+
+        /** WorldBossListResponse bosses. */
+        bosses: net.WorldBossInfo.$Properties[];
+
+        /** WorldBossListResponse ranking. */
+        ranking: net.WorldBossRankRow.$Properties[];
+
+        /**
+         * Creates a new WorldBossListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossListResponse instance
+         */
+        static create(properties: net.WorldBossListResponse.$Shape): net.WorldBossListResponse & net.WorldBossListResponse.$Shape;
+        static create(properties?: net.WorldBossListResponse.$Properties): net.WorldBossListResponse;
+
+        /**
+         * Encodes the specified WorldBossListResponse message. Does not implicitly {@link net.WorldBossListResponse.verify|verify} messages.
+         * @param message WorldBossListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossListResponse message, length delimited. Does not implicitly {@link net.WorldBossListResponse.verify|verify} messages.
+         * @param message WorldBossListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossListResponse & net.WorldBossListResponse.$Shape} WorldBossListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossListResponse & net.WorldBossListResponse.$Shape;
+
+        /**
+         * Decodes a WorldBossListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossListResponse & net.WorldBossListResponse.$Shape} WorldBossListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossListResponse & net.WorldBossListResponse.$Shape;
+
+        /**
+         * Verifies a WorldBossListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossListResponse;
+
+        /**
+         * Creates a plain object from a WorldBossListResponse message. Also converts values to other types if specified.
+         * @param message WorldBossListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossListResponse {
+
+        /** Properties of a WorldBossListResponse. */
+        interface $Properties {
+
+            /** WorldBossListResponse period */
+            period?: (string|null);
+
+            /** WorldBossListResponse today */
+            today?: (string|null);
+
+            /** WorldBossListResponse rankSettle */
+            rankSettle?: (net.WorldBossRankSettle.$Properties|null);
+
+            /** WorldBossListResponse bosses */
+            bosses?: (net.WorldBossInfo.$Properties[]|null);
+
+            /** WorldBossListResponse ranking */
+            ranking?: (net.WorldBossRankRow.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossListResponse. */
+        type $Shape = net.WorldBossListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossChallengeRequest.
+     * @deprecated Use net.WorldBossChallengeRequest.$Properties instead.
+     */
+    interface IWorldBossChallengeRequest extends net.WorldBossChallengeRequest.$Properties {
+    }
+
+    /** Represents a WorldBossChallengeRequest. */
+    class WorldBossChallengeRequest {
+
+        /**
+         * Constructs a new WorldBossChallengeRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossChallengeRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossChallengeRequest bossId. */
+        bossId: number;
+
+        /** WorldBossChallengeRequest configVersion. */
+        configVersion: string;
+
+        /** WorldBossChallengeRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new WorldBossChallengeRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossChallengeRequest instance
+         */
+        static create(properties: net.WorldBossChallengeRequest.$Shape): net.WorldBossChallengeRequest & net.WorldBossChallengeRequest.$Shape;
+        static create(properties?: net.WorldBossChallengeRequest.$Properties): net.WorldBossChallengeRequest;
+
+        /**
+         * Encodes the specified WorldBossChallengeRequest message. Does not implicitly {@link net.WorldBossChallengeRequest.verify|verify} messages.
+         * @param message WorldBossChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossChallengeRequest message, length delimited. Does not implicitly {@link net.WorldBossChallengeRequest.verify|verify} messages.
+         * @param message WorldBossChallengeRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossChallengeRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossChallengeRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossChallengeRequest & net.WorldBossChallengeRequest.$Shape} WorldBossChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossChallengeRequest & net.WorldBossChallengeRequest.$Shape;
+
+        /**
+         * Decodes a WorldBossChallengeRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossChallengeRequest & net.WorldBossChallengeRequest.$Shape} WorldBossChallengeRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossChallengeRequest & net.WorldBossChallengeRequest.$Shape;
+
+        /**
+         * Verifies a WorldBossChallengeRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossChallengeRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossChallengeRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossChallengeRequest;
+
+        /**
+         * Creates a plain object from a WorldBossChallengeRequest message. Also converts values to other types if specified.
+         * @param message WorldBossChallengeRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossChallengeRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossChallengeRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossChallengeRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossChallengeRequest {
+
+        /** Properties of a WorldBossChallengeRequest. */
+        interface $Properties {
+
+            /** WorldBossChallengeRequest bossId */
+            bossId?: (number|null);
+
+            /** WorldBossChallengeRequest configVersion */
+            configVersion?: (string|null);
+
+            /** WorldBossChallengeRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossChallengeRequest. */
+        type $Shape = net.WorldBossChallengeRequest.$Properties;
+    }
+
+    /**
+     * Properties of a WorldBossChallengeResponse.
+     * @deprecated Use net.WorldBossChallengeResponse.$Properties instead.
+     */
+    interface IWorldBossChallengeResponse extends net.WorldBossChallengeResponse.$Properties {
+    }
+
+    /** Represents a WorldBossChallengeResponse. */
+    class WorldBossChallengeResponse {
+
+        /**
+         * Constructs a new WorldBossChallengeResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.WorldBossChallengeResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** WorldBossChallengeResponse bossId. */
+        bossId: number;
+
+        /** WorldBossChallengeResponse nameTerm. */
+        nameTerm: number;
+
+        /** WorldBossChallengeResponse period. */
+        period: string;
+
+        /** WorldBossChallengeResponse damage. */
+        damage: (number|Long);
+
+        /** WorldBossChallengeResponse rawDamage. */
+        rawDamage: (number|Long);
+
+        /** WorldBossChallengeResponse totalDamage. */
+        totalDamage: (number|Long);
+
+        /** WorldBossChallengeResponse attempts. */
+        attempts: number;
+
+        /** WorldBossChallengeResponse remainingAttempts. */
+        remainingAttempts: number;
+
+        /** WorldBossChallengeResponse bestDamage. */
+        bestDamage: (number|Long);
+
+        /** WorldBossChallengeResponse openDays. */
+        openDays: number[];
+
+        /** WorldBossChallengeResponse openDaysText. */
+        openDaysText: string;
+
+        /** WorldBossChallengeResponse hpTotal. */
+        hpTotal: (number|Long);
+
+        /** WorldBossChallengeResponse hpLeft. */
+        hpLeft: (number|Long);
+
+        /** WorldBossChallengeResponse hpDeducted. */
+        hpDeducted: (number|Long);
+
+        /** WorldBossChallengeResponse bossKilled. */
+        bossKilled: boolean;
+
+        /** WorldBossChallengeResponse maxDamagePerChallenge. */
+        maxDamagePerChallenge: (number|Long);
+
+        /** WorldBossChallengeResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** WorldBossChallengeResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** WorldBossChallengeResponse result. */
+        result: string;
+
+        /** WorldBossChallengeResponse report. */
+        report?: (battle.BattleReportV1.$Properties|null);
+
+        /** WorldBossChallengeResponse stageId. */
+        stageId: number;
+
+        /** WorldBossChallengeResponse battleMode. */
+        battleMode: number;
+
+        /** WorldBossChallengeResponse rounds. */
+        rounds: number;
+
+        /**
+         * Creates a new WorldBossChallengeResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns WorldBossChallengeResponse instance
+         */
+        static create(properties: net.WorldBossChallengeResponse.$Shape): net.WorldBossChallengeResponse & net.WorldBossChallengeResponse.$Shape;
+        static create(properties?: net.WorldBossChallengeResponse.$Properties): net.WorldBossChallengeResponse;
+
+        /**
+         * Encodes the specified WorldBossChallengeResponse message. Does not implicitly {@link net.WorldBossChallengeResponse.verify|verify} messages.
+         * @param message WorldBossChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.WorldBossChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified WorldBossChallengeResponse message, length delimited. Does not implicitly {@link net.WorldBossChallengeResponse.verify|verify} messages.
+         * @param message WorldBossChallengeResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.WorldBossChallengeResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a WorldBossChallengeResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.WorldBossChallengeResponse & net.WorldBossChallengeResponse.$Shape} WorldBossChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.WorldBossChallengeResponse & net.WorldBossChallengeResponse.$Shape;
+
+        /**
+         * Decodes a WorldBossChallengeResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.WorldBossChallengeResponse & net.WorldBossChallengeResponse.$Shape} WorldBossChallengeResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.WorldBossChallengeResponse & net.WorldBossChallengeResponse.$Shape;
+
+        /**
+         * Verifies a WorldBossChallengeResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a WorldBossChallengeResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns WorldBossChallengeResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.WorldBossChallengeResponse;
+
+        /**
+         * Creates a plain object from a WorldBossChallengeResponse message. Also converts values to other types if specified.
+         * @param message WorldBossChallengeResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.WorldBossChallengeResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this WorldBossChallengeResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for WorldBossChallengeResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace WorldBossChallengeResponse {
+
+        /** Properties of a WorldBossChallengeResponse. */
+        interface $Properties {
+
+            /** WorldBossChallengeResponse bossId */
+            bossId?: (number|null);
+
+            /** WorldBossChallengeResponse nameTerm */
+            nameTerm?: (number|null);
+
+            /** WorldBossChallengeResponse period */
+            period?: (string|null);
+
+            /** WorldBossChallengeResponse damage */
+            damage?: (number|Long|null);
+
+            /** WorldBossChallengeResponse rawDamage */
+            rawDamage?: (number|Long|null);
+
+            /** WorldBossChallengeResponse totalDamage */
+            totalDamage?: (number|Long|null);
+
+            /** WorldBossChallengeResponse attempts */
+            attempts?: (number|null);
+
+            /** WorldBossChallengeResponse remainingAttempts */
+            remainingAttempts?: (number|null);
+
+            /** WorldBossChallengeResponse bestDamage */
+            bestDamage?: (number|Long|null);
+
+            /** WorldBossChallengeResponse openDays */
+            openDays?: (number[]|null);
+
+            /** WorldBossChallengeResponse openDaysText */
+            openDaysText?: (string|null);
+
+            /** WorldBossChallengeResponse hpTotal */
+            hpTotal?: (number|Long|null);
+
+            /** WorldBossChallengeResponse hpLeft */
+            hpLeft?: (number|Long|null);
+
+            /** WorldBossChallengeResponse hpDeducted */
+            hpDeducted?: (number|Long|null);
+
+            /** WorldBossChallengeResponse bossKilled */
+            bossKilled?: (boolean|null);
+
+            /** WorldBossChallengeResponse maxDamagePerChallenge */
+            maxDamagePerChallenge?: (number|Long|null);
+
+            /** WorldBossChallengeResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** WorldBossChallengeResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** WorldBossChallengeResponse result */
+            result?: (string|null);
+
+            /** WorldBossChallengeResponse report */
+            report?: (battle.BattleReportV1.$Properties|null);
+
+            /** WorldBossChallengeResponse stageId */
+            stageId?: (number|null);
+
+            /** WorldBossChallengeResponse battleMode */
+            battleMode?: (number|null);
+
+            /** WorldBossChallengeResponse rounds */
+            rounds?: (number|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a WorldBossChallengeResponse. */
+        type $Shape = net.WorldBossChallengeResponse.$Properties;
+    }
+
+    /**
+     * Properties of a DailyTaskListRequest.
+     * @deprecated Use net.DailyTaskListRequest.$Properties instead.
+     */
+    interface IDailyTaskListRequest extends net.DailyTaskListRequest.$Properties {
+    }
+
+    /** Represents a DailyTaskListRequest. */
+    class DailyTaskListRequest {
+
+        /**
+         * Constructs a new DailyTaskListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DailyTaskListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new DailyTaskListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DailyTaskListRequest instance
+         */
+        static create(properties: net.DailyTaskListRequest.$Shape): net.DailyTaskListRequest & net.DailyTaskListRequest.$Shape;
+        static create(properties?: net.DailyTaskListRequest.$Properties): net.DailyTaskListRequest;
+
+        /**
+         * Encodes the specified DailyTaskListRequest message. Does not implicitly {@link net.DailyTaskListRequest.verify|verify} messages.
+         * @param message DailyTaskListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DailyTaskListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DailyTaskListRequest message, length delimited. Does not implicitly {@link net.DailyTaskListRequest.verify|verify} messages.
+         * @param message DailyTaskListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DailyTaskListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DailyTaskListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DailyTaskListRequest & net.DailyTaskListRequest.$Shape} DailyTaskListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DailyTaskListRequest & net.DailyTaskListRequest.$Shape;
+
+        /**
+         * Decodes a DailyTaskListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DailyTaskListRequest & net.DailyTaskListRequest.$Shape} DailyTaskListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DailyTaskListRequest & net.DailyTaskListRequest.$Shape;
+
+        /**
+         * Verifies a DailyTaskListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DailyTaskListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DailyTaskListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.DailyTaskListRequest;
+
+        /**
+         * Creates a plain object from a DailyTaskListRequest message. Also converts values to other types if specified.
+         * @param message DailyTaskListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DailyTaskListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DailyTaskListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DailyTaskListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DailyTaskListRequest {
+
+        /** Properties of a DailyTaskListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DailyTaskListRequest. */
+        type $Shape = net.DailyTaskListRequest.$Properties;
+    }
+
+    /**
+     * Properties of a DailyTaskItem.
+     * @deprecated Use net.DailyTaskItem.$Properties instead.
+     */
+    interface IDailyTaskItem extends net.DailyTaskItem.$Properties {
+    }
+
+    /** Represents a DailyTaskItem. */
+    class DailyTaskItem {
+
+        /**
+         * Constructs a new DailyTaskItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DailyTaskItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DailyTaskItem id. */
+        id: number;
+
+        /** DailyTaskItem descTerm. */
+        descTerm: number;
+
+        /** DailyTaskItem cond. */
+        cond: string;
+
+        /** DailyTaskItem target. */
+        target: number;
+
+        /** DailyTaskItem goal. */
+        goal: (number|Long);
+
+        /** DailyTaskItem activity. */
+        activity: number;
+
+        /** DailyTaskItem progress. */
+        progress: (number|Long);
+
+        /** DailyTaskItem completed. */
+        completed: boolean;
+
+        /** DailyTaskItem claimed. */
+        claimed: boolean;
+
+        /** DailyTaskItem claimable. */
+        claimable: boolean;
+
+        /** DailyTaskItem dropId. */
+        dropId: number;
+
+        /** DailyTaskItem rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /**
+         * Creates a new DailyTaskItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DailyTaskItem instance
+         */
+        static create(properties: net.DailyTaskItem.$Shape): net.DailyTaskItem & net.DailyTaskItem.$Shape;
+        static create(properties?: net.DailyTaskItem.$Properties): net.DailyTaskItem;
+
+        /**
+         * Encodes the specified DailyTaskItem message. Does not implicitly {@link net.DailyTaskItem.verify|verify} messages.
+         * @param message DailyTaskItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DailyTaskItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DailyTaskItem message, length delimited. Does not implicitly {@link net.DailyTaskItem.verify|verify} messages.
+         * @param message DailyTaskItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DailyTaskItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DailyTaskItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DailyTaskItem & net.DailyTaskItem.$Shape} DailyTaskItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DailyTaskItem & net.DailyTaskItem.$Shape;
+
+        /**
+         * Decodes a DailyTaskItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DailyTaskItem & net.DailyTaskItem.$Shape} DailyTaskItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DailyTaskItem & net.DailyTaskItem.$Shape;
+
+        /**
+         * Verifies a DailyTaskItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DailyTaskItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DailyTaskItem
+         */
+        static fromObject(object: { [k: string]: any }): net.DailyTaskItem;
+
+        /**
+         * Creates a plain object from a DailyTaskItem message. Also converts values to other types if specified.
+         * @param message DailyTaskItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DailyTaskItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DailyTaskItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DailyTaskItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DailyTaskItem {
+
+        /** Properties of a DailyTaskItem. */
+        interface $Properties {
+
+            /** DailyTaskItem id */
+            id?: (number|null);
+
+            /** DailyTaskItem descTerm */
+            descTerm?: (number|null);
+
+            /** DailyTaskItem cond */
+            cond?: (string|null);
+
+            /** DailyTaskItem target */
+            target?: (number|null);
+
+            /** DailyTaskItem goal */
+            goal?: (number|Long|null);
+
+            /** DailyTaskItem activity */
+            activity?: (number|null);
+
+            /** DailyTaskItem progress */
+            progress?: (number|Long|null);
+
+            /** DailyTaskItem completed */
+            completed?: (boolean|null);
+
+            /** DailyTaskItem claimed */
+            claimed?: (boolean|null);
+
+            /** DailyTaskItem claimable */
+            claimable?: (boolean|null);
+
+            /** DailyTaskItem dropId */
+            dropId?: (number|null);
+
+            /** DailyTaskItem rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DailyTaskItem. */
+        type $Shape = net.DailyTaskItem.$Properties;
+    }
+
+    /**
+     * Properties of a DailyTaskListResponse.
+     * @deprecated Use net.DailyTaskListResponse.$Properties instead.
+     */
+    interface IDailyTaskListResponse extends net.DailyTaskListResponse.$Properties {
+    }
+
+    /** Represents a DailyTaskListResponse. */
+    class DailyTaskListResponse {
+
+        /**
+         * Constructs a new DailyTaskListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DailyTaskListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DailyTaskListResponse period. */
+        period: string;
+
+        /** DailyTaskListResponse activity. */
+        activity: (number|Long);
+
+        /** DailyTaskListResponse tasks. */
+        tasks: net.DailyTaskItem.$Properties[];
+
+        /**
+         * Creates a new DailyTaskListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DailyTaskListResponse instance
+         */
+        static create(properties: net.DailyTaskListResponse.$Shape): net.DailyTaskListResponse & net.DailyTaskListResponse.$Shape;
+        static create(properties?: net.DailyTaskListResponse.$Properties): net.DailyTaskListResponse;
+
+        /**
+         * Encodes the specified DailyTaskListResponse message. Does not implicitly {@link net.DailyTaskListResponse.verify|verify} messages.
+         * @param message DailyTaskListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DailyTaskListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DailyTaskListResponse message, length delimited. Does not implicitly {@link net.DailyTaskListResponse.verify|verify} messages.
+         * @param message DailyTaskListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DailyTaskListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DailyTaskListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DailyTaskListResponse & net.DailyTaskListResponse.$Shape} DailyTaskListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DailyTaskListResponse & net.DailyTaskListResponse.$Shape;
+
+        /**
+         * Decodes a DailyTaskListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DailyTaskListResponse & net.DailyTaskListResponse.$Shape} DailyTaskListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DailyTaskListResponse & net.DailyTaskListResponse.$Shape;
+
+        /**
+         * Verifies a DailyTaskListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DailyTaskListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DailyTaskListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.DailyTaskListResponse;
+
+        /**
+         * Creates a plain object from a DailyTaskListResponse message. Also converts values to other types if specified.
+         * @param message DailyTaskListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DailyTaskListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DailyTaskListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DailyTaskListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DailyTaskListResponse {
+
+        /** Properties of a DailyTaskListResponse. */
+        interface $Properties {
+
+            /** DailyTaskListResponse period */
+            period?: (string|null);
+
+            /** DailyTaskListResponse activity */
+            activity?: (number|Long|null);
+
+            /** DailyTaskListResponse tasks */
+            tasks?: (net.DailyTaskItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DailyTaskListResponse. */
+        type $Shape = net.DailyTaskListResponse.$Properties;
+    }
+
+    /**
+     * Properties of a DailyTaskClaimRequest.
+     * @deprecated Use net.DailyTaskClaimRequest.$Properties instead.
+     */
+    interface IDailyTaskClaimRequest extends net.DailyTaskClaimRequest.$Properties {
+    }
+
+    /** Represents a DailyTaskClaimRequest. */
+    class DailyTaskClaimRequest {
+
+        /**
+         * Constructs a new DailyTaskClaimRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DailyTaskClaimRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DailyTaskClaimRequest taskId. */
+        taskId: number;
+
+        /** DailyTaskClaimRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new DailyTaskClaimRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DailyTaskClaimRequest instance
+         */
+        static create(properties: net.DailyTaskClaimRequest.$Shape): net.DailyTaskClaimRequest & net.DailyTaskClaimRequest.$Shape;
+        static create(properties?: net.DailyTaskClaimRequest.$Properties): net.DailyTaskClaimRequest;
+
+        /**
+         * Encodes the specified DailyTaskClaimRequest message. Does not implicitly {@link net.DailyTaskClaimRequest.verify|verify} messages.
+         * @param message DailyTaskClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DailyTaskClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DailyTaskClaimRequest message, length delimited. Does not implicitly {@link net.DailyTaskClaimRequest.verify|verify} messages.
+         * @param message DailyTaskClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DailyTaskClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DailyTaskClaimRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DailyTaskClaimRequest & net.DailyTaskClaimRequest.$Shape} DailyTaskClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DailyTaskClaimRequest & net.DailyTaskClaimRequest.$Shape;
+
+        /**
+         * Decodes a DailyTaskClaimRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DailyTaskClaimRequest & net.DailyTaskClaimRequest.$Shape} DailyTaskClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DailyTaskClaimRequest & net.DailyTaskClaimRequest.$Shape;
+
+        /**
+         * Verifies a DailyTaskClaimRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DailyTaskClaimRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DailyTaskClaimRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.DailyTaskClaimRequest;
+
+        /**
+         * Creates a plain object from a DailyTaskClaimRequest message. Also converts values to other types if specified.
+         * @param message DailyTaskClaimRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DailyTaskClaimRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DailyTaskClaimRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DailyTaskClaimRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DailyTaskClaimRequest {
+
+        /** Properties of a DailyTaskClaimRequest. */
+        interface $Properties {
+
+            /** DailyTaskClaimRequest taskId */
+            taskId?: (number|null);
+
+            /** DailyTaskClaimRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DailyTaskClaimRequest. */
+        type $Shape = net.DailyTaskClaimRequest.$Properties;
+    }
+
+    /**
+     * Properties of a DailyTaskClaimResponse.
+     * @deprecated Use net.DailyTaskClaimResponse.$Properties instead.
+     */
+    interface IDailyTaskClaimResponse extends net.DailyTaskClaimResponse.$Properties {
+    }
+
+    /** Represents a DailyTaskClaimResponse. */
+    class DailyTaskClaimResponse {
+
+        /**
+         * Constructs a new DailyTaskClaimResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.DailyTaskClaimResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** DailyTaskClaimResponse taskId. */
+        taskId: number;
+
+        /** DailyTaskClaimResponse period. */
+        period: string;
+
+        /** DailyTaskClaimResponse activity. */
+        activity: number;
+
+        /** DailyTaskClaimResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** DailyTaskClaimResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /**
+         * Creates a new DailyTaskClaimResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns DailyTaskClaimResponse instance
+         */
+        static create(properties: net.DailyTaskClaimResponse.$Shape): net.DailyTaskClaimResponse & net.DailyTaskClaimResponse.$Shape;
+        static create(properties?: net.DailyTaskClaimResponse.$Properties): net.DailyTaskClaimResponse;
+
+        /**
+         * Encodes the specified DailyTaskClaimResponse message. Does not implicitly {@link net.DailyTaskClaimResponse.verify|verify} messages.
+         * @param message DailyTaskClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.DailyTaskClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified DailyTaskClaimResponse message, length delimited. Does not implicitly {@link net.DailyTaskClaimResponse.verify|verify} messages.
+         * @param message DailyTaskClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.DailyTaskClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a DailyTaskClaimResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.DailyTaskClaimResponse & net.DailyTaskClaimResponse.$Shape} DailyTaskClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.DailyTaskClaimResponse & net.DailyTaskClaimResponse.$Shape;
+
+        /**
+         * Decodes a DailyTaskClaimResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.DailyTaskClaimResponse & net.DailyTaskClaimResponse.$Shape} DailyTaskClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.DailyTaskClaimResponse & net.DailyTaskClaimResponse.$Shape;
+
+        /**
+         * Verifies a DailyTaskClaimResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a DailyTaskClaimResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns DailyTaskClaimResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.DailyTaskClaimResponse;
+
+        /**
+         * Creates a plain object from a DailyTaskClaimResponse message. Also converts values to other types if specified.
+         * @param message DailyTaskClaimResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.DailyTaskClaimResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this DailyTaskClaimResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for DailyTaskClaimResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace DailyTaskClaimResponse {
+
+        /** Properties of a DailyTaskClaimResponse. */
+        interface $Properties {
+
+            /** DailyTaskClaimResponse taskId */
+            taskId?: (number|null);
+
+            /** DailyTaskClaimResponse period */
+            period?: (string|null);
+
+            /** DailyTaskClaimResponse activity */
+            activity?: (number|null);
+
+            /** DailyTaskClaimResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** DailyTaskClaimResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a DailyTaskClaimResponse. */
+        type $Shape = net.DailyTaskClaimResponse.$Properties;
+    }
+
+    /**
+     * Properties of an AchievementListRequest.
+     * @deprecated Use net.AchievementListRequest.$Properties instead.
+     */
+    interface IAchievementListRequest extends net.AchievementListRequest.$Properties {
+    }
+
+    /** Represents an AchievementListRequest. */
+    class AchievementListRequest {
+
+        /**
+         * Constructs a new AchievementListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AchievementListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new AchievementListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AchievementListRequest instance
+         */
+        static create(properties: net.AchievementListRequest.$Shape): net.AchievementListRequest & net.AchievementListRequest.$Shape;
+        static create(properties?: net.AchievementListRequest.$Properties): net.AchievementListRequest;
+
+        /**
+         * Encodes the specified AchievementListRequest message. Does not implicitly {@link net.AchievementListRequest.verify|verify} messages.
+         * @param message AchievementListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AchievementListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AchievementListRequest message, length delimited. Does not implicitly {@link net.AchievementListRequest.verify|verify} messages.
+         * @param message AchievementListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AchievementListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AchievementListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AchievementListRequest & net.AchievementListRequest.$Shape} AchievementListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AchievementListRequest & net.AchievementListRequest.$Shape;
+
+        /**
+         * Decodes an AchievementListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AchievementListRequest & net.AchievementListRequest.$Shape} AchievementListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AchievementListRequest & net.AchievementListRequest.$Shape;
+
+        /**
+         * Verifies an AchievementListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AchievementListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AchievementListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.AchievementListRequest;
+
+        /**
+         * Creates a plain object from an AchievementListRequest message. Also converts values to other types if specified.
+         * @param message AchievementListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AchievementListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AchievementListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AchievementListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AchievementListRequest {
+
+        /** Properties of an AchievementListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AchievementListRequest. */
+        type $Shape = net.AchievementListRequest.$Properties;
+    }
+
+    /**
+     * Properties of an AchievementItem.
+     * @deprecated Use net.AchievementItem.$Properties instead.
+     */
+    interface IAchievementItem extends net.AchievementItem.$Properties {
+    }
+
+    /** Represents an AchievementItem. */
+    class AchievementItem {
+
+        /**
+         * Constructs a new AchievementItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AchievementItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AchievementItem id. */
+        id: number;
+
+        /** AchievementItem nameTerm. */
+        nameTerm: number;
+
+        /** AchievementItem descTerm. */
+        descTerm: number;
+
+        /** AchievementItem category. */
+        category: string;
+
+        /** AchievementItem cond. */
+        cond: string;
+
+        /** AchievementItem target. */
+        target: number;
+
+        /** AchievementItem goal. */
+        goal: (number|Long);
+
+        /** AchievementItem progress. */
+        progress: (number|Long);
+
+        /** AchievementItem completed. */
+        completed: boolean;
+
+        /** AchievementItem claimed. */
+        claimed: boolean;
+
+        /** AchievementItem claimable. */
+        claimable: boolean;
+
+        /** AchievementItem dropId. */
+        dropId: number;
+
+        /** AchievementItem rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /**
+         * Creates a new AchievementItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AchievementItem instance
+         */
+        static create(properties: net.AchievementItem.$Shape): net.AchievementItem & net.AchievementItem.$Shape;
+        static create(properties?: net.AchievementItem.$Properties): net.AchievementItem;
+
+        /**
+         * Encodes the specified AchievementItem message. Does not implicitly {@link net.AchievementItem.verify|verify} messages.
+         * @param message AchievementItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AchievementItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AchievementItem message, length delimited. Does not implicitly {@link net.AchievementItem.verify|verify} messages.
+         * @param message AchievementItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AchievementItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AchievementItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AchievementItem & net.AchievementItem.$Shape} AchievementItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AchievementItem & net.AchievementItem.$Shape;
+
+        /**
+         * Decodes an AchievementItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AchievementItem & net.AchievementItem.$Shape} AchievementItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AchievementItem & net.AchievementItem.$Shape;
+
+        /**
+         * Verifies an AchievementItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AchievementItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AchievementItem
+         */
+        static fromObject(object: { [k: string]: any }): net.AchievementItem;
+
+        /**
+         * Creates a plain object from an AchievementItem message. Also converts values to other types if specified.
+         * @param message AchievementItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AchievementItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AchievementItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AchievementItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AchievementItem {
+
+        /** Properties of an AchievementItem. */
+        interface $Properties {
+
+            /** AchievementItem id */
+            id?: (number|null);
+
+            /** AchievementItem nameTerm */
+            nameTerm?: (number|null);
+
+            /** AchievementItem descTerm */
+            descTerm?: (number|null);
+
+            /** AchievementItem category */
+            category?: (string|null);
+
+            /** AchievementItem cond */
+            cond?: (string|null);
+
+            /** AchievementItem target */
+            target?: (number|null);
+
+            /** AchievementItem goal */
+            goal?: (number|Long|null);
+
+            /** AchievementItem progress */
+            progress?: (number|Long|null);
+
+            /** AchievementItem completed */
+            completed?: (boolean|null);
+
+            /** AchievementItem claimed */
+            claimed?: (boolean|null);
+
+            /** AchievementItem claimable */
+            claimable?: (boolean|null);
+
+            /** AchievementItem dropId */
+            dropId?: (number|null);
+
+            /** AchievementItem rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AchievementItem. */
+        type $Shape = net.AchievementItem.$Properties;
+    }
+
+    /**
+     * Properties of an AchievementListResponse.
+     * @deprecated Use net.AchievementListResponse.$Properties instead.
+     */
+    interface IAchievementListResponse extends net.AchievementListResponse.$Properties {
+    }
+
+    /** Represents an AchievementListResponse. */
+    class AchievementListResponse {
+
+        /**
+         * Constructs a new AchievementListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AchievementListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AchievementListResponse achievements. */
+        achievements: net.AchievementItem.$Properties[];
+
+        /**
+         * Creates a new AchievementListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AchievementListResponse instance
+         */
+        static create(properties: net.AchievementListResponse.$Shape): net.AchievementListResponse & net.AchievementListResponse.$Shape;
+        static create(properties?: net.AchievementListResponse.$Properties): net.AchievementListResponse;
+
+        /**
+         * Encodes the specified AchievementListResponse message. Does not implicitly {@link net.AchievementListResponse.verify|verify} messages.
+         * @param message AchievementListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AchievementListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AchievementListResponse message, length delimited. Does not implicitly {@link net.AchievementListResponse.verify|verify} messages.
+         * @param message AchievementListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AchievementListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AchievementListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AchievementListResponse & net.AchievementListResponse.$Shape} AchievementListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AchievementListResponse & net.AchievementListResponse.$Shape;
+
+        /**
+         * Decodes an AchievementListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AchievementListResponse & net.AchievementListResponse.$Shape} AchievementListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AchievementListResponse & net.AchievementListResponse.$Shape;
+
+        /**
+         * Verifies an AchievementListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AchievementListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AchievementListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.AchievementListResponse;
+
+        /**
+         * Creates a plain object from an AchievementListResponse message. Also converts values to other types if specified.
+         * @param message AchievementListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AchievementListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AchievementListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AchievementListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AchievementListResponse {
+
+        /** Properties of an AchievementListResponse. */
+        interface $Properties {
+
+            /** AchievementListResponse achievements */
+            achievements?: (net.AchievementItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AchievementListResponse. */
+        type $Shape = net.AchievementListResponse.$Properties;
+    }
+
+    /**
+     * Properties of an AchievementClaimRequest.
+     * @deprecated Use net.AchievementClaimRequest.$Properties instead.
+     */
+    interface IAchievementClaimRequest extends net.AchievementClaimRequest.$Properties {
+    }
+
+    /** Represents an AchievementClaimRequest. */
+    class AchievementClaimRequest {
+
+        /**
+         * Constructs a new AchievementClaimRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AchievementClaimRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AchievementClaimRequest achievementId. */
+        achievementId: number;
+
+        /** AchievementClaimRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new AchievementClaimRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AchievementClaimRequest instance
+         */
+        static create(properties: net.AchievementClaimRequest.$Shape): net.AchievementClaimRequest & net.AchievementClaimRequest.$Shape;
+        static create(properties?: net.AchievementClaimRequest.$Properties): net.AchievementClaimRequest;
+
+        /**
+         * Encodes the specified AchievementClaimRequest message. Does not implicitly {@link net.AchievementClaimRequest.verify|verify} messages.
+         * @param message AchievementClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AchievementClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AchievementClaimRequest message, length delimited. Does not implicitly {@link net.AchievementClaimRequest.verify|verify} messages.
+         * @param message AchievementClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AchievementClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AchievementClaimRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AchievementClaimRequest & net.AchievementClaimRequest.$Shape} AchievementClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AchievementClaimRequest & net.AchievementClaimRequest.$Shape;
+
+        /**
+         * Decodes an AchievementClaimRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AchievementClaimRequest & net.AchievementClaimRequest.$Shape} AchievementClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AchievementClaimRequest & net.AchievementClaimRequest.$Shape;
+
+        /**
+         * Verifies an AchievementClaimRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AchievementClaimRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AchievementClaimRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.AchievementClaimRequest;
+
+        /**
+         * Creates a plain object from an AchievementClaimRequest message. Also converts values to other types if specified.
+         * @param message AchievementClaimRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AchievementClaimRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AchievementClaimRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AchievementClaimRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AchievementClaimRequest {
+
+        /** Properties of an AchievementClaimRequest. */
+        interface $Properties {
+
+            /** AchievementClaimRequest achievementId */
+            achievementId?: (number|null);
+
+            /** AchievementClaimRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AchievementClaimRequest. */
+        type $Shape = net.AchievementClaimRequest.$Properties;
+    }
+
+    /**
+     * Properties of an AchievementClaimResponse.
+     * @deprecated Use net.AchievementClaimResponse.$Properties instead.
+     */
+    interface IAchievementClaimResponse extends net.AchievementClaimResponse.$Properties {
+    }
+
+    /** Represents an AchievementClaimResponse. */
+    class AchievementClaimResponse {
+
+        /**
+         * Constructs a new AchievementClaimResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.AchievementClaimResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** AchievementClaimResponse achievementId. */
+        achievementId: number;
+
+        /** AchievementClaimResponse progress. */
+        progress: (number|Long);
+
+        /** AchievementClaimResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** AchievementClaimResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /**
+         * Creates a new AchievementClaimResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns AchievementClaimResponse instance
+         */
+        static create(properties: net.AchievementClaimResponse.$Shape): net.AchievementClaimResponse & net.AchievementClaimResponse.$Shape;
+        static create(properties?: net.AchievementClaimResponse.$Properties): net.AchievementClaimResponse;
+
+        /**
+         * Encodes the specified AchievementClaimResponse message. Does not implicitly {@link net.AchievementClaimResponse.verify|verify} messages.
+         * @param message AchievementClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.AchievementClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified AchievementClaimResponse message, length delimited. Does not implicitly {@link net.AchievementClaimResponse.verify|verify} messages.
+         * @param message AchievementClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.AchievementClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an AchievementClaimResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.AchievementClaimResponse & net.AchievementClaimResponse.$Shape} AchievementClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.AchievementClaimResponse & net.AchievementClaimResponse.$Shape;
+
+        /**
+         * Decodes an AchievementClaimResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.AchievementClaimResponse & net.AchievementClaimResponse.$Shape} AchievementClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.AchievementClaimResponse & net.AchievementClaimResponse.$Shape;
+
+        /**
+         * Verifies an AchievementClaimResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an AchievementClaimResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns AchievementClaimResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.AchievementClaimResponse;
+
+        /**
+         * Creates a plain object from an AchievementClaimResponse message. Also converts values to other types if specified.
+         * @param message AchievementClaimResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.AchievementClaimResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this AchievementClaimResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for AchievementClaimResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace AchievementClaimResponse {
+
+        /** Properties of an AchievementClaimResponse. */
+        interface $Properties {
+
+            /** AchievementClaimResponse achievementId */
+            achievementId?: (number|null);
+
+            /** AchievementClaimResponse progress */
+            progress?: (number|Long|null);
+
+            /** AchievementClaimResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** AchievementClaimResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an AchievementClaimResponse. */
+        type $Shape = net.AchievementClaimResponse.$Properties;
+    }
+
+    /**
+     * Properties of a SigninStateRequest.
+     * @deprecated Use net.SigninStateRequest.$Properties instead.
+     */
+    interface ISigninStateRequest extends net.SigninStateRequest.$Properties {
+    }
+
+    /** Represents a SigninStateRequest. */
+    class SigninStateRequest {
+
+        /**
+         * Constructs a new SigninStateRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninStateRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new SigninStateRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninStateRequest instance
+         */
+        static create(properties: net.SigninStateRequest.$Shape): net.SigninStateRequest & net.SigninStateRequest.$Shape;
+        static create(properties?: net.SigninStateRequest.$Properties): net.SigninStateRequest;
+
+        /**
+         * Encodes the specified SigninStateRequest message. Does not implicitly {@link net.SigninStateRequest.verify|verify} messages.
+         * @param message SigninStateRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninStateRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninStateRequest message, length delimited. Does not implicitly {@link net.SigninStateRequest.verify|verify} messages.
+         * @param message SigninStateRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninStateRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninStateRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninStateRequest & net.SigninStateRequest.$Shape} SigninStateRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninStateRequest & net.SigninStateRequest.$Shape;
+
+        /**
+         * Decodes a SigninStateRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninStateRequest & net.SigninStateRequest.$Shape} SigninStateRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninStateRequest & net.SigninStateRequest.$Shape;
+
+        /**
+         * Verifies a SigninStateRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninStateRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninStateRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninStateRequest;
+
+        /**
+         * Creates a plain object from a SigninStateRequest message. Also converts values to other types if specified.
+         * @param message SigninStateRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninStateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninStateRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninStateRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninStateRequest {
+
+        /** Properties of a SigninStateRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninStateRequest. */
+        type $Shape = net.SigninStateRequest.$Properties;
+    }
+
+    /**
+     * Properties of a SigninStateResponse.
+     * @deprecated Use net.SigninStateResponse.$Properties instead.
+     */
+    interface ISigninStateResponse extends net.SigninStateResponse.$Properties {
+    }
+
+    /** Represents a SigninStateResponse. */
+    class SigninStateResponse {
+
+        /**
+         * Constructs a new SigninStateResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninStateResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** SigninStateResponse period. */
+        period: string;
+
+        /** SigninStateResponse signDays. */
+        signDays: number;
+
+        /** SigninStateResponse streak. */
+        streak: number;
+
+        /** SigninStateResponse signedToday. */
+        signedToday: boolean;
+
+        /** SigninStateResponse canSign. */
+        canSign: boolean;
+
+        /** SigninStateResponse cycleDays. */
+        cycleDays: number;
+
+        /** SigninStateResponse cycleDay. */
+        cycleDay: number;
+
+        /** SigninStateResponse cycleProgress. */
+        cycleProgress: number;
+
+        /** SigninStateResponse cycleRound. */
+        cycleRound: number;
+
+        /** SigninStateResponse nameTerm. */
+        nameTerm: number;
+
+        /** SigninStateResponse makeupCost. */
+        makeupCost: (number|Long);
+
+        /** SigninStateResponse makeupAvailable. */
+        makeupAvailable: boolean;
+
+        /** SigninStateResponse makeupDate. */
+        makeupDate: string;
+
+        /** SigninStateResponse todayRewards. */
+        todayRewards: net.RewardItem.$Properties[];
+
+        /** SigninStateResponse lastDay. */
+        lastDay: string;
+
+        /**
+         * Creates a new SigninStateResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninStateResponse instance
+         */
+        static create(properties: net.SigninStateResponse.$Shape): net.SigninStateResponse & net.SigninStateResponse.$Shape;
+        static create(properties?: net.SigninStateResponse.$Properties): net.SigninStateResponse;
+
+        /**
+         * Encodes the specified SigninStateResponse message. Does not implicitly {@link net.SigninStateResponse.verify|verify} messages.
+         * @param message SigninStateResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninStateResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninStateResponse message, length delimited. Does not implicitly {@link net.SigninStateResponse.verify|verify} messages.
+         * @param message SigninStateResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninStateResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninStateResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninStateResponse & net.SigninStateResponse.$Shape} SigninStateResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninStateResponse & net.SigninStateResponse.$Shape;
+
+        /**
+         * Decodes a SigninStateResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninStateResponse & net.SigninStateResponse.$Shape} SigninStateResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninStateResponse & net.SigninStateResponse.$Shape;
+
+        /**
+         * Verifies a SigninStateResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninStateResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninStateResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninStateResponse;
+
+        /**
+         * Creates a plain object from a SigninStateResponse message. Also converts values to other types if specified.
+         * @param message SigninStateResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninStateResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninStateResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninStateResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninStateResponse {
+
+        /** Properties of a SigninStateResponse. */
+        interface $Properties {
+
+            /** SigninStateResponse period */
+            period?: (string|null);
+
+            /** SigninStateResponse signDays */
+            signDays?: (number|null);
+
+            /** SigninStateResponse streak */
+            streak?: (number|null);
+
+            /** SigninStateResponse signedToday */
+            signedToday?: (boolean|null);
+
+            /** SigninStateResponse canSign */
+            canSign?: (boolean|null);
+
+            /** SigninStateResponse cycleDays */
+            cycleDays?: (number|null);
+
+            /** SigninStateResponse cycleDay */
+            cycleDay?: (number|null);
+
+            /** SigninStateResponse cycleProgress */
+            cycleProgress?: (number|null);
+
+            /** SigninStateResponse cycleRound */
+            cycleRound?: (number|null);
+
+            /** SigninStateResponse nameTerm */
+            nameTerm?: (number|null);
+
+            /** SigninStateResponse makeupCost */
+            makeupCost?: (number|Long|null);
+
+            /** SigninStateResponse makeupAvailable */
+            makeupAvailable?: (boolean|null);
+
+            /** SigninStateResponse makeupDate */
+            makeupDate?: (string|null);
+
+            /** SigninStateResponse todayRewards */
+            todayRewards?: (net.RewardItem.$Properties[]|null);
+
+            /** SigninStateResponse lastDay */
+            lastDay?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninStateResponse. */
+        type $Shape = net.SigninStateResponse.$Properties;
+    }
+
+    /**
+     * Properties of a SigninClaimRequest.
+     * @deprecated Use net.SigninClaimRequest.$Properties instead.
+     */
+    interface ISigninClaimRequest extends net.SigninClaimRequest.$Properties {
+    }
+
+    /** Represents a SigninClaimRequest. */
+    class SigninClaimRequest {
+
+        /**
+         * Constructs a new SigninClaimRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninClaimRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** SigninClaimRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new SigninClaimRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninClaimRequest instance
+         */
+        static create(properties: net.SigninClaimRequest.$Shape): net.SigninClaimRequest & net.SigninClaimRequest.$Shape;
+        static create(properties?: net.SigninClaimRequest.$Properties): net.SigninClaimRequest;
+
+        /**
+         * Encodes the specified SigninClaimRequest message. Does not implicitly {@link net.SigninClaimRequest.verify|verify} messages.
+         * @param message SigninClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninClaimRequest message, length delimited. Does not implicitly {@link net.SigninClaimRequest.verify|verify} messages.
+         * @param message SigninClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninClaimRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninClaimRequest & net.SigninClaimRequest.$Shape} SigninClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninClaimRequest & net.SigninClaimRequest.$Shape;
+
+        /**
+         * Decodes a SigninClaimRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninClaimRequest & net.SigninClaimRequest.$Shape} SigninClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninClaimRequest & net.SigninClaimRequest.$Shape;
+
+        /**
+         * Verifies a SigninClaimRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninClaimRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninClaimRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninClaimRequest;
+
+        /**
+         * Creates a plain object from a SigninClaimRequest message. Also converts values to other types if specified.
+         * @param message SigninClaimRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninClaimRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninClaimRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninClaimRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninClaimRequest {
+
+        /** Properties of a SigninClaimRequest. */
+        interface $Properties {
+
+            /** SigninClaimRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninClaimRequest. */
+        type $Shape = net.SigninClaimRequest.$Properties;
+    }
+
+    /**
+     * Properties of a SigninClaimResponse.
+     * @deprecated Use net.SigninClaimResponse.$Properties instead.
+     */
+    interface ISigninClaimResponse extends net.SigninClaimResponse.$Properties {
+    }
+
+    /** Represents a SigninClaimResponse. */
+    class SigninClaimResponse {
+
+        /**
+         * Constructs a new SigninClaimResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninClaimResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** SigninClaimResponse period. */
+        period: string;
+
+        /** SigninClaimResponse signDays. */
+        signDays: number;
+
+        /** SigninClaimResponse streak. */
+        streak: number;
+
+        /** SigninClaimResponse day. */
+        day: number;
+
+        /** SigninClaimResponse nameTerm. */
+        nameTerm: number;
+
+        /** SigninClaimResponse lastDay. */
+        lastDay: string;
+
+        /** SigninClaimResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** SigninClaimResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /**
+         * Creates a new SigninClaimResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninClaimResponse instance
+         */
+        static create(properties: net.SigninClaimResponse.$Shape): net.SigninClaimResponse & net.SigninClaimResponse.$Shape;
+        static create(properties?: net.SigninClaimResponse.$Properties): net.SigninClaimResponse;
+
+        /**
+         * Encodes the specified SigninClaimResponse message. Does not implicitly {@link net.SigninClaimResponse.verify|verify} messages.
+         * @param message SigninClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninClaimResponse message, length delimited. Does not implicitly {@link net.SigninClaimResponse.verify|verify} messages.
+         * @param message SigninClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninClaimResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninClaimResponse & net.SigninClaimResponse.$Shape} SigninClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninClaimResponse & net.SigninClaimResponse.$Shape;
+
+        /**
+         * Decodes a SigninClaimResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninClaimResponse & net.SigninClaimResponse.$Shape} SigninClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninClaimResponse & net.SigninClaimResponse.$Shape;
+
+        /**
+         * Verifies a SigninClaimResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninClaimResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninClaimResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninClaimResponse;
+
+        /**
+         * Creates a plain object from a SigninClaimResponse message. Also converts values to other types if specified.
+         * @param message SigninClaimResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninClaimResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninClaimResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninClaimResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninClaimResponse {
+
+        /** Properties of a SigninClaimResponse. */
+        interface $Properties {
+
+            /** SigninClaimResponse period */
+            period?: (string|null);
+
+            /** SigninClaimResponse signDays */
+            signDays?: (number|null);
+
+            /** SigninClaimResponse streak */
+            streak?: (number|null);
+
+            /** SigninClaimResponse day */
+            day?: (number|null);
+
+            /** SigninClaimResponse nameTerm */
+            nameTerm?: (number|null);
+
+            /** SigninClaimResponse lastDay */
+            lastDay?: (string|null);
+
+            /** SigninClaimResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** SigninClaimResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninClaimResponse. */
+        type $Shape = net.SigninClaimResponse.$Properties;
+    }
+
+    /**
+     * Properties of a SigninMakeupRequest.
+     * @deprecated Use net.SigninMakeupRequest.$Properties instead.
+     */
+    interface ISigninMakeupRequest extends net.SigninMakeupRequest.$Properties {
+    }
+
+    /** Represents a SigninMakeupRequest. */
+    class SigninMakeupRequest {
+
+        /**
+         * Constructs a new SigninMakeupRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninMakeupRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** SigninMakeupRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new SigninMakeupRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninMakeupRequest instance
+         */
+        static create(properties: net.SigninMakeupRequest.$Shape): net.SigninMakeupRequest & net.SigninMakeupRequest.$Shape;
+        static create(properties?: net.SigninMakeupRequest.$Properties): net.SigninMakeupRequest;
+
+        /**
+         * Encodes the specified SigninMakeupRequest message. Does not implicitly {@link net.SigninMakeupRequest.verify|verify} messages.
+         * @param message SigninMakeupRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninMakeupRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninMakeupRequest message, length delimited. Does not implicitly {@link net.SigninMakeupRequest.verify|verify} messages.
+         * @param message SigninMakeupRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninMakeupRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninMakeupRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninMakeupRequest & net.SigninMakeupRequest.$Shape} SigninMakeupRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninMakeupRequest & net.SigninMakeupRequest.$Shape;
+
+        /**
+         * Decodes a SigninMakeupRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninMakeupRequest & net.SigninMakeupRequest.$Shape} SigninMakeupRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninMakeupRequest & net.SigninMakeupRequest.$Shape;
+
+        /**
+         * Verifies a SigninMakeupRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninMakeupRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninMakeupRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninMakeupRequest;
+
+        /**
+         * Creates a plain object from a SigninMakeupRequest message. Also converts values to other types if specified.
+         * @param message SigninMakeupRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninMakeupRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninMakeupRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninMakeupRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninMakeupRequest {
+
+        /** Properties of a SigninMakeupRequest. */
+        interface $Properties {
+
+            /** SigninMakeupRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninMakeupRequest. */
+        type $Shape = net.SigninMakeupRequest.$Properties;
+    }
+
+    /**
+     * Properties of a SigninMakeupResponse.
+     * @deprecated Use net.SigninMakeupResponse.$Properties instead.
+     */
+    interface ISigninMakeupResponse extends net.SigninMakeupResponse.$Properties {
+    }
+
+    /** Represents a SigninMakeupResponse. */
+    class SigninMakeupResponse {
+
+        /**
+         * Constructs a new SigninMakeupResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.SigninMakeupResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** SigninMakeupResponse period. */
+        period: string;
+
+        /** SigninMakeupResponse signDate. */
+        signDate: string;
+
+        /** SigninMakeupResponse makeup. */
+        makeup: boolean;
+
+        /** SigninMakeupResponse makeupCost. */
+        makeupCost: (number|Long);
+
+        /** SigninMakeupResponse day. */
+        day: number;
+
+        /** SigninMakeupResponse nameTerm. */
+        nameTerm: number;
+
+        /** SigninMakeupResponse signDays. */
+        signDays: number;
+
+        /** SigninMakeupResponse streak. */
+        streak: number;
+
+        /** SigninMakeupResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** SigninMakeupResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /**
+         * Creates a new SigninMakeupResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns SigninMakeupResponse instance
+         */
+        static create(properties: net.SigninMakeupResponse.$Shape): net.SigninMakeupResponse & net.SigninMakeupResponse.$Shape;
+        static create(properties?: net.SigninMakeupResponse.$Properties): net.SigninMakeupResponse;
+
+        /**
+         * Encodes the specified SigninMakeupResponse message. Does not implicitly {@link net.SigninMakeupResponse.verify|verify} messages.
+         * @param message SigninMakeupResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.SigninMakeupResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified SigninMakeupResponse message, length delimited. Does not implicitly {@link net.SigninMakeupResponse.verify|verify} messages.
+         * @param message SigninMakeupResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.SigninMakeupResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a SigninMakeupResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.SigninMakeupResponse & net.SigninMakeupResponse.$Shape} SigninMakeupResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.SigninMakeupResponse & net.SigninMakeupResponse.$Shape;
+
+        /**
+         * Decodes a SigninMakeupResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.SigninMakeupResponse & net.SigninMakeupResponse.$Shape} SigninMakeupResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.SigninMakeupResponse & net.SigninMakeupResponse.$Shape;
+
+        /**
+         * Verifies a SigninMakeupResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a SigninMakeupResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns SigninMakeupResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.SigninMakeupResponse;
+
+        /**
+         * Creates a plain object from a SigninMakeupResponse message. Also converts values to other types if specified.
+         * @param message SigninMakeupResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.SigninMakeupResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this SigninMakeupResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for SigninMakeupResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace SigninMakeupResponse {
+
+        /** Properties of a SigninMakeupResponse. */
+        interface $Properties {
+
+            /** SigninMakeupResponse period */
+            period?: (string|null);
+
+            /** SigninMakeupResponse signDate */
+            signDate?: (string|null);
+
+            /** SigninMakeupResponse makeup */
+            makeup?: (boolean|null);
+
+            /** SigninMakeupResponse makeupCost */
+            makeupCost?: (number|Long|null);
+
+            /** SigninMakeupResponse day */
+            day?: (number|null);
+
+            /** SigninMakeupResponse nameTerm */
+            nameTerm?: (number|null);
+
+            /** SigninMakeupResponse signDays */
+            signDays?: (number|null);
+
+            /** SigninMakeupResponse streak */
+            streak?: (number|null);
+
+            /** SigninMakeupResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** SigninMakeupResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of a SigninMakeupResponse. */
+        type $Shape = net.SigninMakeupResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ActivityBoxListRequest.
+     * @deprecated Use net.ActivityBoxListRequest.$Properties instead.
+     */
+    interface IActivityBoxListRequest extends net.ActivityBoxListRequest.$Properties {
+    }
+
+    /** Represents an ActivityBoxListRequest. */
+    class ActivityBoxListRequest {
+
+        /**
+         * Constructs a new ActivityBoxListRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ActivityBoxListRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /**
+         * Creates a new ActivityBoxListRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ActivityBoxListRequest instance
+         */
+        static create(properties: net.ActivityBoxListRequest.$Shape): net.ActivityBoxListRequest & net.ActivityBoxListRequest.$Shape;
+        static create(properties?: net.ActivityBoxListRequest.$Properties): net.ActivityBoxListRequest;
+
+        /**
+         * Encodes the specified ActivityBoxListRequest message. Does not implicitly {@link net.ActivityBoxListRequest.verify|verify} messages.
+         * @param message ActivityBoxListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ActivityBoxListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ActivityBoxListRequest message, length delimited. Does not implicitly {@link net.ActivityBoxListRequest.verify|verify} messages.
+         * @param message ActivityBoxListRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ActivityBoxListRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ActivityBoxListRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ActivityBoxListRequest & net.ActivityBoxListRequest.$Shape} ActivityBoxListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ActivityBoxListRequest & net.ActivityBoxListRequest.$Shape;
+
+        /**
+         * Decodes an ActivityBoxListRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ActivityBoxListRequest & net.ActivityBoxListRequest.$Shape} ActivityBoxListRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ActivityBoxListRequest & net.ActivityBoxListRequest.$Shape;
+
+        /**
+         * Verifies an ActivityBoxListRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ActivityBoxListRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ActivityBoxListRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ActivityBoxListRequest;
+
+        /**
+         * Creates a plain object from an ActivityBoxListRequest message. Also converts values to other types if specified.
+         * @param message ActivityBoxListRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ActivityBoxListRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ActivityBoxListRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ActivityBoxListRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ActivityBoxListRequest {
+
+        /** Properties of an ActivityBoxListRequest. */
+        interface $Properties {
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ActivityBoxListRequest. */
+        type $Shape = net.ActivityBoxListRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ActivityBoxItem.
+     * @deprecated Use net.ActivityBoxItem.$Properties instead.
+     */
+    interface IActivityBoxItem extends net.ActivityBoxItem.$Properties {
+    }
+
+    /** Represents an ActivityBoxItem. */
+    class ActivityBoxItem {
+
+        /**
+         * Constructs a new ActivityBoxItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ActivityBoxItem.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ActivityBoxItem id. */
+        id: number;
+
+        /** ActivityBoxItem nameTerm. */
+        nameTerm: number;
+
+        /** ActivityBoxItem activity. */
+        activity: number;
+
+        /** ActivityBoxItem dropId. */
+        dropId: number;
+
+        /** ActivityBoxItem reached. */
+        reached: boolean;
+
+        /** ActivityBoxItem claimed. */
+        claimed: boolean;
+
+        /** ActivityBoxItem claimable. */
+        claimable: boolean;
+
+        /** ActivityBoxItem rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /**
+         * Creates a new ActivityBoxItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ActivityBoxItem instance
+         */
+        static create(properties: net.ActivityBoxItem.$Shape): net.ActivityBoxItem & net.ActivityBoxItem.$Shape;
+        static create(properties?: net.ActivityBoxItem.$Properties): net.ActivityBoxItem;
+
+        /**
+         * Encodes the specified ActivityBoxItem message. Does not implicitly {@link net.ActivityBoxItem.verify|verify} messages.
+         * @param message ActivityBoxItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ActivityBoxItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ActivityBoxItem message, length delimited. Does not implicitly {@link net.ActivityBoxItem.verify|verify} messages.
+         * @param message ActivityBoxItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ActivityBoxItem.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ActivityBoxItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ActivityBoxItem & net.ActivityBoxItem.$Shape} ActivityBoxItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ActivityBoxItem & net.ActivityBoxItem.$Shape;
+
+        /**
+         * Decodes an ActivityBoxItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ActivityBoxItem & net.ActivityBoxItem.$Shape} ActivityBoxItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ActivityBoxItem & net.ActivityBoxItem.$Shape;
+
+        /**
+         * Verifies an ActivityBoxItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ActivityBoxItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ActivityBoxItem
+         */
+        static fromObject(object: { [k: string]: any }): net.ActivityBoxItem;
+
+        /**
+         * Creates a plain object from an ActivityBoxItem message. Also converts values to other types if specified.
+         * @param message ActivityBoxItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ActivityBoxItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ActivityBoxItem to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ActivityBoxItem
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ActivityBoxItem {
+
+        /** Properties of an ActivityBoxItem. */
+        interface $Properties {
+
+            /** ActivityBoxItem id */
+            id?: (number|null);
+
+            /** ActivityBoxItem nameTerm */
+            nameTerm?: (number|null);
+
+            /** ActivityBoxItem activity */
+            activity?: (number|null);
+
+            /** ActivityBoxItem dropId */
+            dropId?: (number|null);
+
+            /** ActivityBoxItem reached */
+            reached?: (boolean|null);
+
+            /** ActivityBoxItem claimed */
+            claimed?: (boolean|null);
+
+            /** ActivityBoxItem claimable */
+            claimable?: (boolean|null);
+
+            /** ActivityBoxItem rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ActivityBoxItem. */
+        type $Shape = net.ActivityBoxItem.$Properties;
+    }
+
+    /**
+     * Properties of an ActivityBoxListResponse.
+     * @deprecated Use net.ActivityBoxListResponse.$Properties instead.
+     */
+    interface IActivityBoxListResponse extends net.ActivityBoxListResponse.$Properties {
+    }
+
+    /** Represents an ActivityBoxListResponse. */
+    class ActivityBoxListResponse {
+
+        /**
+         * Constructs a new ActivityBoxListResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ActivityBoxListResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ActivityBoxListResponse period. */
+        period: string;
+
+        /** ActivityBoxListResponse activity. */
+        activity: (number|Long);
+
+        /** ActivityBoxListResponse boxes. */
+        boxes: net.ActivityBoxItem.$Properties[];
+
+        /**
+         * Creates a new ActivityBoxListResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ActivityBoxListResponse instance
+         */
+        static create(properties: net.ActivityBoxListResponse.$Shape): net.ActivityBoxListResponse & net.ActivityBoxListResponse.$Shape;
+        static create(properties?: net.ActivityBoxListResponse.$Properties): net.ActivityBoxListResponse;
+
+        /**
+         * Encodes the specified ActivityBoxListResponse message. Does not implicitly {@link net.ActivityBoxListResponse.verify|verify} messages.
+         * @param message ActivityBoxListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ActivityBoxListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ActivityBoxListResponse message, length delimited. Does not implicitly {@link net.ActivityBoxListResponse.verify|verify} messages.
+         * @param message ActivityBoxListResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ActivityBoxListResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ActivityBoxListResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ActivityBoxListResponse & net.ActivityBoxListResponse.$Shape} ActivityBoxListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ActivityBoxListResponse & net.ActivityBoxListResponse.$Shape;
+
+        /**
+         * Decodes an ActivityBoxListResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ActivityBoxListResponse & net.ActivityBoxListResponse.$Shape} ActivityBoxListResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ActivityBoxListResponse & net.ActivityBoxListResponse.$Shape;
+
+        /**
+         * Verifies an ActivityBoxListResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ActivityBoxListResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ActivityBoxListResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ActivityBoxListResponse;
+
+        /**
+         * Creates a plain object from an ActivityBoxListResponse message. Also converts values to other types if specified.
+         * @param message ActivityBoxListResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ActivityBoxListResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ActivityBoxListResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ActivityBoxListResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ActivityBoxListResponse {
+
+        /** Properties of an ActivityBoxListResponse. */
+        interface $Properties {
+
+            /** ActivityBoxListResponse period */
+            period?: (string|null);
+
+            /** ActivityBoxListResponse activity */
+            activity?: (number|Long|null);
+
+            /** ActivityBoxListResponse boxes */
+            boxes?: (net.ActivityBoxItem.$Properties[]|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ActivityBoxListResponse. */
+        type $Shape = net.ActivityBoxListResponse.$Properties;
+    }
+
+    /**
+     * Properties of an ActivityBoxClaimRequest.
+     * @deprecated Use net.ActivityBoxClaimRequest.$Properties instead.
+     */
+    interface IActivityBoxClaimRequest extends net.ActivityBoxClaimRequest.$Properties {
+    }
+
+    /** Represents an ActivityBoxClaimRequest. */
+    class ActivityBoxClaimRequest {
+
+        /**
+         * Constructs a new ActivityBoxClaimRequest.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ActivityBoxClaimRequest.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ActivityBoxClaimRequest boxId. */
+        boxId: number;
+
+        /** ActivityBoxClaimRequest rid. */
+        rid: string;
+
+        /**
+         * Creates a new ActivityBoxClaimRequest instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ActivityBoxClaimRequest instance
+         */
+        static create(properties: net.ActivityBoxClaimRequest.$Shape): net.ActivityBoxClaimRequest & net.ActivityBoxClaimRequest.$Shape;
+        static create(properties?: net.ActivityBoxClaimRequest.$Properties): net.ActivityBoxClaimRequest;
+
+        /**
+         * Encodes the specified ActivityBoxClaimRequest message. Does not implicitly {@link net.ActivityBoxClaimRequest.verify|verify} messages.
+         * @param message ActivityBoxClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ActivityBoxClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ActivityBoxClaimRequest message, length delimited. Does not implicitly {@link net.ActivityBoxClaimRequest.verify|verify} messages.
+         * @param message ActivityBoxClaimRequest message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ActivityBoxClaimRequest.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ActivityBoxClaimRequest message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ActivityBoxClaimRequest & net.ActivityBoxClaimRequest.$Shape} ActivityBoxClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ActivityBoxClaimRequest & net.ActivityBoxClaimRequest.$Shape;
+
+        /**
+         * Decodes an ActivityBoxClaimRequest message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ActivityBoxClaimRequest & net.ActivityBoxClaimRequest.$Shape} ActivityBoxClaimRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ActivityBoxClaimRequest & net.ActivityBoxClaimRequest.$Shape;
+
+        /**
+         * Verifies an ActivityBoxClaimRequest message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ActivityBoxClaimRequest message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ActivityBoxClaimRequest
+         */
+        static fromObject(object: { [k: string]: any }): net.ActivityBoxClaimRequest;
+
+        /**
+         * Creates a plain object from an ActivityBoxClaimRequest message. Also converts values to other types if specified.
+         * @param message ActivityBoxClaimRequest
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ActivityBoxClaimRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ActivityBoxClaimRequest to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ActivityBoxClaimRequest
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ActivityBoxClaimRequest {
+
+        /** Properties of an ActivityBoxClaimRequest. */
+        interface $Properties {
+
+            /** ActivityBoxClaimRequest boxId */
+            boxId?: (number|null);
+
+            /** ActivityBoxClaimRequest rid */
+            rid?: (string|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ActivityBoxClaimRequest. */
+        type $Shape = net.ActivityBoxClaimRequest.$Properties;
+    }
+
+    /**
+     * Properties of an ActivityBoxClaimResponse.
+     * @deprecated Use net.ActivityBoxClaimResponse.$Properties instead.
+     */
+    interface IActivityBoxClaimResponse extends net.ActivityBoxClaimResponse.$Properties {
+    }
+
+    /** Represents an ActivityBoxClaimResponse. */
+    class ActivityBoxClaimResponse {
+
+        /**
+         * Constructs a new ActivityBoxClaimResponse.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: net.ActivityBoxClaimResponse.$Properties);
+
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: Uint8Array[];
+
+        /** ActivityBoxClaimResponse boxId. */
+        boxId: number;
+
+        /** ActivityBoxClaimResponse period. */
+        period: string;
+
+        /** ActivityBoxClaimResponse activity. */
+        activity: (number|Long);
+
+        /** ActivityBoxClaimResponse rewards. */
+        rewards: net.RewardItem.$Properties[];
+
+        /** ActivityBoxClaimResponse balances. */
+        balances: net.BalanceItem.$Properties[];
+
+        /** ActivityBoxClaimResponse claimed. */
+        claimed: boolean;
+
+        /** ActivityBoxClaimResponse replayed. */
+        replayed: boolean;
+
+        /**
+         * Creates a new ActivityBoxClaimResponse instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns ActivityBoxClaimResponse instance
+         */
+        static create(properties: net.ActivityBoxClaimResponse.$Shape): net.ActivityBoxClaimResponse & net.ActivityBoxClaimResponse.$Shape;
+        static create(properties?: net.ActivityBoxClaimResponse.$Properties): net.ActivityBoxClaimResponse;
+
+        /**
+         * Encodes the specified ActivityBoxClaimResponse message. Does not implicitly {@link net.ActivityBoxClaimResponse.verify|verify} messages.
+         * @param message ActivityBoxClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: net.ActivityBoxClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified ActivityBoxClaimResponse message, length delimited. Does not implicitly {@link net.ActivityBoxClaimResponse.verify|verify} messages.
+         * @param message ActivityBoxClaimResponse message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encodeDelimited(message: net.ActivityBoxClaimResponse.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes an ActivityBoxClaimResponse message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {net.ActivityBoxClaimResponse & net.ActivityBoxClaimResponse.$Shape} ActivityBoxClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): net.ActivityBoxClaimResponse & net.ActivityBoxClaimResponse.$Shape;
+
+        /**
+         * Decodes an ActivityBoxClaimResponse message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns {net.ActivityBoxClaimResponse & net.ActivityBoxClaimResponse.$Shape} ActivityBoxClaimResponse
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): net.ActivityBoxClaimResponse & net.ActivityBoxClaimResponse.$Shape;
+
+        /**
+         * Verifies an ActivityBoxClaimResponse message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates an ActivityBoxClaimResponse message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns ActivityBoxClaimResponse
+         */
+        static fromObject(object: { [k: string]: any }): net.ActivityBoxClaimResponse;
+
+        /**
+         * Creates a plain object from an ActivityBoxClaimResponse message. Also converts values to other types if specified.
+         * @param message ActivityBoxClaimResponse
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        static toObject(message: net.ActivityBoxClaimResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this ActivityBoxClaimResponse to JSON.
+         * @returns JSON object
+         */
+        toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the type url for ActivityBoxClaimResponse
+         * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+         * @returns The type url
+         */
+        static getTypeUrl(prefix?: string): string;
+    }
+
+    namespace ActivityBoxClaimResponse {
+
+        /** Properties of an ActivityBoxClaimResponse. */
+        interface $Properties {
+
+            /** ActivityBoxClaimResponse boxId */
+            boxId?: (number|null);
+
+            /** ActivityBoxClaimResponse period */
+            period?: (string|null);
+
+            /** ActivityBoxClaimResponse activity */
+            activity?: (number|Long|null);
+
+            /** ActivityBoxClaimResponse rewards */
+            rewards?: (net.RewardItem.$Properties[]|null);
+
+            /** ActivityBoxClaimResponse balances */
+            balances?: (net.BalanceItem.$Properties[]|null);
+
+            /** ActivityBoxClaimResponse claimed */
+            claimed?: (boolean|null);
+
+            /** ActivityBoxClaimResponse replayed */
+            replayed?: (boolean|null);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+        }
+
+        /** Shape of an ActivityBoxClaimResponse. */
+        type $Shape = net.ActivityBoxClaimResponse.$Properties;
     }
 }
 

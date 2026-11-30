@@ -1,0 +1,14 @@
+{
+  // 出包前语法门禁用的 tsconfig：继承编辑器生成的 temp/tsconfig.cocos.json（cc 声明齐全），
+  // 但放在 app/ 根上——`tsc -p <file>` 读它；编辑器那份的 types 路径是相对项目根写的，
+  // 直接 `tsc -p temp/tsconfig.cocos.json` 会找不到声明（TS2688，相对路径是按 tsconfig 自身目录解析的）。
+  "extends": "./temp/tsconfig.cocos.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "assets/scripts/**/*.ts",
+    "tests/**/*.ts",
+    "temp/declarations/**/*.d.ts"
+  ]
+}

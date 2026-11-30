@@ -1,7 +1,18 @@
 import { HttpClient, NetworkConfig, nextRid } from './HttpClient';
 import { wsClient } from './WebSocketClient';
-import { decodePushBalance, Frame, ProtobufCodec, encodeProtoBody, unwrapProtoFrame } from './codec/Codec';
+import {
+    decodePushBalance,
+    decodePushChatMessage,
+    decodePushChatPrivate,
+    decodePushFriendRequest,
+    decodePushFriendResult,
+    Frame,
+    ProtobufCodec,
+    encodeProtoBody,
+    unwrapProtoFrame,
+} from './codec/Codec';
 import type { WsState } from './WebSocketClient';
+import type { ChatMessage, FriendRequestPush, FriendResultPush } from './SocialApi';
 import { Cmd } from './protocol/Cmd';
 
 /** 服务端协商的子协议名（WsProperties.subprotocol）。 */
@@ -90,6 +101,16 @@ export const WS_MIGRATION_BATCHES: WsMigrationBatch[] = [
             Cmd.RANK_LIST,
         ],
     },
+    {
+        id: 8,
+        name: '波 5b 社交（聊天/好友，schema-chat-friends.md §5.3）',
+        status: 'live',
+        cmds: [
+            Cmd.CHAT_SEND, Cmd.CHAT_HISTORY,
+            Cmd.FRIEND_REQUEST, Cmd.FRIEND_AGREE, Cmd.FRIEND_REJECT,
+            Cmd.FRIEND_REMOVE, Cmd.FRIEND_BLOCK, Cmd.FRIEND_LIST, Cmd.FRIEND_REQUESTS,
+        ],
+    },
 ];
 
 /** 有意留 REST 的 5 个：1001 版本 / 1002 健康 / 1011 登录 / 1012 实名 / 1014 登出。 */
@@ -152,6 +173,40 @@ export class ProtoWsTransport {
     subscribeBalances(cb: (balances: Record<string, number>) => void): () => void {
         return this.subscribePush(Cmd.PUSH_BALANCE_CHANGED, (frame) => {
             cb(decodePushBalance(frame.body));
+        });
+    }
+
+    // ---------------------------------------------------------------- 波 5b 社交推送订阅（10030~10033）
+    //
+    // 生命周期约定：页面 render() 建一次订阅、dispose() 统一退订；WsClient 的
+    // pushListeners 不随 socket 重建，断线期间订阅保持、重连后服务端会继续推——
+    // 所以业务只订阅一次，**不要在 onStatus 回调里反复 subscribe**（会堆积回调）。
+
+    /** 10030 世界聊天推送 → ChatMessage（与 1271 history 行同形状）。 */
+    subscribeChatMessages(cb: (msg: ChatMessage) => void): () => void {
+        return this.subscribePush(Cmd.PUSH_CHAT_MESSAGE, (frame) => {
+            cb(decodePushChatMessage(frame.body));
+        });
+    }
+
+    /** 10031 私聊推送 → ChatMessage + 会话对端。 */
+    subscribeChatPrivate(cb: (msg: ChatMessage & { targetId: number; targetName: string }) => void): () => void {
+        return this.subscribePush(Cmd.PUSH_CHAT_PRIVATE, (frame) => {
+            cb(decodePushChatPrivate(frame.body));
+        });
+    }
+
+    /** 10032 好友申请推送。 */
+    subscribeFriendRequests(cb: (push: FriendRequestPush) => void): () => void {
+        return this.subscribePush(Cmd.PUSH_FRIEND_REQUEST, (frame) => {
+            cb(decodePushFriendRequest(frame.body));
+        });
+    }
+
+    /** 10033 好友申请结果推送（ACCEPTED / REJECTED）。 */
+    subscribeFriendResults(cb: (push: FriendResultPush) => void): () => void {
+        return this.subscribePush(Cmd.PUSH_FRIEND_RESULT, (frame) => {
+            cb(decodePushFriendResult(frame.body));
         });
     }
 

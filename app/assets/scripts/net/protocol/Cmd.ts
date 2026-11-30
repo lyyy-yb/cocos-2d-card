@@ -78,6 +78,17 @@ export const Cmd = {
     RANK_LIST: 1210,
     MAIL_BASE: 1220,
 
+    // ── 波 5b 社交（聊天 / 好友，schema-chat-friends.md §5.3；1287~1289 有意留 REST）──
+    CHAT_SEND: 1270,
+    CHAT_HISTORY: 1271,
+    FRIEND_REQUEST: 1280,
+    FRIEND_AGREE: 1281,
+    FRIEND_REJECT: 1282,
+    FRIEND_REMOVE: 1283,
+    FRIEND_BLOCK: 1284,
+    FRIEND_LIST: 1285,
+    FRIEND_REQUESTS: 1286,
+
     // ── 服务端推送（号段预留，未定义前不得占用） ──
     PUSH_SESSION_KICKED: 10001,
     PUSH_SESSION_EXPIRED: 10002,
@@ -86,6 +97,10 @@ export const Cmd = {
     PUSH_MAIL_ARRIVED: 10012,
     PUSH_NOTICE: 10013,
     PUSH_ACTIVITY_CHANGED: 10020,
+    PUSH_CHAT_MESSAGE: 10030,
+    PUSH_CHAT_PRIVATE: 10031,
+    PUSH_FRIEND_REQUEST: 10032,
+    PUSH_FRIEND_RESULT: 10033,
 } as const;
 
 /** 推送判定：>= 10000。 */
