@@ -198,3 +198,91 @@ sshd 就出不来 banner 了。
   服务器上目前只有两个新增文件：`/root/capture-aegis-scene.sh` 与
   `/root/aegis-scene-20261130-090915.txt`，**都可以随时删**。
 - **不能做**：控制台的 agent 配置（机器上 aliyun CLI 无凭据）。
+---
+
+## 8. 2026-11-30 11:15~11:35 更新：根因闭环 + 再次复发（含一次我的操作失误）
+
+### 8.1 根因闭环：吃内存的就是 Aegis 的扫描引擎容器 `hermes-agent`
+
+用户已在控制台关掉定时扫描任务。复核后**扫描容器确实没在跑**（`docker ps` 只有四个业务容器），
+但顺着 agent 目录扒出了确凿证据链：
+
+| 证据 | 内容 |
+| --- | --- |
+| 本地镜像 | `nousresearch/hermes-agent:latest` **2.74GB**，另有 `hermes-webui:0.6.41-redev` 1.42GB |
+| 镜像创建时间 | **2026-08-12T01:42:45Z** —— 与 8 月 12 日那次 OOM **同一天** |
+| agent 目录 | `/usr/local/aegis/AliSecCheckTmp/data/linux-hermes-check.log` —— hermes 就是 Aegis 的查杀引擎 |
+| 11-29 23:39:26 | `exception info: {"aliyundunmonitor_avg_cpu":"0","aliyundunmonitor_avg_cpu_100times":"72"}` → **AliYunDunMonitor 的 CPU 在 100 次采样里飙到 72** |
+| 11-29 23:43~23:56 | `[Warn] rund pod proc scan slow, cost: 16400 / 11300 / 36300 ms` → **扫描容器把进程扫描拖慢到 11~36 秒** |
+| 11-30 00:05~00:07 | `[Warn] high rio, io is 22023 / 20532 / 25980 / 33088` → **IO 队列积压 2~3 万** |
+
+**对照监控日志**：`/health` 在 23:49~23:56 是 13.7s / 9.0s / 7.0s / 13.7s，00:05 之后 0.7s → 0.14s → 2.0s → 10.7s → 0.8s。
+**时间点逐条对得上**：扫描慢 11~36 秒 ↔ health 13.7 秒；IO 积压 2~3 万 ↔ 整机卡死而端口还在。
+
+> **一句话**：Aegis 定时拉起 hermes-agent 做查杀 → 容器吃到 1.27GB → 进程扫描被拖成十几秒、IO 队列堆到 3 万 → sshd 出不来 banner、/health 25s 超时。
+
+### 8.2 控制台关闭的效果（11:15 核实）
+
+| 项 | 状态 |
+| --- | --- |
+| 扫描容器 | **没有在跑** ✓ |
+| agent 本体 | 还在（AliYunDun 0.4%、AliYunDunMonitor 0.8%）——它还负责进程采集、文件哈希上报、**SSH 爆破审计**，这些无害 |
+| aegis cgroup | 10MB / 23MB（上限 300MB），有界 |
+| 整机 | uptime 1:16、**load 0.05**、free 398MB、磁盘 48%、`/health` **2.7ms** |
+| 看门狗 | 73 个采样、**73/73 health 全 200**、自动掐除 0 次 |
+
+### 8.3 11:32 再次复发 —— 这次触发点是**我自己**
+
+11:15 一切正常；11:20 我跑了一条重 IO 的排查命令：
+
+```
+grep -rh "rund pod proc scan slow|high rio" /usr/local/aegis/.../yun_dun_monitor_log/   # 扫整个 agent 日志目录
+docker system df                                                                  # 遍历镜像层
+```
+
+结果：11:25 起 `/health` 从 2.7ms 劣化到 9.4s、4.4s，ssh **连续 8 次卡在 banner 交换**，进不去。
+
+**这是我的操作失误**：在 2G 内存、平时 free 只有 400MB 的机器上，全量 grep 大日志目录 + `docker system df`
+足以把 IO 压满——**这台机器现在离"被一条重命令压垮"只差一步**。
+
+**已经改掉的纪律**（本轮起对这台机器执行）：
+
+- 排查一律**从外部看**（只发 HTTP 请求，不登服务器）；
+- 登机只跑**轻命令**（`uptime` / `free` / `docker ps` / `ps --sort=-%cpu | head`）；
+- **禁止**在服务器上 grep 大目录、`docker system df`、大范围 `find`；
+- 已挂外部轻量监控（`_tmp/health-log3.txt`，2 分钟一次，只发 HTTP）。
+
+### 8.4 加固还缺一块：**业务容器没有 OOM 保护**
+
+8 月 12 日那次被杀的是扫描容器（它最大，1.27GB）。但**如果扫描容器涨得没那么大，被杀的就可能是我们的业务进程**：
+
+| 进程 | RSS | 有没有 OOM 保护 |
+| --- | --- | --- |
+| mysqld | 400MB | ❌ |
+| java（game-server） | 240MB | ❌ |
+| sshd | 16MB | ✅（本轮已加 -1000） |
+| agent（AliYunDun*） | 30MB | 靠 cgroup 300MB 上限 |
+
+旁证：`/health` 返回的 `uptimeMs` 显示 **game-server 容器的 JVM 在本次开机约 10:08 重启过**（开机 09:59，
+但 JVM 只活了 83 分钟）——那次重启**疑似**是被 OOM/容器重启策略打下来的，待下次登机用 `dmesg` 复核。
+
+**建议的下一步加固**（等你点头，2 条命令，不改任何业务资源参数）：
+
+```bash
+# 业务容器给 OOM 保护：内存吃紧时先杀 agent，别杀 mysql / 游戏服
+docker update --oom-score-adj=-500 sanguo-mysql sanguo-game-server
+# agent 优先被杀（配合 cgroup 300MB 上限，形成双保险）
+echo 500 > /sys/fs/cgroup/aegisMonitor/cgroup.procs   # 由看门狗每轮写入更稳
+```
+
+**中期**：这台 2G 机器跑 MySQL(400M) + JVM(240M) + Docker(71M) + agent(30M)，
+再留 400MB 余量给 buff/cache —— **升配 4G 才是真解**；加固只是把"随时猝死"变成"偶尔卡"。
+
+### 8.5 现在需要用户做的
+
+| # | 事项 | 说明 |
+| --- | --- | --- |
+| 1 | **再重启一次机器** | 现在又卡住了，外部监控显示 health 已劣化；重启后看门狗自动恢复采样（它开机自启） |
+| 2 | 确认控制台的任务是真关了 | 复核结论：扫描容器**当前没跑**，但这 90 分钟里它也没出现过，**还没验证过"关掉之后它不再被拉起"** |
+| 3 | 授权 §8.4 的两条 OOM 保护命令 | 只加保护、不动资源参数 |
+| 4 | 考虑升配 4G | 唯一的根治级动作 |
