@@ -1,3 +1,4 @@
+import { ApiError } from './ApiEnvelope';
 import { HttpClient, nextRid } from './HttpClient';
 
 /**
@@ -22,7 +23,20 @@ export interface Commodity {
     days: number;
 }
 
-export interface CommercialList { rows: Commodity[]; /** 支付开关关时服务端拒绝列表（40300），客户端据此显示未开放态。 */ locked?: boolean }
+export interface CommercialList {
+    /** 服务端形状：{ items, paymentEnabled, configSource }（CommercialService#products）。
+     *  保留 rows 兼容别名，两处读取都指向同一数组。 */
+    items?: Commodity[];
+    rows?: Commodity[];
+    paymentEnabled?: boolean;
+    /** 支付开关关时服务端拒绝列表（40300），客户端据此显示未开放态。 */
+    locked?: boolean;
+}
+
+/** 归一化：无论服务端给 items 还是旧形状 rows，都拿到数组。 */
+function rowsOf(list: CommercialList): Commodity[] {
+    return list.items ?? list.rows ?? [];
+}
 
 /** 订单（支付开关打开后才会走到"待支付"状态；当前仅用于联调）。 */
 export interface OrderInfo {
@@ -74,8 +88,17 @@ export const BENEFIT_NAME: Record<string, string> = {
 const yuan = (fen: number): string => (fen % 100 === 0 ? `${fen / 100}` : (fen / 100).toFixed(2));
 
 export const commerceApi = {
-    list: (): Promise<CommercialList> =>
-        HttpClient.get<CommercialList>('/api/commercial/products').catch(() => ({ rows: [], locked: true })),
+    list: async (): Promise<CommercialList> => {
+        try {
+            return await HttpClient.get<CommercialList>('/api/commercial/products');
+        } catch (e) {
+            // 40300 FEATURE_LOCKED = 支付开关关（不是网络错）；其它错误原样抛，让页面提示
+            if (e instanceof ApiError && e.code === 40300) {
+                return { items: [], paymentEnabled: false, locked: true };
+            }
+            throw e;
+        }
+    },
     vipState: (): Promise<VipState | null> =>
         HttpClient.get<VipState>('/api/vip/state').catch(() => null),
     /** 联调用：创建订单（不接支付 SDK；支付开关打开后由服务端返回支付参数）。 */

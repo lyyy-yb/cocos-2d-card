@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-29T23:07:16.859Z",
+  "generatedAt": "2026-11-30T02:13:48.253Z",
   "generator": "lab/contracts/generate-manifest.cjs",
-  "baselineCommit": "21fedd2",
+  "baselineCommit": "dbe5dd8",
   "baselineRef": "main",
   "configVersion": "0.20.0",
   "files": [
@@ -200,8 +200,8 @@
     {
       "kind": "version",
       "path": "shared-config/version.json",
-      "sha256": "bb1083b0cf365d21a6dabe5a032b11f7ef99ee8ea456038de6afe7e671a8c8e0",
-      "bytes": 2459
+      "sha256": "1107780fa867158fbfc5177ad468b35197dfdd54abf370331c67bee969a4d782",
+      "bytes": 2807
     }
   ]
 }
