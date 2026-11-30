@@ -82,6 +82,13 @@ export class LobbyView extends UIBase {
                 if (actBtn.isValid) { actBtn.active = false; }
             });
         }
+        // 波 5：聊天/好友入口（社）
+        const socialBtn = findByName(this.root, 'btn:social');
+        if (socialBtn) {
+            socialBtn.on(Node.EventType.TOUCH_END, () => {
+                uiManager.open('social', {}).catch((e) => uiManager.toast((e as Error).message));
+            });
+        }
     }
 
     /** 每次打开（UIManager 生命周期）：套参数并渲染当前页签。 */
