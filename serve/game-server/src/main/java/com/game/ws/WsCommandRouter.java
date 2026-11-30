@@ -1696,7 +1696,9 @@ public class WsCommandRouter {
      */
     public static Frame pushFrame(int pushCmd, Message body) {
         return switch (pushCmd) {
-            case MailDef.PUSH_MAIL_NEW, MailDef.PUSH_ANNOUNCEMENT -> Frame.newBuilder()
+            case MailDef.PUSH_MAIL_NEW, MailDef.PUSH_ANNOUNCEMENT,
+                 WsCmd.PUSH_CHAT_MESSAGE, WsCmd.PUSH_CHAT_PRIVATE,
+                 WsCmd.PUSH_FRIEND_REQUEST, WsCmd.PUSH_FRIEND_RESULT -> Frame.newBuilder()
                     .setSeq(0)
                     .setCmd(pushCmd)
                     .setCode(0)

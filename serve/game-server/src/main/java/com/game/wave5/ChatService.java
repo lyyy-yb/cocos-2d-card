@@ -4,7 +4,6 @@ import com.game.biz.SensitiveWordService;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.SharedConfig;
-import com.game.ws.WsSessionRegistry;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -30,21 +29,22 @@ public class ChatService {
     private final ChatFriendRepo repo;
     private final SensitiveWordService sensitiveWords;
     private final SharedConfig config;
-    private final WsSessionRegistry registry;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final com.game.biz.GuideService guide;
+    /** 社交 WS 推送（波 5b）：世界广播 / 私聊定向。 */
+    private final SocialPushService push;
 
     public ChatService(JdbcTemplate jdbc, ChatFriendRepo repo, SensitiveWordService sensitiveWords,
-                       SharedConfig config, WsSessionRegistry registry,
+                       SharedConfig config,
                        org.springframework.data.redis.core.StringRedisTemplate redis,
-                       com.game.biz.GuideService guide) {
+                       com.game.biz.GuideService guide, SocialPushService push) {
         this.jdbc = jdbc;
         this.repo = repo;
         this.sensitiveWords = sensitiveWords;
         this.config = config;
-        this.registry = registry;
         this.redis = redis;
         this.guide = guide;
+        this.push = push;
     }
 
     public record SendResult(Map<String, Object> message, List<Map<String, Object>> receivers,
@@ -102,9 +102,10 @@ public class ChatService {
         pushHistory(scopeKey, message);
 
         List<Map<String, Object>> receivers = new ArrayList<>();
+        List<Long> receiverIds = new ArrayList<>();
         if ("WORLD".equals(channel)) {
-            // 同服在线玩家，按拉黑关系过滤（F6/S4）
-            for (Long online : registry.playerIds()) {
+            // 同服在线玩家（C2 广播范围 = 同服），按拉黑关系过滤（F6/S4）
+            for (Long online : push.onlinePlayersOfServer(serverId)) {
                 if (online == playerId) {
                     continue;
                 }
@@ -113,14 +114,68 @@ public class ChatService {
                     Map<String, Object> m = new LinkedHashMap<>(message);
                     m.remove("serverId");
                     receivers.add(m);
+                    receiverIds.add(online);
                 }
             }
         } else {
             Map<String, Object> m = new LinkedHashMap<>(message);
             m.put("targetName", targetName);
             receivers.add(m);
+            receiverIds.add(targetId);
         }
+        pushMessages(channel, message, receiverIds, targetId, targetName);
         return new SendResult(message, receivers, targetId, targetName);
+    }
+
+    /**
+     * 推送：WORLD 逐人广播，PRIVATE 定向给目标。
+     *
+     * <p><b>推不达不算丢</b>：这里 catch 掉所有异常——消息已经落库了，
+     * 客户端重连后靠 history 接口兜底；推送失败不该让「发消息」变成失败。
+     */
+    private void pushMessages(String channel, Map<String, Object> message, List<Long> receiverIds,
+                              long targetId, String targetName) {
+        try {
+            if ("PRIVATE".equals(channel)) {
+                if (targetId <= 0) {
+                    return;
+                }
+                push.pushTo(targetId, com.game.ws.WsCmd.PUSH_CHAT_PRIVATE,
+                        net.Push.PushChatPrivate.newBuilder()
+                                .setSeq(num(message.get("seq")))
+                                .setServerId(num(message.get("serverId")))
+                                .setPlayerId(num(message.get("playerId")))
+                                .setPlayerName(text(message.get("playerName")))
+                                .setContent(text(message.get("content")))
+                                .setCreatedAt(text(message.get("createdAt")))
+                                .setTargetId(targetId)
+                                .setTargetName(targetName)
+                                .build());
+                return;
+            }
+            for (Long pid : receiverIds) {
+                push.pushTo(pid, com.game.ws.WsCmd.PUSH_CHAT_MESSAGE,
+                        net.Push.PushChatMessage.newBuilder()
+                                .setSeq(num(message.get("seq")))
+                                .setServerId(num(message.get("serverId")))
+                                .setPlayerId(num(message.get("playerId")))
+                                .setPlayerName(text(message.get("playerName")))
+                                .setChannel(text(message.get("channel")))
+                                .setContent(text(message.get("content")))
+                                .setCreatedAt(text(message.get("createdAt")))
+                                .build());
+            }
+        } catch (Exception e) {
+            // 推不达不算丢：落库成功就算发出去了��
+        }
+    }
+
+    private static long num(Object v) {
+        return v instanceof Number n ? n.longValue() : 0L;
+    }
+
+    private static String text(Object v) {
+        return v == null ? "" : String.valueOf(v);
     }
 
     /** 历史：WORLD 走 Redis（挂了降级查库）；PRIVATE 走会话 key。 */

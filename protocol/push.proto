@@ -26,3 +26,53 @@ message PushSessionExpired {
 message PushBalanceChanged {
   repeated BalanceItem balances = 1;
 }
+
+// ---------------------------------------------------------------- 波 5 社交推送
+//
+//   10030 PUSH_CHAT_MESSAGE   世界频道消息（同服在线广播，已按拉黑关系过滤）
+//   10031 PUSH_CHAT_PRIVATE   私聊消息（定向推给对方）
+//   10032 PUSH_FRIEND_REQUEST 好友申请通知（推给对方）
+//   10033 PUSH_FRIEND_RESULT  好友申请结果（推给对方：ACCEPTED / REJECTED）
+//
+// 契约见 doc/contracts/schema-chat-friends.md §5.3。
+//
+// <p>**为什么结果推送只有 ACCEPTED / REJECTED**：拉黑（BLOCKED）与删除好友（REMOVED）
+// 不推给对方——推了就等于告诉对方「你被拉黑了」，直接违反契约 R7（不暴露拉黑事实）。
+
+// PUSH_CHAT_MESSAGE（cmd=10030）
+message PushChatMessage {
+  int64 seq = 1;
+  int64 server_id = 2;
+  int64 player_id = 3;
+  string player_name = 4;
+  string channel = 5;
+  string content = 6;
+  string created_at = 7;
+}
+
+// PUSH_CHAT_PRIVATE（cmd=10031）
+message PushChatPrivate {
+  int64 seq = 1;
+  int64 server_id = 2;
+  int64 player_id = 3;
+  string player_name = 4;
+  string content = 5;
+  string created_at = 6;
+  int64 target_id = 7;
+  string target_name = 8;
+}
+
+// PUSH_FRIEND_REQUEST（cmd=10032）
+message PushFriendRequest {
+  int64 from_player_id = 1;
+  string from_player_name = 2;
+  string created_at = 3;
+}
+
+// PUSH_FRIEND_RESULT（cmd=10033）
+message PushFriendResult {
+  int64 player_id = 1;
+  string player_name = 2;
+  string result = 3;
+  string created_at = 4;
+}
