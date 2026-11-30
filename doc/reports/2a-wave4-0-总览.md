@@ -203,7 +203,7 @@ shared-config/version.json: sqlVersion 24 → 25
 | # | 阻断项 | 谁做 |
 | --- | --- | --- |
 | B1 | 部署包里的 `shared-config/version.json` 必须是 `sqlVersion=25` | 集成方/部署 |
-| B2 | 服���端 jar 与 `shared-config` 要一起刷（迁移与版本号同进） | 集成方 |
+| B2 | 服务端 jar 与 `shared-config` 要一起刷（迁移与版本号同进） | 集成方 |
 | B3 | 存量 `player_item` 里的 `equip.*` 由 V25 迁移自动搬迁；搬迁后玩家背包不再显示装备堆，装备走 `/api/equip/list` | 已做，客户端需配套 |
 
 ### 7.3 待内容线拍板
@@ -251,10 +251,59 @@ git branch --contains <commit>
 
 ---
 
-## 10. 下一步
+## 10. 波 4b（2026-11-30 上午追加）
 
-1. **用户重启服务器** → 跑 `tools/ops/capture-aegis-scene.sh` 抓现场 → 按判定树处置（见 §6 报告）。
-2. **内容线出表**：按两份契约的清单出 `card-growth.json` / `equip-set.json` / `equip-enhance.json`，
-   并补 `item` 表的属性字段与第 4 部位、碎片/石头道具。
-3. **集成方合并**：`2a-wave4` → integration → 全门禁 → main；部署时 `version.json` 的 `sqlVersion=25` 必须一起上。
-4. **下轮**：聊天/好友（计划 §7 排在波 4 验收后）。
+### 10.1 服务器加固：**已执行**（用户授权的机器侧三项）
+
+| 项 | 结果 |
+| --- | --- |
+| 看门狗 | systemd 单元 `watch-memory.service` 已装并**开机自启**，30s 一采样写 `/root/watch-memory.log` |
+| 失控容器自动掐除 | 看门狗每轮检查「非业务容器」内存超 400MB → 记录并 `docker rm -f`（白名单：sanguo-*、hotupdate-*、mysql、redis、nginx） |
+| sshd OOM 保护 | `sshd.service` drop-in `OOMScoreAdjust=-1000`，**已核实主进程与全部子进程 oom=-1000** |
+| 清理残留 | 4 个 3 个月前的 exited 容器 + 悬空镜像 → **回收 4.88GB** |
+| 效果 | 磁盘 61% → **48%**；free 内存 62MB → **437MB**；`/health` 3~17ms；四个业务容器全绿 |
+| 未做（按约束） | **不动业务 JVM/Redis 参数**；**未改 root 密码**（另议）；未动阿里云控制台 |
+
+> **机制修正**：agent 自己的 cgroup（`/sys/fs/cgroup/aegis*`）**已经自限 300MB**，
+> 所以吃掉 1.27GB 的是**它拉起的 docker 扫描容器**——那东西在 docker 的 cgroup 里，
+> agent 的上限管不到它。机器侧只能靠「看门狗发现失控就掐掉」；
+> **根治仍在控制台**：关掉安全 agent 的定时扫描任务本身（手动关容器会被重新拉起）。
+
+### 10.2 商品列表响应形状：`{items, paymentEnabled}` 已钉死
+
+- `CommercialService.products` 的响应**恰好**只有这两个键；原来的 `configSource`（排查信号）**移出协议**改走日志
+  （客户端没引用过它；「商品表是不是 jar 内 provisional 兜底」这个检查点由日志与权益接口的同名字段保留）。
+- 新增 `CommercialProductsShapeIntegrationTest`：**断言 `keySet` 恰好等于 `{items, paymentEnabled}`**
+  （多一个键客户端就得多认一个字段，少一个键要等客户端真去读才炸），同时钉住关闭态仍是 `FEATURE_LOCKED`、无载荷。
+- **一个待你拍板的设计点**：响应里既然有 `paymentEnabled`，它却**恒为 true**（关闭时接口直接 403，
+  客户端靠错误码藏入口）。要让这个字段有意义，得改成「关闭时也返回列表 + `paymentEnabled=false`」，
+  但那要求客户端改读法，否则会显示能点、点了却 403。**本波没动这个行为**，先按现状钉住。
+
+### 10.3 聊天 / 好友 schema（波 5 启动前置）
+
+`doc/contracts/schema-social.md` 已出单（16.9KB），要点：
+
+- 聊天：只做 WORLD 一个频道（channel 留枚举给公会/私聊）、同服广播、**落库留痕 180 天**（合规）、
+  Redis 存最近 50 条历史、敏感词**命中即拒发**、冷却 + 每分钟上限、纯文本 60 字；
+- 好友：**一张有向表** `friend_relation`（PENDING/ACCEPTED/BLOCKED），好友 = 双向 ACCEPTED；
+  **拉黑时同时删掉双方 ACCEPTED 行**（否则两边列表不一致，玩家会觉得拉黑没生效）；
+  广播时按拉黑关系过滤（拉黑 = 看不见，不只是藏列表）；被拉黑方不能申请且**不暴露拉黑事实**；
+- 配置：const 新增 7 个键 + guide 新增 `CHAT`/`FRIEND` 两个功能码（内容线出表）；
+- 16 条负向用例 + 7 条验收判据。
+
+### 10.4 部署配合（等用户主导部署）
+
+`tools/ops/verify-wave4-migration.sh` 已备好（只读），部署后一跑即核：
+Flyway V25 是否成功、库结构版本与 `version.json` 的 `sqlVersion` 是否一致、
+`player_equip` 表与行数、`player_item` 里有没有 `equip.*` 残留（V25 搬迁只做一次）、以及 `/health`。
+
+---
+
+## 11. 下一步
+
+1. **控制台**：关掉/降频阿里云安全 agent 的**定时扫描任务**（手动关容器会被重新拉起）——这是根治；
+2. **观察**：看门狗已自启，30 分钟曲线我会核对（不再做分钟级探测）；
+3. **内容线出表**：按三份契约的清单出 `card-growth.json` / `equip-set.json` / `equip-enhance.json` / `guide` 新行 / const 新键，
+   并补 `item` 表的属性字段与第 4 部位、碎片/石头道具；
+4. **集成方合并**：`2a-wave4` → integration → 全门禁 → main；部署时 `version.json` 的 `sqlVersion=25` 必须一起上；
+5. **波 5**：聊天/好友按 `schema-social.md` 实现（schema 已就位）。

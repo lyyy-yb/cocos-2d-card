@@ -197,10 +197,15 @@ public class CommercialService {
             m.put("rewards", previewRewards(p.dropId()));
             items.add(m);
         }
+        // 响应形状就这两个键，且由测试钉死（CommercialProductsShapeIntegrationTest）。
+        // 为什么不给「多一个键方便排查」：商品列表是客户端要长期解析的结构，
+        // 多一个字段客户端就得认一个它用不上的字段；排查用的商品表来源走日志，不进协议。
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("paymentEnabled", true);
-        out.put("configSource", products.source());
         out.put("items", items);
+        out.put("paymentEnabled", true);
+        // 商品表来源（shared-config 还是 jar 内 provisional 兜底）进日志：
+        // 它是排查用的信号，不是客户端要解析的协议字段。
+        log.debug("[商品表] 来源={} 商品数={}", products.source(), items.size());
         return out;
     }
 
