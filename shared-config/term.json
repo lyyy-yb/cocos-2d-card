@@ -1,797 +1,4757 @@
 {
   "table": "term",
   "rows": [
-    { "id": 10001, "zh": "关羽", "exZh": "", "type": "NAME" },
-    { "id": 10002, "zh": "张飞", "exZh": "", "type": "NAME" },
-    { "id": 10003, "zh": "赵云", "exZh": "", "type": "NAME" },
-    { "id": 10004, "zh": "诸葛亮", "exZh": "", "type": "NAME" },
-    { "id": 10005, "zh": "曹操", "exZh": "", "type": "NAME" },
-    { "id": 10006, "zh": "夏侯惇", "exZh": "", "type": "NAME" },
-    { "id": 10007, "zh": "司马懿", "exZh": "", "type": "NAME" },
-    { "id": 10008, "zh": "吕布", "exZh": "", "type": "NAME" },
-    { "id": 10009, "zh": "貂蝉", "exZh": "", "type": "NAME" },
-    { "id": 10010, "zh": "华佗", "exZh": "", "type": "NAME" },
-    { "id": 20001, "zh": "青龙偃月", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20002, "zh": "水淹七军", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20003, "zh": "威震华夏", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20004, "zh": "义绝", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20005, "zh": "燕人咆哮", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20006, "zh": "当阳桥", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20007, "zh": "燕人胆气", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20008, "zh": "万人敌", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20009, "zh": "七进七出", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20010, "zh": "银枪破阵", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20011, "zh": "常胜", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20012, "zh": "龙胆", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20013, "zh": "八阵图", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20014, "zh": "东风", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20015, "zh": "卧龙", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20016, "zh": "空城", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20017, "zh": "乱世奸雄", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20018, "zh": "挟天子", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20019, "zh": "霸业", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20020, "zh": "奸雄", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20021, "zh": "据岳破军", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20022, "zh": "刚烈", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20023, "zh": "拔矢啖睛", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20024, "zh": "铁壁", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20025, "zh": "狼顾", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20026, "zh": "冢虎", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20027, "zh": "鹰视", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20028, "zh": "隐忍", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20029, "zh": "方天画戟", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20030, "zh": "辕门射戟", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20031, "zh": "飞将", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20032, "zh": "虓虎", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20033, "zh": "闭月", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20034, "zh": "离间", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20035, "zh": "倾国", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20036, "zh": "舞姿", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20037, "zh": "青囊术", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20038, "zh": "麻沸散", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20039, "zh": "神医", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20040, "zh": "仁心", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20041, "zh": "普通攻击", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 50001, "zh": "护体", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50002, "zh": "威慑", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50003, "zh": "八阵", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50004, "zh": "霸业", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50005, "zh": "缄默", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50006, "zh": "魅惑", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50007, "zh": "刀锋", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50008, "zh": "破军", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50009, "zh": "疾风", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50010, "zh": "铁壁", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50011, "zh": "怒意", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50012, "zh": "回春", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50013, "zh": "暗流", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 50014, "zh": "凝神", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 40001, "zh": "陈寿《三国志·关羽传》", "exZh": "", "type": "BIO" },
-    { "id": 40002, "zh": "陈寿《三国志·张飞传》", "exZh": "", "type": "BIO" },
-    { "id": 40003, "zh": "陈寿《三国志·赵云传》", "exZh": "", "type": "BIO" },
-    { "id": 40004, "zh": "陈寿《三国志·诸葛亮传》", "exZh": "", "type": "BIO" },
-    { "id": 40005, "zh": "陈寿《三国志·武帝纪》", "exZh": "", "type": "BIO" },
-    { "id": 40006, "zh": "陈寿《三国志·夏侯惇传》", "exZh": "", "type": "BIO" },
-    { "id": 40007, "zh": "陈寿《三国志·司马懿传》", "exZh": "", "type": "BIO" },
-    { "id": 40008, "zh": "陈寿《三国志·吕布传》", "exZh": "", "type": "BIO" },
-    { "id": 40009, "zh": "《三国演义》第五十四回（演义人物）", "exZh": "", "type": "BIO" },
-    { "id": 40010, "zh": "陈寿《三国志·方技传·华佗》", "exZh": "", "type": "BIO" },
-    { "id": 30001, "zh": "横扫敌方最前一排，造成攻击力 180% 的伤害，并使自身获得 2 回合防御提升。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30002, "zh": "以水势淹没敌阵，造成攻击力 120% 的伤害，并降低敌方全体 20% 防御，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30003, "zh": "开场时震慑敌军，自身攻击力提升 15%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30004, "zh": "每次受到攻击后恢复最大生命 6%，并获得 3 回合防御提升。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30005, "zh": "怒喝震慑敌方全体，造成攻击力 120% 的伤害并降低其攻击 20%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30006, "zh": "据桥喝断，锁定敌方前排单体造成攻击力 200% 的伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30007, "zh": "每回合开始时怒意上涌，自身攻击力提升 25%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30008, "zh": "血量低于 25% 时暴怒，每场战斗仅触发一次，自身攻击力提升 25%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30009, "zh": "冲阵直取敌方最虚弱者，造成攻击力 260% 的伤害，无视目标 20% 防御。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30010, "zh": "一路贯穿，造成攻击力 190% 的伤害，并使自身速度提升，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30011, "zh": "血量低于 30% 时激发常胜意志，每场战斗仅触发一次，自身攻击力提升 25%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30012, "zh": "每次受到攻击后越战越勇，自身暴击率提升 5%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30013, "zh": "结阵护友，全体友军获得攻击力 25%、防御 30% 的增益，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30014, "zh": "借东风纵火，造成攻击力 150% 的法术伤害，并降低敌方全体 15% 攻击，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30015, "zh": "开场时八阵自行运转，全体友军获得攻击力 25%、防御 30% 的增益。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30016, "zh": "每当有友军阵亡，全体友军攻击力提升 15%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30017, "zh": "以霸业压人，削减敌方全体 15% 当前生命，并使自身攻击提升 20%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30018, "zh": "号令在身，造成攻击力 100% 的伤害并降低敌方全体 20% 攻击，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30019, "zh": "每回合开始时整军备战，自身攻击力提升 20%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30020, "zh": "血量低于 20% 时绝处求生，每场战斗仅触发一次，恢复最大生命 15%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30021, "zh": "据险而守，横扫敌方最前一排造成攻击力 160% 的伤害，并使自身防御提升 20%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30022, "zh": "以刚烈之气自愈，恢复最大生命 12% 并解除自身身上的减益效果。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30023, "zh": "受到致命伤害时拔矢啖睛，以 1 点生命存活，每场战斗仅触发一次。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30024, "zh": "开场时列阵铁壁，自身防御提升 20%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30025, "zh": "一击使敌方全体沉默 2 回合，并受到攻击力 100% 的法术伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30026, "zh": "蛰伏之气尽出，造成攻击力 130% 的法术伤害，并降低敌方全体 20% 防御，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30027, "zh": "每回合开始时鹰视敌阵，敌方全体攻击力降低 15%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30028, "zh": "血量低于 20% 时隐忍待发，每场战斗仅触发一次，全体友军攻击力提升 15%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30029, "zh": "横扫千军，造成攻击力 240% 的伤害；若目标少于 3 人，伤害提升 30%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30030, "zh": "辕门一箭直取敌方最虚弱者，造成攻击力 220% 的伤害，无视目标 15% 防御。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30031, "zh": "开场时飞将临世，自身攻击力提升 25%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30032, "zh": "每当有友军阵亡，暴怒提升自身攻击力 25%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30033, "zh": "魅惑敌方全体，使其攻击力降低 25% 并有概率无法行动，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30034, "zh": "离间敌将，敌方全体攻击力降低 20%、速度大幅下降，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30035, "zh": "每回合开始时舞姿倾城，全体友军速度提升 20%，持续 2 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30036, "zh": "每次受到攻击后借势闪避，自身速度提升 20%，持续 3 回合。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30037, "zh": "为血量最低的友军恢复其最大生命 20%，并解除其身上的减益效果。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30038, "zh": "以麻沸散麻倒全队，全体友军恢复最大生命 12%，持续到战斗结束。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30039, "zh": "每回合开始时为血量最低的友军恢复最大生命 6%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30040, "zh": "开场时以仁心护佑全军，全体友军最大生命提升 15%。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30041, "zh": "引擎内置的默认出手，技能冷却未结束时使用。不占用任何技能槽。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 60001, "zh": "防御提升 30%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60002, "zh": "攻击力降低 20%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60003, "zh": "攻击提升 25%、防御提升 30%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60004, "zh": "攻击力提升 20%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60005, "zh": "速度大幅下降，行动条积累变慢。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60006, "zh": "攻击力降低 25%，并有概率无法行动。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60007, "zh": "攻击力提升 15%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60008, "zh": "防御降低 20%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60009, "zh": "速度提升 20%，行动条积累更快。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60010, "zh": "防御提升 20%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60011, "zh": "攻击力提升 25%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60012, "zh": "最大生命提升 15%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60013, "zh": "攻击力降低 15%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 60014, "zh": "暴击率提升 5%。", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 90001, "zh": "君主·武将", "exZh": "", "type": "NAME" },
-    { "id": 90002, "zh": "君主·谋士", "exZh": "", "type": "NAME" },
-    { "id": 90003, "zh": "君主·辅助", "exZh": "", "type": "NAME" },
-    { "id": 90004, "zh": "君主·护卫", "exZh": "", "type": "NAME" },
-    { "id": 40011, "zh": "君主卡模板（武将）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。", "exZh": "", "type": "BIO" },
-    { "id": 40012, "zh": "君主卡模板（谋士）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。", "exZh": "", "type": "BIO" },
-    { "id": 40013, "zh": "君主卡模板（辅助）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。", "exZh": "", "type": "BIO" },
-    { "id": 40014, "zh": "君主卡模板（护卫）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。", "exZh": "", "type": "BIO" },
-    { "id": 11001, "zh": "黄巾力士", "exZh": "", "type": "NAME" },
-    { "id": 11002, "zh": "黄巾术士", "exZh": "", "type": "NAME" },
-    { "id": 11003, "zh": "黄巾渠帅", "exZh": "", "type": "NAME" },
-    { "id": 12001, "zh": "桃园结义·破黄巾", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 13001, "zh": "涿郡誓师", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13002, "zh": "大兴山破敌", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13003, "zh": "青州解围", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 11004, "zh": "西凉铁骑", "exZh": "", "type": "NAME" },
-    { "id": 11005, "zh": "西凉盾卫", "exZh": "", "type": "NAME" },
-    { "id": 12002, "zh": "讨董卓·虎牢关", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 13004, "zh": "汜水关", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13005, "zh": "虎牢关前", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13006, "zh": "三英战吕布", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 14001, "zh": "常驻招募", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 11006, "zh": "袁军步卒", "exZh": "", "type": "NAME" },
-    { "id": 11007, "zh": "袁军术士", "exZh": "", "type": "NAME" },
-    { "id": 11008, "zh": "河北枪兵", "exZh": "", "type": "NAME" },
-    { "id": 11009, "zh": "河北重甲", "exZh": "", "type": "NAME" },
-    { "id": 11010, "zh": "河北谋士", "exZh": "", "type": "NAME" },
-    { "id": 12003, "zh": "群雄割据", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12004, "zh": "官渡之战", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 13007, "zh": "徐州援战", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13008, "zh": "淮南讨逆", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13009, "zh": "下邳之围", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13010, "zh": "白马之围", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13011, "zh": "延津渡口", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13012, "zh": "官渡决战", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 20042, "zh": "结阵冲锋", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20043, "zh": "符咒", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20044, "zh": "长枪贯阵", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20045, "zh": "坚甲", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 20046, "zh": "火计", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30042, "zh": "对敌方最前排造成 140% 攻击的物理伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30043, "zh": "对敌方全体造成 90% 攻击的法术伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30044, "zh": "对单体寻敌所在的一路敌人造成 160% 攻击的物理伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30045, "zh": "恢复自身 12% 最大生命并驱散一个减益。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 30046, "zh": "对敌方全体造成 120% 攻击的法术伤害。", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 15001, "zh": "关羽：黄巾四起，涿郡告急。主公愿举义兵，云长愿随左右。\n张飞：俺早把蛇矛磨亮了！贼兵就在前头，打就是了！\n主公：先破涿郡之贼，再图天下。出兵！", "exZh": "", "type": "PLOT" },
-    { "id": 15002, "zh": "关羽：青州之围已解，黄巾余党四散。\n张飞：痛快！听说董卓那厮进了洛阳，作威作福。\n主公：诸侯正在会盟，我们也去讨个公道。", "exZh": "", "type": "PLOT" },
-    { "id": 15003, "zh": "曹操：十八路诸侯会盟讨董，汜水关便是第一道关口。\n关羽：关上守将骁勇，不可轻敌。\n主公：先探虚实，稳扎稳打。", "exZh": "", "type": "PLOT" },
-    { "id": 15004, "zh": "张飞：前面那个骑赤兔、使方天画戟的，就是吕布？\n关羽：此人勇冠三军，单打独斗怕是难胜。\n主公：若打不过，便先回去把武将练强，再来会他。", "exZh": "", "type": "PLOT" },
-    { "id": 15005, "zh": "吕布：今日暂且退去，来日再分高下！\n张飞：哼，跑得倒快！\n主公：董卓失了虎牢，诸侯却各怀心思，天下要乱了。", "exZh": "", "type": "PLOT" },
-    { "id": 15006, "zh": "赵云：徐州告急，陶谦遣使求援。\n主公：救人如救火，即刻发兵。", "exZh": "", "type": "PLOT" },
-    { "id": 15007, "zh": "吕布：想不到我吕奉先，竟困死在这下邳城中。\n主公：下邳已定。北方袁绍拥兵数十万，下一战在官渡。", "exZh": "", "type": "PLOT" },
-    { "id": 15008, "zh": "曹操：袁绍大军压境，先解白马之围。\n夏侯惇：河北兵马披着重甲，刀砍上去火星直冒。\n主公：记下了。刀剑不入，便以谋略破之。", "exZh": "", "type": "PLOT" },
-    { "id": 15009, "zh": "司马懿：袁军重甲在前，硬拼只会白白折损兵力。\n诸葛亮：以火攻、以计取，方能以少胜多。\n主公：多带谋士与辅助上阵——官渡，决战！", "exZh": "", "type": "PLOT" },
-    { "id": 15010, "zh": "曹操：官渡一战，北方大势已定。\n主公：天下之争，才刚刚开始。", "exZh": "", "type": "PLOT" },
-    { "id": 16001, "zh": "通关「涿郡誓师」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16002, "zh": "通关「青州解围」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16003, "zh": "君主升到 5 级（武将页升级）", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16004, "zh": "在「商店」招募 1 次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16005, "zh": "上阵 3 名角色（阵容页布阵）", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16006, "zh": "通关「虎牢关前」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16007, "zh": "领取 1 次挂机收益", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16008, "zh": "君主升到 20 级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16009, "zh": "通关「三英战吕布」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16010, "zh": "扫荡任意关卡 1 次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16011, "zh": "累计招募 10 次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16012, "zh": "通关「下邳之围」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16013, "zh": "上阵 6 名角色", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16014, "zh": "战力达到 250 万", "exZh": "", "type": "TASK_DESC" },
-    { "id": 16015, "zh": "通关「官渡决战」", "exZh": "", "type": "TASK_DESC" },
-    { "id": 17001, "zh": "初入乱世", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17002, "zh": "挂机", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17003, "zh": "武将升级", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17004, "zh": "招募", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17005, "zh": "扫荡", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17006, "zh": "快速挂机", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 17101, "zh": "黄巾四起，天下将乱。点击第一关「涿郡誓师」开始征程。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 17102, "zh": "离线也有收益，最多累计 12 小时，在关卡页底部领取。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 17103, "zh": "花银两提升武将等级；君主卡升级，君主也一起变强。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 17104, "zh": "在商店招募新武将：十连必出 ★5，抽满保底必出 ★6。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 17105, "zh": "已通关的关卡可以一键扫荡，不用再打一遍。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 17106, "zh": "立即拿到 4 小时挂机收益，每天 3 次免费。", "exZh": "", "type": "GUIDE_DESC" },
-    { "id": 18001, "zh": "演武场·初级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18002, "zh": "演武场·中级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18003, "zh": "演武场·高级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18004, "zh": "铸币窟·初级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18005, "zh": "铸币窟·中级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18006, "zh": "铸币窟·高级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18007, "zh": "锻造谷·初级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18008, "zh": "锻造谷·中级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18009, "zh": "锻造谷·高级", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18011, "zh": "通关演武场初级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18012, "zh": "通关演武场中级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18013, "zh": "通关演武场高级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18014, "zh": "通关铸币窟初级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18015, "zh": "通关铸币窟中级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18016, "zh": "通关铸币窟高级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18017, "zh": "通关锻造谷初级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18018, "zh": "通关锻造谷中级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18019, "zh": "通关锻造谷高级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18101, "zh": "试炼塔·第1层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18102, "zh": "试炼塔·第2层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18103, "zh": "试炼塔·第3层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18104, "zh": "试炼塔·第4层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18105, "zh": "试炼塔·第5层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18106, "zh": "试炼塔·第6层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18107, "zh": "试炼塔·第7层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18108, "zh": "试炼塔·第8层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18109, "zh": "试炼塔·第9层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18110, "zh": "试炼塔·第10层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18111, "zh": "试炼塔·第11层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18112, "zh": "试炼塔·第12层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18113, "zh": "试炼塔·第13层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18114, "zh": "试炼塔·第14层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18115, "zh": "试炼塔·第15层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18116, "zh": "试炼塔·第16层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18117, "zh": "试炼塔·第17层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18118, "zh": "试炼塔·第18层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18119, "zh": "试炼塔·第19层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18120, "zh": "试炼塔·第20层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18121, "zh": "试炼塔·第21层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18122, "zh": "试炼塔·第22层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18123, "zh": "试炼塔·第23层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18124, "zh": "试炼塔·第24层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18125, "zh": "试炼塔·第25层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18126, "zh": "试炼塔·第26层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18127, "zh": "试炼塔·第27层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18128, "zh": "试炼塔·第28层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18129, "zh": "试炼塔·第29层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18130, "zh": "试炼塔·第30层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18131, "zh": "试炼塔·第31层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18132, "zh": "试炼塔·第32层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18133, "zh": "试炼塔·第33层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18134, "zh": "试炼塔·第34层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18135, "zh": "试炼塔·第35层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18136, "zh": "试炼塔·第36层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18137, "zh": "试炼塔·第37层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18138, "zh": "试炼塔·第38层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18139, "zh": "试炼塔·第39层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18140, "zh": "试炼塔·第40层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18141, "zh": "试炼塔·第41层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18142, "zh": "试炼塔·第42层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18143, "zh": "试炼塔·第43层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18144, "zh": "试炼塔·第44层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18145, "zh": "试炼塔·第45层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18146, "zh": "试炼塔·第46层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18147, "zh": "试炼塔·第47层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18148, "zh": "试炼塔·第48层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18149, "zh": "试炼塔·第49层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18150, "zh": "试炼塔·第50层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18151, "zh": "试炼塔·第51层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18152, "zh": "试炼塔·第52层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18153, "zh": "试炼塔·第53层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18154, "zh": "试炼塔·第54层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18155, "zh": "试炼塔·第55层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18156, "zh": "试炼塔·第56层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18157, "zh": "试炼塔·第57层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18158, "zh": "试炼塔·第58层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18159, "zh": "试炼塔·第59层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18160, "zh": "试炼塔·第60层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18161, "zh": "试炼塔·第61层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18162, "zh": "试炼塔·第62层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18163, "zh": "试炼塔·第63层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18164, "zh": "试炼塔·第64层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18165, "zh": "试炼塔·第65层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18166, "zh": "试炼塔·第66层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18167, "zh": "试炼塔·第67层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18168, "zh": "试炼塔·第68层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18169, "zh": "试炼塔·第69层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18170, "zh": "试炼塔·第70层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18171, "zh": "试炼塔·第71层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18172, "zh": "试炼塔·第72层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18173, "zh": "试炼塔·第73层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18174, "zh": "试炼塔·第74层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18175, "zh": "试炼塔·第75层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18176, "zh": "试炼塔·第76层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18177, "zh": "试炼塔·第77层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18178, "zh": "试炼塔·第78层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18179, "zh": "试炼塔·第79层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18180, "zh": "试炼塔·第80层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18181, "zh": "试炼塔·第81层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18182, "zh": "试炼塔·第82层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18183, "zh": "试炼塔·第83层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18184, "zh": "试炼塔·第84层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18185, "zh": "试炼塔·第85层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18186, "zh": "试炼塔·第86层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18187, "zh": "试炼塔·第87层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18188, "zh": "试炼塔·第88层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18189, "zh": "试炼塔·第89层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18190, "zh": "试炼塔·第90层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18191, "zh": "试炼塔·第91层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18192, "zh": "试炼塔·第92层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18193, "zh": "试炼塔·第93层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18194, "zh": "试炼塔·第94层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18195, "zh": "试炼塔·第95层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18196, "zh": "试炼塔·第96层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18197, "zh": "试炼塔·第97层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18198, "zh": "试炼塔·第98层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18199, "zh": "试炼塔·第99层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18200, "zh": "试炼塔·第100层", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18301, "zh": "赤兔魔将", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18302, "zh": "宛城怨魂", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18303, "zh": "虎牢战神", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 18311, "zh": "每周三次世界Boss", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18312, "zh": "按全服伤害排名", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18313, "zh": "挑战虎牢战神", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18401, "zh": "每日通关3关", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18402, "zh": "领取1次挂机收益", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18403, "zh": "扫荡1次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18404, "zh": "招募1次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18405, "zh": "君主升级1次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18406, "zh": "上阵1名武将", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18407, "zh": "战力提升1万", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18408, "zh": "通关涿郡誓师", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18409, "zh": "扫荡3次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18410, "zh": "领取3次挂机", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18421, "zh": "活跃宝箱·一", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18422, "zh": "活跃宝箱·二", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18423, "zh": "活跃宝箱·三", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18424, "zh": "活跃宝箱·四", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18425, "zh": "活跃宝箱·五", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18431, "zh": "初露锋芒", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18432, "zh": "小试牛刀", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18433, "zh": "声名鹊起", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18434, "zh": "战力初成", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18435, "zh": "威震一方", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18436, "zh": "首战告捷", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18437, "zh": "过关斩将", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18438, "zh": "所向披靡", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18439, "zh": "独当一面", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18440, "zh": "扫荡千军", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18441, "zh": "招募新秀", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18442, "zh": "十连之运", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18443, "zh": "百抽豪杰", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18444, "zh": "三人成队", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18445, "zh": "六骑齐出", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18446, "zh": "雄兵百万", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18447, "zh": "挂机初体验", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18448, "zh": "挂机达人", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18449, "zh": "挂机宗师", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18450, "zh": "巅峰战力", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18451, "zh": "达成成就：初露锋芒", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18452, "zh": "达成成就：小试牛刀", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18453, "zh": "达成成就：声名鹊起", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18454, "zh": "达成成就：战力初成", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18455, "zh": "达成成就：威震一方", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18456, "zh": "达成成就：首战告捷", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18457, "zh": "达成成就：过关斩将", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18458, "zh": "达成成就：所向披靡", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18459, "zh": "达成成就：独当一面", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18460, "zh": "达成成就：扫荡千军", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18461, "zh": "达成成就：招募新秀", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18462, "zh": "达成成就：十连之运", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18463, "zh": "达成成就：百抽豪杰", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18464, "zh": "达成成就：三人成队", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18465, "zh": "达成成就：六骑齐出", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18466, "zh": "达成成就：雄兵百万", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18467, "zh": "达成成就：挂机初体验", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18468, "zh": "达成成就：挂机达人", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18469, "zh": "达成成就：挂机宗师", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18470, "zh": "达成成就：巅峰战力", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18471, "zh": "首日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18472, "zh": "次日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18473, "zh": "三日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18474, "zh": "四日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18475, "zh": "五日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18476, "zh": "六日签到", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18477, "zh": "七日大奖", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18481, "zh": "组建队伍", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18482, "zh": "初战告捷", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18483, "zh": "君主十级", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18484, "zh": "招募十次", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18485, "zh": "通关虎牢", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18486, "zh": "战力五十万", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18487, "zh": "通关青州", "exZh": "", "type": "GACHA_NAME" },
-    { "id": 18491, "zh": "七日目标：组建队伍", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18492, "zh": "七日目标：初战告捷", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18493, "zh": "七日目标：君主十级", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18494, "zh": "七日目标：招募十次", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18495, "zh": "七日目标：通关虎牢", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18496, "zh": "七日目标：战力五十万", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18497, "zh": "七日目标：通关青州", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18501, "zh": "擂台", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18502, "zh": "每日五场，赛季七天", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18511, "zh": "赛季结算", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18512, "zh": "擂台赛季奖励已发放", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18513, "zh": "排行结算", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18514, "zh": "排行榜奖励已发放", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18515, "zh": "系统公告", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18516, "zh": "请查看最新公告", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18521, "zh": "战力榜", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18522, "zh": "等级榜", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18523, "zh": "爬塔榜", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18524, "zh": "Boss伤害榜", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18601, "zh": "新手守卫", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18602, "zh": "精锐守卫", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18603, "zh": "悍将守卫", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18604, "zh": "名将守卫", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18605, "zh": "传奇守卫", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18606, "zh": "赛季前列奖励", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18607, "zh": "赛季中位奖励", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18608, "zh": "赛季参与奖励", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18701, "zh": "首充特惠·6元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18702, "zh": "元宝·6元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18703, "zh": "元宝·30元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18704, "zh": "元宝·98元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18705, "zh": "月卡·30元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18706, "zh": "超值礼包·10元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18707, "zh": "VIP1·98元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18708, "zh": "元宝·198元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18709, "zh": "元宝·328元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18710, "zh": "元宝·648元档", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18711, "zh": "七日补给包·12元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18712, "zh": "成长基金·入门", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18713, "zh": "成长基金·进阶", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18714, "zh": "限时礼包·初阶", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18715, "zh": "限时礼包·高阶", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18716, "zh": "VIP2·198元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18717, "zh": "VIP3·328元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18721, "zh": "每日签到", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18722, "zh": "每日登录领好礼", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18723, "zh": "累计充值", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18724, "zh": "充值达档领奖", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18725, "zh": "累充6元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18726, "zh": "累充30元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18727, "zh": "累充98元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18728, "zh": "累充198元", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18729, "zh": "元宝兑换", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18730, "zh": "消耗元宝换好礼", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18731, "zh": "兑换银两", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18732, "zh": "兑换元宝", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 18733, "zh": "兑换进阶礼", "exZh": "", "type": "FEATURE_NAME" },
-    { "id": 12005, "zh": "江东初定", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12006, "zh": "赤壁鏖兵", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12007, "zh": "入川之争", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12008, "zh": "汉中攻防", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12009, "zh": "襄樊之战", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 12010, "zh": "三国归晋", "exZh": "", "type": "CHAPTER_NAME" },
-    { "id": 13028, "zh": "江东初定·前哨", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13029, "zh": "江东初定·渡江", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13030, "zh": "江东初定·归心", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13031, "zh": "赤壁鏖兵·粮道", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13032, "zh": "赤壁鏖兵·火计", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13033, "zh": "赤壁鏖兵·连环", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13034, "zh": "入川之争·剑门", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13035, "zh": "入川之争·益州", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13036, "zh": "入川之争·定军", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13037, "zh": "汉中攻防·阳平", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13038, "zh": "汉中攻防·定军山", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13039, "zh": "汉中攻防·汉中", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13040, "zh": "襄樊之战·樊城", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13041, "zh": "襄樊之战·水淹", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13042, "zh": "襄樊之战·归途", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13043, "zh": "三国归晋·洛阳", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13044, "zh": "三国归晋·长安", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 13045, "zh": "三国归晋·归晋", "exZh": "", "type": "STAGE_NAME" },
-    { "id": 15019, "zh": "刘备：江东已定，当以仁德安民。\n孙权：此役之后，愿与先生共守江东。", "exZh": "", "type": "PLOT" },
-    { "id": 15020, "zh": "周瑜：赤壁天险，正可借火攻破敌。\n诸葛亮：连环计成，只待东风。", "exZh": "", "type": "PLOT" },
-    { "id": 15021, "zh": "刘备：入川取益州，方成大业。\n赵云：此关险峻，需诸位同心。", "exZh": "", "type": "PLOT" },
-    { "id": 15022, "zh": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请主公定夺。", "exZh": "", "type": "PLOT" },
-    { "id": 15023, "zh": "关羽：樊城之下，水势已成。\n司马懿：此役之后，天下将定。", "exZh": "", "type": "PLOT" },
-    { "id": 15024, "zh": "司马懿：大势已归于一统。\n君主：三国归晋，霸业方成。", "exZh": "", "type": "PLOT" },
-    { "id": 10011, "zh": "刘备", "exZh": "", "type": "NAME" },
-    { "id": 40015, "zh": "刘备，SHU阵营SUPPORT。宽额垂耳、眉目温厚、颌下三缕短须，神情仁厚而坚毅；素", "exZh": "", "type": "BIO" },
-    { "id": 10012, "zh": "孙权", "exZh": "", "type": "NAME" },
-    { "id": 40016, "zh": "孙权，WU阵营LORD。方脸浓眉、目光沉稳带威、短须；紫金冠配赤红王袍、腰悬", "exZh": "", "type": "BIO" },
-    { "id": 10013, "zh": "周瑜", "exZh": "", "type": "NAME" },
-    { "id": 40017, "zh": "周瑜，WU阵营STRATEGIST。面如冠玉、眉目俊朗带傲气、细须；白头纶巾、赤红火纹长", "exZh": "", "type": "BIO" },
-    { "id": 10014, "zh": "张辽", "exZh": "", "type": "NAME" },
-    { "id": 40018, "zh": "张辽，WEI阵营WARRIOR。颧骨高耸、眼神锐利如鹰、络腮短须；玄铁兽面甲、长戟横", "exZh": "", "type": "BIO" },
-    { "id": 10015, "zh": "徐晃", "exZh": "", "type": "NAME" },
-    { "id": 40019, "zh": "徐晃，WEI阵营WARRIOR。方脸阔口、浓眉直视、短须硬朗；厚重玄甲、双手持大斧，", "exZh": "", "type": "BIO" },
-    { "id": 10016, "zh": "许褚", "exZh": "", "type": "NAME" },
-    { "id": 40020, "zh": "许褚，WEI阵营GUARD。虎背熊腰、环眼暴突、络腮胡浓密；赤膊披皮甲、双手持大", "exZh": "", "type": "BIO" },
-    { "id": 10017, "zh": "典韦", "exZh": "", "type": "NAME" },
-    { "id": 40021, "zh": "典韦，WEI阵营GUARD。粗眉方脸、目光凶狠、短须如铁；双戟交叉背负、獠牙头盔", "exZh": "", "type": "BIO" },
-    { "id": 10018, "zh": "郭嘉", "exZh": "", "type": "NAME" },
-    { "id": 40022, "zh": "郭嘉，WEI阵营STRATEGIST。清瘦苍白、细长凤目、浅须，病弱却目光如炬；青灰宽袍、", "exZh": "", "type": "BIO" },
-    { "id": 10019, "zh": "荀彧", "exZh": "", "type": "NAME" },
-    { "id": 40023, "zh": "荀彧，WEI阵营STRATEGIST。面白清俊、眉目温润、三缕长须；月白官袍、玉冠束发、手", "exZh": "", "type": "BIO" },
-    { "id": 10020, "zh": "贾诩", "exZh": "", "type": "NAME" },
-    { "id": 40024, "zh": "贾诩，WEI阵营STRATEGIST。瘦长脸、细目微眯、鼠须稀疏；深灰宽袍、双手拢袖，神色", "exZh": "", "type": "BIO" },
-    { "id": 10021, "zh": "马超", "exZh": "", "type": "NAME" },
-    { "id": 40025, "zh": "马超，SHU阵营WARRIOR。白净英武、剑眉虎目、少年英气；银白铠甲配狮盔、长枪在", "exZh": "", "type": "BIO" },
-    { "id": 10022, "zh": "黄忠", "exZh": "", "type": "NAME" },
-    { "id": 40026, "zh": "黄忠，SHU阵营WARRIOR。苍脸白须、眉目锐利不减当年；褐甲、雕花长弓、箭囊斜挎", "exZh": "", "type": "BIO" },
-    { "id": 10023, "zh": "姜维", "exZh": "", "type": "NAME" },
-    { "id": 40027, "zh": "姜维，SHU阵营STRATEGIST。清俊坚毅、目光执着、细须；青绿战袍、银枪与兵法竹简并", "exZh": "", "type": "BIO" },
-    { "id": 10024, "zh": "魏延", "exZh": "", "type": "NAME" },
-    { "id": 40028, "zh": "魏延，SHU阵营WARRIOR。高额骨、眉飞入鬓、眼光桀骜；赤红战甲、大刀扛肩，反骨", "exZh": "", "type": "BIO" },
-    { "id": 10025, "zh": "陆逊", "exZh": "", "type": "NAME" },
-    { "id": 40029, "zh": "陆逊，WU阵营STRATEGIST。白面清秀、眉目沉静、无须少年相；月白儒袍、手持火扇，", "exZh": "", "type": "BIO" },
-    { "id": 10026, "zh": "吕蒙", "exZh": "", "type": "NAME" },
-    { "id": 40030, "zh": "吕蒙，WU阵营WARRIOR。方脸浓眉、目光果决、短须；青黑水军甲、手持长刀，士别", "exZh": "", "type": "BIO" },
-    { "id": 10027, "zh": "甘宁", "exZh": "", "type": "NAME" },
-    { "id": 40031, "zh": "甘宁，WU阵营WARRIOR。粗犷英武、环眼带笑、络腮胡；银铃战甲、腰悬铃铛、手持", "exZh": "", "type": "BIO" },
-    { "id": 10028, "zh": "太史慈", "exZh": "", "type": "NAME" },
-    { "id": 40032, "zh": "太史慈，WU阵营WARRIOR。方脸浓须、目光刚烈、眉宇豪迈；青绿战甲、双戟、弓箭齐", "exZh": "", "type": "BIO" },
-    { "id": 10029, "zh": "甄姬", "exZh": "", "type": "NAME" },
-    { "id": 40033, "zh": "甄姬，WEI阵营SUPPORT。鹅蛋脸、柳叶眉、目若秋水、樱桃小口；粉白广袖仙裙、长", "exZh": "", "type": "BIO" },
-    { "id": 10030, "zh": "蔡文姬", "exZh": "", "type": "NAME" },
-    { "id": 40034, "zh": "蔡文姬，WEI阵营SUPPORT。清秀温婉、眉目含愁、乌发垂肩；素青长裙、怀抱古琴，才", "exZh": "", "type": "BIO" },
-    { "id": 10031, "zh": "大乔", "exZh": "", "type": "NAME" },
-    { "id": 40035, "zh": "大乔，WU阵营SUPPORT。鹅蛋脸、明眸善睐、发髻高挽簪金凤；粉色广袖长裙、手持", "exZh": "", "type": "BIO" },
-    { "id": 10032, "zh": "小乔", "exZh": "", "type": "NAME" },
-    { "id": 40036, "zh": "小乔，WU阵营SUPPORT。瓜子脸、灵动大眼、双丫髻系红绳；浅紫短襦长裙、手执花", "exZh": "", "type": "BIO" },
-    { "id": 10033, "zh": "黄盖", "exZh": "", "type": "NAME" },
-    { "id": 40037, "zh": "黄盖，WU阵营WARRIOR。赤脸白须、眉目刚烈、体格魁梧；赤红旧甲、藤牌与大刀，", "exZh": "", "type": "BIO" },
-    { "id": 10034, "zh": "程普", "exZh": "", "type": "NAME" },
-    { "id": 40038, "zh": "程普，WU阵营WARRIOR。宽脸黑须、目光沉稳、老成持重；青灰重甲、长矛与盾，江", "exZh": "", "type": "BIO" },
-    { "id": 10035, "zh": "韩当", "exZh": "", "type": "NAME" },
-    { "id": 40039, "zh": "韩当，WU阵营WARRIOR。瘦长脸、浓眉细目、短须；青黑皮甲、长弓与弯刀，骑射老", "exZh": "", "type": "BIO" },
-    { "id": 10036, "zh": "张郃", "exZh": "", "type": "NAME" },
-    { "id": 40040, "zh": "张郃，WEI阵营WARRIOR。长脸细目、神情机敏、短须；银灰轻甲、长枪，善于变化。", "exZh": "", "type": "BIO" },
-    { "id": 10037, "zh": "夏侯渊", "exZh": "", "type": "NAME" },
-    { "id": 40041, "zh": "夏侯渊，WEI阵营WARRIOR。方脸浓眉、眼神锐利、短须；金铜轻甲、长刀，疾行将军。", "exZh": "", "type": "BIO" },
-    { "id": 10038, "zh": "曹仁", "exZh": "", "type": "NAME" },
-    { "id": 40042, "zh": "曹仁，WEI阵营GUARD。宽脸方颐、目光沉稳厚重、短须；玄铁巨盾与重甲，固守之", "exZh": "", "type": "BIO" },
-    { "id": 10039, "zh": "于禁", "exZh": "", "type": "NAME" },
-    { "id": 40043, "zh": "于禁，WEI阵营GUARD。长脸严肃、眉目冷峻、细须；青黑重甲、大刀，治军严整。", "exZh": "", "type": "BIO" },
-    { "id": 10040, "zh": "庞统", "exZh": "", "type": "NAME" },
-    { "id": 40044, "zh": "庞统，SHU阵营STRATEGIST。浓眉掀鼻、面色黝黑、颧骨高耸、短须；青灰宽袍、手执连", "exZh": "", "type": "BIO" },
-    { "id": 20047, "zh": "仁德", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30047, "zh": "为全体友军恢复生命并施加护盾", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20048, "zh": "桃园结义", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30048, "zh": "开场为全体友军提升攻击与防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20049, "zh": "制衡", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30049, "zh": "对敌方全体造成法术伤害并降低其攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20050, "zh": "江东霸业", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30050, "zh": "为全体友军提升攻击力", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20051, "zh": "火烧赤壁", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30051, "zh": "对敌方全体造成大量法术伤害并附加灼烧", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20052, "zh": "雅量", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30052, "zh": "开场提升全体友军速度", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20053, "zh": "突袭", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30053, "zh": "对敌方最前排造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20054, "zh": "威震逍遥", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30054, "zh": "开场提升自身攻击并嘲讽敌方", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20055, "zh": "斧钺", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30055, "zh": "对敌方单体造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20056, "zh": "严整", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30056, "zh": "为全体友军提升防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20057, "zh": "裸衣", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30057, "zh": "对敌方全体造成物理伤害并降低其防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20058, "zh": "虎痴", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30058, "zh": "自身生命低于阈值时提升攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20059, "zh": "恶来", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30059, "zh": "对敌方最前排造成物理伤害并破甲", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20060, "zh": "死战", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30060, "zh": "为生命最低的友军承担伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20061, "zh": "十胜十败", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30061, "zh": "降低敌方全体攻击并造成法术伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20062, "zh": "遗计", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30062, "zh": "友军阵亡时提升全体攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20063, "zh": "王佐", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30063, "zh": "为全体友军提升攻击与防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20064, "zh": "驱虎吞狼", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30064, "zh": "对敌方全体施加混乱与伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20065, "zh": "乱武", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30065, "zh": "对敌方随机目标造成多次法术伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20066, "zh": "毒计", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30066, "zh": "降低敌方全体速度", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20067, "zh": "锦马超", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30067, "zh": "对敌方一路造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20068, "zh": "铁骑", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30068, "zh": "开场提升自身速度", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20069, "zh": "百步穿杨", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30069, "zh": "对敌方最虚弱目标造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20070, "zh": "老当益壮", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30070, "zh": "血量越低攻击越高", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20071, "zh": "继志", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30071, "zh": "为全体友军提升攻击并恢复生命", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20072, "zh": "九伐", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30072, "zh": "对敌方全体造成多段物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20073, "zh": "子午谷", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30073, "zh": "对敌方后排造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20074, "zh": "反骨", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30074, "zh": "自身攻击提升但防御下降", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20075, "zh": "夷陵火", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30075, "zh": "对敌方全体造成法术伤害并附加持续灼烧", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20076, "zh": "儒帅", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30076, "zh": "提升全体友军防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20077, "zh": "士别三日", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30077, "zh": "对敌方单体造成高额物理伤害并破甲", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20078, "zh": "白衣渡江", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30078, "zh": "对敌方后排造成突袭伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20079, "zh": "锦帆", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30079, "zh": "对敌方全体造成物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20080, "zh": "百骑劫营", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30080, "zh": "对敌方后排造成多段伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20081, "zh": "神射", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30081, "zh": "对敌方单体造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20082, "zh": "北海", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30082, "zh": "开场提升自身攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20083, "zh": "洛神", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30083, "zh": "为生命最低的友军恢复大量生命", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20084, "zh": "倾国", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30084, "zh": "降低敌方全体攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20085, "zh": "胡笳", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30085, "zh": "为全体友军恢复生命并解除减益", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20086, "zh": "悲愤", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30086, "zh": "对敌方全体造成法术伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20087, "zh": "国色", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30087, "zh": "为全体友军恢复生命并提升速度", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20088, "zh": "流离", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30088, "zh": "为生命最低友军施加护盾", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20089, "zh": "天香", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30089, "zh": "对敌方全体造成法术伤害并降低其防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20090, "zh": "铜雀", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30090, "zh": "为全体友军提升攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20091, "zh": "苦肉", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30091, "zh": "牺牲自身生命对敌方全体造成伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20092, "zh": "诈降", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30092, "zh": "降低敌方全体攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20093, "zh": "破阵", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30093, "zh": "对敌方前排造成物理伤害并破甲", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20094, "zh": "三世", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30094, "zh": "为全体友军提升防御", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20095, "zh": "骑射", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30095, "zh": "对敌方随机目标造成物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20096, "zh": "江表", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30096, "zh": "开场提升全体友军速度", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20097, "zh": "巧变", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30097, "zh": "对敌方一路造成物理伤害并位移", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20098, "zh": "督厉", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30098, "zh": "提升全体友军攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20099, "zh": "神速", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30099, "zh": "对敌方后排造成高额物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20100, "zh": "疾行", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30100, "zh": "提升自身速度并攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20101, "zh": "守御", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30101, "zh": "为全体友军施加大量护盾", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20102, "zh": "八门", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30102, "zh": "降低敌方全体伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20103, "zh": "严整", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30103, "zh": "为全体友军提升防御并反击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20104, "zh": "七军", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30104, "zh": "对敌方全体造成物理伤害", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20105, "zh": "连环", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30105, "zh": "对敌方全体造成法术伤害并使其相连", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 20106, "zh": "凤雏", "exZh": "", "type": "SKILL_NAME" },
-    { "id": 30106, "zh": "开场提升全体友军攻击", "exZh": "", "type": "SKILL_DESC" },
-    { "id": 50015, "zh": "仁德·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60015, "zh": "为全体友军恢复生命并施加护盾（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50016, "zh": "桃园结义·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60016, "zh": "开场为全体友军提升攻击与防御（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50017, "zh": "制衡·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60017, "zh": "对敌方全体造成法术伤害并降低其攻击（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50018, "zh": "江东霸业·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60018, "zh": "为全体友军提升攻击力（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50019, "zh": "火烧赤壁·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60019, "zh": "对敌方全体造成大量法术伤害并附加灼烧（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50020, "zh": "雅量·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60020, "zh": "开场提升全体友军速度（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50021, "zh": "突袭·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60021, "zh": "对敌方最前排造成高额物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50022, "zh": "威震逍遥·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60022, "zh": "开场提升自身攻击并嘲讽敌方（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50023, "zh": "斧钺·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60023, "zh": "对敌方单体造成高额物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50024, "zh": "严整·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60024, "zh": "为全体友军提升防御（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50025, "zh": "裸衣·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60025, "zh": "对敌方全体造成物理伤害并降低其防御（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50026, "zh": "虎痴·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60026, "zh": "自身生命低于阈值时提升攻击（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50027, "zh": "恶来·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60027, "zh": "对敌方最前排造成物理伤害并破甲（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50028, "zh": "死战·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60028, "zh": "为生命最低的友军承担伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50029, "zh": "十胜十败·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60029, "zh": "降低敌方全体攻击并造成法术伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50030, "zh": "遗计·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60030, "zh": "友军阵亡时提升全体攻击（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50031, "zh": "王佐·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60031, "zh": "为全体友军提升攻击与防御（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50032, "zh": "驱虎吞狼·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60032, "zh": "对敌方全体施加混乱与伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50033, "zh": "乱武·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60033, "zh": "对敌方随机目标造成多次法术伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50034, "zh": "毒计·减益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60034, "zh": "降低敌方全体速度（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50035, "zh": "锦马超·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60035, "zh": "对敌方一路造成高额物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50036, "zh": "铁骑·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60036, "zh": "开场提升自身速度（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50037, "zh": "百步穿杨·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60037, "zh": "对敌方最虚弱目标造成高额物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50038, "zh": "老当益壮·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60038, "zh": "血量越低攻击越高（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50039, "zh": "继志·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60039, "zh": "为全体友军提升攻击并恢复生命（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50040, "zh": "九伐·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60040, "zh": "对敌方全体造成多段物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50041, "zh": "子午谷·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60041, "zh": "对敌方后排造成高额物理伤害（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50042, "zh": "反骨·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60042, "zh": "自身攻击提升但防御下降（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50043, "zh": "夷陵火·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60043, "zh": "对敌方全体造成法术伤害并附加持续灼烧（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 50044, "zh": "儒帅·增益", "exZh": "", "type": "BUFF_NAME" },
-    { "id": 60044, "zh": "提升全体友军防御（持续2回合）", "exZh": "", "type": "BUFF_DESC" },
-    { "id": 18801, "zh": "VIP1：经验加成5%", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18802, "zh": "VIP2：经验加成10%", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18803, "zh": "VIP3：经验加成15%", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18804, "zh": "月卡每日领100元宝", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18805, "zh": "周卡每日领50元宝", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18806, "zh": "基金入门档奖励说明", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18807, "zh": "基金进阶档奖励说明", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18808, "zh": "首充6元得双倍元宝", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18809, "zh": "限时礼包超值奖励", "exZh": "", "type": "TASK_DESC" },
-    { "id": 18810, "zh": "充值档位元宝说明", "exZh": "", "type": "TASK_DESC" },
-    { "id": 15025, "zh": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请主公定夺。", "exZh": "", "type": "PLOT" },
-    { "id": 15026, "zh": "诸葛亮：汉中已定，便可图取襄樊。\n刘备：全军听令，整装出发。", "exZh": "", "type": "PLOT" },
-    { "id": 15027, "zh": "关羽：樊城之下，水势已成。\n关平：父帅，魏军援兵已至。", "exZh": "", "type": "PLOT" },
-    { "id": 15028, "zh": "司马懿：水淹七军，关羽势不可挡。\n曹操：暂避锋芒，再图后计。", "exZh": "", "type": "PLOT" },
-    { "id": 15029, "zh": "司马懿：天下大势，将归于一统。\n曹丕：洛阳已定，可 继承 大业。", "exZh": "", "type": "PLOT" },
-    { "id": 15030, "zh": "君主：三国归晋，霸业方成。\n诸葛亮：此役之后，天下太平。", "exZh": "", "type": "PLOT" },
-    { "id": 18901, "zh": "关羽碎片", "exZh": "", "type": "NAME" },
-    { "id": 18902, "zh": "张飞碎片", "exZh": "", "type": "NAME" },
-    { "id": 18903, "zh": "赵云碎片", "exZh": "", "type": "NAME" },
-    { "id": 18904, "zh": "诸葛亮碎片", "exZh": "", "type": "NAME" },
-    { "id": 18905, "zh": "曹操碎片", "exZh": "", "type": "NAME" },
-    { "id": 18906, "zh": "夏侯惇碎片", "exZh": "", "type": "NAME" },
-    { "id": 18907, "zh": "司马懿碎片", "exZh": "", "type": "NAME" },
-    { "id": 18908, "zh": "吕布碎片", "exZh": "", "type": "NAME" },
-    { "id": 18909, "zh": "貂蝉碎片", "exZh": "", "type": "NAME" },
-    { "id": 18910, "zh": "华佗碎片", "exZh": "", "type": "NAME" },
-    { "id": 18911, "zh": "刘备碎片", "exZh": "", "type": "NAME" },
-    { "id": 18912, "zh": "孙权碎片", "exZh": "", "type": "NAME" },
-    { "id": 18913, "zh": "周瑜碎片", "exZh": "", "type": "NAME" },
-    { "id": 18914, "zh": "张辽碎片", "exZh": "", "type": "NAME" },
-    { "id": 18915, "zh": "徐晃碎片", "exZh": "", "type": "NAME" },
-    { "id": 18916, "zh": "许褚碎片", "exZh": "", "type": "NAME" },
-    { "id": 18917, "zh": "典韦碎片", "exZh": "", "type": "NAME" },
-    { "id": 18918, "zh": "郭嘉碎片", "exZh": "", "type": "NAME" },
-    { "id": 18919, "zh": "荀彧碎片", "exZh": "", "type": "NAME" },
-    { "id": 18920, "zh": "贾诩碎片", "exZh": "", "type": "NAME" },
-    { "id": 18921, "zh": "马超碎片", "exZh": "", "type": "NAME" },
-    { "id": 18922, "zh": "黄忠碎片", "exZh": "", "type": "NAME" },
-    { "id": 18923, "zh": "姜维碎片", "exZh": "", "type": "NAME" },
-    { "id": 18924, "zh": "魏延碎片", "exZh": "", "type": "NAME" },
-    { "id": 18925, "zh": "陆逊碎片", "exZh": "", "type": "NAME" },
-    { "id": 18926, "zh": "吕蒙碎片", "exZh": "", "type": "NAME" },
-    { "id": 18927, "zh": "甘宁碎片", "exZh": "", "type": "NAME" },
-    { "id": 18928, "zh": "太史慈碎片", "exZh": "", "type": "NAME" },
-    { "id": 18929, "zh": "甄姬碎片", "exZh": "", "type": "NAME" },
-    { "id": 18930, "zh": "蔡文姬碎片", "exZh": "", "type": "NAME" },
-    { "id": 18931, "zh": "大乔碎片", "exZh": "", "type": "NAME" },
-    { "id": 18932, "zh": "小乔碎片", "exZh": "", "type": "NAME" },
-    { "id": 18933, "zh": "黄盖碎片", "exZh": "", "type": "NAME" },
-    { "id": 18934, "zh": "程普碎片", "exZh": "", "type": "NAME" },
-    { "id": 18935, "zh": "韩当碎片", "exZh": "", "type": "NAME" },
-    { "id": 18936, "zh": "张郃碎片", "exZh": "", "type": "NAME" },
-    { "id": 18937, "zh": "夏侯渊碎片", "exZh": "", "type": "NAME" },
-    { "id": 18938, "zh": "曹仁碎片", "exZh": "", "type": "NAME" },
-    { "id": 18939, "zh": "于禁碎片", "exZh": "", "type": "NAME" },
-    { "id": 18940, "zh": "庞统碎片", "exZh": "", "type": "NAME" },
-    { "id": 18941, "zh": "突破石", "exZh": "", "type": "NAME" },
-    { "id": 18942, "zh": "强化石", "exZh": "", "type": "NAME" },
-    { "id": 18943, "zh": "头盔", "exZh": "", "type": "NAME" },
-    { "id": 18944, "zh": "玄铁套装", "exZh": "", "type": "NAME" }
+    {
+      "id": 10001,
+      "zh": "关羽",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10002,
+      "zh": "张飞",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10003,
+      "zh": "赵云",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10004,
+      "zh": "诸葛亮",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10005,
+      "zh": "曹操",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10006,
+      "zh": "夏侯惇",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10007,
+      "zh": "司马懿",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10008,
+      "zh": "吕布",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10009,
+      "zh": "貂蝉",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 10010,
+      "zh": "华佗",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 20001,
+      "zh": "青龙偃月",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20002,
+      "zh": "水淹七军",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20003,
+      "zh": "威震华夏",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20004,
+      "zh": "义绝",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20005,
+      "zh": "燕人咆哮",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20006,
+      "zh": "当阳桥",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20007,
+      "zh": "燕人胆气",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20008,
+      "zh": "万人敌",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20009,
+      "zh": "七进七出",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20010,
+      "zh": "银枪破阵",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20011,
+      "zh": "常胜",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20012,
+      "zh": "龙胆",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20013,
+      "zh": "八阵图",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20014,
+      "zh": "东风",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20015,
+      "zh": "卧龙",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20016,
+      "zh": "空城",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20017,
+      "zh": "乱世奸雄",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20018,
+      "zh": "挟天子",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20019,
+      "zh": "霸业",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20020,
+      "zh": "奸雄",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20021,
+      "zh": "据岳破军",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20022,
+      "zh": "刚烈",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20023,
+      "zh": "拔矢啖睛",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20024,
+      "zh": "铁壁",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20025,
+      "zh": "狼顾",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20026,
+      "zh": "冢虎",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20027,
+      "zh": "鹰视",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20028,
+      "zh": "隐忍",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20029,
+      "zh": "方天画戟",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20030,
+      "zh": "辕门射戟",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20031,
+      "zh": "飞将",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20032,
+      "zh": "虓虎",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20033,
+      "zh": "闭月",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20034,
+      "zh": "离间",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20035,
+      "zh": "倾国",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20036,
+      "zh": "舞姿",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20037,
+      "zh": "青囊术",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20038,
+      "zh": "麻沸散",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20039,
+      "zh": "神医",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20040,
+      "zh": "仁心",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20041,
+      "zh": "普通攻击",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 50001,
+      "zh": "护体",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50002,
+      "zh": "威慑",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50003,
+      "zh": "八阵",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50004,
+      "zh": "霸业",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50005,
+      "zh": "缄默",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50006,
+      "zh": "魅惑",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50007,
+      "zh": "刀锋",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50008,
+      "zh": "破军",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50009,
+      "zh": "疾风",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50010,
+      "zh": "铁壁",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50011,
+      "zh": "怒意",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50012,
+      "zh": "回春",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50013,
+      "zh": "暗流",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 50014,
+      "zh": "凝神",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 40001,
+      "zh": "陈寿《三国志·关羽传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40002,
+      "zh": "陈寿《三国志·张飞传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40003,
+      "zh": "陈寿《三国志·赵云传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40004,
+      "zh": "陈寿《三国志·诸葛亮传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40005,
+      "zh": "陈寿《三国志·武帝纪》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40006,
+      "zh": "陈寿《三国志·夏侯惇传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40007,
+      "zh": "陈寿《三国志·司马懿传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40008,
+      "zh": "陈寿《三国志·吕布传》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40009,
+      "zh": "《三国演义》第五十四回（演义人物）",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40010,
+      "zh": "陈寿《三国志·方技传·华佗》",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 30001,
+      "zh": "横扫敌方最前一排，造成攻击力 180% 的伤害，并使自身获得 2 回合防御提升。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30002,
+      "zh": "以水势淹没敌阵，造成攻击力 120% 的伤害，并降低敌方全体 20% 防御，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30003,
+      "zh": "开场时震慑敌军，自身攻击力提升 15%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30004,
+      "zh": "每次受到攻击后恢复最大生命 6%，并获得 3 回合防御提升。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30005,
+      "zh": "怒喝震慑敌方全体，造成攻击力 120% 的伤害并降低其攻击 20%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30006,
+      "zh": "据桥喝断，锁定敌方前排单体造成攻击力 200% 的伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30007,
+      "zh": "每回合开始时怒意上涌，自身攻击力提升 25%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30008,
+      "zh": "血量低于 25% 时暴怒，每场战斗仅触发一次，自身攻击力提升 25%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30009,
+      "zh": "冲阵直取敌方最虚弱者，造成攻击力 260% 的伤害，无视目标 20% 防御。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30010,
+      "zh": "一路贯穿，造成攻击力 190% 的伤害，并使自身速度提升，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30011,
+      "zh": "血量低于 30% 时激发常胜意志，每场战斗仅触发一次，自身攻击力提升 25%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30012,
+      "zh": "每次受到攻击后越战越勇，自身暴击率提升 5%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30013,
+      "zh": "结阵护友，全体友军获得攻击力 25%、防御 30% 的增益，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30014,
+      "zh": "借东风纵火，造成攻击力 150% 的法术伤害，并降低敌方全体 15% 攻击，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30015,
+      "zh": "开场时八阵自行运转，全体友军获得攻击力 25%、防御 30% 的增益。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30016,
+      "zh": "每当有友军阵亡，全体友军攻击力提升 15%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30017,
+      "zh": "以霸业压人，削减敌方全体 15% 当前生命，并使自身攻击提升 20%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30018,
+      "zh": "号令在身，造成攻击力 100% 的伤害并降低敌方全体 20% 攻击，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30019,
+      "zh": "每回合开始时整军备战，自身攻击力提升 20%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30020,
+      "zh": "血量低于 20% 时绝处求生，每场战斗仅触发一次，恢复最大生命 15%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30021,
+      "zh": "据险而守，横扫敌方最前一排造成攻击力 160% 的伤害，并使自身防御提升 20%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30022,
+      "zh": "以刚烈之气自愈，恢复最大生命 12% 并解除自身身上的减益效果。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30023,
+      "zh": "受到致命伤害时拔矢啖睛，以 1 点生命存活，每场战斗仅触发一次。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30024,
+      "zh": "开场时列阵铁壁，自身防御提升 20%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30025,
+      "zh": "一击使敌方全体沉默 2 回合，并受到攻击力 100% 的法术伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30026,
+      "zh": "蛰伏之气尽出，造成攻击力 130% 的法术伤害，并降低敌方全体 20% 防御，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30027,
+      "zh": "每回合开始时鹰视敌阵，敌方全体攻击力降低 15%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30028,
+      "zh": "血量低于 20% 时隐忍待发，每场战斗仅触发一次，全体友军攻击力提升 15%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30029,
+      "zh": "横扫千军，造成攻击力 240% 的伤害；若目标少于 3 人，伤害提升 30%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30030,
+      "zh": "辕门一箭直取敌方最虚弱者，造成攻击力 220% 的伤害，无视目标 15% 防御。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30031,
+      "zh": "开场时飞将临世，自身攻击力提升 25%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30032,
+      "zh": "每当有友军阵亡，暴怒提升自身攻击力 25%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30033,
+      "zh": "魅惑敌方全体，使其攻击力降低 25% 并有概率无法行动，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30034,
+      "zh": "离间敌将，敌方全体攻击力降低 20%、速度大幅下降，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30035,
+      "zh": "每回合开始时舞姿倾城，全体友军速度提升 20%，持续 2 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30036,
+      "zh": "每次受到攻击后借势闪避，自身速度提升 20%，持续 3 回合。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30037,
+      "zh": "为血量最低的友军恢复其最大生命 20%，并解除其身上的减益效果。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30038,
+      "zh": "以麻沸散麻倒全队，全体友军恢复最大生命 12%，持续到战斗结束。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30039,
+      "zh": "每回合开始时为血量最低的友军恢复最大生命 6%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30040,
+      "zh": "开场时以仁心护佑全军，全体友军最大生命提升 15%。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30041,
+      "zh": "引擎内置的默认出手，技能冷却未结束时使用。不占用任何技能槽。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 60001,
+      "zh": "防御提升 30%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60002,
+      "zh": "攻击力降低 20%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60003,
+      "zh": "攻击提升 25%、防御提升 30%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60004,
+      "zh": "攻击力提升 20%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60005,
+      "zh": "速度大幅下降，行动条积累变慢。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60006,
+      "zh": "攻击力降低 25%，并有概率无法行动。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60007,
+      "zh": "攻击力提升 15%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60008,
+      "zh": "防御降低 20%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60009,
+      "zh": "速度提升 20%，行动条积累更快。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60010,
+      "zh": "防御提升 20%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60011,
+      "zh": "攻击力提升 25%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60012,
+      "zh": "最大生命提升 15%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60013,
+      "zh": "攻击力降低 15%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 60014,
+      "zh": "暴击率提升 5%。",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 90001,
+      "zh": "君主·武将",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 90002,
+      "zh": "君主·谋士",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 90003,
+      "zh": "君主·辅助",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 90004,
+      "zh": "君主·护卫",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40011,
+      "zh": "君主卡模板（武将）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40012,
+      "zh": "君主卡模板（谋士）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40013,
+      "zh": "君主卡模板（辅助）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 40014,
+      "zh": "君主卡模板（护卫）：等级与职业实时取自链接的人物卡，不另存；无星级，以潜能点代替；4 个技能槽全部来自技能库，本模板不带技能。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 11001,
+      "zh": "黄巾力士",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11002,
+      "zh": "黄巾术士",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11003,
+      "zh": "黄巾渠帅",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 12001,
+      "zh": "桃园结义·破黄巾",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 13001,
+      "zh": "涿郡誓师",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13002,
+      "zh": "大兴山破敌",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13003,
+      "zh": "青州解围",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 11004,
+      "zh": "西凉铁骑",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11005,
+      "zh": "西凉盾卫",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 12002,
+      "zh": "讨董卓·虎牢关",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 13004,
+      "zh": "汜水关",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13005,
+      "zh": "虎牢关前",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13006,
+      "zh": "三英战吕布",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 14001,
+      "zh": "常驻招募",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 11006,
+      "zh": "袁军步卒",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11007,
+      "zh": "袁军术士",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11008,
+      "zh": "河北枪兵",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11009,
+      "zh": "河北重甲",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 11010,
+      "zh": "河北谋士",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 12003,
+      "zh": "群雄割据",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12004,
+      "zh": "官渡之战",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 13007,
+      "zh": "徐州援战",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13008,
+      "zh": "淮南讨逆",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13009,
+      "zh": "下邳之围",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13010,
+      "zh": "白马之围",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13011,
+      "zh": "延津渡口",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13012,
+      "zh": "官渡决战",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 20042,
+      "zh": "结阵冲锋",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20043,
+      "zh": "符咒",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20044,
+      "zh": "长枪贯阵",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20045,
+      "zh": "坚甲",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 20046,
+      "zh": "火计",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30042,
+      "zh": "对敌方最前排造成 140% 攻击的物理伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30043,
+      "zh": "对敌方全体造成 90% 攻击的法术伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30044,
+      "zh": "对单体寻敌所在的一路敌人造成 160% 攻击的物理伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30045,
+      "zh": "恢复自身 12% 最大生命并驱散一个减益。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 30046,
+      "zh": "对敌方全体造成 120% 攻击的法术伤害。",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 15001,
+      "zh": "关羽：黄巾四起，涿郡告急。主公愿举义兵，云长愿随左右。\n张飞：俺早把蛇矛磨亮了！贼兵就在前头，打就是了！\n主公：先破涿郡之贼，再图天下。出兵！",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15002,
+      "zh": "关羽：青州之围已解，黄巾余党四散。\n张飞：痛快！听说董卓那厮进了洛阳，作威作福。\n主公：诸侯正在会盟，我们也去讨个公道。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15003,
+      "zh": "曹操：十八路诸侯会盟讨董，汜水关便是第一道关口。\n关羽：关上守将骁勇，不可轻敌。\n主公：先探虚实，稳扎稳打。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15004,
+      "zh": "张飞：前面那个骑赤兔、使方天画戟的，就是吕布？\n关羽：此人勇冠三军，单打独斗怕是难胜。\n主公：若打不过，便先回去把武将练强，再来会他。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15005,
+      "zh": "吕布：今日暂且退去，来日再分高下！\n张飞：哼，跑得倒快！\n主公：董卓失了虎牢，诸侯却各怀心思，天下要乱了。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15006,
+      "zh": "赵云：徐州告急，陶谦遣使求援。\n主公：救人如救火，即刻发兵。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15007,
+      "zh": "吕布：想不到我吕奉先，竟困死在这下邳城中。\n主公：下邳已定。北方袁绍拥兵数十万，下一战在官渡。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15008,
+      "zh": "曹操：袁绍大军压境，先解白马之围。\n夏侯惇：河北兵马披着重甲，刀砍上去火星直冒。\n主公：记下了。刀剑不入，便以谋略破之。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15009,
+      "zh": "司马懿：袁军重甲在前，硬拼只会白白折损兵力。\n诸葛亮：以火攻、以计取，方能以少胜多。\n主公：多带谋士与辅助上阵——官渡，决战！",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15010,
+      "zh": "曹操：官渡一战，北方大势已定。\n主公：天下之争，才刚刚开始。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 16001,
+      "zh": "通关「涿郡誓师」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16002,
+      "zh": "通关「青州解围」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16003,
+      "zh": "君主升到 5 级（武将页升级）",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16004,
+      "zh": "在「商店」招募 1 次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16005,
+      "zh": "上阵 3 名角色（阵容页布阵）",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16006,
+      "zh": "通关「虎牢关前」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16007,
+      "zh": "领取 1 次挂机收益",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16008,
+      "zh": "君主升到 20 级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16009,
+      "zh": "通关「三英战吕布」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16010,
+      "zh": "扫荡任意关卡 1 次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16011,
+      "zh": "累计招募 10 次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16012,
+      "zh": "通关「下邳之围」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16013,
+      "zh": "上阵 6 名角色",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16014,
+      "zh": "战力达到 250 万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 16015,
+      "zh": "通关「官渡决战」",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 17001,
+      "zh": "初入乱世",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17002,
+      "zh": "挂机",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17003,
+      "zh": "武将升级",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17004,
+      "zh": "招募",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17005,
+      "zh": "扫荡",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17006,
+      "zh": "快速挂机",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 17101,
+      "zh": "黄巾四起，天下将乱。点击第一关「涿郡誓师」开始征程。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 17102,
+      "zh": "离线也有收益，最多累计 12 小时，在关卡页底部领取。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 17103,
+      "zh": "花银两提升武将等级；君主卡升级，君主也一起变强。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 17104,
+      "zh": "在商店招募新武将：十连必出 ★5，抽满保底必出 ★6。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 17105,
+      "zh": "已通关的关卡可以一键扫荡，不用再打一遍。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 17106,
+      "zh": "立即拿到 4 小时挂机收益，每天 3 次免费。",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 18001,
+      "zh": "演武场·初级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18002,
+      "zh": "演武场·中级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18003,
+      "zh": "演武场·高级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18004,
+      "zh": "铸币窟·初级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18005,
+      "zh": "铸币窟·中级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18006,
+      "zh": "铸币窟·高级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18007,
+      "zh": "锻造谷·初级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18008,
+      "zh": "锻造谷·中级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18009,
+      "zh": "锻造谷·高级",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18011,
+      "zh": "通关演武场初级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18012,
+      "zh": "通关演武场中级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18013,
+      "zh": "通关演武场高级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18014,
+      "zh": "通关铸币窟初级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18015,
+      "zh": "通关铸币窟中级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18016,
+      "zh": "通关铸币窟高级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18017,
+      "zh": "通关锻造谷初级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18018,
+      "zh": "通关锻造谷中级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18019,
+      "zh": "通关锻造谷高级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18101,
+      "zh": "试炼塔·第1层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18102,
+      "zh": "试炼塔·第2层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18103,
+      "zh": "试炼塔·第3层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18104,
+      "zh": "试炼塔·第4层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18105,
+      "zh": "试炼塔·第5层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18106,
+      "zh": "试炼塔·第6层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18107,
+      "zh": "试炼塔·第7层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18108,
+      "zh": "试炼塔·第8层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18109,
+      "zh": "试炼塔·第9层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18110,
+      "zh": "试炼塔·第10层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18111,
+      "zh": "试炼塔·第11层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18112,
+      "zh": "试炼塔·第12层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18113,
+      "zh": "试炼塔·第13层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18114,
+      "zh": "试炼塔·第14层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18115,
+      "zh": "试炼塔·第15层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18116,
+      "zh": "试炼塔·第16层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18117,
+      "zh": "试炼塔·第17层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18118,
+      "zh": "试炼塔·第18层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18119,
+      "zh": "试炼塔·第19层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18120,
+      "zh": "试炼塔·第20层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18121,
+      "zh": "试炼塔·第21层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18122,
+      "zh": "试炼塔·第22层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18123,
+      "zh": "试炼塔·第23层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18124,
+      "zh": "试炼塔·第24层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18125,
+      "zh": "试炼塔·第25层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18126,
+      "zh": "试炼塔·第26层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18127,
+      "zh": "试炼塔·第27层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18128,
+      "zh": "试炼塔·第28层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18129,
+      "zh": "试炼塔·第29层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18130,
+      "zh": "试炼塔·第30层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18131,
+      "zh": "试炼塔·第31层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18132,
+      "zh": "试炼塔·第32层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18133,
+      "zh": "试炼塔·第33层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18134,
+      "zh": "试炼塔·第34层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18135,
+      "zh": "试炼塔·第35层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18136,
+      "zh": "试炼塔·第36层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18137,
+      "zh": "试炼塔·第37层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18138,
+      "zh": "试炼塔·第38层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18139,
+      "zh": "试炼塔·第39层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18140,
+      "zh": "试炼塔·第40层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18141,
+      "zh": "试炼塔·第41层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18142,
+      "zh": "试炼塔·第42层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18143,
+      "zh": "试炼塔·第43层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18144,
+      "zh": "试炼塔·第44层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18145,
+      "zh": "试炼塔·第45层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18146,
+      "zh": "试炼塔·第46层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18147,
+      "zh": "试炼塔·第47层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18148,
+      "zh": "试炼塔·第48层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18149,
+      "zh": "试炼塔·第49层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18150,
+      "zh": "试炼塔·第50层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18151,
+      "zh": "试炼塔·第51层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18152,
+      "zh": "试炼塔·第52层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18153,
+      "zh": "试炼塔·第53层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18154,
+      "zh": "试炼塔·第54层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18155,
+      "zh": "试炼塔·第55层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18156,
+      "zh": "试炼塔·第56层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18157,
+      "zh": "试炼塔·第57层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18158,
+      "zh": "试炼塔·第58层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18159,
+      "zh": "试炼塔·第59层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18160,
+      "zh": "试炼塔·第60层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18161,
+      "zh": "试炼塔·第61层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18162,
+      "zh": "试炼塔·第62层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18163,
+      "zh": "试炼塔·第63层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18164,
+      "zh": "试炼塔·第64层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18165,
+      "zh": "试炼塔·第65层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18166,
+      "zh": "试炼塔·第66层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18167,
+      "zh": "试炼塔·第67层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18168,
+      "zh": "试炼塔·第68层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18169,
+      "zh": "试炼塔·第69层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18170,
+      "zh": "试炼塔·第70层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18171,
+      "zh": "试炼塔·第71层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18172,
+      "zh": "试炼塔·第72层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18173,
+      "zh": "试炼塔·第73层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18174,
+      "zh": "试炼塔·第74层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18175,
+      "zh": "试炼塔·第75层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18176,
+      "zh": "试炼塔·第76层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18177,
+      "zh": "试炼塔·第77层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18178,
+      "zh": "试炼塔·第78层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18179,
+      "zh": "试炼塔·第79层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18180,
+      "zh": "试炼塔·第80层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18181,
+      "zh": "试炼塔·第81层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18182,
+      "zh": "试炼塔·第82层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18183,
+      "zh": "试炼塔·第83层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18184,
+      "zh": "试炼塔·第84层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18185,
+      "zh": "试炼塔·第85层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18186,
+      "zh": "试炼塔·第86层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18187,
+      "zh": "试炼塔·第87层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18188,
+      "zh": "试炼塔·第88层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18189,
+      "zh": "试炼塔·第89层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18190,
+      "zh": "试炼塔·第90层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18191,
+      "zh": "试炼塔·第91层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18192,
+      "zh": "试炼塔·第92层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18193,
+      "zh": "试炼塔·第93层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18194,
+      "zh": "试炼塔·第94层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18195,
+      "zh": "试炼塔·第95层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18196,
+      "zh": "试炼塔·第96层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18197,
+      "zh": "试炼塔·第97层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18198,
+      "zh": "试炼塔·第98层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18199,
+      "zh": "试炼塔·第99层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18200,
+      "zh": "试炼塔·第100层",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18301,
+      "zh": "赤兔魔将",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18302,
+      "zh": "宛城怨魂",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18303,
+      "zh": "虎牢战神",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 18311,
+      "zh": "每周三次世界Boss",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18312,
+      "zh": "按全服伤害排名",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18313,
+      "zh": "挑战虎牢战神",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18401,
+      "zh": "每日通关3关",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18402,
+      "zh": "领取1次挂机收益",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18403,
+      "zh": "扫荡1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18404,
+      "zh": "招募1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18405,
+      "zh": "君主升级1次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18406,
+      "zh": "上阵1名武将",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18407,
+      "zh": "战力提升1万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18408,
+      "zh": "通关涿郡誓师",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18409,
+      "zh": "扫荡3次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18410,
+      "zh": "领取3次挂机",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18421,
+      "zh": "活跃宝箱·一",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18422,
+      "zh": "活跃宝箱·二",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18423,
+      "zh": "活跃宝箱·三",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18424,
+      "zh": "活跃宝箱·四",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18425,
+      "zh": "活跃宝箱·五",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18431,
+      "zh": "初露锋芒",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18432,
+      "zh": "小试牛刀",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18433,
+      "zh": "声名鹊起",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18434,
+      "zh": "战力初成",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18435,
+      "zh": "威震一方",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18436,
+      "zh": "首战告捷",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18437,
+      "zh": "过关斩将",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18438,
+      "zh": "所向披靡",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18439,
+      "zh": "独当一面",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18440,
+      "zh": "扫荡千军",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18441,
+      "zh": "招募新秀",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18442,
+      "zh": "十连之运",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18443,
+      "zh": "百抽豪杰",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18444,
+      "zh": "三人成队",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18445,
+      "zh": "六骑齐出",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18446,
+      "zh": "雄兵百万",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18447,
+      "zh": "挂机初体验",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18448,
+      "zh": "挂机达人",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18449,
+      "zh": "挂机宗师",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18450,
+      "zh": "巅峰战力",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18451,
+      "zh": "达成成就：初露锋芒",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18452,
+      "zh": "达成成就：小试牛刀",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18453,
+      "zh": "达成成就：声名鹊起",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18454,
+      "zh": "达成成就：战力初成",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18455,
+      "zh": "达成成就：威震一方",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18456,
+      "zh": "达成成就：首战告捷",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18457,
+      "zh": "达成成就：过关斩将",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18458,
+      "zh": "达成成就：所向披靡",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18459,
+      "zh": "达成成就：独当一面",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18460,
+      "zh": "达成成就：扫荡千军",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18461,
+      "zh": "达成成就：招募新秀",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18462,
+      "zh": "达成成就：十连之运",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18463,
+      "zh": "达成成就：百抽豪杰",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18464,
+      "zh": "达成成就：三人成队",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18465,
+      "zh": "达成成就：六骑齐出",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18466,
+      "zh": "达成成就：雄兵百万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18467,
+      "zh": "达成成就：挂机初体验",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18468,
+      "zh": "达成成就：挂机达人",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18469,
+      "zh": "达成成就：挂机宗师",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18470,
+      "zh": "达成成就：巅峰战力",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18471,
+      "zh": "首日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18472,
+      "zh": "次日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18473,
+      "zh": "三日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18474,
+      "zh": "四日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18475,
+      "zh": "五日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18476,
+      "zh": "六日签到",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18477,
+      "zh": "七日大奖",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18481,
+      "zh": "组建队伍",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18482,
+      "zh": "初战告捷",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18483,
+      "zh": "君主十级",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18484,
+      "zh": "招募十次",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18485,
+      "zh": "通关虎牢",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18486,
+      "zh": "战力五十万",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18487,
+      "zh": "通关青州",
+      "exZh": "",
+      "type": "GACHA_NAME"
+    },
+    {
+      "id": 18491,
+      "zh": "七日目标：组建队伍",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18492,
+      "zh": "七日目标：初战告捷",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18493,
+      "zh": "七日目标：君主十级",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18494,
+      "zh": "七日目标：招募十次",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18495,
+      "zh": "七日目标：通关虎牢",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18496,
+      "zh": "七日目标：战力五十万",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18497,
+      "zh": "七日目标：通关青州",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18501,
+      "zh": "擂台",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18502,
+      "zh": "每日五场，赛季七天",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18511,
+      "zh": "赛季结算",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18512,
+      "zh": "擂台赛季奖励已发放",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18513,
+      "zh": "排行结算",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18514,
+      "zh": "排行榜奖励已发放",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18515,
+      "zh": "系统公告",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18516,
+      "zh": "请查看最新公告",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18521,
+      "zh": "战力榜",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18522,
+      "zh": "等级榜",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18523,
+      "zh": "爬塔榜",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18524,
+      "zh": "Boss伤害榜",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18601,
+      "zh": "新手守卫",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18602,
+      "zh": "精锐守卫",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18603,
+      "zh": "悍将守卫",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18604,
+      "zh": "名将守卫",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18605,
+      "zh": "传奇守卫",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18606,
+      "zh": "赛季前列奖励",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18607,
+      "zh": "赛季中位奖励",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18608,
+      "zh": "赛季参与奖励",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18701,
+      "zh": "首充特惠·6元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18702,
+      "zh": "元宝·6元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18703,
+      "zh": "元宝·30元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18704,
+      "zh": "元宝·98元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18705,
+      "zh": "月卡·30元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18706,
+      "zh": "超值礼包·10元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18707,
+      "zh": "VIP1·98元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18708,
+      "zh": "元宝·198元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18709,
+      "zh": "元宝·328元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18710,
+      "zh": "元宝·648元档",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18711,
+      "zh": "七日补给包·12元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18712,
+      "zh": "成长基金·入门",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18713,
+      "zh": "成长基金·进阶",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18714,
+      "zh": "限时礼包·初阶",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18715,
+      "zh": "限时礼包·高阶",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18716,
+      "zh": "VIP2·198元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18717,
+      "zh": "VIP3·328元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18721,
+      "zh": "每日签到",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18722,
+      "zh": "每日登录领好礼",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18723,
+      "zh": "累计充值",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18724,
+      "zh": "充值达档领奖",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18725,
+      "zh": "累充6元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18726,
+      "zh": "累充30元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18727,
+      "zh": "累充98元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18728,
+      "zh": "累充198元",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18729,
+      "zh": "元宝兑换",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18730,
+      "zh": "消耗元宝换好礼",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18731,
+      "zh": "兑换银两",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18732,
+      "zh": "兑换元宝",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 18733,
+      "zh": "兑换进阶礼",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 12005,
+      "zh": "江东初定",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12006,
+      "zh": "赤壁鏖兵",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12007,
+      "zh": "入川之争",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12008,
+      "zh": "汉中攻防",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12009,
+      "zh": "襄樊之战",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 12010,
+      "zh": "三国归晋",
+      "exZh": "",
+      "type": "CHAPTER_NAME"
+    },
+    {
+      "id": 13028,
+      "zh": "江东初定·前哨",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13029,
+      "zh": "江东初定·渡江",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13030,
+      "zh": "江东初定·归心",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13031,
+      "zh": "赤壁鏖兵·粮道",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13032,
+      "zh": "赤壁鏖兵·火计",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13033,
+      "zh": "赤壁鏖兵·连环",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13034,
+      "zh": "入川之争·剑门",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13035,
+      "zh": "入川之争·益州",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13036,
+      "zh": "入川之争·定军",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13037,
+      "zh": "汉中攻防·阳平",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13038,
+      "zh": "汉中攻防·定军山",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13039,
+      "zh": "汉中攻防·汉中",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13040,
+      "zh": "襄樊之战·樊城",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13041,
+      "zh": "襄樊之战·水淹",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13042,
+      "zh": "襄樊之战·归途",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13043,
+      "zh": "三国归晋·洛阳",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13044,
+      "zh": "三国归晋·长安",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 13045,
+      "zh": "三国归晋·归晋",
+      "exZh": "",
+      "type": "STAGE_NAME"
+    },
+    {
+      "id": 15019,
+      "zh": "刘备：江东已定，当以仁德安民。\n孙权：此役之后，愿与先生共守江东。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15020,
+      "zh": "周瑜：赤壁天险，正可借火攻破敌。\n诸葛亮：连环计成，只待东风。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15021,
+      "zh": "刘备：入川取益州，方成大业。\n赵云：此关险峻，需诸位同心。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15022,
+      "zh": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请主公定夺。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15023,
+      "zh": "关羽：樊城之下，水势已成。\n司马懿：此役之后，天下将定。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15024,
+      "zh": "司马懿：大势已归于一统。\n君主：三国归晋，霸业方成。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 10011,
+      "zh": "刘备",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40015,
+      "zh": "刘备，SHU阵营SUPPORT。宽额垂耳、眉目温厚、颌下三缕短须，神情仁厚而坚毅；素",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10012,
+      "zh": "孙权",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40016,
+      "zh": "孙权，WU阵营LORD。方脸浓眉、目光沉稳带威、短须；紫金冠配赤红王袍、腰悬",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10013,
+      "zh": "周瑜",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40017,
+      "zh": "周瑜，WU阵营STRATEGIST。面如冠玉、眉目俊朗带傲气、细须；白头纶巾、赤红火纹长",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10014,
+      "zh": "张辽",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40018,
+      "zh": "张辽，WEI阵营WARRIOR。颧骨高耸、眼神锐利如鹰、络腮短须；玄铁兽面甲、长戟横",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10015,
+      "zh": "徐晃",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40019,
+      "zh": "徐晃，WEI阵营WARRIOR。方脸阔口、浓眉直视、短须硬朗；厚重玄甲、双手持大斧，",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10016,
+      "zh": "许褚",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40020,
+      "zh": "许褚，WEI阵营GUARD。虎背熊腰、环眼暴突、络腮胡浓密；赤膊披皮甲、双手持大",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10017,
+      "zh": "典韦",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40021,
+      "zh": "典韦，WEI阵营GUARD。粗眉方脸、目光凶狠、短须如铁；双戟交叉背负、獠牙头盔",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10018,
+      "zh": "郭嘉",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40022,
+      "zh": "郭嘉，WEI阵营STRATEGIST。清瘦苍白、细长凤目、浅须，病弱却目光如炬；青灰宽袍、",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10019,
+      "zh": "荀彧",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40023,
+      "zh": "荀彧，WEI阵营STRATEGIST。面白清俊、眉目温润、三缕长须；月白官袍、玉冠束发、手",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10020,
+      "zh": "贾诩",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40024,
+      "zh": "贾诩，WEI阵营STRATEGIST。瘦长脸、细目微眯、鼠须稀疏；深灰宽袍、双手拢袖，神色",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10021,
+      "zh": "马超",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40025,
+      "zh": "马超，SHU阵营WARRIOR。白净英武、剑眉虎目、少年英气；银白铠甲配狮盔、长枪在",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10022,
+      "zh": "黄忠",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40026,
+      "zh": "黄忠，SHU阵营WARRIOR。苍脸白须、眉目锐利不减当年；褐甲、雕花长弓、箭囊斜挎",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10023,
+      "zh": "姜维",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40027,
+      "zh": "姜维，SHU阵营STRATEGIST。清俊坚毅、目光执着、细须；青绿战袍、银枪与兵法竹简并",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10024,
+      "zh": "魏延",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40028,
+      "zh": "魏延，SHU阵营WARRIOR。高额骨、眉飞入鬓、眼光桀骜；赤红战甲、大刀扛肩，反骨",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10025,
+      "zh": "陆逊",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40029,
+      "zh": "陆逊，WU阵营STRATEGIST。白面清秀、眉目沉静、无须少年相；月白儒袍、手持火扇，",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10026,
+      "zh": "吕蒙",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40030,
+      "zh": "吕蒙，WU阵营WARRIOR。方脸浓眉、目光果决、短须；青黑水军甲、手持长刀，士别",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10027,
+      "zh": "甘宁",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40031,
+      "zh": "甘宁，WU阵营WARRIOR。粗犷英武、环眼带笑、络腮胡；银铃战甲、腰悬铃铛、手持",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10028,
+      "zh": "太史慈",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40032,
+      "zh": "太史慈，WU阵营WARRIOR。方脸浓须、目光刚烈、眉宇豪迈；青绿战甲、双戟、弓箭齐",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10029,
+      "zh": "甄姬",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40033,
+      "zh": "甄姬，WEI阵营SUPPORT。鹅蛋脸、柳叶眉、目若秋水、樱桃小口；粉白广袖仙裙、长",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10030,
+      "zh": "蔡文姬",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40034,
+      "zh": "蔡文姬，WEI阵营SUPPORT。清秀温婉、眉目含愁、乌发垂肩；素青长裙、怀抱古琴，才",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10031,
+      "zh": "大乔",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40035,
+      "zh": "大乔，WU阵营SUPPORT。鹅蛋脸、明眸善睐、发髻高挽簪金凤；粉色广袖长裙、手持",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10032,
+      "zh": "小乔",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40036,
+      "zh": "小乔，WU阵营SUPPORT。瓜子脸、灵动大眼、双丫髻系红绳；浅紫短襦长裙、手执花",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10033,
+      "zh": "黄盖",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40037,
+      "zh": "黄盖，WU阵营WARRIOR。赤脸白须、眉目刚烈、体格魁梧；赤红旧甲、藤牌与大刀，",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10034,
+      "zh": "程普",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40038,
+      "zh": "程普，WU阵营WARRIOR。宽脸黑须、目光沉稳、老成持重；青灰重甲、长矛与盾，江",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10035,
+      "zh": "韩当",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40039,
+      "zh": "韩当，WU阵营WARRIOR。瘦长脸、浓眉细目、短须；青黑皮甲、长弓与弯刀，骑射老",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10036,
+      "zh": "张郃",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40040,
+      "zh": "张郃，WEI阵营WARRIOR。长脸细目、神情机敏、短须；银灰轻甲、长枪，善于变化。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10037,
+      "zh": "夏侯渊",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40041,
+      "zh": "夏侯渊，WEI阵营WARRIOR。方脸浓眉、眼神锐利、短须；金铜轻甲、长刀，疾行将军。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10038,
+      "zh": "曹仁",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40042,
+      "zh": "曹仁，WEI阵营GUARD。宽脸方颐、目光沉稳厚重、短须；玄铁巨盾与重甲，固守之",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10039,
+      "zh": "于禁",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40043,
+      "zh": "于禁，WEI阵营GUARD。长脸严肃、眉目冷峻、细须；青黑重甲、大刀，治军严整。",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 10040,
+      "zh": "庞统",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 40044,
+      "zh": "庞统，SHU阵营STRATEGIST。浓眉掀鼻、面色黝黑、颧骨高耸、短须；青灰宽袍、手执连",
+      "exZh": "",
+      "type": "BIO"
+    },
+    {
+      "id": 20047,
+      "zh": "仁德",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30047,
+      "zh": "为全体友军恢复生命并施加护盾",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20048,
+      "zh": "桃园结义",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30048,
+      "zh": "开场为全体友军提升攻击与防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20049,
+      "zh": "制衡",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30049,
+      "zh": "对敌方全体造成法术伤害并降低其攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20050,
+      "zh": "江东霸业",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30050,
+      "zh": "为全体友军提升攻击力",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20051,
+      "zh": "火烧赤壁",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30051,
+      "zh": "对敌方全体造成大量法术伤害并附加灼烧",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20052,
+      "zh": "雅量",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30052,
+      "zh": "开场提升全体友军速度",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20053,
+      "zh": "突袭",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30053,
+      "zh": "对敌方最前排造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20054,
+      "zh": "威震逍遥",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30054,
+      "zh": "开场提升自身攻击并嘲讽敌方",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20055,
+      "zh": "斧钺",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30055,
+      "zh": "对敌方单体造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20056,
+      "zh": "严整",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30056,
+      "zh": "为全体友军提升防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20057,
+      "zh": "裸衣",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30057,
+      "zh": "对敌方全体造成物理伤害并降低其防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20058,
+      "zh": "虎痴",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30058,
+      "zh": "自身生命低于阈值时提升攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20059,
+      "zh": "恶来",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30059,
+      "zh": "对敌方最前排造成物理伤害并破甲",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20060,
+      "zh": "死战",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30060,
+      "zh": "为生命最低的友军承担伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20061,
+      "zh": "十胜十败",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30061,
+      "zh": "降低敌方全体攻击并造成法术伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20062,
+      "zh": "遗计",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30062,
+      "zh": "友军阵亡时提升全体攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20063,
+      "zh": "王佐",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30063,
+      "zh": "为全体友军提升攻击与防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20064,
+      "zh": "驱虎吞狼",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30064,
+      "zh": "对敌方全体施加混乱与伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20065,
+      "zh": "乱武",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30065,
+      "zh": "对敌方随机目标造成多次法术伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20066,
+      "zh": "毒计",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30066,
+      "zh": "降低敌方全体速度",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20067,
+      "zh": "锦马超",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30067,
+      "zh": "对敌方一路造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20068,
+      "zh": "铁骑",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30068,
+      "zh": "开场提升自身速度",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20069,
+      "zh": "百步穿杨",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30069,
+      "zh": "对敌方最虚弱目标造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20070,
+      "zh": "老当益壮",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30070,
+      "zh": "血量越低攻击越高",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20071,
+      "zh": "继志",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30071,
+      "zh": "为全体友军提升攻击并恢复生命",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20072,
+      "zh": "九伐",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30072,
+      "zh": "对敌方全体造成多段物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20073,
+      "zh": "子午谷",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30073,
+      "zh": "对敌方后排造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20074,
+      "zh": "反骨",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30074,
+      "zh": "自身攻击提升但防御下降",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20075,
+      "zh": "夷陵火",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30075,
+      "zh": "对敌方全体造成法术伤害并附加持续灼烧",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20076,
+      "zh": "儒帅",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30076,
+      "zh": "提升全体友军防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20077,
+      "zh": "士别三日",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30077,
+      "zh": "对敌方单体造成高额物理伤害并破甲",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20078,
+      "zh": "白衣渡江",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30078,
+      "zh": "对敌方后排造成突袭伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20079,
+      "zh": "锦帆",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30079,
+      "zh": "对敌方全体造成物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20080,
+      "zh": "百骑劫营",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30080,
+      "zh": "对敌方后排造成多段伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20081,
+      "zh": "神射",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30081,
+      "zh": "对敌方单体造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20082,
+      "zh": "北海",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30082,
+      "zh": "开场提升自身攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20083,
+      "zh": "洛神",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30083,
+      "zh": "为生命最低的友军恢复大量生命",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20084,
+      "zh": "倾国",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30084,
+      "zh": "降低敌方全体攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20085,
+      "zh": "胡笳",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30085,
+      "zh": "为全体友军恢复生命并解除减益",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20086,
+      "zh": "悲愤",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30086,
+      "zh": "对敌方全体造成法术伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20087,
+      "zh": "国色",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30087,
+      "zh": "为全体友军恢复生命并提升速度",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20088,
+      "zh": "流离",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30088,
+      "zh": "为生命最低友军施加护盾",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20089,
+      "zh": "天香",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30089,
+      "zh": "对敌方全体造成法术伤害并降低其防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20090,
+      "zh": "铜雀",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30090,
+      "zh": "为全体友军提升攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20091,
+      "zh": "苦肉",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30091,
+      "zh": "牺牲自身生命对敌方全体造成伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20092,
+      "zh": "诈降",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30092,
+      "zh": "降低敌方全体攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20093,
+      "zh": "破阵",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30093,
+      "zh": "对敌方前排造成物理伤害并破甲",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20094,
+      "zh": "三世",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30094,
+      "zh": "为全体友军提升防御",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20095,
+      "zh": "骑射",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30095,
+      "zh": "对敌方随机目标造成物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20096,
+      "zh": "江表",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30096,
+      "zh": "开场提升全体友军速度",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20097,
+      "zh": "巧变",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30097,
+      "zh": "对敌方一路造成物理伤害并位移",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20098,
+      "zh": "督厉",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30098,
+      "zh": "提升全体友军攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20099,
+      "zh": "神速",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30099,
+      "zh": "对敌方后排造成高额物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20100,
+      "zh": "疾行",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30100,
+      "zh": "提升自身速度并攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20101,
+      "zh": "守御",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30101,
+      "zh": "为全体友军施加大量护盾",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20102,
+      "zh": "八门",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30102,
+      "zh": "降低敌方全体伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20103,
+      "zh": "严整",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30103,
+      "zh": "为全体友军提升防御并反击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20104,
+      "zh": "七军",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30104,
+      "zh": "对敌方全体造成物理伤害",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20105,
+      "zh": "连环",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30105,
+      "zh": "对敌方全体造成法术伤害并使其相连",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 20106,
+      "zh": "凤雏",
+      "exZh": "",
+      "type": "SKILL_NAME"
+    },
+    {
+      "id": 30106,
+      "zh": "开场提升全体友军攻击",
+      "exZh": "",
+      "type": "SKILL_DESC"
+    },
+    {
+      "id": 50015,
+      "zh": "仁德·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60015,
+      "zh": "为全体友军恢复生命并施加护盾（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50016,
+      "zh": "桃园结义·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60016,
+      "zh": "开场为全体友军提升攻击与防御（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50017,
+      "zh": "制衡·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60017,
+      "zh": "对敌方全体造成法术伤害并降低其攻击（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50018,
+      "zh": "江东霸业·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60018,
+      "zh": "为全体友军提升攻击力（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50019,
+      "zh": "火烧赤壁·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60019,
+      "zh": "对敌方全体造成大量法术伤害并附加灼烧（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50020,
+      "zh": "雅量·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60020,
+      "zh": "开场提升全体友军速度（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50021,
+      "zh": "突袭·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60021,
+      "zh": "对敌方最前排造成高额物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50022,
+      "zh": "威震逍遥·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60022,
+      "zh": "开场提升自身攻击并嘲讽敌方（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50023,
+      "zh": "斧钺·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60023,
+      "zh": "对敌方单体造成高额物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50024,
+      "zh": "严整·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60024,
+      "zh": "为全体友军提升防御（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50025,
+      "zh": "裸衣·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60025,
+      "zh": "对敌方全体造成物理伤害并降低其防御（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50026,
+      "zh": "虎痴·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60026,
+      "zh": "自身生命低于阈值时提升攻击（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50027,
+      "zh": "恶来·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60027,
+      "zh": "对敌方最前排造成物理伤害并破甲（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50028,
+      "zh": "死战·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60028,
+      "zh": "为生命最低的友军承担伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50029,
+      "zh": "十胜十败·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60029,
+      "zh": "降低敌方全体攻击并造成法术伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50030,
+      "zh": "遗计·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60030,
+      "zh": "友军阵亡时提升全体攻击（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50031,
+      "zh": "王佐·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60031,
+      "zh": "为全体友军提升攻击与防御（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50032,
+      "zh": "驱虎吞狼·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60032,
+      "zh": "对敌方全体施加混乱与伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50033,
+      "zh": "乱武·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60033,
+      "zh": "对敌方随机目标造成多次法术伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50034,
+      "zh": "毒计·减益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60034,
+      "zh": "降低敌方全体速度（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50035,
+      "zh": "锦马超·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60035,
+      "zh": "对敌方一路造成高额物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50036,
+      "zh": "铁骑·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60036,
+      "zh": "开场提升自身速度（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50037,
+      "zh": "百步穿杨·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60037,
+      "zh": "对敌方最虚弱目标造成高额物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50038,
+      "zh": "老当益壮·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60038,
+      "zh": "血量越低攻击越高（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50039,
+      "zh": "继志·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60039,
+      "zh": "为全体友军提升攻击并恢复生命（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50040,
+      "zh": "九伐·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60040,
+      "zh": "对敌方全体造成多段物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50041,
+      "zh": "子午谷·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60041,
+      "zh": "对敌方后排造成高额物理伤害（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50042,
+      "zh": "反骨·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60042,
+      "zh": "自身攻击提升但防御下降（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50043,
+      "zh": "夷陵火·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60043,
+      "zh": "对敌方全体造成法术伤害并附加持续灼烧（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 50044,
+      "zh": "儒帅·增益",
+      "exZh": "",
+      "type": "BUFF_NAME"
+    },
+    {
+      "id": 60044,
+      "zh": "提升全体友军防御（持续2回合）",
+      "exZh": "",
+      "type": "BUFF_DESC"
+    },
+    {
+      "id": 18801,
+      "zh": "VIP1：经验加成5%",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18802,
+      "zh": "VIP2：经验加成10%",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18803,
+      "zh": "VIP3：经验加成15%",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18804,
+      "zh": "月卡每日领100元宝",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18805,
+      "zh": "周卡每日领50元宝",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18806,
+      "zh": "基金入门档奖励说明",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18807,
+      "zh": "基金进阶档奖励说明",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18808,
+      "zh": "首充6元得双倍元宝",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18809,
+      "zh": "限时礼包超值奖励",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18810,
+      "zh": "充值档位元宝说明",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 15025,
+      "zh": "曹操：汉中咽喉，不可轻失。\n张辽：魏军已列阵，请主公定夺。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15026,
+      "zh": "诸葛亮：汉中已定，便可图取襄樊。\n刘备：全军听令，整装出发。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15027,
+      "zh": "关羽：樊城之下，水势已成。\n关平：父帅，魏军援兵已至。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15028,
+      "zh": "司马懿：水淹七军，关羽势不可挡。\n曹操：暂避锋芒，再图后计。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15029,
+      "zh": "司马懿：天下大势，将归于一统。\n曹丕：洛阳已定，可 继承 大业。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 15030,
+      "zh": "君主：三国归晋，霸业方成。\n诸葛亮：此役之后，天下太平。",
+      "exZh": "",
+      "type": "PLOT"
+    },
+    {
+      "id": 18901,
+      "zh": "关羽碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18902,
+      "zh": "张飞碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18903,
+      "zh": "赵云碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18904,
+      "zh": "诸葛亮碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18905,
+      "zh": "曹操碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18906,
+      "zh": "夏侯惇碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18907,
+      "zh": "司马懿碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18908,
+      "zh": "吕布碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18909,
+      "zh": "貂蝉碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18910,
+      "zh": "华佗碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18911,
+      "zh": "刘备碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18912,
+      "zh": "孙权碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18913,
+      "zh": "周瑜碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18914,
+      "zh": "张辽碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18915,
+      "zh": "徐晃碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18916,
+      "zh": "许褚碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18917,
+      "zh": "典韦碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18918,
+      "zh": "郭嘉碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18919,
+      "zh": "荀彧碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18920,
+      "zh": "贾诩碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18921,
+      "zh": "马超碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18922,
+      "zh": "黄忠碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18923,
+      "zh": "姜维碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18924,
+      "zh": "魏延碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18925,
+      "zh": "陆逊碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18926,
+      "zh": "吕蒙碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18927,
+      "zh": "甘宁碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18928,
+      "zh": "太史慈碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18929,
+      "zh": "甄姬碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18930,
+      "zh": "蔡文姬碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18931,
+      "zh": "大乔碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18932,
+      "zh": "小乔碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18933,
+      "zh": "黄盖碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18934,
+      "zh": "程普碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18935,
+      "zh": "韩当碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18936,
+      "zh": "张郃碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18937,
+      "zh": "夏侯渊碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18938,
+      "zh": "曹仁碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18939,
+      "zh": "于禁碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18940,
+      "zh": "庞统碎片",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18941,
+      "zh": "突破石",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18942,
+      "zh": "强化石",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18943,
+      "zh": "头盔",
+      "exZh": "",
+      "type": "NAME"
+    },
+    {
+      "id": 18944,
+      "zh": "玄铁套装",
+      "exZh": "",
+      "type": "NAME"
+    }
   ]
 }

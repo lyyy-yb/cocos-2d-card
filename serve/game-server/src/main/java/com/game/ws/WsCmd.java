@@ -135,4 +135,15 @@ public final class WsCmd {
 
     /** 波 2 推送号段预留（10020~10029）：邮件新信 / 公告 / 排行变动。 */
     public static final int PUSH_WAVE2_BASE = 10020;
+
+    /** 波 5 聊天号段：1270~1279（发消息 1270 / 历史 1271——先 REST，WS 逐个迁移）。 */
+    public static final int CHAT_BASE = 1270;
+    /** 波 5 好友号段：1280~1289（申请/同意/拒绝/删除/拉黑/列表——先 REST，WS 逐个迁移）。 */
+    public static final int FRIEND_BASE = 1280;
+
+    /** 波 5 推送号段：世界聊天 10030 / 私聊 10031 / 好友申请 10032 / 好友结果 10033。 */
+    public static final int PUSH_CHAT_MESSAGE = 10030;
+    public static final int PUSH_CHAT_PRIVATE = 10031;
+    public static final int PUSH_FRIEND_REQUEST = 10032;
+    public static final int PUSH_FRIEND_RESULT = 10033;
 }

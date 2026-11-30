@@ -28,8 +28,14 @@ public record GuideDef(
     public static final String GACHA = "GACHA";
     public static final String SWEEP = "SWEEP";
     public static final String QUICK_IDLE = "QUICK_IDLE";
+    /** 波 5：聊天功能开放码。 */
+    public static final String CHAT = "CHAT";
+    /** 波 5：好友功能开放码。 */
+    public static final String FRIEND = "FRIEND";
 
-    public static final Set<String> FEATURES = Set.of(INTRO, IDLE, UPGRADE, GACHA, SWEEP, QUICK_IDLE);
+    public static final Set<String> FEATURES = Set.of(INTRO, IDLE, UPGRADE, GACHA, SWEEP, QUICK_IDLE,
+            CHAT, FRIEND);
+
     /** 与客户端大厅页签码一致（LobbyScreen TABS）。 */
     public static final Set<String> TABS = Set.of("hero", "formation", "bag", "stage", "shop");
 
