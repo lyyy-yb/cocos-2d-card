@@ -12,11 +12,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -145,6 +147,42 @@ class WorldBossServiceIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    /** 本类造出来的玩家：测完删掉，不给共享库留残留。 */
+    private final List<Long> createdPlayers = new ArrayList<>();
+
+    /**
+     * 自清理。
+     *
+     * <p><b>为什么必须清</b>：排行用例用<b>固定主键</b>插明细
+     * （{@code TEST-RANK-<serverId>-1}），而清理逻辑只按 period 删——
+     * 跨周期跑（period 变了）时旧行删不掉，这一轮 INSERT 直接撞主键。
+     * 集成时真撞过一次：本地库残留行把集成跑挂了。
+     */
+    @AfterEach
+    void cleanup() {
+        // 固定主键的排行明细：按 battle_id 前缀删，与 period 无关
+        jdbc.update("DELETE FROM world_boss_battle WHERE battle_id LIKE ?", "TEST-RANK-%");
+        for (Long pid : createdPlayers) {
+            jdbc.update("DELETE FROM world_boss_battle WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM world_boss_record WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM battle_report WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM formation WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_lord WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_card WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_item WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM asset_log WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM idem_record WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM wallet WHERE player_id = ?", pid);
+            List<Long> accounts = jdbc.queryForList(
+                    "SELECT account_id FROM player WHERE id = ?", Long.class, pid);
+            jdbc.update("DELETE FROM player WHERE id = ?", pid);
+            for (Long acc : accounts) {
+                jdbc.update("DELETE FROM account WHERE id = ?", acc);
+            }
+        }
+        createdPlayers.clear();
+    }
 
     // ------------------------------------------------------------ 正例
 
@@ -572,6 +610,7 @@ class WorldBossServiceIntegrationTest {
         Map<String, Object> r = auth.login(phone, serverId, false);
         long playerId = ((Number) r.get("playerId")).longValue();
         init.init(playerId, "WARRIOR", "SHU");
+        createdPlayers.add(playerId);
         return playerId;
     }
 

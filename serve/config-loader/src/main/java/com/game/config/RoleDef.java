@@ -174,6 +174,23 @@ public record RoleDef(
     }
 
     public record Stats(long hp, long atk, long pdef, long mdef, long spd) {
+
+        /** 全零属性（没有加成时用）。 */
+        public static final Stats ZERO = new Stats(0, 0, 0, 0, 0);
+
+        /**
+         * 逐项相加。
+         *
+         * <p>装备与套装加成走这里：它们是<b>加法</b>，不进等级成长乘区——
+         * 放进乘区会让高等级卡的装备收益被稀释，玩家看不出值不值。
+         */
+        public Stats plus(Stats other) {
+            if (other == null) {
+                return this;
+            }
+            return new Stats(hp + other.hp(), atk + other.atk(),
+                    pdef + other.pdef(), mdef + other.mdef(), spd + other.spd());
+        }
     }
 
     /**

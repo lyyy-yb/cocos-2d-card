@@ -2,6 +2,7 @@ package com.game.biz;
 
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.config.ItemDef;
 import com.game.config.ItemKeys;
 import com.game.config.SharedConfig;
 import java.util.LinkedHashMap;
@@ -176,8 +177,21 @@ public class SettleService {
         return readBalance(playerId, key);
     }
 
-    /** 道具：不存在则建行；扣到 0 保留 0 行（历史流水要能查到它曾存在）。 */
+    /**
+     * 道具：不存在则建行；扣到 0 保留 0 行（历史流水要能查到它曾存在）。
+     *
+     * <p><b>装备走另一条路</b>（波 4）：装备是<b>实例</b>，不是背包里的数量。
+     * 发放即创建 {@code player_equip} 行（契约 schema-equipment.md §2.1）。
+     *
+     * <p>为什么分派点在这里而不是各个发放处：发放点有十几处（副本、邮件、活动……），
+     * 各改一遍必然出现「副本发的装备是实例、邮件发的还是堆」。
+     * 这里是全项目唯一的资产入口，分派一次就一致。
+     */
     private long applyItem(long playerId, String key, long delta) {
+        ItemDef def = config.item(key).orElse(null);
+        if (def != null && def.isEquip()) {
+            return applyEquip(playerId, def, delta);
+        }
         try {
             jdbc.update("INSERT INTO player_item (player_id, item_key, count) VALUES (?, ?, 0) "
                     + "ON DUPLICATE KEY UPDATE player_id = player_id", playerId, key);
@@ -223,6 +237,27 @@ public class SettleService {
                         + "(player_id, server_id, item_key, delta, balance_before, balance, reason, rid) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 playerId, serverId, itemKey, delta, before, after, reason, rid);
+    }
+
+    /**
+     * 装备发放：创建实例行（波 4）。
+     *
+     * <p>回收（负数）本期不支持——装备分解的产出口径由内容线出表后再开，
+     * 没有口径就不能凭空给玩家发碎片。
+     */
+    private long applyEquip(long playerId, ItemDef def, long delta) {
+        if (delta <= 0) {
+            throw new BizException(ErrorCode.BIZ_ERROR, "装备暂不支持回收（本期未开放装备分解）");
+        }
+        long serverId = requireServerId(playerId);
+        for (long i = 0; i < delta; i++) {
+            jdbc.update("INSERT INTO player_equip (player_id, server_id, item_key) VALUES (?, ?, ?)",
+                    playerId, serverId, def.key());
+        }
+        Long cnt = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM player_equip WHERE player_id = ? AND item_key = ?",
+                Long.class, playerId, def.key());
+        return cnt == null ? 0L : cnt;
     }
 
     /** 玩家全部货币余额，用于接口回包。 */

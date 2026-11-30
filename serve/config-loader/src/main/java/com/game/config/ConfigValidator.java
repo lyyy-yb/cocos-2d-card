@@ -187,6 +187,8 @@ public final class ConfigValidator {
         validateCamps(errors, cfg);
         validateDrops(errors, cfg);
         validateItems(errors, cfg);
+        validateCardGrowth(errors, cfg);
+        validateEquipment(errors, warnings, cfg);
         validateChapters(errors, cfg);
         validateStages(errors, cfg);
         validateGachas(errors, cfg);
@@ -1504,6 +1506,176 @@ private void validateRoleVersion(List<String> errors, String at, String who,
         }
     }
 
+    // ------------------------------------------------------------ 波 4：卡牌养成 / 装备
+
+    /**
+     * 卡牌养成表校验（契约 {@code doc/contracts/schema-card-growth.md} 的 V1~V8）。
+     *
+     * <p><b>表是可选的</b>：没有这张表不报错（功能未开放）；有了就必须站得住——
+     * 碎片 key 没注册、词条不存在、成本档数对不上，都会让玩家看到「扣了碎片没升星」。
+     */
+    private void validateCardGrowth(List<String> errors, SharedConfig cfg) {
+        int maxStar = constIntOr(cfg, "card.max_star", -1);
+        int maxBreakthrough = constIntOr(cfg, "card.max_breakthrough", -1);
+        Set<String> shardKeys = new HashSet<>();
+        for (CardGrowthDef g : cfg.cardGrowth().values()) {
+            String at = "card-growth roleId=" + g.roleId();
+            RoleDef role = cfg.roles().get(g.roleId());
+            if (role == null) {
+                errors.add(at + ": roleId 在 role.json 里不存在");
+            } else if (!role.isHero()) {
+                errors.add(at + ": 只能给武将卡出养成配置（君主模板行与怪物行不出）");
+            }
+            if (isBlank(g.shardKey())) {
+                errors.add(at + ": shardKey 不能为空");
+            } else if (cfg.items().get(g.shardKey()) == null) {
+                errors.add(at + ": shardKey=" + g.shardKey()
+                        + " 没在 item 注册表登记——碎片发不出去也扣不掉");
+            } else if (!shardKeys.add(g.shardKey())) {
+                errors.add(at + ": shardKey=" + g.shardKey()
+                        + " 重复——两个武将共用一套碎片会互相顶替");
+            }
+            if (g.shardNameTerm() <= 0 || cfg.terms().get(g.shardNameTerm()) == null) {
+                errors.add(at + ": shardNameTerm=" + g.shardNameTerm()
+                        + " 在 term.json 里不存在——碎片名会显示不出来");
+            }
+            if (g.composeCost() == null || g.composeCost().shards() <= 0) {
+                errors.add(at + ": composeCost.shards 必须为正（碎片合成整卡要消耗碎片）");
+            }
+            if (g.decompose() == null || g.decompose().shards() < 0 || g.decompose().silver() < 0) {
+                errors.add(at + ": decompose 的碎片与银两不能为负");
+            }
+            List<CardGrowthDef.Cost> stars = g.starCost();
+            if (stars == null || stars.isEmpty()) {
+                errors.add(at + ": starCost 不能为空");
+            } else {
+                if (maxStar > 0 && stars.size() != maxStar) {
+                    errors.add(at + ": starCost 有 " + stars.size()
+                            + " 项，应等于 card.max_star=" + maxStar
+                            + "（少一格升不上去，多一格永远用不到）");
+                }
+                for (int i = 0; i < stars.size(); i++) {
+                    CardGrowthDef.Cost c = stars.get(i);
+                    if (c.shards() < 0 || c.silver() < 0) {
+                        errors.add(at + ": starCost[" + i + "] 的碎片与银两不能为负");
+                    }
+                }
+            }
+            List<CardGrowthDef.BreakthroughCost> bts = g.breakthroughCost();
+            if (bts == null || bts.isEmpty()) {
+                errors.add(at + ": breakthroughCost 不能为空");
+            } else {
+                if (maxBreakthrough > 0 && bts.size() != maxBreakthrough) {
+                    errors.add(at + ": breakthroughCost 有 " + bts.size()
+                            + " 项，应等于 card.max_breakthrough=" + maxBreakthrough);
+                }
+                for (int i = 0; i < bts.size(); i++) {
+                    CardGrowthDef.BreakthroughCost c = bts.get(i);
+                    if (isBlank(c.itemKey()) || cfg.items().get(c.itemKey()) == null) {
+                        errors.add(at + ": breakthroughCost[" + i + "].itemKey=" + c.itemKey()
+                                + " 没在 item 注册表登记——突破石扣不掉");
+                    }
+                    if (c.count() <= 0 || c.silver() < 0) {
+                        errors.add(at + ": breakthroughCost[" + i
+                                + "] 的 count 必须为正、银两不能为负");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 装备相关校验（契约 {@code doc/contracts/schema-equipment.md} 的 W1~W7）。
+     *
+     * <p>W1（部位合法）由 {@link #validateItems} 统一管，这里不重复。
+     * W7（部位有没有属性）走<b>警告</b>而不是错误：内容线还没补属性时，
+     * 服务端必须照常启动（卡牌升级、抽卡、战斗都要用），
+     * 只把「这件装备穿上等于没穿」这件事喊出来。
+     */
+    private void validateEquipment(List<String> errors, List<String> warnings, SharedConfig cfg) {
+        int maxEnhance = 0;
+        for (EquipEnhanceDef e : cfg.equipEnhance().values()) {
+            maxEnhance = Math.max(maxEnhance, e.level());
+        }
+        for (EquipSetDef s : cfg.equipSets().values()) {
+            String at = "equip-set setId=" + s.setId();
+            if (s.nameTerm() <= 0 || cfg.terms().get(s.nameTerm()) == null) {
+                errors.add(at + ": nameTerm=" + s.nameTerm()
+                        + " 在 term.json 里不存在——套装名会显示不出来");
+            }
+            if (s.bonus2() == null || s.bonus4() == null) {
+                errors.add(at + ": bonus2 / bonus4 不能为空（两档都要，档位不足时按低档给）");
+            }
+        }
+        int expectLevel = 1;
+        long prevPct = -1;
+        for (EquipEnhanceDef e : cfg.equipEnhance().values()) {
+            String at = "equip-enhance level=" + e.level();
+            if (e.level() != expectLevel) {
+                errors.add(at + ": 强化等级必须从 1 连续（上一个应是 "
+                        + (expectLevel - 1) + "）");
+            }
+            expectLevel = e.level() + 1;
+            if (e.attrPct() <= prevPct) {
+                errors.add(at + ": attrPct 必须递增（上一档 " + prevPct
+                        + "）——强化越贵收益越低，玩家会直接不强化");
+            }
+            prevPct = e.attrPct();
+            if (isBlank(e.stoneItemKey()) || cfg.items().get(e.stoneItemKey()) == null) {
+                errors.add(at + ": stoneItemKey=" + e.stoneItemKey()
+                        + " 没在 item 注册表登记——强化石扣不掉");
+            }
+            if (e.stoneCount() <= 0 || e.silver() < 0) {
+                errors.add(at + ": stoneCount 必须为正、银两不能为负");
+            }
+        }
+        Map<Integer, Set<String>> setSlots = new TreeMap<>();
+        Map<String, Boolean> slotHasAttr = new TreeMap<>();
+        for (ItemDef it : cfg.items().values()) {
+            if (!it.isEquip()) {
+                continue;
+            }
+            String at = "item key=" + it.key();
+            if (it.setId() != 0) {
+                if (cfg.equipSets().get(it.setId()) == null) {
+                    errors.add(at + ": setId=" + it.setId()
+                            + " 在 equip-set 表里不存在——套装加成永远不触发");
+                } else {
+                    setSlots.computeIfAbsent(it.setId(), k -> new LinkedHashSet<>())
+                            .add(it.slot());
+                }
+            }
+            if (it.enhanceMax() > 0 && maxEnhance > 0 && it.enhanceMax() > maxEnhance) {
+                errors.add(at + ": enhanceMax=" + it.enhanceMax()
+                        + " 超过 equip-enhance 表的最大等级 " + maxEnhance);
+            }
+            slotHasAttr.merge(it.slot(), it.totalAttr() > 0, (a, b) -> a || b);
+        }
+        for (Map.Entry<Integer, Set<String>> e : setSlots.entrySet()) {
+            if (e.getValue().size() < 2) {
+                errors.add("equip-set setId=" + e.getKey() + ": 只覆盖了 "
+                        + e.getValue().size() + " 个部位（" + e.getValue()
+                        + "）——2 件档永远凑不齐");
+            }
+        }
+        Set<String> emptySlots = new TreeSet<>();
+        for (Map.Entry<String, Boolean> e : slotHasAttr.entrySet()) {
+            if (!Boolean.TRUE.equals(e.getValue())) {
+                emptySlots.add(e.getKey());
+            }
+        }
+        if (!emptySlots.isEmpty()) {
+            warnings.add("item 表里这些部位还没有任何属性（穿上等于没穿）："
+                    + emptySlots + "——装备属性与套装要内容线补齐");
+        }
+    }
+
+    /** const 表里取一个 int；没有这个 key 就返回 fallback。 */
+    private static int constIntOr(SharedConfig cfg, String key, int fallback) {
+        ConstDef c = cfg.consts().get(key);
+        return c == null ? fallback : Math.toIntExact(c.value());
+    }
+
     private void validateDrops(List<String> errors, SharedConfig cfg) {
         for (DropDef d : cfg.drops().values()) {
             String at = "drop id=" + d.id();
@@ -1842,6 +2014,14 @@ private void validateRoleVersion(List<String> errors, String at, String who,
             used.add(st.nameTerm());
             used.add(st.plotBefore());
             used.add(st.plotAfter());
+        }
+        // 波 4 的两张表也带词条：碎片名与套装名。漏了它们，
+        // 内容线出表后这些词条会被误判成「孤立词条」而被门禁拦下。
+        for (CardGrowthDef g : cfg.cardGrowth().values()) {
+            used.add(g.shardNameTerm());
+        }
+        for (EquipSetDef s : cfg.equipSets().values()) {
+            used.add(s.nameTerm());
         }
         Set<Integer> orphan = new TreeSet<>(cfg.terms().keySet());
         orphan.removeAll(used);

@@ -120,6 +120,15 @@ public final class WsCmd {
     /** 波 3 活动框架号段：1240~1249（活动列表 1240 / 领奖 1241）。 */
     public static final int ACTIVITY_BASE = 1240;
 
+    // ---------------------------------------------------------------- 波 4（阶段 2 波 4）
+    // 2026-11-30 追加：卡牌养成与装备的号段。
+    // **只预留号段、不占号**：契约冻结时再逐个落地，避免"先占后废"。
+
+    /** 波 4 卡牌养成号段：1250~1259（预览 1250 / 升星 1251 / 突破 1252 / 合成 1253 / 分解 1254 / 锁定 1255）。 */
+    public static final int CARD_GROWTH_BASE = 1250;
+    /** 波 4 装备号段：1260~1269（列表 1260 / 穿戴 1261 / 卸下 1262 / 强化 1263）。 */
+    public static final int EQUIP_BASE = 1260;
+
     public static final int PUSH_SESSION_KICKED = 10001;
     public static final int PUSH_SESSION_EXPIRED = 10002;
     public static final int PUSH_BALANCE_CHANGED = 10010;
