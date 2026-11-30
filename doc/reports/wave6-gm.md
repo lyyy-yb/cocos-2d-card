@@ -205,3 +205,48 @@ SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/sanguo_w6?useUnicode=true&cha
   mvn -o -pl game-server test \
   -Dtest='GmRoleAuthIntegrationTest,GmTokenModeIntegrationTest,MailOpsTokenAuthIntegrationTest,MailIntegrationTest,CommercialIntegrationTest,CommercialCallbackIdempotencyNegativeTest'
 ```
+
+---
+
+## 9. 合并验证记录（已完成）
+
+临时工作树 `game-w6-merge`（分支 `w6-merge-check`）从 `2a-wave5b` 起，合入 `2c-wave5b`，
+合并提交 `cdc285f`。**冲突只有 `shared-config/version.json` 一处**，两行：
+
+| 行 | 处理 |
+| --- | --- |
+| `note` | 两侧共存不同波次条目，按时间线拼接：波5b → 波 6（服务端线）→ 波 6（内容线） |
+| `tables.term.rows` | 取内容线 `1091`（波5b 的 825 已被波 6 覆盖），并修正服务端线丢失的缩进 |
+
+合并后实测（均在合并树内跑）：
+
+| 验证 | 结果 |
+| --- | --- |
+| `mvn -o -pl config-loader test` | 85/85（12+4+6+63） |
+| `node lab/runners/run-all.cjs` | 19/19 |
+| `mvn -o -pl game-server test` | **427 条 / 0 失败 / 4 跳过**（3 条 Redis 降级 + 1 条聊天冷却） |
+
+### 9.1 合并暴露的四个跨线断点
+
+服务端全量首次跑出 4 条红，全部是「断言写死旧数据」，已在本分支 `53ec3c4` 修掉，
+**同一套断言在旧数据（30 关 / 139 技能）与新数据（45 关 / 207 技能）下都绿**：
+
+| 用例 | 红的原因 | 改法 |
+| --- | --- | --- |
+| `BattleServiceIntegrationTest.stageListProgress` | 写死 30 关 ID 列表 | 取 `SharedConfig.stagesInOrder()` |
+| `SkillAssemblerIntegrationTest.allSkillsConvert` | 写死 `skill.json` 139 行 | 与 `config.skills().size()` 相等 + 下界 139 |
+| `ChatFriendIntegrationTest.sensitiveAndCooldown` | 样本词 `POLITICAL_RISK_001` 在波5b 真词库里不存在 | 从 `dict/sensitive-words.txt` 现取第一条真词 |
+| `ActivityTemplateIntegrationTest.enabledZeroTemplatesAreNotRegistered` | `sanguo_w3` 是长期复用真库，`SIGNIN_202612` 留着历史实例行 | 先清残留，再断言 `ensureRegistered()` 返回 0 且仍查无实例 |
+
+第 4 条在**服务端线基线单独跑也红**（与本合并无关），属测试卫生问题：
+`ActivityTemplateBootstrap` 的 `enabled=0` 跳过逻辑本身正确，是断言依赖了
+「库里从来没出现过这个 activity_id」这一无法保证的前提。
+
+### 9.2 合并后仍未消除的差异（已知、非阻塞）
+
+- `AcceptanceTest` 的 `wall-index` 枚举仍是 0..3，内容线新增 1203/1503 两面墙后
+  共 6 面——该用例不在本次合并的默认跑集内，扩枚举仍是待办（见 §7 #6）。
+- 新建工作树不带 `protocol/node_modules`（gitignore），`parity` runner 会报
+  `MODULE_NOT_FOUND: protobufjs/minimal`。属环境准备，不是代码问题：
+  复制一份 `protocol/node_modules` 即绿。
+
