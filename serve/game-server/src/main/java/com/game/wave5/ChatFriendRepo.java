@@ -103,15 +103,30 @@ public class ChatFriendRepo {
                 Long.class, playerId);
     }
 
-    /** 拉黑我的人的集合（世界广播过滤：这些人发的消息我收不到，F6/S4）。 */
+    /**
+     * 拉黑我的人的集合（世界广播过滤：这些人发的消息我收不到，F6/S4）。
+     *
+     * <p><b>2026-11-30 修</b>：原来这里多了一个「反向也要是 BLOCKED」的 JOIN，
+     * 相当于只认**双向拉黑**。但契约 F3 写明拉黑是**单向** BLOCKED 行
+     *（A 拉黑 B → 只有 A→B 一行 BLOCKED），所以单向拉黑时这条查询查不出来 →
+     * <b>被拉黑的人照样收到对方的消息</b>，与 F6「拉黑 = 看不见」直接矛盾。
+     * 而且拉黑是**双向断联**（N20 的口径：我拉黑他 → 他也发不了我），
+     * 所以两个方向都要算：
+     *   方向一（我拉黑了他）→ 我不收他的消息；
+     *   方向二（他拉黑了我）→ 我也不收他的消息。
+     * 少算一个方向就会漏：「我拉黑了他，他还在给我发消息」——那正是拉黑要解决的事。
+     */
     public Set<Long> speakersBlockedFor(long receiverId, long serverId) {
-        return new HashSet<>(jdbc.queryForList(
-                "SELECT r.player_id FROM friend_relation r "
-                        + "JOIN friend_relation b ON b.player_id = r.target_id AND b.target_id = r.player_id "
-                        + "  AND b.state = 'BLOCKED' "
-                        + "WHERE r.target_id = ? AND r.state = 'BLOCKED' "
-                        + "  AND EXISTS (SELECT 1 FROM player p WHERE p.id = r.player_id AND p.server_id = ?)",
-                Long.class, receiverId, serverId));
+        Set<Long> out = new HashSet<>();
+        // 方向一：我拉黑了他（拉黑方收不到对方消息，契约 F6 原话）
+        out.addAll(jdbc.queryForList(
+                "SELECT target_id FROM friend_relation WHERE player_id = ? AND state = 'BLOCKED'",
+                Long.class, receiverId));
+        // 方向二：他拉黑了我（拉黑是双向断联，N20 的口径）
+        out.addAll(jdbc.queryForList(
+                "SELECT player_id FROM friend_relation WHERE target_id = ? AND state = 'BLOCKED'",
+                Long.class, receiverId));
+        return out;
     }
 
     /** 一条关系行（含四个字段），没有返回 null。 */

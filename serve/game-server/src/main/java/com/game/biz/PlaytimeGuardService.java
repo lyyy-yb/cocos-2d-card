@@ -193,6 +193,18 @@ public class PlaytimeGuardService {
         if (openStart == null) {
             return;
         }
+        // 2026-11-30 修：会话时长超过**当日配额上限** → 这是陈旧会话（服务器重启或异常登出，
+        // session_start 没被结算），不是玩家真的在线了这么久。
+        // 原样折叠会把「服务器停机的那 10 小时」算成在线时长 → 玩家一登录就被判定超配额、当天玩不了
+        // （本地跑第二遍的集成测试就是这么挂的：玩家当日在线已达 643 分钟）。
+        long elapsed = Duration.between(openStart, now).getSeconds();
+        if (elapsed > adultLimitMinutes * 60L) {
+            log.warn("[防沉迷] 丢弃陈旧会话 player={} sessionStart={} elapsed={}s（超过当日上限，判定为异常遗留）",
+                    playerId, openStart, elapsed);
+            jdbc.update("UPDATE player_playtime SET session_start = NULL "
+                    + "WHERE player_id = ? AND session_start IS NOT NULL", playerId);
+            return;
+        }
         LocalDate ownDay = openStart.toLocalDate();
         LocalDateTime ownEnd = ownDay.plusDays(1).atStartOfDay();
         if (ownEnd.isAfter(now)) {

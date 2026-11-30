@@ -136,10 +136,28 @@ public final class WsCmd {
     /** 波 2 推送号段预留（10020~10029）：邮件新信 / 公告 / 排行变动。 */
     public static final int PUSH_WAVE2_BASE = 10020;
 
-    /** 波 5 聊天号段：1270~1279（发消息 1270 / 历史 1271——先 REST，WS 逐个迁移）。 */
+    /** 波 5 聊天号段：1270~1279。 */
     public static final int CHAT_BASE = 1270;
-    /** 波 5 好友号段：1280~1289（申请/同意/拒绝/删除/拉黑/列表——先 REST，WS 逐个迁移）。 */
+    /** 发消息（cmd=1270）。不带 rid：发言不是资产变动，防重发靠冷却 + 每分钟上限。 */
+    public static final int CHAT_SEND = CHAT_BASE;
+    /** 聊天历史（cmd=1271）。 */
+    public static final int CHAT_HISTORY = CHAT_BASE + 1;
+    /** 波 5 好友号段：1280~1289（编号以契约 schema-chat-friends.md §5.3 为准）。 */
     public static final int FRIEND_BASE = 1280;
+    /** 申请加好友（cmd=1280）。rid 必填。 */
+    public static final int FRIEND_REQUEST = FRIEND_BASE;
+    /** 同意申请（cmd=1281）。rid 必填。 */
+    public static final int FRIEND_AGREE = FRIEND_BASE + 1;
+    /** 拒绝申请（cmd=1282）。rid 必填。 */
+    public static final int FRIEND_REJECT = FRIEND_BASE + 2;
+    /** 删除好友（cmd=1283）。rid 必填。 */
+    public static final int FRIEND_REMOVE = FRIEND_BASE + 3;
+    /** 拉黑（cmd=1284）。rid 必填。 */
+    public static final int FRIEND_BLOCK = FRIEND_BASE + 4;
+    /** 好友列表（cmd=1285）。 */
+    public static final int FRIEND_LIST = FRIEND_BASE + 5;
+    /** 收到的申请（cmd=1286，补位：契约未单列，客户端好友页需要）。 */
+    public static final int FRIEND_REQUESTS = FRIEND_BASE + 6;
 
     /** 波 5 推送号段：世界聊天 10030 / 私聊 10031 / 好友申请 10032 / 好友结果 10033。 */
     public static final int PUSH_CHAT_MESSAGE = 10030;

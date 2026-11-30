@@ -3,8 +3,9 @@ package com.game.wave5;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.config.SharedConfig;
-import com.game.ws.WsSessionRegistry;
 import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -22,23 +23,25 @@ import java.util.Map;
 @Service
 public class FriendService {
 
+    private static final Logger log = LoggerFactory.getLogger(FriendService.class);
+
     private final JdbcTemplate jdbc;
     private final ChatFriendRepo repo;
     private final SharedConfig config;
-    private final WsSessionRegistry registry;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
     private final com.game.biz.GuideService guide;
+    /** 社交 WS 推送（波 5b）：好友申请 / 申请结果。 */
+    private final SocialPushService push;
 
     public FriendService(JdbcTemplate jdbc, ChatFriendRepo repo, SharedConfig config,
-                         WsSessionRegistry registry,
                          org.springframework.data.redis.core.StringRedisTemplate redis,
-                         com.game.biz.GuideService guide) {
+                         com.game.biz.GuideService guide, SocialPushService push) {
         this.jdbc = jdbc;
         this.repo = repo;
         this.config = config;
-        this.registry = registry;
         this.redis = redis;
         this.guide = guide;
+        this.push = push;
     }
 
     private int constInt(String key, int fallback) {
@@ -142,7 +145,43 @@ public class FriendService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("targetId", targetId);
         out.put("name", repo.playerName(targetId));
+        pushRequest(playerId, targetId);
         return out;
+    }
+
+    /** 好友申请通知：推给对方（离线不推，对方上线拉 requests 兜底）。 */
+    private void pushRequest(long fromPlayerId, long toPlayerId) {
+        try {
+            push.pushTo(toPlayerId, com.game.ws.WsCmd.PUSH_FRIEND_REQUEST,
+                    net.Push.PushFriendRequest.newBuilder()
+                            .setFromPlayerId(fromPlayerId)
+                            .setFromPlayerName(repo.playerName(fromPlayerId))
+                            .setCreatedAt(now())
+                            .build());
+        } catch (Exception e) {
+            // 推不达不算丢：申请已落库，对方上线拉 requests 兜底。只记 WARN 不抛
+            log.warn("好友申请推送失败 from={} to={} {}", fromPlayerId, toPlayerId, e.toString());
+        }
+    }
+
+    /** 申请结果通知：只推 ACCEPTED / REJECTED（**不推 BLOCKED/REMOVED**——推了就等于告诉对方「你被拉黑了」，违反契约 R7）。 */
+    private void pushResult(long toPlayerId, long otherPlayerId, String result) {
+        try {
+            push.pushTo(toPlayerId, com.game.ws.WsCmd.PUSH_FRIEND_RESULT,
+                    net.Push.PushFriendResult.newBuilder()
+                            .setPlayerId(otherPlayerId)
+                            .setPlayerName(repo.playerName(otherPlayerId))
+                            .setResult(result)
+                            .setCreatedAt(now())
+                            .build());
+        } catch (Exception e) {
+            // 推不达不算丢：结果已落库，列表接口是真相。只记 WARN 不抛
+            log.warn("好友结果推送失败 to={} result={} {}", toPlayerId, result, e.toString());
+        }
+    }
+
+    private static String now() {
+        return java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
     /** 同意对方的申请（契约 §6.2 后半；N11 不产生半条关系）。 */
@@ -163,6 +202,7 @@ public class FriendService {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("playerId", applicantId);
         out.put("name", repo.playerName(applicantId));
+        pushResult(applicantId, playerId, "ACCEPTED");
         return out;
     }
 
@@ -170,6 +210,7 @@ public class FriendService {
     public void reject(long playerId, long applicantId) {
         jdbc.update("DELETE FROM friend_relation WHERE player_id = ? AND target_id = ? AND state = 'PENDING'",
                 applicantId, playerId);
+        pushResult(applicantId, playerId, "REJECTED");
     }
 
     /** 删好友：双向 ACCEPTED 都删（N15）。 */
