@@ -33,8 +33,8 @@ export class ShopView extends UIBase {
         let locked = false;
         try {
             const list = await commerceApi.list();
-            rows = list.rows ?? [];
-            locked = Boolean(list.locked);
+            rows = list.items ?? list.rows ?? [];
+            locked = Boolean(list.locked) || list.paymentEnabled === false;
         } catch (e) {
             label(this.root, `读取商城失败：${(e as Error).message}`, 24, Palette.accent, 0, 0);
             return;

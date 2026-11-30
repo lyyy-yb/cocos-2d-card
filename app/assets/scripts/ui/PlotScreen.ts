@@ -1,5 +1,6 @@
 import { Node } from 'cc';
-import { button, clear, label, Palette, rect } from './Ui';
+import { Layers, UITransform, Vec3 } from 'cc';
+import { button, label, Palette, rect } from './Ui';
 
 /** 每行最多字数：30 号字 × 20 字 = 600，放进 700 宽的对白框。 */
 const WRAP = 20;
@@ -17,24 +18,34 @@ export function playPlot(root: Node, text: string, onDone: () => void): void {
     });
     let idx = 0;
     let done = false;
+    // 剧情在 root 之上的**独立覆盖层**播放，只销毁自己这一层。
+    // 绝不能 clear(root)：UIManager 的 uiroot 也是 root 的子节点（App.ensureUi），
+    // 早期写法 clear(root) 会把整棵 UI 层树一起销毁——之后任何 uiManager.open 挂层，
+    // 引擎 setParent → reattach 沿父链 getComponent 就撞到已销毁节点（_components=null）崩
+    // 'Cannot read properties of null (reading length)'。带剧情的败局必崩就是这个原因
+    // （胜局走 showLobby 重建 uiroot 才侥幸没炸）。
+    const overlay = new Node('plot-overlay');
+    overlay.layer = Layers.Enum.UI_2D;
+    const t = overlay.addComponent(UITransform);
+    t.setContentSize(750, 1334);
+    overlay.setPosition(new Vec3(0, 0, 0));
+    root.addChild(overlay);
+
     const finish = () => {
         if (!done) {
             done = true;
-            // 剧情节点先清场再回调：挑战回调会在同一 root 上叠战斗层，
-            // 残留的剧情节点（含触摸处理器）会让战斗节点的 setParent 触发
-            // 引擎事件重挂（reattach）扫到半销毁组件崩 null.length。
-            clear(root);
+            overlay.removeFromParent();
+            overlay.destroy();
             onDone();
         }
     };
 
-    clear(root);
-    const bg = rect(root, 750, 1334, Palette.bg);
-    const box = rect(root, 700, 280, Palette.panel, 0, -330);
+    const bg = rect(overlay, 750, 1334, Palette.bg);
+    const box = rect(overlay, 700, 280, Palette.panel, 0, -330);
     const who = label(box, '', 34, Palette.gold, 0, 90);
     const say = label(box, '', 30, Palette.text, 0, 0);
     label(box, '点击继续', 20, Palette.dim, 0, -110);
-    button(root, '跳过', 140, 64, 280, 600, finish, Palette.panelLight, 26);
+    button(overlay, '跳过', 140, 64, 280, 600, finish, Palette.panelLight, 26);
 
     const show = () => {
         who.string = lines[idx].who;

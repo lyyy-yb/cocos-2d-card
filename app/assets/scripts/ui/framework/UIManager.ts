@@ -57,6 +57,11 @@ class UIManagerImpl {
     }
 
     init(root: Node): void {
+        // 铁律：init 之后**任何人不得 clear/destroy root 或 root 的其它子节点**。
+        // 层容器（uiroot）挂在 root 下；谁把 root 清了，整棵 UI 层树一起死，
+        // 之后任何 open 挂层都会在引擎 setParent→reattach 沿父链 getComponent 时
+        // 撞到已销毁节点（_components=null）崩 'reading length'——带剧情的败局曾因此必崩
+        // （PlotScreen 清了 root）。覆盖类表现（剧情/过场）一律自建 overlay 节点，只销毁自己。
         this.root = root;
         const h = root.getComponent(UITransform)?.contentSize.height ?? 1334;
         const w = root.getComponent(UITransform)?.contentSize.width ?? 750;
