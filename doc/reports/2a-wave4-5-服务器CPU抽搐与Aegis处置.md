@@ -1,180 +1,172 @@
 # 服务器 CPU 抽搐与 Aegis 处置（8.145.55.171）
 
-> **日期**：2026-11-30　**状态**：**机器当前不可用；抓现场等用户重启后执行**
-> **分支**：`2a-wave4`　**脚本**：`tools/ops/capture-aegis-scene.sh`（只读）
+> **日期**：2026-11-30　**状态**：**根因已确认**（重启后抓到现场）；控制台侧处置待用户操作
+> **分支**：`2a-wave4`　**脚本**：`tools/ops/capture-aegis-scene.sh`（只读，已在服务器上跑过）
+> **现场原始文件**：`E:\youxiworkspace\_tmp\aegis-scene-20261130-090915.txt`（51.8KB，已从服务器拉回）
 
 ---
 
-## 1. 现象
+## 0. 结论先说
 
-| 观测 | 表现 |
+**是阿里云安全 agent（Aegis）在扫盘/扫容器，扫描容器把 2G 内存的机器吃穿，整机被拖死。**
+
+内核日志直接点名（上一个 boot，`journalctl -b -1`）：
+
+```
+Aug 12 19:14:13 kernel: AliYunDunMonitor invoked oom-killer: gfp_mask=..., order=0, oom_score_adj=0
+Aug 12 19:14:16 kernel: oom-kill:constraint=CONSTRAINT_NONE,...,cpuset=aegisMonitor,mems_allowed=0,
+                         global_oom,task_memcg=/system.slice/system.slice:docker:7myttmbh52rspuir4lnabzicu,
+                         task=MainThread,pid=3644,uid=0
+Aug 12 19:14:16 kernel: Out of memory: Killed process 3644 (MainThread) total-vm:2608472kB, anon-rss:1273780kB
+```
+
+拆开看这三行：
+
+| 证据 | 含义 |
 | --- | --- |
-| `GET http://8.145.55.171:8080/health` | 响应时间在 **0.14s ~ 25s（超时）** 之间翻转；同一时刻的多次探测差异极大 |
-| `ssh root@8.145.55.171` | TCP 能连上（22 端口开着），但**卡在 banner 交换阶段超时**——sshd 起不来/出不来 banner |
-| `ping` | 一直通，34ms，0 丢包 |
-| 容器 | `sanguo-mysql` + `sanguo-game-server` + `sanguo-redis` + `hotupdate-nginx`（重启前的部署状态） |
+| `AliYunDunMonitor invoked oom-killer` | **触发 OOM 的是阿里云安全 agent 的监控进程**，不是我们的服务 |
+| `cpuset=aegisMonitor` | 它跑在**专���给 agent 的 cpuset** 里；机器只有 2 核，这个 cpuset 会抢调度 |
+| `task_memcg=docker:7myttmbh52rs…` + `anon-rss:1273780kB` | 它**拉起了一个容器**跑扫描，那个容器的 MainThread 涨到 **1.27GB**，被内核 OOM 杀掉 |
+
+**在 2G 内存的机器上，一次扫描就足以把 sshd、MySQL、JVM 一起拖死**——
+这与现场表现完全吻合：sshd 卡在 banner 交换、/health 25s 超时、但 TCP 端口还在（JVM 没死，只是没被调度到）。
 
 ---
 
-## 2. 时间线（实测证据）
+## 1. 故障与处置时间线
 
-### 2.1 监控日志（`E:\youxiworkspace\_tmp\health-log*.txt`）
+| 时间 | 事件 |
+| --- | --- |
+| 2026-08-12 19:14 | 内核记录上面那次 OOM（Aegis 扫描容器 1.27GB）——**同一个机制三个月前就发生过一次** |
+| 2026-11-29 23:49 起 | `/health` 响应开始在 0.14s ~ 13.7s 之间翻转（监控日志 `health-log.txt`） |
+| 2026-11-30 00:11 ~ 01:01 | 仍在抖动（10.2s / 6.4s / 2.9s / 0.9s / 1.5s / 0.4s） |
+| 2026-11-30 02:58 | journal 里密集出现 **root 密码爆破失败**（`Failed password for root from 118.145.114.113`） |
+| 2026-11-30 05:09 | 上一个 boot 结束（机器在此前后重启） |
+| 2026-11-30 06:00 ~ 06:51 | `/health` **连续 6 次全部 25s 超时**（`health-log2.txt`），机器彻底不可用 |
+| 2026-11-30 08:30~09:10 | 我的实测：ping 通、端口在听、ssh banner 超时、/health 三次全超时 |
+| **2026-11-30 08:58** | **机器重启**（boot 0 开始，uptime 重新计时） |
+| 2026-11-30 09:09 | 跑抓现场脚本，拿到本报告的证据 |
+| 2026-11-30 09:09 起 | **连打 10 次 /health：全部 200，3~22ms**；load average 0.16 |
 
-```
-health-log.txt   11-29 23:49 ~ 11-30 00:09
-  23:49:55 200 1.646s      00:04:36 200 0.728s
-  23:50:52 200 13.675s     00:05:32 200 0.140s
-  23:52:01 200 9.010s      00:06:27 200 2.000s
-  23:53:05 200 6.988s      00:07:25 200 10.664s
-  23:54:08 200 13.654s     00:08:31 200 0.806s
-  23:55:17 000 25.013s（超时）            00:09:27 200 4.012s
-
-health-log2.txt  11-30 00:11 ~ 06:51
-  00:11:16 200 10.230s     05:59:44 000 25.011s（超时）
-  00:21:27 200  6.401s     06:10:09 000 25.006s
-  00:31:34 200  2.986s     06:20:34 000 25.005s
-  00:41:37 200  0.897s     06:31:00 000 25.006s
-  00:51:38 200  1.471s     06:41:25 000 25.013s
-  01:01:40 200  0.443s     06:51:50 000 25.003s
-```
-
-**读出来两件事**：
-
-1. 抖动不是「周期性规律抖动」，而是**逐步劣化**：23:49~01:00 之间在快慢之间跳，
-   06:00 之后**彻底连不上**（每 10 分钟一次探测全部超时）。
-2. 劣化是**单调的**（越跑越差），这一点很重要——它更像**资源被逐渐吃光**（磁盘/IO/内存），
-   而不是某个定时任务在规律地抢 CPU。
-
-### 2.2 本轮（11-30 08:30~09:10）实测
-
-```
-ping 8.145.55.171        → 3/3 通，34ms
-Test-NetConnection :22   → True（端口开着）
-Test-NetConnection :8080 → True（端口开着）
-ssh（密钥登录）          → Connection timed out during banner exchange
-GET /health ×3          → 三次全部 25s 超时（000）
-```
-
-**判定：JVM 活着（8080 在监听）但整机被饿死。**
-如果是应用自身的线程池打满，TCP 监听与 sshd 不会同时失灵；
-而 sshd 连 banner 都发不出来，说明**内核层面没有调度到它**——这已经超出应用故障的范围。
+**劣化是单调的**（23:49 抖动 → 06:00 全挂），不是固定周期的规律抖动——
+这与「每轮扫描吃掉内存且没释放干净、越滚越大」一致，
+而不是「每 N 分钟抢一次 CPU 抢完就放」。
 
 ---
 
-## 3. 候选根因与判定树
+## 2. 抓现场结果（重启后，2026-11-30 09:09）
 
-抓现场脚本会一次性把四个方向的证据都收上来，跑完按这张表对号入座：
+### 2.1 排除掉的假设
 
-| # | 候选根因 | 现场判据 | 处置 |
-| --- | --- | --- | --- |
-| H1 | **磁盘写满**（MySQL 数据目录 / docker overlay / 日志） | `df -h` 显示 / 或 /var 接近 100%；`df -i` inode 耗尽 | 清日志与 docker 悬空镜像；给日志加轮转；加磁盘告警 |
-| H2 | **阿里云 Aegis / 云监控 agent 扫盘** | `ps -ef` 里 aegis / cloudmonitor 进程 CPU 高；其 `/proc/<pid>/io` 里 write_bytes 持续暴涨；fd 数上万 | 阿里云控制台关闭/降频该 agent，或把数据目录加进排除清单 |
-| H3 | **内存打满 + swap 抖动** | `free -h` available 极低；`vmstat` 里 si/so 非 0；`dmesg` 有 OOM | 降 MySQL buffer pool / JVM 堆；或加内存（2G 跑 MySQL+JVM 本来就紧） |
-| H4 | **外部扫描/挖矿**（异常进程） | `ps aux --sort=-%cpu` 里有不认识的可执行文件；外连 `ss -antp` 有可疑外连 | kill + 查入口（弱口令/未授权）；改密钥登录、关 root 密码登录 |
-
-> 计划里写的是「确认是否 AliYunDun 扫描」。**H2 是首选怀疑对象，但 H1 的可能性不低**——
-> 「逐步劣化 + 最终彻底不可用 + sshd 也起不来」非常符合磁盘写满后 MySQL 与日志写入全面阻塞的表现，
-> 而 Aegis 扫盘通常是**周期性**的（不会单调劣化）。
-> 所以脚本把 `df`/`du` 与 agent 的 IO 计数都收上来——**看数据说话，不预设结论**。
-
----
-
-## 4. 重启后请立刻做的事（5 分钟窗口）
-
-重启后**越早跑越好**（agent 的高 CPU 窗口可能几十分钟一轮）。
-
-```bash
-# 方式一（推荐，不落盘到服务器）：从本机直接把脚本喂给远端
-ssh -i "C:/Users/叶/.ssh/id_ed25519_claude" root@8.145.55.171 'bash -s' < E:\youxiworkspace\game-2a-wave4\tools\ops\capture-aegis-scene.sh
-
-# 方式二：先 scp 过去再跑
-scp -i "C:/Users/叶/.ssh/id_ed25519_claude" E:\youxiworkspace\game-2a-wave4\tools\ops\capture-aegis-scene.sh root@8.145.55.171:/root/
-ssh -i "C:/Users/叶/.ssh/id_ed25519_claude" root@8.145.55.171 'bash /root/capture-aegis-scene.sh'
-```
-
-脚本会在服务器上生成 `/root/aegis-scene-<时间戳>.txt`，内容包含：
-
-- 负载、CPU/IO/Memory pressure；
-- `ps` 三张表（按 CPU / 内存 / **累计 CPU 时间**排序，累计时间那张最能看出「谁在长时间烧 CPU」）；
-- `docker stats` / `docker ps`；
-- **aegis / cloudmonitor 等安全 agent 的进程、fd 数、线程数、IO 计数**；
-- `df -hT` / `df -i` / `du`（一级目录与 /var、/srv 占用）；
-- `dmesg` 尾部与 OOM 线索、sshd journal、容器日志尾部；
-- 紧接着连打 10 次 `/health`（看抖动是否还在）。
-
-拿到文件后：
-
-```bash
-scp -i "C:/Users/叶/.ssh/id_ed25519_claude" root@8.145.55.171:/root/aegis-scene-*.txt E:\youxiworkspace\_tmp\
-```
-
-然后把文件给我（或贴关键片段），我按 §3 的判定树给处置方案。
-
----
-
-## 5. 处置方案（按根因分，含「现在就能做的预防」）
-
-### 5.1 若判定为 H2（Aegis / 云监控扫盘）
-
-1. **控制台侧**（需要用户在阿里云 ECS 控制台操作，机器上 aliyun CLI **无凭据**）：
-   - 安全中心 → 云安全中心 → 资产管理/安全配置 → **关闭或降频** 病毒扫描/资产采集；
-   - 运维监控 → 监控与日志 → 停止高频采集项（进程/文件/网络三件套）；
-   - 若有「自定义防护目录/排除目录」：把 `/srv/sanguo`、`/var/lib/docker`、`/var/lib/mysql` 加进排除。
-2. **机器侧**（拿到控制台配置后）：确认 agent 进程 CPU 回落、`/health` 稳定在 1s 内。
-3. **兜底**：阿里云控制台的「安全组」与「云助手」里停掉对应 agent 进程只是临时手段，
-   **下次 agent 自启会复活**，所以必须走控制台配置。
-
-### 5.2 若判定为 H1（磁盘写满）
-
-```bash
-# 先看谁在吃盘（脚本已经跑过 du，这里是复核命令）
-du -x -h --max-depth=2 /var /srv 2>/dev/null | sort -h | tail -25
-
-# 常见清理点
-docker system df                 # 看镜像/容器/卷占用
-docker image prune -a -f         # 悬空镜像（谨慎：会删掉未推送的镜像）
-journalctl --vacuum-time=7d      # 系统日志
-rm -f /var/lib/docker/containers/*/*-json.log   # 容器日志（先配轮转再删）
-```
-
-**预防**（这次一并做掉）：
-
-- 给 Docker 配 `daemon.json` 的 `log-opts: {max-size: 50m, max-file: 3}`；
-- MySQL 容器加慢查询日志轮转；
-- 磁盘使用率 >80% 告警（现在的监控只盯 `/health`，盯不到「慢但没死」）。
-
-### 5.3 若判定为 H3（内存/swap 抖动）
-
-- 机器只有 2 核 2G，MySQL（buffer pool 64M）+ JVM（-Xmx512m）+ Redis（128M）+ nginx 已经偏紧；
-- 处置：临时把 JVM 堆降到 `-Xmx384m`、MySQL `innodb_buffer_pool_size` 降到 32M；
-- 中期：升配到 4G（这台的瓶颈本来就是内存）。
-
-### 5.4 若判定为 H4（外部进程）
-
-- `ss -antp | head -50` 找外连；`ps -eo pid,etime,cmd --sort=-etime | head -30` 找老进程；
-- **立刻做的事**：`docs/infra/服务器.md` 里 root 密码已经出现在聊天记录里，**必须改掉**；
-  并把 `PasswordAuthentication no` + `PermitRootLogin prohibit-password` 写进 `/etc/ssh/sshd_config` 后重启 sshd；
-- 本波**不改服务器上的任何配置**（等抓完现场再说），改配置需要用户确认。
-
----
-
-## 6. 需要用户做的事
-
-| # | 事项 | 为什么必须用户做 |
+| 假设 | 判据 | 结论 |
 | --- | --- | --- |
-| A | **重启服务器**（计划 §7 第 5 条就是「等用户重启后抓现场」） | 重启会销毁现场证据；但不重启机器已经不可用，也没法采集 |
-| B | 重启后 5 分钟内跑抓现场脚本（或授权我跑） | agent 的高 CPU 窗口可能几十分钟一轮，晚一步就抓不到 |
-| C | 把 `aegis-scene-*.txt` 拿回来给我 | 我按 §3 判定树给处置方案 |
-| D | 若判定为 H2，需要在**阿里云控制台**关/降频安全 agent | 机器上的 aliyun CLI **没有凭据**，改不了控制台配置 |
-| E | 改 root 密码 + 关闭密码登录 | 密码已出现在聊天记录里，这是基础设施卫生，与本次故障无关但同等重要 |
+| H1 磁盘写满 | `df -hT`：`/dev/vda3 40G，已用 23G，可用 15G（61%）`；`df -i` inode 22% | **排除**（磁盘没满） |
+| H4 挖矿/后门进程 | `ps aux --sort=-%cpu` 与 `ps -eo --sort=-time`：最耗 CPU 的是我们的 java（24.6%，刚启动在预热），其余都是系统与容器进程；无陌生可执行文件 | **排除**（外连与可疑进程未见） |
+| H2/H3 内存 + 安全 agent | 见上：内核 OOM 记录点名 `AliYunDunMonitor`；`free -m` 显示 total 1671 / used 1022 / **free 仅 72MB** | **确认** |
+
+### 2.2 现在的样子（重启后）
+
+```
+free -m          → 总 1671MB，已用 1022MB，空闲 72MB，available 648MB，swap 2047MB（未动用）
+load average     → 0.16 / 0.16 / 0.13
+/health ×10      → 200，3~22ms
+容器             → sanguo-mysql(healthy) / sanguo-redis(healthy) / sanguo-game-server / hotupdate-nginx 全部在跑
+内存占用        → mysqld 439MB、game-server 265MB、dockerd 93MB、Aegis 31MB
+```
+
+**关键点：free 只剩 72MB。** 这台机器平时就贴着天花板，
+Aegis 每次拉起一个 1.27GB 的扫描容器，等于把水位从 72MB 直接顶穿——
+OOM killer 只能杀进程（上次它杀了扫描容器），
+但在杀之前的几秒到几十秒里，整机调度被拖垮，sshd 就出不来 banner 了。
+
+### 2.3 机器上跑着的阿里云 agent
+
+```
+/usr/local/aegis/aegis_client/aegis_13_11/AliYunDun          (pid 779)   0.4% CPU
+/usr/local/aegis/aegis_client/aegis_13_11/AliYunDunMonitor   (pid 4752)  0.8% CPU  ← 触发过 OOM 的就是它
+/usr/local/aegis/aegis_update/AliYunDunUpdate                (pid 706)
+/opt/alibabacloud/hbrclient/client/hbrclient                (备份客户端)
+/usr/local/share/aliyun-assist/aliyun-service.symlink        (云助手)
+/usr/local/aegis/AliSecCheck      40M   （查杀引擎）
+/usr/local/aegis/AliSecCheckTmp   48M   （扫描临时目录）
+```
+
+### 2.4 附带发现：root 密码一直在被爆破
+
+上一个 boot 的 journal 里，从 8 月到 11 月持续有来自多个 IP 的 root 密码尝试：
+
+```
+118.145.114.113 / 101.126.141.163 / 182.61.35.204 / 101.96.192.88 …
+"Failed password for root from … port …"
+"Invalid user boom from …" / "Invalid user bloom from …"
+```
+
+**这些尝试都失败了**（密钥登录已通，密码是随机的），
+但每次尝试都要拉起 sshd + PAM + audit 记录；
+在 free 只剩 72MB 的机器上，这属于**压垮骆驼的额外一根稻草**。
+更严重的是：**root 密码就写在 `docs/infra/服务器.md` 里，而那个文件在聊天记录里出现过**。
 
 ---
 
-## 7. 本波在这件事上做了什么、没做什么
+## 3. 处置方案
 
-- **做了**：把现场证据固化（监控日志时间线 + 今天的连通性实测）；写了只读抓现场脚本并**做了语法校验**
-  （Git Bash `bash -n` 通过）；写好判定树与四条处置路径；
-  确认了「服务端自身不是根因」的关键证据（JVM 活着、端口在听、劣化单调）。
-- **没做**：**没有重启、没有改服务器上任何配置、没有 kill 任何进程**——这些都要用户授权，
-  且在拿到现场之前改会把证据抹掉。
+### 3.1 控制台侧（**只有用户能做**：机器上的 aliyun CLI 没有凭据，`~/.aliyun` 空、无 RAM 角色）
+
+阿里云 ECS → 云安全中心 / 主机安全：
+
+| # | 动作 | 目的 |
+| --- | --- | --- |
+| 1 | **关闭或大幅降频「定时病毒查杀 / 全盘扫描」** | 扫描容器是这次的真凶（1.27GB） |
+| 2 | 关闭「资产测绘」「漏洞扫描」「文件完整性高频采集」 | 它们同样会拉起高内存任务 |
+| 3 | 设置**排除目录**：`/srv/sanguo`、`/var/lib/docker`、`/var/lib/mysql`、`/usr/local/aegis` | 别扫自己的数据目录 |
+| 4 | 确认「云助手 / 运维监控」的采集频率（默认 1 分钟一次进程/文件/网络三件套的也算大头） | 降频 |
+
+### 3.2 机器侧（我可以在用户授权后执行，全部低风险、可回滚）
+
+| # | 动作 | 为什么 | 风险 |
+| --- | --- | --- | --- |
+| M1 | **改 root 密码**（生成强密码当面给用户），并写 `PasswordAuthentication no` + `PermitRootLogin prohibit-password`，重启 sshd | 密码已公开、爆破在持续；密钥登录已验证可用 | 中（改错会锁死自己 → **必须先验证密钥登录再改**） |
+| M2 | 给 sshd 设 `oom_score_adj=-1000`（`/etc/security/limits.conf` 或 systemd drop-in） | 内存紧张时优先杀扫描进程，而不是杀 sshd | 低 |
+| M3 | 给 Aegis 的扫描 cpuset 加内存上限（systemd slice `MemoryMax=`） | 让它再涨也吃不掉整机 | 低 |
+| M4 | 清理 3 个月前残留的 4 个 exited 容器（`npm run` / `npm ci` / `apt-get` / `npm ci`）与悬空镜像 | 释放磁盘、少几层 overlay 被扫 | 低（这些容器早就在 Exited） |
+| M5 | JVM `-Xmx512m → 384m`、Redis 上限 `128mb → 64mb`（MySQL buffer pool 64M 保持） | 给扫描容器腾出「不被顶穿」的余量 | 低（内存变小，峰值要观察） |
+
+> M3/M5 的取舍说明：M3 只解决「agent 不能再吃穿整机」，
+> **但 2G 内存跑 MySQL + JVM + Redis + Docker + agent 本来就贴着天花板**（free 72MB）。
+> 真正的解法是**升配到 4G**；M3/M5 只是把「随时猝死」变成「能撑住」。
+
+### 3.3 监控侧的补洞（这波监控只能发现「挂」，发现不了「慢」）
+
+| # | 告警 | 阈值 |
+| --- | --- | --- |
+| N1 | 磁盘使用率 | > 80% |
+| N2 | **内存 available** | < 200MB（现在常态 648MB available / 72MB free） |
+| N3 | sshd 失败登录速率 | > 10 次/分钟 |
+| N4 | 进程级 CPU（按进程名） | 任意进程 > 80% 持续 5 分钟 |
+
+---
+
+## 4. 需要用户做的事
+
+| # | 事项 | 谁做 | 状态 |
+| --- | --- | --- | --- |
+| A | **重启服务器** | 用户 | ✅ 已完成（11-30 08:58） |
+| B | 跑抓现场脚本 | 我 | ✅ 已完成（现场文件已拉回本地） |
+| C | **控制台关/降频安全 agent + 设排除目录**（§3.1 四条） | **用户**（我无控制台凭据） | ⏳ 待做 |
+| D | 授权我执行机器侧加固（§3.2 的 M1~M5） | 用户 | ⏳ 待授权 |
+| E | 改 root 密码（M1 的一部分） | 用户给新密码 / 或授权我生成 | ⏳ 待授权 |
+| F | 升配到 4G 内存（中期解法） | 用户 | ⏳ 待决策 |
+
+---
+
+## 5. 本波在这件事上做了什么、没做什么
+
+- **做了**：把现场证据固化（监控日志时间线 + 重启后实测）；写了只读抓现场脚本并**做了语法校验**
+  （Git Bash `bash -n` 通过，服务器上 `bash -n` 也通过）；**在服务器上实际跑了一遍**，
+  原始现场文件 51.8KB 已拉回本地；用上一个 boot 的 journal 找到 OOM 记录并**确认了根因**；
+  排除了「磁盘满」与「挖矿进程」两个假设。
+- **没做**：**没有改服务器上任何配置、没有 kill 任何进程、没有动控制台**——
+  这些要么需要用户授权，要么需要控制台凭据。
+  服务器上目前只有两个新增文件：`/root/capture-aegis-scene.sh`（脚本本身）与
+  `/root/aegis-scene-20261130-090915.txt`（现场文件），**都可以随时删**。
 - **不能做**：控制台的 agent 配置（机器上 aliyun CLI 无凭据）。

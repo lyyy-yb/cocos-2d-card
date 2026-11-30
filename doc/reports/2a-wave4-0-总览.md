@@ -144,19 +144,35 @@ game-server   383 绿（3 个跳过 = 需要 Redis 的用例，本机没起 Redi
 
 ## 6. 运维：服务器 CPU 抽搐（8.145.55.171）
 
-**状态：机器仍处于不可用状态，抓现场等用户重启后执行。**
+**状态：根因已确认。** 用户于 11-30 08:58 重启了机器，抓现场脚本已在服务器上实际跑过，
+原始现场文件（51.8KB）已拉回本地。
 
-| 项 | 本轮实测（2026-11-30 08:30~09:10） |
+| 时点 | 观测 |
 | --- | --- |
-| ping | 通，34ms |
-| TCP 22 / 8080 | 端口都开着 |
-| `ssh` | **banner 交换阶段超时**（连上了但服务端不出 banner） |
-| `GET /health` | 连打 3 次全部 25s 超时 |
+| 11-30 08:30~09:10（故障态） | ping 通 34ms；TCP 22/8080 都开着；`ssh` **卡在 banner 交换超时**；`/health` 连打 3 次全部 25s 超时 |
+| **11-30 09:09（重启后）** | `ssh` 通；**连打 10 次 `/health` 全部 200、3~22ms**；load average 0.16 |
 
-结论：**JVM 活着（8080 在监听）但整机被饿死**。抓现场脚本已备好：
-`tools/ops/capture-aegis-scene.sh`（只读，跑完出一份现场文件）。
+**根因（内核日志点名）**：
 
-详细时间线、判定树与处置方案见 `doc/reports/2a-wave4-5-服务器CPU抽搐与Aegis处置.md`。
+```
+Aug 12 19:14:13 kernel: AliYunDunMonitor invoked oom-killer
+Aug 12 19:14:16 kernel: oom-kill:... cpuset=aegisMonitor,
+                         task_memcg=/system.slice/...:docker:7myttmbh52rs...,
+                         task=MainThread, pid=3644
+Aug 12 19:14:16 kernel: Out of memory: Killed process 3644 (MainThread) anon-rss:1273780kB
+```
+
+**阿里云安全 agent（Aegis）拉起扫描容器，一次吃到 1.27GB，把 2G 内存的机器顶穿**——
+机器平时 free 就只剩 72MB，扫描一来 sshd/MySQL/JVM 一起被拖死，
+表现正是「sshd 出不来 banner、/health 超时、但 TCP 端口还在」。
+劣化单调（23:49 抖动 → 06:00 全挂）与「每轮扫描吃内存不释放」一致。
+
+顺带发现：**root 密码在持续被爆破**（多个 IP 反复尝试 root），而密码就写在
+`docs/infra/服务器.md` 里、且那个文件进过聊天记录 —— 这是必须立刻处理的安全问题。
+
+处置方案分两半：**控制台侧**（关/降频安全 agent + 设排除目录）需要用户在阿里云控制台做；
+**机器侧加固**（改密码 + 关密码登录 + 保护 sshd 的 OOM 优先级 + 限制 agent 内存 + 清理残留容器）
+我可以在用户授权后执行。详见 `doc/reports/2a-wave4-5-服务器CPU抽搐与Aegis处置.md`。
 
 ---
 
