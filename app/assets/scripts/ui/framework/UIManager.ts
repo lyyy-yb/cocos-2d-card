@@ -47,6 +47,8 @@ class UIManagerImpl {
     private stack: string[] = [];
     private currentMain: string | null = null;
     private masks = new Map<string, Node>();
+    /** full 层每页的不透明底（bg:<route>，托管在层节点上，close 时销毁）。 */
+    private bgs = new Map<string, Node>();
 
     /** 引导/网络等全局层的可见性开关（演示/调试用）。 */
     setLayerVisible(layer: UILayer, v: boolean): void {
@@ -116,8 +118,13 @@ class UIManagerImpl {
         // full 层垫不透明底（2026-12-01 模拟器实测：整层页面的行/卡多是透明面板，
         // 叠两层时下层页面内容直接从行间透出来，观感等同花屏）。
         // 「压暗下层」是遮罩（150 黑）的职责，「遮住下层」是这层底的职责，两者缺一不可。
+        // 放在层节点上而不是 viewRoot 里：不少页面 render 时会 clear(this.root)，
+        // 垫底若是 viewRoot 的子节点会被顺手删掉（bg 托管在 UIManager，随 close 销毁）。
         if (def.layer === 'full') {
-            rect(viewRoot, lt.contentSize.width, lt.contentSize.height, Palette.bg, 0, 0, 'opaque-bg');
+            const bg = rect(layerNode, lt.contentSize.width, lt.contentSize.height,
+                Palette.bg, 0, 0, `bg:${route}`);
+            bg.setSiblingIndex(Math.max(0, viewRoot.getSiblingIndex() - 1));
+            this.bgs.set(route, bg);
         }
 
         const view = def.build(viewRoot, params ?? null);
@@ -151,6 +158,11 @@ class UIManagerImpl {
         this.opened.delete(route);
         this.stack = this.stack.filter((r) => r !== route);
         this.hideMask(route);
+        const bg = this.bgs.get(route);
+        if (bg && bg.isValid) {
+            bg.destroy();
+        }
+        this.bgs.delete(route);
 
         if (inst.def.layer === 'main' && this.currentMain === route) {
             this.currentMain = null;

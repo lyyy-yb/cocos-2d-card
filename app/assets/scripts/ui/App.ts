@@ -212,9 +212,9 @@ export class App {
             layer: 'full',
             cache: 'none',
             build: (root, params) => {
-                const v = new SocialView(root, () => uiManager.close('social'));
+                const v = new SocialView(() => uiManager.close('social'));
                 v.attachRoot(root);
-                v.render();
+                v.init(params);
                 return v;
             },
         });
