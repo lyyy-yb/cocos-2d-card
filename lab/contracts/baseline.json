@@ -2,10 +2,10 @@
   "lab": {
     "branch": "integration/phase1-closeout",
     "createdAt": "2026-11-28T00:40:00+08:00",
-    "refreshedAt": "2026-11-30T12:30:00+08:00",
-    "refreshReason": "波 4b 两线合并（2c-wave4b C1~C5 出表 + 2a-wave4 追加固化/契约/断言），version.json 合法演进",
+    "refreshedAt": "2026-11-30T17:30:00+08:00",
+    "refreshReason": "波 5 三线合并（2c-wave5 社交内容+Spine 肢体；1b-wave5 聊天好友 V26+装备分解+客户端），version.json sqlVersion 26 合法演进",
     "baselineRef": "main",
-    "baselineCommit": "c7ce3f9",
+    "baselineCommit": "8fe5095",
     "baselineNote": "阶段 1 收尾基线：main 已合入内容 v1（0.20.0）、资产 255 张灰模与客户端 1b-1~1b-3，三线门禁全绿。",
     "previousBaseline": {
       "branch": "2c-lab-v2",
