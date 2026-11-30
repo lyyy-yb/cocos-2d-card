@@ -57,9 +57,13 @@ import type {
  */
 
 const RUN_E2E = process.env.WS_E2E === '1';
-const CONFIG_VERSION = '0.19.0';
 const BASE_URL = process.env.WS_E2E_BASE_URL || 'http://127.0.0.1:8080';
 const WS_URL = process.env.WS_E2E_WS_URL || 'ws://127.0.0.1:8080/ws';
+/**
+ * 战闸要求与 /api/version 上报的服务端 configVersion 精确一致（铁律 6）。
+ * 这里不写死：beforeAll 以服务端真实值为准（写死的 0.19.0 停在波 2 时代，服务端已 0.20.0）。
+ */
+let CONFIG_VERSION = '0.19.0';
 
 // HttpClient 只允许走统一 XHR；Node 用 fetch 垫一个最小实现。
 class FetchXhr {
@@ -210,14 +214,11 @@ async function createPushedAccount(configVersion: string, maxTries = 5): Promise
 
 /** A 号（protoWs 单例）之外的第二条 WS（B 号）：换票也走 B 的 token。 */
 async function connectSecondWs(token: string, wsUrl: string): Promise<WsClient> {
-    const raw = await withToken(token, () => HttpClient.raw<{ ticket?: string }>('POST', '/api/ws/ticket'));
-    if (!raw.ticket) {
-        throw new Error('B 号换票失败');
-    }
+    const ticket = await wsTicket(token);
     const client = new WsClient();
     client.configure(new ProtobufCodec());
     // 测试不重连：不传 onProtocols，断线后沿用初始票据（用后即焚，仅本用例存活期内有效）
-    await client.connect(wsUrl, [WS_SUBPROTOCOL, `ticket.${raw.ticket}`]);
+    await client.connect(wsUrl, [WS_SUBPROTOCOL, `ticket.${ticket}`]);
     return client;
 }
 
@@ -227,18 +228,33 @@ function wsRequest<T>(client: WsClient, cmd: number, body: unknown): Promise<T> 
         .then((frame) => unwrapProtoFrame<T>(cmd, frame));
 }
 
+/** 换票响应是外壳：data 里才是 ticket（与 ProtoWsTransport.ticket 同读法）。 */
+async function wsTicket(token: string): Promise<string> {
+    const raw = await withToken(token, () => HttpClient.raw<{ data?: { ticket?: string } }>('POST', '/api/ws/ticket'));
+    const ticket = raw.data?.ticket;
+    if (!ticket) {
+        throw new Error('换票失败：响应缺少 ticket');
+    }
+    return ticket;
+}
+
 /** 等一条推送；超时显式失败——推送不达不能让对拍静默通过。 */
-function waitForPush<T>(client: WsClient, cmd: number, decode: (body: unknown) => T, ms = 5000): Promise<T> {
+function waitForPush<T>(src: WsClient | typeof protoWs, cmd: number, decode: (body: unknown) => T,
+                        ms = 5000): Promise<T> {
     return new Promise<T>((resolve, reject) => {
         const timer = setTimeout(() => {
             unsub();
             reject(new Error(`等待 cmd=${cmd} 推送超时(${ms}ms)`));
         }, ms);
-        const unsub = client.subscribe(cmd, (frame) => {
+        const onFrame = (frame: { body: unknown }): void => {
             clearTimeout(timer);
             unsub();
             resolve(decode(frame.body));
-        });
+        };
+        // protoWs 是 ProtoWsTransport（subscribePush），裸 WsClient 是 subscribe
+        const unsub = 'subscribePush' in src
+            ? (src as typeof protoWs).subscribePush(cmd, onFrame)
+            : (src as WsClient).subscribe(cmd, onFrame);
     });
 }
 
@@ -254,10 +270,22 @@ async function bizError(p: Promise<unknown>): Promise<ApiError> {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-beforeAll(() => {
+beforeAll(async () => {
     NetworkConfig.baseUrl = BASE_URL;
     NetworkConfig.wsUrl = WS_URL;
     (globalThis as { XMLHttpRequest?: unknown }).XMLHttpRequest = FetchXhr as unknown as typeof XMLHttpRequest;
+    if (RUN_E2E) {
+        try {
+            const ver = await HttpClient.raw<{ configVersion: string }>('GET', '/api/version', undefined, {
+                clientVersion: '0.19.0',
+            });
+            if (ver.configVersion) {
+                CONFIG_VERSION = ver.configVersion;
+            }
+        } catch {
+            // 版本接口不可用时保留兜底值；战斗用例会显式报版本不一致，不至于静默错判
+        }
+    }
 });
 
 afterAll(() => {
@@ -430,15 +458,17 @@ describe.skipIf(!RUN_E2E)('B1~B5 REST/WS 对照', () => {
         const walletKey = Object.keys(restBag.wallet)[0] ?? 'silver';
         const restAssetLog = await HttpClient.post<AssetLogRow[]>('/api/asset/log', {}, { itemKey: walletKey, limit: 10 });
         const wsAssetLog = await protoWs.request<AssetLogRow[]>(Cmd.ASSET_LOG, { itemKey: walletKey, limit: 10 });
-        expect(wsAssetLog).toEqual(restAssetLog);
+        // created_at 是同一 instant 的两种文本：REST 行走 Jackson 的 JVM 本地时区，
+        // WS 行走 Codec.millisToLocalIso 的 UTC 文本（迁移期口径，见该函数注释）。
+        // 本机 JVM 与 Node 同时区：按同一 instant 归一后比业务字段。
+        const restLogInstant = restAssetLog.map((r) => ({ ...r, created_at: Date.parse(r.created_at) }));
+        const wsLogInstant = wsAssetLog.map((r) => ({ ...r, created_at: Date.parse(`${r.created_at}Z`) }));
+        expect(wsLogInstant).toEqual(restLogInstant);
     }, 60000);
 
     it('波 6 社交 9 cmd：WS/REST 对拍 + 10030~10033 推送', async () => {
-        // configVersion 不写死：战闸要求与 /api/version 上报的服务端值精确一致
-        const ver = await HttpClient.raw<{ configVersion: string }>('GET', '/api/version', undefined, {
-            clientVersion: CONFIG_VERSION,
-        });
-        const cfg = ver.configVersion;
+        // configVersion 由 beforeAll 按 /api/version 取真值（战闸要求精确一致）
+        const cfg = CONFIG_VERSION;
 
         const a = await createPushedAccount(cfg);
         const b = await createPushedAccount(cfg);
