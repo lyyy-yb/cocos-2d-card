@@ -223,9 +223,14 @@ private static final int WALL_WIN_MIN = WALL_RUNS / 2;   // 「这一关必须�
 
 ---
 
-## 8. 提交与分支
+## 8. 提交与回归
 
 ```
+game-server    404 用例，0 失败 0 错误（4 个跳过 = 需要 Redis 的用例）
+config-loader   85 绿
+sim-core       221 绿
+protocol         2 绿
+
 git branch --contains <commit>   →  只有 2a-wave4
 ```
 
