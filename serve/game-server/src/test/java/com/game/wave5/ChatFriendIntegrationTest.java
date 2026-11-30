@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -162,12 +163,20 @@ class ChatFriendIntegrationTest {
     @Test
     @Order(3)
     @DisplayName("N2：敏感词拒绝；N3 冷却拦截（本地无 Redis 时按降级口径跳过——契约 A3 降级放行是设计行为）")
-    void sensitiveAndCooldown() {
+    void sensitiveAndCooldown() throws Exception {
         a = player("a3");
         b = player("b3");
         friends.request(a, 1L, b);
         friends.agree(b, a);
-        BizException sensitive = biz(() -> send(a, "这是一条POLITICAL_RISK_001内容"));
+        // 规矩（计划 v2.1）：测试不写死「真实词」——写死的词在词库换表后就失效
+        // （波 5b 集成实测：占位符词库换成真词库，本用例随即假红）。
+        // 读的是本测试上下文实际加载的那份词库：CONFIG_DIR 就是 shared-config 的临时副本。
+        String banned = Files.readAllLines(CONFIG_DIR.resolve("dict").resolve("sensitive-words.txt"),
+                StandardCharsets.UTF_8).stream()
+                .map(String::trim)
+                .filter((w) -> !w.isEmpty() && !w.startsWith("#"))
+                .findFirst().orElseThrow(() -> new IllegalStateException("词库无真词"));
+        BizException sensitive = biz(() -> send(a, "这是一条" + banned + "内容"));
         assertTrue(sensitive != null && sensitive.getMessage().contains("不合适"),
                 "违禁词必须拦截，实际：" + (sensitive == null ? "没拦" : sensitive.getMessage()));
         org.junit.jupiter.api.Assumptions.assumeTrue(redisUp(),
