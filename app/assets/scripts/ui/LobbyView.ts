@@ -2,6 +2,7 @@ import { Color, EventTouch, Graphics, Label, Node, UITransform } from 'cc';
 import { configService } from '../config/ConfigService';
 import { CardRow, GachaResult, GameApi, GuideState } from '../net/GameApi';
 import { wave2Api } from '../net/Wave2Api';
+import { EquipmentView } from './EquipmentView';
 import { ReplayScreen } from './ReplayScreen';
 import { UIBase } from './framework/UIBase';
 import { findByName, findByPrefix } from './framework/PrefabSupport';
@@ -131,8 +132,11 @@ export class LobbyView extends UIBase {
                     shopEntry.getComponent(UITransform)?.setContentSize(480, 76);
                 }
                 break;
+            case 'bag':
+                // 波 4：背包 = 装备页（V25 后装备不再堆 player_item，一律走 /api/equip/*）
+                await new EquipmentView(this.body).render();
+                break;
             default:
-                // 背包属于 M2 后段，入口先留着（不能点了没反应，也不能假装有内容）
                 label(this.body, '暂未开放', 32, Palette.dim, 0, 0);
         }
     }

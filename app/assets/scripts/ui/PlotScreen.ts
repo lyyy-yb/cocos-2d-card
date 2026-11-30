@@ -1,6 +1,21 @@
-import { Node } from 'cc';
+import { Node, sys } from 'cc';
 import { Layers, UITransform, Vec3 } from 'cc';
 import { button, label, Palette, rect } from './Ui';
+
+const SEEN_KEY = 'sg_plot_seen';
+
+/** 关前对白每段只播一次（纯表现，不影响结算）：本地记已看过的词条 id，跨会话生效。 */
+export function plotSeen(termId: number): boolean {
+    const raw = sys.localStorage.getItem(SEEN_KEY) ?? '';
+    return raw.split(',').includes(String(termId));
+}
+
+function markPlotSeen(termId: number): void {
+    const raw = sys.localStorage.getItem(SEEN_KEY) ?? '';
+    const set = new Set(raw.split(',').filter((s) => s.length > 0));
+    set.add(String(termId));
+    sys.localStorage.setItem(SEEN_KEY, Array.from(set).join(','));
+}
 
 /** 每行最多字数：30 号字 × 20 字 = 600，放进 700 宽的对白框。 */
 const WRAP = 20;
@@ -11,7 +26,7 @@ const WRAP = 20;
  * <p>词条格式「说话人：台词」一行一句，由服务端导表校验器保证（ConfigValidator#validatePlot），
  * 这里只按全角冒号拆，不再兜底各种写法。对白纯表现，不经服务端、不影响结算。
  */
-export function playPlot(root: Node, text: string, onDone: () => void): void {
+export function playPlot(root: Node, text: string, onDone: () => void, termId = 0): void {
     const lines = text.split('\n').map((l) => {
         const i = l.indexOf('：');
         return { who: i > 0 ? l.slice(0, i) : '', say: i > 0 ? l.slice(i + 1) : l };
@@ -34,6 +49,7 @@ export function playPlot(root: Node, text: string, onDone: () => void): void {
     const finish = () => {
         if (!done) {
             done = true;
+            markPlotSeen(termId);
             overlay.removeFromParent();
             overlay.destroy();
             onDone();

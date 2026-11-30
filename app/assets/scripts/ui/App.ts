@@ -1,4 +1,4 @@
-import { Node, sys } from 'cc';
+import { EventKeyboard, Input, input, KeyCode, Node, sys } from 'cc';
 import { configService } from '../config/ConfigService';
 import { EventBus, GameEvents } from '../core/EventBus';
 import { ApiError, ErrorCode } from '../net/ApiEnvelope';
@@ -17,7 +17,7 @@ import { CardDetailView } from './CardDetailView';
 import { uiManager } from './framework/UIManager';
 import { instantiatePrefab, preloadPrefabs } from './framework/PrefabSupport';
 import { preloadSkin } from './framework/UISkin';
-import { playPlot } from './PlotScreen';
+import { playPlot, plotSeen } from './PlotScreen';
 import { button, clear, label, Palette , make } from './Ui';
 
 const PROFESSIONS: [string, string][] = [
@@ -160,6 +160,19 @@ export class App {
         }
         this.uiReady = true;
         uiManager.init(make('uiroot', this.root, 750, 1334));
+        // 安卓返回键 → 关最上层功能页/弹窗（UIManager 契约里的 closeTop 一直没人接；
+        // 1b-5 起返回键在功能页内无效，波 4b 补上）。没有可关的层时吞掉事件，不让系统退到桌面。
+        // 安卓返回键：引擎 CocosKeyCodeHandler 把 KEYCODE_BACK 消费后转发到 JS input KEY_DOWN
+        // （Activity.onBackPressed 永远不触发，别在那边做文章）。消费了就 closeTop，没可关层不处理。
+        // 实机 logcat：Android 返回键到 JS 是 keyCode=8（KeyCode.BACKSPACE）——引擎
+        // CocosKeyCodeHandler.handleKeyDown 把 Android KEYCODE_BACK(4) 原样传进 JS，
+        // 与 cc.KeyCode.BACKSPACE 数值相撞；KEY_BACK 枚举在这条路径上永远匹配不到。
+        const BACK_KEY = 8 as KeyCode;
+        input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
+            if (e.keyCode === BACK_KEY || e.keyCode === KeyCode.KEY_BACK || e.keyCode === KeyCode.ESCAPE) {
+                uiManager.closeTop();
+            }
+        });
         await preloadPrefabs('ui', ['prefabs/ui-lobby', 'prefabs/ui-battle']);
         await preloadSkin();
         uiManager.register('lobby', {
@@ -271,8 +284,9 @@ export class App {
     /** 关前对白只在没通关时播（重打 / 扫荡不重复播）；关后对白只在首通时播。 */
     private challenge(stageId: number, cleared: boolean): void {
         const plot = configService.stage(stageId)?.plotBefore ?? 0;
-        if (!cleared && plot > 0) {
-            playPlot(this.root, configService.term(plot), () => this.fight(stageId));
+        // 关前对白每段只播一次（本地记已看过）；重打 / 已看过直接开战
+        if (!cleared && plot > 0 && !plotSeen(plot)) {
+            playPlot(this.root, configService.term(plot), () => this.fight(stageId), plot);
         } else {
             this.fight(stageId);
         }
@@ -286,8 +300,8 @@ export class App {
                 onExit: () => {
                     uiManager.close('battle');
                     const after = configService.stage(stageId)?.plotAfter ?? 0;
-                    if (r.firstClear && after > 0) {
-                        playPlot(this.root, configService.term(after), () => this.showLobby('stage'));
+                    if (r.firstClear && after > 0 && !plotSeen(after)) {
+                        playPlot(this.root, configService.term(after), () => this.showLobby('stage'), after);
                     } else {
                         this.showLobby('stage');
                     }
