@@ -4752,6 +4752,36 @@
       "zh": "玄铁套装",
       "exZh": "",
       "type": "NAME"
+    },
+    {
+      "id": 91001,
+      "zh": "聊天",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 91002,
+      "zh": "推关到群雄割据即可在世界频道发言",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 91003,
+      "zh": "好友",
+      "exZh": "",
+      "type": "FEATURE_NAME"
+    },
+    {
+      "id": 91004,
+      "zh": "推关到群雄割据即可添加好友",
+      "exZh": "",
+      "type": "GUIDE_DESC"
+    },
+    {
+      "id": 91005,
+      "zh": "对方不是你的好友",
+      "exZh": "",
+      "type": "NAME"
     }
   ]
 }

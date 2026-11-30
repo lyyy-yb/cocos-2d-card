@@ -60,8 +60,8 @@
       "order": 7,
       "feature": "CHAT",
       "stageId": 201,
-      "nameTerm": 17908,
-      "descTerm": 17958,
+      "nameTerm": 91001,
+      "descTerm": 91002,
       "tab": "stage"
     },
     {
@@ -69,8 +69,8 @@
       "order": 8,
       "feature": "FRIEND",
       "stageId": 201,
-      "nameTerm": 17909,
-      "descTerm": 17959,
+      "nameTerm": 91003,
+      "descTerm": 91004,
       "tab": "hero"
     }
   ]

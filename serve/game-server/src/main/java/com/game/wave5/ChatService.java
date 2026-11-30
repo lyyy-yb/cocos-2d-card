@@ -32,16 +32,19 @@ public class ChatService {
     private final SharedConfig config;
     private final WsSessionRegistry registry;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
+    private final com.game.biz.GuideService guide;
 
     public ChatService(JdbcTemplate jdbc, ChatFriendRepo repo, SensitiveWordService sensitiveWords,
                        SharedConfig config, WsSessionRegistry registry,
-                       org.springframework.data.redis.core.StringRedisTemplate redis) {
+                       org.springframework.data.redis.core.StringRedisTemplate redis,
+                       com.game.biz.GuideService guide) {
         this.jdbc = jdbc;
         this.repo = repo;
         this.sensitiveWords = sensitiveWords;
         this.config = config;
         this.registry = registry;
         this.redis = redis;
+        this.guide = guide;
     }
 
     public record SendResult(Map<String, Object> message, List<Map<String, Object>> receivers,
@@ -56,6 +59,7 @@ public class ChatService {
         if (content == null || content.isBlank()) {
             throw new BizException(ErrorCode.PARAM_INVALID, "消息不能为空");
         }
+        guide.requireOpen(playerId, com.game.config.GuideDef.CHAT);
         if (content.length() > constInt("chat.max_length", 60)) {
             throw new BizException(ErrorCode.PARAM_INVALID,
                     "消息超过 " + constInt("chat.max_length", 60) + " 字上限");
@@ -83,8 +87,8 @@ public class ChatService {
         rateLimit(playerId);
 
         String playerName = repo.playerName(playerId);
-        jdbc.update("INSERT INTO chat_message (server_id, channel, player_id, player_name, content) "
-                + "VALUES (?, ?, ?, ?, ?)", serverId, channel, playerId, playerName, content);
+        jdbc.update("INSERT INTO chat_message (server_id, channel, target_id, player_id, player_name, content) "
+                + "VALUES (?, ?, ?, ?, ?, ?)", serverId, channel, targetId, playerId, playerName, content);
         long seq = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         String createdAt = jdbc.queryForObject(
                 "SELECT DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') FROM chat_message WHERE id = ?",
@@ -140,17 +144,26 @@ public class ChatService {
             items.clear();
         }
         if (items.isEmpty()) {
-            String filter = "PRIVATE".equals(channel) && targetPlayerId != null
-                    ? "AND ((player_id = ? AND ? IN (0, " + targetPlayerId + ")) "
-                    + "OR (player_id = " + targetPlayerId + " AND player_id = " + playerId + ")) "
-                    : "";
-            items.addAll(jdbc.query(
-                    "SELECT id, server_id, player_id, player_name, content, "
-                            + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at FROM chat_message "
-                            + "WHERE server_id = ? AND channel = ? " + filter + "ORDER BY id DESC LIMIT ?",
-                    (rs, i) -> message(rs.getLong(1), rs.getLong(2), rs.getLong(3),
-                            rs.getString(4), channel, rs.getString(5), rs.getString(6)),
-                    serverId, channel, playerId, limit));
+            if ("PRIVATE".equals(channel) && targetPlayerId != null) {
+                // PRIVATE：双向会话（我发对方 + 对方发我），离线也落库可读
+                items.addAll(jdbc.query(
+                        "SELECT id, server_id, player_id, player_name, content, "
+                                + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at FROM chat_message "
+                                + "WHERE channel = 'PRIVATE' "
+                                + "AND ((player_id = ? AND target_id = ?) OR (player_id = ? AND target_id = ?)) "
+                                + "ORDER BY id DESC LIMIT ?",
+                        (rs, i) -> message(rs.getLong(1), rs.getLong(2), rs.getLong(3),
+                                rs.getString(4), channel, rs.getString(5), rs.getString(6)),
+                        playerId, targetPlayerId, targetPlayerId, playerId, limit));
+            } else {
+                items.addAll(jdbc.query(
+                        "SELECT id, server_id, player_id, player_name, content, "
+                                + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS created_at FROM chat_message "
+                                + "WHERE server_id = ? AND channel = ? ORDER BY id DESC LIMIT ?",
+                        (rs, i) -> message(rs.getLong(1), rs.getLong(2), rs.getLong(3),
+                                rs.getString(4), channel, rs.getString(5), rs.getString(6)),
+                        serverId, channel, limit));
+            }
             java.util.Collections.reverse(items);
         }
         Map<String, Object> out = new LinkedHashMap<>();

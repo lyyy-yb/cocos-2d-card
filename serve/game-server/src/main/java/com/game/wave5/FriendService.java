@@ -27,15 +27,18 @@ public class FriendService {
     private final SharedConfig config;
     private final WsSessionRegistry registry;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
+    private final com.game.biz.GuideService guide;
 
     public FriendService(JdbcTemplate jdbc, ChatFriendRepo repo, SharedConfig config,
                          WsSessionRegistry registry,
-                         org.springframework.data.redis.core.StringRedisTemplate redis) {
+                         org.springframework.data.redis.core.StringRedisTemplate redis,
+                         com.game.biz.GuideService guide) {
         this.jdbc = jdbc;
         this.repo = repo;
         this.config = config;
         this.registry = registry;
         this.redis = redis;
+        this.guide = guide;
     }
 
     private int constInt(String key, int fallback) {
@@ -105,6 +108,7 @@ public class FriendService {
         if (targetId == playerId) {
             throw new BizException(ErrorCode.PARAM_INVALID, "不能加自己为好友");
         }
+        guide.requireOpen(playerId, com.game.config.GuideDef.FRIEND);
         if (!repo.playerExists(targetId) || repo.serverOf(targetId) != serverId) {
             throw new BizException(ErrorCode.PARAM_INVALID, "玩家不存在");
         }

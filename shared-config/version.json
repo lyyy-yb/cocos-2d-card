@@ -29,11 +29,11 @@
     },
     "term": {
       "file": "term.json",
-      "rows": 792
+      "rows": 797
     },
     "const": {
       "file": "const.json",
-      "rows": 65
+      "rows": 72
     },
     "chapter": {
       "file": "chapter.json",
