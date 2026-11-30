@@ -45,7 +45,8 @@ class SkillAssemblerIntegrationTest {
         Map<Integer, SkillSpec> specs = assembler.assemble();
         assertEquals(config.skills().size(), specs.size(),
                 "有技能没转换过来——通常意味着某个字段不认识却被悄悄放过了");
-        assertEquals(139, specs.size(), "skill.json 行数变了，同步更新断言");
+        // 只守下界不守等号：内容线每波都会补技能，写死总数会让「加了 68 条」误报成「转换失败」。
+        assertTrue(specs.size() >= 139, "技能数不该少于波 3b 基线 139，实际 " + specs.size());
         assertNotEquals(0L, specs.get(20001).id);
     }
 

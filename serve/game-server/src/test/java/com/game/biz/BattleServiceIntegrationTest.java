@@ -340,10 +340,12 @@ class BattleServiceIntegrationTest {
         battle.challenge(playerId, 101, rid());
 
         List<Map<String, Object>> list = battle.stageList(playerId);
-        assertEquals(List.of(101, 102, 103, 201, 202, 203, 301, 302, 303, 401, 402, 403,
-                        501, 502, 503, 601, 602, 603, 701, 702, 703,
-                        801, 802, 803, 901, 902, 903, 1001, 1002, 1003),
-                list.stream().map(m -> m.get("stageId")).toList());
+        // 期望值取 stage.json 的推关顺序，不写死关数：内容线每波都在加关，
+        // 写死列表会让「扩了 15 关」误报成「关卡列表错了」，真正该错的时候反而看不出来。
+        List<Integer> expected = config.stagesInOrder().stream().map(s -> s.id()).toList();
+        assertEquals(expected,
+                list.stream().map(m -> ((Number) m.get("stageId")).intValue()).toList(),
+                "关卡列表必须与 stage.json 的推关顺序逐一对应");
         assertEquals(true, list.get(0).get("cleared"));
         assertEquals(true, list.get(1).get("unlocked"));
         assertEquals(false, list.get(2).get("unlocked"));

@@ -107,6 +107,7 @@ class ActivityTemplateIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+
     // ------------------------------------------------------------ enabled 语义
 
     @Test
@@ -122,6 +123,20 @@ class ActivityTemplateIntegrationTest {
                 continue;
             }
             assertFalse(row.enabled(), row.type() + " 未联调，仍应 enabled=0");
+        }
+        // sanguo_w3 是长期复用的真库，这三个 activity_id 可能留着历史运行的实例行。
+        // 本条要验的是「注册动作本身不产生实例」，不是「库里从来没出现过」——
+        // 所以先清残留，再断言补注册之后 enabled=0 的仍然是 0 行（MiniMax 2a-wave5b）。
+        // 合并态（波 6 签到合并）：SIGNIN 已 enabled=1，补注册会注册它——它由下面的正式用例覆盖，这里跳过。
+        for (ActivityTemplateConfig.Row row : templates.rows()) {
+            jdbc.update("DELETE FROM activity_registry WHERE activity_id = ?", row.activityId());
+        }
+        bootstrap.ensureRegistered(1L);
+        // 模板表里 enabled=0 的实例 id 在 activity_registry 里必须查无此实例
+        for (ActivityTemplateConfig.Row row : templates.rows()) {
+            if (ActivityRegistry.TYPE_SIGNIN.equals(row.type())) {
+                continue;
+            }
             Integer n = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM activity_registry WHERE activity_id = ?",
                     Integer.class, row.activityId());
