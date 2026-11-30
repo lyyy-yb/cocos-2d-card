@@ -6,9 +6,10 @@
 ## 1. 构建前
 
 - [ ] `git log --oneline -1` 确认 main HEAD 是要部署的提交；
-- [ ] `cd serve && mvn -q test` 全量绿（当前 594+）；
+- [ ] `cd serve && mvn -q test` 全量绿（当前 404+）；
 - [ ] `cd app && npx vitest run` 绿；
-- [ ] shared-config 与 main 一致（`git status shared-config/` 干净）——**const.xlsx 里 def_const 必须是 6000**（曾漂移到 20000，重导表会回退数值、打挂 checksum 基线，见 wave2b-integration §二）。
+- [ ] shared-config 与 main 一致（`git status shared-config/` 干净）——**const.xlsx 里 def_const 必须是 6000**（曾漂移到 20000，重导表会回退数值、打挂 checksum 基线，见 wave2b-integration §二）；
+- [ ] **shared-config 用 `git archive` 干净导出**，不要直接拷工作树——本地 E2E 把防沉迷上限改成 600 分钟且不提交，拷工作树会把它带上公网（wave3c 起的规矩）。
 
 ## 2. 服务器侧
 
@@ -19,13 +20,21 @@
   - `REDIS_PASSWORD` 已在（Redis 部署时加过）；
 - [ ] `docker compose restart game-server`；
 - [ ] `/health` 检查：`configVersion` 与 shared-config 一致、`sqlVersion` 与 Flyway 一致（**不一致 = 版本闸门会拦服务**）；
-- [ ] Flyway 迁移日志确认（当前到 **V24 wave3b**：V20 商业化骨架 / V21 活动框架 / V22 guest 设备去重 / V23 商业化领取记录 / V24 活动三模板）；
-- [ ] **`shared-config/version.json` 的 `sqlVersion` 必须等于本次最大迁移号**（当前 **24**）——`SqlVersionChecker` 启动期就比对，不一致会直接拦服务启动。
+- [ ] Flyway 迁移日志确认（当前到 **V26 wave5**：V20 商业化骨架 / V21 活动框架 / V22 guest 设备去重 / V23 商业化领取记录 / V24 活动三模板 / V25 装备实例与 equip.* 搬迁 / V26 聊天两表）；
+- [ ] **`shared-config/version.json` 的 `sqlVersion` 必须等于本次最大迁移号**（当前 **26**）——`SqlVersionChecker` 启动期就比对，不一致会直接拦服务启动。
+
+## 2.5 随配置一起生效、容易漏刷的三样
+
+- [ ] **敏感词库 `shared-config/dict/sensitive-words.txt`**（225 条真词，wave5b）跟着 config 目录走——只换 jar 不换 config，聊天拦截还是旧词库；
+- [ ] **`GAME_OPS_TOKEN`**：未配置 = 发信与模拟发货关闭（默认安全）；GM 角色鉴权上线前它是唯一的运营鉴权；
+- [ ] **活动模板 `activity-template.json`**：SIGNIN / 累充 / 兑换三行 `enabled=0`，**保持 0**——SIGNIN 要等签到合并适配分支落地后才翻 1，提前翻会让玩家在活动页和签到面板各领一份。
 
 ## 3. 部署后（必做，否则热榜是空的）
 
 - [ ] **`POST /api/rank/rebuild`（cmd 1212 / REST `/api/rank/rebuild`，带运营身份）**——热榜只含"战力变动过"的玩家，上线瞬间老玩家都不在 Redis 里，榜会显示成"只有刚动过的人"（MiniMax 真 Redis 实测发现的）；
-- [ ] 服务器 Redis 只绑 127.0.0.1：Java 进程同机直连 OK；Redis 不可用时排行榜**自动降级读 MySQL**（`source=MYSQL`，不挂服）。
+- [ ] 服务器 Redis 只绑 127.0.0.1：Java 进程同机直连 OK；Redis 不可用时排行榜**自动降级读 MySQL**（`source=MYSQL`，不挂服）；
+- [ ] **聊天冷却 / 频控走 Redis**（wave5）：Redis 不通时按契约降级放行（不拦发言）——刷完发一条世界消息确认没有被误拦，再核 `chat_message` 落库；
+- [ ] **部署后只做一次健康确认**，不做分钟级探测（2G 小机被探测与扫描吃穿内存的教训，见 `tools/ops/harden-server.sh`）。
 
 ## 3.5 商业化上线前（这一节的作用是「别把支付打开」）
 
@@ -59,5 +68,5 @@ curl http://127.0.0.1:8080/health   # 确认旧版本起来
 | 文件 | 含义 | 谁推进 |
 |---|---|---|
 | `configVersion`（shared-config/version.json） | 配置表版本——内容线每次出表 +1（如 0.20.0） | WorkBuddy |
-| `sqlVersion`（同文件） | 必须等于 Flyway 最新迁移号（V17 → sqlVersion 17）——**每加一个迁移 +1**，否则服务起不来（SqlVersionChecker 拦） | 加迁移的一方（MiniMax） |
+| `sqlVersion`（同文件） | 必须等于 Flyway 最新迁移号（V26 → sqlVersion 26）——**每加一个迁移 +1**，否则服务起不来（SqlVersionChecker 拦） | 加迁移的一方（v2.2 起：Claude / WorkBuddy；MiniMax 已退出） |
 | `clientVersion`（同文件） | 客户端资源包版本——热更清单比对用 | Claude |
