@@ -7,6 +7,7 @@ import com.game.config.SharedConfig;
 import com.game.wave1.signin.SigninService;
 import com.game.wave2.activity.ActivityRegistry;
 import com.game.wave2.activity.ActivityService;
+import com.game.wave2.activity.ActivityTemplateBootstrap;
 import com.game.wave2.activity.ActivityTemplateConfig;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -79,6 +80,10 @@ class ActivityTemplateIntegrationTest {
     @Autowired
     private ActivityTemplateConfig templates;
 
+    /** 模板实例注册器（enabled=1 的模板由它注册成正式实例）。 */
+    @Autowired
+    private ActivityTemplateBootstrap bootstrap;
+
     @Autowired
     private SettleService settle;
 
@@ -106,19 +111,39 @@ class ActivityTemplateIntegrationTest {
 
     @Test
     @Order(1)
-    @DisplayName("enabled=0：三类模板只登记参数、不注册 activity_registry 实例")
-    void enabledZeroTemplatesAreNotRegistered() {
+    @DisplayName("enabled：SIGNIN=1（签到合并落地，bootstrap 注册正式实例，窗口按内容线排期）；累充/兑换仍 0 不注册")
+    void enabledSemantics() {
         assertEquals(3, templates.rows().size(), "模板表应当恰好 3 行");
+        ActivityTemplateConfig.Row signinRow = templates.byType(ActivityRegistry.TYPE_SIGNIN).orElseThrow();
+        assertTrue(signinRow.enabled(), "签到合并已落地，SIGNIN 应当 enabled=1");
+        // enabled=0 的模板注册不出实例（累充 / 兑换还没联调）
         for (ActivityTemplateConfig.Row row : templates.rows()) {
-            assertFalse(row.enabled(), row.type() + " 现在应当是 enabled=0");
-        }
-        // 模板表里的实例 id 在 activity_registry 里必须查无此实例
-        for (ActivityTemplateConfig.Row row : templates.rows()) {
+            if (ActivityRegistry.TYPE_SIGNIN.equals(row.type())) {
+                continue;
+            }
+            assertFalse(row.enabled(), row.type() + " 未联调，仍应 enabled=0");
             Integer n = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM activity_registry WHERE activity_id = ?",
                     Integer.class, row.activityId());
             assertEquals(0, n, row.type() + " 是 enabled=0，不该被注册成实例");
         }
+
+        // SIGNIN enabled=1：ensureRegistered 注册正式实例（幂等 upsert，一个服一行）
+        int registered = bootstrap.ensureRegistered(1L);
+        assertTrue(registered >= 1, "enabled=1 至少要注册出 SIGNIN 的正式实例");
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM activity_registry WHERE activity_id = ?",
+                Integer.class, signinRow.activityId());
+        assertEquals(1, count, "SIGNIN 正式实例在 server 1 恰有一行");
+        Integer state = jdbc.queryForObject(
+                "SELECT state FROM activity_registry WHERE activity_id = ?",
+                Integer.class, signinRow.activityId());
+        // state 跟着窗口走：窗口开始前注册出来是「未开始」（列表里不显示），到点自动进入进行中
+        int expectedState = LocalDate.now(ZONE).isBefore(signinRow.startAt().toLocalDate())
+                ? ActivityRegistry.STATE_NOT_STARTED : ActivityRegistry.STATE_RUNNING;
+        assertEquals(expectedState, state, "实例 state 必须按内容线排的窗口算（今天: "
+                + LocalDate.now(ZONE) + "，窗口开始: " + signinRow.startAt().toLocalDate() + "）");
+
         // 参数表本身要读得到（读不到才是问题）
         assertEquals(7, ((List<?>) templates.paramsOf(ActivityRegistry.TYPE_SIGNIN).get("days")).size(),
                 "签到模板应有 7 天");
