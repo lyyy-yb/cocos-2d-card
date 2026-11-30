@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -41,6 +42,21 @@ public class ActivityController {
             @RequestHeader(name = "X-Auth-Token", required = false) String token) {
         AuthService.Session s = session(token);
         return ApiResponse.ok("", activity.list(s.playerId()));
+    }
+
+    /**
+     * 单个类型的活动展示数据（活动页按 type 打开页面）。
+     *
+     * <p>签到合并后活动页的 SIGNIN 走这里：{@code describe?type=SIGNIN} 的数据源是
+     * 波 1 {@code SigninService.state()}（唯一权威），与签到面板同一份状态。
+     * 没有进行中的该类型活动报 NOT_FOUND。
+     */
+    @GetMapping("/describe")
+    public ApiResponse<Map<String, Object>> describe(
+            @RequestHeader(name = "X-Auth-Token", required = false) String token,
+            @RequestParam(name = "type") String type) {
+        AuthService.Session s = session(token);
+        return ApiResponse.ok("", activity.describeByType(s.playerId(), type));
     }
 
     /**

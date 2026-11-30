@@ -3,8 +3,11 @@ package com.game.biz;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
 import com.game.common.IdempotentCodec;
+import com.game.config.SharedConfig;
+import com.game.wave1.signin.SigninService;
 import com.game.wave2.activity.ActivityRegistry;
 import com.game.wave2.activity.ActivityService;
+import com.game.wave2.activity.ActivityTemplateBootstrap;
 import com.game.wave2.activity.ActivityTemplateConfig;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,15 +33,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 活动 3 模板（签到 / 累充 / 兑换）的集成测试（连真库 sanguo_w3）。
  *
- * <p><b>测什么</b>：enabled 语义、三类模板的进度口径、位图判重、补签扣费、
- * 兑换扣币与发奖、rid 幂等、活动未开始时的拒绝。
+ * <p><b>测什么</b>：enabled 语义、三类模板的进度口径、位图判重、兑换扣币与发奖、
+ * rid 幂等、活动未开始时的拒绝；签到部分测的是<b>合并后的适配层</b>
+ * （活动页领取委托波 1 {@code SigninService}，见 {@code doc/contracts/wave5-signin-merge-plan.md}）。
  *
- * <p><b>怎么造时间</b>：签到是「活动窗口内的第几个自然日」，
- * 所以造一个「从 N 天前开始」的活动实例就能把「第几天」拨到过去，
- * 不用改系统时间也不用 sleep。
+ * <p><b>怎么造时间</b>：活动框架按实例时间窗算 state，所以造一个「从 N 天前开始」的
+ * 活动实例就能把窗口拨到过去；签到合并后「第几天」不再看窗口（看权威表的周期口径），
+ * 窗口只影响活动在不在列表里、能不能领。
  *
- * <p><b>为什么每个用例自己注册活动实例</b>：内容线给的三个模板现在 enabled=0，
- * 库里<b>本来就没有</b>这三个实例（这正是第一条用例在断言的事）。
+ * <p><b>为什么每个用例自己注册活动实例</b>：内容线的模板表现在只有签到 enabled=1
+ * （由 bootstrap 注册成正式实例，窗口按内容线排期）；累充 / 兑换 enabled=0，
+ * 库里<b>本来就没有</b>这两类实例（这正是第一条用例在断言的事）。
  * 所以这里用 {@link ActivityRegistry#register} 手工开一期，
  * 参数直接取内容线的模板表，保证测的是「同一份参数」。
  */
@@ -75,6 +80,10 @@ class ActivityTemplateIntegrationTest {
     @Autowired
     private ActivityTemplateConfig templates;
 
+    /** 模板实例注册器（enabled=1 的模板由它注册成正式实例）。 */
+    @Autowired
+    private ActivityTemplateBootstrap bootstrap;
+
     @Autowired
     private SettleService settle;
 
@@ -87,6 +96,14 @@ class ActivityTemplateIntegrationTest {
     @Autowired
     private IdempotentCodec codec;
 
+    /** 签到的唯一发奖权威（波 5 合并后活动页委托到它）。 */
+    @Autowired
+    private SigninService signin;
+
+    /** 权威表：期望奖励从 drop.json 现解，不写死数值。 */
+    @Autowired
+    private SharedConfig sharedConfig;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -94,19 +111,39 @@ class ActivityTemplateIntegrationTest {
 
     @Test
     @Order(1)
-    @DisplayName("enabled=0：三类模板只登记参数、不注册 activity_registry 实例")
-    void enabledZeroTemplatesAreNotRegistered() {
+    @DisplayName("enabled：SIGNIN=1（签到合并落地，bootstrap 注册正式实例，窗口按内容线排期）；累充/兑换仍 0 不注册")
+    void enabledSemantics() {
         assertEquals(3, templates.rows().size(), "模板表应当恰好 3 行");
+        ActivityTemplateConfig.Row signinRow = templates.byType(ActivityRegistry.TYPE_SIGNIN).orElseThrow();
+        assertTrue(signinRow.enabled(), "签到合并已落地，SIGNIN 应当 enabled=1");
+        // enabled=0 的模板注册不出实例（累充 / 兑换还没联调）
         for (ActivityTemplateConfig.Row row : templates.rows()) {
-            assertFalse(row.enabled(), row.type() + " 现在应当是 enabled=0");
-        }
-        // 模板表里的实例 id 在 activity_registry 里必须查无此实例
-        for (ActivityTemplateConfig.Row row : templates.rows()) {
+            if (ActivityRegistry.TYPE_SIGNIN.equals(row.type())) {
+                continue;
+            }
+            assertFalse(row.enabled(), row.type() + " 未联调，仍应 enabled=0");
             Integer n = jdbc.queryForObject(
                     "SELECT COUNT(*) FROM activity_registry WHERE activity_id = ?",
                     Integer.class, row.activityId());
             assertEquals(0, n, row.type() + " 是 enabled=0，不该被注册成实例");
         }
+
+        // SIGNIN enabled=1：ensureRegistered 注册正式实例（幂等 upsert，一个服一行）
+        int registered = bootstrap.ensureRegistered(1L);
+        assertTrue(registered >= 1, "enabled=1 至少要注册出 SIGNIN 的正式实例");
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM activity_registry WHERE activity_id = ?",
+                Integer.class, signinRow.activityId());
+        assertEquals(1, count, "SIGNIN 正式实例在 server 1 恰有一行");
+        Integer state = jdbc.queryForObject(
+                "SELECT state FROM activity_registry WHERE activity_id = ?",
+                Integer.class, signinRow.activityId());
+        // state 跟着窗口走：窗口开始前注册出来是「未开始」（列表里不显示），到点自动进入进行中
+        int expectedState = LocalDate.now(ZONE).isBefore(signinRow.startAt().toLocalDate())
+                ? ActivityRegistry.STATE_NOT_STARTED : ActivityRegistry.STATE_RUNNING;
+        assertEquals(expectedState, state, "实例 state 必须按内容线排的窗口算（今天: "
+                + LocalDate.now(ZONE) + "，窗口开始: " + signinRow.startAt().toLocalDate() + "）");
+
         // 参数表本身要读得到（读不到才是问题）
         assertEquals(7, ((List<?>) templates.paramsOf(ActivityRegistry.TYPE_SIGNIN).get("days")).size(),
                 "签到模板应有 7 天");
@@ -120,7 +157,7 @@ class ActivityTemplateIntegrationTest {
 
     @Test
     @Order(2)
-    @DisplayName("签到：第 1 天可领，奖励到账 + 按天记录落库")
+    @DisplayName("签到：第 1 天可领，奖励到账 + 权威表记录落库 + 镜像落库 + 面板同步已签")
     void signinFirstDayCanBeClaimed() {
         long playerId = newInitializedPlayer();
         String activityId = registerTemplate(playerId, ActivityRegistry.TYPE_SIGNIN,
@@ -131,71 +168,96 @@ class ActivityTemplateIntegrationTest {
 
         assertEquals(Boolean.FALSE, r.get("replayed"));
         assertEquals(Boolean.TRUE, r.get("claimed"));
-        assertEquals(Boolean.FALSE, r.get("makeup"), "领当天不是补签");
-        // drop 9901 = 银两 2000 + 元宝 10
+        assertEquals(Boolean.FALSE, r.get("makeup"), "活动页领的是今天这一档，不是补签");
+        // drop 9901 = 银两 2000 + 元宝 10（权威表 signin.json 第 1 档）
         Map<String, Long> after = settle.walletOf(playerId);
         assertEquals(before.get("silver") + 2000L, after.get("silver"), "银两没到账");
         assertEquals(before.get("coin") + 10L, after.get("coin"), "元宝没到账");
 
-        // 按天记录：签到判重的权威
-        assertEquals(1, dayRecordCount(playerId, activityId, 1), "第 1 天的记录必须落库");
+        // 权威逐日记录（signin_day_record）：每日任务的 SIGNIN 条件读它
+        assertEquals(1, signinDayRecordCount(playerId, today()), "权威表必须留下今天的签到明细");
+        // 镜像（activity_signin_record）：只是兼容镜像，不是判重依据
+        assertEquals(1, dayRecordCount(playerId, activityId, 1), "第 1 天的镜像记录必须落库");
         // 兜底位图：第 0 位 = 当日已领
         assertEquals(1, claimedMask(playerId, activityId), "领了当天的档位，兜底位图第 0 位应为 1");
+        // 活动页与签到面板同一份状态：面板必须显示「今天已签」
+        assertEquals(Boolean.TRUE, signin.state(playerId).get("signedToday"),
+                "活动页领过之后，签到面板要显示同一天已签");
     }
 
     @Test
     @Order(3)
-    @DisplayName("签到：同一天再领不二次发奖（换 rid 也一样）")
-    void signinSameDayAgainDoesNotGrantTwice() {
+    @DisplayName("签到：同一天再领被拒（与签到面板同口径），换 rid 也不二次发奖")
+    void signinSameDayAgainIsRejected() {
         long playerId = newInitializedPlayer();
         String activityId = registerTemplate(playerId, ActivityRegistry.TYPE_SIGNIN,
                 LocalDate.now(ZONE).atStartOfDay(), LocalDate.now(ZONE).plusDays(30).atStartOfDay());
 
-        activity.claim(playerId, activityId, 1, rid("s-a"));
+        Map<String, Object> first = activity.claim(playerId, activityId, 1, rid("s-a"));
+        assertEquals(Boolean.FALSE, first.get("replayed"));
         Map<String, Long> afterFirst = settle.walletOf(playerId);
 
-        Map<String, Object> again = activity.claim(playerId, activityId, 1, rid("s-b"));
-        assertEquals(Boolean.TRUE, again.get("replayed"), "同一天再领必须回放「已领取」语义");
+        // 活动页换 rid 再领：被拒，与面板对重复签到的回答一致（不再返回 replayed 假成功）
+        BizException again = assertThrows(BizException.class,
+                () -> activity.claim(playerId, activityId, 1, rid("s-b")));
+        assertTrue(again.getMessage().contains("已经签到过"), "实际: " + again.getMessage());
         assertEquals(afterFirst.get("silver"), settle.walletOf(playerId).get("silver"),
                 "同一天再领不能二次发奖");
         assertEquals(afterFirst.get("coin"), settle.walletOf(playerId).get("coin"),
                 "同一天再领不能二次发奖");
-        assertEquals(1, dayRecordCount(playerId, activityId, 1), "按天记录只能有一条");
+
+        // 面板同一天再签：同样被拒——两套入口一个口径
+        BizException panel = assertThrows(BizException.class, () -> signin.claim(playerId, rid("s-c")));
+        assertTrue(panel.getMessage().contains("已经签到过"), "实际: " + panel.getMessage());
+
+        assertEquals(1, dayRecordCount(playerId, activityId, 1), "镜像只能有一条");
+        assertEquals(1, signinDayRecordCount(playerId, today()), "权威逐日记录只能有一条");
     }
 
     @Test
     @Order(4)
-    @DisplayName("签到：补签扣 coin（扣费与发奖同一事务），其它资产不变")
-    void signinMakeupCostsCoin() {
+    @DisplayName("签到合并：补昨天只扣一次 coin（面板口径），活动页随后发的是下一档而非补签")
+    void makeupCostsCoinOnceAndActivityClaimsNextTier() {
         long playerId = newInitializedPlayer();
         LocalDate today = LocalDate.now(ZONE);
-        // 活动从两天前开始 → 今天对应第 3 天，第 1 天就是「过去」，只能补签
         String activityId = registerTemplate(playerId, ActivityRegistry.TYPE_SIGNIN,
                 today.minusDays(2).atStartOfDay(), today.plusDays(30).atStartOfDay());
 
+        // 补昨天走面板口径（SigninService.makeup，只能补昨天）：扣 50 coin、发第 1 档
         Map<String, Long> before = settle.walletOf(playerId);
-        Map<String, Object> r = activity.claim(playerId, activityId, 1, rid("mk"));
-
-        assertEquals(Boolean.TRUE, r.get("makeup"), "补过去的档位必须标成补签");
-        assertEquals(50, ((Number) r.get("makeupCost")).intValue(), "补签价取自模板的 makeupCost");
-
-        Map<String, Long> after = settle.walletOf(playerId);
-        // 扣 50 元宝，同时发 drop 9901（含 10 元宝）→ 净变化 -40
-        assertEquals(before.get("coin") - 50L + 10L, after.get("coin"),
+        Map<String, Object> mk = signin.makeup(playerId, rid("mk"));
+        assertEquals(Boolean.TRUE, mk.get("makeup"));
+        assertEquals(50, ((Number) mk.get("makeupCost")).intValue(), "补签价取自权威表的 makeupCost");
+        Map<String, Long> afterMakeup = settle.walletOf(playerId);
+        // 扣 50 元宝，第 1 档奖励（drop 9901）含 10 元宝 → 净变化 -40
+        assertEquals(before.get("coin") - 50L + 10L, afterMakeup.get("coin"),
                 "元宝净变化 = 补签扣费 -50 + 奖励里的 10");
-        assertEquals(before.get("silver") + 2000L, after.get("silver"), "银两照发");
-        assertEquals(before.get("diamond"), after.get("diamond"), "补签不该动钻石");
-        assertEquals(before.get("stamina"), after.get("stamina"), "补签不该动体力");
+        assertEquals(before.get("silver") + 2000L, afterMakeup.get("silver"), "银两照发");
+        assertEquals(before.get("diamond"), afterMakeup.get("diamond"), "补签不该动钻石");
+        assertEquals(before.get("stamina"), afterMakeup.get("stamina"), "补签不该动体力");
 
-        // 扣费与发奖是两笔方向相反的流水，来源要分开，日报才看得出补签净花了多少
-        assertTrue(hasLog(playerId, "coin", -50, "ACTIVITY_SIGNIN_MAKEUP_COST"),
+        // 扣费与发奖是两笔方向相反的流水，来源要分开（权威口径 SIGNIN_MAKEUP_COST / SIGNIN）
+        assertTrue(hasLog(playerId, "coin", -50, SigninService.REASON_SIGNIN_MAKEUP_COST),
                 "补签扣费必须有独立来源的流水");
-        assertTrue(hasLog(playerId, "silver", 2000, "ACTIVITY_SIGNIN"), "签到奖励要有流水");
+        assertTrue(hasLog(playerId, "silver", 2000, SigninService.REASON_SIGNIN), "签到奖励要有流水");
+
+        // 补签吃掉一个周期档位 → 活动页现在该领第 2 档；领第 2 档不扣补签费
+        Map<String, Object> r = activity.claim(playerId, activityId, 2, rid("s2"));
+        assertEquals(2, ((Number) r.get("day")).intValue(), "活动页领取的是权威表指到的第 2 档");
+        assertEquals(Boolean.FALSE, r.get("makeup"), "活动页领今天不扣补签费");
+        assertEquals(0, ((Number) r.get("makeupCost")).intValue(), "活动页领取的补签费必须是 0");
+        long expectSilver = amountOf("silver", 9902);
+        assertEquals(afterMakeup.get("silver") + expectSilver, settle.walletOf(playerId).get("silver"),
+                "第 2 档奖励按权威表 dropId（9902）发");
+
+        // 镜像记的是「领到的档位」（第 2 档），与权威逐日记录（今天的签到）并存
+        assertEquals(1, dayRecordCount(playerId, activityId, 2), "镜像按领到的档位落库");
+        assertEquals(Boolean.TRUE, signin.state(playerId).get("signedToday"), "面板同步已签");
     }
 
     @Test
     @Order(5)
-    @DisplayName("签到：非法天号（>7 或 <=0）被拒")
+    @DisplayName("签到：非法天号（>7 或 <=0）与跳档（新号领第 2 天）都被拒")
     void signinRejectsIllegalDay() {
         long playerId = newInitializedPlayer();
         String activityId = registerTemplate(playerId, ActivityRegistry.TYPE_SIGNIN,
@@ -209,23 +271,30 @@ class ActivityTemplateIntegrationTest {
                 () -> activity.claim(playerId, activityId, 0, rid("d0")));
         assertEquals(ErrorCode.PARAM_INVALID, tooSmall.code(), "实际: " + tooSmall.getMessage());
 
-        assertEquals(0, dayRecordCount(playerId, activityId, 8), "被拒的天号不该留下记录");
+        // 合并后没有「领窗口内任意一天」：新号周期第 1 档还没领，领第 2 天 = 跳档，拒绝
+        BizException skip = assertThrows(BizException.class,
+                () -> activity.claim(playerId, activityId, 2, rid("skip")));
+        assertEquals(ErrorCode.BIZ_ERROR, skip.code(), "实际: " + skip.getMessage());
+        assertTrue(skip.getMessage().contains("当前该领第 1 天"), "实际: " + skip.getMessage());
+
+        assertEquals(0, dayRecordCount(playerId, activityId, 8), "被拒的天号不该留下镜像记录");
+        assertEquals(0, signinDayRecordCount(playerId, today()), "被拒的领取不该动权威逐日记录");
     }
 
     @Test
     @Order(6)
-    @DisplayName("签到：没到的那一天不能提前领")
+    @DisplayName("签到：没轮到的档位不能跳领（第 3 天要等签满前两档）")
     void signinFutureDayCannotBeClaimed() {
         long playerId = newInitializedPlayer();
         LocalDate today = LocalDate.now(ZONE);
-        // 活动昨天才开始 → 今天才第 2 天，第 3 天还没到
         String activityId = registerTemplate(playerId, ActivityRegistry.TYPE_SIGNIN,
                 today.minusDays(1).atStartOfDay(), today.plusDays(30).atStartOfDay());
 
+        // 窗口昨天开始只是框架侧的窗口事实；权威表口径下新号仍从第 1 档领起
         BizException e = assertThrows(BizException.class,
                 () -> activity.claim(playerId, activityId, 3, rid("future")));
         assertEquals(ErrorCode.BIZ_ERROR, e.code(), "实际: " + e.getMessage());
-        assertTrue(e.getMessage().contains("还没开始"), "实际: " + e.getMessage());
+        assertTrue(e.getMessage().contains("当前该领第 1 天"), "实际: " + e.getMessage());
     }
 
     // ------------------------------------------------------------ 累充
@@ -443,12 +512,35 @@ class ActivityTemplateIntegrationTest {
         return null;
     }
 
-    /** 按天记录条数。 */
+    /** 镜像按天记录条数（activity_signin_record，兼容镜像，不是判重依据）。 */
     private int dayRecordCount(long playerId, String activityId, int day) {
         return jdbc.queryForObject(
                 "SELECT COUNT(*) FROM activity_signin_record "
                         + "WHERE player_id = ? AND activity_id = ? AND day = ?",
                 Integer.class, playerId, activityId, day);
+    }
+
+    /** 权威逐日记录条数（signin_day_record，每日任务 SIGNIN 条件的数据源）。 */
+    private int signinDayRecordCount(long playerId, String signDate) {
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM signin_day_record WHERE player_id = ? AND sign_date = ?",
+                Integer.class, playerId, signDate);
+    }
+
+    /** 某 dropId 里 itemKey 的数量和（从权威 drop.json 现解，不写死数值）。 */
+    private long amountOf(String itemKey, int dropId) {
+        long sum = 0;
+        for (com.game.config.DropDef.Item it : sharedConfig.dropItems(dropId)) {
+            if (itemKey.equals(it.key())) {
+                sum += it.count();
+            }
+        }
+        return sum;
+    }
+
+    /** 今天（运营时区，与 Wave1Time 同口径）。 */
+    private static String today() {
+        return LocalDate.now(ZONE).toString();
     }
 
     /** activity_record 的领奖位图。 */

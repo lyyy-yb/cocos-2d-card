@@ -81,36 +81,67 @@ public class ActivityService {
         List<ActivityInstance> actives = registry.active(serverId);
         List<Map<String, Object>> items = new ArrayList<>();
         for (ActivityInstance a : actives) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("activityId", a.activityId());
-            m.put("type", a.type());
-            m.put("configId", a.configId());
-            m.put("state", a.state());
-            m.put("startAt", millis(a.startAt()));
-            m.put("endAt", millis(a.endAt()));
-            switch (a.type()) {
-                case ActivityRegistry.TYPE_SEVEN_DAY ->
-                    // 七日：进度现查 + 每档状态（未解锁 / 可领 / 已领 / 过期）
-                    m.putAll(sevenDay.describe(playerId, a.activityId()));
-                case ActivityRegistry.TYPE_SIGNIN ->
-                    // 签到：今天第几天 + 每一档领没领（补签要扣币，单独标出来）
-                    m.putAll(signin.describe(playerId, a.activityId(), a));
-                case ActivityRegistry.TYPE_ACCUMULATE ->
-                    // 累充：累计充值进度 + 每一档到没到
-                    m.putAll(accumulate.describe(playerId, a.activityId(), a));
-                case ActivityRegistry.TYPE_EXCHANGE ->
-                    // 兑换：余额 + 每一档兑没兑
-                    m.putAll(exchange.describe(playerId, a.activityId(), a));
-                default -> {
-                    m.put("progress", storedProgress(playerId, a.activityId()));
-                    m.put("claimed", storedClaimed(playerId, a.activityId()) != 0);
-                }
-            }
-            items.add(m);
+            items.add(describeItem(playerId, a));
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("items", items);
         return out;
+    }
+
+    /**
+     * 单个类型的活动展示数据（活动页按 type 打开页面用的入口）。
+     *
+     * <p>签到的这条路径就是「活动页做适配层」的落点（波 5 签到合并方案 §2）：
+     * {@code describe?type=SIGNIN} → {@link SigninTemplate} → {@code SigninService.state()}，
+     * 活动页与签到面板读的是同一份状态。
+     *
+     * @param playerId 玩家
+     * @param type     活动类型（{@code SEVEN_DAY / SIGNIN / ACCUMULATE / EXCHANGE}）
+     * @return 该类型<b>进行中</b>实例的展示数据；没有进行中的实例报 NOT_FOUND
+     */
+    public Map<String, Object> describeByType(long playerId, String type) {
+        if (type == null || !ActivityRegistry.TYPES.contains(type)) {
+            throw new BizException(ErrorCode.PARAM_INVALID,
+                    "活动类型不认识：" + type + "（支持 " + ActivityRegistry.TYPES + "）");
+        }
+        long serverId = serverIdOf(playerId);
+        bootstrap.ensureRegistered(serverId);
+        for (ActivityInstance a : registry.active(serverId)) {
+            if (a.type().equals(type)) {
+                return describeItem(playerId, a);
+            }
+        }
+        throw new BizException(ErrorCode.NOT_FOUND, "没有进行中的 " + type + " 活动");
+    }
+
+    /** 一个活动实例的展示数据（列表与按类型 describe 共用）。 */
+    private Map<String, Object> describeItem(long playerId, ActivityInstance a) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("activityId", a.activityId());
+        m.put("type", a.type());
+        m.put("configId", a.configId());
+        m.put("state", a.state());
+        m.put("startAt", millis(a.startAt()));
+        m.put("endAt", millis(a.endAt()));
+        switch (a.type()) {
+            case ActivityRegistry.TYPE_SEVEN_DAY ->
+                // 七日：进度现查 + 每档状态（未解锁 / 可领 / 已领 / 过期）
+                m.putAll(sevenDay.describe(playerId, a.activityId()));
+            case ActivityRegistry.TYPE_SIGNIN ->
+                // 签到：委托波 1 SigninService（唯一权威）——活动页与签到面板读同一份状态
+                m.putAll(signin.describe(playerId, a.activityId(), a));
+            case ActivityRegistry.TYPE_ACCUMULATE ->
+                // 累充：累计充值进度 + 每一档到没到
+                m.putAll(accumulate.describe(playerId, a.activityId(), a));
+            case ActivityRegistry.TYPE_EXCHANGE ->
+                // 兑换：余额 + 每一档兑没兑
+                m.putAll(exchange.describe(playerId, a.activityId(), a));
+            default -> {
+                m.put("progress", storedProgress(playerId, a.activityId()));
+                m.put("claimed", storedClaimed(playerId, a.activityId()) != 0);
+            }
+        }
+        return m;
     }
 
     // ---------------------------------------------------------------- 进度
@@ -216,6 +247,8 @@ public class ActivityService {
                 return sevenDay.claim(playerId, serverId, activityId, target, rid);
             }
             case ActivityRegistry.TYPE_SIGNIN -> {
+                // 签到的发奖在 SigninTemplate 里转发给波 1 SigninService（唯一权威），
+                // 这里只负责窗口校验（state == RUNNING）与 rid 幂等
                 return signin.claim(playerId, serverId, activityId, target, rid, a);
             }
             case ActivityRegistry.TYPE_ACCUMULATE -> {
@@ -254,7 +287,7 @@ public class ActivityService {
                 return sevenDay.currentDay(playerId);
             }
             case ActivityRegistry.TYPE_SIGNIN -> {
-                return signin.currentDay(a);
+                return signin.currentDay(playerId);
             }
             case ActivityRegistry.TYPE_ACCUMULATE -> {
                 return accumulate.currentTier(playerId, activityId, a);
