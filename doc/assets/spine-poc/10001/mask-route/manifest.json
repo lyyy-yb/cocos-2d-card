@@ -1,0 +1,193 @@
+{
+  "source": "doc/assets/spine/wholes/10001-full.png",
+  "parts": {
+    "arm-l": {
+      "box": [
+        290,
+        245,
+        395,
+        555
+      ],
+      "polygon": [
+        [
+          0,
+          10
+        ],
+        [
+          100,
+          0
+        ],
+        [
+          95,
+          130
+        ],
+        [
+          80,
+          250
+        ],
+        [
+          60,
+          310
+        ],
+        [
+          15,
+          305
+        ],
+        [
+          0,
+          210
+        ]
+      ],
+      "pivot": [
+        50,
+        20
+      ],
+      "rotateDeg": 25,
+      "size": [
+        105,
+        310
+      ],
+      "file": "doc/assets/spine-poc/10001/mask-route/arm-l.png"
+    },
+    "arm-r": {
+      "box": [
+        630,
+        245,
+        735,
+        555
+      ],
+      "polygon": [
+        [
+          15,
+          0
+        ],
+        [
+          105,
+          10
+        ],
+        [
+          105,
+          210
+        ],
+        [
+          90,
+          305
+        ],
+        [
+          40,
+          310
+        ],
+        [
+          15,
+          250
+        ],
+        [
+          0,
+          130
+        ]
+      ],
+      "pivot": [
+        55,
+        20
+      ],
+      "rotateDeg": -25,
+      "size": [
+        105,
+        310
+      ],
+      "file": "doc/assets/spine-poc/10001/mask-route/arm-r.png"
+    },
+    "leg-l": {
+      "box": [
+        300,
+        690,
+        455,
+        1010
+      ],
+      "polygon": [
+        [
+          10,
+          0
+        ],
+        [
+          150,
+          0
+        ],
+        [
+          145,
+          180
+        ],
+        [
+          120,
+          320
+        ],
+        [
+          35,
+          320
+        ],
+        [
+          5,
+          180
+        ]
+      ],
+      "pivot": [
+        75,
+        15
+      ],
+      "rotateDeg": 10,
+      "size": [
+        155,
+        320
+      ],
+      "file": "doc/assets/spine-poc/10001/mask-route/leg-l.png"
+    },
+    "leg-r": {
+      "box": [
+        565,
+        690,
+        720,
+        1010
+      ],
+      "polygon": [
+        [
+          10,
+          0
+        ],
+        [
+          145,
+          0
+        ],
+        [
+          155,
+          180
+        ],
+        [
+          120,
+          320
+        ],
+        [
+          35,
+          320
+        ],
+        [
+          10,
+          180
+        ]
+      ],
+      "pivot": [
+        75,
+        15
+      ],
+      "rotateDeg": -10,
+      "size": [
+        155,
+        320
+      ],
+      "file": "doc/assets/spine-poc/10001/mask-route/leg-r.png"
+    }
+  },
+  "preview": "doc/assets/spine-poc/10001/mask-route/preview-limb-pose.png",
+  "previewLimbOnly": "doc/assets/spine-poc/10001/mask-route/preview-limb-only.png",
+  "piecesSheet": "doc/assets/spine-poc/10001/mask-route/pieces-sheet.png",
+  "elapsedMs": 235
+}

@@ -1,0 +1,182 @@
+{
+  "table": "wave4b-term-refs",
+  "note": "波 4b 内容侧词条引用台账：item-proposal / equip-drop-proposal 等草案表被 noOrphanTerms 扫描规则跳过，这里登记其 nameTerm 引用；服务端不加载本表。",
+  "rows": [
+    {
+      "nameTerm": 18901,
+      "source": "shard.card10001"
+    },
+    {
+      "nameTerm": 18902,
+      "source": "shard.card10002"
+    },
+    {
+      "nameTerm": 18903,
+      "source": "shard.card10003"
+    },
+    {
+      "nameTerm": 18904,
+      "source": "shard.card10004"
+    },
+    {
+      "nameTerm": 18905,
+      "source": "shard.card10005"
+    },
+    {
+      "nameTerm": 18906,
+      "source": "shard.card10006"
+    },
+    {
+      "nameTerm": 18907,
+      "source": "shard.card10007"
+    },
+    {
+      "nameTerm": 18908,
+      "source": "shard.card10008"
+    },
+    {
+      "nameTerm": 18909,
+      "source": "shard.card10009"
+    },
+    {
+      "nameTerm": 18910,
+      "source": "shard.card10010"
+    },
+    {
+      "nameTerm": 18911,
+      "source": "shard.card10011"
+    },
+    {
+      "nameTerm": 18912,
+      "source": "shard.card10012"
+    },
+    {
+      "nameTerm": 18913,
+      "source": "shard.card10013"
+    },
+    {
+      "nameTerm": 18914,
+      "source": "shard.card10014"
+    },
+    {
+      "nameTerm": 18915,
+      "source": "shard.card10015"
+    },
+    {
+      "nameTerm": 18916,
+      "source": "shard.card10016"
+    },
+    {
+      "nameTerm": 18917,
+      "source": "shard.card10017"
+    },
+    {
+      "nameTerm": 18918,
+      "source": "shard.card10018"
+    },
+    {
+      "nameTerm": 18919,
+      "source": "shard.card10019"
+    },
+    {
+      "nameTerm": 18920,
+      "source": "shard.card10020"
+    },
+    {
+      "nameTerm": 18921,
+      "source": "shard.card10021"
+    },
+    {
+      "nameTerm": 18922,
+      "source": "shard.card10022"
+    },
+    {
+      "nameTerm": 18923,
+      "source": "shard.card10023"
+    },
+    {
+      "nameTerm": 18924,
+      "source": "shard.card10024"
+    },
+    {
+      "nameTerm": 18925,
+      "source": "shard.card10025"
+    },
+    {
+      "nameTerm": 18926,
+      "source": "shard.card10026"
+    },
+    {
+      "nameTerm": 18927,
+      "source": "shard.card10027"
+    },
+    {
+      "nameTerm": 18928,
+      "source": "shard.card10028"
+    },
+    {
+      "nameTerm": 18929,
+      "source": "shard.card10029"
+    },
+    {
+      "nameTerm": 18930,
+      "source": "shard.card10030"
+    },
+    {
+      "nameTerm": 18931,
+      "source": "shard.card10031"
+    },
+    {
+      "nameTerm": 18932,
+      "source": "shard.card10032"
+    },
+    {
+      "nameTerm": 18933,
+      "source": "shard.card10033"
+    },
+    {
+      "nameTerm": 18934,
+      "source": "shard.card10034"
+    },
+    {
+      "nameTerm": 18935,
+      "source": "shard.card10035"
+    },
+    {
+      "nameTerm": 18936,
+      "source": "shard.card10036"
+    },
+    {
+      "nameTerm": 18937,
+      "source": "shard.card10037"
+    },
+    {
+      "nameTerm": 18938,
+      "source": "shard.card10038"
+    },
+    {
+      "nameTerm": 18939,
+      "source": "shard.card10039"
+    },
+    {
+      "nameTerm": 18940,
+      "source": "shard.card10040"
+    },
+    {
+      "nameTerm": 18941,
+      "source": "item.breakthrough.stone"
+    },
+    {
+      "nameTerm": 18942,
+      "source": "item.enhance.stone"
+    },
+    {
+      "nameTerm": 18943,
+      "source": "equip.helmet.*"
+    },
+    {
+      "nameTerm": 18944,
+      "source": "equip-set.setId=1"
+    }
+  ]
+}

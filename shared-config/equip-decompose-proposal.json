@@ -1,0 +1,38 @@
+{
+  "table": "equip-decompose-proposal",
+  "note": "波 4b 口径草案；服务端波 5 接分解接口时按本表结算。强化投入返还均为 50%，向下取整。",
+  "rows": [
+    {
+      "tier": 1,
+      "stoneItemKey": "item.enhance.stone",
+      "stoneCount": 1,
+      "silver": 200,
+      "enhanceSilverRefundPct": 5000,
+      "enhanceStoneRefundPct": 5000
+    },
+    {
+      "tier": 2,
+      "stoneItemKey": "item.enhance.stone",
+      "stoneCount": 2,
+      "silver": 800,
+      "enhanceSilverRefundPct": 5000,
+      "enhanceStoneRefundPct": 5000
+    },
+    {
+      "tier": 3,
+      "stoneItemKey": "item.enhance.stone",
+      "stoneCount": 4,
+      "silver": 3200,
+      "enhanceSilverRefundPct": 5000,
+      "enhanceStoneRefundPct": 5000
+    },
+    {
+      "tier": 4,
+      "stoneItemKey": "item.enhance.stone",
+      "stoneCount": 8,
+      "silver": 12800,
+      "enhanceSilverRefundPct": 5000,
+      "enhanceStoneRefundPct": 5000
+    }
+  ]
+}

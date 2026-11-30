@@ -1,0 +1,201 @@
+{
+  "table": "equip-attr-proposal",
+  "rows": [
+    {
+      "slot": "WEAPON",
+      "tier": 1,
+      "mainAttr": "atk",
+      "mainValue": 900,
+      "subAttrs": {
+        "hp": 200,
+        "pdef": 40,
+        "mdef": 20
+      },
+      "itemKey": "equip.weapon.t1",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "WEAPON",
+      "tier": 2,
+      "mainAttr": "atk",
+      "mainValue": 1800,
+      "subAttrs": {
+        "hp": 400,
+        "pdef": 80,
+        "mdef": 40
+      },
+      "itemKey": "equip.weapon.t2",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "WEAPON",
+      "tier": 3,
+      "mainAttr": "atk",
+      "mainValue": 3600,
+      "subAttrs": {
+        "hp": 800,
+        "pdef": 160,
+        "mdef": 80
+      },
+      "itemKey": "equip.weapon.t3",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "WEAPON",
+      "tier": 4,
+      "mainAttr": "atk",
+      "mainValue": 7200,
+      "subAttrs": {
+        "hp": 1600,
+        "pdef": 320,
+        "mdef": 160
+      },
+      "itemKey": "equip.weapon.t4",
+      "note": "预留档位：主属性 = t3 × 2"
+    },
+    {
+      "slot": "ARMOR",
+      "tier": 1,
+      "mainAttr": "hp",
+      "mainValue": 2600,
+      "subAttrs": {
+        "pdef": 180,
+        "mdef": 120
+      },
+      "itemKey": "equip.armor.t1",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ARMOR",
+      "tier": 2,
+      "mainAttr": "hp",
+      "mainValue": 5200,
+      "subAttrs": {
+        "pdef": 360,
+        "mdef": 240
+      },
+      "itemKey": "equip.armor.t2",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ARMOR",
+      "tier": 3,
+      "mainAttr": "hp",
+      "mainValue": 10400,
+      "subAttrs": {
+        "pdef": 720,
+        "mdef": 480
+      },
+      "itemKey": "equip.armor.t3",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ARMOR",
+      "tier": 4,
+      "mainAttr": "hp",
+      "mainValue": 20800,
+      "subAttrs": {
+        "pdef": 1440,
+        "mdef": 960
+      },
+      "itemKey": "equip.armor.t4",
+      "note": "预留档位：主属性 = t3 × 2"
+    },
+    {
+      "slot": "HELMET",
+      "tier": 1,
+      "mainAttr": "pdef",
+      "mainValue": 320,
+      "subAttrs": {
+        "hp": 1200,
+        "mdef": 160
+      },
+      "itemKey": "equip.helmet.t1",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "HELMET",
+      "tier": 2,
+      "mainAttr": "pdef",
+      "mainValue": 640,
+      "subAttrs": {
+        "hp": 2400,
+        "mdef": 320
+      },
+      "itemKey": "equip.helmet.t2",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "HELMET",
+      "tier": 3,
+      "mainAttr": "pdef",
+      "mainValue": 1280,
+      "subAttrs": {
+        "hp": 4800,
+        "mdef": 640
+      },
+      "itemKey": "equip.helmet.t3",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "HELMET",
+      "tier": 4,
+      "mainAttr": "pdef",
+      "mainValue": 2560,
+      "subAttrs": {
+        "hp": 9600,
+        "mdef": 1280
+      },
+      "itemKey": "equip.helmet.t4",
+      "note": "预留档位：主属性 = t3 × 2"
+    },
+    {
+      "slot": "ACCESSORY",
+      "tier": 1,
+      "mainAttr": "mdef",
+      "mainValue": 260,
+      "subAttrs": {
+        "spd": 6,
+        "hp": 800
+      },
+      "itemKey": "equip.accessory.t1",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ACCESSORY",
+      "tier": 2,
+      "mainAttr": "mdef",
+      "mainValue": 520,
+      "subAttrs": {
+        "spd": 12,
+        "hp": 1600
+      },
+      "itemKey": "equip.accessory.t2",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ACCESSORY",
+      "tier": 3,
+      "mainAttr": "mdef",
+      "mainValue": 1040,
+      "subAttrs": {
+        "spd": 24,
+        "hp": 3200
+      },
+      "itemKey": "equip.accessory.t3",
+      "note": "MVP 档位"
+    },
+    {
+      "slot": "ACCESSORY",
+      "tier": 4,
+      "mainAttr": "mdef",
+      "mainValue": 2080,
+      "subAttrs": {
+        "spd": 48,
+        "hp": 6400
+      },
+      "itemKey": "equip.accessory.t4",
+      "note": "预留档位：主属性 = t3 × 2"
+    }
+  ]
+}
