@@ -1,6 +1,9 @@
 package com.game.biz;
 
 import com.game.common.BizException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -168,16 +171,41 @@ class SettleServiceIntegrationTest {
 
     @Test
     @DisplayName("敏感词能命中，且插入空格绕过也会命中")
-    void sensitiveWordDetects() {
-        assertTrue(sensitive.contains("POLITICAL_RISK_001"), "基础命中");
-        assertTrue(sensitive.contains("POLITICAL_RISK_001".substring(0, 5) + " " + "POLITICAL_RISK_001".substring(5)), "插空格绕过必须被拦");
-        // 词库波 5 换成内容线出的 220 条占位（WorkBuddy 2c-wave5），原占位词 admin 不再在册；
-        // 「英文词也拦」改用词库里真实存在的 ASCII 占位词验证——敏感词匹配对中英文一视同仁
-        assertTrue(sensitive.contains("AD_FRAUD_001") || sensitive.contains("POLITICAL_RISK_002"),
-                "英文词也要拦");
+    void sensitiveWordDetects() throws Exception {
+        // 规矩（计划 v2.1）：测试不写死「真实词」——读词库首行取真实在册词验证。
+        // 波 5b 词库已换成 225 条六类真词（WorkBuddy 2c-wave5b），占位词不再在册。
+        // surefire 工作目录是 serve/game-server，向上回退两级到仓库根。
+        Path dict = null;
+        for (Path candidate : new Path[]{
+                Path.of("..", "..", "shared-config", "dict", "sensitive-words.txt"),
+                Path.of("..", "shared-config", "dict", "sensitive-words.txt"),
+                Path.of("shared-config", "dict", "sensitive-words.txt")}) {
+            if (Files.exists(candidate)) {
+                dict = candidate;
+                break;
+            }
+        }
+        if (dict == null) {
+            throw new IllegalStateException("找不到敏感词库 shared-config/dict/sensitive-words.txt");
+        }
+        String firstWord = Files.readAllLines(dict, StandardCharsets.UTF_8).stream()
+                .map(String::trim)
+                .filter((w) -> !w.isEmpty() && !w.startsWith("#"))
+                .findFirst().orElseThrow(() -> new IllegalStateException("词库无真词"));
+        assertTrue(sensitive.contains(firstWord), "基础命中（词库首行真实词）");
+        String spaced = firstWord.substring(0, 1) + " " + firstWord.substring(1);
+        assertTrue(sensitive.contains(spaced), "插空格绕过必须被拦");
+        // 词库含 ASCII 词（如 ISIS / VX / 3P 类），从词库取一个英文词验证中英文一视同仁
+        String asciiWord = Files.readAllLines(dict, StandardCharsets.UTF_8).stream()
+                .map(String::trim)
+                .filter((w) -> !w.isEmpty() && !w.startsWith("#") && w.chars().allMatch((c) -> c < 128))
+                .findFirst().orElse(null);
+        if (asciiWord != null) {
+            assertTrue(sensitive.contains(asciiWord), "英文词也要拦");
+        }
         assertFalse(sensitive.contains("赵云"), "正常名字不该被拦");
         assertNotNull(sensitive.wordCount());
-        assertTrue(sensitive.wordCount() > 0, "词库为空等于没有屏蔽功能");
+        assertTrue(sensitive.wordCount() >= 200, "词库为空等于没有屏蔽功能");
     }
 
     // ------------------------------------------------------------ 防沉迷

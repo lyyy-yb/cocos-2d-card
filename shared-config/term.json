@@ -4920,6 +4920,36 @@
       "zh": "推关到群雄割据即可添加好友",
       "exZh": "",
       "type": "GUIDE_DESC"
+    },
+    {
+      "id": 18970,
+      "zh": "补签可领昨日奖励",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18971,
+      "zh": "今日已签到",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18972,
+      "zh": "补签成功",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18973,
+      "zh": "签到7天一轮循环",
+      "exZh": "",
+      "type": "TASK_DESC"
+    },
+    {
+      "id": 18974,
+      "zh": "奖励与签到面板同步",
+      "exZh": "",
+      "type": "TASK_DESC"
     }
   ]
 }

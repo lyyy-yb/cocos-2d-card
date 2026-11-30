@@ -100,11 +100,68 @@ check('敏感词 ≥200 条', words.length >= 200, `${words.length} 条`);
 check('敏感词无重复', new Set(words).size === words.length,
   `${words.length - new Set(words).size} 条重复`);
 check('敏感词无空白字符', words.every((w) => !/\s/.test(w)), '逐行检查');
-const categories = ['# 政治风险占位', '# 色情低俗占位', '# 广告/诈骗/导流'];
-const missingCategories = categories.filter((c) => !wordText.includes(c));
-check('敏感词三类分段齐全', missingCategories.length === 0, missingCategories.join(',') || '政治/色情/广告');
+// 波 5b 红线：词库必须是真词，占位符（POLITICAL_RISK_xxx 等）一律不允许回退
+const placeholders = words.filter((w) => /^(POLITICAL_RISK|PORNO|AD_FRAUD|PLACEHOLDER)_?\d*$|xxx/i.test(w));
+check('敏感词占位符计数 = 0', placeholders.length === 0, placeholders.slice(0, 5).join(','));
+const segments = [...wordText.matchAll(/^# ── [一二三四五六七八]、(.+?) ─+$/gm)].map((m) => m[1]);
+const segBodies = [];
+{
+  let cur = null;
+  for (const line of wordText.split(/\r?\n/)) {
+    if (/^# ── /.test(line)) { cur = []; segBodies.push(cur); continue; }
+    const w = line.trim();
+    if (cur && w && !w.startsWith('#')) cur.push(w);
+  }
+}
+check('敏感词六类分段齐全', segments.length === 6
+  && ['政治敏感', '辱华与历史争议', '色情低俗', '人身侮辱', '赌博', '诈骗广告导流'].every((n) => segments.includes(n)),
+  segments.join('/'));
+check('每类 ≥30 条真词', segBodies.length === 6 && segBodies.every((b) => b.length >= 30),
+  segBodies.map((b) => b.length).join('/'));
+// 正常游戏词不误收（任务书口径）
+const falsePositives = ['杀', '死', '强化', '操作', '上分', '赵云'].filter((w) => words.includes(w));
+check('正常游戏词不误收', falsePositives.length === 0, falsePositives.join(','));
 
-// term 行数不写死：合并态 = 2c 社交词条 + 服务端引导词条 91001~91004；只断言与文件实际一致
+// 波 5b：签到合并配套词条 18970~18974 + SIGNIN params 适配声明
+const refs5b = read('shared-config/wave5b-term-refs.json').rows;
+const expectedTerms5b = {
+  18970: ['补签可领昨日奖励'],
+  18971: ['今日已签到'],
+  18972: ['补签成功'],
+  18973: ['签到7天一轮循环'],
+  18974: ['奖励与签到面板同步'],
+};
+const missing5b = Object.keys(expectedTerms5b).filter((id) => !termById.has(Number(id)));
+check('波5b 签到配套词条 18970~18974 存在', missing5b.length === 0, missing5b.join(','));
+const wrong5b = Object.entries(expectedTerms5b)
+  .filter(([id, [zh]]) => {
+    const row = termById.get(Number(id));
+    return !row || row.type !== 'TASK_DESC' || row.zh !== zh
+      || row.zh.length > 16; // TermDef.TASK_DESC_MAX_CHARS
+  })
+  .map(([id]) => id);
+check('波5b 签到词条文本/type/长度正确', wrong5b.length === 0, wrong5b.join(','));
+check('波5b 引用台账覆盖 5 条', refs5b.length === 5
+  && Object.keys(expectedTerms5b).every((id) => refs5b.map((r) => r.nameTerm).includes(Number(id))),
+  `${refs5b.length} 行`);
+const activity = read('shared-config/activity-template.json');
+const signin = activity.rows.find((r) => r.type === 'SIGNIN');
+const p = signin?.params || {};
+check('SIGNIN enabled=0（等 Claude 适配分支落地）', signin?.enabled === 0,
+  String(signin?.enabled));
+check('SIGNIN params 声明 SigninService 权威 + 镜像表', p.authority === 'SIGNIN_SERVICE'
+  && p.mirrorRecord === 'activity_signin_record' && p.cycleDays === 7,
+  `${p.authority}/${p.mirrorRecord}/${p.cycleDays}`);
+check('SIGNIN params 补签/状态文案词条引用齐全',
+  [p.makeupTipTerm, p.signedTipTerm, p.makeupSuccessTerm, p.cycleTipTerm, p.syncTipTerm]
+    .every((id) => termById.has(Number(id))),
+  [p.makeupTipTerm, p.signedTipTerm, p.makeupSuccessTerm, p.cycleTipTerm, p.syncTipTerm].join('/'));
+check('SIGNIN params.days 与 signin.json dropId 一致',
+  JSON.stringify((p.days || []).map((d) => d.dropId))
+    === JSON.stringify(read('shared-config/signin.json').rows.map((d) => d.dropId)),
+  '9901~9907');
+
+// term 行数不写死：合并态 = 2c 社交词条 + 服务端引导词条 91001~91004 + 波5b 签到配套；只断言与文件实际一致
 const termActual = read('shared-config/term.json').rows.length;
 check('version const/term 行数登记一致', version.tables.const.rows === 72
   && version.tables.term.rows === termActual,
