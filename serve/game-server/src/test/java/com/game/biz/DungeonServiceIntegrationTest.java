@@ -48,6 +48,17 @@ class DungeonServiceIntegrationTest {
 
     @Autowired
     private DungeonService dungeon;
+
+    /**
+     * 自清理：本类用固定 battle_id 造扫荡前置行。
+     *
+     * <p>{@code dungeon_floor_log} 的 battle_id 是固定字面量（BR_test_sweep），
+     * 不删就一直留在共享库里：既占行，也会让别的用例看到「这一档已经打过」。
+     */
+    @org.junit.jupiter.api.AfterEach
+    void cleanup() {
+        jdbc.update("DELETE FROM dungeon_floor_log WHERE battle_id = ?", "BR_test_sweep");
+    }
     @Autowired
     private DungeonController controller;
     @Autowired

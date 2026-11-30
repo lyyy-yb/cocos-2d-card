@@ -56,6 +56,17 @@ public final class ConfigLoader {
             // 对应关系登记在 version.json 的 tables 里。
             Map<String, ItemDef> items = byKey(
                     readTable(dir, "item-proposal.json", ItemDef.class).rows(), ItemDef::key);
+            // 波 4 的三张表都是**可选表**：文件不在就当空表，
+            // 对应功能返回「未开放」，而不是让整个服务起不来。
+            Map<Integer, CardGrowthDef> cardGrowth = byInt(
+                    readOptionalTable(dir, "card-growth.json", CardGrowthDef.class).rows(),
+                    CardGrowthDef::roleId);
+            Map<Integer, EquipSetDef> equipSets = byInt(
+                    readOptionalTable(dir, "equip-set.json", EquipSetDef.class).rows(),
+                    EquipSetDef::setId);
+            Map<Integer, EquipEnhanceDef> equipEnhance = byInt(
+                    readOptionalTable(dir, "equip-enhance.json", EquipEnhanceDef.class).rows(),
+                    EquipEnhanceDef::level);
             Map<Integer, GachaDef> gachas = byInt(
                     readTable(dir, "gacha.json", GachaDef.class).rows(), GachaDef::id);
             Map<Integer, TaskDef> tasks = byInt(
@@ -72,7 +83,8 @@ public final class ConfigLoader {
                     new LinkedHashMap<>(chapters), new LinkedHashMap<>(stages),
                     new LinkedHashMap<>(drops), new LinkedHashMap<>(gachas),
                     new LinkedHashMap<>(tasks), new LinkedHashMap<>(guides),
-                    new LinkedHashMap<>(items));
+                    new LinkedHashMap<>(items), new LinkedHashMap<>(cardGrowth),
+                    new LinkedHashMap<>(equipSets), new LinkedHashMap<>(equipEnhance));
 
             List<String> errors = validator.validate(config, version);
             if (!errors.isEmpty()) {
@@ -141,6 +153,21 @@ public final class ConfigLoader {
             }
         }
         return map;
+    }
+
+    /**
+     * 读一张**可选表**：文件不在就返回空表。
+     *
+     * <p>为什么需要它：波 4 的卡牌养成/装备三表由内容线出表。
+     * 在内容线出表之前，服务端必须能照常启动（升级、抽卡、战斗都要用），
+     * 只是养成类接口返回「未开放」。缺表就崩，等于让一张内容表绑架整个服务。
+     */
+    private <T> TableDef<T> readOptionalTable(Path dir, String file, Class<T> rowType) throws IOException {
+        Path p = dir.resolve(file);
+        if (!Files.exists(p)) {
+            return new TableDef<>(null, List.of());
+        }
+        return readTable(dir, file, rowType);
     }
 
     private <T> TableDef<T> readTable(Path dir, String file, Class<T> rowType) throws IOException {

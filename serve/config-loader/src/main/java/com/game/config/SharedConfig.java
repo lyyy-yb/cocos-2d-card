@@ -31,6 +31,12 @@ public final class SharedConfig {
     private final Map<Integer, DropDef> drops;
     /** 道具注册表。key 是道具 key（equip.weapon.t1 这种）。 */
     private final Map<String, ItemDef> items;
+    /** 卡牌养成表（波 4，可选表；文件不在时是空表）。 */
+    private final Map<Integer, CardGrowthDef> cardGrowth;
+    /** 装备套装表（波 4，可选表）。 */
+    private final Map<Integer, EquipSetDef> equipSets;
+    /** 装备强化档位表（波 4，可选表）。 */
+    private final Map<Integer, EquipEnhanceDef> equipEnhance;
     private final Map<Integer, GachaDef> gachas;
     private final Map<Integer, TaskDef> tasks;
     private final Map<Integer, GuideDef> guides;
@@ -42,6 +48,8 @@ public final class SharedConfig {
     private final List<StageDef> stageOrder;
     /** 惰性构造；不可变对象，多线程下重复构造一次也无害，所以不加锁。 */
     private volatile GrowthCurve growthCurve;
+    /** 卡牌养成加成（星级/突破）。惰性构造，同上。 */
+    private volatile CardBonus cardBonus;
 
     SharedConfig(ConfigVersion version,
                  Map<Integer, PersonDef> persons,
@@ -140,6 +148,34 @@ public final class SharedConfig {
                  Map<Integer, TaskDef> tasks,
                  Map<Integer, GuideDef> guides,
                  Map<String, ItemDef> items) {
+        this(version, persons, roles, skills, buffs, terms, consts, camps,
+                chapters, stages, drops, gachas, tasks, guides, items,
+                Map.of(), Map.of(), Map.of());
+    }
+
+    /**
+     * 完整构造：带道具注册表与波 4 的三张可选表。
+     *
+     * <p>三张可选表放在最后：它们是后加的，插在中间会让所有调用点跟着改一遍。
+     */
+    SharedConfig(ConfigVersion version,
+                 Map<Integer, PersonDef> persons,
+                 Map<Integer, RoleDef> roles,
+                 Map<Integer, SkillDef> skills,
+                 Map<Integer, BuffDef> buffs,
+                 Map<Integer, TermDef> terms,
+                 Map<String, ConstDef> consts,
+                 List<CampDef> camps,
+                 Map<Integer, ChapterDef> chapters,
+                 Map<Integer, StageDef> stages,
+                 Map<Integer, DropDef> drops,
+                 Map<Integer, GachaDef> gachas,
+                 Map<Integer, TaskDef> tasks,
+                 Map<Integer, GuideDef> guides,
+                 Map<String, ItemDef> items,
+                 Map<Integer, CardGrowthDef> cardGrowth,
+                 Map<Integer, EquipSetDef> equipSets,
+                 Map<Integer, EquipEnhanceDef> equipEnhance) {
         this.version = version;
         this.persons = Collections.unmodifiableMap(new LinkedHashMap<>(persons));
         this.roles = Collections.unmodifiableMap(new LinkedHashMap<>(roles));
@@ -153,6 +189,9 @@ public final class SharedConfig {
         this.stages = Collections.unmodifiableMap(new LinkedHashMap<>(stages));
         this.drops = Collections.unmodifiableMap(new LinkedHashMap<>(drops));
         this.items = Collections.unmodifiableMap(new LinkedHashMap<>(items));
+        this.cardGrowth = Collections.unmodifiableMap(new LinkedHashMap<>(cardGrowth));
+        this.equipSets = Collections.unmodifiableMap(new LinkedHashMap<>(equipSets));
+        this.equipEnhance = Collections.unmodifiableMap(new LinkedHashMap<>(equipEnhance));
         this.gachas = Collections.unmodifiableMap(new LinkedHashMap<>(gachas));
         this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
         List<GuideDef> sortedGuides = new ArrayList<>(guides.values());
@@ -393,6 +432,21 @@ public final class SharedConfig {
         return role.statsAt(level, growthCurve());
     }
 
+    /**
+     * 卡牌养成加成（星级/突破）→ 属性。
+     *
+     * <p>系数取自 const 表（{@code growth.star_attr_pct} / {@code growth.breakthrough_attr_pct}），
+     * 服务端不写死数字——内容线调整养成收益只改表。
+     */
+    public CardBonus cardBonus() {
+        CardBonus b = cardBonus;
+        if (b == null) {
+            b = new CardBonus(this);
+            cardBonus = b;
+        }
+        return b;
+    }
+
     public Map<String, ConstDef> consts() {
         return consts;
     }
@@ -412,6 +466,30 @@ public final class SharedConfig {
     /** 道具注册表。key 是道具 key。 */
     public Map<String, ItemDef> items() {
         return items;
+    }
+
+    /** 卡牌养成表。key 是 roleId。 */
+    public Map<Integer, CardGrowthDef> cardGrowth() {
+        return cardGrowth;
+    }
+
+    /**
+     * 取某个武将卡的养成配置；没有则返回空。
+     *
+     * <p>不抛异常：表是可选的，缺表时业务层要回「未开放」而不是 500。
+     */
+    public Optional<CardGrowthDef> cardGrowthOf(int roleId) {
+        return Optional.ofNullable(cardGrowth.get(roleId));
+    }
+
+    /** 装备套装表。key 是 setId。 */
+    public Map<Integer, EquipSetDef> equipSets() {
+        return equipSets;
+    }
+
+    /** 装备强化档位表。key 是强化等级。 */
+    public Map<Integer, EquipEnhanceDef> equipEnhance() {
+        return equipEnhance;
     }
 
     /** 取道具；不存在返回空。 */

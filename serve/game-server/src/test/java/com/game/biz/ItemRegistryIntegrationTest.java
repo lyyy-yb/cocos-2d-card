@@ -71,6 +71,32 @@ class ItemRegistryIntegrationTest {
 
     private static final AtomicLong SEQ = new AtomicLong();
 
+    /** 本类造出来的玩家：测完删掉，不给共享库留残留。 */
+    private final List<Long> createdPlayers = new ArrayList<>();
+
+    /** 自清理：删掉本类造的玩家及其所有行（子表在前，player 与 account 在后）。 */
+    @org.junit.jupiter.api.AfterEach
+    void cleanup() {
+        for (Long pid : createdPlayers) {
+            jdbc.update("DELETE FROM player_equip WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM dungeon_floor_log WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM formation WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_lord WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_card WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM player_item WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM asset_log WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM idem_record WHERE player_id = ?", pid);
+            jdbc.update("DELETE FROM wallet WHERE player_id = ?", pid);
+            List<Long> accounts = jdbc.queryForList(
+                    "SELECT account_id FROM player WHERE id = ?", Long.class, pid);
+            jdbc.update("DELETE FROM player WHERE id = ?", pid);
+            for (Long acc : accounts) {
+                jdbc.update("DELETE FROM account WHERE id = ?", acc);
+            }
+        }
+        createdPlayers.clear();
+    }
+
     /** 内容线冻结口径：13 = 装备副本。 */
     private static final int MODE_EQUIP = 13;
 
@@ -189,8 +215,8 @@ class ItemRegistryIntegrationTest {
     // ------------------------------------------------------------ 发放链路
 
     @Test
-    @DisplayName("打一次装备副本：装备道具落进 player_item，背包接口查得到，数量与 drop 表一致")
-    void equipDungeonGrantsEquipmentToBag() {
+    @DisplayName("打一次装备副本：装备发成实例（player_equip 一行一件），不再堆在背包里")
+    void equipDungeonGrantsEquipmentAsInstance() {
         TestPlayer p = strongPlayer();
         Map<String, Object> result = dungeon.challenge(p.playerId(), MODE_EQUIP, 1, rid());
 
@@ -198,18 +224,20 @@ class ItemRegistryIntegrationTest {
                 "装备副本第 1 档必须打得赢，否则这条断言测不到发放链路");
 
         // 首通：常规 drop + 首通 drop 各发一件装备
-        assertEquals(1L, itemCount(p.playerId(), "equip.weapon.t1"),
-                "常规 drop 的 equip.weapon.t1 数量不对");
-        assertEquals(1L, itemCount(p.playerId(), "equip.armor.t1"),
-                "首通 drop 的 equip.armor.t1 数量不对");
+        // 波 4 起装备是实例（见 schema-equipment.md §2.1）：有 uid、能强化、能穿在卡上，
+        // 所以它不再进 player_item 的数量堆。
+        assertEquals(1L, equipInstanceCount(p.playerId(), "equip.weapon.t1"),
+                "常规 drop 的 equip.weapon.t1 应发成 1 件实例");
+        assertEquals(1L, equipInstanceCount(p.playerId(), "equip.armor.t1"),
+                "首通 drop 的 equip.armor.t1 应发成 1 件实例");
+        assertEquals(0L, itemCount(p.playerId(), "equip.weapon.t1"),
+                "装备不该再堆在 player_item 里（那样强化与穿戴都没有对象）");
 
-        // 背包接口要能查到（/api/bag/query）
+        // 背包接口不再出现装备（装备走 /api/equip/list）
         ApiResponse<Map<String, Object>> bag = playerData.bag(p.token());
         assertEquals(0, bag.getCode());
-        assertTrue(bagItems(bag).containsKey("equip.weapon.t1"),
-                "背包里查不到 equip.weapon.t1，实际: " + bagItems(bag));
-        assertEquals(1L, bagItems(bag).get("equip.weapon.t1"), "背包里的 equip.weapon.t1 数量不对");
-        assertEquals(1L, bagItems(bag).get("equip.armor.t1"), "背包里的 equip.armor.t1 数量不对");
+        assertTrue(!bagItems(bag).containsKey("equip.weapon.t1"),
+                "背包里不该再有 equip.* 的数量堆，实际: " + bagItems(bag));
 
         // 走的是 SettleService，所以要有流水
         Integer logs = jdbc.queryForObject(
@@ -232,8 +260,8 @@ class ItemRegistryIntegrationTest {
         Map<String, Object> result = dungeon.sweep(p.playerId(), EQUIP_T1_DUNGEON, 1, rid());
 
         assertEquals(EQUIP_T1_DUNGEON, ((Number) result.get("dungeonId")).intValue());
-        assertEquals(1L, itemCount(p.playerId(), "equip.weapon.t1"),
-                "扫荡一次应发 1 件 equip.weapon.t1");
+        assertEquals(1L, equipInstanceCount(p.playerId(), "equip.weapon.t1"),
+                "扫荡一次应发 1 件 equip.weapon.t1 实例");
     }
 
     // ------------------------------------------------------------ 辅助
@@ -256,6 +284,7 @@ class ItemRegistryIntegrationTest {
         Map<String, Object> r = auth.login(phone, one, false);
         long playerId = ((Number) r.get("playerId")).longValue();
         init.init(playerId, "WARRIOR", "SHU");
+        createdPlayers.add(playerId);
 
         long serverId = jdbc.queryForObject(
                 "SELECT server_id FROM player WHERE id = ?", Long.class, playerId);
@@ -291,6 +320,14 @@ class ItemRegistryIntegrationTest {
                 "SELECT `count` FROM player_item WHERE player_id = ? AND item_key = ?",
                 Long.class, playerId, itemKey);
         return rows.isEmpty() ? 0L : rows.get(0);
+    }
+
+    /** 某玩家的装备实例数（波 4 起装备是实例，不走 player_item 的数量堆）。 */
+    private long equipInstanceCount(long playerId, String itemKey) {
+        List<Long> rows = jdbc.queryForList(
+                "SELECT equip_uid FROM player_equip WHERE player_id = ? AND item_key = ?",
+                Long.class, playerId, itemKey);
+        return rows.size();
     }
 
     /** 背包接口返回的道具表：key → 数量。 */

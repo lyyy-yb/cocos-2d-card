@@ -9,11 +9,14 @@ import com.game.config.SharedConfig;
 import com.game.config.StageDef;
 import com.game.sim.UnitDef;
 import com.game.wave2.rank.RankService;
+import com.game.wave4.card.CardGrowthService;
+import com.game.wave4.equip.EquipmentBonusSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -43,9 +46,19 @@ public class LineupService {
     private final ObjectMapper json;
     /** 排行榜（战力榜写点）。写榜失败绝不影响战力刷新。 */
     private final RankService ranks;
+    /** 装备加成来源（波 4）。单测手工构造时传 {@link EquipmentBonusSource#NONE}。 */
+    private final EquipmentBonusSource equipment;
 
     public LineupService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
                          BattleSnapshotService snapshots, ObjectMapper json, RankService ranks) {
+        this(jdbc, config, formation, snapshots, json, ranks, EquipmentBonusSource.NONE);
+    }
+
+    /** 完整构造：带装备加成来源（波 4）。 */
+    @Autowired
+    public LineupService(JdbcTemplate jdbc, SharedConfig config, FormationService formation,
+                         BattleSnapshotService snapshots, ObjectMapper json, RankService ranks,
+                         EquipmentBonusSource equipment) {
         this.jdbc = jdbc;
         this.config = config;
         this.formation = formation;
@@ -53,6 +66,7 @@ public class LineupService {
         this.power = new PowerCalculator(config);
         this.json = json;
         this.ranks = ranks;
+        this.equipment = equipment == null ? EquipmentBonusSource.NONE : equipment;
     }
 
     /** 一方的全部单位（还没算阵营加成）。阵营人头按"每一方"各自统计，所以按方分组。 */
@@ -169,7 +183,8 @@ public class LineupService {
 
     private Member cardMember(long playerId, int slot, long cardUid) {
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT role_id, level, chosen_camp FROM player_card WHERE card_uid = ? AND player_id = ?",
+                "SELECT role_id, level, star, breakthrough, chosen_camp FROM player_card "
+                        + "WHERE card_uid = ? AND player_id = ?",
                 cardUid, playerId);
         if (rows.isEmpty()) {
             // 保存阵容时校验过归属；走到这里说明卡在保存后被分解/转移了
@@ -185,7 +200,12 @@ public class LineupService {
                 throw new BizException(ErrorCode.BIZ_ERROR, "阵容第 " + slot + " 格的魂卡还没选阵营");
             }
         }
-        return member(slot, role, role.id(), level, camp, toArray(role.skills()), false);
+        int star = intOf(row.get("star"));
+        int breakthrough = intOf(row.get("breakthrough"));
+        // 装备与套装加成：加法，不进等级成长乘区（见 RoleDef.Stats#plus 的说明）
+        RoleDef.Stats bonus = equipment.bonusOf(playerId, cardUid);
+        return member(slot, role, role.id(), level, camp, toArray(role.skills()), false,
+                star, breakthrough, bonus);
     }
 
     /**
@@ -210,14 +230,50 @@ public class LineupService {
         return member(slot, template, template.id(), level, (String) row.get("camp"), skills, true);
     }
 
+    /** 无养成加成的成员（敌人、君主）。 */
     private Member member(int slot, RoleDef role, int cardId, int level, String camp,
                           int[] skills, boolean lord) {
-        RoleDef.Stats st = config.statsAt(role, level);
+        return member(slot, role, cardId, level, camp, skills, lord, 0, 0, null);
+    }
+
+    /**
+     * 卡牌成员：等级成长 ×（星级加成）×（突破加成）+ 装备与套装加成。
+     *
+     * <p>加成分两段是有理由的：
+     * 星级/突破与等级同性质（养得更强），进乘区；
+     * 装备与套装是额外奖励，走加法——放进乘区会被等级稀释。
+     */
+    private Member member(int slot, RoleDef role, int cardId, int level, String camp,
+                          int[] skills, boolean lord, int star, int breakthrough,
+                          RoleDef.Stats bonus) {
+        RoleDef.Stats st = config.cardBonus().apply(config.statsAt(role, level), star, breakthrough);
+        st = st.plus(bonus);
         BattleSnapshotService.RawUnit raw = new BattleSnapshotService.RawUnit(slot, cardId,
                 st.hp(), st.atk(), st.pdef(), st.mdef(), st.spd(),
                 config.requireConst("battle.base_crit"), config.requireConst("battle.base_crit_dmg"),
                 role.defaultDamageType(), camp);
         return new Member(raw, skills, lord, role.art().icon());
+    }
+
+    /**
+     * 取 int 值。TINYINT(1) 会被驱动映射成 Boolean，所以要先认 Boolean。
+     *
+     * <p><b>为什么还要认 Boolean</b>：{@code player_card.locked} 是 {@code TINYINT(1)}，
+     * MySQL 驱动把它映射成 Boolean（不是 Integer）——
+     * 直接当 Number 强转会抛 ClassCastException，
+     * 而这类错只在真的锁过一次卡之后才出现，测不出来。
+     */
+    private static int intOf(Object v) {
+        if (v == null) {
+            return 0;
+        }
+        if (v instanceof Boolean b) {
+            return b ? 1 : 0;
+        }
+        if (v instanceof Number n) {
+            return n.intValue();
+        }
+        return 0;
     }
 
     /** 0 表示空槽，引擎里空槽就是没有这个技能。 */
