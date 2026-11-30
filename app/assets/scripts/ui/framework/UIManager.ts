@@ -124,6 +124,10 @@ class UIManagerImpl {
             const bg = rect(layerNode, lt.contentSize.width, lt.contentSize.height,
                 Palette.bg, 0, 0, `bg:${route}`);
             bg.setSiblingIndex(Math.max(0, viewRoot.getSiblingIndex() - 1));
+            // 触摸拦截：非 modal 页没有遮罩，viewRoot 又普遍不挂触摸处理器——
+            // 不拦的话触摸穿透到下层页面（模拟器实测：邮件页开着点「活」，实际
+            // 点中大厅的擂台子页签）。垫底吞掉触摸，关闭只走返回键/页面内返回按钮。
+            bg.addComponent(BlockInputEvents);
             this.bgs.set(route, bg);
         }
 
