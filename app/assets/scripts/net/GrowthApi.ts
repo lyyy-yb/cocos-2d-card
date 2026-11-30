@@ -41,12 +41,16 @@ export interface EquipItem {
     equipped: boolean; cardUid: number | null;
     attrs: Record<string, number> | null;
 }
-/** GET /api/equip/card?cardUid= —— 一张卡的四槽位 + 套装加成。 */
+/** GET /api/equip/card?cardUid= —— 一张卡已穿戴的装备 + 套装 + 汇总加成（EquipmentService#preview）。
+ *  equipped 只含已穿戴行（按 slot 对到四槽位上）；sets 是 setId → {count, bonusTier} 的对象。 */
+export interface EquipWorn {
+    equipUid: number; itemKey: string; slot: string; tier: number; enhanceLevel: number;
+}
 export interface EquipCardView {
     cardUid: number;
-    slots: { slot: string; equipUid: number | null; itemKey: string | null; tier: number | null;
-        enhanceLevel: number | null; attrs: Record<string, number> | null }[];
-    sets: { setId: string; count: number; bonusTier: number; bonus: Record<string, number> }[];
+    equipped: EquipWorn[];
+    sets: Record<string, { setId: number; count: number; bonusTier: number }>;
+    bonus: Record<string, number>;
 }
 export interface EquipWrite {
     cardUid?: number; equipUid?: number; enhanceLevel?: number; attrs?: Record<string, number>;

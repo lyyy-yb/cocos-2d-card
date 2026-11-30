@@ -8,11 +8,12 @@ import { button, clear, label, make, Palette, rect } from './Ui';
 const SLOT_ORDER = ['WEAPON', 'ARMOR', 'ACCESSORY', 'HELMET'];
 
 /**
- * 装备页（波 4，挂在背包 tab）：左侧卡列表（取前 6 张）→ 右侧四槽位 + 套装加成；
- * 点槽位从背包未穿戴装备里挑一件穿上；强化按钮走 /api/equip/enhance。
+ * 装备页（波 4，挂在背包 tab）：左侧武将列表 → 右侧四槽位 + 套装 + 汇总加成；
+ * 空槽位「选择」从背包未穿戴装备里挑一件穿上；已穿戴可「卸下」/「强化」。
  *
- * <p>B3 口径：V25 之后装备不再堆在背包（player_item），一律走 /api/equip/*。
- * 属性/强化上限/加成全部由服务端给；内容线属性表未出时 attrs 为 null → 槽位显示「属性待出表」。
+ * <p>契约以服务端为准（EquipmentService）：equip/card 返回 {cardUid, equipped[], sets{}, bonus{}}，
+ * equip/list 每行含 slot/tier/enhanceLevel/maxEnhanceLevel/attrs/equipped/cardUid。
+ * 属性/上限/加成全部服务端给；内容线属性表未出时 attrs 为 null → 槽位显示「属性待出表」。
  */
 export class EquipmentView {
     constructor(private readonly root: Node) {}
@@ -34,7 +35,7 @@ export class EquipmentView {
         const picked = cards.find((c) => c.card_uid === cardUid) ?? cards[0];
         const unused = items.filter((i) => !i.equipped);
 
-        // 左：卡列表（最多 6）
+        // 左：武将列表（最多 6）
         label(this.root, '武将', 22, Palette.dim, -240, 380);
         cards.slice(0, 6).forEach((c, i) => {
             const on = c.card_uid === picked.card_uid;
@@ -53,32 +54,33 @@ export class EquipmentView {
         }
         label(this.root, `${configService.roleName(picked.role_id)} 的装备`, 26, Palette.gold, 100, 380);
         let picking: string | null = null;
+        const panel = make('slots', this.root, 440, 420, 100, 120);
         const draw = (): void => {
-            for (const n of this.root.children.filter((c) => c.name.startsWith('slot:') || c.name.startsWith('pick:'))) {
-                clear(n);
-                n.destroy();
-            }
+            clear(panel);
             SLOT_ORDER.forEach((slot, i) => {
-                const s = view.slots.find((x) => x.slot === slot);
-                const y = 300 - i * 95;
-                const box = rect(this.root, 420, 84, Palette.panelLight, 100, y, `slot:${slot}`);
+                const worn = view.equipped.find((x) => x.slot === slot);
+                const y = 160 - i * 95;
+                const box = rect(panel, 420, 84, Palette.panelLight, 0, y, `slot:${slot}`);
                 label(box, SLOT_NAME[slot] ?? slot, 22, Palette.gold, -160, 22);
-                if (s && s.equipUid != null) {
-                    const attr = s.attrs ? attrLine(s.attrs) : '属性待出表';
-                    label(box, `${s.itemKey} +${s.enhanceLevel}  ${attr}`, 16, Palette.text, 0, -18);
+                if (worn) {
+                    const it = items.find((x) => x.equipUid === worn.equipUid);
+                    const attr = it?.attrs ? attrLine(it.attrs) : '属性待出表';
+                    label(box, `${worn.itemKey} +${worn.enhanceLevel}`, 16, Palette.text, -20, 22);
+                    label(box, attr, 15, Palette.dim, 0, -18);
                     const un = button(box, '卸下', 80, 44, 160, 0, async () => {
-                        await this.write(() => growthApi.unequip(s.equipUid!), '已卸下', picked.card_uid);
+                        await this.write(() => growthApi.unequip(worn.equipUid), '已卸下', picked.card_uid);
                     }, Palette.panel, 18);
                     un.getComponent(UITransform)?.setContentSize(80, 44);
-                    if (s.enhanceLevel != null && s.enhanceLevel < (items.find((x) => x.equipUid === s.equipUid)?.maxEnhanceLevel ?? 0)) {
+                    const max = it?.maxEnhanceLevel ?? 0;
+                    if (worn.enhanceLevel < max) {
                         const en = button(box, '强化', 80, 44, 60, 0, async () => {
-                            await this.write(() => growthApi.enhance(s.equipUid!), '强化成功', picked.card_uid);
+                            await this.write(() => growthApi.enhance(worn.equipUid), '强化成功', picked.card_uid);
                         }, Palette.accent, 18);
                         en.getComponent(UITransform)?.setContentSize(80, 44);
                     }
                 } else {
-                    label(box, '空', 18, Palette.dim, -160, -18);
-                    const pick = button(box, '选择', 90, 44, 150, 0, () => {
+                    label(box, '空', 18, Palette.dim, -20, 0);
+                    const pick = button(box, picking === slot ? '收起' : '选择', 90, 44, 120, 0, () => {
                         picking = picking === slot ? null : slot;
                         draw();
                     }, Palette.panelLight, 18);
@@ -88,31 +90,37 @@ export class EquipmentView {
             // 选择列表：该部位的未穿戴装备
             if (picking) {
                 const cands = unused.filter((i) => i.slot === picking).slice(0, 4);
-                const list = make(`pick:${picking}`, this.root, 420, 200, 100, -100);
+                const list = make('pick', panel, 420, 200, 0, -200);
+                rect(list, 420, 200, Palette.panel, 0, 0);
                 if (cands.length === 0) {
-                    label(list, '背包里没有这个部位的装备', 18, Palette.dim, 0, 0);
+                    label(list, '背包里没有这个部位的装备', 18, Palette.dim, 0, 60);
                 }
                 cands.forEach((it, j) => {
-                    const row = rect(list, 400, 44, Palette.panel, 0, 70 - j * 50);
-                    label(row, `${it.itemKey} +${it.enhanceLevel}`, 18, Palette.text, -120, 0);
-                    const ok = button(row, '穿上', 80, 40, 140, 0, async () => {
+                    const row = rect(list, 400, 40, Palette.panelLight, 0, 60 - j * 46);
+                    label(row, `${it.itemKey} +${it.enhanceLevel}`, 17, Palette.text, -100, 0);
+                    const ok = button(row, '穿上', 76, 36, 150, 0, async () => {
                         await this.write(() => growthApi.equip(it.equipUid, picked.card_uid), '已穿戴', picked.card_uid);
-                    }, Palette.accent, 18);
-                    ok.getComponent(UITransform)?.setContentSize(80, 40);
+                    }, Palette.accent, 17);
+                    ok.getComponent(UITransform)?.setContentSize(76, 36);
                 });
             }
         };
         draw();
-        // 套装加成
-        label(this.root, '套装', 22, Palette.dim, 100, -90);
-        if (view.sets.length === 0) {
-            label(this.root, '未激活任何套装', 18, Palette.dim, 100, -130);
+
+        // 套装 + 汇总加成
+        label(this.root, '套装', 22, Palette.dim, 100, -120);
+        const setIds = Object.keys(view.sets);
+        if (setIds.length === 0) {
+            label(this.root, '未激活任何套装', 18, Palette.dim, 100, -158);
         }
-        view.sets.forEach((s, i) => {
-            label(this.root, `${s.setId} ${s.count} 件 → ${s.bonusTier} 档 ${attrLine(s.bonus)}`, 18, Palette.text, 100, -130 - i * 30);
+        setIds.slice(0, 3).forEach((id, i) => {
+            const s = view.sets[id];
+            label(this.root, `套装 ${id}：${s.count} 件 → ${s.bonusTier} 档`, 18, Palette.text, 100, -158 - i * 28);
         });
+        const bonus = Object.entries(view.bonus).filter(([, v]) => v !== 0);
+        label(this.root, bonus.length > 0 ? `装备加成 ${attrLine(Object.fromEntries(bonus))}` : '装备加成：无', 18,
+            Palette.gold, 100, -250);
         label(this.root, `未穿戴装备 ${unused.length} 件 · 属性与上限由服务端给`, 16, Palette.dim, 0, -400);
-        // 回武将详情（养成）
         const back = button(this.root, '武将养成', 180, 56, -240, -360, () => {
             void uiManager.open('card-detail', { card: picked, onExit: () => uiManager.close('card-detail') });
         }, Palette.panelLight, 20);

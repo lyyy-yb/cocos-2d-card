@@ -162,8 +162,14 @@ export class App {
         uiManager.init(make('uiroot', this.root, 750, 1334));
         // 安卓返回键 → 关最上层功能页/弹窗（UIManager 契约里的 closeTop 一直没人接；
         // 1b-5 起返回键在功能页内无效，波 4b 补上）。没有可关的层时吞掉事件，不让系统退到桌面。
+        // 安卓返回键：引擎 CocosKeyCodeHandler 把 KEYCODE_BACK 消费后转发到 JS input KEY_DOWN
+        // （Activity.onBackPressed 永远不触发，别在那边做文章）。消费了就 closeTop，没可关层不处理。
+        // 实机 logcat：Android 返回键到 JS 是 keyCode=8（KeyCode.BACKSPACE）——引擎
+        // CocosKeyCodeHandler.handleKeyDown 把 Android KEYCODE_BACK(4) 原样传进 JS，
+        // 与 cc.KeyCode.BACKSPACE 数值相撞；KEY_BACK 枚举在这条路径上永远匹配不到。
+        const BACK_KEY = 8 as KeyCode;
         input.on(Input.EventType.KEY_DOWN, (e: EventKeyboard) => {
-            if (e.keyCode === KeyCode.KEY_BACK) {
+            if (e.keyCode === BACK_KEY || e.keyCode === KeyCode.KEY_BACK || e.keyCode === KeyCode.ESCAPE) {
                 uiManager.closeTop();
             }
         });

@@ -56,11 +56,11 @@ export class CardDetailView extends UIBase {
         label(this.body, role ? `${role.profession} · ${role.camp} · ${role.historyTag}` : '', 22, Palette.text, 0, 42);
         label(this.body, `等级 ${c.level}`, 26, Palette.text, -200, 4);
         const cost = c.upgradeCost ?? 0;
-        button(this.body, cost > 0 ? `升级 ${cost} 银两` : '升级', 240, 72, 150, -34, async () => {
+        button(this.body, cost > 0 ? `升级 ${cost} 银两` : '升级', 240, 64, 150, 4, async () => {
             await this.afterWrite(() => GameApi.upgradeCard(c.card_uid), '升级成功');
         }, Palette.accent, 24);
         // 养成面板（波 4）：升星/突破/碎片/合成/分解/锁定
-        this.growthBox = make('growth', this.body, 660, 560, 0, -300);
+        this.growthBox = make('growth', this.body, 660, 560, 0, -330);
         this.renderGrowth(c.card_uid);
     }
 
