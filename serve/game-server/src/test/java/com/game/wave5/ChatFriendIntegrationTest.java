@@ -167,7 +167,9 @@ class ChatFriendIntegrationTest {
         b = player("b3");
         friends.request(a, 1L, b);
         friends.agree(b, a);
-        BizException sensitive = biz(() -> send(a, "这是一条POLITICAL_RISK_001内容"));
+        // 样本词从词库现取：波 5b 把占位词换成真词库后，写死样本词会「测了个库里不存在的词」，
+        // 表现为「违禁词没拦住」的假红。取第一条真词，跟着词库走。
+        BizException sensitive = biz(() -> send(a, "这是一条" + firstDictWord() + "内容"));
         assertTrue(sensitive != null && sensitive.getMessage().contains("不合适"),
                 "违禁词必须拦截，实际：" + (sensitive == null ? "没拦" : sensitive.getMessage()));
         org.junit.jupiter.api.Assumptions.assumeTrue(redisUp(),
@@ -175,6 +177,19 @@ class ChatFriendIntegrationTest {
         BizException fast = biz(() -> send(a, "再来一条"));
         assertTrue(fast != null && fast.getMessage().contains("快"),
                 "冷却内第二条应被拦，实际：" + (fast == null ? "没拦" : fast.getMessage()));
+    }
+
+    /** 词库里的第一条真词（跳过 # 注释与空行），用作违禁词样本。 */
+    private static String firstDictWord() {
+        try {
+            return Files.readAllLines(CONFIG_DIR.resolve("dict/sensitive-words.txt")).stream()
+                    .map(String::trim)
+                    .filter(w -> !w.isEmpty() && !w.startsWith("#"))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("敏感词库是空的"));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("敏感词库读不到：" + CONFIG_DIR, e);
+        }
     }
 
     /** 本地测试环境探活（冷却/频控走 Redis；契约 §10 不可用时降级放行）。 */

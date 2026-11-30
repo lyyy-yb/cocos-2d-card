@@ -5,6 +5,7 @@ import com.game.common.ErrorCode;
 import com.game.common.IdempotentCodec;
 import com.game.wave2.activity.ActivityRegistry;
 import com.game.wave2.activity.ActivityService;
+import com.game.wave2.activity.ActivityTemplateBootstrap;
 import com.game.wave2.activity.ActivityTemplateConfig;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -90,6 +91,9 @@ class ActivityTemplateIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private ActivityTemplateBootstrap bootstrap;
+
     // ------------------------------------------------------------ enabled 语义
 
     @Test
@@ -100,6 +104,14 @@ class ActivityTemplateIntegrationTest {
         for (ActivityTemplateConfig.Row row : templates.rows()) {
             assertFalse(row.enabled(), row.type() + " 现在应当是 enabled=0");
         }
+        // sanguo_w3 是长期复用的真库，这三个 activity_id 可能留着历史运行的实例行。
+        // 本条要验的是「注册动作本身不产生实例」，不是「库里从来没出现过」——
+        // 所以先清残留，再断言补注册之后仍然是 0 行，避免历史数据把结论带偏。
+        for (ActivityTemplateConfig.Row row : templates.rows()) {
+            jdbc.update("DELETE FROM activity_registry WHERE activity_id = ?", row.activityId());
+        }
+        assertEquals(0, bootstrap.ensureRegistered(1L),
+                "enabled=0 的模板调补注册，应当一条都不注册");
         // 模板表里的实例 id 在 activity_registry 里必须查无此实例
         for (ActivityTemplateConfig.Row row : templates.rows()) {
             Integer n = jdbc.queryForObject(
