@@ -326,6 +326,28 @@ public class CommercialService {
             throw new BizException(ErrorCode.FEATURE_LOCKED,
                     "模拟发货未开启（game.commercial.mock-pay-enabled=false）");
         }
+        return doMockPay(playerId, orderId, reportedAmount, rid);
+    }
+
+    /**
+     * GM 通道的模拟发货（波 6，{@code POST /api/gm/mock-pay}）。
+     *
+     * <p><b>只跳过业务开关，不跳过任何业务校验</b>：订单归属、金额比对、
+     * 状态迁移、发奖幂等全部与正式回调同一条代码路径。
+     * 之所以能跳过 {@code mock-pay-enabled}，是因为那个开关的本意是
+     * 「防止误把测试接口暴露给普通玩家」——而 GM 的 {@code MOCK_PAY} 权限
+     * 本身就是一道更强的门。让有权限的人还被业务开关挡住，只会逼人去改配置重启。
+     *
+     * <p>鉴权不在这里做：调用方必须是已通过 {@code GmAuthService} 的控制器。
+     */
+    @Transactional
+    public Map<String, Object> mockPayAsGm(long playerId, String orderId, long reportedAmount,
+                                           String rid) {
+        return doMockPay(playerId, orderId, reportedAmount, rid);
+    }
+
+    private Map<String, Object> doMockPay(long playerId, String orderId, long reportedAmount,
+                                          String rid) {
         IdempotentService.Claim claim = idem.claim(rid, EP_MOCK_PAY, playerId);
         if (!claim.fresh()) {
             String cached = claim.cachedResponse();

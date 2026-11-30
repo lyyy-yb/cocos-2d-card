@@ -4,6 +4,9 @@ import com.game.biz.AuthService;
 import com.game.common.ApiResponse;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.gm.GmAuditService;
+import com.game.gm.GmAuthService;
+import com.game.gm.GmPermission;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -26,15 +29,14 @@ import org.springframework.web.bind.annotation.RestController;
  * <p><b>幂等位置</b>：领附件的 rid 层在 {@link MailService#claim} 里面
  * （业务失败由服务层 release），控制器不再包一层——两层包 rid 会互相踩。
  *
- * <p><b>发信接口的权限</b>：登录态 + <b>运营令牌</b>两道门（令牌见下方 {@code opsToken}）。
- * 契约 §3.3 给了 {@code POST /api/mail/send} 这个 cmd，但没定「谁能发」，
- * 所以阶段 3 GM 系统落地前用过渡性运营令牌顶上：令牌正确才放行；
- * 令牌不对、或者服务器压根没配令牌，一律拒绝（未配置 = 接口关闭，默认安全）。
- *
- * <p><b>已知边界</b>：过渡方案只认令牌、<b>不认角色</b>——任何登录玩家只要拿到令牌
- * 就能发信（{@code playerId = 0} 还是全服广播）。阶段 3 GM 系统落地后要换成角色 / 权限鉴权。
- * 负向用例见 {@code serve/game-server/src/test/java/com/game/biz/MailOpsTokenAuthIntegrationTest.java}，
- * 现状口径见 {@code doc/reports/2a-wave2-5-mail鉴权负向测试.md}。
+ * <p><b>发信接口的权限</b>（波 6 起是两套，按 {@code game.gm.auth-mode} 切换）：
+ * <ul>
+ *   <li>{@code ROLE}：由 GM 角色接管，需要 {@code MAIL} 权限；令牌与
+ *       {@code mail-send-enabled} 都不再参与（schema-gm.md §5.3）；</li>
+ *   <li>{@code TOKEN}（默认，过渡期）：登录态 + 运营令牌两道门，见下方 {@code opsToken}。</li>
+ * </ul>
+ * 过渡方案的已知边界（只认令牌、不认角色）仍写在
+ * {@code MailOpsTokenAuthIntegrationTest} 里；切到 ROLE 后那条用例的期望要反过来。
  */
 @Profile("!local")
 @RestController
@@ -44,6 +46,8 @@ public class MailController {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final AuthService auth;
+    private final GmAuthService gmAuth;
+    private final GmAuditService gmAudit;
 
     /**
      * 运营令牌（阶段 3 GM 系统前的过渡鉴权）：服务器 .env 注入 GAME_OPS_TOKEN。
@@ -65,10 +69,13 @@ public class MailController {
     @Value("${game.ops.mail-send-enabled:false}")
     private boolean sendEnabled;
 
-    public MailController(AuthService auth, MailService mail, AnnouncementService announcements) {
+    public MailController(AuthService auth, MailService mail, AnnouncementService announcements,
+                          GmAuthService gmAuth, GmAuditService gmAudit) {
         this.auth = auth;
         this.mail = mail;
         this.announcements = announcements;
+        this.gmAuth = gmAuth;
+        this.gmAudit = gmAudit;
     }
 
     /** 邮件列表 + 未读数。 */
@@ -129,18 +136,28 @@ public class MailController {
             @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestHeader(name = "X-Ops-Token", required = false) String ops,
             @RequestBody Map<String, Object> body) {
-        if (opsToken == null || opsToken.isBlank()) {
-            // 未配置运营令牌 = 发信接口完全关闭（任何登录玩家都不能给全服发信）
-            throw new BizException(ErrorCode.FORBIDDEN, "发信接口未开放（服务器未配置运营令牌）");
+        long started = System.currentTimeMillis();
+        AuthService.Session s;
+        GmAuthService.Principal gm = null;
+        if (gmAuth.mode() == GmAuthService.Mode.ROLE) {
+            // 波 6 起：GM 角色接管（schema-gm.md §5.3）。MAIL 权限即门，
+            // 令牌与 send-enabled 开关都不再参与——"两条都过"会让令牌继续当万能钥匙。
+            gm = gmAuth.authorize(token, null, GmPermission.MAIL);
+            s = new AuthService.Session(gm.accountId(), gm.playerId(), gm.serverId(), token);
+        } else {
+            if (opsToken == null || opsToken.isBlank()) {
+                // 未配置运营令牌 = 发信接口完全关闭（任何登录玩家都不能给全服发信）
+                throw new BizException(ErrorCode.FORBIDDEN, "发信接口未开放（服务器未配置运营令牌）");
+            }
+            if (ops == null || !constantTimeEquals(ops, opsToken)) {
+                throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
+            }
+            if (!sendEnabled) {
+                throw new BizException(ErrorCode.FEATURE_LOCKED,
+                        "发信功能未开启（game.ops.mail-send-enabled=false）");
+            }
+            s = session(token);
         }
-        if (ops == null || !constantTimeEquals(ops, opsToken)) {
-            throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
-        }
-        if (!sendEnabled) {
-            throw new BizException(ErrorCode.FEATURE_LOCKED,
-                    "发信功能未开启（game.ops.mail-send-enabled=false）");
-        }
-        AuthService.Session s = session(token);
         long playerId = longOf(body, "playerId", s.playerId());
         long serverId = longOf(body, "serverId", s.serverId());
         int titleTerm = intOf(body, "titleTerm", 0);
@@ -151,7 +168,29 @@ public class MailController {
         if (mailId.isBlank()) {
             mailId = "M" + UUID.randomUUID().toString().replace("-", "");
         }
-        return ApiResponse.ok("", mail.send(playerId, serverId, titleTerm, bodyTerm, dropId, expireAt, mailId));
+        Map<String, Object> auditParams = new java.util.LinkedHashMap<>();
+        auditParams.put("playerId", playerId);
+        auditParams.put("serverId", serverId);
+        auditParams.put("titleTerm", titleTerm);
+        auditParams.put("bodyTerm", bodyTerm);
+        auditParams.put("dropId", dropId);
+        auditParams.put("mailId", mailId);
+        try {
+            Map<String, Object> data = mail.send(playerId, serverId, titleTerm, bodyTerm,
+                    dropId, expireAt, mailId);
+            if (gm != null) {
+                gmAudit.record(gm, GmPermission.MAIL, "MAIL", mailId, auditParams,
+                        GmAuditService.OK, null, System.currentTimeMillis() - started);
+            }
+            return ApiResponse.ok("", data);
+        } catch (BizException e) {
+            if (gm != null) {
+                gmAudit.record(gm, GmPermission.MAIL, "MAIL", mailId, auditParams,
+                        GmAuditService.REJECTED, e.getMessage(),
+                        System.currentTimeMillis() - started);
+            }
+            throw e;
+        }
     }
 
     // ---------------------------------------------------------------- 内部

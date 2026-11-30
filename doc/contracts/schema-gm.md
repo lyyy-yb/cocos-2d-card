@@ -1,9 +1,15 @@
 # 铁杆三国 · GM 系统 schema 提单（阶段 3 前置）
 
-> **日期**：2026-11-30　**状态**：待评审（集成方 + 内容线）
-> **分支**：`2a-wave4`　**范围**：GM 后台的**数据模型 + 鉴权模型 + 接口契约 + 审计**
+> **日期**：2026-11-30　**状态**：**已实现（波 6，服务端线 `2a-wave5b`）**
+> **分支**：`2a-wave4` → 实现分支 `2a-wave5b`　**范围**：GM 后台的**数据模型 + 鉴权模型 + 接口契约 + 审计**
 > **不在本单**：GM 的**界面**（阶段 3 客户端线）、活动模板的玩法逻辑、公会管理、充值退款
 > **依据**：计划 v2.1 §7「给 MiniMax」第 3 条；`doc/analysis/02-玩法系统分析.md`（旧项目 `R\package\gm`）
+>
+> **实现落点**（§11 有逐条对照）：
+> - 迁移 `V27__wave6_gm.sql`（四表 + CS/OPS/SUPER 三内置角色）
+> - 代码 `com.game.gm.*`（GmPermission / GmAuthService / GmAuditService / GmService / GmController）
+> - 测试 `GmRoleAuthIntegrationTest`（17）+ `GmTokenModeIntegrationTest`（6）
+> - 报告 `doc/reports/wave6-gm.md`
 
 ---
 
@@ -264,3 +270,83 @@ game:
 | A4 | `ROLE` 模式下 `X-Ops-Token` 无效 |
 | A5 | 发奖走 `SettleService`，`asset_log` 有对应流水 |
 | A6 | 封号后该账号登录被拒（`banned_until` 生效），解封后恢复 |
+---
+
+## 11. 实现对照（波 6，2026-11-30）
+
+### 11.1 口径落地
+
+| 条目 | 实现 | 说明 |
+| --- | --- | --- |
+| G1 账号+角色 | `GmAuthService.authorizeByRole` | 用玩家登录态，不另发令牌 |
+| G2 角色=权限集合 | `gm_role` + `gm_role_perm` | 加角色只插行，不改代码 |
+| G3 权限码对接口 | `GmPermission`（8 个） | 与 §4 表一致 |
+| G4 每次落审计 | `GmController.run` 统一包裹 | 成功 / 被拒 / 异常三态都记 |
+| G5 审计只增 | `GmAuditService` 只有 `record` | 无 update/delete 方法（有测试钉住） |
+| G6 发奖走 dropId+Settle | `GmService.reward` → `settle` | 流水 reason 默认 `GM_GRANT` |
+| G7 补单走邮件 | `GmService.mail` → `MailService.send` | 附件走 dropId |
+| G8 封号写 banned_until | `GmService.ban` | 解封置 NULL，不删号不删档 |
+| G9 活动开关用 registry | `GmService.activity` → `ActivityRegistry` | 不另开开关表 |
+| G10 默认全关 | `gm_user` 空 → 403 | 与「未配置令牌=关闭」同取向 |
+| G11 TOKEN/ROLE 并存 | `game.gm.auth-mode`，默认 `TOKEN` | — |
+| G12 高危二次确认 | `confirm=true` | REWARD / BAN / MOCK_PAY；另「全服+带附件邮件」也要求 |
+
+### 11.2 接口落点
+
+| 权限码 | 端点 | 实现 |
+| --- | --- | --- |
+| `PLAYER_QUERY` | `GET /api/gm/player` | 档案 + 钱包 + 卡包 + 道具，一次查全 |
+| `REWARD` | `POST /api/gm/reward` | dropId 展开固定掉落 → settle；rid 幂等（按操作人分桶） |
+| `BAN` | `POST /api/gm/ban` | `bannedUntil` 毫秒，null/0 = 解封 |
+| `ACTIVITY` | `POST /api/gm/activity` | `action` ∈ OPEN / CLOSE / SET_STATE |
+| `ANNOUNCE` | `POST /api/gm/announce` | 复用 `AnnouncementService.publish` |
+| `MAIL` | `POST /api/gm/mail` | 绕过 `mail-send-enabled`（GM 权限即门） |
+| `MOCK_PAY` | `POST /api/gm/mock-pay` | 走 `CommercialService.mockPayAsGm`，只跳过业务开关 |
+| `RECHARGE` | `GET /api/gm/orders` | 可按 playerId / status 过滤 |
+
+### 11.3 与既有接口的关系（§5.3）
+
+`POST /api/mail/send` 与 `POST /api/commercial/mock-pay` **只换鉴权，不换形状**：
+
+- `auth-mode=ROLE` → 走 `GmAuthService`（MAIL / MOCK_PAY 权限），令牌与业务开关都不参与，
+  并同样落 `gm_audit`；
+- `auth-mode=TOKEN`（默认）→ 原逻辑一字未改，`MailOpsTokenAuthIntegrationTest` 13 条全绿。
+
+### 11.4 负向用例对照
+
+| # | 用例 | 测试方法 |
+| --- | --- | --- |
+| G-1 | 没登录 → 40100 | `noLoginYields401` |
+| G-2 | 不在 gm_user → 40302 | `notGmUserYields403` |
+| G-3 | 角色没权限 → 40302 | `roleWithoutPermissionYields403` |
+| G-4 | enabled=0 → 40302 | `disabledGmUserYields403` |
+| G-5 | 过期 → 40302（+ 未过期放行） | `expiredGmUserYields403` / `futureExpireStillWorks` |
+| G-6 | 缺 confirm → 40001 | `dangerousWithoutConfirmYields400` |
+| G-7 | 同 rid 重放只发一次 | `replayRewardOnlyOnce` |
+| G-8 | dropId 不存在 → 不发 | `unknownDropIdGrantsNothing` |
+| G-9 | 被拒也落审计 | `rejectedOperationIsAudited` |
+| G-10 | ROLE 下令牌无效 | `tokenHeaderIsIgnoredInRoleMode` |
+| G-11 | TOKEN 下角色表不生效 | `GmTokenModeIntegrationTest.gmTableIsNotConsultedInTokenMode` |
+| G-12 | 审计不可删 | `auditServiceHasNoDeleteEntry` |
+
+### 11.5 验收判据对照
+
+| # | 判据 | 结果 |
+| --- | --- | --- |
+| A1 | `gm_user` 空 → 403 | ✅ `absenceOfGrantMeansClosed` |
+| A2 | 12 条负向用例全绿 | ✅ 见 §11.4 |
+| A3 | 每次操作（含被拒）都有审计 | ✅ `rejectedOperationIsAudited` |
+| A4 | ROLE 下 `X-Ops-Token` 无效 | ✅ G-10 |
+| A5 | 发奖走 SettleService，`asset_log` 有流水 | ✅ `superCanRewardAndAssetLogIsWritten` |
+| A6 | 封号后登录被拒，解封恢复 | ⚠️ **部分**：`banned_until` 已写入/清除，但「登录被拒」由既有 `PlaytimeGuardService.checkLoginAllowed` 负责，本轮未新增该链路的测试 |
+
+### 11.6 未做 / 需拍板
+
+| # | 事项 | 归属 |
+| --- | --- | --- |
+| 1 | GM 后台界面（角色管理 / 玩家查询 / 发奖表单 / 审计检索） | 客户端线（阶段 3） |
+| 2 | 审计日志留存期与归档策略 | 用户拍板（§M4） |
+| 3 | 是否启用 IP 白名单 `game.gm.ip-whitelist` | 用户拍板（§M5） |
+| 4 | 单操作频率上限（需要 Redis 计数） | 未实现，优先级低于切 ROLE |
+| 5 | A6 的端到端登录拒绝用例 | 服务端，跟随 PlaytimeGuard 一起补 |
+| 6 | 切换 ROLE 的运维步骤（先建 gm_user 再改配置） | 运维 |

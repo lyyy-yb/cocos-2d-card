@@ -4,6 +4,10 @@ import com.game.biz.AuthService;
 import com.game.common.ApiResponse;
 import com.game.common.BizException;
 import com.game.common.ErrorCode;
+import com.game.gm.GmAuditService;
+import com.game.gm.GmAuthService;
+import com.game.gm.GmPermission;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -37,6 +41,8 @@ public class CommercialController {
     private final AuthService auth;
     private final CommercialService commercial;
     private final CommercialClaimService claims;
+    private final GmAuthService gmAuth;
+    private final GmAuditService gmAudit;
 
     /**
      * 运营令牌（阶段 3 GM 系统前的过渡鉴权）：服务器 .env 注入 GAME_OPS_TOKEN。
@@ -46,10 +52,13 @@ public class CommercialController {
     private String opsToken;
 
     public CommercialController(AuthService auth, CommercialService commercial,
-                               CommercialClaimService claims) {
+                               CommercialClaimService claims,
+                               GmAuthService gmAuth, GmAuditService gmAudit) {
         this.auth = auth;
         this.commercial = commercial;
         this.claims = claims;
+        this.gmAuth = gmAuth;
+        this.gmAudit = gmAudit;
     }
 
     /** 商品列表（含限购余量与奖励预览）。 */
@@ -90,24 +99,52 @@ public class CommercialController {
             @RequestHeader(name = "X-Auth-Token", required = false) String token,
             @RequestHeader(name = "X-Ops-Token", required = false) String ops,
             @RequestBody Map<String, Object> body) {
-        if (opsToken == null || opsToken.isBlank()) {
-            // 未配置运营令牌 = 模拟发货完全关闭
-            throw new BizException(ErrorCode.FORBIDDEN, "模拟发货接口未开放（服务器未配置运营令牌）");
+        long started = System.currentTimeMillis();
+        GmAuthService.Principal gm = null;
+        AuthService.Session s;
+        if (gmAuth.mode() == GmAuthService.Mode.ROLE) {
+            // 波 6 起由 GM 角色接管（schema-gm.md §5.3）：MOCK_PAY 权限即门，令牌退休。
+            gm = gmAuth.authorize(token, null, GmPermission.MOCK_PAY);
+            s = new AuthService.Session(gm.accountId(), gm.playerId(), gm.serverId(), token);
+        } else {
+            if (opsToken == null || opsToken.isBlank()) {
+                // 未配置运营令牌 = 模拟发货完全关闭
+                throw new BizException(ErrorCode.FORBIDDEN, "模拟发货接口未开放（服务器未配置运营令牌）");
+            }
+            if (ops == null || !constantTimeEquals(ops, opsToken)) {
+                throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
+            }
+            s = session(token);
         }
-        if (ops == null || !constantTimeEquals(ops, opsToken)) {
-            throw new BizException(ErrorCode.FORBIDDEN, "运营令牌无效");
-        }
-        AuthService.Session s = session(token);
         String rid = rid(body);
         String orderId = required(body, "orderId");
         long playerId = longOf(body, "playerId", 0L);
         // amount = 渠道上报的实付金额（分）。不带就不比对（老调用方兼容）；
         // 带了就必须与订单金额一致，否则拒绝发货。
         long amount = longOf(body, "amount", CommercialService.AMOUNT_UNSPECIFIED);
-        Map<String, Object> data = playerId > 0
-                ? commercial.mockPay(playerId, orderId, amount, rid)
-                : commercial.mockPay(orderId, amount, rid);
-        return ApiResponse.ok(rid, data);
+
+        Map<String, Object> auditParams = new LinkedHashMap<>();
+        auditParams.put("playerId", playerId);
+        auditParams.put("orderId", orderId);
+        auditParams.put("amount", amount);
+        auditParams.put("rid", rid);
+        try {
+            Map<String, Object> data = playerId > 0
+                    ? commercial.mockPay(playerId, orderId, amount, rid)
+                    : commercial.mockPay(orderId, amount, rid);
+            if (gm != null) {
+                gmAudit.record(gm, GmPermission.MOCK_PAY, "ORDER", orderId, auditParams,
+                        GmAuditService.OK, null, System.currentTimeMillis() - started);
+            }
+            return ApiResponse.ok(rid, data);
+        } catch (BizException e) {
+            if (gm != null) {
+                gmAudit.record(gm, GmPermission.MOCK_PAY, "ORDER", orderId, auditParams,
+                        GmAuditService.REJECTED, e.getMessage(),
+                        System.currentTimeMillis() - started);
+            }
+            throw e;
+        }
     }
 
     /** 我的订单列表。支付关闭时也允许查——客诉与对账都要能查。 */
