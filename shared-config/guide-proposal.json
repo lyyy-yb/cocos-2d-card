@@ -1,0 +1,24 @@
+{
+  "table": "guideProposal",
+  "note": "波 5 待落地 guide 行：需服务端先把 CHAT/FRIEND 加入 GuideDef.FEATURES 与 config-loader 白名单，再由内容线正式导出 guide.json；服务端不加载本表。",
+  "rows": [
+    {
+      "id": 7,
+      "order": 7,
+      "feature": "CHAT",
+      "stageId": 201,
+      "nameTerm": 18945,
+      "descTerm": 18946,
+      "tab": "stage"
+    },
+    {
+      "id": 8,
+      "order": 8,
+      "feature": "FRIEND",
+      "stageId": 201,
+      "nameTerm": 18947,
+      "descTerm": 18948,
+      "tab": "hero"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "roleId": 10026,
+  "template": "general",
+  "templateLabel": "神将体型（重甲/长兵，关羽 10001 样品）",
+  "bones": 15,
+  "slots": [
+    {
+      "name": "lower",
+      "bone": "hip",
+      "piece": "lower",
+      "w": 89,
+      "h": 88,
+      "x": 0,
+      "y": 6.08
+    },
+    {
+      "name": "torso",
+      "bone": "torso",
+      "piece": "torso",
+      "w": 106,
+      "h": 164,
+      "x": 0,
+      "y": 71.92
+    },
+    {
+      "name": "head",
+      "bone": "head",
+      "piece": "head",
+      "w": 132,
+      "h": 84,
+      "x": 0,
+      "y": 73.06
+    },
+    {
+      "name": "upper_arm_l",
+      "bone": "upper_arm_l",
+      "piece": "upper_arm_l",
+      "w": 51,
+      "h": 74,
+      "x": -44.27,
+      "y": 38.19
+    },
+    {
+      "name": "forearm_l",
+      "bone": "forearm_l",
+      "piece": "forearm_l",
+      "w": 51,
+      "h": 62,
+      "x": -44.27,
+      "y": 34.78
+    },
+    {
+      "name": "upper_arm_r",
+      "bone": "upper_arm_r",
+      "piece": "upper_arm_r",
+      "w": 53,
+      "h": 81,
+      "x": 42.89,
+      "y": 34.83
+    },
+    {
+      "name": "forearm_r",
+      "bone": "forearm_r",
+      "piece": "forearm_r",
+      "w": 53,
+      "h": 67,
+      "x": 42.89,
+      "y": 26.67
+    },
+    {
+      "name": "thigh_l",
+      "bone": "thigh_l",
+      "piece": "thigh_l",
+      "w": 47,
+      "h": 76,
+      "x": -33.85,
+      "y": -42.62
+    },
+    {
+      "name": "shin_l",
+      "bone": "shin_l",
+      "piece": "shin_l",
+      "w": 47,
+      "h": 70,
+      "x": -33.85,
+      "y": -29.79
+    },
+    {
+      "name": "thigh_r",
+      "bone": "thigh_r",
+      "piece": "thigh_r",
+      "w": 44,
+      "h": 76,
+      "x": 34.64,
+      "y": -42.62
+    },
+    {
+      "name": "shin_r",
+      "bone": "shin_r",
+      "piece": "shin_r",
+      "w": 44,
+      "h": 70,
+      "x": 34.64,
+      "y": -29.79
+    },
+    {
+      "name": "weapon",
+      "bone": "weapon",
+      "piece": "weapon",
+      "w": 40,
+      "h": 240,
+      "x": 0,
+      "y": 48
+    }
+  ],
+  "animations": [
+    "idle",
+    "attack",
+    "skill",
+    "hit",
+    "die",
+    "cast-win",
+    "enter"
+  ],
+  "quality": {
+    "pass": 12,
+    "total": 12,
+    "rate": 1
+  },
+  "builtAt": "2026-11-30T06:28:37.444Z"
+}
