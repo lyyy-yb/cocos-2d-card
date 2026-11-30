@@ -20,6 +20,9 @@ const stage = load('stage.json');
 const term = load('term.json');
 const drop = load('drop.json');
 const constRows = load('const.json').rows;
+// 波 4 数值定稿：card.max_level 由 100 提到 106，1003 尖峰同步 106 级。
+// 门禁读权威 const.json，别再写死 100——否则每次定稿都要改多处、漏一处就假红。
+const cardMax = Number(constRows.find((r) => r.key === 'card.max_level')?.value);
 const termById = new Map(term.rows.map((r) => [r.id, r]));
 const dropById = new Map(drop.rows.map((r) => [r.id, r]));
 const CURRENCY = new Set(['coin', 'silver', 'stamina', 'diamond']);
@@ -70,7 +73,7 @@ for (const r of newStages) {
   check(`${at} 怪物 slot 合法且唯一`,
     slots.length > 0 && slots.every((s) => Number.isInteger(s) && s >= 0 && s <= 8)
       && new Set(slots).size === slots.length, JSON.stringify(slots));
-  check(`${at} 怪物等级 1..100`, r.monsters.every((m) => m.level >= 1 && m.level <= 100),
+  check(`${at} 怪物等级 1..${cardMax}`, r.monsters.every((m) => m.level >= 1 && m.level <= cardMax),
     JSON.stringify(r.monsters.map((m) => m.level)));
   const roles = load('role.json').rows;
   const roleIds = new Set(roles.map((x) => x.id));
@@ -102,8 +105,9 @@ const wallLevels = wallIds.map((id) => {
   const r = stage.rows.find((x) => x.id === id);
   return Math.max(...r.monsters.map((m) => m.level));
 });
-check('墙等级逐道递增且不越过 100', wallLevels.every((v, i) => i === 0 || v > wallLevels[i - 1])
-  && wallLevels[wallLevels.length - 1] <= 100, wallLevels.join(','));
+check(`墙等级逐道递增且不越过 card.max_level=${cardMax}`,
+  wallLevels.every((v, i) => i === 0 || v > wallLevels[i - 1])
+  && wallLevels[wallLevels.length - 1] <= cardMax, wallLevels.join(','));
 
 const wallNeed = {
   703: [80009, 80010, 80008],
@@ -127,8 +131,8 @@ const s1003 = stage.rows.find((r) => r.id === 1003);
 const s1002 = stage.rows.find((r) => r.id === 1002);
 const lv1002 = Math.max(...s1002.monsters.map((m) => m.level));
 const lv1003 = Math.max(...s1003.monsters.map((m) => m.level));
-check('1003 满编 Boss 关（等级受 card.max_level=100 封顶，强度由阵容承担）',
-  s1003.monsters.length >= 5 && lv1003 === 100 && lv1003 > lv1002,
+check(`1003 尖峰 Boss 关（等级受 card.max_level=${cardMax} 封顶，强度由阵容承担）`,
+  s1003.monsters.length >= 5 && lv1003 === cardMax && lv1003 > lv1002,
   `1002=${lv1002} → 1003=${lv1003}，monsters=${s1003.monsters.length}`);
 check('603/803 保持普通章末（非墙）',
   stage.rows.filter((r) => r.id === 603 || r.id === 803).every((r) => r.wall === false),

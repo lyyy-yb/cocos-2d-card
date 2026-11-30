@@ -183,6 +183,9 @@ public class CommercialService {
             m.put("id", p.id());
             m.put("type", p.type());
             m.put("nameTerm", p.nameTerm());
+            // 波 4 联调：descTerm 已入 CommercialDef（波 3c），但此前商品列表没有下发，
+            // 客户端拿不到 VIP 权益 / 月卡每日奖励 / 基金档位等说明文案。
+            m.put("descTerm", p.descTerm());
             m.put("price", p.price());
             m.put("currency", p.currency());
             m.put("limit", limit);

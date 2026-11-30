@@ -97,11 +97,18 @@ if (fs.existsSync(XLSX)) {
     if (firstRow) {
       // 逐个 <c ...> 标签解析：先取完整属性串再拆 r / t，避免属性顺序与 s="n" 干扰
       const headers = [];
-      for (const m of firstRow[1].matchAll(/<c\s+([^>]+)>(?:<v>([\s\S]*?)<\/v>)?/g)) {
+      // 兼容两种 xlsx 写法：Excel 原表用 sharedStrings(t="s")，
+      // openpyxl 回写后表头变 inlineStr(<is><t>…)，两种都要能读。
+      for (const m of firstRow[1].matchAll(/<c\s+([^>]+)>[\s\S]*?<\/c>/g)) {
         const attrs = Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map((x) => [x[1], x[2]]));
         const col = attrs.r.replace(/\d+$/, '');
-        const raw = m[2];
-        headers.push({ col, value: attrs.t === 's' ? shared[Number(raw)] : raw });
+        const v = /<v>([\s\S]*?)<\/v>/.exec(m[0]);
+        let value = attrs.t === 's' && v ? shared[Number(v[1])] : (v ? v[1] : '');
+        if (attrs.t === 'inlineStr') {
+          const is = /<is>([\s\S]*?)<\/is>/.exec(m[0]);
+          value = is ? [...is[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/gs)].map((x) => x[1]).join('') : '';
+        }
+        headers.push({ col, value });
       }
       const headerNames = headers.map((h) => h.value);
       check('stage.xlsx 含 wall 列', headerNames.includes('wall'),
