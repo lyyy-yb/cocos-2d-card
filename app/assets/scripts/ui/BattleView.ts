@@ -1,4 +1,4 @@
-import { Graphics, Label, Node, tween, UIOpacity, Vec3 } from 'cc';
+import { Graphics, Label, Node, sp, tween, UIOpacity, Vec3 } from 'cc';
 import { BattleEvent, BattlePlayableReport, BattleReportPlayer, BattleUnitSnapshot } from '../battle/BattleReport';
 import {
     battleActionBar,
@@ -16,6 +16,7 @@ import { UIBase } from './framework/UIBase';
 import { findByName } from './framework/PrefabSupport';
 import { ChallengeResult } from '../net/GameApi';
 import { assetRepo, attachSprite } from '../core/AssetRepo';
+import { spineDataOf } from '../core/SpineRepo';
 import { samplePerf } from '../battle/PerfSampler';
 import { button, CampColor, fillRect, label, make, Palette, rect } from './Ui';
 
@@ -38,6 +39,8 @@ interface UnitView {
     energy: number;
     /** 身上的 buff id。用集合而非计数：不可叠加的 buff 重复施加会再发一次 BUFF_ADD，到期只发一次 REMOVE */
     buffs: Set<number>;
+    /** 波 4：量产骨架（有则播 Spine 动作，无则静态 battle.png）。 */
+    skeleton?: sp.Skeleton;
 }
 
 /**
@@ -84,7 +87,15 @@ export class BattleView extends UIBase {
         this.onExit = p.onExit ?? (() => undefined);
 
         for (const u of this.result.report.units) {
-            this.views.set(u.unitId, this.createUnit(u));
+            const v = this.createUnit(u);
+            this.views.set(u.unitId, v);
+            // 骨架异步到位：从节点上取回挂到 UnitView（事件驱动切动作要用）
+            const hook = (): void => {
+                const sk = v.node.isValid ? (v.node as unknown as { _spine?: sp.Skeleton })._spine : undefined;
+                if (sk) { v.skeleton = sk; return; }
+                if (v.node.isValid) { setTimeout(hook, 200); }
+            };
+            hook();
         }
         this.player = new BattleReportPlayer(this.result.report, {
             onEvent: (e) => this.apply(e),
@@ -114,6 +125,19 @@ export class BattleView extends UIBase {
             if (node.isValid && f) {
                 attachSprite(node, f, UNIT, UNIT, 'battle-art');
             }
+        });
+        // 波 4：有量产骨架则叠一层 sp.Skeleton 播 idle（骨架到位后隐藏静态图）；
+        // 未量产武将骨架为 null → 保留静态图（fallback 口径）。骨架挂在节点上，init 循环回填到 UnitView
+        spineDataOf(u.cardId).then((data) => {
+            if (!node.isValid || !data) { return; }
+            const skNode = make('spine', node, UNIT, UNIT, 0, 0);
+            const skeleton = skNode.addComponent(sp.Skeleton);
+            skeleton.premultipliedAlpha = false;
+            skeleton.setSkeletonData(data);
+            skeleton.setAnimation(0, 'idle', true);
+            const art = node.getChildByName('battle-art');
+            if (art) { art.active = false; }
+            (node as unknown as { _spine?: sp.Skeleton })._spine = skeleton;
         });
         node.addComponent(UIOpacity);
         label(node, u.isLord ? '君主' : configService.roleName(u.cardId), 26, Palette.text, 0, 30);
@@ -152,6 +176,7 @@ export class BattleView extends UIBase {
                 this.castText.string = `${v ? this.nameOf(v) : ''} · ${configService.skillName(Number(e.skillId))}`;
                 if (v) {
                     tween(v.node).to(0.08, { scale: new Vec3(1.08, 1.08, 1) }).to(0.08, { scale: Vec3.ONE }).start();
+                    this.playAction(v, 'attack');
                 }
                 return;
             }
@@ -166,6 +191,7 @@ export class BattleView extends UIBase {
 
                 // v2：护盾/守护/真实伤害等会给事件加 hurtType/params；只展示，不参与数值
                 if (v) {
+                    if (!heal) { this.playAction(v, 'hit'); }
                     this.float(v, `${heal ? '+' : '-'}${value}${crit ? '!' : ''}`,
                         heal ? Palette.heal : (crit ? Palette.crit : Palette.text), crit ? 36 : 28);
                     if (tag) {
@@ -308,6 +334,14 @@ export class BattleView extends UIBase {
         l.fontSize = size;
         l.color = color;
         tween(n).by(0.5, { position: new Vec3(0, 60, 0) }).call(() => n.destroy()).start();
+    }
+
+    /** 波 4：有骨架的单位切动作，播完回 idle；无骨架（静态图）只做原有的缩放/飘字。 */
+    private playAction(v: UnitView, action: 'attack' | 'skill' | 'hit'): void {
+        const sk = v.skeleton;
+        if (!sk || !sk.isValid) { return; }
+        sk.setAnimation(0, action, false);
+        sk.addAnimation(0, 'idle', true, 0);
     }
 
     private showResult(res: string, checksumOk: boolean): void {
