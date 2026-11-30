@@ -1,6 +1,7 @@
 package com.game.wave4;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.game.biz.AuthService;
@@ -429,21 +430,33 @@ class CardGrowthServiceIntegrationTest {
                 throw new IllegalStateException("role.json 里武将不足两个，造不了测试配置");
             }
 
-            // 道具注册：碎片与突破石都不是装备，部位写 NONE
+            // 道具注册：碎片与突破石都不是装备，部位写 NONE。
+            // 内容线（2c-wave4b C5）已把这些 key 出进 item-proposal.json——真表有的就不再追加，
+            // 否则 byKey 直接抛「重复 key」（两线合并态实测）
             ObjectNode items = (ObjectNode) json.readTree(dir.resolve("item-proposal.json").toFile());
             ArrayNode rows = (ArrayNode) items.get("rows");
+            java.util.Set<String> existing = new java.util.HashSet<>();
+            for (JsonNode r : rows) {
+                existing.add(r.get("key").asText());
+            }
             for (int roleId : heroIds) {
+                String shardKey = shardKeyOf(roleId);
+                if (!existing.add(shardKey)) {
+                    continue;
+                }
                 rows.add(json.createObjectNode()
-                        .put("key", shardKeyOf(roleId))
+                        .put("key", shardKey)
                         .put("nameTerm", 18007)
                         .put("slot", "NONE")
                         .put("tier", 1));
             }
-            rows.add(json.createObjectNode()
-                    .put("key", BREAKTHROUGH_STONE)
-                    .put("nameTerm", 18008)
-                    .put("slot", "NONE")
-                    .put("tier", 1));
+            if (existing.add(BREAKTHROUGH_STONE)) {
+                rows.add(json.createObjectNode()
+                        .put("key", BREAKTHROUGH_STONE)
+                        .put("nameTerm", 18008)
+                        .put("slot", "NONE")
+                        .put("tier", 1));
+            }
             json.writerWithDefaultPrettyPrinter()
                     .writeValue(dir.resolve("item-proposal.json").toFile(), items);
 
@@ -468,7 +481,10 @@ class CardGrowthServiceIntegrationTest {
                         .append("{ \"shards\": 20, \"silver\": 3000 },")
                         .append("{ \"shards\": 40, \"silver\": 8000 },")
                         .append("{ \"shards\": 80, \"silver\": 20000 },")
-                        .append("{ \"shards\": 150, \"silver\": 50000 } ],\n")
+                        .append("{ \"shards\": 150, \"silver\": 50000 },")
+                        // 第 6 档：内容线 C1 把 card.max_star 定为 6（2c-wave4b），校验器要求 starCost 与 max_star 等长；
+                        // 断言只用第 1 档，这里补齐让临时表与真 const 自洽
+                        .append("{ \"shards\": 300, \"silver\": 100000 } ],\n")
                         .append("      \"breakthroughCost\": [")
                         .append("{ \"itemKey\": \"").append(BREAKTHROUGH_STONE).append("\", \"count\": 10, \"silver\": 5000 },")
                         .append("{ \"itemKey\": \"").append(BREAKTHROUGH_STONE).append("\", \"count\": 20, \"silver\": 12000 },")

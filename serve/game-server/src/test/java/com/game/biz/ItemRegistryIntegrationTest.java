@@ -116,10 +116,12 @@ class ItemRegistryIntegrationTest {
     // ------------------------------------------------------------ 注册表
 
     @Test
-    @DisplayName("道具注册表加载 12 件装备：key / slot / tier / nameTerm 逐行正确，nameTerm 都能在 term.json 解析")
+    @DisplayName("道具注册表加载：12 件装备逐行正确（key / slot / tier / nameTerm），且与 version.json 行数一致")
     void registryLoadsTwelveEquipments() {
-        assertEquals(12, config.items().size(),
-                "道具注册表应加载 12 件装备，实际 " + config.items().size());
+        // 波 4b 起内容线把 40 张卡的碎片 + 突破石 + 强化石也登记进 item 表（C5），总数随内容线变——
+        // 装备 12 件逐行校验不变，总数只断言「与 version.json 声明一致」（与 version 对齐规则同源）
+        assertEquals(config.version().tableRows().get("item"), config.items().size(),
+                "道具注册表行数应与 version.json 声明一致，实际 " + config.items().size());
 
         String[][] expected = {
                 {"equip.weapon.t1", "WEAPON", "1", "18007"},
@@ -146,8 +148,11 @@ class ItemRegistryIntegrationTest {
                     row[0] + " 的 nameTerm=" + it.nameTerm() + " 在 term.json 里解析不出来");
         }
 
-        assertEquals(expected.length, config.items().keySet().size(),
-                "注册表里不该有草案以外的行");
+        // 波 4b 起 item 表还登记碎片/突破石/强化石（C5），不再是"只有 12 件装备"——
+        // 这里只钉"草案 12 件全部在册"，非装备道具由 CardGrowth/Equipment 测试各自覆盖
+        for (String[] row : expected) {
+            assertTrue(config.items().containsKey(row[0]), "草案装备 " + row[0] + " 必须在册");
+        }
     }
 
     @Test
@@ -156,7 +161,7 @@ class ItemRegistryIntegrationTest {
         List<String> errors = new ConfigValidator().validate(config, config.version());
         assertTrue(errors.isEmpty(), "整份配置必须校验通过，实际: " + errors);
 
-        assertEquals(12, config.version().tableRows().get("item"),
+        assertEquals(config.items().size(), config.version().tableRows().get("item"),
                 "version.json 里 item 表声明的行数");
         assertTrue(config.requireItem("equip.weapon.t1").nameTerm() > 0);
 

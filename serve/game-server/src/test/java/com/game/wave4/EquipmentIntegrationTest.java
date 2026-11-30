@@ -404,11 +404,21 @@ class EquipmentIntegrationTest {
                             .put("setId", 0).put("enhanceMax", 3);
                 }
             }
-            rows.add(json.createObjectNode()
-                    .put("key", ENHANCE_STONE)
-                    .put("nameTerm", 18008)
-                    .put("slot", "NONE")
-                    .put("tier", 1));
+            // 内容线（2c-wave4b C5）已把强化石出进 item-proposal.json——真表有就不再追加（合并态重复 key 实测）
+            boolean hasStone = false;
+            for (JsonNode r : rows) {
+                if (ENHANCE_STONE.equals(r.get("key").asText())) {
+                    hasStone = true;
+                    break;
+                }
+            }
+            if (!hasStone) {
+                rows.add(json.createObjectNode()
+                        .put("key", ENHANCE_STONE)
+                        .put("nameTerm", 18008)
+                        .put("slot", "NONE")
+                        .put("tier", 1));
+            }
             json.writerWithDefaultPrettyPrinter()
                     .writeValue(dir.resolve("item-proposal.json").toFile(), items);
 
