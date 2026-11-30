@@ -12,6 +12,7 @@ module.exports = {
       { name: 'btn:rank', w: 60, h: 60, x: 335, y: -70, label: { text: '榜', size: 22, color: [140, 186, 214] } },
       { name: 'btn:mail', w: 60, h: 60, x: 335, y: -140, label: { text: '邮', size: 22, color: [126, 206, 168] } },
       { name: 'btn:activity', w: 60, h: 60, x: 335, y: -210, label: { text: '活', size: 22, color: [206, 160, 96] } },
+      { name: 'btn:social', w: 60, h: 60, x: 335, y: -280, label: { text: '社', size: 22, color: [186, 160, 220] } },
       ]},
       { name: 'body', w: 750, h: 1000, y: 0 },
       { name: 'tab:hero', w: 146, h: 100, x: -300, y: -610, label: { text: '武将', size: 30 } },

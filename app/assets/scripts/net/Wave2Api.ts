@@ -77,7 +77,10 @@ export const wave2Api = {
     arenaRecords: (): Promise<ArenaRecords> => HttpClient.get<ArenaRecords>('/api/arena/records'),
     rankList: (type: string, topN = 10): Promise<RankList> =>
         HttpClient.get<RankList>('/api/rank/list', { type, topN: String(topN) }),
-    mailList: (): Promise<MailList> => HttpClient.get<MailList>('/api/mail'),
+    // 路径必须是 /api/mail/list（服务端 MailController @GetMapping）。
+    // 2026-12-01 模拟器实测抓到：写成 /api/mail 时 WS 又没接（本页纯 REST），
+    // 服务端 404「资源不存在」——邮件页自波 2.5 后没再实机验过，静默坏到今天。
+    mailList: (): Promise<MailList> => HttpClient.get<MailList>('/api/mail/list'),
     mailClaim: (mailId: string): Promise<MailClaim> =>
         HttpClient.post<MailClaim>('/api/mail/claim', { rid: nextRid(), mailId }),
     mailRead: (mailId: string): Promise<{ mailId: string }> =>
