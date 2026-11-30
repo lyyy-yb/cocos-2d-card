@@ -1,5 +1,7 @@
 import * as protoRootModule from '../proto/net.js';
 import { ApiError, ApiResponse, ErrorCode } from '../ApiEnvelope';
+// 只引类型：SocialApi 运行时会引 GameApi→本文件，值依赖会成环
+import type { ChatMessage, FriendRequestPush, FriendResultPush } from '../SocialApi';
 
 // Cocos 把 CommonJS 产物包成 facade：根对象在 default 上；Node/Vite 下 namespace 本身就是根对象。
 // 这里做一次归一，避免“Node 单测全绿、Cocos 运行时 undefined”的假联调。
@@ -124,6 +126,17 @@ const MESSAGE_NAMES: Record<number, MessagePair> = {
     [1103]: { ns: 'net', request: 'PlayerInitRequest', response: 'PlayerInitResponse' },
     [1104]: { ns: 'net', request: 'PlayerCardsRequest', response: 'PlayerCardsResponse' },
     [1105]: { ns: 'net', request: 'PlayerLordRequest', response: 'PlayerLordResponse' },
+    // 波 5b 社交（social.proto）：pbjs 把 `package net` 下所有文件的消息平铺进 net 命名空间
+    // （Java 侧嵌套在 net.Social 外层类，JS 侧没有这个外层，所以直接写 net.ChatSendRequest）。
+    [1270]: { ns: 'net', request: 'ChatSendRequest', response: 'ChatSendResponse' },
+    [1271]: { ns: 'net', request: 'ChatHistoryRequest', response: 'ChatHistoryResponse' },
+    [1280]: { ns: 'net', request: 'FriendRequestRequest', response: 'FriendRequestResponse' },
+    [1281]: { ns: 'net', request: 'FriendAgreeRequest', response: 'FriendAgreeResponse' },
+    [1282]: { ns: 'net', request: 'FriendRejectRequest', response: 'FriendRejectResponse' },
+    [1283]: { ns: 'net', request: 'FriendRemoveRequest', response: 'FriendRemoveResponse' },
+    [1284]: { ns: 'net', request: 'FriendBlockRequest', response: 'FriendBlockResponse' },
+    [1285]: { ns: 'net', request: 'FriendListRequest', response: 'FriendListResponse' },
+    [1286]: { ns: 'net', request: 'FriendRequestsRequest', response: 'FriendRequestsResponse' },
 };
 
 interface StaticMessage {
@@ -203,6 +216,71 @@ export function decodePushBalance(body: unknown): Record<string, number> {
         out[item.key] = item.value;
     }
     return out;
+}
+
+// ---------------------------------------------------------------- 波 5b 社交推送解码（10030~10033）
+//
+// 推送不是 request/response 契约，单独从 net 命名空间取消息（与 decodePushBalance 同法）。
+// 返回形状与 SocialApi 的 REST/WS 响应一致：View 拿到的是同一套字段名。
+
+/** 10030 世界聊天推送 → ChatMessage（与 1271 历史行同形状；推送附 serverId）。 */
+export function decodePushChatMessage(body: unknown): ChatMessage {
+    const raw = decodePushByName('PushChatMessage', body) as ProtoPushChat;
+    return {
+        seq: raw.seq,
+        serverId: raw.serverId,
+        playerId: raw.playerId,
+        playerName: raw.playerName,
+        channel: raw.channel,
+        content: raw.content,
+        createdAt: raw.createdAt,
+    };
+}
+
+/** 10031 私聊推送 → ChatMessage + 会话对端（targetId/targetName）。 */
+export function decodePushChatPrivate(body: unknown): ChatMessage & { targetId: number; targetName: string } {
+    const raw = decodePushByName('PushChatPrivate', body) as ProtoPushChat;
+    return {
+        seq: raw.seq,
+        serverId: raw.serverId,
+        playerId: raw.playerId,
+        playerName: raw.playerName,
+        channel: 'PRIVATE',
+        content: raw.content,
+        createdAt: raw.createdAt,
+        targetId: (raw as ProtoPushChatPrivate).targetId,
+        targetName: (raw as ProtoPushChatPrivate).targetName,
+    };
+}
+
+/** 10032 好友申请推送。 */
+export function decodePushFriendRequest(body: unknown): FriendRequestPush {
+    const raw = decodePushByName('PushFriendRequest', body) as ProtoPushFriendRequest;
+    return {
+        fromPlayerId: raw.fromPlayerId,
+        fromPlayerName: raw.fromPlayerName,
+        createdAt: raw.createdAt,
+    };
+}
+
+/** 10033 好友申请结果推送（ACCEPTED / REJECTED；BLOCKED/REMOVED 有意不推，契约 R7）。 */
+export function decodePushFriendResult(body: unknown): FriendResultPush {
+    const raw = decodePushByName('PushFriendResult', body) as ProtoPushFriendResult;
+    return {
+        playerId: raw.playerId,
+        playerName: raw.playerName,
+        result: raw.result,
+        createdAt: raw.createdAt,
+    };
+}
+
+/** 按 proto 消息名解码推送 body；消息缺失显式抛错，不静默回空对象。 */
+function decodePushByName(name: string, body: unknown): Record<string, unknown> {
+    const m = namespace('net')[name];
+    if (!m) {
+        throw new Error(`proto 消息不存在: net.${name}`);
+    }
+    return m.toObject(m.decode(bytes(body)), TO_OBJECT_OPTIONS);
 }
 
 /** WS 响应外壳：code 非 0 抛 ApiError；成功按 cmd 解码并适配现有界面数据形状。 */
@@ -660,6 +738,36 @@ interface ProtoLord {
     resetCount: number;
     linkedProfession: string;
     linkedLevel: number;
+}
+
+/** push.proto 的 toObject 原始形状（camelCase，longs:Number）。 */
+interface ProtoPushChat {
+    seq: number;
+    serverId: number;
+    playerId: number;
+    playerName: string;
+    channel: string;
+    content: string;
+    createdAt: string;
+}
+
+/** 10031 比 10030 多会话对端两个字段；channel 服务端不推，客户端定死 PRIVATE。 */
+interface ProtoPushChatPrivate extends ProtoPushChat {
+    targetId: number;
+    targetName: string;
+}
+
+interface ProtoPushFriendRequest {
+    fromPlayerId: number;
+    fromPlayerName: string;
+    createdAt: string;
+}
+
+interface ProtoPushFriendResult {
+    playerId: number;
+    playerName: string;
+    result: string;
+    createdAt: string;
 }
 
 /**
