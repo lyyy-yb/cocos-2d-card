@@ -80,16 +80,28 @@ describe('sg4c-3 · 草药与重伤恢复', () => {
         expect(s2.state.resources.herb).toBe(3);
     });
 
-    it('重伤英雄不能出征，恢复后可以', () => {
+    it('全队重伤时不能出征，恢复一人后可以', () => {
         const state = freshState();
         const uid = Object.keys(state.heroes)[0];
-        state.heroes[uid].injured = 1;
+        for (const hero of Object.values(state.heroes)) hero.injured = 1;
         const session = sessionWithState(state);
         const r = session.startExpedition('map-01');
         expect(r.ok).toBe(false);
         if (!r.ok) expect(r.code).toBe('EXPEDITION_INJURED');
         ok(session.recoverHero(uid));
         expect(session.startExpedition('map-01').ok).toBe(true);
+    });
+
+    it('重伤英雄不能编入队伍', () => {
+        const state = freshState();
+        const uid = Object.keys(state.heroes)[0];
+        state.heroes[uid].injured = 1;
+        const session = sessionWithState(state);
+        const slots = state.formation.slice();
+        slots[0] = uid;
+        const r = session.setFormation(slots);
+        expect(r.ok).toBe(false);
+        if (!r.ok) expect(r.code).toBe('EXPEDITION_INJURED');
     });
 });
 

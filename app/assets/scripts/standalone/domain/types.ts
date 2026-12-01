@@ -207,6 +207,8 @@ export interface GameSession {
     recoverHero(heroUid: string): Result<HeroState>;
     /** 战前战术配置落档；校验形状，失败不改状态。 */
     setTactics(heroUid: string, rules: TacticsRules): Result<HeroState>;
+    /** 应急救助：无可出战英雄且草药不足时，只补足 1 名英雄本次恢复所需。 */
+    emergencyRelief(): Result<{ heroUid: string; herbGranted: number }>;
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;

@@ -276,7 +276,11 @@ export function createSession(deps: SessionDeps): GameSession {
             const gained: ResourceBag = {};
             let changed = false;
             for (const key of RESOURCE_KEYS) {
-                const rate = level?.productionPerHour[key] || 0;
+                // 基础草药线（sg4c-4）：不消耗食物、不受停产影响，只提供最低恢复能力。
+                // 表里没配 herb 产量时给一条保底低产，避免死档时完全没有恢复途径。
+                const rate = key === 'herb'
+                    ? (level?.productionPerHour.herb || 2 * (current.buildings.manor || 1))
+                    : (level?.productionPerHour[key] || 0);
                 if (rate <= 0) continue;
                 const scaled = Math.floor(rate * elapsedSeconds * PRODUCTION_SCALE / 3600);
                 const total = scaled + (current.productionRemainder[key] || 0);
@@ -327,6 +331,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (uid === null) continue;
                 if (typeof uid !== 'string' || !current.heroes[uid]) return fail('NOT_OWNED', '编队包含未拥有英雄');
                 if (seen.has(uid)) return fail('DUPLICATE_HERO', '同一英雄不能重复上阵');
+                if ((current.heroes[uid].injured || 0) > 0) return fail('EXPEDITION_INJURED', '重伤英雄不能编入队伍');
                 seen.add(uid);
             }
             const next = clone<GameState>(current);
@@ -381,9 +386,10 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!current.maps[mapId]?.unlocked) return fail('MAP_LOCKED', '地图尚未解锁');
             if (current.expedition) return fail('EXPEDITION_ACTIVE', '已有进行中的探索');
             if (current.formation.some((uid) => uid === null)) return fail('FORMATION_INCOMPLETE', '探索要求 4 人满编');
-            // sg4c-3：重伤英雄不能出征。
-            const injured = current.formation.some((uid) => uid && (current.heroes[uid].injured || 0) > 0);
-            if (injured) return fail('EXPEDITION_INJURED', '队伍中有重伤英雄，无法出征');
+            // sg4c-3：重伤英雄不能出战；只有队伍里一个健康英雄都没有时才拒绝出征。
+            // 部分重伤时允许带健康成员出征（玩家应用替补把重伤位换下，但这不阻塞核心循环）。
+            const anyHealthy = current.formation.some((uid) => uid && (current.heroes[uid].injured || 0) === 0);
+            if (!anyHealthy) return fail('EXPEDITION_INJURED', '队伍中没有可出战英雄，请先恢复重伤');
             const next = clone<GameState>(current);
             const sequence = next.nextExpeditionSeq++;
             const seed = hash32(`${next.saveId}:${mapId}:${sequence}:${config.balance.seedSalt}`);
@@ -723,6 +729,23 @@ export function createSession(deps: SessionDeps): GameSession {
             spend(next.resources, { herb: injured });
             next.heroes[heroUid].injured = 0;
             return committed(next, next.heroes[heroUid]);
+        },
+
+        emergencyRelief() {
+            // 触发条件：没有可出战英雄（全员重伤），且草药不足以恢复任何一人。
+            const heroes = Object.values(current.heroes);
+            const healthy = heroes.filter((h) => (h.injured || 0) === 0);
+            if (healthy.length > 0) return fail('INVALID_STATE', '还有健康英雄，无需应急救助');
+            const recoverable = heroes.slice().sort((a, b) => (a.injured || 0) - (b.injured || 0))[0];
+            if (!recoverable) return fail('NO_HERO', '没有可救助的英雄');
+            const need = recoverable.injured || 0;
+            if (need <= 0) return fail('INVALID_STATE', '英雄未重伤');
+            const have = current.resources.herb || 0;
+            if (have >= need) return fail('INVALID_STATE', '草药足够，请使用 recoverHero');
+            const grantAmount = need - have;
+            const next = clone<GameState>(current);
+            next.resources.herb = have + grantAmount;
+            return committed(next, { heroUid: recoverable.uid, herbGranted: grantAmount });
         },
 
         setTactics(heroUid, rules) {
