@@ -4,16 +4,17 @@
   "creator": {
     "version": "3.8.8"
   },
+  "description": "《三国模拟城池》微信单机版：纯 TypeScript 领域层 + Cocos 表现层",
   "devDependencies": {
     "vitest": "^5.1.2"
   },
   "scripts": {
     "test": "vitest run",
+    "check:parse": "node tools/check-ts-parse.cjs",
+    "check:deps": "node tools/check-standalone-deps.cjs",
+    "check:types": "node tools/check-standalone-types.cjs",
+    "check": "npm run check:parse && npm run check:deps && npm run check:types && npm run test",
+    "sync-config": "node tools/sync-config.cjs",
     "build:android": "node tools/build-android.cjs"
-  },
-  "description": "",
-  "dependencies": {
-    "long": "^5.3.2",
-    "protobufjs": "^8.8.1"
   }
 }

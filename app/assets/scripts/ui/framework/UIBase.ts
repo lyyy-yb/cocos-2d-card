@@ -1,6 +1,5 @@
 import { Label, Node, sys, view, Widget } from 'cc';
 
-import { configService } from '../../config/ConfigService';
 import { RedDotView } from '../widgets/RedDotView';
 import { redDotTree } from '../../reddot/RedDotTree';
 
@@ -9,7 +8,9 @@ import { redDotTree } from '../../reddot/RedDotTree';
  * - 生命周期：{@link init}（每次打开）→ {@link onShow}（缓存复显）→ {@link onHide} → {@link destroy}。
  * - 清理契约：凡是"注册了回调/定时器/监听"的地方，必须在注册的同时挂到本类
  *   （{@link onCleanup} / {@link delay} / {@link bindRedDot}），页面销毁统一回收——
- *   旧项目 View 级定时器泄漏就是靠这条纪律根治的。
+ *   定时器泄漏靠这条纪律根治。
+ * - 生命周期方法必须齐全：整层页面要有返回入口。微信小游戏没有系统返回键，
+ *   非 modal 整层页必须自带页内返回按钮（{@code uiManager.closeTop()}）。
  * - Prefab 装载路径留了 {@link attachRoot}：灰模阶段视图全部代码构建（build 直接把根节点交给本类），
  *   Prefab 化后 build 里 load prefab 再 attach，接口不变。
  */
@@ -79,15 +80,9 @@ export abstract class UIBase {
         this.timers.push(t);
     }
 
-    /** 词条文本绑定：语言切换/词条热更时自动刷新（当前只 zh-CN，钩子先行）。 */
-    protected bindText(label: Label, termId: number, params?: (string | number)[]): void {
-        label.string = formatTerm(configService.term(termId), params);
-        const onLang = (): void => {
-            label.string = formatTerm(configService.term(termId), params);
-        };
-        // I18n 事件当前不存在（只有 zh-CN）；留接口位，接多语言时在这里挂 EventBus
-        void onLang;
-        this.onCleanup(() => { /* 多语言事件退订位 */ });
+    /** 文本绑定：`{0}` 占位替换。语言切换/词条刷新的钩子位（当前只有 zh-CN）；接多语言时在这里挂 EventBus 并在 onCleanup 里退订。 */
+    protected bindText(label: Label, text: string, params?: (string | number)[]): void {
+        label.string = formatTerm(text, params);
     }
 
     /** 红点绑定：节点销毁自动解绑。 */

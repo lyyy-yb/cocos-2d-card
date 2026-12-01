@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { percentile } from '../assets/scripts/battle/PerfMath';
+import { percentile } from '../assets/scripts/core/PerfMath';
 
 describe('PerfSampler 分位数（B4）', () => {
     it('P95 取上分位', () => {
