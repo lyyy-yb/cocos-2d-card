@@ -3253,184 +3253,184 @@
   "ui": {
     "badge-slot": {
       "path": "ui/atlas/badge-slot.png",
-      "bytes": 396,
-      "sha256": "83d9c0885026afe2412ca08e55eb76a6be7c6b835adac9dc7d3aec36ebae5fc2",
+      "bytes": 1241,
+      "sha256": "8be21f47314a78d4d98a1c9effe9952c0dd0fe92afaa537477d4ad4db9b6be70",
       "width": 80,
       "height": 80,
       "source": "ui-render"
     },
     "bg-city": {
       "path": "ui/atlas/bg-city.png",
-      "bytes": 1396906,
-      "sha256": "295ef6812866ef75f8fd351ccf331e8dcfab79d6ff28bb7553fb9356490fbc2d",
+      "bytes": 188617,
+      "sha256": "42c179993516bc66dd6aebca1cd308ad75e9fd4bd70bc18441272fcdb515fa6d",
       "width": 736,
       "height": 1344,
       "source": "ui-render"
     },
     "bg-citygate": {
       "path": "ui/atlas/bg-citygate.png",
-      "bytes": 1146860,
-      "sha256": "c5145e01f69abf2a7236f9f67dacce8c3cf842cf95540157ff52e79dae427912",
+      "bytes": 139059,
+      "sha256": "9da920ab8bf145594e674bc697ef5e2908a0bc43b166ec96f770cca9c45356e8",
       "width": 736,
       "height": 1344,
       "source": "ui-render"
     },
     "bg-field": {
       "path": "ui/atlas/bg-field.png",
-      "bytes": 1307249,
-      "sha256": "33ae085a37ce5f0deba391a04f8f4b6d59d5e884f8cd88d283561be6ecb89005",
+      "bytes": 178388,
+      "sha256": "2a8f7ec53dd1a4fb5bb3e9f7d93ac64f3b94dd9eeaed07cc00c0d8fc104edc83",
       "width": 736,
       "height": 1344,
       "source": "ui-render"
     },
     "btn-disabled": {
       "path": "ui/atlas/btn-disabled.png",
-      "bytes": 946,
-      "sha256": "2be8c37eaeedf604255c73c4b09a76464d32d78f231bc005221db3879628bc3d",
+      "bytes": 1521,
+      "sha256": "3d3bcb86214b43e646ddeb75ede2136c322ce4ebe2287dcc73ada15f3d993df7",
       "width": 480,
       "height": 160,
       "source": "ui-render"
     },
     "btn-normal": {
       "path": "ui/atlas/btn-normal.png",
-      "bytes": 1066,
-      "sha256": "6e71691377292c16ab6e648b7db65b7feab0e6a68e1286166d073c3af47d414c",
+      "bytes": 1587,
+      "sha256": "9c08e511d916120be0abe1cdce123200816873de1d364ca3d87b62804b3bfc8b",
       "width": 480,
       "height": 160,
       "source": "ui-render"
     },
     "btn-primary": {
       "path": "ui/atlas/btn-primary.png",
-      "bytes": 1064,
-      "sha256": "e1c5d3a8299439c65d7d47b0df1e6a9a783bb1ac0ef1bc1a1c5036d6192e6dbd",
+      "bytes": 1587,
+      "sha256": "45bef3f56e57552e071b21f7c0956e2255c49c6e93afd069fc87469ac52eb585",
       "width": 480,
       "height": 160,
       "source": "ui-render"
     },
     "card-r0": {
       "path": "ui/atlas/card-r0.png",
-      "bytes": 2431,
-      "sha256": "18c9b4f776ea2d31d8d36756ee75516373d919bc872528e3c680127b0ddb45af",
+      "bytes": 2041,
+      "sha256": "81dbc8ba42ae58c65f40c9536866fa7a0bf26847123eee684e968455e1b85a8e",
       "width": 400,
       "height": 560,
       "source": "ui-render"
     },
     "card-r4": {
       "path": "ui/atlas/card-r4.png",
-      "bytes": 2436,
-      "sha256": "cafaecbc7b352996a01f747bfa1b36b61b2cfdb2a887231a1d8515f730170369",
+      "bytes": 2041,
+      "sha256": "e63072a0c10875e5673a93f99b0b210d83267d5bc2e2e530dc5e68917c08c78b",
       "width": 400,
       "height": 560,
       "source": "ui-render"
     },
     "card-r5": {
       "path": "ui/atlas/card-r5.png",
-      "bytes": 2438,
-      "sha256": "164a874161a23f00fa9b9a8753e0d97905221a9bf39de9c9a26373cee9904058",
+      "bytes": 2041,
+      "sha256": "3c942f2781533372ff922e4e964eb5c5b8b5ed585a414fbb6c1d14b40040ca00",
       "width": 400,
       "height": 560,
       "source": "ui-render"
     },
     "card-r6": {
       "path": "ui/atlas/card-r6.png",
-      "bytes": 2438,
-      "sha256": "bd1cc52c9185e28d85f3896cb4cbfedfbd591d88894cfa72821a49dff6e55c13",
+      "bytes": 2041,
+      "sha256": "c983052379a0826963484d333939d9986a166f485bc5e696e60740246abe6404",
       "width": 400,
       "height": 560,
       "source": "ui-render"
     },
     "hud-bar": {
       "path": "ui/atlas/hud-bar.png",
-      "bytes": 1856,
-      "sha256": "7bcec3e0120e65e89dd231b420b72ce55c63cfe1451d0ec1e5d32b513a2c0bf4",
+      "bytes": 1640,
+      "sha256": "21749be98f23e4f415fc893eadd647025e0acecf72604ad4d9ec29c0fe4f4910",
       "width": 1500,
       "height": 240,
       "source": "ui-render"
     },
     "panel-dialog": {
       "path": "ui/atlas/panel-dialog.png",
-      "bytes": 5682,
-      "sha256": "b94c54f1bbdcb773e0ce420b9e1e9dbdb121a33a3a0423b85fed714cbd578b0b",
+      "bytes": 3525,
+      "sha256": "6da951051c532a787bb2967cace5b594cf770258669aab359ca6c8ec3af91823",
       "width": 1240,
       "height": 880,
       "source": "ui-render"
     },
     "panel-main": {
       "path": "ui/atlas/panel-main.png",
-      "bytes": 12575,
-      "sha256": "4b2724261c87ad6ccb93b6bf613ddcf9bce4d32107bd284ece26d49a3f2ba5b9",
+      "bytes": 6338,
+      "sha256": "3456af947608e916bd3a03bed840313315e421569d98dfbaf85f41905ea84e06",
       "width": 1500,
       "height": 1800,
       "source": "ui-render"
     },
     "red-dot": {
       "path": "ui/atlas/red-dot.png",
-      "bytes": 343,
-      "sha256": "35f4d7657ad66113ec312a5ada7a9c45d4e5e970b264ef95e85a0c7c87f4e666",
+      "bytes": 1225,
+      "sha256": "d8bccbe899e325faf7a7043e44d8048868606692be30d465fbc04984892a5414",
       "width": 48,
       "height": 48,
       "source": "ui-render"
     },
     "tabbar": {
       "path": "ui/atlas/tabbar.png",
-      "bytes": 2136,
-      "sha256": "d5a47ff06ff976c5b75741b0c040dba23cff913f68881e38e6d4af38d1aa2a9f",
+      "bytes": 1726,
+      "sha256": "212a710811e0c591703cd9c5123eaacabbd17a5cf0e97e0ff47df32707c268de",
       "width": 1500,
       "height": 280,
       "source": "ui-render"
     },
     "tabicon-bag": {
       "path": "ui/atlas/tabicon-bag.png",
-      "bytes": 548075,
-      "sha256": "28574095368d8daaa5fce5783ca2105d0892d0815f7516ca230d27a80edb88d5",
+      "bytes": 60104,
+      "sha256": "b13d0f5f597139b40cae7e3462d84ac50af454ad0e432c1443d43b74d3c64b75",
       "width": 736,
       "height": 736,
       "source": "ui-render"
     },
     "tabicon-formation": {
       "path": "ui/atlas/tabicon-formation.png",
-      "bytes": 535543,
-      "sha256": "cf912166b20a09f85dd7c6a029158e194b6240a763691a6e0b99a11e06001560",
+      "bytes": 61382,
+      "sha256": "c6eebd838a7940e86b14371d5282ac742c865aa124777466ecd055e117ef7ba9",
       "width": 736,
       "height": 736,
       "source": "ui-render"
     },
     "tabicon-hero": {
       "path": "ui/atlas/tabicon-hero.png",
-      "bytes": 620778,
-      "sha256": "6b880a326b5fd5a6b917fa220302ed129cf695519830382e2b483a538659ba11",
+      "bytes": 81448,
+      "sha256": "3bce17de9cb2151bd3ae037cbb5f755f4c66b98628514baac0c054bdef88a537",
       "width": 736,
       "height": 736,
       "source": "ui-render"
     },
     "tabicon-shop": {
       "path": "ui/atlas/tabicon-shop.png",
-      "bytes": 601933,
-      "sha256": "fa08c4180cad223bd5ade82e3b8cb57bdbaa71641d746f9bd9e170429df8015e",
+      "bytes": 79812,
+      "sha256": "6a1be21bc91f88bdf850cf2113c162898dbf83b2c3466d6c8dd444b735b42f76",
       "width": 736,
       "height": 736,
       "source": "ui-render"
     },
     "tabicon-stage": {
       "path": "ui/atlas/tabicon-stage.png",
-      "bytes": 624720,
-      "sha256": "0907766c0b44b7109b21a7e6a88c32ad4da703792dea1606a70880c0ea6c0cda",
+      "bytes": 80950,
+      "sha256": "441e1caccb5c3699cb9c64a89ee70161d3fe94287d27f3dbbed4390168ca1c6e",
       "width": 736,
       "height": 736,
       "source": "ui-render"
     },
     "texture-plain": {
       "path": "ui/atlas/texture-plain.png",
-      "bytes": 1893,
-      "sha256": "c9c32197462c5fcbc06652025aaebdfde4cbfc58098a8a791c6cda3544ba716c",
+      "bytes": 1643,
+      "sha256": "a02b12fccdc36a68e0bcd4fcda3b22a40e59b7a4f097a587445a7e4449e18b34",
       "width": 512,
       "height": 512,
       "source": "ui-render"
     },
     "title-bar": {
       "path": "ui/atlas/title-bar.png",
-      "bytes": 1164,
-      "sha256": "dcdac40318f1044263cd229ee0c5c871b440147ef2efdfb5e927e0ace999ae6b",
+      "bytes": 1518,
+      "sha256": "8cdf81f11b31778f81df3f67abaccbf337776a3e1d58e92d09d460442dec79dc",
       "width": 800,
       "height": 120,
       "source": "ui-render"

@@ -1,0 +1,302 @@
+{
+  "fileCount": 36,
+  "quantizedCount": 36,
+  "skippedIndexed": 0,
+  "beforeBytes": 13674770,
+  "afterBytes": 2022898,
+  "inPlace": true,
+  "backup": "E:\\youxiworkspace\\_tmp\\sg2c-originals\\hero-spine",
+  "visualReview": "reviewed-pass：英雄 head/torso/lower/weapon 各抽检 1 张，UI bg-city/bg-field/bg-citygate 各抽检 1 张，1:1 对照未见明显色带、轮廓破损或透明边缘脏点",
+  "files": [
+    {
+      "path": "spine-demo/10001/head.png",
+      "beforeBytes": 134600,
+      "afterBytes": 20288,
+      "method": "pillow-fastoctree",
+      "savedBytes": 114312,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10001\\head.png"
+    },
+    {
+      "path": "spine-demo/10001/lower.png",
+      "beforeBytes": 378880,
+      "afterBytes": 59980,
+      "method": "pillow-fastoctree",
+      "savedBytes": 318900,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10001\\lower.png"
+    },
+    {
+      "path": "spine-demo/10001/torso.png",
+      "beforeBytes": 444230,
+      "afterBytes": 88363,
+      "method": "pillow-fastoctree",
+      "savedBytes": 355867,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10001\\torso.png"
+    },
+    {
+      "path": "spine-demo/10001/weapon.png",
+      "beforeBytes": 267868,
+      "afterBytes": 45711,
+      "method": "pillow-fastoctree",
+      "savedBytes": 222157,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10001\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10002/head.png",
+      "beforeBytes": 191748,
+      "afterBytes": 21954,
+      "method": "pillow-fastoctree",
+      "savedBytes": 169794,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10002\\head.png"
+    },
+    {
+      "path": "spine-demo/10002/lower.png",
+      "beforeBytes": 454904,
+      "afterBytes": 53190,
+      "method": "pillow-fastoctree",
+      "savedBytes": 401714,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10002\\lower.png"
+    },
+    {
+      "path": "spine-demo/10002/torso.png",
+      "beforeBytes": 614244,
+      "afterBytes": 89268,
+      "method": "pillow-fastoctree",
+      "savedBytes": 524976,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10002\\torso.png"
+    },
+    {
+      "path": "spine-demo/10002/weapon.png",
+      "beforeBytes": 160357,
+      "afterBytes": 19702,
+      "method": "pillow-fastoctree",
+      "savedBytes": 140655,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10002\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10004/head.png",
+      "beforeBytes": 95607,
+      "afterBytes": 13866,
+      "method": "pillow-fastoctree",
+      "savedBytes": 81741,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10004\\head.png"
+    },
+    {
+      "path": "spine-demo/10004/lower.png",
+      "beforeBytes": 407055,
+      "afterBytes": 65964,
+      "method": "pillow-fastoctree",
+      "savedBytes": 341091,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10004\\lower.png"
+    },
+    {
+      "path": "spine-demo/10004/torso.png",
+      "beforeBytes": 340712,
+      "afterBytes": 54716,
+      "method": "pillow-fastoctree",
+      "savedBytes": 285996,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10004\\torso.png"
+    },
+    {
+      "path": "spine-demo/10004/weapon.png",
+      "beforeBytes": 660224,
+      "afterBytes": 84809,
+      "method": "pillow-fastoctree",
+      "savedBytes": 575415,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10004\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10007/head.png",
+      "beforeBytes": 101726,
+      "afterBytes": 13793,
+      "method": "pillow-fastoctree",
+      "savedBytes": 87933,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10007\\head.png"
+    },
+    {
+      "path": "spine-demo/10007/lower.png",
+      "beforeBytes": 391791,
+      "afterBytes": 36777,
+      "method": "pillow-fastoctree",
+      "savedBytes": 355014,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10007\\lower.png"
+    },
+    {
+      "path": "spine-demo/10007/torso.png",
+      "beforeBytes": 408780,
+      "afterBytes": 52823,
+      "method": "pillow-fastoctree",
+      "savedBytes": 355957,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10007\\torso.png"
+    },
+    {
+      "path": "spine-demo/10007/weapon.png",
+      "beforeBytes": 622534,
+      "afterBytes": 103166,
+      "method": "pillow-fastoctree",
+      "savedBytes": 519368,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10007\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10011/head.png",
+      "beforeBytes": 162085,
+      "afterBytes": 18462,
+      "method": "pillow-fastoctree",
+      "savedBytes": 143623,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10011\\head.png"
+    },
+    {
+      "path": "spine-demo/10011/lower.png",
+      "beforeBytes": 526627,
+      "afterBytes": 70959,
+      "method": "pillow-fastoctree",
+      "savedBytes": 455668,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10011\\lower.png"
+    },
+    {
+      "path": "spine-demo/10011/torso.png",
+      "beforeBytes": 545539,
+      "afterBytes": 83146,
+      "method": "pillow-fastoctree",
+      "savedBytes": 462393,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10011\\torso.png"
+    },
+    {
+      "path": "spine-demo/10011/weapon.png",
+      "beforeBytes": 385281,
+      "afterBytes": 61242,
+      "method": "pillow-fastoctree",
+      "savedBytes": 324039,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10011\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10014/head.png",
+      "beforeBytes": 173500,
+      "afterBytes": 19138,
+      "method": "pillow-fastoctree",
+      "savedBytes": 154362,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10014\\head.png"
+    },
+    {
+      "path": "spine-demo/10014/lower.png",
+      "beforeBytes": 634459,
+      "afterBytes": 80864,
+      "method": "pillow-fastoctree",
+      "savedBytes": 553595,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10014\\lower.png"
+    },
+    {
+      "path": "spine-demo/10014/torso.png",
+      "beforeBytes": 627515,
+      "afterBytes": 96631,
+      "method": "pillow-fastoctree",
+      "savedBytes": 530884,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10014\\torso.png"
+    },
+    {
+      "path": "spine-demo/10014/weapon.png",
+      "beforeBytes": 402296,
+      "afterBytes": 67614,
+      "method": "pillow-fastoctree",
+      "savedBytes": 334682,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10014\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10022/head.png",
+      "beforeBytes": 167607,
+      "afterBytes": 24287,
+      "method": "pillow-fastoctree",
+      "savedBytes": 143320,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10022\\head.png"
+    },
+    {
+      "path": "spine-demo/10022/lower.png",
+      "beforeBytes": 462961,
+      "afterBytes": 63845,
+      "method": "pillow-fastoctree",
+      "savedBytes": 399116,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10022\\lower.png"
+    },
+    {
+      "path": "spine-demo/10022/torso.png",
+      "beforeBytes": 555645,
+      "afterBytes": 100919,
+      "method": "pillow-fastoctree",
+      "savedBytes": 454726,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10022\\torso.png"
+    },
+    {
+      "path": "spine-demo/10022/weapon.png",
+      "beforeBytes": 506724,
+      "afterBytes": 52411,
+      "method": "pillow-fastoctree",
+      "savedBytes": 454313,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10022\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10027/head.png",
+      "beforeBytes": 172418,
+      "afterBytes": 21638,
+      "method": "pillow-fastoctree",
+      "savedBytes": 150780,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10027\\head.png"
+    },
+    {
+      "path": "spine-demo/10027/lower.png",
+      "beforeBytes": 525976,
+      "afterBytes": 74867,
+      "method": "pillow-fastoctree",
+      "savedBytes": 451109,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10027\\lower.png"
+    },
+    {
+      "path": "spine-demo/10027/torso.png",
+      "beforeBytes": 585660,
+      "afterBytes": 102918,
+      "method": "pillow-fastoctree",
+      "savedBytes": 482742,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10027\\torso.png"
+    },
+    {
+      "path": "spine-demo/10027/weapon.png",
+      "beforeBytes": 244420,
+      "afterBytes": 41050,
+      "method": "pillow-fastoctree",
+      "savedBytes": 203370,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10027\\weapon.png"
+    },
+    {
+      "path": "spine-demo/10031/head.png",
+      "beforeBytes": 94034,
+      "afterBytes": 13911,
+      "method": "pillow-fastoctree",
+      "savedBytes": 80123,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10031\\head.png"
+    },
+    {
+      "path": "spine-demo/10031/lower.png",
+      "beforeBytes": 435347,
+      "afterBytes": 70845,
+      "method": "pillow-fastoctree",
+      "savedBytes": 364502,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10031\\lower.png"
+    },
+    {
+      "path": "spine-demo/10031/torso.png",
+      "beforeBytes": 367970,
+      "afterBytes": 63791,
+      "method": "pillow-fastoctree",
+      "savedBytes": 304179,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10031\\torso.png"
+    },
+    {
+      "path": "spine-demo/10031/weapon.png",
+      "beforeBytes": 423446,
+      "afterBytes": 69990,
+      "method": "pillow-fastoctree",
+      "savedBytes": 353456,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\spine-demo\\10031\\weapon.png"
+    }
+  ],
+  "savedBytes": 11651872,
+  "ratioPermille": 148
+}

@@ -22,7 +22,7 @@ const SPINE_DEST = path.join(BUNDLE, 'spine-demo');
 const ICON_DEST = path.join(SPINE_DEST, 'sgcity-icons');
 const MANIFEST = path.join(BUNDLE, 'config', 'sgcity-assets.json');
 const REGISTRY = path.join(HERE, 'registry.json');
-const PIECES = ['head', 'torso', 'lower', 'weapon'];
+const PIECES = ['head', 'torso', 'lower'];
 
 function uuidFor(artId, file) {
     const hex = crypto.createHash('sha256')
@@ -73,7 +73,7 @@ function installUnit(artId, registry) {
     const srcDir = path.join(QUANT_PIECES, artId);
     const skelDir = path.join(SPINE, artId);
     const destDir = path.join(SPINE_DEST, artId);
-    for (const file of ['head.png', 'torso.png', 'lower.png', 'weapon.png',
+    for (const file of ['head.png', 'torso.png', 'lower.png',
         'skeleton.json', 'skeleton.atlas']) {
         const src = file.endsWith('.png') ? path.join(srcDir, file) : path.join(skelDir, file);
         if (!fs.existsSync(src)) throw new Error(`缺资产：${src}`);

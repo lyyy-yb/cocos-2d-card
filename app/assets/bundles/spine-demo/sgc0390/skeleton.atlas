@@ -36,16 +36,3 @@ head
   orig: 738, 204
   offset: 0, 0
   index: -1
-
-weapon.png
-size: 276, 415
-format: RGBA8888
-filter: Linear, Linear
-repeat: none
-weapon
-  rotate: false
-  xy: 0, 0
-  size: 276, 415
-  orig: 276, 415
-  offset: 0, 0
-  index: -1

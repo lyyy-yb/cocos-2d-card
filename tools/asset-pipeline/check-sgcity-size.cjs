@@ -48,6 +48,8 @@ function fmt(bytes) {
 
 const problems = [];
 const warns = [];
+/** 供 --report 输出的实测数据；两种口径分开存，便于和预算逐项对照。 */
+const measured = { source: null, build: null };
 
 function walkFiles(dir, out) {
     // base 在入口固定一次：f.path 必须始终相对扫描起点，否则递归子目录会把
@@ -100,6 +102,7 @@ function checkSources() {
     if (audio > BUDGET.audioBytes) {
         problems.push(`音频合计 ${fmt(audio)} 超预算 ${fmt(BUDGET.audioBytes)}`);
     }
+    measured.source = { subpackageBytes: subTotal, perBundle, fileCount: Object.values(perBundle).reduce((s, b) => s + b.files, 0) };
     // 源口径没有“主包”概念（脚本在 assets/scripts，不算 bundle），只查分包合计。
     if (subTotal > BUDGET.totalBytes) {
         problems.push(`分包合计（源）${fmt(subTotal)} 超预算 ${fmt(BUDGET.totalBytes)}`);
@@ -168,6 +171,13 @@ function checkBuildOutput(buildDir) {
         totalBytes = mainBytes + Object.values(packages).reduce((s, p) => s + p.bytes, 0);
     }
 
+    measured.build = {
+        layout: hasSubpackages ? 'subpackages' : 'flat',
+        mainBytes,
+        launchBytes,
+        totalBytes,
+        packages,
+    };
     if (launchBytes > BUDGET.mainPackageBytes) {
         problems.push(`启动包 ${fmt(launchBytes)} 超预算 ${fmt(BUDGET.mainPackageBytes)}（计划 §5.6 的“主包”）`);
     }
@@ -187,12 +197,32 @@ function checkBuildOutput(buildDir) {
         console.log(`  ${name.padEnd(14)} ${fmt(p.bytes).padStart(9)}  ${String(p.files).padStart(4)} 个文件${tag}`);
     }
 }
+function parseArgs(argv) {
+    let buildDir = null;
+    let reportFile = null;
+    for (let i = 0; i < argv.length; i += 1) {
+        if (argv[i] === '--report') {
+            reportFile = argv[++i];
+        } else if (argv[i].startsWith('--')) {
+            throw new Error(`未知参数：${argv[i]}`);
+        } else if (buildDir === null) {
+            buildDir = argv[i];
+        } else {
+            throw new Error(`只能指定一个构建产物目录：${argv[i]}`);
+        }
+    }
+    if (reportFile && !path.isAbsolute(reportFile)) {
+        reportFile = path.resolve(reportFile);
+    }
+    return { buildDir, reportFile };
+}
+
 function main() {
-    const buildDir = process.argv[2];
+    const { buildDir, reportFile } = parseArgs(process.argv.slice(2));
     if (buildDir) {
         if (!fs.existsSync(buildDir)) {
             console.error(`构建产物目录不存在：${buildDir}`);
-            process.exit(2);
+            return 2;
         }
         checkBuildOutput(buildDir);
     } else {
@@ -201,14 +231,28 @@ function main() {
     for (const w of warns) {
         console.warn(`[体积][警告] ${w}`);
     }
+    const report = {
+        game: '三国模拟城池',
+        mode: buildDir ? 'build' : 'source',
+        budget: BUDGET,
+        measured,
+        problems,
+        warns,
+        ok: problems.length === 0,
+    };
+    if (reportFile) {
+        fs.mkdirSync(path.dirname(reportFile), { recursive: true });
+        fs.writeFileSync(reportFile, JSON.stringify(report, null, 2) + '\n', 'utf8');
+    }
     if (problems.length > 0) {
         console.error(`[体积][FAIL] ${problems.length} 项超预算：`);
         for (const p of problems) {
             console.error(`  - ${p}`);
         }
-        process.exit(1);
+        return 1;
     }
     console.log('[体积][OK] 全部在预算内');
+    return 0;
 }
 
-main();
+process.exit(main());

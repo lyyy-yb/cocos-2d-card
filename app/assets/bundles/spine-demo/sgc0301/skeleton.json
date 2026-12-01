@@ -104,13 +104,6 @@
    "x": 0,
    "y": -65,
    "rotation": 0
-  },
-  {
-   "name": "weapon",
-   "parent": "forearm_r",
-   "x": 0,
-   "y": -45,
-   "rotation": 0
   }
  ],
  "slots": [
@@ -128,11 +121,6 @@
    "name": "head",
    "bone": "head",
    "attachment": "head"
-  },
-  {
-   "name": "weapon",
-   "bone": "weapon",
-   "attachment": "weapon"
   }
  ],
  "skins": [
@@ -167,16 +155,6 @@
       "y": 75,
       "width": 291,
       "height": 82
-     }
-    },
-    "weapon": {
-     "weapon": {
-      "type": "region",
-      "path": "weapon",
-      "x": 0,
-      "y": 36,
-      "width": 124,
-      "height": 180
      }
     }
    }
@@ -420,28 +398,6 @@
        "y": 0
       }
      ]
-    },
-    "weapon": {
-     "rotate": [
-      {
-       "time": 0,
-       "angle": 0
-      },
-      {
-       "time": 0.35,
-       "angle": -12,
-       "curve": [
-        0.16,
-        0,
-        0.3,
-        1
-       ]
-      },
-      {
-       "time": 0.55,
-       "angle": 0
-      }
-     ]
     }
    }
   },
@@ -562,36 +518,6 @@
         0.58,
         1
        ]
-      },
-      {
-       "time": 0.9,
-       "angle": 0
-      }
-     ]
-    },
-    "weapon": {
-     "rotate": [
-      {
-       "time": 0,
-       "angle": 0
-      },
-      {
-       "time": 0.3,
-       "angle": 8,
-       "curve": [
-        0.42,
-        0,
-        0.58,
-        1
-       ]
-      },
-      {
-       "time": 0.42,
-       "angle": 13
-      },
-      {
-       "time": 0.52,
-       "angle": 3
       },
       {
        "time": 0.9,
