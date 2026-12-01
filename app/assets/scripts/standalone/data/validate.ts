@@ -275,12 +275,139 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         int('balance', r.id, 'bossScoreHpWeight', r.bossScoreHpWeight);
         int('balance', r.id, 'bossScoreAliveWeight', r.bossScoreAliveWeight);
     }
+    const EFFECT_TYPES = ['damage', 'aoeDamage', 'multiHit', 'heal', 'hot', 'shield', 'defDown', 'buff',
+        'dot', 'energyRefund', 'interruptCharge', 'delayDamage', 'dispel', 'reflect'];
+    const EFFECT_REQUIRED: Record<string, string[]> = {
+        damage: ['power'], aoeDamage: ['power'], multiHit: ['power', 'hits'], heal: ['power'],
+        hot: ['power', 'durationTicks'], shield: ['power', 'durationTicks'],
+        defDown: ['value', 'durationTicks'], buff: ['stat', 'value', 'durationTicks'],
+        dot: ['power', 'durationTicks'], energyRefund: ['value'], interruptCharge: [],
+        delayDamage: ['power', 'delayTicks'], dispel: [], reflect: ['value', 'durationTicks'],
+    };
+    const CONDITIONS = ['always', 'casterHpBelow', 'casterHpAtLeast', 'targetHpBelow',
+        'targetHpAtLeast', 'targetIsCharging', 'targetIsBoss', 'selfIsTarget'];
+    const TARGETS = ['currentTarget', 'frontEnemy', 'lowestHpEnemy', 'backEnemy', 'randomEnemy',
+        'lowestHpAlly', 'allAllies', 'allEnemies', 'self'];
+    const permille = (table: string, rowId: string, field: string, value: unknown): void => {
+        int(table, rowId, field, value);
+        if (Number.isInteger(value) && (value as number) > 1000) fail(table, rowId, field, '千分比不能超过 1000');
+    };
     for (const r of skills) {
         text('skill', r, 'name', r.name);
         if (typeof r.manual !== 'boolean') fail('skill', r.id, 'manual', '必须是布尔值');
         int('skill', r.id, 'energyCost', r.energyCost);
+        if (Number.isInteger(r.energyCost) && r.energyCost > 1000) fail('skill', r.id, 'energyCost', '能量消耗不能超过 1000');
         int('skill', r.id, 'cooldownTicks', r.cooldownTicks);
-        if (!Array.isArray(r.effects)) fail('skill', r.id, 'effects', '必须是数组');
+        if (r.auto !== undefined) oneOf('skill', r.id, 'auto', r.auto, ['basicAttack', 'autoCast']);
+        if (r.target !== undefined) oneOf('skill', r.id, 'target', r.target, TARGETS);
+        if (r.intervalTicks !== undefined) int('skill', r.id, 'intervalTicks', r.intervalTicks, 1);
+        if (r.autoEnergyThreshold !== undefined) permille('skill', r.id, 'autoEnergyThreshold', r.autoEnergyThreshold);
+        if (r.priority !== undefined) int('skill', r.id, 'priority', r.priority);
+        if (r.phase !== undefined) int('skill', r.id, 'phase', r.phase, 1);
+        if (r.phaseTable !== undefined) {
+            const table = r.phaseTable;
+            if (!Array.isArray(table) || table.length < 2) {
+                fail('skill', r.id, 'phaseTable', 'Boss 阶段表至少两项');
+            } else {
+                let previous = 1001;
+                table.forEach((p, i) => {
+                    const path = `phaseTable[${i}]`;
+                    int('skill', r.id, `${path}.index`, p && p.index, 1);
+                    if (p && p.index !== i + 1) fail('skill', r.id, `${path}.index`, '阶段必须从 1 连续递增');
+                    permille('skill', r.id, `${path}.hpPermille`, p && p.hpPermille);
+                    if (p && Number.isInteger(p.hpPermille) && p.hpPermille >= previous) {
+                        fail('skill', r.id, `${path}.hpPermille`, '阶段阈值必须严格递减');
+                    }
+                    if (p) previous = p.hpPermille;
+                });
+                if (table[0] && table[0].hpPermille !== 1000) {
+                    fail('skill', r.id, 'phaseTable[0].hpPermille', '第一阶段阈值必须为 1000');
+                }
+            }
+        }
+        if (r.charge !== undefined) {
+            if (!r.charge || typeof r.charge !== 'object') fail('skill', r.id, 'charge', '必须是对象');
+            else int('skill', r.id, 'charge.ticks', r.charge.ticks, 1);
+        }
+        if (!Array.isArray(r.effects)) {
+            fail('skill', r.id, 'effects', '必须是数组');
+            continue;
+        }
+        r.effects.forEach((raw, i) => {
+            const path = `effects[${i}]`;
+            const effect = raw as unknown as Record<string, unknown>;
+            if (!effect || typeof effect !== 'object') {
+                fail('skill', r.id, path, '效果必须是对象');
+                return;
+            }
+            const type = effect.type;
+            oneOf('skill', r.id, `${path}.type`, type, EFFECT_TYPES);
+            if (typeof type !== 'string' || EFFECT_REQUIRED[type] === undefined) return;
+            for (const field of EFFECT_REQUIRED[type]) {
+                if (field === 'stat') oneOf('skill', r.id, `${path}.stat`, effect.stat, ['atk', 'def']);
+                else if (['durationTicks', 'delayTicks', 'hits'].indexOf(field) >= 0) int('skill', r.id, `${path}.${field}`, effect[field], 1);
+                else int('skill', r.id, `${path}.${field}`, effect[field]);
+            }
+            if (effect.power !== undefined) int('skill', r.id, `${path}.power`, effect.power);
+            for (const field of ['value', 'flat']) {
+                if (effect[field] !== undefined) int('skill', r.id, `${path}.${field}`, effect[field]);
+            }
+            if (effect.intervalTicks !== undefined) int('skill', r.id, `${path}.intervalTicks`, effect.intervalTicks, 1);
+            if (effect.count !== undefined) int('skill', r.id, `${path}.count`, effect.count, 1);
+            if (effect.target !== undefined) oneOf('skill', r.id, `${path}.target`, effect.target, TARGETS);
+            if (effect.stack !== undefined) oneOf('skill', r.id, `${path}.stack`, effect.stack, ['replace', 'max', 'stack']);
+            if (effect.when !== undefined) {
+                const when = effect.when as Record<string, unknown>;
+                if (!when || typeof when !== 'object') fail('skill', r.id, `${path}.when`, '必须是对象');
+                else {
+                    oneOf('skill', r.id, `${path}.when.kind`, when.kind, CONDITIONS);
+                    if (when.permille !== undefined) permille('skill', r.id, `${path}.when.permille`, when.permille);
+                }
+            }
+        });
+    }
+    if (skills.length > 0) {
+        const byId = new Map(skills.map((s) => [s.id, s]));
+        const units = [
+            ...heroes.map((h) => ({ table: 'hero', unit: h, ids: [h.basicSkillId, h.manualSkillId] })),
+            ...enemies.map((e) => ({ table: 'enemy', unit: e, ids: [e.basicSkillId, ...(e.skillIds || [])] })),
+        ];
+        for (const u of units) {
+            const own = u.ids.map((id) => byId.get(id)).filter((s): s is SkillRow => s !== undefined);
+            const basics = own.filter((s) => s.auto === 'basicAttack');
+            if (basics.length !== 1) fail(u.table, u.unit.id, 'basicSkillId', '每个单位必须且只能有一个普攻技能');
+            else if (byId.get(u.ids[0]) !== basics[0]) fail(u.table, u.unit.id, 'basicSkillId', 'basicSkillId 必须指向普攻技能');
+            if (u.table === 'hero') {
+                const manual = byId.get(u.ids[1]);
+                if (manual && (manual.manual !== true || manual.effects.length === 0)) {
+                    fail('hero', u.unit.id, 'manualSkillId', '手动技必须为 manual=true 且有效果');
+                }
+                const auto = own.find((s) => s.auto === 'autoCast');
+                if (auto && manual && Number.isInteger(auto.autoEnergyThreshold)
+                    && (auto.autoEnergyThreshold as number) < manual.energyCost) {
+                    fail('hero', u.unit.id, 'manualSkillId', '自动技门槛不能低于手动技能量消耗');
+                }
+            }
+            const enemy = u.table === 'enemy' ? enemies.find((e) => e.id === u.unit.id) : undefined;
+            if (enemy && enemy.kind === 'boss') {
+                const phased = own.filter((s) => s.phaseTable !== undefined);
+                if (phased.length !== 1) fail('enemy', enemy.id, 'skillIds', 'Boss 必须且只能在一条技能声明 phaseTable');
+                else {
+                    const maxPhase = phased[0].phaseTable!.length;
+                    for (const s of own) {
+                        if (s.phase !== undefined && Number.isInteger(s.phase) && s.phase > maxPhase) {
+                            fail('skill', s.id, 'phase', '技能阶段超出该 Boss 的阶段表');
+                        }
+                    }
+                }
+            }
+        }
+        const heroInterrupts = skills.some((s) => s.manual && s.effects.some((e) => (e as unknown as Record<string, unknown>).type === 'interruptCharge'));
+        const bossCharges = enemies.some((e) => e.kind === 'boss'
+            && [e.basicSkillId, ...(e.skillIds || [])].some((id) => byId.get(id)?.charge !== undefined));
+        if (bossCharges && !heroInterrupts) {
+            fail('skill', '-', 'effects', '存在 Boss 蓄力技时，英雄手动技必须至少有一条 interruptCharge 效果');
+        }
     }
     return errors;
 }

@@ -1,6 +1,6 @@
 # 《三国模拟城池》数据契约（sgcity-data）
 
-> 版本：v1.0（2026-12-01，sg1c-1）  
+> 版本：v1.1（2026-12-01，sg1c-1 出表；sg1c-4 补齐 `skill.json` 与技能校验）  
 > 唯一数据源：`shared-config/sgcity/*.json`。旧联网配置不参与本分支运行。  
 > 语言：zh-CN；文本直接写中文，不走词条表。
 
@@ -163,9 +163,31 @@
 - `initialHeroIds` 必须全部指向 `acquire=initial` 英雄，并自动组成新档四人队。
 - `bossScoreBasePerMap`、`bossScoreRoundPenalty`、`bossScoreHpWeight`、`bossScoreAliveWeight` 仅用于本地最佳成绩，不发放高价值排名奖励。
 
-### 2.11 `skill.json`（sg1c-4 定稿）
+### 2.11 `skill.json`（v1.1，sg1c-4 定稿）
 
-结构严格跟随 `doc/contracts/sgcity-battle.md`。英雄行与敌人行的技能引用在技能表存在时必须完整；sg1c-1 阶段允许技能表缺省，领域会话保留编译适配点，不自行发明战斗效果结构。
+结构严格跟随战斗线定稿的 `doc/contracts/sgcity-battle.md`（sg-1a 分支 `sg1a-1`）。本分支不复制战斗实现，只交表与校验。
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `id/name` | string | 非空；id 规则见 §1.1 |
+| `manual` | bool | `true` 为玩家手动技，消耗 `energyCost` |
+| `energyCost` | int | 0~1000；手动技不得为零 |
+| `cooldownTicks` | int | 非负，单位 tick |
+| `effects` | array | 至少一项，效果类型必须是契约的 14 种之一 |
+| `auto` | enum | `basicAttack / autoCast`；普攻唯一 |
+| `target` | enum | `currentTarget / frontEnemy / lowestHpEnemy / backEnemy / randomEnemy / lowestHpAlly / allAllies / allEnemies / self` |
+| `intervalTicks` | int | ≥1，普攻缺省 30 |
+| `autoEnergyThreshold` | int | 0~1000；自动技门槛不得低于同英雄手动技的 `energyCost` |
+| `priority` | int | 非负，大者先放 |
+| `phase` | int | ≥1，不得超出所属 Boss 的 `phaseTable` 长度 |
+| `phaseTable` | array | `{index, hpPermille, label?}`；阶段从 1 连续，阈值从 1000 严格递减至更低值；一个单位只允许在一条技能上声明 |
+| `charge` | object | `{ticks, releaseEffects?}`，`ticks≥1`；范围技必须是蓄力技，`chargeStart` 即预警 |
+
+效果的必填字段按类型校验：`damage/aoeDamage/heal` 要 `power`；`multiHit` 要 `power`、`hits≥1`；`hot/dot/shield` 要 `power` 与 `durationTicks≥1`；`defDown` 要 `value` 与 `durationTicks`；`buff` 要 `stat=atk|def`、`value`、`durationTicks`；`delayDamage` 要 `power`、`delayTicks≥1`；`reflect` 要 `value`、`durationTicks`；`energyRefund` 要 `value`；`interruptCharge` 与 `dispel` 可无必填参数。可选字段包括 `flat/target/when/stack/intervalTicks/count/onKillOnly/bossOnly/vsChargingBonus`。`when.kind` 取 `always`、四种血量条件、`targetIsCharging/targetIsBoss/selfIsTarget`；带 `permille` 的条件值在 0~1000。`power` 是施法者攻击的千分比倍率，**可以大于 1000**（例如 1450 = 1.45 倍攻击），不按百分比上限校验。
+
+英雄的每个单位必须有且只有一条 `auto=basicAttack`，并由 `basicSkillId` 指向它；`manualSkillId` 必须指向 `manual=true` 且有效果的技能。敌人同理，且 `kind=boss` 的单位必须恰好有一条技能声明 `phaseTable`。战斗线约定「只有带 `interruptCharge` 的技能能打断蓄力」：当任一 Boss 配了蓄力技时，英雄手动技中必须至少有一条 `interruptCharge` 效果，否则校验失败。
+
+首发内容：12 名英雄各 1 普攻 + 1 手动技；12 名敌人按实际清单配普攻与精英技；张角 = 可打断蓄力，华雄 = 延迟点名 + 二阶段处刑，周瑜 = 二/三阶段范围蓄力，三个 Boss 均有阶段表。sg1c-1 阶段允许技能表缺省；领域会话保留编译适配点，不自行发明战斗效果结构。
 
 ## 3. 经济与恢复约束
 

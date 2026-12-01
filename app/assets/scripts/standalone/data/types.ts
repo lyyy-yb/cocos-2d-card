@@ -151,6 +151,30 @@ export interface BalanceRow {
 }
 
 /** 效果联合由战斗线的 sgcity-battle.md 定稿，数据层只保留接缝形状。 */
+export type SkillTargetRule =
+    | 'currentTarget'
+    | 'frontEnemy'
+    | 'lowestHpEnemy'
+    | 'backEnemy'
+    | 'randomEnemy'
+    | 'lowestHpAlly'
+    | 'allAllies'
+    | 'allEnemies'
+    | 'self';
+
+export type SkillAutoMode = 'basicAttack' | 'autoCast';
+
+export interface SkillPhaseRow {
+    index: number;
+    hpPermille: number;
+    label?: string;
+}
+
+export interface SkillChargeRow {
+    ticks: number;
+    releaseEffects?: BattleEffectSpec[];
+}
+
 export interface SkillRow {
     id: string;
     name: string;
@@ -158,6 +182,14 @@ export interface SkillRow {
     energyCost: number;
     cooldownTicks: number;
     effects: BattleEffectSpec[];
+    auto?: SkillAutoMode;
+    target?: SkillTargetRule;
+    intervalTicks?: number;
+    autoEnergyThreshold?: number;
+    priority?: number;
+    phase?: number;
+    phaseTable?: SkillPhaseRow[];
+    charge?: SkillChargeRow;
 }
 
 export interface SgcityTables {

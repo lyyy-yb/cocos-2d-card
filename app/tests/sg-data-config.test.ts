@@ -9,6 +9,7 @@ import equipmentRows from '../../shared-config/sgcity/equipment.json';
 import enemyRows from '../../shared-config/sgcity/enemy.json';
 import progressionRows from '../../shared-config/sgcity/progression.json';
 import balanceRows from '../../shared-config/sgcity/balance.json';
+import skillRows from '../../shared-config/sgcity/skill.json';
 import { loadSgcityConfig, validateSgcityConfig } from '../assets/scripts/standalone/data';
 import type { SgcityTables } from '../assets/scripts/standalone/data';
 
@@ -23,6 +24,7 @@ const tables = {
     enemy: enemyRows,
     progression: progressionRows,
     balance: balanceRows,
+    skill: skillRows,
 } as unknown as SgcityTables;
 
 function copy(): SgcityTables {
