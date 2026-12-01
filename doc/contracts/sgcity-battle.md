@@ -1,0 +1,303 @@
+# 《三国模拟城池》战斗契约（sgcity-battle）
+
+> 版本 v1.0（2026-12-01，战斗线定稿，对应任务 sg1a-1）  
+> 上位文档：docs/三国模拟城池-微信单机版改造计划.md —— 重点 §2.1 六职业线、§2.2 十二英雄、§2.3 三张地图与 Boss、§4.3 战斗结算迁移、§4.4 Boss 挑战分、§9.1 纯逻辑必测  
+> 接缝总表：doc/contracts/sgcity-seams.md —— 重点 §4 接缝一：战斗、§3 门禁  
+> 状态：已定稿，等待集成方评审。评审意见回写到文末「变更记录」。
+
+## 0. 范围与不变项
+
+本文定稿战斗的内部结构：技能、效果、Boss 机制、事件 data、结算顺序、能量与回合口径、校验和算法。
+
+对外形状不变，仍以 app/assets/scripts/standalone/contract/battle.ts 为准：BattleEngine、BattleSession、BattleInit、BattleUnitSpec、BattleStats、BattleCommand、TimedCommand、BattleOutcome、BattleSummary、BattleUnitView、BattleView、BattleEventType、CommandRejection、CommandResult、BattleRun。
+
+本次动了三处，都属于「内部结构」范畴，运行时 JSON 形状与字段名不变：
+
+| # | 位置 | 改动 | 为什么 |
+|---|---|---|---|
+| 1 | BattleSkillSpec | 增加 auto、target、intervalTicks、autoEnergyThreshold、priority、phase、phaseTable、charge 八个字段 | 职业线的自动行为、手动技的选目标、Boss 的蓄力与阶段都要有地方表达 |
+| 2 | BattleEffectSpec | 从占位 { type: string } 改成可辨识联合，新增 14 种效果 | v0 无法表达任何技能 |
+| 3 | BattleEvent.data | 类型从 unknown 收窄为 BattleEventData 联合 | 播放层只靠事件和 view() 就要能播完整场战斗 |
+
+没有动的：BattleUnitSpec 与 BattleInit 的字段、BattleSummary 的字段、CommandRejection 的九个取值、BattleEventType 的十五个取值。这两处枚举是领域层与播放层的对外约定，不动。
+
+## 1. 数值口径
+
+- 全部整数，比率一律千分比（1000 = 100%）。引擎不产生浮点，事件、summary、view 里的数字都是整数。
+- hp、atk 是绝对值；def 是「防御减免点」，也是千分比（100 = 减免 10%），取值 0~800。
+- 能量是千分比刻度，0~1000，1000 为满槽。
+- 减防是减「减免点」：defDown.value = 200 表示减免点 -200，即减免率 -20%。
+- 护盾是绝对值，叠加不清零（除非过期）。
+
+## 2. 单位、站位与目标规则
+
+单位定义在 BattleUnitSpec，引擎只认里面的数值，不读表、不读配置。slot 0、1 为前排，2、3 为后排。
+
+### 2.1 目标规则（BattleTargetRule）
+
+目标规则同时用在两个地方：技能级（自动技自己选目标）和效果级（效果在技能目标集合内再选）。
+
+| 规则 | 方向 | 语义 |
+|---|---|---|
+| currentTarget | 敌方 | 本方「当前目标」指针指向的敌人。指针无效时退回 frontEnemy |
+| frontEnemy | 敌方 | 敌方存活单位里 slot 最小的（同 slot 按 uid 升序） |
+| lowestHpEnemy | 敌方 | 敌方存活单位里生命百分比最低的（并列按 uid 升序） |
+| backEnemy | 敌方 | 敌方存活单位里 slot 最大的（同 slot 按 uid 升序） |
+| randomEnemy | 敌方 | 敌方存活单位里用引擎随机数挑一个（消耗引擎 RNG） |
+| lowestHpAlly | 友方 | 我方存活单位里生命百分比最低的 |
+| allAllies | 友方 | 我方全部存活单位，含施法者 |
+| allEnemies | 敌方 | 敌方全部存活单位 |
+| self | 友方 | 施法者本人（施法者已死亡时该效果结算失败） |
+
+「当前目标」是本方共享的一个指针：每次为某个敌方单位选定目标时，指针更新为该单位。双方各有一个指针。猛将与谋士的自动行为是「攻击当前目标」，靠它实现跨单位的集火。
+
+### 2.2 效果的继承规则
+
+- 效果的 target 缺省时，作用于技能本次选出的目标集合；
+- 效果的 target 是 allAllies、allEnemies、self、lowestHpAlly 时，重新按该规则解析，跨出技能目标集合；
+- 效果的 target 是敌方向规则时，作用于技能目标集合（技能已按该规则选过）；
+- 手动技可以用指令的 targetUids 覆盖技能目标集合。命令给出的 uid 必须全部是存活且属于正确一方的单位，否则整条指令被拒（reason = target），不部分执行。
+
+### 2.3 六职业线的自动行为
+
+每个单位有且只有一个 auto = basicAttack 的技能（普攻），它的 target 就是该职业的自动行为。计划 §2.1 的六条对应关系：
+
+| 职业 | 普攻 target | 备注 |
+|---|---|---|
+| 护卫 | frontEnemy | 承伤位，站前排 |
+| 猛将 | currentTarget | 集火当前目标 |
+| 弓手 | lowestHpEnemy | 优先打残血 |
+| 谋士 | currentTarget | 与猛将同目标，便于集火 |
+| 游侠 | lowestHpEnemy | 收割；靠多段与击杀返还能量补差异 |
+| 医者 | currentTarget | 低优先级；普攻排在自动技之后 |
+
+职业差异体现在决策上，不只是攻击数值：游侠的自动技是低血收割，医者的自动技是治疗优先。
+
+## 3. 技能与效果
+
+### 3.1 BattleSkillSpec 的新增字段
+
+| 字段 | 类型 | 含义 |
+|---|---|---|
+| auto | basicAttack / autoCast | 自动技的触发方式。manual = true 时忽略 |
+| target | BattleTargetRule | 自动技的选目标规则。手动技可被指令覆盖 |
+| intervalTicks | number | 行动间隔（tick）。basicAttack 缺省 30，即每秒一次 |
+| autoEnergyThreshold | number | 自动技的能量门槛（千分比）。autoCast 缺省 0 |
+| priority | number | 同一 tick 内多个自动技就绪时的优先级，大者先放。缺省 0 |
+| phase | number | 所属阶段，从 1 开始。缺省表示任何阶段都可用 |
+| phaseTable | BattlePhaseSpec[] | Boss 阶段阈值表。一个单位只允许声明一次 |
+| charge | BattleChargeSpec | 蓄力配置。有它就是蓄力技 |
+
+### 3.2 效果联合（BattleEffectSpec）
+
+用 type 判别。共 14 种：
+
+| type | 作用 | 关键字段 |
+|---|---|---|
+| damage | 单体伤害 | power、flat、target、when |
+| aoeDamage | 群体伤害 | power、flat、target、when |
+| multiHit | 多段攻击 | power、flat、hits、target、when |
+| heal | 单次治疗 | power、flat、target、when |
+| hot | 持续治疗 | power、flat、durationTicks、intervalTicks、target、when |
+| shield | 护盾 | power、flat、durationTicks、target、when |
+| defDown | 减防 | value、durationTicks、stack、target、when |
+| buff | 增益（攻击或防御） | stat、value、durationTicks、stack、target、when |
+| dot | 持续伤害 | power、flat、durationTicks、intervalTicks、target、when |
+| energyRefund | 能量返还 | value、target、onKillOnly、when |
+| interruptCharge | 打断蓄力 | bossOnly、when |
+| delayDamage | 延迟伤害 | power、flat、delayTicks、vsChargingBonus、target、when |
+| dispel | 净化 | count、target、when |
+| reflect | 反弹 | value、durationTicks、target、when |
+
+补充口径：
+
+- power 一律是施法者 atk 的千分比；shield 的 power 是受盾目标最大生命的千分比。
+- flat 是绝对值附加。
+- durationTicks 到期时状态移除，发一条 state 事件，action = expire。
+- stack 取 replace（后来的覆盖）、max（取较大值）、stack（叠加），缺省 replace。
+- 当条件（when）不满足时，效果静默跳过：不结算、不发事件。
+- 目标已死亡时，效果结算失败，不发事件。
+
+### 3.3 条件（BattleCondition）
+
+效果的 when 字段可选，取值：always、casterHpBelow、casterHpAtLeast、targetHpBelow、targetHpAtLeast、targetIsCharging、targetIsBoss、selfIsTarget。
+
+「对 Boss 特化」用 targetIsBoss 与 targetIsCharging 表达，不需要另开一套效果。
+
+### 3.4 十四种效果怎么覆盖十二个英雄
+
+| 英雄 | 效果组合 |
+|---|---|
+| 张飞（护卫） | shield（allAllies） |
+| 关羽（猛将） | damage + interruptCharge |
+| 黄忠（弓手） | damage（backEnemy） |
+| 刘备（医者） | heal（lowestHpAlly）+ heal（allAllies） |
+| 赵云（游侠） | multiHit + energyRefund（onKillOnly） |
+| 诸葛亮（谋士） | aoeDamage（allEnemies）+ defDown |
+| 夏侯惇（护卫） | reflect + shield（self） |
+| 张辽（猛将） | damage（when targetHpAtLeast 1000）+ damage |
+| 曹操（谋士） | buff（stat = atk，allAllies）+ defDown |
+| 司马懿（谋士） | delayDamage + vsChargingBonus |
+| 甘宁（猛将） | damage + damage（when casterHpBelow 500） |
+| 大乔（医者） | dispel + hot（allAllies） |
+
+## 4. Boss 机制
+
+Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表达，不需要新的引擎分支。
+
+### 4.1 蓄力（charge）
+
+- 技能带 charge 时不立即生效，先进入蓄力：发 chargeStart，data 带 chargeTicks 与 releaseTick。
+- 蓄力期间该单位不行动（行动阶段跳过它），但仍然可以被伤害、被治疗、被护盾。
+- 蓄力结束的那一 tick 释放：发 chargeRelease，然后结算 releaseEffects（缺省用技能自身的 effects）。
+- 蓄力期间被带 interruptCharge 效果的技能命中：发 chargeInterrupt，蓄力取消，本次不释放，单位恢复正常行动，蓄力技进入冷却。
+- 蓄力技一进入蓄力就进入冷却。
+
+打断规则：只有带 interruptCharge 效果的技能能打断。bossOnly = true 时只对 Boss 生效。
+
+### 4.2 阶段切换（phase）
+
+- phaseTable 按 index 升序声明，每项给 hpPermille 阈值。单位起始阶段为 1。
+- 每 tick 的第 0 步按当前生命千分比检查：生命 ≤ 下一阶段阈值时切阶段，发 phase，data 带 from、to、hpPermille。
+- 技能用 phase 字段声明自己属于哪个阶段；只有当前阶段等于技能 phase 时该技能才可用。
+- 阶段只前进不后退。
+
+### 4.3 范围攻击与预警
+
+范围攻击用 aoeDamage 表达（target = allEnemies 是 Boss 打我方全体）。预警靠蓄力：范围技做成蓄力技，chargeStart 就是预警。播放层必须把 chargeStart 做成明确提示。
+
+## 5. 能量规则
+
+- 能量 0~1000，夹紧不溢出。
+- 每结算一条伤害实例，施法者 +60（ENERGY_ON_DEAL_DAMAGE）。多段攻击按段数累加。
+- 每被命中一次，受击者 +40（ENERGY_ON_TAKE_DAMAGE），同一动作内只算一次。
+- 技能释放本身不额外给能量（可用 energyRefund 效果补）。
+- 手动技释放时扣掉 energyCost；扣完仍保持 0..1000。
+- 自动技（autoCast）只有能量 ≥ autoEnergyThreshold 才自动释放。
+- 同一 tick 内手动指令先于自动技结算（见第 6 节 T1 早于 T4）。
+
+保证「手动不是假选择」的三条硬规则，内容线必须遵守：
+
+1. autoEnergyThreshold ≥ 同英雄手动技的 energyCost。玩家手动放完，自动技这一轮就放不出来，两条路互相抢能量。
+2. 自动技的强度低于同英雄的手动技。自动技是保底，手动技是上限。
+3. 每个英雄至少有一个手动技，且手动技不可被自动技完全覆盖（目标、时机或效果形态至少有一项不同）。
+
+## 6. tick 内的结算顺序（全序）
+
+固定步长，默认每秒 30 tick。tick 从 0 开始编号。每一个 tick 内部严格按下面七步执行，同一步内按下文顺序。
+
+| 步 | 名称 | 内容 |
+|---|---|---|
+| T0 | 阶段检查 | 按本 tick 开始时的生命千分比检查阶段切换，发 phase |
+| T1 | 手动指令 | 按到达顺序逐条结算手动指令。被拒的发 rejected 事件，不改状态 |
+| T2 | 蓄力推进 | 各单位蓄力倒计时减一；归零则释放（发 chargeRelease 后结算效果） |
+| T3 | 到期结算 | 持续伤害跳数、持续治疗跳数、延迟伤害到期 |
+| T4 | 行动阶段 | 存活单位按 spd 降序、uid 升序逐个行动 |
+| T5 | 状态过期 | 移除本 tick 到期的护盾、增益、减防、持续效果，发 state（expire） |
+| T6 | 胜负 | 结算死亡与结果，发 end |
+
+行动阶段内部，一个单位的动作顺序：
+
+1. 在当前阶段可用的自动技里，挑 energy ≥ autoEnergyThreshold、冷却已好、优先级最高的一个（并列按 skillId 升序）。找到就释放它，本次行动结束。
+2. 否则普攻：距上次普攻已过 effectiveInterval 就打一次。
+
+effectiveInterval = clamp(floor(intervalTicks * 100 / max(1, spd)), 1, maxTicks)。速度的基准值 100：spd = 100 时行动间隔等于技能表写的 intervalTicks。
+
+死亡处理：伤害结算后生命 ≤ 0 立即置 0、标记死亡、发 death。后续步骤不再把它当目标。
+
+胜负判定顺序：敌方全灭判 win；否则我方全灭判 lose；否则 tick 数达到 maxTicks 判 timeout。同归于尽算 win（打 Boss 的目标是杀 Boss）。
+
+## 7. 回合与摘要口径
+
+- rounds（等效回合数）= ceil(已执行 tick 数 / tickRate)。tickRate 缺省 30，所以 1 回合 = 30 tick = 1 个逻辑秒。
+- BattleSummary.ticks = 已执行的 tick 数（从 0 开始编号，结束时已执行 N 帧就是 N）。
+- BattleSummary.allyAlive = 我方存活数。
+- BattleSummary.allyHpPermille = 我方存活生命之和 ÷ 上阵总生命 × 1000，向下取整。分母是开战后所有我方单位的最大生命之和，阵亡单位按 0 计入分子。
+- Boss 挑战分用 rounds 当「胜利回合数」（计划 §4.4）。
+
+## 8. 事件与 data
+
+事件 tick 是它发生的那一 tick（0 起）。同一 tick 内按第 6 节的全序排列。播放层只靠事件流和 view() 就能播完整场战斗。
+
+| type | data 字段 |
+|---|---|
+| start | seed、tickRate、allies（uid、side、slot、name）、enemies（同） |
+| attack | actor、target、skillId、skillName |
+| skill | actor、skillId、skillName、manual |
+| damage | source、target、amount、shieldAbsorbed、hpAfter、overkill、kind、skillId |
+| heal | source、target、amount、hpAfter |
+| shield | source、target、amount、shieldAfter |
+| state | target、state、action（apply/expire）、value、durationTicks、source |
+| energy | target、amount、energyAfter、reason |
+| death | target、side、killer |
+| chargeStart | actor、skillId、skillName、chargeTicks、releaseTick |
+| chargeInterrupt | actor、target、skillId、bySkillId |
+| chargeRelease | actor、skillId |
+| phase | target、from、to、hpPermille |
+| rejected | uid、skillId、reason |
+| end | outcome、ticks、allyAlive、allyHpPermille、rounds |
+
+damage.data.kind 取值：attack（普攻）、skill（技能）、dot（持续伤害）、reflect（反弹）、delay（延迟伤害）。source 为施法者 uid；施法者已死且无法归属时为 null。
+
+state.data.state 取值：defDown、atkUp、defUp、dot、hot、reflect、shield。action 取 apply 或 expire。
+
+energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、refund（效果返还）。
+
+## 9. 校验和
+
+- 算法：FNV-1a 32 位变体，按 UTF-16 码元逐个混入，先异或再乘 16777619，全部按 32 位无符号取模。
+- 覆盖范围：整条事件流，含最后一条 end 事件。end 的 data 里不含 checksum，所以没有循环依赖。
+- 同一 seed、同一指令时间线 ⇒ 事件流逐项相等、summary 与 checksum 相等。
+- 删、改、加任意一条事件都会让 checksum 变化。
+- 引擎另导出 computeChecksum(events)，供回归与基线比对使用。
+
+## 10. 引擎常量
+
+这些是引擎内部常量，内容线不提供，但内容线需要知道它们才能配数值。
+
+| 常量 | 值 | 说明 |
+|---|---|---|
+| TICK_RATE | 30 | 默认每秒逻辑帧数 |
+| ENERGY_MAX / ENERGY_MIN | 1000 / 0 | 能量夹紧区间 |
+| ENERGY_ON_DEAL_DAMAGE | 60 | 每条伤害实例给施法者的能量 |
+| ENERGY_ON_TAKE_DAMAGE | 40 | 每次被命中给受击者的能量 |
+| DEF_MAX | 800 | 减免点上限（80%） |
+| DEF_MIN | 0 | 减免点下限 |
+| BASIC_ATTACK_INTERVAL | 30 | 普攻默认间隔（tick） |
+| ACTION_SPEED_BASE | 100 | 速度基准值 |
+
+伤害公式：raw = atk * power / 1000；afterDef = raw * (1000 - def) / 1000；先扣护盾再扣生命。
+
+治疗量 = atk * power / 1000 + flat，上限为最大生命。护盾量 = 受盾目标最大生命 * power / 1000 + flat。
+
+## 11. 出表须知（给内容线）
+
+- 技能表（skill）一行对应一个 BattleSkillSpec：id、name、manual、energyCost、cooldownTicks、effects。
+- 英雄表（hero）给出职业、属性（hp、atk、def、spd）、技能列表、artId。
+- 每个单位必须且只能有一个 auto = basicAttack 的技能。缺了它单位不会行动。
+- 普攻的 target 按第 2.3 节的表配。
+- 属性表取值范围：hp 大于 0；atk 不小于 0；def 在 0..800；spd 不小于 1（100 为基准）。
+- 效果里的 power、value 都是千分比刻度或绝对值，看字段说明；durationTicks 不小于 1。
+- Boss 单位必须给 phaseTable（至少两项，index 从 1 连续），Boss 技能用 phase 标阶段。
+- 蓄力技给 charge.ticks；范围技一律做成蓄力技，预警靠 chargeStart。
+- 第 5 节末尾的三条硬规则（阈值、强度、形态）要在出表时逐条自查。
+
+## 12. 播放须知（给客户端线）
+
+- 建立会话：engine.createSession(battleInit)。播放层持有它，按帧推进。
+- 推进节奏：逻辑 30 tick/秒。播放层每渲染帧调用 advance(n)，n 取本帧经过的逻辑 tick 数（不足 1 时累计，攒够再推进）。引擎内部固定步长，帧率抖动不改变结果。
+- advance 返回的是这段时间内产生的事件，已按 tick 升序。advance(0) 或负数按空推进处理，不改状态。
+- 战斗结束后 advance 返回空数组，summary 可读。
+- 手动指令：玩家点技能后调 session.command({ uid, skillId, targetUids })，返回 ok 或 reason。reason 直接对应 CommandRejection，可直接映射成提示文案。
+- 被拒的指令会产生一条 rejected 事件，包含 uid、skillId、reason。播放层可据此抖一下按钮，但不要重复弹提示。
+- 命令是在当前 tick 生效的：session.tick 是下一个要执行的 tick 序号。战斗开始的 tick 是 0，第一次 advance(1) 执行 tick 0。
+- view() 每帧读：units 里的 hp、maxHp、energy、alive、states 可直接绑 HUD。states 是状态标签数组，只做展示。
+- 死亡事件在 damage 之后立刻发出，播放层可以在 death 时播死亡表现，不必等 end。
+- end 事件带最终 outcome 与回合数，结算层据此发奖（发奖幂等由领域层的 settlementKey 保证）。
+- 不要在播放层里改生命、伤害、掉落或胜负。表现层只读。
+
+## 13. 变更记录
+
+| # | 日期 | 内容 |
+|---|---|---|
+| 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
