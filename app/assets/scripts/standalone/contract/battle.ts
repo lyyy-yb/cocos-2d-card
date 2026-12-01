@@ -317,6 +317,12 @@ export interface BattleUnitView {
     alive: boolean;
     /** 状态标签（护盾 / 减防 / 持续伤害等），HUD 只做展示 */
     states: string[];
+    /**
+     * 手动技的剩余冷却 tick。键是技能 id，值是剩余 tick（0 = 已就绪）。
+     * 只列配置了冷却（cooldownTicks > 0）的手动技；没有冷却的技能与自动技不出现。
+     * 字段可选：不需要冷却信息的消费方不受影响。
+     */
+    cooldowns?: Record<string, number>;
 }
 
 /** 当前快照，HUD 每帧读。 */

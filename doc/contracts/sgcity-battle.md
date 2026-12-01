@@ -241,6 +241,8 @@ effectiveInterval = clamp(floor(intervalTicks * 100 / max(1, spd)), 1, maxTicks)
 
 事件 tick 是它发生的那一 tick（0 起）。同一 tick 内按第 6 节的全序排列。播放层只靠事件流和 view() 就能播完整场战斗。
 
+view() 的单位视图里多一个可选的 cooldowns：键是配置了冷却（cooldownTicks > 0）的手动技 id，值是剩余冷却 tick 数（0 = 已就绪）。没有冷却的技能不出现，自动技不统计——战斗页只显示手动技的冷却遮罩。
+
 | type | data 字段 |
 |---|---|
 | start | seed、tickRate、allies（uid、side、slot、name）、enemies（同） |
@@ -323,7 +325,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 - 被拒的指令会产生一条 rejected 事件，包含 uid、skillId、reason。播放层可据此抖一下按钮，但不要重复弹提示。
 - 战斗已经结束（over 为真）或胜负已定（一方全灭）时再下发指令，返回 reason = over 且不发事件：事件流已经封口。
 - 命令是在当前 tick 生效的：session.tick 是下一个要执行的 tick 序号。战斗开始的 tick 是 0，第一次 advance(1) 执行 tick 0。
-- view() 每帧读：units 里的 hp、maxHp、energy、alive、states 可直接绑 HUD。states 是状态标签数组，只做展示。
+- view() 每帧读：units 里的 hp、maxHp、energy、alive、states 可直接绑 HUD。states 是状态标签数组，只做展示。手动技的冷却遮罩读 units[].cooldowns：键是技能 id，值是剩余 tick（0 = 已就绪），冷却结束的技能值为 0。
 - 死亡事件在 damage 之后立刻发出，播放层可以在 death 时播死亡表现，不必等 end。
 - end 事件带最终 outcome 与回合数，结算层据此发奖（发奖幂等由领域层的 settlementKey 保证）。
 - 不要在播放层里改生命、伤害、掉落或胜负。表现层只读。
@@ -333,6 +335,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 | # | 日期 | 内容 |
 |---|---|---|
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
+| 6 | 2026-12-01 | sg3a-1 冷却可见性：BattleUnitView 增加可选字段 cooldowns（键是配置了冷却的手动技 id，值是剩余冷却 tick，0 = 已就绪），供战斗页画手动技冷却遮罩。只统计手动技；没有冷却的技能不出现。字段可选，不读它的地方行为不变。 |
 | 5 | 2026-12-01 | sg2a-3 单位级能量参数：BattleUnitSpec 增加 startEnergy（开场能量，千分比，缺省 0）与 energyGainPermille（能量获得倍率，千分比，缺省 1000）两个可选字段，为数值调整铺路。缺省时行为与此前完全一致，基线样本校验和不变。 |
 | 4 | 2026-12-01 | sg2a-2 次要项（集成评审 A7~A15）：A7 death 紧跟 damage，濒死单位不再从致死一击拿受击能量；A8 指令目标去重；A9 胜负已定后指令被拒；A10 修正 damage.amount 的注释口径（行为不变，amount 是伤害总量、含溢出）；A11 能量常量与契约对齐为 100 / 60（取代码实际值，理由见第 5 节）；A12 session.summary 返回副本；A13 seed 与 tickRate 归一到整数，start 事件不回显浮点；A14 rejected 只作界面反馈，不进校验和；A15 dot 属于敌方向效果，且施法者被反弹打死后多段攻击不再继续。 |
 | 3 | 2026-12-01 | sg2a-1 重要修复（集成评审 A1~A6）：A1 dot/hot 的 stack 模式叠加每跳伤害；A2 普攻的伤害事件 kind 为 attack（技能才是 skill）；A3 护盾被打空后清空过期时间，之后再上盾按新盾时长过期；A4 chargeStart 公告的 releaseTick 与实际释放 tick 一致；A5 致死一击同样触发反弹；A6 打断后蓄力技至少再冷却 30 tick，打断买得到停顿。 |
