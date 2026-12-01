@@ -1,0 +1,198 @@
+{
+  "fileCount": 23,
+  "quantizedCount": 23,
+  "skippedIndexed": 0,
+  "beforeBytes": 6820928,
+  "afterBytes": 901475,
+  "inPlace": true,
+  "backup": "E:\\youxiworkspace\\_tmp\\sg2c-originals\\ui-atlas",
+  "visualReview": "reviewed-pass：英雄 head/torso/lower/weapon 各抽检 1 张，UI bg-city/bg-field/bg-citygate 各抽检 1 张，1:1 对照未见明显色带、轮廓破损或透明边缘脏点",
+  "files": [
+    {
+      "path": "ui/atlas/badge-slot.png",
+      "beforeBytes": 396,
+      "afterBytes": 1241,
+      "method": "pillow-fastoctree",
+      "savedBytes": -845,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\badge-slot.png"
+    },
+    {
+      "path": "ui/atlas/bg-city.png",
+      "beforeBytes": 1396906,
+      "afterBytes": 188617,
+      "method": "pillow-fastoctree",
+      "savedBytes": 1208289,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\bg-city.png"
+    },
+    {
+      "path": "ui/atlas/bg-citygate.png",
+      "beforeBytes": 1146860,
+      "afterBytes": 139059,
+      "method": "pillow-fastoctree",
+      "savedBytes": 1007801,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\bg-citygate.png"
+    },
+    {
+      "path": "ui/atlas/bg-field.png",
+      "beforeBytes": 1307249,
+      "afterBytes": 178388,
+      "method": "pillow-fastoctree",
+      "savedBytes": 1128861,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\bg-field.png"
+    },
+    {
+      "path": "ui/atlas/btn-disabled.png",
+      "beforeBytes": 946,
+      "afterBytes": 1521,
+      "method": "pillow-fastoctree",
+      "savedBytes": -575,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\btn-disabled.png"
+    },
+    {
+      "path": "ui/atlas/btn-normal.png",
+      "beforeBytes": 1066,
+      "afterBytes": 1587,
+      "method": "pillow-fastoctree",
+      "savedBytes": -521,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\btn-normal.png"
+    },
+    {
+      "path": "ui/atlas/btn-primary.png",
+      "beforeBytes": 1064,
+      "afterBytes": 1587,
+      "method": "pillow-fastoctree",
+      "savedBytes": -523,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\btn-primary.png"
+    },
+    {
+      "path": "ui/atlas/card-r0.png",
+      "beforeBytes": 2431,
+      "afterBytes": 2041,
+      "method": "pillow-fastoctree",
+      "savedBytes": 390,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\card-r0.png"
+    },
+    {
+      "path": "ui/atlas/card-r4.png",
+      "beforeBytes": 2436,
+      "afterBytes": 2041,
+      "method": "pillow-fastoctree",
+      "savedBytes": 395,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\card-r4.png"
+    },
+    {
+      "path": "ui/atlas/card-r5.png",
+      "beforeBytes": 2438,
+      "afterBytes": 2041,
+      "method": "pillow-fastoctree",
+      "savedBytes": 397,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\card-r5.png"
+    },
+    {
+      "path": "ui/atlas/card-r6.png",
+      "beforeBytes": 2438,
+      "afterBytes": 2041,
+      "method": "pillow-fastoctree",
+      "savedBytes": 397,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\card-r6.png"
+    },
+    {
+      "path": "ui/atlas/hud-bar.png",
+      "beforeBytes": 1856,
+      "afterBytes": 1640,
+      "method": "pillow-fastoctree",
+      "savedBytes": 216,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\hud-bar.png"
+    },
+    {
+      "path": "ui/atlas/panel-dialog.png",
+      "beforeBytes": 5682,
+      "afterBytes": 3525,
+      "method": "pillow-fastoctree",
+      "savedBytes": 2157,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\panel-dialog.png"
+    },
+    {
+      "path": "ui/atlas/panel-main.png",
+      "beforeBytes": 12575,
+      "afterBytes": 6338,
+      "method": "pillow-fastoctree",
+      "savedBytes": 6237,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\panel-main.png"
+    },
+    {
+      "path": "ui/atlas/red-dot.png",
+      "beforeBytes": 343,
+      "afterBytes": 1225,
+      "method": "pillow-fastoctree",
+      "savedBytes": -882,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\red-dot.png"
+    },
+    {
+      "path": "ui/atlas/tabbar.png",
+      "beforeBytes": 2136,
+      "afterBytes": 1726,
+      "method": "pillow-fastoctree",
+      "savedBytes": 410,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabbar.png"
+    },
+    {
+      "path": "ui/atlas/tabicon-bag.png",
+      "beforeBytes": 548075,
+      "afterBytes": 60104,
+      "method": "pillow-fastoctree",
+      "savedBytes": 487971,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabicon-bag.png"
+    },
+    {
+      "path": "ui/atlas/tabicon-formation.png",
+      "beforeBytes": 535543,
+      "afterBytes": 61382,
+      "method": "pillow-fastoctree",
+      "savedBytes": 474161,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabicon-formation.png"
+    },
+    {
+      "path": "ui/atlas/tabicon-hero.png",
+      "beforeBytes": 620778,
+      "afterBytes": 81448,
+      "method": "pillow-fastoctree",
+      "savedBytes": 539330,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabicon-hero.png"
+    },
+    {
+      "path": "ui/atlas/tabicon-shop.png",
+      "beforeBytes": 601933,
+      "afterBytes": 79812,
+      "method": "pillow-fastoctree",
+      "savedBytes": 522121,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabicon-shop.png"
+    },
+    {
+      "path": "ui/atlas/tabicon-stage.png",
+      "beforeBytes": 624720,
+      "afterBytes": 80950,
+      "method": "pillow-fastoctree",
+      "savedBytes": 543770,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\tabicon-stage.png"
+    },
+    {
+      "path": "ui/atlas/texture-plain.png",
+      "beforeBytes": 1893,
+      "afterBytes": 1643,
+      "method": "pillow-fastoctree",
+      "savedBytes": 250,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\texture-plain.png"
+    },
+    {
+      "path": "ui/atlas/title-bar.png",
+      "beforeBytes": 1164,
+      "afterBytes": 1518,
+      "method": "pillow-fastoctree",
+      "savedBytes": -354,
+      "output": "E:\\youxiworkspace\\game-sg-2c\\app\\assets\\bundles\\ui\\atlas\\title-bar.png"
+    }
+  ],
+  "savedBytes": 5919453,
+  "ratioPermille": 132
+}

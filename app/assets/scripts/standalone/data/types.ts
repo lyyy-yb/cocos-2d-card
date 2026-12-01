@@ -33,6 +33,10 @@ export interface HeroRow {
     growth: Stats;
     basicSkillId: string;
     manualSkillId: string;
+    /** 开场能量，千分比。缺省 0；与战斗线 sg2a-3 的单位级参数同名同义。 */
+    startEnergy?: number;
+    /** 该单位获得能量的倍率，千分比；1000 表示不变。缺省 1000。 */
+    energyGainPermille?: number;
 }
 
 export interface BuildingLevel {
@@ -76,6 +80,8 @@ export interface MapRow {
     id: string;
     name: string;
     order: number;
+    /** 推荐等级写在表里，测量脚本与界面都读它，不写死在测试代码里。 */
+    recommendedLevel: number;
     recommendedPower: number;
     foodCost: number;
     unlock: MapUnlock;
@@ -122,6 +128,10 @@ export interface EnemyRow {
     stats: Stats;
     basicSkillId: string;
     skillIds: string[];
+    /** 开场能量，千分比。Boss 靠它把蓄力机制带进首战，缺省 0。 */
+    startEnergy?: number;
+    /** 获得能量的倍率，千分比；1000 表示不变。缺省 1000。 */
+    energyGainPermille?: number;
 }
 
 export interface ProgressionRow {

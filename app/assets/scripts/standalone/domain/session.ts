@@ -3,6 +3,8 @@ import { buildNodeBattle } from './battle-adapter';
 import {
     createInitialState,
     heroStats,
+    MAX_SETTLEMENTS,
+    reconcileState,
     refreshMapUnlocks,
     resourceCapacities,
     validateGameState,
@@ -33,6 +35,12 @@ import {
     spend,
 } from './utils';
 
+/**
+ * 生产零头的刻度：百万分之一资源。
+ * 用千分之一时「每秒收一次」每小时会累出约 3~4 单位的取整误差；百万分之一把误差压到 0.01 以下。
+ */
+const PRODUCTION_SCALE = 1000000;
+
 function ok<T>(value: T): Result<T> {
     return { ok: true, value };
 }
@@ -52,7 +60,11 @@ export function createSession(deps: SessionDeps): GameSession {
         // 走到这里说明备份也对不上，只能明确失败，由页面引导玩家。
         const referenceError = validateStateReferences(loaded.state, config);
         if (referenceError) throw new SaveUnrecoverableError(`存档引用校验失败：${referenceError}`);
-        current = freeze(clone(loaded.state));
+        // 内容更新后旧档可能缺地图条目、远征指向已删除的节点。能修的在这里修掉，
+        // 修完先落盘；写不进去也保留内存里的修复状态，不能让玩家卡在启动页。
+        const restored = clone(loaded.state);
+        if (reconcileState(restored, config)) persistence.save(restored);
+        current = freeze(restored);
         loadInfo = { source: loaded.source };
         if (loaded.migratedFrom !== undefined) loadInfo.migratedFrom = loaded.migratedFrom;
     } else if (loaded.reason === 'empty') {
@@ -110,6 +122,16 @@ export function createSession(deps: SessionDeps): GameSession {
         grantExp(state, node.exp);
     }
 
+    /** 酒馆等级决定可同时拥有的招募英雄数；初始英雄不占名额。 */
+    function tavernSlots(): number {
+        const tavern = config.buildings.find((b) => b.id === 'tavern');
+        const level = tavern?.levels[current.buildings.tavern - 1];
+        const total = level?.recruitSlots ?? 0;
+        const owned = Object.values(current.heroes).filter((hero) =>
+            config.heroes.find((row) => row.id === hero.heroId)?.acquire === 'tavern').length;
+        return total - owned;
+    }
+
     function promotionCost(heroUid: string): Result<{ cost: ResourceBag; missing: Record<string, number> }> {
         const hero = current.heroes[heroUid];
         if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
@@ -152,14 +174,37 @@ export function createSession(deps: SessionDeps): GameSession {
             if (elapsedSeconds <= 0) return ok({ elapsedSeconds: 0, gained: {} });
             const manor = config.buildings.find((b) => b.id === 'manor');
             const level = manor?.levels[current.buildings.manor - 1];
-            const reward: ResourceBag = {};
+            const next = clone<GameState>(current);
+            // 零头按千分之一资源存进存档：界面定时器每秒收一次也不会把产量取整丢光。
+            // 时间戳只推进整秒，余下的毫秒留给下一次调用，不重复计也不漏计。
+            const gained: ResourceBag = {};
+            let changed = false;
             for (const key of RESOURCE_KEYS) {
                 const rate = level?.productionPerHour[key] || 0;
-                if (rate > 0) reward[key] = Math.floor(rate * elapsedSeconds / 3600);
+                if (rate <= 0) continue;
+                const scaled = Math.floor(rate * elapsedSeconds * PRODUCTION_SCALE / 3600);
+                const total = scaled + (current.productionRemainder[key] || 0);
+                const whole = Math.floor(total / PRODUCTION_SCALE);
+                const remainder = total % PRODUCTION_SCALE;
+                if (remainder !== current.productionRemainder[key]) {
+                    next.productionRemainder[key] = remainder;
+                    changed = true;
+                }
+                if (whole > 0) {
+                    const got = grant(next.resources, { [key]: whole }, resourceCapacities(next, config));
+                    if (got[key]) {
+                        gained[key] = got[key];
+                        changed = true;
+                    }
+                }
             }
-            const next = clone<GameState>(current);
-            const gained = grant(next.resources, reward, resourceCapacities(next, config));
-            next.lastProductionAt = actualSeconds > capSeconds ? timestamp : current.lastProductionAt + elapsedSeconds * 1000;
+            const nextAt = actualSeconds > capSeconds ? timestamp : current.lastProductionAt + elapsedSeconds * 1000;
+            if (nextAt !== current.lastProductionAt) {
+                next.lastProductionAt = nextAt;
+                changed = true;
+            }
+            // 收益为零且零头没变（例如所有资源已满仓且时间不足一秒）时不碰存档。
+            if (!changed) return ok({ elapsedSeconds, gained: {} });
             return committed(next, { elapsedSeconds, gained });
         },
         recruitHero(heroId) {
@@ -170,6 +215,8 @@ export function createSession(deps: SessionDeps): GameSession {
             if (current.buildings.tavern < row.requiredTavernLevel) {
                 return fail('BUILDING_LOCKED', '酒馆等级不足', { tavernLevel: row.requiredTavernLevel - current.buildings.tavern });
             }
+            const freeSlots = tavernSlots();
+            if (freeSlots <= 0) return fail('BUILDING_LOCKED', '酒馆招募位已满', { tavernSlots: 1 });
             const short = insufficient(row.recruitCost);
             if (short) return short;
             const next = clone<GameState>(current);
@@ -324,10 +371,23 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!validSummary || !timeline.every((cmd) => Number.isInteger(cmd.tick) && cmd.tick >= 0)) {
                 return fail('INVALID_ARGUMENT', '战斗摘要或指令时间线非法');
             }
+            // 摘要结构自洽校验：挡住「0 回合满分」这类伪造数据进入成绩记录。
+            // 不做 simulate 复算比对：当前引擎把被拒指令计入校验和（评审 A14，归战斗线），
+            // 手动策略每 tick 都会尝试不可用的技能，只用被接受指令的时间线无法复现同一校验和。
+            const expectedRounds = Math.ceil(summary.ticks / config.balance.tickRate);
+            if (summary.ticks > config.balance.battleMaxTicks || summary.rounds !== expectedRounds) {
+                return fail('INVALID_ARGUMENT', '战斗摘要的 tick 与回合数不自洽');
+            }
             const map = byId(config.maps, expedition.mapId)!;
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+            const settlementKeys = Object.keys(next.settlements);
+            if (settlementKeys.length > MAX_SETTLEMENTS) {
+                for (const key of settlementKeys.slice(0, settlementKeys.length - MAX_SETTLEMENTS)) {
+                    delete next.settlements[key];
+                }
+            }
             let score: number | undefined;
             if (summary.outcome === 'win') {
                 completeNodeRewards(next, node);
@@ -342,7 +402,8 @@ export function createSession(deps: SessionDeps): GameSession {
                         - summary.rounds * config.balance.bossScoreRoundPenalty);
                     if (score > mapState.bestScore) {
                         mapState.bestScore = score;
-                        mapState.bestRounds = summary.rounds;
+                        // 0 回合不是有效成绩；首通拿到 0 分时不要往排行榜写 0。
+                        if (summary.rounds > 0) mapState.bestRounds = summary.rounds;
                     }
                     refreshMapUnlocks(next, config);
                 }
@@ -424,12 +485,20 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
                 const missing = missingOf(current.resources, hero.recruitCost);
                 if (current.buildings.tavern < hero.requiredTavernLevel) missing.tavernLevel = hero.requiredTavernLevel - current.buildings.tavern;
+                if (tavernSlots() <= 0) missing.tavernSlots = 1;
                 return ok({ cost: hero.recruitCost, missing });
             }
             if (kind === 'forge') {
                 const equipment = byId(config.equipment, id);
                 if (!equipment) return fail('UNKNOWN_ID', '蓝图不存在');
-                return ok({ cost: equipment.forgeCost, missing: missingOf(current.resources, equipment.forgeCost) });
+                const missing = missingOf(current.resources, equipment.forgeCost);
+                // 三把锁和钱一起返回，界面照它显示就不会说“材料够却不能锻”。
+                if (current.knownBlueprintIds.indexOf(id) < 0) missing.blueprintLocked = 1;
+                if (!current.maps[equipment.sourceMapId]?.firstCleared) missing.sourceMapLocked = 1;
+                const workshop = config.buildings.find((b) => b.id === 'workshop');
+                const level = workshop?.levels[current.buildings.workshop - 1];
+                if (!level || level.forgeQuality < equipment.quality) missing.qualityLocked = 1;
+                return ok({ cost: equipment.forgeCost, missing });
             }
             if (kind === 'enhance') {
                 const item = current.items[id];

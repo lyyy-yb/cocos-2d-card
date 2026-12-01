@@ -1,7 +1,7 @@
 {
   "game": "三国模拟城池",
-  "version": 1,
-  "source": "sg1c-5 本地出图 + 程序化音频",
+  "version": 2,
+  "source": "sg1c-5 本地出图 + 程序化音频；sg2c-3 去武器件",
   "units": {
     "sgc0101": {
       "enemyId": "e0101",
@@ -12,10 +12,9 @@
       "pieces": [
         "spine-demo/sgc0101/head.png",
         "spine-demo/sgc0101/torso.png",
-        "spine-demo/sgc0101/lower.png",
-        "spine-demo/sgc0101/weapon.png"
+        "spine-demo/sgc0101/lower.png"
       ],
-      "spineBytes": 125273,
+      "spineBytes": 133165,
       "seed": 101,
       "promptSha256": "99880f397cff63c36e2265089edf3183077af9f830faf2a7613fe49613022acd"
     },
@@ -28,10 +27,9 @@
       "pieces": [
         "spine-demo/sgc0102/head.png",
         "spine-demo/sgc0102/torso.png",
-        "spine-demo/sgc0102/lower.png",
-        "spine-demo/sgc0102/weapon.png"
+        "spine-demo/sgc0102/lower.png"
       ],
-      "spineBytes": 147075,
+      "spineBytes": 152972,
       "seed": 102,
       "promptSha256": "dfb75fc211e771f211e49f6be1be7bf072016ea1b17344adadccb941a8105270"
     },
@@ -44,10 +42,9 @@
       "pieces": [
         "spine-demo/sgc0103/head.png",
         "spine-demo/sgc0103/torso.png",
-        "spine-demo/sgc0103/lower.png",
-        "spine-demo/sgc0103/weapon.png"
+        "spine-demo/sgc0103/lower.png"
       ],
-      "spineBytes": 191644,
+      "spineBytes": 197104,
       "seed": 103,
       "promptSha256": "998a7227666e936e5e464e4fc73a8faac22760987fba9b260f3d48454fd689fa"
     },
@@ -60,10 +57,9 @@
       "pieces": [
         "spine-demo/sgc0190/head.png",
         "spine-demo/sgc0190/torso.png",
-        "spine-demo/sgc0190/lower.png",
-        "spine-demo/sgc0190/weapon.png"
+        "spine-demo/sgc0190/lower.png"
       ],
-      "spineBytes": 196219,
+      "spineBytes": 202357,
       "seed": 190,
       "promptSha256": "213413465aa53b04953f418638418c4bc669b4b5d109646e43fc6bef4045cf18"
     },
@@ -76,10 +72,9 @@
       "pieces": [
         "spine-demo/sgc0201/head.png",
         "spine-demo/sgc0201/torso.png",
-        "spine-demo/sgc0201/lower.png",
-        "spine-demo/sgc0201/weapon.png"
+        "spine-demo/sgc0201/lower.png"
       ],
-      "spineBytes": 160242,
+      "spineBytes": 166116,
       "seed": 201,
       "promptSha256": "c2d5d8d6bcfd709779a535365de33fa7089592ac15382d108fe74d6992d520cb"
     },
@@ -92,10 +87,9 @@
       "pieces": [
         "spine-demo/sgc0202/head.png",
         "spine-demo/sgc0202/torso.png",
-        "spine-demo/sgc0202/lower.png",
-        "spine-demo/sgc0202/weapon.png"
+        "spine-demo/sgc0202/lower.png"
       ],
-      "spineBytes": 138972,
+      "spineBytes": 143557,
       "seed": 202,
       "promptSha256": "4837441f5aa8332a51138c93f4f7127379a7e99aef5d1da4a635e40461687dbd"
     },
@@ -108,10 +102,9 @@
       "pieces": [
         "spine-demo/sgc0203/head.png",
         "spine-demo/sgc0203/torso.png",
-        "spine-demo/sgc0203/lower.png",
-        "spine-demo/sgc0203/weapon.png"
+        "spine-demo/sgc0203/lower.png"
       ],
-      "spineBytes": 180583,
+      "spineBytes": 185708,
       "seed": 203,
       "promptSha256": "abfbdf20aceec2e41717310eb1df8257e31cfc12e1dd565a796aa871b70d85fd"
     },
@@ -124,10 +117,9 @@
       "pieces": [
         "spine-demo/sgc0290/head.png",
         "spine-demo/sgc0290/torso.png",
-        "spine-demo/sgc0290/lower.png",
-        "spine-demo/sgc0290/weapon.png"
+        "spine-demo/sgc0290/lower.png"
       ],
-      "spineBytes": 203502,
+      "spineBytes": 211111,
       "seed": 290,
       "promptSha256": "96370399c593e605736ba38eb03ae98b13b2696875b8a0561a0efd7cdebf6868"
     },
@@ -140,10 +132,9 @@
       "pieces": [
         "spine-demo/sgc0301/head.png",
         "spine-demo/sgc0301/torso.png",
-        "spine-demo/sgc0301/lower.png",
-        "spine-demo/sgc0301/weapon.png"
+        "spine-demo/sgc0301/lower.png"
       ],
-      "spineBytes": 183766,
+      "spineBytes": 189566,
       "seed": 301,
       "promptSha256": "195547d5499f5c7f62f1be08e5752674f78ad27d7f03d64a00049301553875a5"
     },
@@ -156,10 +147,9 @@
       "pieces": [
         "spine-demo/sgc0302/head.png",
         "spine-demo/sgc0302/torso.png",
-        "spine-demo/sgc0302/lower.png",
-        "spine-demo/sgc0302/weapon.png"
+        "spine-demo/sgc0302/lower.png"
       ],
-      "spineBytes": 143146,
+      "spineBytes": 149035,
       "seed": 302,
       "promptSha256": "0b0b3694dd1ad60535b7fc7e5e1a09cf05cec51756e80f8eefa5c1a52657611b"
     },
@@ -172,10 +162,9 @@
       "pieces": [
         "spine-demo/sgc0303/head.png",
         "spine-demo/sgc0303/torso.png",
-        "spine-demo/sgc0303/lower.png",
-        "spine-demo/sgc0303/weapon.png"
+        "spine-demo/sgc0303/lower.png"
       ],
-      "spineBytes": 161097,
+      "spineBytes": 166361,
       "seed": 303,
       "promptSha256": "932f70d04fc80b807c558fe8c47399f6cd422c23e71e6842b9bcb6d061b9c2fe"
     },
@@ -188,10 +177,9 @@
       "pieces": [
         "spine-demo/sgc0390/head.png",
         "spine-demo/sgc0390/torso.png",
-        "spine-demo/sgc0390/lower.png",
-        "spine-demo/sgc0390/weapon.png"
+        "spine-demo/sgc0390/lower.png"
       ],
-      "spineBytes": 178115,
+      "spineBytes": 185016,
       "seed": 390,
       "promptSha256": "ee0d21fa83ba0cdd69d0562f89ee9ed94c0649369df331d64ae73c887082a286"
     }

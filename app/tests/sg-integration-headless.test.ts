@@ -210,25 +210,18 @@ describe('集成 · 无头机器人从新档玩通切片全程', () => {
 
 /** 走到某张图的 Boss 节点并打一场；沿途的战斗用同一种策略。 */
 function playBoss(mapId: string, policy: ManualPolicy, world: World = newWorld({ unlockAllMaps: true })) {
-    const session = world.session;
-    expectOk(session.startExpedition(mapId), `进入 ${mapId}`);
     const map = config.maps.find((m) => m.id === mapId)!;
-    for (let guard = 0; guard < 10; guard += 1) {
-        const advance = expectOk(session.advanceNode(), '推进');
-        if (!advance.settlementKey) {
-            if (advance.eventId) {
-                const event = config.events.find((e) => e.id === advance.eventId)!;
-                const free = event.options.find((o) => Object.keys(o.cost).length === 0) ?? event.options[0];
-                expectOk(session.chooseEventOption(free.id), '事件');
-            }
-            continue;
-        }
-        const init = session.nodeBattle()!;
-        const played = playBattle(init, policy);
-        if (advance.nodeId === map.nodes[map.nodes.length - 1].id) return played;
-        expectOk(session.settleBattle(advance.settlementKey, played.summary, played.timeline), '结算');
-    }
-    throw new Error(`没走到 ${mapId} 的 Boss`);
+    expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
+    // 哨兵只检验 Boss 战本身：数值重做后，1 级阵容沿途就会输掉前置战斗，
+    // 原夹具因此永远走不到 Boss（表现为「没走到」而不是断言失败），先直接落到 Boss 节点。
+    const KEY = 'sgcity.save.main';
+    const envelope = JSON.parse(world.storage.get(KEY)!);
+    envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
+    world.storage.set(KEY, JSON.stringify(envelope));
+    world.session = reopen(world);
+    const advance = expectOk(world.session.advanceNode(), '推进到 Boss');
+    if (!advance.settlementKey) throw new Error(`${mapId} 的末节点不是战斗`);
+    return playBattle(world.session.nodeBattle()!, policy);
 }
 
 /**
@@ -237,17 +230,19 @@ function playBoss(mapId: string, policy: ManualPolicy, world: World = newWorld({
  * 依据：计划 §2.1“不允许出现自动战斗永远优于手动的假选择”、§2.3 首个 Boss“教学手动打断与护盾”。
  */
 describe('集成 · 手动操作必须有意义（数值哨兵）', () => {
-    it.fails('初始阵容全自动打不过第一张图的 Boss', () => {
+    // 数值重做后，首图 Boss 已能挡住全自动阵容（12 次全败）。
+    it('初始阵容全自动打不过第一张图的 Boss', () => {
         const auto = playBoss('map-01', 'auto');
         expect(auto.summary.outcome, '全自动就赢了：首个 Boss 的打断教学无从谈起').not.toBe('win');
     });
 
-    it.fails('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
+    // 初始站位修正（B11）后，首图 Boss 战已能攒够一次手动技；这条哨兵转绿。
+    it('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
         const manual = playBoss('map-01', 'manual');
         expect(manual.timeline.length, '整场 Boss 战能量都没攒够一次手动技').toBeGreaterThan(0);
     });
 
-    it.fails('初始阵容全自动打不过最后一张图的 Boss', () => {
+    it('初始阵容全自动打不过最后一张图的 Boss', () => {
         const auto = playBoss('map-03', 'auto');
         expect(auto.summary.outcome, '不满级、没装备、不操作也能通关最终 Boss：成长线失去意义').not.toBe('win');
     });

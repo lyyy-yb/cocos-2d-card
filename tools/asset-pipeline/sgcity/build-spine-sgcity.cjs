@@ -7,8 +7,9 @@
  * 输出：<stage>/spine/<artId>/skeleton.json（spine 3.8.75，bones/slots/skins/4 动作）
  *       <stage>/spine/<artId>/skeleton.atlas（多页：一件一页，尺寸按 PNG IHDR 实测）
  *
+ * 切片只用 head/torso/lower 三层：整图手里已画兵器，再叠程序化武器件会重影。
  * 动画全部脚本生成（不手 K）：idle 呼吸 2s 循环 / attack 蓄力-突刺-回位 /
- * skill 举武器-抖动-回位 / hit 后仰回弹，曲线用 ease 贝塞尔。
+ * skill 挥臂-抖动-回位 / hit 后仰回弹，曲线用 ease 贝塞尔。
  */
 'use strict';
 const fs = require('fs');
@@ -37,9 +38,9 @@ function loadTemplate(roleId, templateName) {
 }
 
 function buildSkeleton(tpl, piecesDir) {
-    // 件存在性检查（切片模式：head/torso/lower/weapon 四件）
+    // 件存在性检查（切片模式：head/torso/lower 三层）
     const manifest = JSON.parse(fs.readFileSync(path.join(piecesDir, 'slices-manifest.json'), 'utf8'));
-    for (const piece of ['head', 'torso', 'lower', 'weapon']) {
+    for (const piece of ['head', 'torso', 'lower']) {
         if (!fs.existsSync(path.join(piecesDir, piece + '.png'))) {
             throw new Error('切片件缺失：' + piece + '.png（先跑 cut-pieces.py）');
         }
@@ -66,31 +67,22 @@ function buildSkeleton(tpl, piecesDir) {
     const bboxW = manifest.bboxPx[2] - manifest.bboxPx[0];
     const unitPerPx = figH / bboxH;
 
-    // 切片槽位（绘制顺序：lower 最底、torso、head、weapon 最顶）
+    // 切片槽位（绘制顺序：lower 最底、torso、head 最顶）
     const sliceSlots = [
         { name: 'lower', piece: 'lower' },
         { name: 'torso', piece: 'torso' },
         { name: 'head', piece: 'head' },
-        { name: 'weapon', piece: 'weapon' },
     ];
     const attachments = {};
     const slotDefs = [];
     for (const s of sliceSlots) {
         const boneName = P.sliceBones[s.name];
-        const m = s.name === 'weapon' ? manifest.weapon : manifest.slices[s.name];
-        let w; let h; let ay;
-        if (s.name === 'weapon') {
-            h = m.targetHeightUnits;
-            w = h * m.aspect;
-            ay = -h * (1 - 2 * P.weaponGripFrac) / 2 * -1; // 握点在顶部 gripFrac 处：中心 = 握点 - h/2
-            ay = h / 2 - h * P.weaponGripFrac; // 握点（从顶往下 gripFrac）对齐骨原点 → 中心在骨原点下方 (h/2 - gripFrac*h)
-        } else {
-            const cropH = m.cropY[1] - m.cropY[0];
-            h = cropH * unitPerPx;
-            w = bboxW * unitPerPx;
-            const centerY = m.centerFromBottomFrac * figH;
-            ay = centerY - worldOf(boneName);
-        }
+        const m = manifest.slices[s.name];
+        const cropH = m.cropY[1] - m.cropY[0];
+        const h = cropH * unitPerPx;
+        const w = bboxW * unitPerPx;
+        const centerY = m.centerFromBottomFrac * figH;
+        const ay = centerY - worldOf(boneName);
         attachments[s.name] = {
             [s.piece]: { type: 'region', path: s.piece, x: 0, y: Math.round(ay * 100) / 100, width: Math.round(w), height: Math.round(h) },
         };
@@ -160,9 +152,6 @@ function buildAnimations(tpl) {
         hip: {
             translate: [k(0, { x: 0, y: 0 }), k(0.35, { x: 8, y: 0 }, EASE_OUT), k(a.duration, { x: 0, y: 0 })],
         },
-        weapon: {
-            rotate: [k(0, 0), k(0.35, -12, EASE_OUT), k(a.duration, 0)],
-        },
     };
 
     // ---- skill（举武器 0.3s → 抖动 0.25s → 回位 0.35s）----
@@ -182,9 +171,6 @@ function buildAnimations(tpl) {
         },
         upper_arm_l: {
             rotate: [k(0, 0), k(0.3, -14, EASE_BOTH), k(s.duration, 0)],
-        },
-        weapon: {
-            rotate: [k(0, 0), k(0.3, 8, EASE_BOTH), k(0.42, 8 + s.shake), k(0.52, 8 - s.shake), k(s.duration, 0)],
         },
     };
     if (has('robe')) {
@@ -212,7 +198,7 @@ function buildAnimations(tpl) {
 
 function buildAtlas(piecesDir, outFile) {
     const pages = [];
-    for (const piece of ['lower', 'torso', 'head', 'weapon']) {
+    for (const piece of ['lower', 'torso', 'head']) {
         const s = { piece };
         const png = path.join(piecesDir, s.piece + '.png');
         const { width, height } = pngSize(png);

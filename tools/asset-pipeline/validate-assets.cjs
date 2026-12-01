@@ -152,6 +152,11 @@ function main() {
 
     // ---------------------------------------------------------- 2. fallback
     const fallback = manifest.fallback || contract.fallback || {};
+    // 契约里的 fallback 键是 roleIcon/skillEffect 这类语义键，manifest 条目里是 icon/effect 这类槽位名。
+    // 两边不映射会让「有 fallback 的缺图」被误报成没有兜底。
+    const fallbackKey = (kind, slot) => (kind === 'role'
+        ? { icon: 'roleIcon', card: 'roleCard', battle: 'roleBattle' }[slot]
+        : { icon: 'skillIcon', effect: 'skillEffect' }[slot]);
     for (const [slot, rel] of Object.entries(fallback)) {
         if (!pathIsLegal(rel)) {
             fail(`fallback 路径非法：${slot} = ${rel}`);
@@ -164,7 +169,7 @@ function main() {
     for (const [key, entry] of Object.entries(manifest.roles || {})) {
         for (const slot of ['icon', 'card', 'battle']) {
             if (entry[slot] && !fs.existsSync(path.join(bundleRoot, entry[slot]))
-                && !fallback[slot]) {
+                && !fallback[fallbackKey('role', slot)]) {
                 fail(`武将 ${key} 的 ${slot} 既没有文件也没有 fallback`);
             }
         }
@@ -172,7 +177,7 @@ function main() {
     for (const [key, entry] of Object.entries(manifest.skills || {})) {
         for (const slot of ['icon', 'effect']) {
             if (entry[slot] && !fs.existsSync(path.join(bundleRoot, entry[slot]))
-                && !fallback[slot]) {
+                && !fallback[fallbackKey('skill', slot)]) {
                 fail(`技能 ${key} 的 ${slot} 既没有文件也没有 fallback`);
             }
         }
@@ -445,19 +450,22 @@ function checkSpineAssets(bundleRoot, readPngHeader) {
 
     // Creator 3.8.8 内置 spine 运行时是 3.8（engine cocos/spine/lib/spine-version-3.8.ts）。
     const SPINE_MAJOR = '3.8';
-    const REQUIRED_BONES = ['root', 'hip', 'torso', 'head', 'weapon'];
-    const REQUIRED_SLOTS = ['lower', 'torso', 'head', 'weapon'];
     const REQUIRED_ANIMS = ['idle', 'attack', 'skill', 'hit'];
+    // 怪物整图里已经画了兵器，切片只用三层；英雄仍保留 weapon 槽位。
+    const requirementsFor = (roleId) => (/^sgc\d+$/.test(roleId)
+        ? { bones: ['root', 'hip', 'torso', 'head'], slots: ['lower', 'torso', 'head'] }
+        : { bones: ['root', 'hip', 'torso', 'head', 'weapon'], slots: ['lower', 'torso', 'head', 'weapon'] });
 
-    const roleIds = fs.readdirSync(spineRoot).filter((n) => /^\d+$/.test(n));
+    const roleIds = fs.readdirSync(spineRoot).filter((n) => /^(?:\d+|sgc\d+)$/.test(n));
     if (roleIds.length === 0) {
-        fail('spine-demo bundle 里没有任何 roleId 目录（形如 spine-demo/10001/）');
+        fail('spine-demo bundle 里没有任何角色或怪物目录（形如 spine-demo/10001/、spine-demo/sgc0101/）');
         return;
     }
 
     for (const roleId of roleIds) {
         const dir = path.join(spineRoot, roleId);
         const label = `spine ${roleId}`;
+        const required = requirementsFor(roleId);
 
         // 1) skeleton.json 可解析 + 版本兼容
         const skelFile = path.join(dir, 'skeleton.json');
@@ -479,13 +487,13 @@ function checkSpineAssets(bundleRoot, readPngHeader) {
 
         // 2) 必需骨骼 / 切片槽位
         const boneNames = new Set((skel.bones || []).map((b) => b.name));
-        for (const bone of REQUIRED_BONES) {
+        for (const bone of required.bones) {
             if (!boneNames.has(bone)) {
                 fail(`${label} 缺少必需骨骼：${bone}`);
             }
         }
         const slotNames = new Set((skel.slots || []).map((s) => s.name));
-        for (const slot of REQUIRED_SLOTS) {
+        for (const slot of required.slots) {
             if (!slotNames.has(slot)) {
                 fail(`${label} 缺少切片槽位：${slot}`);
             }
@@ -503,7 +511,7 @@ function checkSpineAssets(bundleRoot, readPngHeader) {
                 }
             }
         }
-        for (const slot of REQUIRED_SLOTS) {
+        for (const slot of required.slots) {
             const bone = slotBone.get(slot);
             if (bone && !boneNames.has(bone)) {
                 fail(`${label} 槽位 ${slot} 挂在不存在的骨骼 ${bone} 上`);
