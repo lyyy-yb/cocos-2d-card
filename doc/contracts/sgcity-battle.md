@@ -27,7 +27,7 @@
 - hp、atk 是绝对值；def 是「防御减免点」，也是千分比（100 = 减免 10%），取值 0~800。
 - 能量是千分比刻度，0~1000，1000 为满槽。
 - 减防是减「减免点」：defDown.value = 200 表示减免点 -200，即减免率 -20%。
-- 护盾是绝对值，叠加不清零（除非过期）。
+- 护盾是绝对值，叠加不清零（除非过期）。护盾被打空时立即清空它的过期时间，之后再上盾按新盾自己的时长过期。
 
 ## 2. 单位、站位与目标规则
 
@@ -118,6 +118,7 @@
 - flat 是绝对值附加。
 - durationTicks 到期时状态移除，发一条 state 事件，action = expire。
 - stack 取 replace（后来的覆盖）、max（取较大值）、stack（叠加），缺省 replace。
+- stack 叠加时，dot 与 hot 叠加的是**每跳数值**（perTick），不是只有展示用的 value：真正结算出来的一跳伤害要跟着翻倍。
 - 当条件（when）不满足时，效果静默跳过：不结算、不发事件。
 - 目标已死亡时，效果结算失败，不发事件。
 
@@ -155,6 +156,8 @@ Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表
 - 蓄力结束的那一 tick 释放：发 chargeRelease，然后结算 releaseEffects（缺省用技能自身的 effects）。
 - 蓄力期间被带 interruptCharge 效果的技能命中：发 chargeInterrupt，蓄力取消，本次不释放，单位恢复正常行动，蓄力技进入冷却。
 - 蓄力技一进入蓄力就进入冷却。
+- **打断后该蓄力技至少再冷却 30 tick（CHARGE_RETRY_LOCK）**：可用 tick 取「原有冷却结束 tick」与「打断 tick + 30」的较晚者。打断必须买得到停顿，否则首个 Boss 的打断教学不成立。
+- chargeStart 公告的 releaseTick 就是实际释放那一 tick：蓄力开始的同一 tick 不递减，蓄力持续 chargeTicks 个 tick 后释放。
 
 打断规则：只有带 interruptCharge 效果的技能能打断。bossOnly = true 时只对 Boss 生效。
 
@@ -309,4 +312,5 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 | # | 日期 | 内容 |
 |---|---|---|
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
+| 3 | 2026-12-01 | sg2a-1 重要修复（集成评审 A1~A6）：A1 dot/hot 的 stack 模式叠加每跳伤害；A2 普攻的伤害事件 kind 为 attack（技能才是 skill）；A3 护盾被打空后清空过期时间，之后再上盾按新盾时长过期；A4 chargeStart 公告的 releaseTick 与实际释放 tick 一致；A5 致死一击同样触发反弹；A6 打断后蓄力技至少再冷却 30 tick，打断买得到停顿。 |
 | 2 | 2026-12-01 | sg1a-2 实现期修正：阶段检查从 T0 移到 T5（末尾），保证播放层即时结算与无头时间线结算的事件流一致；阶段只约束自动技，手动技不受阶段限制；energy.reason 增加 cost；dot 效果增加 stack；护盾过期走 state 事件（state = shield）；指令目标校验补上存活与阵营要求；**目标规则一律以施法者为参照**（实现期按绝对阵营解析会让 Boss 普攻打到自己身上）。 |

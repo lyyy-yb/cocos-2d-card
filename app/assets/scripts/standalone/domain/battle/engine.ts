@@ -143,7 +143,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
 function startCharge(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec): void {
     const ticks = skill.charge ? skill.charge.ticks : 1;
     const releaseTick = rt.tick + ticks;
-    unit.charge = { skillId: skill.id, remaining: ticks, releaseTick };
+    unit.charge = { skillId: skill.id, remaining: ticks, releaseTick, startTick: rt.tick };
     pushEvent(rt, 'chargeStart', {
         actor: unit.uid,
         skillId: skill.id,
@@ -223,7 +223,8 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     }
     updateFocus(rt, unit, targets);
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
-    applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext());
+    // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
+    applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
 }
 
 /** 行动顺序：速度降序，同速按 uid 升序。 */
@@ -360,6 +361,10 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
     }
     for (const unit of rt.units) {
         if (!unit.alive || !unit.charge) {
+            continue;
+        }
+        // A4：蓄力开始的同一 tick 不递减，释放 tick 与 chargeStart 公告的一致
+        if (unit.charge.startTick === rt.tick) {
             continue;
         }
         unit.charge.remaining -= 1;

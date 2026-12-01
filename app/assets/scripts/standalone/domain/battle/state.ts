@@ -47,6 +47,8 @@ export interface ChargeRuntime {
     /** 剩余 tick */
     remaining: number;
     releaseTick: number;
+    /** 开始蓄力的 tick。同一 tick 内不再递减，保证公告的 releaseTick 就是实际释放那一 tick。 */
+    startTick: number;
 }
 
 export interface UnitRuntime {

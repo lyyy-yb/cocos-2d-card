@@ -32,6 +32,9 @@ export const ACTION_SPEED_BASE = 100;
 /** 缺省目标规则 */
 export const DEFAULT_TARGET_RULE = 'frontEnemy';
 
+/** 蓄力被打断后，该蓄力技至少再冷却多少 tick。打断必须买得到停顿。 */
+export const CHARGE_RETRY_LOCK = 30;
+
 /** 校验和算法的常量（FNV-1a 32 位变体，按 UTF-16 码元混入） */
 export const FNV_OFFSET_BASIS = 0x811c9dc5;
 export const FNV_PRIME = 0x01000193;
