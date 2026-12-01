@@ -32,7 +32,9 @@ const params = {
     'web-mobile': ['platform=web-mobile', debug, 'packages={"web-mobile":{"orientation":"portrait"}}'],
 };
 if (platform === 'wechatgame') {
-    const appid = process.env.SG_WX_APPID || '';
+    // 微信小游戏 AppID（个人主体，2026-12-01 注册）。计划 §7.1：AppID 属非敏感配置，允许入库；
+    // 换号时用环境变量 SG_WX_APPID 覆盖，不必改这里。
+    const appid = process.env.SG_WX_APPID || 'wxea588bc5fcf49e94';
     if (!appid) {
         console.error('wechatgame 构建需要 SG_WX_APPID（微信小游戏 AppID，在公众平台后台“开发管理”里）');
         process.exit(2);

@@ -30,7 +30,7 @@ export class TitleView extends UIBase {
         const h = ut?.height ?? 1334;
         rect(this.root, w, h, Palette.bg);
 
-        label(this.root, '三国模拟城池', 64, Palette.gold, 0, 320);
+        label(this.root, '模拟城池大冒险', 60, Palette.gold, 0, 320);
         label(this.root, '微信单机版 · 骨架', 26, Palette.dim, 0, 250);
 
         const visible = view.getVisibleSize();
