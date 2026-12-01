@@ -391,3 +391,54 @@ describe('sgcity 战斗核心 · 第二批次要修复', () => {
     });
 });
 
+describe('sgcity 战斗核心 · 单位级能量参数', () => {
+    it('startEnergy 决定开场能量，缺省为 0', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 0)]);
+        hero.startEnergy = 400;
+        const session = battleEngine.createSession(makeInit([hero], [dummy()], 19, 60));
+        const view = session.view();
+        expect(view.units.find((u) => u.uid === 'hero')!.energy).toBe(400);
+    });
+
+    it('energyGainPermille 缩放该单位获得的能量，缺省为 1000 不变', () => {
+        const build = (gain?: number) => {
+            const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 1000)]);
+            if (gain !== undefined) {
+                hero.energyGainPermille = gain;
+            }
+            return makeInit([hero], [dummy()], 20, 60);
+        };
+        const energyAfter = (gain?: number) => {
+            const session = battleEngine.createSession(build(gain));
+            session.advance(1);
+            const view = session.view();
+            return {
+                hero: view.units.find((u) => u.uid === 'hero')!.energy,
+                foe: view.units.find((u) => u.uid === 'foe')!.energy,
+            };
+        };
+        const plain = energyAfter();
+        expect(plain.hero).toBe(100);
+        expect(plain.foe).toBe(60);
+        // 倍率作用于获得能量的一方：倍率给在英雄身上，只影响英雄自己攒的能量
+        const doubled = energyAfter(2000);
+        expect(doubled.hero).toBe(plain.hero * 2);
+        expect(doubled.foe).toBe(plain.foe);
+        const halved = energyAfter(500);
+        expect(halved.hero).toBe(Math.floor((plain.hero * 500) / 1000));
+        expect(halved.foe).toBe(plain.foe);
+    });
+
+    it('两个字段缺省时行为与显式写缺省值完全一致', () => {
+        const base = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 600)]);
+        const explicit = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 600)]);
+        explicit.startEnergy = 0;
+        explicit.energyGainPermille = 1000;
+        const a = battleEngine.simulate(makeInit([base], [dummy()], 21, 120));
+        const b = battleEngine.simulate(makeInit([explicit], [dummy()], 21, 120));
+        expect(b.events).toEqual(a.events);
+        expect(b.summary.checksum).toBe(a.summary.checksum);
+    });
+});
+
+

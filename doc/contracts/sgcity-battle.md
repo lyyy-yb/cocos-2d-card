@@ -76,6 +76,19 @@
 
 职业差异体现在决策上，不只是攻击数值：游侠的自动技是低血收割，医者的自动技是治疗优先。
 
+### 2.4 单位级能量参数
+
+战斗单位（BattleUnitSpec）有两个可选的能量字段，纯数据，引擎照读：
+
+| 字段 | 单位 | 缺省 | 含义 |
+|---|---|---|---|
+| startEnergy | 千分比 | 0 | 开场能量。手动技在第一场小战斗里就能用，不必先攒 |
+| energyGainPermille | 千分比 | 1000 | 该单位获得能量的倍率。1000 = 不变，2000 = 两倍，500 = 一半 |
+
+- 两个字段缺省时行为与之前完全一致（lab/fixtures 下的基线样本校验和不变）。
+- energyGainPermille 作用于该单位获得的一切能量：打人、挨打、以及 energyRefund 的返还；不作用于能量消耗。
+- 取值会被归一：startEnergy 夹在 0~1000 并取整，energyGainPermille 取整且不小于 0。
+
 ## 3. 技能与效果
 
 ### 3.1 BattleSkillSpec 的新增字段
@@ -290,7 +303,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 ## 11. 出表须知（给内容线）
 
 - 技能表（skill）一行对应一个 BattleSkillSpec：id、name、manual、energyCost、cooldownTicks、effects。
-- 英雄表（hero）给出职业、属性（hp、atk、def、spd）、技能列表、artId。
+- 英雄表（hero）给出职业、属性（hp、atk、def、spd）、技能列表、artId，另有两个可选的能量字段 startEnergy 与 energyGainPermille（见第 2.4 节）。
 - 每个单位必须且只能有一个 auto = basicAttack 的技能。缺了它单位不会行动。
 - 普攻的 target 按第 2.3 节的表配。
 - 属性表取值范围：hp 大于 0；atk 不小于 0；def 在 0..800；spd 不小于 1（100 为基准）。
@@ -320,6 +333,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 | # | 日期 | 内容 |
 |---|---|---|
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
+| 5 | 2026-12-01 | sg2a-3 单位级能量参数：BattleUnitSpec 增加 startEnergy（开场能量，千分比，缺省 0）与 energyGainPermille（能量获得倍率，千分比，缺省 1000）两个可选字段，为数值调整铺路。缺省时行为与此前完全一致，基线样本校验和不变。 |
 | 4 | 2026-12-01 | sg2a-2 次要项（集成评审 A7~A15）：A7 death 紧跟 damage，濒死单位不再从致死一击拿受击能量；A8 指令目标去重；A9 胜负已定后指令被拒；A10 修正 damage.amount 的注释口径（行为不变，amount 是伤害总量、含溢出）；A11 能量常量与契约对齐为 100 / 60（取代码实际值，理由见第 5 节）；A12 session.summary 返回副本；A13 seed 与 tickRate 归一到整数，start 事件不回显浮点；A14 rejected 只作界面反馈，不进校验和；A15 dot 属于敌方向效果，且施法者被反弹打死后多段攻击不再继续。 |
 | 3 | 2026-12-01 | sg2a-1 重要修复（集成评审 A1~A6）：A1 dot/hot 的 stack 模式叠加每跳伤害；A2 普攻的伤害事件 kind 为 attack（技能才是 skill）；A3 护盾被打空后清空过期时间，之后再上盾按新盾时长过期；A4 chargeStart 公告的 releaseTick 与实际释放 tick 一致；A5 致死一击同样触发反弹；A6 打断后蓄力技至少再冷却 30 tick，打断买得到停顿。 |
 | 2 | 2026-12-01 | sg1a-2 实现期修正：阶段检查从 T0 移到 T5（末尾），保证播放层即时结算与无头时间线结算的事件流一致；阶段只约束自动技，手动技不受阶段限制；energy.reason 增加 cost；dot 效果增加 stack；护盾过期走 state 事件（state = shield）；指令目标校验补上存活与阵营要求；**目标规则一律以施法者为参照**（实现期按绝对阵营解析会让 Boss 普攻打到自己身上）。 |

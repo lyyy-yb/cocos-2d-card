@@ -61,6 +61,10 @@ export interface UnitRuntime {
     readonly baseAtk: number;
     readonly baseDef: number;
     readonly spd: number;
+    /** 开场能量，千分比 */
+    readonly startEnergy: number;
+    /** 获得能量的倍率，千分比，1000 表示不变 */
+    readonly energyGainPermille: number;
     /** 有 phaseTable 的单位算 Boss。打断效果用它判定 bossOnly */
     readonly isBoss: boolean;
     readonly phaseTable: readonly BattlePhaseSpec[] | null;
@@ -144,10 +148,12 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         baseAtk: spec.stats.atk,
         baseDef: spec.stats.def,
         spd: spec.stats.spd,
+        startEnergy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
+        energyGainPermille: spec.energyGainPermille === undefined ? 1000 : Math.trunc(spec.energyGainPermille),
         isBoss: sorted !== null,
         phaseTable: sorted,
         hp: spec.stats.hp,
-        energy: 0,
+        energy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
         alive: true,
         shield: 0,
         shieldExpireTick: -1,

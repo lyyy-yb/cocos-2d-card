@@ -43,6 +43,10 @@ export interface BattleUnitSpec {
     art?: string;
     stats: BattleStats;
     skills: BattleSkillSpec[];
+    /** 开场能量，千分比，缺省 0 */
+    startEnergy?: number;
+    /** 该单位获得能量的倍率，千分比，1000 表示不变，缺省 1000 */
+    energyGainPermille?: number;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */

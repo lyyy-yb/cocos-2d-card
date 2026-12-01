@@ -59,7 +59,9 @@ export function gainEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number,
         return;
     }
     const before = unit.energy;
-    unit.energy = clampEnergy(unit.energy + amount);
+    // 单位级能量倍率：内容线用来让某个单位更早攒出手动技
+    const scaled = Math.floor((amount * unit.energyGainPermille) / 1000);
+    unit.energy = clampEnergy(unit.energy + scaled);
     const delta = unit.energy - before;
     if (delta === 0) {
         return;
