@@ -1,0 +1,136 @@
+[
+  {
+    "note": "《三国模拟城池》sg4c-6 切片地图素材。国漫风、求存期底色偏暗、灯火暖点；图标清晰可辨；不含任何文字、水印、logo、边框、UI 元素。",
+    "style": "中国三国题材国漫动画风格，图形化图标设计，清晰描线配平涂与柔和渐变，中等饱和度，暖色边光；纯深色渐变背景；不要照片写实、不要年画感、不要文字、不要水印、不要 logo、不要边框。"
+  },
+  {
+    "output_file": "sgcity-grid-battle.png",
+    "artId": "grid-battle",
+    "kind": "cell-icon",
+    "name": "战斗格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，交叉的两把青铜环首刀与一面破损的小军旗，暗金色描线，暖红点缀，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6001
+  },
+  {
+    "output_file": "sgcity-grid-elite.png",
+    "artId": "grid-elite",
+    "kind": "cell-icon",
+    "name": "精英格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一顶带红缨的武将头盔与交叉长戟，暗金色描线，猩红缨穗，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6002
+  },
+  {
+    "output_file": "sgcity-grid-event.png",
+    "artId": "grid-event",
+    "kind": "cell-icon",
+    "name": "事件格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一卷展开的竹简配一个问号形火星，暖黄色描线，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6003
+  },
+  {
+    "output_file": "sgcity-grid-chest.png",
+    "artId": "grid-chest",
+    "kind": "cell-icon",
+    "name": "宝箱格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一只带铜锁的木质宝箱微微开启透出金光，暗金色描线，暖光点缀，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6004
+  },
+  {
+    "output_file": "sgcity-grid-mine.png",
+    "artId": "grid-mine",
+    "kind": "cell-icon",
+    "name": "矿点格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一块铁矿石与一把铁镐交叉，冷灰色描线配暖色边光，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6005
+  },
+  {
+    "output_file": "sgcity-grid-herb.png",
+    "artId": "grid-herb",
+    "kind": "cell-icon",
+    "name": "草药格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一株带叶片的草药与几颗药草叶，清绿色描线配暖色边光，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6006
+  },
+  {
+    "output_file": "sgcity-grid-forage.png",
+    "artId": "grid-forage",
+    "kind": "cell-icon",
+    "name": "食材采集格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一穗麦子与一只野果，暖黄色描线，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6007
+  },
+  {
+    "output_file": "sgcity-grid-boss.png",
+    "artId": "grid-boss",
+    "kind": "cell-icon",
+    "name": "Boss 格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一张黄巾道士面具配闪电纹与火焰，猩红与暗金描线，威压感，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6008
+  },
+  {
+    "output_file": "sgcity-grid-entry.png",
+    "artId": "grid-entry",
+    "kind": "cell-icon",
+    "name": "入口格图标",
+    "prompt": "中国三国题材国漫风格图形化图标，一座简朴的城门与暖色灯笼，暗金色描线，暖光点缀，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6009
+  },
+  {
+    "output_file": "sgcity-fog.png",
+    "artId": "fog",
+    "kind": "tile",
+    "name": "迷雾底图",
+    "prompt": "国漫风格可平铺的迷雾纹理，深灰蓝色朦胧雾气带柔和流动感，无主体物、无道具、无文字，可无缝平铺的方形图案。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6010
+  },
+  {
+    "output_file": "sgcity-item-torch.png",
+    "artId": "item-torch",
+    "kind": "item-icon",
+    "name": "火把道具图",
+    "prompt": "中国三国题材国漫风格图形化图标，一支燃烧的木制火把，橙红色火焰暖光，深棕描线，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6011
+  },
+  {
+    "output_file": "sgcity-item-scroll.png",
+    "artId": "item-scroll",
+    "kind": "item-icon",
+    "name": "回城卷轴道具图",
+    "prompt": "中国三国题材国漫风格图形化图标，一卷系着红绳的泛黄卷轴微微发光，暗金色描线，暖光点缀，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6012
+  },
+  {
+    "output_file": "sgcity-item-tent.png",
+    "artId": "item-tent",
+    "kind": "item-icon",
+    "name": "帐篷道具图",
+    "prompt": "中国三国题材国漫风格图形化图标，一顶军营帐篷配篝火，暖橙色火光，深棕描线，深色背景，居中正方形构图，清晰可辨，无文字无边框无水印。",
+    "aspect_ratio": "1:1",
+    "area": "1K",
+    "seed": 6013
+  }
+]
