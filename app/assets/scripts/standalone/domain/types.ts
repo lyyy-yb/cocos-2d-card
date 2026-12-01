@@ -90,8 +90,18 @@ export interface SettlementResult {
     score?: number;
 }
 
+/** 这份会话的状态从哪来。页面据此提示玩家。 */
+export interface SessionLoadInfo {
+    /** new = 新开的档；main = 主档；backup = 主档不可用、已从备份恢复（必须提示玩家） */
+    source: 'new' | 'main' | 'backup';
+    /** 发生过迁移时的旧版本号（提示存档已升级） */
+    migratedFrom?: number;
+}
+
 export interface GameSession {
     readonly state: Readonly<GameState>;
+    /** 创建会话时的存档来源，创建后不变。 */
+    readonly loadInfo: Readonly<SessionLoadInfo>;
     subscribe(listener: (state: Readonly<GameState>) => void): () => void;
     flush(): boolean;
     upgradeBuilding(buildingId: string): Result<number>;

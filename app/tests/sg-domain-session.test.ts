@@ -16,10 +16,13 @@ import equipmentRows from '../../shared-config/sgcity/equipment.json';
 import enemyRows from '../../shared-config/sgcity/enemy.json';
 import progressionRows from '../../shared-config/sgcity/progression.json';
 import balanceRows from '../../shared-config/sgcity/balance.json';
+import skillRows from '../../shared-config/sgcity/skill.json';
 
+// 技能表必须带上：领域测试早先漏了它，装配走的是“技能行缺失”的兜底分支，
+// 等于整份领域测试从没见过真实技能数据（集成评审发现）。装配现在对缺行直接抛错。
 const tables = { class: classRows, hero: heroRows, building: buildingRows, resource: resourceRows,
     map: mapRows, event: eventRows, equipment: equipmentRows, enemy: enemyRows,
-    progression: progressionRows, balance: balanceRows } as unknown as SgcityTables;
+    progression: progressionRows, balance: balanceRows, skill: skillRows } as unknown as SgcityTables;
 const config: DomainConfig = loadSgcityConfig(tables);
 
 class MemoryPersistence {

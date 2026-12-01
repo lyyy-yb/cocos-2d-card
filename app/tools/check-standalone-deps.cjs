@@ -44,7 +44,7 @@ const ALLOWED = {
     save: { groups: ['contract', 'save'], cc: false },
     data: { groups: ['contract', 'data'], cc: false },
     // 平台适配层：业务代码里不许散落 wx.* / sys.*，都收在这里
-    platform: { groups: ['contract'], cc: true },
+    platform: { groups: ['contract', 'platform'], cc: true },
     // 通用底层：不认识具体游戏（不得 import standalone/**）
     core: { groups: ['core', 'reddot', 'framework'], cc: true },
     reddot: { groups: ['core', 'reddot', 'framework'], cc: true },
@@ -52,7 +52,7 @@ const ALLOWED = {
     // 页面：只拿回调，不互相 import，不认识编排器
     ui: { groups: ['core', 'reddot', 'framework', 'contract', 'domain', 'save', 'data', 'platform', 'ui'], cc: true },
     // 编排器：唯一知道全部页面的地方
-    app: { groups: ['core', 'reddot', 'framework', 'contract', 'domain', 'save', 'data', 'platform', 'ui'], cc: true },
+    app: { groups: ['core', 'reddot', 'framework', 'contract', 'domain', 'save', 'data', 'platform', 'ui', 'app'], cc: true },
     boot: { groups: ['core', 'framework', 'contract', 'domain', 'save', 'data', 'platform', 'ui', 'app'], cc: true },
 };
 

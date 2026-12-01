@@ -1,4 +1,10 @@
-import type { BattleEffectSpec } from '../contract/battle';
+import type {
+    BattleAutoMode,
+    BattleChargeSpec,
+    BattleEffectSpec,
+    BattlePhaseSpec,
+    BattleTargetRule,
+} from '../contract/battle';
 
 export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint';
 export type ResourceBag = Partial<Record<ResourceId, number>>;
@@ -115,6 +121,19 @@ export interface DomainSkill {
     energyCost: number;
     cooldownTicks: number;
     effects: BattleEffectSpec[];
+    /**
+     * 以下八项与 contract/battle.ts 的 BattleSkillSpec 同名同义，领域层原样转交给战斗引擎：
+     * 职业线的自动行为、Boss 的阶段表与蓄力都靠它们表达。少了任何一项，Boss 机制和职业差异都会在开战时丢失
+     * （两条线并行开发时出过这个问题：技能表填了、装配时被丢掉）。
+     */
+    auto?: BattleAutoMode;
+    target?: BattleTargetRule;
+    intervalTicks?: number;
+    autoEnergyThreshold?: number;
+    priority?: number;
+    phase?: number;
+    phaseTable?: BattlePhaseSpec[];
+    charge?: BattleChargeSpec;
 }
 
 export interface DomainBalance {

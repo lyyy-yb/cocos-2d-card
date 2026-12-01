@@ -6,6 +6,7 @@
  *   2. 把当前主档原文写进备份槽（没有主档就跳过）；
  *   3. 把新状态写进主档槽。
  * 第 2 步失败则一步都不做；第 3 步失败则旧档仍在备份槽里。
+ * 第 2 步只在该主档本身可用时执行：坏主档不许覆盖备份（见 save 内注释）。
  */
 import type { LoadOutcome, StatePersistence } from '../contract/persistence';
 import type { StorageBackend } from '../contract/storage';
@@ -126,7 +127,10 @@ export function createSaveStore<S>(backend: StorageBackend, schema: SaveSchema<S
             } catch {
                 return false;
             }
-            if (currentMain !== null) {
+            // 只有主档本身读得回来（能解析、能迁移、校验通过）才拿它去覆盖备份槽。
+            // 否则“从备份恢复后的第一次保存”会把唯一的好档（备份）冲掉：主档是坏的，却原样进了备份槽，
+            // 紧接着主档写入再失败，两槽全坏，存档彻底丢失（集成评审实测）。
+            if (currentMain !== null && readSlot(backend, mainKey, schema).ok) {
                 try {
                     backend.set(backupKey, currentMain);
                 } catch {

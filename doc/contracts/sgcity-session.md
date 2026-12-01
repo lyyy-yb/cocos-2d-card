@@ -118,3 +118,24 @@ Boss 分数：`地图序号 × base + 剩余生命千分比 × hpWeight + 存活
 5. 进阶失败返回缺口且不扣资源。
 6. 同种子、同初始状态、同操作序列的状态快照深相等。
 7. 固定种子的长随机命令游走不出现无合法恢复路径的死局；粮草为 0 时推进注入时间后可恢复。
+
+## 7. 集成方补充（2026-12-01，两条线合并后）
+
+以下由集成方落地，已有测试钉住（`app/tests/sg-integration-*.test.ts`）：
+
+- **`GameSession.loadInfo`**：`{ source: 'new' | 'main' | 'backup'; migratedFrom?: number }`。创建会话时的存档来源，创建后不变。`backup` 必须提示玩家“已从备份恢复”。
+- **启动失败改用可识别的异常**（命令层面仍然一律走 `Result`，不抛）：
+  - `SaveUnrecoverableError`，`code` 为 `SAVE_UNRECOVERABLE`：两槽都不可用。页面必须明确提示，由玩家决定是否重开，不得静默开新档。
+  - `SaveWriteError`，`code` 为 `SAVE_WRITE_FAILED`：新档第一次保存就失败（平台存储不可写）。
+  - 两者从 `standalone/domain` 导出。此前这里抛的是普通 `Error`，存档引用对不上内容时每次启动都抛，玩家永远进不了游戏。
+- **`createSgcitySaveSchema(config)`**：带内容引用校验的存档描述，正式接线用它（见 `sgcity-save.md` 变更记录 3）。`sgcitySaveSchema` 只校验结构，留给单测。
+- **技能装配整份转交**：`battle-adapter` 此前只拷贝六个字段，`auto / target / intervalTicks / autoEnergyThreshold / priority / phase / phaseTable / charge` 全部丢失，Boss 机制与职业线目标规则在开战时静默失效。现在整份深拷贝；技能表缺行直接抛错。`DomainSkill` 类型同步补齐这八项。
+- **领域测试夹具补上技能表**：此前夹具没带 `skill.json`，整份领域测试跑的是“技能行缺失”的兜底分支。
+
+集成评审里发现、留给内容线在第二批处理的事项（详见 `doc/reports/sg1b-6-integration.md`）：
+
+1. 加载时没有内容对账：以后新增地图，旧存档的 `maps` 里没有这条，`refreshMapUnlocks` 会抛 TypeError；远征里悬空的地图 / 节点 / 事件 id 同样会让命令抛错。
+2. `collectProduction` 每次调用各自取整：调用间隔短于产出周期时产量全部丢失（每秒调用一小时得 0），而界面定时器恰恰会这么调。
+3. 经验表尾部有两个 0，19 级升 20 级被当作“无需经验”直接中断，20 级永远到不了，第二次进阶成为死内容。
+4. 伏兵事件两个选项都要粮草，粮草不足时没有免费出路。
+5. `costOf('forge')` 不反映蓝图 / 来源地图 / 工坊品质三把锁；`settlements` 只增不减；初始编队站位与 §2.4 的前后排建议相反。

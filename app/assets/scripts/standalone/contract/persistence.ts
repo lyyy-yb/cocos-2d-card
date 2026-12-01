@@ -27,3 +27,23 @@ export interface StatePersistence<S> {
     /** 不抛异常。失败时磁盘上的旧档必须仍然完整可用。 */
     save(state: S): boolean;
 }
+
+/**
+ * 存档描述：状态类型、校验函数、迁移函数由领域线提供，存档引擎只做通用机制。
+ * 定义放在接缝里，是为了让领域线不必 import standalone/save（依赖方向门禁禁止）。
+ */
+export interface SaveSchema<S> {
+    /** 当前存档版本号。读到比它大的版本说明存档来自更新的版本，不能降级读 */
+    saveVersion: number;
+    /**
+     * 校验一份已解析、已迁移的状态是否合法。不合法时这份存档不可用。
+     * 可以把“依赖当前配置表”的校验也放进来（例如引用了表里不存在的英雄）：不合法的主档会被存档引擎
+     * 当作不可用并自动回退到备份，而不是让启动流程卡死。
+     */
+    validate(raw: unknown): raw is S;
+    /**
+     * 逐版本迁移表。键是「从哪个版本迁出」，函数把该版本的状态迁到下一版。
+     * 引擎按 1→2→3 的顺序逐版执行，缺任何一版就直接失败，不跳版。
+     */
+    migrate: Readonly<Record<number, (raw: unknown) => unknown>>;
+}

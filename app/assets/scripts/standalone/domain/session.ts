@@ -8,6 +8,7 @@ import {
     validateGameState,
     validateStateReferences,
 } from './state';
+import { SaveUnrecoverableError, SaveWriteError } from './errors';
 import type {
     CostView,
     ExpeditionState,
@@ -16,6 +17,7 @@ import type {
     HeroState,
     Result,
     SessionDeps,
+    SessionLoadInfo,
 } from './types';
 import {
     RESOURCE_KEYS,
@@ -43,17 +45,23 @@ export function createSession(deps: SessionDeps): GameSession {
     const { config, persistence, now } = deps;
     const loaded = persistence.load();
     let current: Readonly<GameState>;
+    let loadInfo: SessionLoadInfo;
     if (loaded.ok) {
-        if (!validateGameState(loaded.state)) throw new Error('存档结构校验失败');
+        // 结构校验已在存档引擎里做过。这里补内容引用校验：存档引用了当前表里不存在的英雄 / 装备。
+        // 用 createSgcitySaveSchema(config) 接线时，这种主档在引擎里就已判为不可用并回退了备份；
+        // 走到这里说明备份也对不上，只能明确失败，由页面引导玩家。
         const referenceError = validateStateReferences(loaded.state, config);
-        if (referenceError) throw new Error(`存档引用校验失败：${referenceError}`);
+        if (referenceError) throw new SaveUnrecoverableError(`存档引用校验失败：${referenceError}`);
         current = freeze(clone(loaded.state));
+        loadInfo = { source: loaded.source };
+        if (loaded.migratedFrom !== undefined) loadInfo.migratedFrom = loaded.migratedFrom;
     } else if (loaded.reason === 'empty') {
         const initial = createInitialState(config, now());
-        if (!persistence.save(initial)) throw new Error('新档首次保存失败');
+        if (!persistence.save(initial)) throw new SaveWriteError();
         current = freeze(initial);
+        loadInfo = { source: 'new' };
     } else {
-        throw new Error(`存档不可恢复：${loaded.detail || loaded.reason}`);
+        throw new SaveUnrecoverableError(loaded.detail || loaded.reason);
     }
     const listeners = new Set<(state: Readonly<GameState>) => void>();
 
@@ -114,6 +122,7 @@ export function createSession(deps: SessionDeps): GameSession {
 
     return {
         get state() { return current; },
+        loadInfo,
         subscribe(listener) {
             listeners.add(listener);
             return () => { listeners.delete(listener); };

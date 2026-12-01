@@ -2,22 +2,22 @@ import type { BattleInit, BattleSkillSpec, BattleUnitSpec } from '../contract/ba
 import type { DomainConfig } from './config';
 import type { GameState } from './types';
 import { heroStats } from './state';
-import { hash32 } from './utils';
+import { clone, hash32 } from './utils';
 
-function skill(config: DomainConfig, id: string, manual: boolean): BattleSkillSpec {
+/**
+ * 把技能表的一行整份深拷贝成引擎技能。必须整份带过去：auto / target / intervalTicks /
+ * autoEnergyThreshold / priority / phase / phaseTable / charge 任何一项丢了，
+ * 职业线的自动行为和 Boss 的蓄力、阶段都会在开战时静默失效。
+ * 深拷贝是因为引擎不该拿到配置表里的对象引用。
+ */
+function skill(config: DomainConfig, id: string): BattleSkillSpec {
     const row = config.skills.find((s) => s.id === id);
-    if (row) {
-        return {
-            id: row.id,
-            name: row.name,
-            manual: row.manual,
-            energyCost: row.energyCost,
-            cooldownTicks: row.cooldownTicks,
-            effects: row.effects.map((effect) => ({ ...effect })),
-        };
+    if (!row) {
+        // 表间引用由数据校验器保证。走到这里说明有人绕过了校验直接把表塞进来：
+        // 立刻暴露，而不是发一个没有效果的技能让战斗悄悄变样。
+        throw new Error(`技能表缺少 ${id}`);
     }
-    // sg1a-1 与 sg1c-4 尚未合并时仅供接缝测试；正式数值验收不得使用空效果。
-    return { id, name: id, manual, energyCost: manual ? 1000 : 0, cooldownTicks: 0, effects: [] };
+    return clone<BattleSkillSpec>(row);
 }
 
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
@@ -40,7 +40,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             name: row.name,
             art: row.artId,
             stats: heroStats(state, config, hero),
-            skills: [skill(config, row.basicSkillId, false), skill(config, row.manualSkillId, true)],
+            skills: [skill(config, row.basicSkillId), skill(config, row.manualSkillId)],
         });
     }
     const enemies: BattleUnitSpec[] = node.enemyIds.map((enemyId, index) => {
@@ -52,7 +52,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             name: row.name,
             art: row.artId,
             stats: { ...row.stats },
-            skills: [skill(config, row.basicSkillId, false), ...row.skillIds.map((id) => skill(config, id, false))],
+            skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
         };
     });
     return {

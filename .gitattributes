@@ -1,0 +1,6 @@
+# 资产管线用 sha256 登记资源（doc/assets/art-registry.json、tools/asset-pipeline/sgcity/registry.json）。
+# Windows 上 core.autocrlf=true 会把工作区里的文本换成 CRLF，于是任何新检出的工作树跑 validate-assets
+# 都会报一批“sha256 不匹配”（2026-12-01 集成评审实测 64 项；把 CRLF 换回 LF 后与登记逐个一致）。
+# 这些文件在仓库里本来就是 LF，这里只是让工作区也保持 LF，不改变仓库内容。
+app/assets/bundles/**/*.json text eol=lf
+app/assets/bundles/**/*.atlas text eol=lf

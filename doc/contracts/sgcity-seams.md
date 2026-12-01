@@ -13,14 +13,14 @@
 
 | 目录 | 内容 | 归属 | 允许依赖 |
 |---|---|---|---|
-| `standalone/contract/` | 接缝类型与极小的纯工具：`battle.ts`、`storage.ts`、`persistence.ts` | 集成方（Claude） | 无 |
+| `standalone/contract/` | 接缝类型与极小的纯工具：`battle.ts`、`storage.ts`、`persistence.ts`（含 `SaveSchema`） | 集成方（Claude） | 无 |
 | `standalone/domain/battle/` | 战斗核心，纯 TypeScript | 战斗线（MiniMax） | contract、domain |
 | `standalone/domain/` 其余 | 数据、经济、探索、养成、奖励、领域会话，纯 TypeScript | 内容线（WorkBuddy） | contract、domain |
 | `standalone/data/` | 配置表的类型、加载、校验，纯 TypeScript | 内容线 | contract、data |
 | `standalone/save/` | 存档引擎，纯 TypeScript | 战斗线 | contract、save |
 | `standalone/platform/` | 平台适配：存储、前后台、音频 | 客户端线（Claude） | contract、`cc` |
 | `standalone/ui/` | 页面 | 客户端线 | contract、domain、save、data、platform、通用底层、`cc` |
-| `standalone/app/` | 编排器：注册路由、创建会话、分发前后台 | 客户端线 | 以上全部 |
+| `standalone/app/` | 编排器：读配置表、创建会话、注册路由、分发前后台 | 客户端线 | 以上全部，含 `app/` 自己 |
 | `Boot.ts` | 启动组件，场景挂点。不要改类名，不要删 `.meta` | 客户端线 | 以上全部 |
 | `core/`、`reddot/`、`ui/framework/`、`ui/Ui.ts`、`ui/widgets/` | 通用底层：资源加载、UI 框架 | 客户端线 | 彼此与 `cc`；**不得依赖 `standalone/`** |
 
@@ -94,6 +94,11 @@ interface BattleSession {
 6. 治疗不超上限，生命不低于 0，护盾不破负，能量夹在 0 到 1000 之间。
 7. 事件、摘要、快照里的数字全是整数。
 8. 存在一批固定阵容：全自动打不过或打得很差，手动打断或护盾能过。手动不是假选择。
+
+集成评审补充（2026-12-01，待战斗线在第二批处理，清单见 `doc/reports/sg1b-6-integration.md`）：
+
+- 被拒绝的指令会作为 `rejected` 事件进入事件流并计入校验和。于是“玩家点过一次不可用的技能”的交互会话，无法用接受指令时间线 `simulate` 复现出同一校验和。建议 `rejected` 只用于界面反馈，不进校验和。
+- 用真表 + 真引擎跑无头机器人时发现：初始阵容全自动就能通关全部三张图（12 场 0 败），第一张图的 Boss 战 3 秒多结束、一次手动技都放不出来。这是数值问题，归内容线；引擎本身的机制（蓄力、阶段、打断）在数据转发修好后都已生效。
 
 ## 5. 接缝二：领域会话
 
@@ -184,6 +189,8 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 | `doc/contracts/sgcity-data.md` | 数据表字段、校验规则、id 与美术编号 | 内容线 |
 | `doc/contracts/sgcity-session.md` | 领域会话：状态结构、命令语义、错误码 | 内容线 |
 | `doc/contracts/sgcity-save.md` | 存档引擎：槽位、写入顺序、恢复与迁移语义 | 战斗线 |
+| `doc/reports/sg1b-6-integration.md` | 第一批集成评审：合并结果、集成方修复、两条线的独立评审发现、待修清单 | 集成方 |
+| `app/tests/sg-testkit.ts` | 集成测试夹具：真实表 + 真实引擎 + 真实存档，只换时间和存储。写跨线测试一律用它 | 集成方 |
 
 ## 10. 提交与报告
 
