@@ -334,9 +334,136 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 
 | # | 日期 | 内容 |
 |---|---|---|
+| 7 | 2026-12-01 | sg4a-0 4.0 切片接缝（第 14 节）：BattleSummary 增加 downedCounts / downedAtEnd / unitStats；BattleUnitSpec 增加 tactics（BattleSkillRule / BattleAttackPreference）；BattleInit 增加 baseActionIntervalTicks / lethalRule / manualQueue；BattleUnitView 增加 attackIntervalTicks / attacksPerSecondPermille / powerSpeedRatioPermille / queuedSkillId；新增 downed 与 revive 事件、queued 这条 rejection。全部为可选字段，缺省行为与之前逐位一致，基线样本校验和不变。 |
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
 | 6 | 2026-12-01 | sg3a-1 冷却可见性：BattleUnitView 增加可选字段 cooldowns（键是配置了冷却的手动技 id，值是剩余冷却 tick，0 = 已就绪），供战斗页画手动技冷却遮罩。只统计手动技；没有冷却的技能不出现。字段可选，不读它的地方行为不变。 |
 | 5 | 2026-12-01 | sg2a-3 单位级能量参数：BattleUnitSpec 增加 startEnergy（开场能量，千分比，缺省 0）与 energyGainPermille（能量获得倍率，千分比，缺省 1000）两个可选字段，为数值调整铺路。缺省时行为与此前完全一致，基线样本校验和不变。 |
 | 4 | 2026-12-01 | sg2a-2 次要项（集成评审 A7~A15）：A7 death 紧跟 damage，濒死单位不再从致死一击拿受击能量；A8 指令目标去重；A9 胜负已定后指令被拒；A10 修正 damage.amount 的注释口径（行为不变，amount 是伤害总量、含溢出）；A11 能量常量与契约对齐为 100 / 60（取代码实际值，理由见第 5 节）；A12 session.summary 返回副本；A13 seed 与 tickRate 归一到整数，start 事件不回显浮点；A14 rejected 只作界面反馈，不进校验和；A15 dot 属于敌方向效果，且施法者被反弹打死后多段攻击不再继续。 |
 | 3 | 2026-12-01 | sg2a-1 重要修复（集成评审 A1~A6）：A1 dot/hot 的 stack 模式叠加每跳伤害；A2 普攻的伤害事件 kind 为 attack（技能才是 skill）；A3 护盾被打空后清空过期时间，之后再上盾按新盾时长过期；A4 chargeStart 公告的 releaseTick 与实际释放 tick 一致；A5 致死一击同样触发反弹；A6 打断后蓄力技至少再冷却 30 tick，打断买得到停顿。 |
 | 2 | 2026-12-01 | sg1a-2 实现期修正：阶段检查从 T0 移到 T5（末尾），保证播放层即时结算与无头时间线结算的事件流一致；阶段只约束自动技，手动技不受阶段限制；energy.reason 增加 cost；dot 效果增加 stack；护盾过期走 state 事件（state = shield）；指令目标校验补上存活与阵营要求；**目标规则一律以施法者为参照**（实现期按绝对阵营解析会让 Boss 普攻打到自己身上）。 |
+
+## 14. 4.0 切片扩展（sg4a-0 定稿）
+
+本节的字段全部是**新增的可选字段**。不填它们时，引擎行为与 sg4a 之前逐位一致，`lab/fixtures/sgcity/battle/` 的基线样本校验和一个都不变。三条并行线只通过本节与 `contract/battle.ts` 相接。
+
+### 14.1 摘要：可解释战果
+
+`BattleSummary` 增加三个可选字段：
+
+| 字段 | 类型 | 语义 |
+|---|---|---|
+| downedCounts | Record<string, number> | 单位 uid 到本场被击倒次数的映射，非负整数。只在 `lethalRule='downed'` 时出现 |
+| downedAtEnd | string[] | 战斗结束时仍处于重伤态的单位 uid，按 units 顺序。领域层据此写 `HeroState.injured`。death 模式不写 |
+| unitStats | BattleUnitSummary[] | 每个单位的行动统计，顺序 = start 事件的 allies 后接 enemies |
+
+`BattleUnitSummary` 字段：`uid`、`side`、`actions`（动作次数）、`damageDealt`（实伤，含溢出）、`healingDone`（有效治疗）、`damageTaken`（承受伤害，含被护盾吸收）、`downedCount`、`ailmentApplied`、`ailmentResisted`、`lastDownedBy`（最后一次被击倒的来源 uid，没有为 null）。
+
+口径说明：
+- `actions` 只统计**真正执行**的动作。被拒的指令、因无目标而空转的行动都不计；
+- `healingDone` 是实际加到生命上的量，治疗溢出不计；
+- `damageTaken` 含被护盾吸收的部分，与 `damage.amount` 同一口径；
+- `allyAlive` 在 `lethalRule='downed'` 下统计的是「未真阵亡」的单位数。重伤单位仍算存活，领域层判「全员重伤」要看 `downedAtEnd`，不能看 `allyAlive`。
+
+### 14.2 重伤态（lethalRule = 'downed'）
+
+`BattleInit.lethalRule` 缺省 `'death'`，即现状：生命归零立即阵亡、移出目标集合、发 death。
+
+传 `'downed'` 时改为：
+
+| 项 | 规则 |
+|---|---|
+| 进入 | 生命降到 0 即进入重伤态：发 `downed`（带本场第几次被击倒），不发 death |
+| 行动 | 重伤期间不行动，也不累积行动读条 |
+| 受击 | 仍可被攻击，50% 几率闪避（走引擎自己的确定性随机，可复现）。被闪避时发 `attack` 但不发 `damage` |
+| 治疗 | 仍可被治疗，也可被选为治疗目标 |
+| 复活 | 生命被治疗到最大生命的 30%（含）以上时复活，发 `revive`。复活按「治疗结算的单位与时机」立即生效 |
+| 再次归零 | 复活后生命再次降到 0，计一次新的击倒，`downedCounts` 继续累加 |
+| 持续伤害 | 重伤期间暂停跳数（不推进 nextTick，不扣血），复活后继续 |
+| 击倒计数上限 | `downedCounts` 不设硬上限，领域层按 1~3 层封顶记账 |
+
+胜负判定（顺序不可交换）：
+1. 敌方**全部处于重伤态或已阵亡**（没有一个能行动）→ 判 win；
+2. 否则我方**全部处于重伤态或已阵亡** → 判 lose；
+3. 否则 tick 数达到 maxTicks → timeout。
+
+第 1 条先于第 2 条：同归于尽算 win（打 Boss 的目标是杀 Boss），与既有口径一致。
+
+超时与重伤：重伤单位不行动，若双方都只剩重伤单位，第 1/2 条会在同一 tick 内先判定，残局不会无限拖到 maxTicks。因为「没有一个能行动」本身就是胜负条件。
+
+对既有事件的影响：`death` 保留，含义收窄为「真阵亡」；`lethalRule='death'` 下语义完全不变。`lethalRule='downed'` 下我方不会再收到 `death`，播放层要同时处理 `downed`（倒地）与 `death`（阵亡，仅敌方）。
+
+### 14.3 出手间隔与力速比
+
+`BattleInit.baseActionIntervalTicks` 缺省 30。
+
+```
+行动间隔（tick）= max(1, floor(基准间隔 × 100 / max(1, 速度)))
+每秒出手次数   = 1000 × tickRate / 行动间隔        （千分比，向下取整）
+力速比         = floor(力量 × 1000 / max(1, 速度)) （千分比，纯读数）
+```
+
+取整规则定稿：**只在最后一步向下取整一次**，中间不取整。技能自身声明了 `intervalTicks` 时用技能值覆盖基准间隔，否则用 `BattleInit.baseActionIntervalTicks`，再否则用 30。
+
+只有速度影响间隔。力量（`stats.atk`）只进伤害公式，完全不进间隔公式。力速比只是给玩家看的读数，不参与任何结算——UI 显示它、行动间隔、每秒出手次数三个数，全部读 `view()`，不得另算一套。
+
+`BattleUnitView` 新增三个可选整数字段：`attackIntervalTicks`、`attacksPerSecondPermille`、`powerSpeedRatioPermille`。
+
+### 14.4 战术规则
+
+`BattleUnitSpec.tactics`（可选）承载战前配置。规则由领域层落档后填入，**引擎不读表**。缺省 = 按技能自身 `auto` 字段行动，也就是现状。
+
+```ts
+// 示例：张飞——大招、普攻、治疗都配了规则
+{
+  uid: 'hero-zhangfei', side: 'ally', slot: 0, name: '张飞',
+  stats: { hp: 900, atk: 120, def: 200, spd: 88 },
+  skills: [ /* 普攻 pa、蓄力技 smash、治疗技 shout */ ],
+  tactics: {
+    skills: {
+      smash: { mode: 'always' },
+      pa: { mode: 'off' },
+    },
+    attackPreference: 'lowestHp',
+  },
+}
+```
+
+规则判定顺序（一个单位的行动阶段，自上而下，第一条满足即执行）：
+
+1. **已排队的手动大招**：`manualQueue` 模式下，本 tick 若该单位行动且存在排队的技能，优先释放它，**不重置行动读条**；
+2. **可打断的敌方蓄力**：配置了 `interruptCharge` 且当前有敌方在蓄力的技能，按技能列表顺序取第一个；
+3. **达到阈值的治疗**：`healThresholdPermille` 非空且存在生命千分比低于该值的存活队友；
+4. **`mode: 'always'` 的自动技**：按技能列表顺序取第一个（不是按 priority，priority 只在同一技能内比较）；
+5. **普通攻击**：`attackPreference` 决定目标。
+
+同优先级满足多个条件时取**技能列表靠前者**；目标同值时按稳定 `uid` 升序决胜。
+
+`healOnly: true` 表示该单位不会执行第 5 步（不普攻）。若第 1~4 步都不满足，本次行动空转，不推进读条以外的事。
+
+`mode: 'off'` 的技能永不自动释放，但**手动仍可释放**。
+
+### 14.5 手动技排队（manualQueue）
+
+`BattleInit.manualQueue` 缺省 `false`：指令立刻结算并释放，与现状一致。
+
+传 `true` 时：
+- `command()` 校验通过后不立刻释放，只把 `{ skillId, targetUids }` 记在该单位的排队槽上，返回 `{ ok: true }`；
+- 能量与冷却在**指令被接受时就扣除**，避免排队期间被重复排入；
+- 已有排队时再下发同一单位的手动技，返回 `reason: 'queued'`（新 rejection 值）；
+- 排队在该单位下次行动时于第 1 优先级释放，**不重置行动读条**：释放后 `nextActionTick` 仍按原有节奏推进；
+- 排队槽只存一个技能。释放或被清除后 `view().units[].queuedSkillId` 为 null；
+- 单位在排队期间进入重伤态，排队保留（复活后仍会放）。
+
+### 14.6 给两条线的对接须知
+
+内容线（`sg-4c-grid`）：
+- 战后重伤层数读 `summary.downedAtEnd` 与 `summary.downedCounts`，不要读 `allyAlive`；
+- `HeroState.injured` 封顶 3，来源是本场的 `downedCounts[uid]`；
+- 战术配置写进 `BattleUnitSpec.tactics.skills[skillId]`，阈值千分比；
+- 出手节奏改 `BattleInit.baseActionIntervalTicks`，从 balance 表填，不要改引擎。
+
+客户端线：
+- 重伤读 `downed` 事件，不要当成 death；
+- 战术面板的规则类型就是 `BattleSkillRule` / `BattleAttackPreference`；
+- 手动技按钮文案改为「排入大招」，点击后看 `queuedSkillId` 显示已排队态；
+- 力速比、行动间隔、每秒出手次数三个数直接读 `view()`。
