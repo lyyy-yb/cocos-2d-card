@@ -4,6 +4,8 @@
  * 断言只钉住方向性性质；报告里的具体数字以 console 输出为准。
  */
 import { describe, expect, it } from 'vitest';
+import type { BattleCommand, BattleEvent, BattleInit } from '../assets/scripts/standalone/contract/battle';
+import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { config, newWorld, playBattle, reopen } from './sg-testkit';
 import type { ManualPolicy, World } from './sg-testkit';
 
@@ -101,18 +103,64 @@ function nodeDurations(mapId: string) {
     return rows;
 }
 
-/** Boss 机制是否真的出现：从事件流里找 chargeStart / stage 事件。 */
+/** 与 playBattle 同策略，但留下事件流，用来核对 Boss 机制是否真的在实战里出现。 */
+function playWithEvents(init: BattleInit, policy: ManualPolicy): BattleEvent[] {
+    const battle = battleEngine.createSession(init);
+    const manualSkills = new Map<string, string[]>();
+    for (const unit of init.allies) {
+        manualSkills.set(unit.uid, unit.skills.filter((s) => s.manual).map((s) => s.id));
+    }
+    const events: BattleEvent[] = [];
+    while (!battle.over) {
+        if (policy === 'manual') {
+            for (const unit of battle.view().units) {
+                const ids = manualSkills.get(unit.uid);
+                if (!ids || !unit.alive) continue;
+                for (const skillId of ids) {
+                    const cmd: BattleCommand = { uid: unit.uid, skillId };
+                    battle.command(cmd);
+                }
+            }
+        }
+        events.push(...battle.advance(1));
+    }
+    return events;
+}
+
+/** Boss 机制是否真的出现：从事件流里找蓄力、打断、点名、阶段与范围技。 */
 function mechanisms(mapId: string, policy: ManualPolicy) {
-    const initWorld = withProgress(mapId, { level: 1 });
     const map = config.maps.find((m) => m.id === mapId)!;
+    // 机制看的是推荐打法：终局 Boss 在 1 级阵容下可能还没进二阶段就把人打光了。
+    const initWorld = withProgress(mapId, {
+        level: map.recommendedLevel,
+        forged: map.recommendedLevel >= 12,
+    });
     initWorld.session.startExpedition(mapId);
     const envelope = saved(initWorld);
     envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
     const ready = put(initWorld, envelope);
     ready.session.advanceNode();
-    const played = playBattle(ready.session.nodeBattle()!, policy);
-    const events = (played as unknown as { events: number }).events;
-    return { ticks: played.summary.ticks, timeline: played.timeline.length, events };
+    const init = ready.session.nodeBattle()!;
+    const played = playBattle(init, policy);
+    const events = playWithEvents(init, policy);
+    const count = (type: BattleEvent['type']) => events.filter((e) => e.type === type).length;
+    const casts = (skillId: string) => events.filter((e) => e.type === 'skill'
+        && (e.data as { skillId?: string } | undefined)?.skillId === skillId).length;
+    // 蓄力技发的是 chargeStart + chargeRelease，不是普通 skill 事件。
+    const aoeSkillIds = new Set(['skill-e0190-charge', 'skill-e0390-phase', 'skill-e0390-fire']);
+    const aoeCharges = events.filter((e) => e.type === 'chargeStart'
+        && aoeSkillIds.has((e.data as { skillId?: string } | undefined)?.skillId ?? '')).length;
+    return {
+        ticks: played.summary.ticks,
+        timeline: played.timeline.length,
+        events: events.length,
+        chargeStart: count('chargeStart'),
+        chargeInterrupt: count('chargeInterrupt'),
+        chargeRelease: count('chargeRelease'),
+        phase: count('phase'),
+        mark: casts('skill-e0290-mark'),
+        aoe: aoeCharges,
+    };
 }
 
 describe('sg2c-2 · 数值测量表', () => {
@@ -153,6 +201,12 @@ describe('sg2c-2 · 数值测量表', () => {
             expect(row.manual.events).toBeGreaterThan(0);
             expect(row.manual.timeline, `${row.boss} 一场手动技都没放出来`).toBeGreaterThan(0);
         }
+        const byBoss = Object.fromEntries(rows.map((r) => [r.boss, r.manual]));
+        expect(byBoss.e0190.chargeStart, '张角要真的进入蓄力').toBeGreaterThan(0);
+        expect(byBoss.e0190.chargeInterrupt, '关羽的打断要真的命中张角蓄力').toBeGreaterThan(0);
+        expect(byBoss.e0290.mark, '华雄要点名').toBeGreaterThan(0);
+        expect(byBoss.e0390.phase, '周瑜要切阶段').toBeGreaterThan(0);
+        expect(byBoss.e0390.aoe, '周瑜的范围技要真的释放').toBeGreaterThan(0);
     });
 });
 
