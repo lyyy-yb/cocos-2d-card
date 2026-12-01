@@ -86,6 +86,8 @@ export interface BattleUnitSpec {
      * 与 sg4a 之前的行为完全一致。规则由领域层落档后填入，引擎不读表。
      */
     tactics?: BattleTactics;
+    /** 异常抗性（sg4a-3，可选）。四项独立，千分比 0~1000，缺省 0 */
+    resist?: BattleResist;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -239,6 +241,39 @@ export interface BattleReflectEffect extends BattleEffectBase {
 /** 状态叠加策略。 */
 export type BattleStackMode = 'replace' | 'max' | 'stack';
 
+/**
+ * 四种异常（sg4a-3）。三种是持续伤害，一种是治疗压制。
+ * - bleed 流血 / poison 中毒 / burn 灼烧：每 intervalTicks 跳一次伤害；
+ * - plague 瘟疫：不跳伤害，按强度削减受到的治疗量。
+ */
+export type BattleAilmentKind = 'bleed' | 'poison' | 'burn' | 'plague';
+
+/** 异常抗性（sg4a-3）。四项各自独立，千分比 0~1000，缺省 0。 */
+export interface BattleResist {
+    bleed?: number;
+    poison?: number;
+    burn?: number;
+    plague?: number;
+}
+
+/**
+ * 挂异常（sg4a-3）。抗性有两层作用，公式见契约第 15.2 节：
+ * 先按 (1000 - 抗性) 掷一次触发判定，命中后再按 (1000 - 抗性) 削减效果强度。
+ */
+export interface BattleAilmentEffect extends BattleEffectBase {
+    type: 'ailment';
+    ailment: BattleAilmentKind;
+    /** 持续伤害类的每跳基准 = 施法者 atk × power / 1000。瘟疫忽略此字段 */
+    power?: number;
+    /** 瘟疫专用：治疗削减千分比（0~1000） */
+    value?: number;
+    durationTicks: number;
+    /** 跳数间隔，缺省 30 */
+    intervalTicks?: number;
+    /** 叠加策略，缺省 replace */
+    stack?: BattleStackMode;
+}
+
 /** 效果联合。用 type 判别。 */
 export type BattleEffectSpec =
     | BattleDamageEffect
@@ -254,7 +289,8 @@ export type BattleEffectSpec =
     | BattleInterruptChargeEffect
     | BattleDelayDamageEffect
     | BattleDispelEffect
-    | BattleReflectEffect;
+    | BattleReflectEffect
+    | BattleAilmentEffect;
 
 /** 自动技的触发方式。 */
 export type BattleAutoMode = 'basicAttack' | 'autoCast';
@@ -545,7 +581,18 @@ export interface BattleShieldEventData {
 
 export interface BattleStateEventData {
     target: string;
-    state: 'defDown' | 'atkUp' | 'defUp' | 'dot' | 'hot' | 'reflect' | 'shield';
+    state:
+        | 'defDown'
+        | 'atkUp'
+        | 'defUp'
+        | 'dot'
+        | 'hot'
+        | 'reflect'
+        | 'shield'
+        | 'bleed'
+        | 'poison'
+        | 'burn'
+        | 'plague';
     action: 'apply' | 'expire';
     value: number;
     durationTicks: number;

@@ -41,6 +41,7 @@ import {
     createBattleRuntime,
     effectiveInterval,
     hpPermilleOf,
+    isDamageOverTime,
     isIncapacitated,
 } from './state';
 import { resolveByRule, updateFocus } from './target';
@@ -77,6 +78,8 @@ function hasEnemyEffect(skill: BattleSkillSpec): boolean {
             case 'delayDamage':
             // A15：dot 是减益，和减防一样只能挂到敌人身上
             case 'dot':
+            // sg4a-3：四种异常也是减益，目标必须在敌方
+            case 'ailment':
                 return true;
             default:
                 break;
@@ -461,12 +464,13 @@ function resolveDue(rt: BattleRuntime): void {
             continue;
         }
         for (const state of unit.states.slice()) {
-            if (state.kind !== 'dot' && state.kind !== 'hot') {
+            const damageOverTime = isDamageOverTime(state.kind);
+            if (!damageOverTime && state.kind !== 'hot') {
                 continue;
             }
             // 重伤期间持续伤害暂停：把错过的跳数空推过去，不扣血。
             // 空推而不是冻结 nextTick，是为了复活后按原节奏继续，不会把整段停摆期一次性补算成暴毙。
-            if (state.kind === 'dot' && unit.downed) {
+            if (damageOverTime && unit.downed) {
                 while (rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
                     state.nextTick += state.interval;
                 }
@@ -474,7 +478,8 @@ function resolveDue(rt: BattleRuntime): void {
             }
             while (unit.alive && rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
                 const source = state.source ? rt.byUid.get(state.source) ?? null : null;
-                if (state.kind === 'dot') {
+                // 持续伤害按种类分流：dot 与流血/中毒/灼烧都跳伤，只有 hot 跳治疗
+                if (damageOverTime) {
                     dealDamage(rt, source, unit, state.perTick, 'dot', null, null);
                 } else {
                     healUnit(rt, source, unit, state.perTick);

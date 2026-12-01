@@ -28,6 +28,8 @@ import {
     currentAtk,
     currentDef,
     hpPermilleOf,
+    plagueReductionOf,
+    resistOf,
 } from './state';
 import { isCrossRule, resolveByRule } from './target';
 
@@ -253,13 +255,16 @@ export function dealDamage(
     }
 }
 
-/** 治疗。不超上限。重伤单位被治到阈值以上时在这里复活。 */
+/** 治疗。不超上限。重伤单位被治到阈值以上时在这里复活。瘟疫会削减治疗量。 */
 export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: UnitRuntime, amount: number): void {
     if (!target.alive || amount <= 0) {
         return;
     }
+    // 瘟疫只影响治疗：削减的是「治进来多少」，不影响护盾与伤害
+    const reduction = plagueReductionOf(target);
+    const scaled = reduction > 0 ? Math.floor((amount * (1000 - reduction)) / 1000) : amount;
     const room = target.maxHp - target.hp;
-    const actual = Math.min(amount, room);
+    const actual = Math.min(scaled, room);
     if (actual <= 0) {
         return;
     }
@@ -637,6 +642,48 @@ function applyEffect(
                     continue;
                 }
                 applyState(rt, actor, target, 'reflect', effect.value, effect.durationTicks, { polarity: 'buff' });
+            }
+            break;
+        }
+        case 'ailment': {
+            // 抗性两层作用（契约第 15.2 节）：
+            // 第一层缩触发率，第二层缩效果强度。两层都用同一份抗性值，但作用点不同。
+            const kind = effect.ailment;
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                const resist = resistOf(target, kind);
+                const triggerPermille = 1000 - resist;
+                // resist = 0 时必然 < 1000，必触发；resist = 1000 时上界为 0，必不触发
+                if (triggerPermille <= 0 || rt.rng.nextInt(1000) >= triggerPermille) {
+                    actor.ailmentResisted += 1;
+                    continue;
+                }
+                actor.ailmentApplied += 1;
+                if (kind === 'plague') {
+                    const rawValue = effect.value ?? 0;
+                    const reduced = Math.floor((rawValue * (1000 - resist)) / 1000);
+                    if (reduced <= 0) {
+                        break;
+                    }
+                    applyState(rt, actor, target, 'plague', reduced, effect.durationTicks, {
+                        stack: effect.stack,
+                        polarity: 'debuff',
+                    });
+                    break;
+                }
+                const base = Math.floor((atk * (effect.power ?? 0)) / 1000);
+                const perTick = Math.floor((base * (1000 - resist)) / 1000);
+                if (perTick <= 0) {
+                    break;
+                }
+                applyState(rt, actor, target, kind, perTick, effect.durationTicks, {
+                    perTick,
+                    interval: effect.intervalTicks ?? DEFAULT_STATE_INTERVAL,
+                    stack: effect.stack,
+                    polarity: 'debuff',
+                });
             }
             break;
         }

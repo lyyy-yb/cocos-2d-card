@@ -2,10 +2,12 @@
  * 战斗运行时状态。全部是纯数据，没有 cc、没有平台依赖、没有模块级可变状态。
  */
 import type {
+    BattleAilmentKind,
     BattleEvent,
     BattleInit,
     BattleLethalRule,
     BattlePhaseSpec,
+    BattleResist,
     BattleSkillSpec,
     BattleSummary,
     BattleTactics,
@@ -25,7 +27,25 @@ import {
 } from './constants';
 
 /** 状态种类。护盾不走这里，它是一个独立字段。 */
-export type RuntimeStateKind = 'defDown' | 'atkUp' | 'defUp' | 'dot' | 'hot' | 'reflect';
+export type RuntimeStateKind =
+    | 'defDown'
+    | 'atkUp'
+    | 'defUp'
+    | 'dot'
+    | 'hot'
+    | 'reflect'
+    | 'bleed'
+    | 'poison'
+    | 'burn'
+    | 'plague';
+
+/** 会造成每跳伤害的异常种类。瘟疫不跳伤害，只压治疗，不在这里。 */
+const DAMAGE_AILMENTS: readonly RuntimeStateKind[] = ['bleed', 'poison', 'burn'];
+
+/** 这个状态是否每跳扣血（含通用的 dot）。 */
+export function isDamageOverTime(kind: RuntimeStateKind): boolean {
+    return kind === 'dot' || DAMAGE_AILMENTS.indexOf(kind) >= 0;
+}
 
 export interface RuntimeState {
     kind: RuntimeStateKind;
@@ -72,6 +92,8 @@ export interface UnitRuntime {
     readonly phaseTable: readonly BattlePhaseSpec[] | null;
     /** 战前战术配置。缺省 null 表示按技能自身 auto 行动 */
     readonly tactics: BattleTactics | null;
+    /** 异常抗性，四项千分比。缺省按全 0 处理 */
+    readonly resist: BattleResist;
     hp: number;
     energy: number;
     /** 未真阵亡。重伤态下仍为 true（单位还在场，可被攻击与被治疗） */
@@ -207,6 +229,7 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         ailmentResisted: 0,
         queued: null,
         tactics: spec.tactics ?? null,
+        resist: spec.resist ?? {},
         shield: 0,
         shieldExpireTick: -1,
         states: [],
@@ -303,6 +326,26 @@ export function isIncapacitated(unit: UnitRuntime): boolean {
 /** 生命千分比。 */
 export function hpPermilleOf(unit: UnitRuntime): number {
     return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
+}
+
+/** 某项异常的抗性，夹在 0~1000。缺省 0。 */
+export function resistOf(unit: UnitRuntime, kind: BattleAilmentKind): number {
+    const raw = unit.resist ? unit.resist[kind] : undefined;
+    if (raw === undefined || !Number.isFinite(raw)) {
+        return 0;
+    }
+    return Math.min(1000, Math.max(0, Math.trunc(raw)));
+}
+
+/** 瘟疫造成的治疗削减（千分比）。取身上最强的那一层，不叠加。 */
+export function plagueReductionOf(unit: UnitRuntime): number {
+    let best = 0;
+    for (const state of unit.states) {
+        if (state.kind === 'plague' && state.value > best) {
+            best = state.value;
+        }
+    }
+    return Math.min(1000, best);
 }
 
 /** 当前攻击力：基础攻击乘以全部攻击加成。 */

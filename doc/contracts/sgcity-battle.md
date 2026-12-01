@@ -334,6 +334,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 
 | # | 日期 | 内容 |
 |---|---|---|
+| 8 | 2026-12-01 | sg4a-3 异常与抗性（第 15 节）：新增 ailment 效果类型（bleed / poison / burn / plague）、BattleResist 单位属性、state 事件的四种新状态值。抗性两层作用于触发率与效果强度。切片里 Boss 不挂异常。 |
 | 7 | 2026-12-01 | sg4a-0 4.0 切片接缝（第 14 节）：BattleSummary 增加 downedCounts / downedAtEnd / unitStats；BattleUnitSpec 增加 tactics（BattleSkillRule / BattleAttackPreference）；BattleInit 增加 baseActionIntervalTicks / lethalRule / manualQueue；BattleUnitView 增加 attackIntervalTicks / attacksPerSecondPermille / powerSpeedRatioPermille / queuedSkillId；新增 downed 与 revive 事件、queued 这条 rejection。全部为可选字段，缺省行为与之前逐位一致，基线样本校验和不变。 |
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
 | 6 | 2026-12-01 | sg3a-1 冷却可见性：BattleUnitView 增加可选字段 cooldowns（键是配置了冷却的手动技 id，值是剩余冷却 tick，0 = 已就绪），供战斗页画手动技冷却遮罩。只统计手动技；没有冷却的技能不出现。字段可选，不读它的地方行为不变。 |
@@ -486,3 +487,57 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 - 战术面板的规则类型就是 `BattleSkillRule` / `BattleAttackPreference`；
 - 手动技按钮文案改为「排入大招」，点击后看 `queuedSkillId` 显示已排队态；
 - 力速比、行动间隔、每秒出手次数三个数直接读 `view()`。
+
+## 15. 异常状态与抗性（sg4a-3 定稿）
+
+### 15.1 效果类型 ailment
+
+```ts
+{ type: 'ailment', ailment: 'bleed' | 'poison' | 'burn' | 'plague',
+  power?, value?, durationTicks, intervalTicks?, stack? }
+```
+
+| 种类 | 结算 | 强度字段 |
+|---|---|---|
+| bleed 流血 | 每 intervalTicks 跳一次伤害，固定为 `dot` 类伤害事件 | power（施法者 atk 的千分比，作为每跳基准） |
+| poison 中毒 | 同上 | power |
+| burn 灼烧 | 同上 | power |
+| plague 瘟疫 | 不跳伤害，只削减该单位受到的治疗 | value（削减千分比，0~1000） |
+
+- `intervalTicks` 缺省 30；`durationTicks` 不小于 1；`stack` 缺省 replace；
+- 三种持续伤害异常与通用 `dot` 共用一个状态模型：状态种类分别是 `bleed` / `poison` / `burn`，`state` 事件的 `state` 字段带得出具体种类，播放层可据此换图标；
+- 异常是**敌方向效果**：手动指定目标时，目标必须在敌方，与 dot 一致；
+- 新一轮同种异常按 `stack` 策略处理，replace 会重置持续时间（这也是「到期后不再跳伤」的性质能成立的前提：不重挂就不会延长）。
+
+### 15.2 抗性的两层公式
+
+单位属性 `resist: { bleed, poison, burn, plague }`，四项独立，千分比 0~1000，缺省 0，越界夹紧。
+
+抗性值 R 同时作用在两个地方，**不是**只作用一次：
+
+```
+第一层 触发率：开启概率 = 1000 - R
+   掷 rng.nextInt(1000) < (1000 - R) 才挂上；否则记为「被抵抗」，不产生任何状态与伤害
+第二层 效果强度：
+   持续伤害  每跳 = floor( floor(施法者 atk × power / 1000) × (1000 - R) / 1000 )
+   瘟疫      削减 = floor( value × (1000 - R) / 1000 )
+```
+
+由此得到两条硬性质：R = 0 时 `rng < 1000` 恒成立，**必然触发**；R = 1000 时上界为 0，**必然不触发**。中间档同时降低触发频率与每次强度，所以「抗性越高，异常造成的总伤害不增」是单调的。
+
+两层为什么都要：只降触发率会让抗性变成纯赌博（一次没被挡就等于没抗性）；只降强度会让高抗单位仍被挂满四种异常、界面读不出来。两层叠加后，抗性高的单位既少中、中了也轻。
+
+### 15.3 与重伤、与其他系统的交互
+
+- 重伤期间持续伤害暂停跳数（第 14.2 节已定）；实现上是把错过的跳数空推过去，**复活后按原节奏继续**，不会把停摆期一次性补算成暴毙；
+- 瘟疫不跳伤害，所以在重伤期间无事可做，也不影响复活判定（复活看的是治疗后的生命千分比，而瘟疫已经先削减过治疗量）；
+- 净化（`dispel`）把四种异常当减益处理，按状态列表顺序移除；
+- 死亡（真阵亡）时状态清空；重伤不清空——这正是「复活后持续伤害接着跳」的依据。
+
+### 15.4 摘要计数
+
+`BattleUnitSummary.ailmentApplied` / `ailmentResisted` 记在**施法者**身上：成功挂上算 applied，被第一层挡下算 resisted。战后页据此显示「异常命中 12 次 / 被抵抗 5 次」，Boss 战败提示里的「推荐抗性」就是从这里推出来的。
+
+### 15.5 切片边界
+
+4.0 切片里张角只用蓄力，**不挂异常**。本节的结算与测试先落地，异常挂到 Boss 技能上是 4.2 与第五批的事。这样切片只需要调一个 Boss 机制，不必同时调两套。
