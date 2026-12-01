@@ -12,6 +12,7 @@ import type {
     BattleStackMode,
 } from '../../contract/battle';
 import {
+    CHARGE_RETRY_LOCK,
     DEFAULT_STATE_INTERVAL,
     ENERGY_ON_DEAL_DAMAGE,
     ENERGY_ON_TAKE_DAMAGE,
@@ -42,7 +43,10 @@ export function createEffectContext(): EffectContext {
 export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: BattleEventData): void {
     const event: BattleEvent = { tick: rt.tick, type, data };
     rt.events.push(event);
-    rt.hash.push(event);
+    // A14：被拒的指令只是界面反馈，不进校验和。玩家点过一次不可用的技能不能改掉这场战斗的校验和。
+    if (type !== 'rejected') {
+        rt.hash.push(event);
+    }
 }
 
 function hpPermille(unit: UnitRuntime): number {
@@ -55,7 +59,9 @@ export function gainEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number,
         return;
     }
     const before = unit.energy;
-    unit.energy = clampEnergy(unit.energy + amount);
+    // 单位级能量倍率：内容线用来让某个单位更早攒出手动技
+    const scaled = Math.floor((amount * unit.energyGainPermille) / 1000);
+    unit.energy = clampEnergy(unit.energy + scaled);
     const delta = unit.energy - before;
     if (delta === 0) {
         return;
@@ -110,12 +116,25 @@ export function dealDamage(
     if (!target.alive || raw <= 0) {
         return;
     }
+    // A5：反弹要在致死一击前抓出来，killUnit 会清空目标身上的状态
+    const reflectStates: RuntimeState[] = [];
+    if (allowReflect && source && source.alive && source.side !== target.side) {
+        for (const state of target.states) {
+            if (state.kind === 'reflect') {
+                reflectStates.push(state);
+            }
+        }
+    }
     let remaining = raw;
     let absorbed = 0;
     if (target.shield > 0) {
         absorbed = Math.min(target.shield, remaining);
         target.shield -= absorbed;
         remaining -= absorbed;
+    }
+    // A3：盾被打空就清掉过期时间，之后再上盾按新盾自己的时长过期
+    if (target.shield <= 0) {
+        target.shieldExpireTick = -1;
     }
     const overkill = Math.max(0, remaining - target.hp);
     target.hp = Math.max(0, target.hp - remaining);
@@ -132,24 +151,23 @@ export function dealDamage(
         data.skillId = skillId;
     }
     pushEvent(rt, 'damage', data);
-    if (source && kind !== 'reflect') {
-        gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
-    }
-    if (ctx && (kind === 'attack' || kind === 'skill') && !ctx.tookEnergy.has(target.uid)) {
-        ctx.tookEnergy.add(target.uid);
-        gainEnergy(rt, target, ENERGY_ON_TAKE_DAMAGE, 'take');
-    }
-    if (target.hp <= 0) {
+    // A7：death 紧跟在 damage 后面，被这一击打死的单位不再从这一击拿受击能量
+    const died = target.hp <= 0;
+    if (died) {
         if (source && source.side !== target.side && ctx) {
             ctx.killedEnemy = true;
         }
         killUnit(rt, target, source);
     }
-    if (allowReflect && source && source.alive && source.side !== target.side) {
-        for (const state of target.states) {
-            if (state.kind !== 'reflect') {
-                continue;
-            }
+    if (source && kind !== 'reflect') {
+        gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
+    }
+    if (!died && ctx && (kind === 'attack' || kind === 'skill') && !ctx.tookEnergy.has(target.uid)) {
+        ctx.tookEnergy.add(target.uid);
+        gainEnergy(rt, target, ENERGY_ON_TAKE_DAMAGE, 'take');
+    }
+    if (reflectStates.length > 0 && source) {
+        for (const state of reflectStates) {
             const reflectRaw = Math.floor((raw * state.value) / 1000);
             if (reflectRaw > 0) {
                 dealDamage(rt, target, source, reflectRaw, 'reflect', null, ctx, false);
@@ -243,6 +261,8 @@ export function applyState(
             }
         } else if (stack === 'stack') {
             existing.value += value;
+            // A1：dot/hot 真正结算的是每跳数值，叠加时必须一起涨，否则状态事件报的数字与实际伤害对不上
+            existing.perTick += options.perTick ?? 0;
             existing.remaining = durationTicks;
             existing.expireTick = rt.tick + durationTicks;
             pushEvent(rt, 'state', {
@@ -322,7 +342,7 @@ function resolveEffectTargets(rt: BattleRuntime, actor: UnitRuntime, effect: Bat
     return skillTargets.slice();
 }
 
-/** 结算一个技能的效果列表。效果按数组顺序结算。 */
+/** 结算一个技能的效果列表。效果按数组顺序结算。kind 决定伤害事件的类型：普攻 attack，技能 skill。 */
 export function applyEffects(
     rt: BattleRuntime,
     actor: UnitRuntime,
@@ -330,9 +350,10 @@ export function applyEffects(
     skillTargets: readonly UnitRuntime[],
     skillId: string | null,
     ctx: EffectContext,
+    kind: 'attack' | 'skill' = 'skill',
 ): void {
     for (const effect of effects) {
-        applyEffect(rt, actor, effect, skillTargets, skillId, ctx);
+        applyEffect(rt, actor, effect, skillTargets, skillId, ctx, kind);
     }
 }
 
@@ -343,6 +364,7 @@ function applyEffect(
     skillTargets: readonly UnitRuntime[],
     skillId: string | null,
     ctx: EffectContext,
+    kind: 'attack' | 'skill',
 ): void {
     const targets = resolveEffectTargets(rt, actor, effect, skillTargets);
     const atk = currentAtk(actor);
@@ -354,7 +376,7 @@ function applyEffect(
                 if (!target.alive || !conditionOk(rt, actor, effect, target)) {
                     continue;
                 }
-                dealDamage(rt, actor, target, mitigate(target, raw), 'skill', skillId, ctx);
+                dealDamage(rt, actor, target, mitigate(target, raw), kind, skillId, ctx);
             }
             break;
         }
@@ -366,10 +388,14 @@ function applyEffect(
                     if (!target.alive) {
                         break;
                     }
+                    // A15：施法者被反弹打死后，剩下的段数不再落地
+                    if (!actor.alive) {
+                        break;
+                    }
                     if (!conditionOk(rt, actor, effect, target)) {
                         break;
                     }
-                    dealDamage(rt, actor, target, mitigate(target, raw), 'skill', skillId, ctx);
+                    dealDamage(rt, actor, target, mitigate(target, raw), kind, skillId, ctx);
                 }
             }
             break;
@@ -470,6 +496,10 @@ function applyEffect(
                 }
                 const chargeSkillId = target.charge.skillId;
                 target.charge = null;
+                // A6：打断后该蓄力技至少再冷却 CHARGE_RETRY_LOCK，打断必须买得到停顿
+                const lockedUntil = rt.tick + CHARGE_RETRY_LOCK;
+                const current = target.cooldowns[chargeSkillId] ?? 0;
+                target.cooldowns[chargeSkillId] = Math.max(current, lockedUntil);
                 pushEvent(rt, 'chargeInterrupt', {
                     actor: actor.uid,
                     target: target.uid,

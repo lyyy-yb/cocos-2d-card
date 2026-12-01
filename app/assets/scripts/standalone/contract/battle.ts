@@ -43,6 +43,10 @@ export interface BattleUnitSpec {
     art?: string;
     stats: BattleStats;
     skills: BattleSkillSpec[];
+    /** 开场能量，千分比，缺省 0 */
+    startEnergy?: number;
+    /** 该单位获得能量的倍率，千分比，1000 表示不变，缺省 1000 */
+    energyGainPermille?: number;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -386,12 +390,12 @@ export interface BattleDamageEventData {
     /** 施法者 uid。来源已无法归属时为 null */
     source: string | null;
     target: string;
-    /** 实际扣掉的生命 */
+    /** 本次造成的伤害总量（已扣护盾，含超出目标剩余生命的部分） */
     amount: number;
     /** 被护盾吸收的部分 */
     shieldAbsorbed: number;
     hpAfter: number;
-    /** 超出 0 的部分 */
+    /** amount 里超出目标剩余生命的部分 */
     overkill: number;
     kind: 'attack' | 'skill' | 'dot' | 'reflect' | 'delay';
     skillId?: string;

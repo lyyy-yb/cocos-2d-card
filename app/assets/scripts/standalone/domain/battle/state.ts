@@ -47,6 +47,8 @@ export interface ChargeRuntime {
     /** 剩余 tick */
     remaining: number;
     releaseTick: number;
+    /** 开始蓄力的 tick。同一 tick 内不再递减，保证公告的 releaseTick 就是实际释放那一 tick。 */
+    startTick: number;
 }
 
 export interface UnitRuntime {
@@ -59,6 +61,10 @@ export interface UnitRuntime {
     readonly baseAtk: number;
     readonly baseDef: number;
     readonly spd: number;
+    /** 开场能量，千分比 */
+    readonly startEnergy: number;
+    /** 获得能量的倍率，千分比，1000 表示不变 */
+    readonly energyGainPermille: number;
     /** 有 phaseTable 的单位算 Boss。打断效果用它判定 bossOnly */
     readonly isBoss: boolean;
     readonly phaseTable: readonly BattlePhaseSpec[] | null;
@@ -142,10 +148,12 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         baseAtk: spec.stats.atk,
         baseDef: spec.stats.def,
         spd: spec.stats.spd,
+        startEnergy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
+        energyGainPermille: spec.energyGainPermille === undefined ? 1000 : Math.trunc(spec.energyGainPermille),
         isBoss: sorted !== null,
         phaseTable: sorted,
         hp: spec.stats.hp,
-        energy: 0,
+        energy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
         alive: true,
         shield: 0,
         shieldExpireTick: -1,
@@ -173,9 +181,10 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
     }
     return {
         init,
-        tickRate: init.tickRate && init.tickRate > 0 ? init.tickRate : TICK_RATE,
+        // A13：seed 与 tickRate 归一到整数，start 事件不能回显浮点
+        tickRate: init.tickRate && init.tickRate > 0 ? Math.max(1, Math.floor(init.tickRate)) : TICK_RATE,
         maxTicks: init.maxTicks,
-        seed: init.seed,
+        seed: Number.isFinite(init.seed) ? Math.trunc(init.seed) : 0,
         rng: new DeterministicRandom(init.seed),
         units,
         byUid,

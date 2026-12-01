@@ -66,6 +66,8 @@ function hasEnemyEffect(skill: BattleSkillSpec): boolean {
             case 'multiHit':
             case 'defDown':
             case 'delayDamage':
+            // A15：dot 是减益，和减防一样只能挂到敌人身上
+            case 'dot':
                 return true;
             default:
                 break;
@@ -79,9 +81,29 @@ function rejectCommand(rt: BattleRuntime, uid: string, skillId: string, reason: 
     return { ok: false, reason };
 }
 
+/** 指令目标去重。同一 tick 内相同目标只结算一次。 */
+function dedupeUids(uids: readonly string[]): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const uid of uids) {
+        if (seen.has(uid)) {
+            continue;
+        }
+        seen.add(uid);
+        out.push(uid);
+    }
+    return out;
+}
+
+/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按存活数再判一次。 */
+function battleDecided(rt: BattleRuntime): boolean {
+    return rt.allies.every((u) => !u.alive) || rt.enemies.every((u) => !u.alive);
+}
+
 /** 结算一条手动指令。被拒时不改变任何战斗状态。 */
 export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandResult {
-    if (rt.over) {
+    // A9：胜负已定就不再接受指令
+    if (rt.over || battleDecided(rt)) {
         return { ok: false, reason: 'over' };
     }
     const unit = rt.byUid.get(cmd.uid);
@@ -109,7 +131,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
     if (rt.tick < readyTick) {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'cooldown');
     }
-    const explicit = cmd.targetUids && cmd.targetUids.length > 0 ? cmd.targetUids : null;
+    const explicit = cmd.targetUids && cmd.targetUids.length > 0 ? dedupeUids(cmd.targetUids) : null;
     if (explicit) {
         const enemyFacing = hasEnemyEffect(skill);
         for (const uid of explicit) {
@@ -143,7 +165,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
 function startCharge(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec): void {
     const ticks = skill.charge ? skill.charge.ticks : 1;
     const releaseTick = rt.tick + ticks;
-    unit.charge = { skillId: skill.id, remaining: ticks, releaseTick };
+    unit.charge = { skillId: skill.id, remaining: ticks, releaseTick, startTick: rt.tick };
     pushEvent(rt, 'chargeStart', {
         actor: unit.uid,
         skillId: skill.id,
@@ -223,7 +245,8 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     }
     updateFocus(rt, unit, targets);
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
-    applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext());
+    // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
+    applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
 }
 
 /** 行动顺序：速度降序，同速按 uid 升序。 */
@@ -362,6 +385,10 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
         if (!unit.alive || !unit.charge) {
             continue;
         }
+        // A4：蓄力开始的同一 tick 不递减，释放 tick 与 chargeStart 公告的一致
+        if (unit.charge.startTick === rt.tick) {
+            continue;
+        }
         unit.charge.remaining -= 1;
         if (unit.charge.remaining <= 0) {
             releaseCharge(rt, unit);
@@ -425,7 +452,8 @@ export class BattleSessionImpl {
     }
 
     get summary(): BattleSummary | null {
-        return this.rt.summary;
+        // A12：返回副本，外部改动不能污染会话内部状态
+        return this.rt.summary ? { ...this.rt.summary } : null;
     }
 
     advance(ticks: number): BattleEvent[] {
