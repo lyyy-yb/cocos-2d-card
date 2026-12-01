@@ -20,8 +20,8 @@ export interface SkillTactic {
     /** 治疗技能：触发阈值（队友生命千分比）与「只治疗不攻击」。 */
     healThresholdPermille?: number;
     healOnly?: boolean;
-    /** 攻击目标偏好。 */
-    target?: 'lowestHp' | 'current' | 'backRow';
+    /** 攻击目标偏好。取值与战斗契约的 BattleAttackPreference 完全一致，透传不做映射。 */
+    target?: 'lowestHp' | 'currentTarget' | 'backEnemy';
 }
 
 export type TacticsRules = Record<string, SkillTactic>;

@@ -4,7 +4,7 @@
  * 为什么要有它：两条线各自的单测都用自己的替身（领域测试用假引擎、战斗测试用假输入），
  * “表 → 领域会话 → 战斗装配 → 引擎 → 结算 → 存档”这条链只有把两边真东西接起来才跑得到。
  */
-import type { BattleCommand, BattleEngine, BattleInit, BattleSession, BattleSummary, TimedCommand } from '../assets/scripts/standalone/contract/battle';
+import type { BattleCommand, BattleEngine, BattleEvent, BattleInit, BattleSession, BattleSummary, TimedCommand } from '../assets/scripts/standalone/contract/battle';
 import type { LoadOutcome, StatePersistence } from '../assets/scripts/standalone/contract/persistence';
 import { createMemoryStorage } from '../assets/scripts/standalone/contract/storage';
 import { loadSgcityConfig } from '../assets/scripts/standalone/data';
@@ -87,37 +87,86 @@ export function reopen(world: World): GameSession {
 export type ManualPolicy = 'manual' | 'auto';
 
 /**
- * 用真实引擎打一场。manual 策略模拟一个“能量够就按”的玩家：每个逻辑 tick 检查每个存活单位的
- * 手动技，试着释放，被拒绝就算了（拒绝不改变战斗状态）。auto 策略完全不发指令。
+ * 打断窗口：蓄力剩余这么久以内才把带打断的手动技排进去。
+ * 战斗是「排入大招」语义（BattleInit.manualQueue），排进去的技能要等该单位下一次行动才释放，
+ * 所以排早了只是白打一发，排晚了赶不上——一个行动间隔（balance 里 30 tick）刚好是计量单位。
+ */
+const INTERRUPT_WINDOW_TICKS = 30;
+
+/**
+ * 用真实引擎打一场。
+ *
+ * manual 策略模拟一个「看得懂 Boss 在读条」的玩家（sg4c-8 按新规则重定义）：
+ * 带打断的手动技攒着，等敌人蓄力快放出来时才排入，好让它在读条结束前落地；
+ * 其余手动技能量够就按。被拒绝就算了（拒绝不改变战斗状态）。auto 策略完全不发指令。
+ *
+ * 旧策略是「能量够就按」，在死亡语义下勉强能蒙中断，改成排入语义之后就只是浪费大招。
  * 返回摘要与指令时间线——领域层的 settleBattle 要的就是这两样。
  */
 export function playBattle(init: BattleInit, policy: ManualPolicy): { summary: BattleSummary; timeline: TimedCommand[]; events: number } {
+    const run = runBattle(init, policy, false);
+    return { summary: run.summary, timeline: run.timeline, events: run.events.length };
+}
+
+/** 同一条命令时间线，但把事件流也交出来：核机制是否真的出现时用。 */
+export function playBattleTraced(init: BattleInit, policy: ManualPolicy): { summary: BattleSummary; timeline: TimedCommand[]; events: BattleEvent[] } {
+    const run = runBattle(init, policy, true);
+    return { summary: run.summary, timeline: run.timeline, events: run.events };
+}
+
+function runBattle(init: BattleInit, policy: ManualPolicy, keepEvents: boolean): {
+    summary: BattleSummary; timeline: TimedCommand[]; events: BattleEvent[];
+} {
     const battle: BattleSession = battleEngine.createSession(init);
     const timeline: TimedCommand[] = [];
     const manualSkills = new Map<string, string[]>();
+    const interruptSkills = new Map<string, string[]>();
     for (const unit of init.allies) {
-        manualSkills.set(unit.uid, unit.skills.filter((s) => s.manual).map((s) => s.id));
+        const manual = unit.skills.filter((s) => s.manual);
+        manualSkills.set(unit.uid, manual.map((s) => s.id));
+        const interrupt = manual
+            .filter((s) => s.effects.some((e) => e.type === 'interruptCharge'))
+            .map((s) => s.id);
+        if (interrupt.length > 0) interruptSkills.set(unit.uid, interrupt);
     }
-    let events = 0;
+    /** 正在蓄力的单位：uid → 计划释放 tick。只用来决定「现在该不该排大招」。 */
+    const charging = new Map<string, number>();
+    const all: BattleEvent[] = [];
     while (!battle.over) {
         if (policy === 'manual') {
             // session.tick 是“下一个要执行的 tick”，也正是引擎给此刻的指令盖的时间戳；
             // 记同一个值，simulate(init, timeline) 才能原样复现这场战斗。
             const tick = battle.tick;
+            for (const [uid, releaseTick] of [...charging]) {
+                if (releaseTick <= tick) charging.delete(uid);
+            }
+            const chargeNear = [...charging.values()].some((releaseTick) => releaseTick - tick <= INTERRUPT_WINDOW_TICKS);
             for (const unit of battle.view().units) {
                 const ids = manualSkills.get(unit.uid);
-                if (!ids || !unit.alive) continue;
+                if (!ids || !unit.alive || unit.downed) continue;
                 for (const skillId of ids) {
+                    // 带打断的大招攒着：没有「马上要放出来」的蓄力就不排。
+                    const holdsForCharge = (interruptSkills.get(unit.uid)?.indexOf(skillId) ?? -1) >= 0;
+                    if (holdsForCharge && !chargeNear) continue;
                     const cmd: BattleCommand = { uid: unit.uid, skillId };
                     if (battle.command(cmd).ok) timeline.push({ ...cmd, tick });
                 }
             }
         }
         const batch = battle.advance(1);
-        events += batch.length;
+        if (keepEvents) all.push(...batch);
+        for (const ev of batch) {
+            if (ev.type === 'chargeStart') {
+                const data = ev.data as { actor: string; releaseTick: number };
+                charging.set(data.actor, data.releaseTick);
+            } else if (ev.type === 'chargeRelease' || ev.type === 'chargeInterrupt') {
+                const data = ev.data as { actor?: string; target?: string };
+                // chargeRelease 的 actor 是蓄力者本人；chargeInterrupt 记在 target 上。
+                charging.delete(data.actor ?? data.target ?? '');
+            }
+        }
     }
-    const summary = battle.summary!;
-    return { summary, timeline, events };
+    return { summary: battle.summary!, timeline, events: all };
 }
 
 /** 命令失败时把 code 和 message 带进断言信息，测试红了一眼看得出卡在哪。 */

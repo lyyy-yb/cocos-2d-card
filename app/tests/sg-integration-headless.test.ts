@@ -103,6 +103,36 @@ function play(policy: ManualPolicy, onStep?: (world: World, step: number) => voi
             if (uid && attempt(session.promoteHero(uid))) report.promoted += 1;
         }
 
+        // —— 伤兵恢复（sg4c-8 适配：战斗引入重伤后必做）——
+        // 重伤英雄不能出战。机器人按普通玩家的顺序处理：先换健康替补 → 有草药就治 → 治不起走应急救助。
+        // 否则一场败仗之后队伍里全是伤兵，进程会卡在「没有可出战英雄」上——那不是玩法要求，是没适配。
+        const hasHealthy = () => session.state.formation
+            .some((uid) => uid && (session.state.heroes[uid].injured || 0) === 0);
+        const healWounded = (): void => {
+            for (const hero of Object.values(session.state.heroes)) {
+                if ((hero.injured || 0) > 0) attempt(session.recoverHero(hero.uid));
+            }
+        };
+        if (!hasHealthy()) session.autoFormation();
+        healWounded();
+        if (!hasHealthy()) {
+            // 应急救助只是补足草药，恢复发生在下一次 recoverHero，所以这里必须立刻再治一轮，
+            // 不能把「补了草药但还没治」的状态留到出征校验那里去报错。
+            if (attempt(session.emergencyRelief())) healWounded();
+        }
+
+        // —— 改一条规则（sg4c-8）：普攻目标改成「打后排」——
+        // 手动技的打断效果按 currentTarget 结算，而 currentTarget 就是本方的集火指针，
+        // 由普攻的选目标规则更新。不把规则改成 backEnemy，集火会落在一堆小兵身上，
+        // 攒了半天的大招打不到正在读条的 Boss，打断永远为 0。
+        for (const uid of state.formation) {
+            const hero = uid ? state.heroes[uid] : undefined;
+            if (!hero || hero.tactics) continue;
+            const row = config.heroes.find((h) => h.id === hero.heroId);
+            if (!row) continue;
+            attempt(session.setTactics(hero.uid, { [row.basicSkillId]: { target: 'backEnemy' } }));
+        }
+
         // —— 探索：打已解锁且没通过的最靠后那张图；三张图全通就收工 ——
         if (!session.state.expedition) {
             const target = config.maps

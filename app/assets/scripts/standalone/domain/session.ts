@@ -346,13 +346,23 @@ export function createSession(deps: SessionDeps): GameSession {
             return committed(next, next.formation);
         },
         autoFormation() {
-            const ranked = Object.values(current.heroes).slice().sort((a, b) => {
-                const statsA = heroStats(current, config, a);
-                const statsB = heroStats(current, config, b);
-                const powerA = statsA.hp + statsA.atk * 10 + statsA.def * 8 + statsA.spd * 4;
-                const powerB = statsB.hp + statsB.atk * 10 + statsB.def * 8 + statsB.spd * 4;
-                return powerB - powerA || a.uid.localeCompare(b.uid);
-            }).slice(0, config.balance.maxFormation);
+            // 健康优先、战力其次。两条约束必须同时成立：
+            // 1）重伤英雄不能出战，所以健康替补要顶上来——否则一场败仗之后编队里留着的全是伤兵；
+            // 2）出征要求 4 人满编，所以不能因为「没有健康英雄」就把位置空着——
+            //    那会让 startExpedition 先报 FORMATION_INCOMPLETE，盖住真正的 EXPEDITION_INJURED 原因。
+            // 因此重伤英雄仍可占位，但排序永远排在健康英雄之后。
+            const ranked = Object.values(current.heroes)
+                .slice()
+                .sort((a, b) => {
+                    const hurtA = (a.injured || 0) > 0 ? 1 : 0;
+                    const hurtB = (b.injured || 0) > 0 ? 1 : 0;
+                    if (hurtA !== hurtB) return hurtA - hurtB;
+                    const statsA = heroStats(current, config, a);
+                    const statsB = heroStats(current, config, b);
+                    const powerA = statsA.hp + statsA.atk * 10 + statsA.def * 8 + statsA.spd * 4;
+                    const powerB = statsB.hp + statsB.atk * 10 + statsB.def * 8 + statsB.spd * 4;
+                    return powerB - powerA || a.uid.localeCompare(b.uid);
+                }).slice(0, config.balance.maxFormation);
             const slots: Array<string | null> = new Array(config.balance.maxFormation).fill(null);
             const place = (heroes: HeroState[], indexes: number[]): void => {
                 for (const hero of heroes) {
@@ -780,7 +790,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (tactic.healOnly !== undefined && typeof tactic.healOnly !== 'boolean') {
                     return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 healOnly 必须是布尔值`);
                 }
-                if (tactic.target !== undefined && ['lowestHp', 'current', 'backRow'].indexOf(tactic.target) < 0) {
+                if (tactic.target !== undefined && ['lowestHp', 'currentTarget', 'backEnemy'].indexOf(tactic.target) < 0) {
                     return fail('INVALID_ARGUMENT', `技能 ${skillId} 的目标偏好非法`);
                 }
             }
@@ -887,7 +897,9 @@ export function createSession(deps: SessionDeps): GameSession {
             if (isGridBattle && next.expedition) {
                 // 网格 Boss 胜利：更新首通后远征结束，未入仓奖励按入口规则入仓。
                 if (summary.outcome === 'win' && node.kind === 'boss') endExpedition(next, true);
-            } else if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) {
+            } else if (next.expedition && summary.outcome === 'win' && next.expedition.nextNodeIndex >= map.nodes.length) {
+                // 上面「全队重伤强制回城」可能已经把远征清空（sg4a 起「重伤」是真实状态，
+                // 打赢一场但全员倒下是可能发生的），所以这里必须先确认远征还在再读 nextNodeIndex。
                 next.expedition = null;
             }
             log(next, 'battle', `${node.id} ${summary.outcome}，${summary.rounds} 回合，伤害/治疗见摘要`, { key: node.id, reason: summary.outcome });

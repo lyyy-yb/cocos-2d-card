@@ -1,6 +1,6 @@
-import type { BattleInit, BattleSkillSpec, BattleUnitSpec } from '../contract/battle';
+import type { BattleInit, BattleSkillRule, BattleSkillSpec, BattleTactics, BattleUnitSpec } from '../contract/battle';
 import type { DomainConfig } from './config';
-import type { GameState } from './types';
+import type { GameState, HeroState } from './types';
 import { heroStats } from './state';
 import { clone, hash32 } from './utils';
 
@@ -20,6 +20,34 @@ function skill(config: DomainConfig, id: string): BattleSkillSpec {
     return clone<BattleSkillSpec>(row);
 }
 
+/**
+ * 把领域层落的战术配置转成战斗契约的 BattleTactics。
+ *
+ * 领域层按「技能 id → 规则」存（玩家在面板上逐技能点），契约里目标偏好是单位级的一个字段，
+ * 所以偏好从普攻技能那条规则里取——面板上目标偏好的入口就在普攻那一行。
+ * 没有任何有效规则时返回 undefined，让引擎走缺省的旧选择逻辑。
+ */
+function tacticsOf(hero: HeroState, basicSkillId: string): BattleTactics | undefined {
+    if (!hero.tactics) return undefined;
+    const skills: Record<string, BattleSkillRule> = {};
+    let count = 0;
+    for (const skillId of Object.keys(hero.tactics)) {
+        const tactic = hero.tactics[skillId];
+        if (!tactic) continue;
+        const rule: BattleSkillRule = {};
+        if (tactic.mode !== undefined) rule.mode = tactic.mode;
+        if (tactic.healThresholdPermille !== undefined) rule.healThresholdPermille = tactic.healThresholdPermille;
+        if (tactic.healOnly !== undefined) rule.healOnly = tactic.healOnly;
+        skills[skillId] = rule;
+        count += 1;
+    }
+    if (count === 0) return undefined;
+    const out: BattleTactics = { skills };
+    const preference = hero.tactics[basicSkillId]?.target;
+    if (preference !== undefined) out.attackPreference = preference;
+    return out;
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     const expedition = state.expedition;
     if (!expedition || !expedition.pendingNodeId || !expedition.pendingSettlementKey) return null;
@@ -33,6 +61,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const hero = state.heroes[uid];
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
+        const tactics = tacticsOf(hero, row.basicSkillId);
         allies.push({
             uid,
             side: 'ally',
@@ -44,6 +73,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
+            // sg4c-8：战前战术面板的配置。没配过就不传，引擎走缺省行为
+            ...(tactics !== undefined ? { tactics } : {}),
         });
     }
     const enemies: BattleUnitSpec[] = node.enemyIds.map((enemyId, index) => {
@@ -64,28 +95,15 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         seed: hash32(`${expedition.seed}:${node.id}:${expedition.attempt}`),
         tickRate: config.balance.tickRate,
         maxTicks: config.balance.battleMaxTicks,
+        // sg4c-8 接入 sg4a 的战斗语义：
+        // · 重伤：英雄永远不死，生命归零倒地、回城后按击倒次数耗草药；
+        // · 排队：手动技改为「排入大招」，在该单位下次行动时优先释放，不重置读条；
+        // · 基准间隔：出手节奏从平衡表来，改节奏不必动引擎。
+        lethalRule: 'downed',
+        manualQueue: true,
+        baseActionIntervalTicks: config.balance.baseActionIntervalTicks,
         allies,
         enemies,
     };
-    // sg4c-3：战术配置与行动间隔基准。战斗轨 sg4a-0 在 contract/battle.ts 定义字段后才生效；
-    // 这里用可选扩展注入，类型未定义时不写字段，引擎按现状行为（缺省兼容）。
-    const extended = init as BattleInit & {
-        tactics?: Record<string, unknown>;
-        baseActionIntervalTicks?: number;
-    };
-    const tactics: Record<string, unknown> = {};
-    let hasTactics = false;
-    for (const uid of state.formation) {
-        if (!uid) continue;
-        const hero = state.heroes[uid];
-        if (hero.tactics && Object.keys(hero.tactics).length > 0) {
-            tactics[uid] = hero.tactics;
-            hasTactics = true;
-        }
-    }
-    if (hasTactics) extended.tactics = tactics;
-    if (config.balance.baseActionIntervalTicks !== undefined) {
-        extended.baseActionIntervalTicks = config.balance.baseActionIntervalTicks;
-    }
     return init;
 }

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleCommand, BattleEvent, BattleInit } from '../assets/scripts/standalone/contract/battle';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
-import { config, newWorld, playBattle, reopen } from './sg-testkit';
+import { config, newWorld, playBattle, playBattleTraced, reopen } from './sg-testkit';
 import type { ManualPolicy, World } from './sg-testkit';
 
 const MAIN = 'sgcity.save.main';
@@ -103,30 +103,6 @@ function nodeDurations(mapId: string) {
     return rows;
 }
 
-/** 与 playBattle 同策略，但留下事件流，用来核对 Boss 机制是否真的在实战里出现。 */
-function playWithEvents(init: BattleInit, policy: ManualPolicy): BattleEvent[] {
-    const battle = battleEngine.createSession(init);
-    const manualSkills = new Map<string, string[]>();
-    for (const unit of init.allies) {
-        manualSkills.set(unit.uid, unit.skills.filter((s) => s.manual).map((s) => s.id));
-    }
-    const events: BattleEvent[] = [];
-    while (!battle.over) {
-        if (policy === 'manual') {
-            for (const unit of battle.view().units) {
-                const ids = manualSkills.get(unit.uid);
-                if (!ids || !unit.alive) continue;
-                for (const skillId of ids) {
-                    const cmd: BattleCommand = { uid: unit.uid, skillId };
-                    battle.command(cmd);
-                }
-            }
-        }
-        events.push(...battle.advance(1));
-    }
-    return events;
-}
-
 /** Boss 机制是否真的出现：从事件流里找蓄力、打断、点名、阶段与范围技。 */
 function mechanisms(mapId: string, policy: ManualPolicy) {
     const map = config.maps.find((m) => m.id === mapId)!;
@@ -141,8 +117,10 @@ function mechanisms(mapId: string, policy: ManualPolicy) {
     const ready = put(initWorld, envelope);
     ready.session.advanceNode();
     const init = ready.session.nodeBattle()!;
-    const played = playBattle(init, policy);
-    const events = playWithEvents(init, policy);
+    // 一条实现跑两遍是同源的：ticks 与事件流必须来自同一条时间线，否则「机制出现了」
+    // 和「打了多久」对不上号，读表的人会以为手动策略只改了时长。
+    const played = playBattleTraced(init, policy);
+    const events = played.events;
     const count = (type: BattleEvent['type']) => events.filter((e) => e.type === type).length;
     const casts = (skillId: string) => events.filter((e) => e.type === 'skill'
         && (e.data as { skillId?: string } | undefined)?.skillId === skillId).length;
@@ -207,6 +185,14 @@ describe('sg2c-2 · 数值测量表', () => {
         expect(byBoss.e0290.mark, '华雄要点名').toBeGreaterThan(0);
         expect(byBoss.e0390.phase, '周瑜要切阶段').toBeGreaterThan(0);
         expect(byBoss.e0390.aoe, '周瑜的范围技要真的释放').toBeGreaterThan(0);
+        // 打断的方向性（sg4c-8）：带打断的大招只有「攒着等读条」才打得出来。
+        // 全自动一次都不该有；手动必须真的打断过终局 Boss 的蓄力，否则「排入大招打断蓄力」
+        // 这条策略等于没写——只是把技能从头到尾一律按掉。
+        for (const row of rows) {
+            expect(row.auto.chargeInterrupt, `${row.boss} 全自动也打断了蓄力`).toBe(0);
+        }
+        expect(byBoss.e0390.chargeInterrupt, '周瑜的蓄力一次都没被打断').toBeGreaterThan(0);
+        expect(byBoss.e0390.chargeRelease, '周瑜的蓄力一次都没被打断').toBeLessThan(byBoss.e0390.chargeStart);
     });
 });
 
