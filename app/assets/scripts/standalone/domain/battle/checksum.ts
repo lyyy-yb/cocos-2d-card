@@ -63,10 +63,13 @@ export class ChecksumAccumulator {
     }
 }
 
-/** 整条事件流的校验和。回归与基线比对用。 */
+/** 整条事件流的校验和。回归与基线比对用。rejected 不计入，与引擎保持一致。 */
 export function computeChecksum(events: readonly BattleEvent[]): number {
     const acc = new ChecksumAccumulator();
     for (const event of events) {
+        if (event.type === 'rejected') {
+            continue;
+        }
         acc.push(event);
     }
     return acc.value();

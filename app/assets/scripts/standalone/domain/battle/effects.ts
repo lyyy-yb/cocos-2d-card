@@ -43,7 +43,10 @@ export function createEffectContext(): EffectContext {
 export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: BattleEventData): void {
     const event: BattleEvent = { tick: rt.tick, type, data };
     rt.events.push(event);
-    rt.hash.push(event);
+    // A14：被拒的指令只是界面反馈，不进校验和。玩家点过一次不可用的技能不能改掉这场战斗的校验和。
+    if (type !== 'rejected') {
+        rt.hash.push(event);
+    }
 }
 
 function hpPermille(unit: UnitRuntime): number {
@@ -146,18 +149,20 @@ export function dealDamage(
         data.skillId = skillId;
     }
     pushEvent(rt, 'damage', data);
-    if (source && kind !== 'reflect') {
-        gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
-    }
-    if (ctx && (kind === 'attack' || kind === 'skill') && !ctx.tookEnergy.has(target.uid)) {
-        ctx.tookEnergy.add(target.uid);
-        gainEnergy(rt, target, ENERGY_ON_TAKE_DAMAGE, 'take');
-    }
-    if (target.hp <= 0) {
+    // A7：death 紧跟在 damage 后面，被这一击打死的单位不再从这一击拿受击能量
+    const died = target.hp <= 0;
+    if (died) {
         if (source && source.side !== target.side && ctx) {
             ctx.killedEnemy = true;
         }
         killUnit(rt, target, source);
+    }
+    if (source && kind !== 'reflect') {
+        gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
+    }
+    if (!died && ctx && (kind === 'attack' || kind === 'skill') && !ctx.tookEnergy.has(target.uid)) {
+        ctx.tookEnergy.add(target.uid);
+        gainEnergy(rt, target, ENERGY_ON_TAKE_DAMAGE, 'take');
     }
     if (reflectStates.length > 0 && source) {
         for (const state of reflectStates) {
@@ -379,6 +384,10 @@ function applyEffect(
             for (const target of targets) {
                 for (let i = 0; i < hits; i++) {
                     if (!target.alive) {
+                        break;
+                    }
+                    // A15：施法者被反弹打死后，剩下的段数不再落地
+                    if (!actor.alive) {
                         break;
                     }
                     if (!conditionOk(rt, actor, effect, target)) {

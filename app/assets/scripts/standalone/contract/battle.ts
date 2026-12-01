@@ -386,12 +386,12 @@ export interface BattleDamageEventData {
     /** 施法者 uid。来源已无法归属时为 null */
     source: string | null;
     target: string;
-    /** 实际扣掉的生命 */
+    /** 本次造成的伤害总量（已扣护盾，含超出目标剩余生命的部分） */
     amount: number;
     /** 被护盾吸收的部分 */
     shieldAbsorbed: number;
     hpAfter: number;
-    /** 超出 0 的部分 */
+    /** amount 里超出目标剩余生命的部分 */
     overkill: number;
     kind: 'attack' | 'skill' | 'dot' | 'reflect' | 'delay';
     skillId?: string;

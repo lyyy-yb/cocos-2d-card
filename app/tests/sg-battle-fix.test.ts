@@ -222,3 +222,172 @@ describe('sgcity 战斗核心 · 第二批重要修复', () => {
         expect(afterInterrupt[0]).toBeGreaterThanOrEqual(interruptedAt + 30);
     });
 });
+
+describe('sgcity 战斗核心 · 第二批次要修复', () => {
+    it('【A7】death 紧跟在 damage 后面，被打死的一方不再从这一击拿受击能量', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 500, 0, 100), [basicAttack('pa', 1000)]);
+        const foe = makeUnit('foe', 'enemy', 0, '乙', makeStats(300, 0, 0, 100), []);
+        const session = battleEngine.createSession(makeInit([hero], [foe], 9, 60));
+        const events: BattleEvent[] = [];
+        while (!session.over) {
+            for (const event of session.advance(1)) {
+                events.push(event);
+            }
+        }
+        const damageIndex = events.findIndex((e) => e.type === 'damage' && (e.data as Record<string, unknown>).target === 'foe');
+        expect(damageIndex).toBeGreaterThanOrEqual(0);
+        expect(events[damageIndex + 1].type).toBe('death');
+        const takeEvents = events.filter((e) => e.type === 'energy' && (e.data as Record<string, unknown>).target === 'foe' && (e.data as Record<string, unknown>).reason === 'take');
+        expect(takeEvents.length).toBe(0);
+    });
+
+    it('【A8】指令里的 targetUids 有重复时只结算一次', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 200, 0, 100), [
+            basicAttack('pa', 0),
+            { id: 'hit', name: '击', manual: true, energyCost: 0, cooldownTicks: 0, target: 'currentTarget',
+              effects: [{ type: 'damage', power: 500 }] },
+        ]);
+        const session = battleEngine.createSession(makeInit([hero], [dummy()], 10, 60));
+        session.advance(1);
+        const result = session.command({ uid: 'hero', skillId: 'hit', targetUids: ['foe', 'foe', 'foe'] });
+        expect(result.ok).toBe(true);
+        const events: BattleEvent[] = [];
+        while (!session.over) {
+            for (const event of session.advance(1)) {
+                events.push(event);
+            }
+        }
+        expect(damageOf(events, 'skill', 'hit').length).toBe(1);
+    });
+
+    it('【A9】战斗已分出胜负后指令被拒，战斗状态不变', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 500, 0, 100), [
+            basicAttack('pa', 1000),
+            { id: 'manual', name: '手动', manual: true, energyCost: 0, cooldownTicks: 0, target: 'currentTarget',
+              effects: [{ type: 'damage', power: 100 }] },
+        ]);
+        const foe = makeUnit('foe', 'enemy', 0, '乙', makeStats(300, 0, 0, 100), []);
+        const session = battleEngine.createSession(makeInit([hero], [foe], 11, 60));
+        while (!session.over) {
+            session.advance(1);
+        }
+        expect(session.over).toBe(true);
+        const before = JSON.stringify(session.view());
+        const result = session.command({ uid: 'hero', skillId: 'manual' });
+        expect(result.ok).toBe(false);
+        expect(result.ok === false ? result.reason : '').toBe('over');
+        expect(JSON.stringify(session.view())).toBe(before);
+    });
+
+    it('【A10】damage.amount 是伤害总量，overkill 是其中超出剩余生命的部分', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 500, 0, 100), [basicAttack('pa', 1000)]);
+        const foe = makeUnit('foe', 'enemy', 0, '乙', makeStats(300, 0, 0, 100), []);
+        const session = battleEngine.createSession(makeInit([hero], [foe], 12, 60));
+        const events: BattleEvent[] = [];
+        while (!session.over) {
+            for (const event of session.advance(1)) {
+                events.push(event);
+            }
+        }
+        const hit = events.find((e) => e.type === 'damage')!;
+        const data = hit.data as Record<string, number>;
+        expect(data.amount).toBe(500);
+        expect(data.overkill).toBe(200);
+        expect(data.hpAfter).toBe(0);
+    });
+
+    it('【A11】能量常量与契约一致：造成伤害 +100，承受命中 +60', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 1000)]);
+        const session = battleEngine.createSession(makeInit([hero], [dummy()], 13, 60));
+        session.advance(1);
+        const view = session.view();
+        const heroView = view.units.find((u) => u.uid === 'hero')!;
+        const foeView = view.units.find((u) => u.uid === 'foe')!;
+        expect(heroView.energy).toBe(100);
+        expect(foeView.energy).toBe(60);
+    });
+    it('【A12】session.summary 返回副本，外部改动不污染会话', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 500, 0, 100), [basicAttack('pa', 1000)]);
+        const foe = makeUnit('foe', 'enemy', 0, '乙', makeStats(300, 0, 0, 100), []);
+        const session = battleEngine.createSession(makeInit([hero], [foe], 14, 60));
+        while (!session.over) {
+            session.advance(1);
+        }
+        const first = session.summary!;
+        first.outcome = 'lose';
+        first.checksum = 0;
+        const second = session.summary!;
+        expect(second.outcome).toBe('win');
+        expect(second.checksum).not.toBe(0);
+    });
+
+    it('【A13】start 事件回显的 seed 与 tickRate 都是整数', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 100, 0, 100), [basicAttack('pa', 100)]);
+        const init = makeInit([hero], [dummy()], 15, 60);
+        init.seed = 15.75;
+        init.tickRate = 29.5;
+        const session = battleEngine.createSession(init);
+        const events = session.advance(1);
+        const start = events.find((e) => e.type === 'start')!;
+        const data = start.data as Record<string, number>;
+        expect(Number.isInteger(data.seed)).toBe(true);
+        expect(Number.isInteger(data.tickRate)).toBe(true);
+        expect(data.seed).toBe(15);
+        expect(data.tickRate).toBe(29);
+    });
+
+    it('【A14】被拒绝的指令不进校验和：交互会话与无指令结算同一校验和', () => {
+        const hero = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 200, 0, 100), [
+            basicAttack('pa', 600),
+            { id: 'costly', name: '贵', manual: true, energyCost: 900, cooldownTicks: 30, target: 'currentTarget',
+              effects: [{ type: 'damage', power: 400 }] },
+        ]);
+        const init = makeInit([hero], [dummy()], 16, 120);
+        const session = battleEngine.createSession(init);
+        session.advance(1);
+        const rejected = session.command({ uid: 'hero', skillId: 'costly' });
+        expect(rejected.ok).toBe(false);
+        expect(rejected.ok === false ? rejected.reason : '').toBe('energy');
+        while (!session.over) {
+            session.advance(1);
+        }
+        const plain = battleEngine.simulate(init);
+        expect(session.summary!.checksum).toBe(plain.summary.checksum);
+        expect(session.summary!.outcome).toBe(plain.summary.outcome);
+    });
+
+    it('【A15】dot 不能指定到自己人；施法者被反弹打死后多段攻击不再继续', () => {
+        const caster = makeUnit('hero', 'ally', 0, '甲', makeStats(5000, 200, 0, 100), [
+            basicAttack('pa', 0),
+            { id: 'poison', name: '毒', manual: true, energyCost: 0, cooldownTicks: 0, target: 'currentTarget',
+              effects: [{ type: 'dot', power: 300, durationTicks: 60 }] },
+        ]);
+        const ally = makeUnit('mate', 'ally', 1, '乙', makeStats(5000, 100, 0, 100), [basicAttack('pa', 0)]);
+        const foe = makeUnit('foe', 'enemy', 0, '丙', makeStats(5000, 100, 0, 100), [basicAttack('pa', 0)]);
+        const session = battleEngine.createSession(makeInit([caster, ally], [foe], 17, 60));
+        const wrong = session.command({ uid: 'hero', skillId: 'poison', targetUids: ['mate'] });
+        expect(wrong.ok).toBe(false);
+        expect(wrong.ok === false ? wrong.reason : '').toBe('target');
+
+        const striker = makeUnit('striker', 'ally', 0, '甲', makeStats(100, 100, 0, 100), [
+            { id: 'combo', name: '连击', manual: false, auto: 'basicAttack', target: 'currentTarget', intervalTicks: 30,
+              effects: [{ type: 'multiHit', power: 1000, hits: 3 }] },
+        ]);
+        const mirror = makeUnit('mirror', 'enemy', 0, '乙', makeStats(5000, 0, 0, 100), [
+            { id: 'fan', name: '反弹', manual: false, auto: 'autoCast', priority: 10, target: 'self',
+              intervalTicks: 30, autoEnergyThreshold: 0, cooldownTicks: 0,
+              effects: [{ type: 'reflect', value: 1000, durationTicks: 120, target: 'self' }] },
+        ]);
+        const duel = battleEngine.createSession(makeInit([striker], [mirror], 18, 60));
+        const events: BattleEvent[] = [];
+        while (!duel.over) {
+            for (const event of duel.advance(1)) {
+                events.push(event);
+            }
+        }
+        // 施法者被反弹打死后，剩下的段数不再落地
+
+        expect(damageOf(events, 'attack', 'combo').length).toBe(1);
+    });
+});
+

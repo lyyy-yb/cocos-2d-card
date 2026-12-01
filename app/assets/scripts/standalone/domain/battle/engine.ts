@@ -66,6 +66,8 @@ function hasEnemyEffect(skill: BattleSkillSpec): boolean {
             case 'multiHit':
             case 'defDown':
             case 'delayDamage':
+            // A15：dot 是减益，和减防一样只能挂到敌人身上
+            case 'dot':
                 return true;
             default:
                 break;
@@ -79,9 +81,29 @@ function rejectCommand(rt: BattleRuntime, uid: string, skillId: string, reason: 
     return { ok: false, reason };
 }
 
+/** 指令目标去重。同一 tick 内相同目标只结算一次。 */
+function dedupeUids(uids: readonly string[]): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const uid of uids) {
+        if (seen.has(uid)) {
+            continue;
+        }
+        seen.add(uid);
+        out.push(uid);
+    }
+    return out;
+}
+
+/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按存活数再判一次。 */
+function battleDecided(rt: BattleRuntime): boolean {
+    return rt.allies.every((u) => !u.alive) || rt.enemies.every((u) => !u.alive);
+}
+
 /** 结算一条手动指令。被拒时不改变任何战斗状态。 */
 export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandResult {
-    if (rt.over) {
+    // A9：胜负已定就不再接受指令
+    if (rt.over || battleDecided(rt)) {
         return { ok: false, reason: 'over' };
     }
     const unit = rt.byUid.get(cmd.uid);
@@ -109,7 +131,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
     if (rt.tick < readyTick) {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'cooldown');
     }
-    const explicit = cmd.targetUids && cmd.targetUids.length > 0 ? cmd.targetUids : null;
+    const explicit = cmd.targetUids && cmd.targetUids.length > 0 ? dedupeUids(cmd.targetUids) : null;
     if (explicit) {
         const enemyFacing = hasEnemyEffect(skill);
         for (const uid of explicit) {
@@ -430,7 +452,8 @@ export class BattleSessionImpl {
     }
 
     get summary(): BattleSummary | null {
-        return this.rt.summary;
+        // A12：返回副本，外部改动不能污染会话内部状态
+        return this.rt.summary ? { ...this.rt.summary } : null;
     }
 
     advance(ticks: number): BattleEvent[] {

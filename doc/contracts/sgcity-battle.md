@@ -176,8 +176,8 @@ Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表
 ## 5. 能量规则
 
 - 能量 0~1000，夹紧不溢出。
-- 每结算一条伤害实例，施法者 +60（ENERGY_ON_DEAL_DAMAGE）。多段攻击按段数累加。
-- 每被命中一次，受击者 +40（ENERGY_ON_TAKE_DAMAGE），同一动作内只算一次。
+- 每结算一条伤害实例，施法者 +100（ENERGY_ON_DEAL_DAMAGE）。多段攻击按段数累加。
+- 每被命中一次，受击者 +60（ENERGY_ON_TAKE_DAMAGE），同一动作内只算一次。
 - 技能释放本身不额外给能量（可用 energyRefund 效果补）。
 - 手动技释放时扣掉 energyCost；扣完仍保持 0..1000。
 - 自动技（autoCast）只有能量 ≥ autoEnergyThreshold 才自动释放。
@@ -248,9 +248,17 @@ effectiveInterval = clamp(floor(intervalTicks * 100 / max(1, spd)), 1, maxTicks)
 
 damage.data.kind 取值：attack（普攻）、skill（技能）、dot（持续伤害）、reflect（反弹）、delay（延迟伤害）。source 为施法者 uid；施法者已死且无法归属时为 null。
 
+damage.data.amount 是本次造成的伤害总量（已扣护盾，含超出目标剩余生命的部分），overkill 是其中超出目标剩余生命的部分，hpAfter = max(0, 命中前生命 − amount)。反弹按伤害总量计算，不按剩余生命截断，所以致死一击也能反弹出可观的伤害。
+
 state.data.state 取值：defDown、atkUp、defUp、dot、hot、reflect、shield。action 取 apply 或 expire。护盾的施加走 shield 事件，过期走 state 事件（state = shield，action = expire）。
 
 energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、refund（效果返还）、cost（手动技消耗）。
+
+事件顺序上的三条硬约定：
+
+- death 紧跟在造成它的 damage 之后，中间不夹能量事件；被这一击打死的单位不再从这一击获得受击能量。
+- rejected 只是界面反馈：它进事件流供界面抖按钮，但**不计入校验和**。玩家点过一次不可用的技能，不能让这场战斗的校验和变掉。
+- 同一 tick 内多个相同目标只结算一次：指令里的 targetUids 有重复时按去重后的集合处理。
 
 ## 9. 校验和
 
@@ -268,8 +276,8 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 |---|---|---|
 | TICK_RATE | 30 | 默认每秒逻辑帧数 |
 | ENERGY_MAX / ENERGY_MIN | 1000 / 0 | 能量夹紧区间 |
-| ENERGY_ON_DEAL_DAMAGE | 60 | 每条伤害实例给施法者的能量 |
-| ENERGY_ON_TAKE_DAMAGE | 40 | 每次被命中给受击者的能量 |
+| ENERGY_ON_DEAL_DAMAGE | 100 | 每条伤害实例给施法者的能量 |
+| ENERGY_ON_TAKE_DAMAGE | 60 | 每次被命中给受击者的能量 |
 | DEF_MAX | 800 | 减免点上限（80%） |
 | DEF_MIN | 0 | 减免点下限 |
 | BASIC_ATTACK_INTERVAL | 30 | 普攻默认间隔（tick） |
@@ -300,7 +308,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 - 战斗结束后 advance 返回空数组，summary 可读。
 - 手动指令：玩家点技能后调 session.command({ uid, skillId, targetUids })，返回 ok 或 reason。reason 直接对应 CommandRejection，可直接映射成提示文案。
 - 被拒的指令会产生一条 rejected 事件，包含 uid、skillId、reason。播放层可据此抖一下按钮，但不要重复弹提示。
-- 战斗已经结束（over 为真）时再下发指令，返回 reason = over 且不发事件：事件流已经封口。
+- 战斗已经结束（over 为真）或胜负已定（一方全灭）时再下发指令，返回 reason = over 且不发事件：事件流已经封口。
 - 命令是在当前 tick 生效的：session.tick 是下一个要执行的 tick 序号。战斗开始的 tick 是 0，第一次 advance(1) 执行 tick 0。
 - view() 每帧读：units 里的 hp、maxHp、energy、alive、states 可直接绑 HUD。states 是状态标签数组，只做展示。
 - 死亡事件在 damage 之后立刻发出，播放层可以在 death 时播死亡表现，不必等 end。
@@ -312,5 +320,6 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 | # | 日期 | 内容 |
 |---|---|---|
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
+| 4 | 2026-12-01 | sg2a-2 次要项（集成评审 A7~A15）：A7 death 紧跟 damage，濒死单位不再从致死一击拿受击能量；A8 指令目标去重；A9 胜负已定后指令被拒；A10 修正 damage.amount 的注释口径（行为不变，amount 是伤害总量、含溢出）；A11 能量常量与契约对齐为 100 / 60（取代码实际值，理由见第 5 节）；A12 session.summary 返回副本；A13 seed 与 tickRate 归一到整数，start 事件不回显浮点；A14 rejected 只作界面反馈，不进校验和；A15 dot 属于敌方向效果，且施法者被反弹打死后多段攻击不再继续。 |
 | 3 | 2026-12-01 | sg2a-1 重要修复（集成评审 A1~A6）：A1 dot/hot 的 stack 模式叠加每跳伤害；A2 普攻的伤害事件 kind 为 attack（技能才是 skill）；A3 护盾被打空后清空过期时间，之后再上盾按新盾时长过期；A4 chargeStart 公告的 releaseTick 与实际释放 tick 一致；A5 致死一击同样触发反弹；A6 打断后蓄力技至少再冷却 30 tick，打断买得到停顿。 |
 | 2 | 2026-12-01 | sg1a-2 实现期修正：阶段检查从 T0 移到 T5（末尾），保证播放层即时结算与无头时间线结算的事件流一致；阶段只约束自动技，手动技不受阶段限制；energy.reason 增加 cost；dot 效果增加 stack；护盾过期走 state 事件（state = shield）；指令目标校验补上存活与阵营要求；**目标规则一律以施法者为参照**（实现期按绝对阵营解析会让 Boss 普攻打到自己身上）。 |

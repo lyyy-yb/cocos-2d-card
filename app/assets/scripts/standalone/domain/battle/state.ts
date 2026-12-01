@@ -175,9 +175,10 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
     }
     return {
         init,
-        tickRate: init.tickRate && init.tickRate > 0 ? init.tickRate : TICK_RATE,
+        // A13：seed 与 tickRate 归一到整数，start 事件不能回显浮点
+        tickRate: init.tickRate && init.tickRate > 0 ? Math.max(1, Math.floor(init.tickRate)) : TICK_RATE,
         maxTicks: init.maxTicks,
-        seed: init.seed,
+        seed: Number.isFinite(init.seed) ? Math.trunc(init.seed) : 0,
         rng: new DeterministicRandom(init.seed),
         units,
         byUid,
