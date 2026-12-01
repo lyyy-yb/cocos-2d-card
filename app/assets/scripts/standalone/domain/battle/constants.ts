@@ -1,0 +1,37 @@
+/**
+ * 战斗引擎常量。内容线不提供这些值，但配数值时要知道它们。
+ * 口径见 doc/contracts/sgcity-battle.md 第 10 节。
+ */
+
+/** 默认每秒逻辑帧数 */
+export const TICK_RATE = 30;
+
+/** 能量夹紧区间（千分比刻度） */
+export const ENERGY_MAX = 1000;
+export const ENERGY_MIN = 0;
+
+/** 每结算一条伤害实例，施法者获得的能量 */
+export const ENERGY_ON_DEAL_DAMAGE = 100;
+
+/** 每次被命中，受击者获得的能量。同一动作内只算一次 */
+export const ENERGY_ON_TAKE_DAMAGE = 60;
+
+/** 防御减免点区间（千分比）。100 = 减免 10% */
+export const DEF_MAX = 800;
+export const DEF_MIN = 0;
+
+/** 普攻默认间隔（tick） */
+export const BASIC_ATTACK_INTERVAL = 30;
+
+/** 持续效果默认跳数间隔（tick） */
+export const DEFAULT_STATE_INTERVAL = 30;
+
+/** 速度基准值：行动间隔 = floor(intervalTicks * ACTION_SPEED_BASE / spd) */
+export const ACTION_SPEED_BASE = 100;
+
+/** 缺省目标规则 */
+export const DEFAULT_TARGET_RULE = 'frontEnemy';
+
+/** 校验和算法的常量（FNV-1a 32 位变体，按 UTF-16 码元混入） */
+export const FNV_OFFSET_BASIS = 0x811c9dc5;
+export const FNV_PRIME = 0x01000193;

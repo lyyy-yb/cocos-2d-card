@@ -150,6 +150,8 @@ export interface BattleDotEffect extends BattleEffectBase {
     durationTicks: number;
     /** 跳数间隔，缺省 30 */
     intervalTicks?: number;
+    /** 叠加策略，缺省 replace */
+    stack?: BattleStackMode;
 }
 
 /** 能量返还。value 是千分比刻度的能量值。 */
@@ -422,7 +424,7 @@ export interface BattleEnergyEventData {
     target: string;
     amount: number;
     energyAfter: number;
-    reason: 'deal' | 'take' | 'refund';
+    reason: 'deal' | 'take' | 'refund' | 'cost';
 }
 
 export interface BattleDeathEventData {

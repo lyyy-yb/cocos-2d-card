@@ -1,0 +1,532 @@
+/**
+ * 效果结算。所有数值都是整数，不产生浮点。
+ */
+import type {
+    BattleDamageEventData,
+    BattleEffectSpec,
+    BattleEvent,
+    BattleEventData,
+    BattleEventType,
+    BattleHealEventData,
+    BattleShieldEventData,
+    BattleStackMode,
+} from '../../contract/battle';
+import {
+    DEFAULT_STATE_INTERVAL,
+    ENERGY_ON_DEAL_DAMAGE,
+    ENERGY_ON_TAKE_DAMAGE,
+} from './constants';
+import {
+    BattleRuntime,
+    RuntimeState,
+    RuntimeStateKind,
+    UnitRuntime,
+    clampEnergy,
+    currentAtk,
+    currentDef,
+} from './state';
+import { isCrossRule, resolveByRule } from './target';
+
+/** 一次行动的上下文：受击能量只发一次，击杀标记给 onKillOnly 用。 */
+export interface EffectContext {
+    /** 本次行动已经发过受击能量的目标 */
+    tookEnergy: Set<string>;
+    /** 本次行动是否杀死了敌方单位 */
+    killedEnemy: boolean;
+}
+
+export function createEffectContext(): EffectContext {
+    return { tookEnergy: new Set<string>(), killedEnemy: false };
+}
+
+export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: BattleEventData): void {
+    const event: BattleEvent = { tick: rt.tick, type, data };
+    rt.events.push(event);
+    rt.hash.push(event);
+}
+
+function hpPermille(unit: UnitRuntime): number {
+    return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
+}
+
+/** 能量变化。夹紧后没有变化就不发事件。 */
+export function gainEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number, reason: 'deal' | 'take' | 'refund'): void {
+    if (!unit.alive) {
+        return;
+    }
+    const before = unit.energy;
+    unit.energy = clampEnergy(unit.energy + amount);
+    const delta = unit.energy - before;
+    if (delta === 0) {
+        return;
+    }
+    pushEvent(rt, 'energy', { target: unit.uid, amount: delta, energyAfter: unit.energy, reason });
+}
+
+/** 扣除能量并发事件。手动技消耗用。 */
+export function spendEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number): void {
+    const before = unit.energy;
+    unit.energy = clampEnergy(unit.energy - amount);
+    const delta = unit.energy - before;
+    if (delta === 0) {
+        return;
+    }
+    pushEvent(rt, 'energy', { target: unit.uid, amount: delta, energyAfter: unit.energy, reason: 'cost' });
+}
+
+/** 减免后的伤害。def 是减免点，夹在 0~800，所以结果不会为负。 */
+export function mitigate(target: UnitRuntime, raw: number): number {
+    if (raw <= 0) {
+        return 0;
+    }
+    return Math.floor((raw * (1000 - currentDef(target))) / 1000);
+}
+
+/** 单位死亡。死亡后不再被选为目标，蓄力与状态一并清除。 */
+export function killUnit(rt: BattleRuntime, target: UnitRuntime, killer: UnitRuntime | null): void {
+    if (!target.alive) {
+        return;
+    }
+    target.alive = false;
+    target.hp = 0;
+    target.shield = 0;
+    target.shieldExpireTick = -1;
+    target.charge = null;
+    target.states = [];
+    pushEvent(rt, 'death', { target: target.uid, side: target.side, killer: killer ? killer.uid : null });
+}
+
+/** 结算一次伤害。ctx 为空表示不是行动产生的伤害（跳伤、延迟、反弹），不发受击能量。 */
+export function dealDamage(
+    rt: BattleRuntime,
+    source: UnitRuntime | null,
+    target: UnitRuntime,
+    raw: number,
+    kind: 'attack' | 'skill' | 'dot' | 'reflect' | 'delay',
+    skillId: string | null,
+    ctx: EffectContext | null,
+    allowReflect: boolean = true,
+): void {
+    if (!target.alive || raw <= 0) {
+        return;
+    }
+    let remaining = raw;
+    let absorbed = 0;
+    if (target.shield > 0) {
+        absorbed = Math.min(target.shield, remaining);
+        target.shield -= absorbed;
+        remaining -= absorbed;
+    }
+    const overkill = Math.max(0, remaining - target.hp);
+    target.hp = Math.max(0, target.hp - remaining);
+    const data: BattleDamageEventData = {
+        source: source ? source.uid : null,
+        target: target.uid,
+        amount: remaining,
+        shieldAbsorbed: absorbed,
+        hpAfter: target.hp,
+        overkill,
+        kind,
+    };
+    if (skillId) {
+        data.skillId = skillId;
+    }
+    pushEvent(rt, 'damage', data);
+    if (source && kind !== 'reflect') {
+        gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
+    }
+    if (ctx && (kind === 'attack' || kind === 'skill') && !ctx.tookEnergy.has(target.uid)) {
+        ctx.tookEnergy.add(target.uid);
+        gainEnergy(rt, target, ENERGY_ON_TAKE_DAMAGE, 'take');
+    }
+    if (target.hp <= 0) {
+        if (source && source.side !== target.side && ctx) {
+            ctx.killedEnemy = true;
+        }
+        killUnit(rt, target, source);
+    }
+    if (allowReflect && source && source.alive && source.side !== target.side) {
+        for (const state of target.states) {
+            if (state.kind !== 'reflect') {
+                continue;
+            }
+            const reflectRaw = Math.floor((raw * state.value) / 1000);
+            if (reflectRaw > 0) {
+                dealDamage(rt, target, source, reflectRaw, 'reflect', null, ctx, false);
+            }
+        }
+    }
+}
+
+/** 治疗。不超上限。 */
+export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: UnitRuntime, amount: number): void {
+    if (!target.alive || amount <= 0) {
+        return;
+    }
+    const room = target.maxHp - target.hp;
+    const actual = Math.min(amount, room);
+    if (actual <= 0) {
+        return;
+    }
+    target.hp += actual;
+    const data: BattleHealEventData = {
+        source: source ? source.uid : null,
+        target: target.uid,
+        amount: actual,
+        hpAfter: target.hp,
+    };
+    pushEvent(rt, 'heal', data);
+}
+
+/** 护盾。叠加不清零，取较晚的到期时间。 */
+export function applyShield(rt: BattleRuntime, source: UnitRuntime | null, target: UnitRuntime, amount: number, durationTicks: number): void {
+    if (!target.alive || amount <= 0) {
+        return;
+    }
+    target.shield += amount;
+    const expire = rt.tick + durationTicks;
+    if (expire > target.shieldExpireTick) {
+        target.shieldExpireTick = expire;
+    }
+    const data: BattleShieldEventData = {
+        source: source ? source.uid : null,
+        target: target.uid,
+        amount,
+        shieldAfter: target.shield,
+    };
+    pushEvent(rt, 'shield', data);
+}
+
+/** 移除一个状态并发过期事件。 */
+export function removeState(rt: BattleRuntime, target: UnitRuntime, state: RuntimeState): void {
+    const index = target.states.indexOf(state);
+    if (index < 0) {
+        return;
+    }
+    target.states.splice(index, 1);
+    pushEvent(rt, 'state', {
+        target: target.uid,
+        state: state.kind,
+        action: 'expire',
+        value: state.value,
+        durationTicks: state.remaining,
+        source: state.source,
+    });
+}
+
+export interface StateOptions {
+    stack?: BattleStackMode;
+    perTick?: number;
+    interval?: number;
+    polarity: 'buff' | 'debuff';
+}
+
+/** 挂一个状态。叠加策略由内容表决定。 */
+export function applyState(
+    rt: BattleRuntime,
+    source: UnitRuntime | null,
+    target: UnitRuntime,
+    kind: RuntimeStateKind,
+    value: number,
+    durationTicks: number,
+    options: StateOptions,
+): void {
+    if (!target.alive) {
+        return;
+    }
+    const stack: BattleStackMode = options.stack ?? 'replace';
+    const existing = target.states.find((s) => s.kind === kind);
+    if (existing) {
+        if (stack === 'max') {
+            if (existing.value >= value) {
+                return;
+            }
+        } else if (stack === 'stack') {
+            existing.value += value;
+            existing.remaining = durationTicks;
+            existing.expireTick = rt.tick + durationTicks;
+            pushEvent(rt, 'state', {
+                target: target.uid,
+                state: kind,
+                action: 'apply',
+                value: existing.value,
+                durationTicks,
+                source: source ? source.uid : null,
+            });
+            return;
+        }
+        removeState(rt, target, existing);
+    }
+    const state: RuntimeState = {
+        kind,
+        value,
+        perTick: options.perTick ?? 0,
+        interval: options.interval ?? DEFAULT_STATE_INTERVAL,
+        nextTick: rt.tick + (options.interval ?? DEFAULT_STATE_INTERVAL),
+        remaining: durationTicks,
+        expireTick: rt.tick + durationTicks,
+        source: source ? source.uid : null,
+        polarity: options.polarity,
+    };
+    target.states.push(state);
+    pushEvent(rt, 'state', {
+        target: target.uid,
+        state: kind,
+        action: 'apply',
+        value,
+        durationTicks,
+        source: source ? source.uid : null,
+    });
+}
+
+/** 条件判定。条件不满足时效果静默跳过。 */
+function conditionOk(rt: BattleRuntime, actor: UnitRuntime, effect: BattleEffectSpec, target: UnitRuntime | undefined): boolean {
+    const cond = effect.when;
+    if (!cond) {
+        return true;
+    }
+    switch (cond.kind) {
+        case 'always':
+            return true;
+        case 'casterHpBelow':
+            return hpPermille(actor) < cond.permille;
+        case 'casterHpAtLeast':
+            return hpPermille(actor) >= cond.permille;
+        case 'targetHpBelow':
+            return target ? hpPermille(target) < cond.permille : false;
+        case 'targetHpAtLeast':
+            return target ? hpPermille(target) >= cond.permille : false;
+        case 'targetIsCharging':
+            return target ? target.charge !== null : false;
+        case 'targetIsBoss':
+            return target ? target.isBoss : false;
+        case 'selfIsTarget':
+            return target === actor;
+        default:
+            return true;
+    }
+}
+
+/** 效果的目标集合。跨集合规则单独解析，其余继承技能目标集合。 */
+function resolveEffectTargets(rt: BattleRuntime, actor: UnitRuntime, effect: BattleEffectSpec, skillTargets: readonly UnitRuntime[]): UnitRuntime[] {
+    const rule = effect.target;
+    if (!rule) {
+        if (effect.type === 'energyRefund' || effect.type === 'reflect') {
+            return actor.alive ? [actor] : [];
+        }
+        return skillTargets.slice();
+    }
+    if (isCrossRule(rule)) {
+        return resolveByRule(rt, actor, rule);
+    }
+    return skillTargets.slice();
+}
+
+/** 结算一个技能的效果列表。效果按数组顺序结算。 */
+export function applyEffects(
+    rt: BattleRuntime,
+    actor: UnitRuntime,
+    effects: readonly BattleEffectSpec[],
+    skillTargets: readonly UnitRuntime[],
+    skillId: string | null,
+    ctx: EffectContext,
+): void {
+    for (const effect of effects) {
+        applyEffect(rt, actor, effect, skillTargets, skillId, ctx);
+    }
+}
+
+function applyEffect(
+    rt: BattleRuntime,
+    actor: UnitRuntime,
+    effect: BattleEffectSpec,
+    skillTargets: readonly UnitRuntime[],
+    skillId: string | null,
+    ctx: EffectContext,
+): void {
+    const targets = resolveEffectTargets(rt, actor, effect, skillTargets);
+    const atk = currentAtk(actor);
+    switch (effect.type) {
+        case 'damage':
+        case 'aoeDamage': {
+            const raw = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                dealDamage(rt, actor, target, mitigate(target, raw), 'skill', skillId, ctx);
+            }
+            break;
+        }
+        case 'multiHit': {
+            const raw = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
+            const hits = effect.hits > 0 ? effect.hits : 1;
+            for (const target of targets) {
+                for (let i = 0; i < hits; i++) {
+                    if (!target.alive) {
+                        break;
+                    }
+                    if (!conditionOk(rt, actor, effect, target)) {
+                        break;
+                    }
+                    dealDamage(rt, actor, target, mitigate(target, raw), 'skill', skillId, ctx);
+                }
+            }
+            break;
+        }
+        case 'heal': {
+            const amount = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                healUnit(rt, actor, target, amount);
+            }
+            break;
+        }
+        case 'hot': {
+            const perTick = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'hot', perTick, effect.durationTicks, {
+                    perTick,
+                    interval: effect.intervalTicks ?? DEFAULT_STATE_INTERVAL,
+                    polarity: 'buff',
+                });
+            }
+            break;
+        }
+        case 'shield': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                const amount = Math.floor((target.maxHp * effect.power) / 1000) + (effect.flat ?? 0);
+                applyShield(rt, actor, target, amount, effect.durationTicks);
+            }
+            break;
+        }
+        case 'defDown': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'defDown', effect.value, effect.durationTicks, {
+                    stack: effect.stack,
+                    polarity: 'debuff',
+                });
+            }
+            break;
+        }
+        case 'buff': {
+            const kind: RuntimeStateKind = effect.stat === 'atk' ? 'atkUp' : 'defUp';
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, kind, effect.value, effect.durationTicks, {
+                    stack: effect.stack,
+                    polarity: 'buff',
+                });
+            }
+            break;
+        }
+        case 'dot': {
+            const perTick = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'dot', perTick, effect.durationTicks, {
+                    perTick,
+                    interval: effect.intervalTicks ?? DEFAULT_STATE_INTERVAL,
+                    stack: effect.stack,
+                    polarity: 'debuff',
+                });
+            }
+            break;
+        }
+        case 'energyRefund': {
+            if (effect.onKillOnly && !ctx.killedEnemy) {
+                break;
+            }
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                gainEnergy(rt, target, effect.value, 'refund');
+            }
+            break;
+        }
+        case 'interruptCharge': {
+            for (const target of targets) {
+                if (!target.alive || !target.charge || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                if (effect.bossOnly && !target.isBoss) {
+                    continue;
+                }
+                const chargeSkillId = target.charge.skillId;
+                target.charge = null;
+                pushEvent(rt, 'chargeInterrupt', {
+                    actor: actor.uid,
+                    target: target.uid,
+                    skillId: chargeSkillId,
+                    bySkillId: skillId ?? '',
+                });
+            }
+            break;
+        }
+        case 'delayDamage': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                rt.pendingDelays.push({
+                    dueTick: rt.tick + effect.delayTicks,
+                    sourceUid: actor.uid,
+                    sourceAtk: atk,
+                    power: effect.power,
+                    flat: effect.flat ?? 0,
+                    targetUid: target.uid,
+                    skillId,
+                    bonus: effect.vsChargingBonus ?? 0,
+                });
+            }
+            break;
+        }
+        case 'dispel': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                const limit = effect.count === undefined ? target.states.length : effect.count;
+                let removed = 0;
+                for (const state of target.states.slice()) {
+                    if (removed >= limit) {
+                        break;
+                    }
+                    if (state.polarity !== 'debuff') {
+                        continue;
+                    }
+                    removeState(rt, target, state);
+                    removed++;
+                }
+            }
+            break;
+        }
+        case 'reflect': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'reflect', effect.value, effect.durationTicks, { polarity: 'buff' });
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}

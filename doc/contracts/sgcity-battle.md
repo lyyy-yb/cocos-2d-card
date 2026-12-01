@@ -37,17 +37,19 @@
 
 目标规则同时用在两个地方：技能级（自动技自己选目标）和效果级（效果在技能目标集合内再选）。
 
+**目标规则一律以施法者为参照**：「敌方」指施法者的敌对阵营，「我方」指施法者的同阵营。所以我方单位的 frontEnemy 是敌方前排，Boss 的 frontEnemy 是我方前排；**Boss 打玩家全队用 allEnemies**，allAllies 对 Boss 来说指的是它自己那边。这条是硬约束：实现期按绝对阵营解析过一次，结果是 Boss 的普攻打到自己身上。
+
 | 规则 | 方向 | 语义 |
 |---|---|---|
-| currentTarget | 敌方 | 本方「当前目标」指针指向的敌人。指针无效时退回 frontEnemy |
-| frontEnemy | 敌方 | 敌方存活单位里 slot 最小的（同 slot 按 uid 升序） |
-| lowestHpEnemy | 敌方 | 敌方存活单位里生命百分比最低的（并列按 uid 升序） |
-| backEnemy | 敌方 | 敌方存活单位里 slot 最大的（同 slot 按 uid 升序） |
-| randomEnemy | 敌方 | 敌方存活单位里用引擎随机数挑一个（消耗引擎 RNG） |
-| lowestHpAlly | 友方 | 我方存活单位里生命百分比最低的 |
-| allAllies | 友方 | 我方全部存活单位，含施法者 |
-| allEnemies | 敌方 | 敌方全部存活单位 |
-| self | 友方 | 施法者本人（施法者已死亡时该效果结算失败） |
+| currentTarget | 施法者的敌方 | 本方「当前目标」指针指向的敌人。指针无效时退回 frontEnemy |
+| frontEnemy | 施法者的敌方 | 敌对阵营存活单位里 slot 最小的（同 slot 按 uid 升序） |
+| lowestHpEnemy | 施法者的敌方 | 敌对阵营存活单位里生命百分比最低的（并列按 uid 升序） |
+| backEnemy | 施法者的敌方 | 敌对阵营存活单位里 slot 最大的（同 slot 按 uid 升序） |
+| randomEnemy | 施法者的敌方 | 敌对阵营存活单位里用引擎随机数挑一个（消耗引擎 RNG） |
+| lowestHpAlly | 施法者的同阵营 | 同阵营存活单位里生命百分比最低的 |
+| allAllies | 施法者的同阵营 | 同阵营全部存活单位，含施法者 |
+| allEnemies | 施法者的敌方 | 敌对阵营全部存活单位 |
+| self | 施法者 | 施法者本人（施法者已死亡时该效果结算失败） |
 
 「当前目标」是本方共享的一个指针：每次为某个敌方单位选定目标时，指针更新为该单位。双方各有一个指针。猛将与谋士的自动行为是「攻击当前目标」，靠它实现跨单位的集火。
 
@@ -56,7 +58,8 @@
 - 效果的 target 缺省时，作用于技能本次选出的目标集合；
 - 效果的 target 是 allAllies、allEnemies、self、lowestHpAlly 时，重新按该规则解析，跨出技能目标集合；
 - 效果的 target 是敌方向规则时，作用于技能目标集合（技能已按该规则选过）；
-- 手动技可以用指令的 targetUids 覆盖技能目标集合。命令给出的 uid 必须全部是存活且属于正确一方的单位，否则整条指令被拒（reason = target），不部分执行。
+- 手动技可以用指令的 targetUids 覆盖技能目标集合。命令给出的 uid 必须全部存在且存活，否则整条指令被拒（reason = target），不部分执行。
+- 技能含敌方向效果（damage、aoeDamage、multiHit、defDown、delayDamage）时，指令目标还必须在敌方；否则目标可以在任意一方。
 
 ### 2.3 六职业线的自动行为
 
@@ -81,7 +84,7 @@
 |---|---|---|
 | auto | basicAttack / autoCast | 自动技的触发方式。manual = true 时忽略 |
 | target | BattleTargetRule | 自动技的选目标规则。手动技可被指令覆盖 |
-| intervalTicks | number | 行动间隔（tick）。basicAttack 缺省 30，即每秒一次 |
+| intervalTicks | number | 行动间隔（tick）。basicAttack 缺省 30，即每秒一次。单位的行动节拍取普攻技能的值，autoCast 技能与普攻共用同一节拍 |
 | autoEnergyThreshold | number | 自动技的能量门槛（千分比）。autoCast 缺省 0 |
 | priority | number | 同一 tick 内多个自动技就绪时的优先级，大者先放。缺省 0 |
 | phase | number | 所属阶段，从 1 开始。缺省表示任何阶段都可用 |
@@ -158,8 +161,9 @@ Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表
 ### 4.2 阶段切换（phase）
 
 - phaseTable 按 index 升序声明，每项给 hpPermille 阈值。单位起始阶段为 1。
-- 每 tick 的第 0 步按当前生命千分比检查：生命 ≤ 下一阶段阈值时切阶段，发 phase，data 带 from、to、hpPermille。
-- 技能用 phase 字段声明自己属于哪个阶段；只有当前阶段等于技能 phase 时该技能才可用。
+- 每 tick 的第 5 步（tick 末尾）按当前生命千分比检查：生命 ≤ 下一阶段阈值时切阶段，发 phase，data 带 from、to、hpPermille。切换在下一 tick 生效。
+- 技能用 phase 字段声明自己属于哪个阶段；当前阶段等于技能 phase 时该自动技才可用。
+- 阶段只约束自动技。手动技不受阶段限制：CommandRejection 的取值是冻结枚举，不能为了阶段新增拒绝原因。
 - 阶段只前进不后退。
 
 ### 4.3 范围攻击与预警
@@ -188,13 +192,15 @@ Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表
 
 | 步 | 名称 | 内容 |
 |---|---|---|
-| T0 | 阶段检查 | 按本 tick 开始时的生命千分比检查阶段切换，发 phase |
-| T1 | 手动指令 | 按到达顺序逐条结算手动指令。被拒的发 rejected 事件，不改状态 |
-| T2 | 蓄力推进 | 各单位蓄力倒计时减一；归零则释放（发 chargeRelease 后结算效果） |
-| T3 | 到期结算 | 持续伤害跳数、持续治疗跳数、延迟伤害到期 |
-| T4 | 行动阶段 | 存活单位按 spd 降序、uid 升序逐个行动 |
-| T5 | 状态过期 | 移除本 tick 到期的护盾、增益、减防、持续效果，发 state（expire） |
+| T0 | 手动指令 | 按到达顺序逐条结算手动指令。被拒的发 rejected 事件，不改状态 |
+| T1 | 蓄力推进 | 各单位蓄力倒计时减一；归零则释放（发 chargeRelease 后结算效果） |
+| T2 | 到期结算 | 持续伤害跳数、持续治疗跳数、延迟伤害到期 |
+| T3 | 行动阶段 | 存活单位按 spd 降序、uid 升序逐个行动 |
+| T4 | 状态过期 | 移除本 tick 到期的护盾、增益、减防、持续效果，发 state（expire） |
+| T5 | 阶段检查 | 按本 tick 结束时的生命千分比检查阶段切换，发 phase |
 | T6 | 胜负 | 结算死亡与结果，发 end |
+
+阶段检查放在 tick 末尾是有原因的：播放层随时可以下发手动指令（立即结算），无头结算在 T0 消费指令时间线。若阶段检查放在 tick 开头，两条路径的事件顺序会不一致，破坏「一次算完与分段推进结果一致」这条硬要求。代价是阶段切换在下一 tick 生效，对战斗没有实际影响。
 
 行动阶段内部，一个单位的动作顺序：
 
@@ -239,9 +245,9 @@ effectiveInterval = clamp(floor(intervalTicks * 100 / max(1, spd)), 1, maxTicks)
 
 damage.data.kind 取值：attack（普攻）、skill（技能）、dot（持续伤害）、reflect（反弹）、delay（延迟伤害）。source 为施法者 uid；施法者已死且无法归属时为 null。
 
-state.data.state 取值：defDown、atkUp、defUp、dot、hot、reflect、shield。action 取 apply 或 expire。
+state.data.state 取值：defDown、atkUp、defUp、dot、hot、reflect、shield。action 取 apply 或 expire。护盾的施加走 shield 事件，过期走 state 事件（state = shield，action = expire）。
 
-energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、refund（效果返还）。
+energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、refund（效果返还）、cost（手动技消耗）。
 
 ## 9. 校验和
 
@@ -280,6 +286,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 - 效果里的 power、value 都是千分比刻度或绝对值，看字段说明；durationTicks 不小于 1。
 - Boss 单位必须给 phaseTable（至少两项，index 从 1 连续），Boss 技能用 phase 标阶段。
 - 蓄力技给 charge.ticks；范围技一律做成蓄力技，预警靠 chargeStart。
+- Boss 的范围技 target 用 allEnemies（以施法者为参照，打的是玩家全队），不要用 allAllies。
 - 第 5 节末尾的三条硬规则（阈值、强度、形态）要在出表时逐条自查。
 
 ## 12. 播放须知（给客户端线）
@@ -290,6 +297,7 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 - 战斗结束后 advance 返回空数组，summary 可读。
 - 手动指令：玩家点技能后调 session.command({ uid, skillId, targetUids })，返回 ok 或 reason。reason 直接对应 CommandRejection，可直接映射成提示文案。
 - 被拒的指令会产生一条 rejected 事件，包含 uid、skillId、reason。播放层可据此抖一下按钮，但不要重复弹提示。
+- 战斗已经结束（over 为真）时再下发指令，返回 reason = over 且不发事件：事件流已经封口。
 - 命令是在当前 tick 生效的：session.tick 是下一个要执行的 tick 序号。战斗开始的 tick 是 0，第一次 advance(1) 执行 tick 0。
 - view() 每帧读：units 里的 hp、maxHp、energy、alive、states 可直接绑 HUD。states 是状态标签数组，只做展示。
 - 死亡事件在 damage 之后立刻发出，播放层可以在 death 时播死亡表现，不必等 end。
@@ -301,3 +309,4 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 | # | 日期 | 内容 |
 |---|---|---|
 | 1 | 2026-12-01 | sg1a-1 首版定稿。技能与效果结构、Boss 机制、结算顺序、能量与回合口径、事件 data、校验和算法。 |
+| 2 | 2026-12-01 | sg1a-2 实现期修正：阶段检查从 T0 移到 T5（末尾），保证播放层即时结算与无头时间线结算的事件流一致；阶段只约束自动技，手动技不受阶段限制；energy.reason 增加 cost；dot 效果增加 stack；护盾过期走 state 事件（state = shield）；指令目标校验补上存活与阵营要求；**目标规则一律以施法者为参照**（实现期按绝对阵营解析会让 Boss 普攻打到自己身上）。 |

@@ -1,0 +1,11 @@
+{
+  "note": "战斗核心性能基线：8 单位 × 1800 tick 的 simulate 耗时（毫秒）。机器不同数字会变，判据只能是相对基线的倍数。",
+  "scenario": "app/tests/sg-battle-fixtures.ts 的 makePerfScenario（4 对 4，双方都带普攻与一个范围技）",
+  "units": 8,
+  "ticks": 1800,
+  "runs": 15,
+  "medianMs": 4.5,
+  "p95Ms": 15,
+  "measuredAt": "2026-12-01",
+  "machine": "Windows / Node / vitest（本机实测）"
+}
