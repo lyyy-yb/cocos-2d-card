@@ -2,11 +2,15 @@
  * 战斗运行时状态。全部是纯数据，没有 cc、没有平台依赖、没有模块级可变状态。
  */
 import type {
+    BattleAilmentKind,
     BattleEvent,
     BattleInit,
+    BattleLethalRule,
     BattlePhaseSpec,
+    BattleResist,
     BattleSkillSpec,
     BattleSummary,
+    BattleTactics,
     BattleUnitSpec,
     Side,
 } from '../../contract/battle';
@@ -23,7 +27,25 @@ import {
 } from './constants';
 
 /** 状态种类。护盾不走这里，它是一个独立字段。 */
-export type RuntimeStateKind = 'defDown' | 'atkUp' | 'defUp' | 'dot' | 'hot' | 'reflect';
+export type RuntimeStateKind =
+    | 'defDown'
+    | 'atkUp'
+    | 'defUp'
+    | 'dot'
+    | 'hot'
+    | 'reflect'
+    | 'bleed'
+    | 'poison'
+    | 'burn'
+    | 'plague';
+
+/** 会造成每跳伤害的异常种类。瘟疫不跳伤害，只压治疗，不在这里。 */
+const DAMAGE_AILMENTS: readonly RuntimeStateKind[] = ['bleed', 'poison', 'burn'];
+
+/** 这个状态是否每跳扣血（含通用的 dot）。 */
+export function isDamageOverTime(kind: RuntimeStateKind): boolean {
+    return kind === 'dot' || DAMAGE_AILMENTS.indexOf(kind) >= 0;
+}
 
 export interface RuntimeState {
     kind: RuntimeStateKind;
@@ -68,9 +90,37 @@ export interface UnitRuntime {
     /** 有 phaseTable 的单位算 Boss。打断效果用它判定 bossOnly */
     readonly isBoss: boolean;
     readonly phaseTable: readonly BattlePhaseSpec[] | null;
+    /** 战前战术配置。缺省 null 表示按技能自身 auto 行动 */
+    readonly tactics: BattleTactics | null;
+    /** 异常抗性，四项千分比。缺省按全 0 处理 */
+    readonly resist: BattleResist;
     hp: number;
     energy: number;
+    /** 未真阵亡。重伤态下仍为 true（单位还在场，可被攻击与被治疗） */
     alive: boolean;
+    /**
+     * 重伤态（仅 lethalRule='downed'）。生命归零进入，被治疗到阈值以上复活。
+     * 重伤期间不行动、持续伤害暂停、仍可被攻击与被治疗。
+     */
+    downed: boolean;
+    /** 本场被击倒次数。复活后再归零继续累加 */
+    downedCount: number;
+    /** 最后一次被击倒的来源 uid，供战后「主要致死来源」 */
+    lastDownedBy: string | null;
+    /** 行动统计：实际执行的动作次数 */
+    actions: number;
+    /** 行动统计：造成的实伤总量 */
+    damageDealt: number;
+    /** 行动统计：造成的有效治疗量 */
+    healingDone: number;
+    /** 行动统计：承受的伤害总量（含被护盾吸收） */
+    damageTaken: number;
+    /** 行动统计：成功挂上的异常次数 */
+    ailmentApplied: number;
+    /** 行动统计：被抗性挡下的异常次数 */
+    ailmentResisted: number;
+    /** 已排队的手动技（manualQueue 模式）。没有排队为 null */
+    queued: QueuedSkill | null;
     shield: number;
     shieldExpireTick: number;
     states: RuntimeState[];
@@ -80,6 +130,13 @@ export interface UnitRuntime {
     phase: number;
     /** 下一次可以行动的 tick */
     nextActionTick: number;
+}
+
+/** 排队中的手动技。目标在入队时就固定下来，避免排队期间目标变化导致语义漂移。 */
+export interface QueuedSkill {
+    skillId: string;
+    /** 显式指定的目标 uid；空数组表示按技能自身的 target 规则选 */
+    targetUids: string[];
 }
 
 export interface PendingDelay {
@@ -100,6 +157,12 @@ export interface BattleRuntime {
     readonly tickRate: number;
     readonly maxTicks: number;
     readonly seed: number;
+    /** 生命归零的处理方式。'death' 为旧行为，'downed' 启用重伤态 */
+    readonly lethalRule: BattleLethalRule;
+    /** 行动间隔基准（tick）。技能没声明 intervalTicks 时用它 */
+    readonly baseActionInterval: number;
+    /** 手动技指令是排队还是立即释放 */
+    readonly manualQueue: boolean;
     readonly rng: DeterministicRandom;
     readonly units: UnitRuntime[];
     readonly byUid: Map<string, UnitRuntime>;
@@ -155,6 +218,18 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         hp: spec.stats.hp,
         energy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
         alive: true,
+        downed: false,
+        downedCount: 0,
+        lastDownedBy: null,
+        actions: 0,
+        damageDealt: 0,
+        healingDone: 0,
+        damageTaken: 0,
+        ailmentApplied: 0,
+        ailmentResisted: 0,
+        queued: null,
+        tactics: spec.tactics ?? null,
+        resist: spec.resist ?? {},
         shield: 0,
         shieldExpireTick: -1,
         states: [],
@@ -184,6 +259,12 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
         // A13：seed 与 tickRate 归一到整数，start 事件不能回显浮点
         tickRate: init.tickRate && init.tickRate > 0 ? Math.max(1, Math.floor(init.tickRate)) : TICK_RATE,
         maxTicks: init.maxTicks,
+        lethalRule: init.lethalRule === 'downed' ? 'downed' : 'death',
+        baseActionInterval:
+            init.baseActionIntervalTicks && init.baseActionIntervalTicks > 0
+                ? Math.max(1, Math.floor(init.baseActionIntervalTicks))
+                : BASIC_ATTACK_INTERVAL,
+        manualQueue: init.manualQueue === true,
         seed: Number.isFinite(init.seed) ? Math.trunc(init.seed) : 0,
         rng: new DeterministicRandom(init.seed),
         units,
@@ -201,12 +282,70 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
     };
 }
 
-/** 行动间隔。速度基准 100：spd = 100 时等于技能表写的 intervalTicks。 */
-export function effectiveInterval(skill: BattleSkillSpec | undefined, unit: UnitRuntime, maxTicks: number): number {
-    const base = skill && skill.intervalTicks && skill.intervalTicks > 0 ? skill.intervalTicks : BASIC_ATTACK_INTERVAL;
+/**
+ * 行动间隔（tick）。速度基准 100：spd = 100 时等于传入的基准间隔。
+ * 公式见 doc/contracts/sgcity-battle.md 第 14.3 节：只在最后一步向下取整一次。
+ * 力量完全不进这个公式——出手快慢只由速度决定。
+ */
+export function actionIntervalTicks(unit: UnitRuntime, baseTicks: number): number {
     const spd = unit.spd > 1 ? unit.spd : 1;
-    const scaled = Math.floor((base * ACTION_SPEED_BASE) / spd);
-    return Math.min(maxTicks, Math.max(1, scaled));
+    return Math.max(1, Math.floor((baseTicks * ACTION_SPEED_BASE) / spd));
+}
+
+/**
+ * 一个单位实际使用的基准间隔：技能声明了 intervalTicks 就用技能的，
+ * 否则用 BattleInit 的基准间隔（缺省 30）。
+ */
+export function baseIntervalOf(baseActionInterval: number, skill: BattleSkillSpec | undefined): number {
+    return skill && skill.intervalTicks && skill.intervalTicks > 0 ? skill.intervalTicks : baseActionInterval;
+}
+
+/**
+ * 出手间隔。技能没声明 intervalTicks 时用 BattleInit 的基准间隔（缺省 30）。
+ * 上限夹在 maxTicks，避免单场战斗里出现一次行动跨过整场的情况。
+ */
+export function effectiveInterval(
+    skill: BattleSkillSpec | undefined,
+    unit: UnitRuntime,
+    baseActionInterval: number,
+    maxTicks: number,
+): number {
+    return Math.min(maxTicks, actionIntervalTicks(unit, baseIntervalOf(baseActionInterval, skill)));
+}
+
+/** 能行动：未阵亡且不在重伤态。重伤单位不行动，也不累积读条。 */
+export function canAct(unit: UnitRuntime): boolean {
+    return unit.alive && !unit.downed;
+}
+
+/** 已失去战斗力：阵亡或重伤。胜负判定与「能不能行动」都用它。 */
+export function isIncapacitated(unit: UnitRuntime): boolean {
+    return !unit.alive || unit.downed;
+}
+
+/** 生命千分比。 */
+export function hpPermilleOf(unit: UnitRuntime): number {
+    return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
+}
+
+/** 某项异常的抗性，夹在 0~1000。缺省 0。 */
+export function resistOf(unit: UnitRuntime, kind: BattleAilmentKind): number {
+    const raw = unit.resist ? unit.resist[kind] : undefined;
+    if (raw === undefined || !Number.isFinite(raw)) {
+        return 0;
+    }
+    return Math.min(1000, Math.max(0, Math.trunc(raw)));
+}
+
+/** 瘟疫造成的治疗削减（千分比）。取身上最强的那一层，不叠加。 */
+export function plagueReductionOf(unit: UnitRuntime): number {
+    let best = 0;
+    for (const state of unit.states) {
+        if (state.kind === 'plague' && state.value > best) {
+            best = state.value;
+        }
+    }
+    return Math.min(1000, best);
 }
 
 /** 当前攻击力：基础攻击乘以全部攻击加成。 */

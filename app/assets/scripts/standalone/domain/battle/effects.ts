@@ -14,8 +14,10 @@ import type {
 import {
     CHARGE_RETRY_LOCK,
     DEFAULT_STATE_INTERVAL,
+    DOWNED_DODGE_PERMILLE,
     ENERGY_ON_DEAL_DAMAGE,
     ENERGY_ON_TAKE_DAMAGE,
+    REVIVE_HP_PERMILLE,
 } from './constants';
 import {
     BattleRuntime,
@@ -25,6 +27,9 @@ import {
     clampEnergy,
     currentAtk,
     currentDef,
+    hpPermilleOf,
+    plagueReductionOf,
+    resistOf,
 } from './state';
 import { isCrossRule, resolveByRule } from './target';
 
@@ -94,12 +99,57 @@ export function killUnit(rt: BattleRuntime, target: UnitRuntime, killer: UnitRun
         return;
     }
     target.alive = false;
+    target.downed = false;
     target.hp = 0;
     target.shield = 0;
     target.shieldExpireTick = -1;
     target.charge = null;
     target.states = [];
     pushEvent(rt, 'death', { target: target.uid, side: target.side, killer: killer ? killer.uid : null });
+}
+
+/**
+ * 进入重伤态（lethalRule='downed'）。
+ *
+ * 与阵亡的区别：单位仍在场（alive 仍为 true），能被攻击、能被治疗；
+ * 状态不清空——持续伤害只是暂停跳数，复活后接着跳；蓄力必须中断（倒地不能继续蓄力）。
+ * 击倒次数是战后重伤层数的唯一来源，复活后再归零会继续累加。
+ */
+export function enterDowned(rt: BattleRuntime, target: UnitRuntime, source: UnitRuntime | null): void {
+    // 已经重伤的不重复计数：重伤期间再次受击仍是同一层，计划 §3.4 的口径
+    if (target.downed) {
+        return;
+    }
+    target.hp = 0;
+    target.downed = true;
+    target.downedCount += 1;
+    target.lastDownedBy = source ? source.uid : null;
+    target.charge = null;
+    target.shield = 0;
+    target.shieldExpireTick = -1;
+    pushEvent(rt, 'downed', {
+        target: target.uid,
+        side: target.side,
+        downedCount: target.downedCount,
+        source: source ? source.uid : null,
+    });
+}
+
+/**
+ * 从重伤态复活。被治疗到最大生命的 30%（含）以上时由 healUnit 触发，
+ * 复活不额外回血——血量就是这次治疗结束时的血量。
+ */
+export function reviveUnit(rt: BattleRuntime, target: UnitRuntime, source: UnitRuntime | null): void {
+    if (!target.downed) {
+        return;
+    }
+    target.downed = false;
+    pushEvent(rt, 'revive', {
+        target: target.uid,
+        side: target.side,
+        hpAfter: target.hp,
+        source: source ? source.uid : null,
+    });
 }
 
 /** 结算一次伤害。ctx 为空表示不是行动产生的伤害（跳伤、延迟、反弹），不发受击能量。 */
@@ -114,6 +164,25 @@ export function dealDamage(
     allowReflect: boolean = true,
 ): void {
     if (!target.alive || raw <= 0) {
+        return;
+    }
+    // 重伤闪避：倒地单位不是必中靶子。闪避时不扣血、不给受击能量、不触发反弹，
+    // 但仍发一条 amount=0 的 damage（dodged=true），播放层据此播「闪避」而不是「无损命中」。
+    if (target.downed && rt.lethalRule === 'downed' && rt.rng.nextInt(1000) < DOWNED_DODGE_PERMILLE) {
+        const miss: BattleDamageEventData = {
+            source: source ? source.uid : null,
+            target: target.uid,
+            amount: 0,
+            shieldAbsorbed: 0,
+            hpAfter: target.hp,
+            overkill: 0,
+            kind,
+            dodged: true,
+        };
+        if (skillId) {
+            miss.skillId = skillId;
+        }
+        pushEvent(rt, 'damage', miss);
         return;
     }
     // A5：反弹要在致死一击前抓出来，killUnit 会清空目标身上的状态
@@ -138,6 +207,11 @@ export function dealDamage(
     }
     const overkill = Math.max(0, remaining - target.hp);
     target.hp = Math.max(0, target.hp - remaining);
+    // 战果统计：damageDealt 是落到生命上的实伤（含溢出），damageTaken 还要算上被护盾吃掉的部分
+    if (source) {
+        source.damageDealt += remaining;
+    }
+    target.damageTaken += remaining + absorbed;
     const data: BattleDamageEventData = {
         source: source ? source.uid : null,
         target: target.uid,
@@ -157,7 +231,12 @@ export function dealDamage(
         if (source && source.side !== target.side && ctx) {
             ctx.killedEnemy = true;
         }
-        killUnit(rt, target, source);
+        // 两种口径：death 立即阵亡（旧行为）；downed 只倒地，还能被救起来
+        if (rt.lethalRule === 'downed') {
+            enterDowned(rt, target, source);
+        } else {
+            killUnit(rt, target, source);
+        }
     }
     if (source && kind !== 'reflect') {
         gainEnergy(rt, source, ENERGY_ON_DEAL_DAMAGE, 'deal');
@@ -176,17 +255,23 @@ export function dealDamage(
     }
 }
 
-/** 治疗。不超上限。 */
+/** 治疗。不超上限。重伤单位被治到阈值以上时在这里复活。瘟疫会削减治疗量。 */
 export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: UnitRuntime, amount: number): void {
     if (!target.alive || amount <= 0) {
         return;
     }
+    // 瘟疫只影响治疗：削减的是「治进来多少」，不影响护盾与伤害
+    const reduction = plagueReductionOf(target);
+    const scaled = reduction > 0 ? Math.floor((amount * (1000 - reduction)) / 1000) : amount;
     const room = target.maxHp - target.hp;
-    const actual = Math.min(amount, room);
+    const actual = Math.min(scaled, room);
     if (actual <= 0) {
         return;
     }
     target.hp += actual;
+    if (source) {
+        source.healingDone += actual;
+    }
     const data: BattleHealEventData = {
         source: source ? source.uid : null,
         target: target.uid,
@@ -194,6 +279,10 @@ export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: 
         hpAfter: target.hp,
     };
     pushEvent(rt, 'heal', data);
+    // 复活判定放在 heal 之后：事件流是「先治疗、后复活」，播放层先跳治疗数字再播起身
+    if (target.downed && hpPermilleOf(target) >= REVIVE_HP_PERMILLE) {
+        reviveUnit(rt, target, source);
+    }
 }
 
 /** 护盾。叠加不清零，取较晚的到期时间。 */
@@ -553,6 +642,48 @@ function applyEffect(
                     continue;
                 }
                 applyState(rt, actor, target, 'reflect', effect.value, effect.durationTicks, { polarity: 'buff' });
+            }
+            break;
+        }
+        case 'ailment': {
+            // 抗性两层作用（契约第 15.2 节）：
+            // 第一层缩触发率，第二层缩效果强度。两层都用同一份抗性值，但作用点不同。
+            const kind = effect.ailment;
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                const resist = resistOf(target, kind);
+                const triggerPermille = 1000 - resist;
+                // resist = 0 时必然 < 1000，必触发；resist = 1000 时上界为 0，必不触发
+                if (triggerPermille <= 0 || rt.rng.nextInt(1000) >= triggerPermille) {
+                    actor.ailmentResisted += 1;
+                    continue;
+                }
+                actor.ailmentApplied += 1;
+                if (kind === 'plague') {
+                    const rawValue = effect.value ?? 0;
+                    const reduced = Math.floor((rawValue * (1000 - resist)) / 1000);
+                    if (reduced <= 0) {
+                        break;
+                    }
+                    applyState(rt, actor, target, 'plague', reduced, effect.durationTicks, {
+                        stack: effect.stack,
+                        polarity: 'debuff',
+                    });
+                    break;
+                }
+                const base = Math.floor((atk * (effect.power ?? 0)) / 1000);
+                const perTick = Math.floor((base * (1000 - resist)) / 1000);
+                if (perTick <= 0) {
+                    break;
+                }
+                applyState(rt, actor, target, kind, perTick, effect.durationTicks, {
+                    perTick,
+                    interval: effect.intervalTicks ?? DEFAULT_STATE_INTERVAL,
+                    stack: effect.stack,
+                    polarity: 'debuff',
+                });
             }
             break;
         }

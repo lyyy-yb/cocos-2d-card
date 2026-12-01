@@ -6,12 +6,16 @@
  * 阶段检查放在 tick 末尾，是为了让「播放层立即结算手动指令」与「无头时间线结算」的事件流完全一致。
  */
 import type {
+    BattleAttackPreference,
     BattleCommand,
     BattleEvent,
     BattleInit,
     BattleOutcome,
+    BattleSkillRule,
     BattleSkillSpec,
     BattleSummary,
+    BattleTargetRule,
+    BattleUnitSummary,
     BattleUnitView,
     BattleView,
     CommandRejection,
@@ -31,8 +35,14 @@ import {
 import {
     BattleRuntime,
     UnitRuntime,
+    actionIntervalTicks,
+    baseIntervalOf,
+    canAct,
     createBattleRuntime,
     effectiveInterval,
+    hpPermilleOf,
+    isDamageOverTime,
+    isIncapacitated,
 } from './state';
 import { resolveByRule, updateFocus } from './target';
 
@@ -68,6 +78,8 @@ function hasEnemyEffect(skill: BattleSkillSpec): boolean {
             case 'delayDamage':
             // A15：dot 是减益，和减防一样只能挂到敌人身上
             case 'dot':
+            // sg4a-3：四种异常也是减益，目标必须在敌方
+            case 'ailment':
                 return true;
             default:
                 break;
@@ -95,9 +107,9 @@ function dedupeUids(uids: readonly string[]): string[] {
     return out;
 }
 
-/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按存活数再判一次。 */
+/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按「还有没有能行动的人」再判一次。 */
 function battleDecided(rt: BattleRuntime): boolean {
-    return rt.allies.every((u) => !u.alive) || rt.enemies.every((u) => !u.alive);
+    return rt.allies.every(isIncapacitated) || rt.enemies.every(isIncapacitated);
 }
 
 /** 结算一条手动指令。被拒时不改变任何战斗状态。 */
@@ -113,7 +125,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
     if (unit.side === 'enemy') {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'enemy-unit');
     }
-    if (!unit.alive) {
+    if (!canAct(unit)) {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'dead');
     }
     const skill = findSkill(unit, cmd.skillId);
@@ -143,6 +155,19 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
                 return rejectCommand(rt, cmd.uid, cmd.skillId, 'target');
             }
         }
+    }
+    // 排队模式：指令只占一个槽，真正释放发生在该单位下次行动（第 1 优先级）。
+    // 能量与冷却在这里就付掉，避免同一份能量被排入两次。读条不动。
+    if (rt.manualQueue) {
+        if (unit.queued) {
+            return rejectCommand(rt, cmd.uid, cmd.skillId, 'queued');
+        }
+        spendEnergy(rt, unit, cost);
+        if (skill.cooldownTicks && skill.cooldownTicks > 0) {
+            unit.cooldowns[skill.id] = rt.tick + skill.cooldownTicks;
+        }
+        unit.queued = { skillId: skill.id, targetUids: explicit ?? [] };
+        return { ok: true };
     }
     const targets = explicit
         ? explicit.map((uid) => rt.byUid.get(uid)).filter((t): t is UnitRuntime => !!t && t.alive)
@@ -193,22 +218,157 @@ function releaseCharge(rt: BattleRuntime, unit: UnitRuntime): void {
     applyEffects(rt, unit, effects, targets, skill.id, createEffectContext());
 }
 
-/** 行动阶段里一个单位的动作。 */
-function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
-    const cadence = basicAttackSkill(unit);
-    unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.maxTicks);
+/** 自动技在当前 tick 是否可用（手动技不走这里）。 */
+function autoSkillReady(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec): boolean {
+    if (skill.manual || skill.auto !== 'autoCast') {
+        return false;
+    }
+    if (skill.phase !== undefined && skill.phase !== unit.phase) {
+        return false;
+    }
+    if (rt.tick < (unit.cooldowns[skill.id] ?? 0)) {
+        return false;
+    }
+    if (unit.energy < (skill.autoEnergyThreshold ?? 0)) {
+        return false;
+    }
+    return true;
+}
+
+/** 取某个技能的战术规则。没配置视为全缺省。 */
+function ruleOf(unit: UnitRuntime, skillId: string): BattleSkillRule | undefined {
+    return unit.tactics && unit.tactics.skills ? unit.tactics.skills[skillId] : undefined;
+}
+
+function isHealSkill(skill: BattleSkillSpec): boolean {
+    for (const effect of skill.effects) {
+        if (effect.type === 'heal') {
+            return true;
+        }
+    }
+    return false;
+}
+
+function hasInterruptEffect(skill: BattleSkillSpec): boolean {
+    for (const effect of skill.effects) {
+        if (effect.type === 'interruptCharge') {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** 攻击目标偏好到目标规则的映射。规则值由战斗线定稿，领域层只传偏好。 */
+const PREFERENCE_RULE: Record<BattleAttackPreference, BattleTargetRule> = {
+    lowestHp: 'lowestHpEnemy',
+    currentTarget: 'currentTarget',
+    backEnemy: 'backEnemy',
+};
+
+/** 执行一个自动技（含蓄力分支）。手动技的排队释放不走这里，因为能量在入队时已经扣过。 */
+function castAutoSkill(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec, targets?: UnitRuntime[]): void {
+    unit.actions += 1;
+    spendEnergy(rt, unit, skill.energyCost ?? 0);
+    if (skill.cooldownTicks && skill.cooldownTicks > 0) {
+        unit.cooldowns[skill.id] = rt.tick + skill.cooldownTicks;
+    }
+    if (skill.charge) {
+        startCharge(rt, unit, skill);
+        return;
+    }
+    pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: false });
+    const resolved = targets && targets.length > 0 ? targets : resolveByRule(rt, unit, skill.target ?? DEFAULT_TARGET_RULE);
+    updateFocus(rt, unit, resolved);
+    applyEffects(rt, unit, skill.effects, resolved, skill.id, createEffectContext());
+}
+
+/**
+ * 释放排队的手动技。能量与冷却在指令被接受时就付过了，这里只负责结算效果。
+ * 排队时指定的目标若已不在场（阵亡或换了阵营），退回技能自身的 target 规则。
+ */
+function releaseQueued(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec, explicit: UnitRuntime[]): void {
+    unit.actions += 1;
+    if (skill.charge) {
+        startCharge(rt, unit, skill);
+        return;
+    }
+    pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: true });
+    const resolved = explicit.length > 0 ? explicit : resolveByRule(rt, unit, skill.target ?? DEFAULT_TARGET_RULE);
+    updateFocus(rt, unit, resolved);
+    applyEffects(rt, unit, skill.effects, resolved, skill.id, createEffectContext());
+}
+
+/**
+ * 战术规则下的技能选择。判定顺序见 doc/contracts/sgcity-battle.md 第 14.4 节：
+ * 可打断的敌方蓄力 → 达到阈值的治疗 → 「始终释放」。同优先级取技能列表靠前者。
+ * 返回 undefined 表示这一轮落到普攻。
+ */
+function chooseByTactics(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec | undefined {
+    const foes = unit.side === 'ally' ? rt.enemies : rt.allies;
+    const own = unit.side === 'ally' ? rt.allies : rt.enemies;
+
+    // 第 2 优先：能打断敌方蓄力的技能。蓄力预警的意义就在于「你有机会打断」，
+    // 所以它排在治疗之前——打断成功省下的伤害通常大于一次治疗。
+    for (const skill of unit.spec.skills) {
+        if (!autoSkillReady(rt, unit, skill)) {
+            continue;
+        }
+        const rule = ruleOf(unit, skill.id);
+        if (rule && rule.mode === 'off') {
+            continue;
+        }
+        if (rule && rule.healThresholdPermille !== undefined) {
+            continue;
+        }
+        if (!hasInterruptEffect(skill)) {
+            continue;
+        }
+        const charging = foes.filter((foe) => foe.alive && foe.charge !== null);
+        if (charging.length === 0) {
+            continue;
+        }
+        return skill;
+    }
+
+    // 第 3 优先：达到阈值的治疗。阈值判定看「有没有低于阈值的存活队友」，重伤单位也算。
+    for (const skill of unit.spec.skills) {
+        if (!autoSkillReady(rt, unit, skill) || !isHealSkill(skill)) {
+            continue;
+        }
+        const rule = ruleOf(unit, skill.id);
+        if (!rule || rule.mode === 'off' || rule.healThresholdPermille === undefined) {
+            continue;
+        }
+        const anyWounded = own.some((mate) => mate.alive && hpPermilleOf(mate) < rule.healThresholdPermille!);
+        if (!anyWounded) {
+            continue;
+        }
+        return skill;
+    }
+
+    // 第 4 优先：「始终释放」。按技能列表顺序，不看 priority——
+    // priority 只在无战术配置的旧行为里用来在多个自动技之间定序。
+    for (const skill of unit.spec.skills) {
+        if (!autoSkillReady(rt, unit, skill)) {
+            continue;
+        }
+        const rule = ruleOf(unit, skill.id);
+        if (rule && rule.mode === 'off') {
+            continue;
+        }
+        if (rule && rule.healThresholdPermille !== undefined) {
+            continue;
+        }
+        return skill;
+    }
+    return undefined;
+}
+
+/** 无战术配置时的选择：沿用旧口径（priority 降序，并列按 skillId 升序）。 */
+function chooseLegacy(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec | undefined {
     let chosen: BattleSkillSpec | undefined;
     for (const skill of unit.spec.skills) {
-        if (skill.manual || skill.auto !== 'autoCast') {
-            continue;
-        }
-        if (skill.phase !== undefined && skill.phase !== unit.phase) {
-            continue;
-        }
-        if (rt.tick < (unit.cooldowns[skill.id] ?? 0)) {
-            continue;
-        }
-        if (unit.energy < (skill.autoEnergyThreshold ?? 0)) {
+        if (!autoSkillReady(rt, unit, skill)) {
             continue;
         }
         if (!chosen) {
@@ -221,29 +381,66 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
             chosen = skill;
         }
     }
-    if (chosen) {
-        spendEnergy(rt, unit, chosen.energyCost ?? 0);
-        if (chosen.cooldownTicks && chosen.cooldownTicks > 0) {
-            unit.cooldowns[chosen.id] = rt.tick + chosen.cooldownTicks;
+    return chosen;
+}
+
+/** 只治疗不攻击：任意一条规则声明了 healOnly 就生效。 */
+function isHealOnly(unit: UnitRuntime): boolean {
+    const rules = unit.tactics && unit.tactics.skills ? unit.tactics.skills : null;
+    if (!rules) {
+        return false;
+    }
+    for (const id of Object.keys(rules)) {
+        if (rules[id].healOnly === true) {
+            return true;
         }
-        if (chosen.charge) {
-            startCharge(rt, unit, chosen);
+    }
+    return false;
+}
+
+/** 行动阶段里一个单位的动作。 */
+function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
+    const cadence = basicAttackSkill(unit);
+    // 读条先推进：无论这次放的是技能还是普攻，节奏都按普攻（cadence）的间隔走，
+    // 技能不会打断读条。这也是「排队的大招不重置读条」能成立的前提。
+    unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.baseActionInterval, rt.maxTicks);
+
+    // 第 1 优先：已排队的手动大招。释放完就结束本次行动，读条已经在上一步推进过。
+    if (unit.queued) {
+        const queued = unit.queued;
+        unit.queued = null;
+        const skill = findSkill(unit, queued.skillId);
+        if (skill) {
+            const explicit = queued.targetUids
+                .map((uid) => rt.byUid.get(uid))
+                .filter((target): target is UnitRuntime => !!target && target.alive);
+            releaseQueued(rt, unit, skill, explicit);
             return;
         }
-        pushEvent(rt, 'skill', { actor: unit.uid, skillId: chosen.id, skillName: chosen.name, manual: false });
-        const targets = resolveByRule(rt, unit, chosen.target ?? DEFAULT_TARGET_RULE);
-        updateFocus(rt, unit, targets);
-        applyEffects(rt, unit, chosen.effects, targets, chosen.id, createEffectContext());
+    }
+
+    const chosen = unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit);
+    if (chosen) {
+        castAutoSkill(rt, unit, chosen);
         return;
     }
     if (!cadence) {
         return;
     }
-    const targets = resolveByRule(rt, unit, cadence.target ?? DEFAULT_TARGET_RULE);
+    if (isHealOnly(unit)) {
+        // 只治疗不攻击：这一轮没触发治疗就空转，不普攻
+        return;
+    }
+    const attackRule: BattleTargetRule =
+        unit.tactics && unit.tactics.attackPreference
+            ? PREFERENCE_RULE[unit.tactics.attackPreference]
+            : cadence.target ?? DEFAULT_TARGET_RULE;
+    const targets = resolveByRule(rt, unit, attackRule);
     if (targets.length === 0) {
         return;
     }
     updateFocus(rt, unit, targets);
+    unit.actions += 1;
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
     // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
     applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
@@ -267,12 +464,22 @@ function resolveDue(rt: BattleRuntime): void {
             continue;
         }
         for (const state of unit.states.slice()) {
-            if (state.kind !== 'dot' && state.kind !== 'hot') {
+            const damageOverTime = isDamageOverTime(state.kind);
+            if (!damageOverTime && state.kind !== 'hot') {
+                continue;
+            }
+            // 重伤期间持续伤害暂停：把错过的跳数空推过去，不扣血。
+            // 空推而不是冻结 nextTick，是为了复活后按原节奏继续，不会把整段停摆期一次性补算成暴毙。
+            if (damageOverTime && unit.downed) {
+                while (rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
+                    state.nextTick += state.interval;
+                }
                 continue;
             }
             while (unit.alive && rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
                 const source = state.source ? rt.byUid.get(state.source) ?? null : null;
-                if (state.kind === 'dot') {
+                // 持续伤害按种类分流：dot 与流血/中毒/灼烧都跳伤，只有 hot 跳治疗
+                if (damageOverTime) {
                     dealDamage(rt, source, unit, state.perTick, 'dot', null, null);
                 } else {
                     healUnit(rt, source, unit, state.perTick);
@@ -319,7 +526,7 @@ function expireStates(rt: BattleRuntime): void {
 /** 阶段检查。放在 tick 末尾，切换在下一 tick 生效。 */
 function checkPhases(rt: BattleRuntime): void {
     for (const unit of rt.units) {
-        if (!unit.alive || !unit.phaseTable) {
+        if (!unit.alive || unit.downed || !unit.phaseTable) {
             continue;
         }
         const permille = unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
@@ -334,17 +541,70 @@ function checkPhases(rt: BattleRuntime): void {
     }
 }
 
-/** 胜负与摘要。end 事件先入流，再算校验和，这样校验和覆盖 end。 */
+/** 单个单位的战果统计。战后页的「谁打了多少、谁被击倒几次」全来自这里。 */
+function toUnitSummary(unit: UnitRuntime): BattleUnitSummary {
+    return {
+        uid: unit.uid,
+        side: unit.side,
+        actions: unit.actions,
+        damageDealt: unit.damageDealt,
+        healingDone: unit.healingDone,
+        damageTaken: unit.damageTaken,
+        downedCount: unit.downedCount,
+        ailmentApplied: unit.ailmentApplied,
+        ailmentResisted: unit.ailmentResisted,
+        lastDownedBy: unit.lastDownedBy,
+    };
+}
+
+/**
+ * 组装摘要。校验和取的是「已经封口」的事件流，所以必须在 end 事件入流之后才调用。
+ *
+ * downedCounts / downedAtEnd / unitStats 只在重伤模式下写入：
+ * death 模式保持旧摘要逐位不变，基线样本的 JSON 对比不受影响。
+ */
+function buildSummary(rt: BattleRuntime, outcome: BattleOutcome, ticks: number): BattleSummary {
+    let hpSum = 0;
+    let maxSum = 0;
+    for (const unit of rt.allies) {
+        hpSum += unit.hp;
+        maxSum += unit.maxHp;
+    }
+    const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
+    const summary: BattleSummary = {
+        outcome,
+        ticks,
+        allyAlive: rt.allies.filter((u) => u.alive).length,
+        allyHpPermille,
+        rounds: Math.ceil(ticks / rt.tickRate),
+        checksum: rt.hash.value(),
+    };
+    if (rt.lethalRule === 'downed') {
+        const counts: Record<string, number> = {};
+        for (const unit of rt.units) {
+            counts[unit.uid] = unit.downedCount;
+        }
+        summary.downedCounts = counts;
+        summary.downedAtEnd = rt.units.filter((u) => u.downed).map((u) => u.uid);
+        summary.unitStats = rt.units.map(toUnitSummary);
+    }
+    return summary;
+}
+
+/**
+ * 胜负与摘要。end 事件先入流，再算校验和，这样校验和覆盖 end。
+ *
+ * 判定顺序不可交换：先看敌方是否全失去战斗力（判 win），再看我方（判 lose）。
+ * 同归于尽算 win——打 Boss 的目标是杀 Boss，与既有口径一致。
+ */
 function resolveOutcome(rt: BattleRuntime): void {
     if (rt.over) {
         return;
     }
-    const allyAlive = rt.allies.filter((u) => u.alive).length;
-    const enemyAlive = rt.enemies.filter((u) => u.alive).length;
     let outcome: BattleOutcome | null = null;
-    if (enemyAlive === 0) {
+    if (rt.enemies.every(isIncapacitated)) {
         outcome = 'win';
-    } else if (allyAlive === 0) {
+    } else if (rt.allies.every(isIncapacitated)) {
         outcome = 'lose';
     } else if (rt.tick + 1 >= rt.maxTicks) {
         outcome = 'timeout';
@@ -361,9 +621,10 @@ function resolveOutcome(rt: BattleRuntime): void {
         maxSum += unit.maxHp;
     }
     const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
+    const allyAlive = rt.allies.filter((u) => u.alive).length;
     const rounds = Math.ceil(ticks / rt.tickRate);
     pushEvent(rt, 'end', { outcome, ticks, allyAlive, allyHpPermille, rounds });
-    rt.summary = { outcome, ticks, allyAlive, allyHpPermille, rounds, checksum: rt.hash.value() };
+    rt.summary = buildSummary(rt, outcome, ticks);
 }
 
 /** 开战事件。simulate 与 createSession 共用，保证事件流一致。 */
@@ -395,9 +656,9 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
         }
     }
     resolveDue(rt);
-    const order = rt.units.filter((u) => u.alive).slice().sort(compareActionOrder);
+    const order = rt.units.filter((u) => canAct(u)).slice().sort(compareActionOrder);
     for (const unit of order) {
-        if (!unit.alive || unit.charge) {
+        if (!canAct(unit) || unit.charge) {
             continue;
         }
         if (rt.tick < unit.nextActionTick) {
@@ -441,6 +702,8 @@ function buildView(rt: BattleRuntime): BattleView {
                 labels.push(state.kind);
             }
         }
+        const interval = actionIntervalTicks(unit, baseIntervalOf(rt.baseActionInterval, basicAttackSkill(unit)));
+        const spd = unit.spd > 1 ? unit.spd : 1;
         units.push({
             uid: unit.uid,
             hp: unit.hp,
@@ -449,7 +712,19 @@ function buildView(rt: BattleRuntime): BattleView {
             alive: unit.alive,
             states: labels,
             cooldowns: buildCooldowns(rt, unit),
+            // 三个读数只在 view 里出现，不进结算。UI 直接显示，不得另算一套（计划 §3.4）
+            attackIntervalTicks: interval,
+            attacksPerSecondPermille: Math.floor((1000 * rt.tickRate) / interval),
+            powerSpeedRatioPermille: Math.floor((unit.baseAtk * 1000) / spd),
         });
+        // 重伤态只在开启重伤模式时出现；death 模式的 view 与旧版逐位一致
+        if (rt.lethalRule === 'downed') {
+            units[units.length - 1].downed = unit.downed;
+        }
+        // 排队状态同理：只在排队模式下写，避免给旧消费方多出一个没有意义的 null 字段
+        if (rt.manualQueue) {
+            units[units.length - 1].queuedSkillId = unit.queued ? unit.queued.skillId : null;
+        }
     }
     return { tick: rt.tick, over: rt.over, units };
 }
@@ -540,5 +815,5 @@ function forceTimeout(rt: BattleRuntime): void {
     const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
     const rounds = Math.ceil(ticks / rt.tickRate);
     pushEvent(rt, 'end', { outcome: 'timeout', ticks, allyAlive, allyHpPermille, rounds });
-    rt.summary = { outcome: 'timeout', ticks, allyAlive, allyHpPermille, rounds, checksum: rt.hash.value() };
+    rt.summary = buildSummary(rt, 'timeout', ticks);
 }

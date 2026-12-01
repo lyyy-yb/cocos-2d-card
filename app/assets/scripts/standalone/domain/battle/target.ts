@@ -15,13 +15,24 @@ function aliveUnits(list: readonly UnitRuntime[]): UnitRuntime[] {
     return list.filter((u) => u.alive);
 }
 
+/**
+ * 攻击侧候选：优先未重伤的单位。
+ *
+ * 重伤单位仍在场、仍可被攻击（手动指定目标照旧有效），但不该成为自动选靶的首选——
+ * 敌人都倒地了还继续打倒地的人是浪费行动，而且胜负已经按「无人能行动」判定了。
+ * 对面全员重伤时才回退到可以打重伤单位（此时战斗其实已经结束，这条只是兜底）。
+ */
+function combatTargets(list: readonly UnitRuntime[]): UnitRuntime[] {
+    const standing = list.filter((u) => u.alive && !u.downed);
+    return standing.length > 0 ? standing : aliveUnits(list);
+}
+
 function hpPermille(unit: UnitRuntime): number {
     return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
 }
 
-/** 生命百分比最低者，并列按 uid 升序。 */
-function pickLowestHp(list: readonly UnitRuntime[]): UnitRuntime[] {
-    const alive = aliveUnits(list);
+/** 生命百分比最低者，并列按 uid 升序。入参是已过滤的候选集。 */
+function pickLowestHp(alive: readonly UnitRuntime[]): UnitRuntime[] {
     if (alive.length === 0) {
         return [];
     }
@@ -37,9 +48,8 @@ function pickLowestHp(list: readonly UnitRuntime[]): UnitRuntime[] {
     return [best];
 }
 
-/** 站位最靠前（或最靠后）的单位，同 slot 按 uid 升序。 */
-function pickBySlot(list: readonly UnitRuntime[], highest: boolean): UnitRuntime[] {
-    const alive = aliveUnits(list);
+/** 站位最靠前（或最靠后）的单位，同 slot 按 uid 升序。入参是已过滤的候选集。 */
+function pickBySlot(alive: readonly UnitRuntime[], highest: boolean): UnitRuntime[] {
     if (alive.length === 0) {
         return [];
     }
@@ -54,8 +64,7 @@ function pickBySlot(list: readonly UnitRuntime[], highest: boolean): UnitRuntime
     return [best];
 }
 
-function pickRandom(rt: BattleRuntime, list: readonly UnitRuntime[]): UnitRuntime[] {
-    const alive = aliveUnits(list);
+function pickRandom(rt: BattleRuntime, alive: readonly UnitRuntime[]): UnitRuntime[] {
     if (alive.length === 0) {
         return [];
     }
@@ -73,29 +82,31 @@ export function resolveByRule(rt: BattleRuntime, actor: UnitRuntime, rule: Battl
     const foes = actor.side === 'ally' ? rt.enemies : rt.allies;
     switch (rule) {
         case 'allAllies':
+            // 己方集合保留重伤单位：他们仍可被治疗，治疗是唯一能把人救回来的手段
             return aliveUnits(own);
         case 'allEnemies':
-            return aliveUnits(foes);
+            return combatTargets(foes);
         case 'self':
             return actor.alive ? [actor] : [];
         case 'lowestHpAlly':
-            return pickLowestHp(own);
+            return pickLowestHp(aliveUnits(own));
         case 'lowestHpEnemy':
-            return pickLowestHp(foes);
+            return pickLowestHp(combatTargets(foes));
         case 'frontEnemy':
-            return pickBySlot(foes, false);
+            return pickBySlot(combatTargets(foes), false);
         case 'backEnemy':
-            return pickBySlot(foes, true);
+            return pickBySlot(combatTargets(foes), true);
         case 'randomEnemy':
-            return pickRandom(rt, foes);
+            return pickRandom(rt, combatTargets(foes));
         case 'currentTarget':
         default: {
             const focusUid = rt.focus[actor.side];
             const focused = focusUid ? rt.byUid.get(focusUid) : undefined;
-            if (focused && focused.alive) {
+            // 当前目标倒地就换人：除非对面已经没人能站着
+            if (focused && focused.alive && (!focused.downed || combatTargets(foes).length <= 1)) {
                 return [focused];
             }
-            return pickBySlot(foes, false);
+            return pickBySlot(combatTargets(foes), false);
         }
     }
 }

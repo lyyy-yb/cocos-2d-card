@@ -20,6 +20,40 @@
 
 export type Side = 'ally' | 'enemy';
 
+/**
+ * 战斗内生命归零的处理方式（sg4a-0 新增，可选）。
+ * - death：立即阵亡，移出目标集合（缺省值，与 sg4a 之前完全一致）；
+ * - downed：进入重伤态，不行动但仍在场，可被攻击与被治疗（sg4a-1）。
+ */
+export type BattleLethalRule = 'death' | 'downed';
+
+/**
+ * 单个技能的战术规则（sg4a-0 新增，可选）。字段全部可缺省，全缺省 = 按技能自身 auto 字段行动。
+ * 规则只影响「自动行为」，手动技仍由指令驱动。阈值一律千分比整数。
+ */
+export interface BattleSkillRule {
+    /** always = 条件满足就释放（缺省）；off = 永不自动释放 */
+    mode?: 'always' | 'off';
+    /**
+     * 治疗技能的触发阈值（千分比）：本技能只在「有队友生命低于该值」时释放。
+     * 缺省不按阈值判定。取 0~1000。
+     */
+    healThresholdPermille?: number;
+    /** 设为真表示该单位只治疗不攻击：本次行动不会落到普攻上 */
+    healOnly?: boolean;
+}
+
+/** 攻击目标偏好（sg4a-0 新增）。缺省时用技能自身的 target 规则。 */
+export type BattleAttackPreference = 'lowestHp' | 'currentTarget' | 'backEnemy';
+
+/** 一个单位的战术配置（sg4a-0 新增）。战前由领域层落档，开战时塞进 BattleUnitSpec.tactics。 */
+export interface BattleTactics {
+    /** 技能 id 到规则的映射。未列出的技能按缺省规则（always） */
+    skills?: Record<string, BattleSkillRule>;
+    /** 普攻的目标偏好。缺省用普攻技能自身的 target */
+    attackPreference?: BattleAttackPreference;
+}
+
 /** 战斗单位属性。领域层从英雄 / 怪物表算好后传入，引擎只认这里的数值。 */
 export interface BattleStats {
     hp: number;
@@ -47,6 +81,13 @@ export interface BattleUnitSpec {
     startEnergy?: number;
     /** 该单位获得能量的倍率，千分比，1000 表示不变，缺省 1000 */
     energyGainPermille?: number;
+    /**
+     * 战前战术配置（sg4a-0 新增，可选）。缺省 = 引擎按技能自身 auto 字段行动，
+     * 与 sg4a 之前的行为完全一致。规则由领域层落档后填入，引擎不读表。
+     */
+    tactics?: BattleTactics;
+    /** 异常抗性（sg4a-3，可选）。四项独立，千分比 0~1000，缺省 0 */
+    resist?: BattleResist;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -200,6 +241,39 @@ export interface BattleReflectEffect extends BattleEffectBase {
 /** 状态叠加策略。 */
 export type BattleStackMode = 'replace' | 'max' | 'stack';
 
+/**
+ * 四种异常（sg4a-3）。三种是持续伤害，一种是治疗压制。
+ * - bleed 流血 / poison 中毒 / burn 灼烧：每 intervalTicks 跳一次伤害；
+ * - plague 瘟疫：不跳伤害，按强度削减受到的治疗量。
+ */
+export type BattleAilmentKind = 'bleed' | 'poison' | 'burn' | 'plague';
+
+/** 异常抗性（sg4a-3）。四项各自独立，千分比 0~1000，缺省 0。 */
+export interface BattleResist {
+    bleed?: number;
+    poison?: number;
+    burn?: number;
+    plague?: number;
+}
+
+/**
+ * 挂异常（sg4a-3）。抗性有两层作用，公式见契约第 15.2 节：
+ * 先按 (1000 - 抗性) 掷一次触发判定，命中后再按 (1000 - 抗性) 削减效果强度。
+ */
+export interface BattleAilmentEffect extends BattleEffectBase {
+    type: 'ailment';
+    ailment: BattleAilmentKind;
+    /** 持续伤害类的每跳基准 = 施法者 atk × power / 1000。瘟疫忽略此字段 */
+    power?: number;
+    /** 瘟疫专用：治疗削减千分比（0~1000） */
+    value?: number;
+    durationTicks: number;
+    /** 跳数间隔，缺省 30 */
+    intervalTicks?: number;
+    /** 叠加策略，缺省 replace */
+    stack?: BattleStackMode;
+}
+
 /** 效果联合。用 type 判别。 */
 export type BattleEffectSpec =
     | BattleDamageEffect
@@ -215,7 +289,8 @@ export type BattleEffectSpec =
     | BattleInterruptChargeEffect
     | BattleDelayDamageEffect
     | BattleDispelEffect
-    | BattleReflectEffect;
+    | BattleReflectEffect
+    | BattleAilmentEffect;
 
 /** 自动技的触发方式。 */
 export type BattleAutoMode = 'basicAttack' | 'autoCast';
@@ -276,6 +351,22 @@ export interface BattleInit {
     tickRate?: number;
     /** tick 上限；到点未分出胜负记 timeout */
     maxTicks: number;
+    /**
+     * 行动间隔基准（tick），sg4a-0 新增，可选，缺省 30。
+     * 行动间隔 = floor(baseActionIntervalTicks * 100 / max(1, spd))，下限 1。
+     * 领域层从 balance 表填它，改出手节奏时不必改引擎。
+     */
+    baseActionIntervalTicks?: number;
+    /**
+     * 生命归零的处理方式，sg4a-0 新增，可选，缺省 'death'（立即阵亡，行为与 sg4a 之前一致）。
+     * 传 'downed' 启用重伤态，见 doc/contracts/sgcity-battle.md 第 14.2 节。
+     */
+    lethalRule?: BattleLethalRule;
+    /**
+     * 手动技指令语义，sg4a-0 新增，可选，缺省 false。
+     * false = 指令立刻结算并释放（现状）；true = 指令只排队，在该单位下次行动时优先释放。
+     */
+    manualQueue?: boolean;
     allies: BattleUnitSpec[];
     enemies: BattleUnitSpec[];
 }
@@ -293,12 +384,37 @@ export interface TimedCommand extends BattleCommand {
 
 export type BattleOutcome = 'win' | 'lose' | 'timeout';
 
+/**
+ * 单个单位的战斗统计（sg4a-0 新增）。战后页与内容线测量表读它，
+ * 让战果可解释：谁打了多少、谁治了多少、谁被击倒几次、异常被挡了几次。
+ */
+export interface BattleUnitSummary {
+    uid: string;
+    side: Side;
+    /** 实际执行的动作次数：每释放一次技能或普攻计 1 */
+    actions: number;
+    /** 造成的伤害总量（已扣护盾的实伤，含溢出） */
+    damageDealt: number;
+    /** 造成的有效治疗量（不含溢出上限的部分） */
+    healingDone: number;
+    /** 承受的伤害总量（含护盾吸收的部分） */
+    damageTaken: number;
+    /** 本场被击倒次数，等价于 downedCounts[uid] */
+    downedCount: number;
+    /** 成功挂上的异常次数（sg4a-3） */
+    ailmentApplied: number;
+    /** 因抗性被挡下的异常次数（sg4a-3） */
+    ailmentResisted: number;
+    /** 最后一次被击倒的来源 uid；没有被击倒或来源不可归属时为 null */
+    lastDownedBy: string | null;
+}
+
 /** 结算摘要。奖励结算只认它，且一个 settlementKey 只能结算一次。 */
 export interface BattleSummary {
     outcome: BattleOutcome;
     /** 已执行的 tick 数 */
     ticks: number;
-    /** 我方存活数，0~4 */
+    /** 我方存活数，0~4。重伤态在 lethalRule='downed' 下算「存活」= 未阵亡 */
     allyAlive: number;
     /** 我方剩余生命占比（千分比，按上阵总生命计） */
     allyHpPermille: number;
@@ -306,6 +422,18 @@ export interface BattleSummary {
     rounds: number;
     /** 整条事件流的校验和（32 位无符号整数） */
     checksum: number;
+    /**
+     * 单位 uid 到本场被击倒次数的映射（sg4a-0 新增，可选）。
+     * 只在 lethalRule='downed' 时出现；death 模式下缺省不写。
+     */
+    downedCounts?: Record<string, number>;
+    /**
+     * 战斗结束时仍处于重伤态的单位 uid，按 units 顺序（sg4a-0 新增，可选）。
+     * 领域层据此写 HeroState.injured。death 模式下缺省不写。
+     */
+    downedAtEnd?: string[];
+    /** 每个单位的行动统计（sg4a-0 新增，可选），顺序与 start 事件的 allies + enemies 一致 */
+    unitStats?: BattleUnitSummary[];
 }
 
 export interface BattleUnitView {
@@ -315,6 +443,11 @@ export interface BattleUnitView {
     /** 当前能量（千分比，1000 = 满槽） */
     energy: number;
     alive: boolean;
+    /**
+     * 是否处于重伤态（sg4a-1，可选，仅 lethalRule='downed'）。
+     * 重伤单位 alive 仍为 true（还在场，可被攻击与被治疗），但不能行动。
+     */
+    downed?: boolean;
     /** 状态标签（护盾 / 减防 / 持续伤害等），HUD 只做展示 */
     states: string[];
     /**
@@ -323,6 +456,20 @@ export interface BattleUnitView {
      * 字段可选：不需要冷却信息的消费方不受影响。
      */
     cooldowns?: Record<string, number>;
+    /**
+     * 出手间隔（tick），sg4a-2 新增，可选。= floor(baseActionIntervalTicks * 100 / max(1, spd))，下限 1。
+     * UI 直接用这个值显示，不得另算一套。
+     */
+    attackIntervalTicks?: number;
+    /** 每秒出手次数（千分比），sg4a-2 新增。= floor(1000 * tickRate / attackIntervalTicks) */
+    attacksPerSecondPermille?: number;
+    /** 力速比（千分比），sg4a-2 新增。= floor(atk * 1000 / max(1, spd))。只是读数，不参与任何结算 */
+    powerSpeedRatioPermille?: number;
+    /**
+     * 已排队、尚未释放的手动技 id（sg4a-0 新增，仅 manualQueue 模式）。
+     * 没有排队为 null；不在 manualQueue 模式下不写这个字段。
+     */
+    queuedSkillId?: string | null;
 }
 
 /** 当前快照，HUD 每帧读。 */
@@ -342,6 +489,10 @@ export type BattleEventType =
     | 'state'
     | 'energy'
     | 'death'
+    /** 进入重伤态（sg4a-1）：生命归零但仍在场，播放层播倒地，不是阵亡 */
+    | 'downed'
+    /** 从重伤态复活（sg4a-1）：被治疗到阈值以上，恢复行动 */
+    | 'revive'
     /** Boss 蓄力开始：播放层必须给出明确预警 */
     | 'chargeStart'
     | 'chargeInterrupt'
@@ -361,7 +512,9 @@ export type CommandRejection =
     | 'dead'
     | 'energy'
     | 'cooldown'
-    | 'target';
+    | 'target'
+    /** 该技能已经排队，等待下次行动（仅 manualQueue 模式） */
+    | 'queued';
 
 /** 事件 data 的内部结构。字段与语义见 doc/contracts/sgcity-battle.md 第 8 节。 */
 export interface BattleUnitBrief {
@@ -405,6 +558,11 @@ export interface BattleDamageEventData {
     overkill: number;
     kind: 'attack' | 'skill' | 'dot' | 'reflect' | 'delay';
     skillId?: string;
+    /**
+     * 本次攻击被重伤闪避（sg4a-1，可选，仅 lethalRule='downed' 且目标处于重伤态）。
+     * 为真时 amount、shieldAbsorbed、overkill 恒为 0，生命未变。
+     */
+    dodged?: boolean;
 }
 
 export interface BattleHealEventData {
@@ -423,7 +581,18 @@ export interface BattleShieldEventData {
 
 export interface BattleStateEventData {
     target: string;
-    state: 'defDown' | 'atkUp' | 'defUp' | 'dot' | 'hot' | 'reflect' | 'shield';
+    state:
+        | 'defDown'
+        | 'atkUp'
+        | 'defUp'
+        | 'dot'
+        | 'hot'
+        | 'reflect'
+        | 'shield'
+        | 'bleed'
+        | 'poison'
+        | 'burn'
+        | 'plague';
     action: 'apply' | 'expire';
     value: number;
     durationTicks: number;
@@ -441,6 +610,26 @@ export interface BattleDeathEventData {
     target: string;
     side: Side;
     killer: string | null;
+}
+
+/** 进入重伤态（sg4a-1）。语义与 death 不同：单位仍在场，可被攻击与被治疗。 */
+export interface BattleDownedEventData {
+    target: string;
+    side: Side;
+    /** 本场第几次被击倒，从 1 开始 */
+    downedCount: number;
+    /** 造成本次击倒的来源 uid；来源不可归属时为 null */
+    source: string | null;
+}
+
+/** 从重伤态复活（sg4a-1）。 */
+export interface BattleReviveEventData {
+    target: string;
+    side: Side;
+    /** 复活后的生命 */
+    hpAfter: number;
+    /** 触发复活的治疗来源 uid；持续治疗等情况下为施法者，无法归属为 null */
+    source: string | null;
 }
 
 export interface BattleChargeStartEventData {
@@ -494,6 +683,8 @@ export type BattleEventData =
     | BattleStateEventData
     | BattleEnergyEventData
     | BattleDeathEventData
+    | BattleDownedEventData
+    | BattleReviveEventData
     | BattleChargeStartEventData
     | BattleChargeInterruptEventData
     | BattleChargeReleaseEventData
