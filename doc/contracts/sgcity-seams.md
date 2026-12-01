@@ -1,6 +1,6 @@
 # 《三国模拟城池》接缝契约（sgcity-seams）
 
-> 版本 v0.1（2026-12-01，集成方起草）  
+> 版本 v0.2（2026-12-01：MiniMax 退出，战斗线与存档引擎归 Claude 战斗轨；分支表更新到第四批。v0.1 同日由集成方起草）  
 > 适用分支 `standalone-wechat-sgcity` 及从它切出的全部任务分支  
 > 上位文档：`docs/三国模拟城池-微信单机版改造计划.md`。产品与玩法以它为准，本文只管“线与线之间怎么接”。  
 > 规则：**先改文档，评审通过，再改代码**。接缝的类型文件在 `app/assets/scripts/standalone/contract/`，由集成方维护，其他线只读。
@@ -14,7 +14,7 @@
 | 目录 | 内容 | 归属 | 允许依赖 |
 |---|---|---|---|
 | `standalone/contract/` | 接缝类型与极小的纯工具：`battle.ts`、`storage.ts`、`persistence.ts`（含 `SaveSchema`） | 集成方（Claude） | 无 |
-| `standalone/domain/battle/` | 战斗核心，纯 TypeScript | 战斗线（MiniMax） | contract、domain |
+| `standalone/domain/battle/` | 战斗核心，纯 TypeScript | 战斗线（Claude 战斗轨；2026-12-01 前为 MiniMax） | contract、domain |
 | `standalone/domain/` 其余 | 数据、经济、探索、养成、奖励、领域会话，纯 TypeScript | 内容线（WorkBuddy） | contract、domain |
 | `standalone/data/` | 配置表的类型、加载、校验，纯 TypeScript | 内容线 | contract、data |
 | `standalone/save/` | 存档引擎，纯 TypeScript | 战斗线 | contract、save |
@@ -33,8 +33,10 @@
 | 用途 | 分支 | 工作树 |
 |---|---|---|
 | 集成分支，只由集成方提交 | `standalone-wechat-sgcity` | `E:\youxiworkspace\game-sg` |
-| 第一批 · 战斗线（MiniMax） | `sg-1a-battle` | `E:\youxiworkspace\game-sg-1a` |
-| 第一批 · 内容线（WorkBuddy） | `sg-1c-content` | `E:\youxiworkspace\game-sg-1c` |
+| 第四批 · 战斗轨（Claude） | `sg-4a-battle-mech` | `E:\youxiworkspace\game-sg-4a` |
+| 第四批 · 内容线（WorkBuddy） | `sg-4c-grid` | `E:\youxiworkspace\game-sg-4c` |
+
+第一、二、三批的任务分支已合入并删除，记录在各批的 `doc/reports/` 里。
 
 - 任务分支只提交到本地：不推送、不合并、不改写历史。合入集成分支只由集成方做。
 - 集成分支有新提交时，在自己的工作树里执行 `git merge standalone-wechat-sgcity`。
@@ -188,6 +190,7 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 | `doc/contracts/sgcity-battle.md` | 战斗内部结构：技能、效果、Boss 机制、事件、结算顺序 | 战斗线 |
 | `doc/contracts/sgcity-data.md` | 数据表字段、校验规则、id 与美术编号 | 内容线 |
 | `doc/contracts/sgcity-session.md` | 领域会话：状态结构、命令语义、错误码 | 内容线 |
+| `doc/contracts/sgcity-grid.md` | 网格探索：地图结构、ExpeditionState v3、命令、可见性与移动规则、素材命名 | 内容线起草，集成方评审 |
 | `doc/contracts/sgcity-save.md` | 存档引擎：槽位、写入顺序、恢复与迁移语义 | 战斗线 |
 | `doc/reports/sg1b-6-integration.md` | 第一批集成评审：合并结果、集成方修复、两条线的独立评审发现、待修清单 | 集成方 |
 | `app/tests/sg-testkit.ts` | 集成测试夹具：真实表 + 真实引擎 + 真实存档，只换时间和存储。写跨线测试一律用它 | 集成方 |
