@@ -110,50 +110,83 @@ function checkSources() {
     }
 }
 
-/** 产物口径：主包 = 根文件 + src/cocos-js（引擎与脚本）+ assets/main|internal|resources；分包 = assets/<bundle>。 */
+/**
+ * 产物口径。两种目录布局：
+ * - 分包布局（微信包，项目设置里把小游戏平台的 Bundle 压缩类型配成“小游戏分包”后）：
+ *   微信口径的“主包”= subpackages/ 之外的一切（引擎、适配层、入口脚本）；其余每个目录是一个分包。
+ * - 平铺布局（web 包或不分包的微信包）：assets/main|internal|resources 与引擎都算主包。
+ *
+ * 三个数各有各的约束：
+ * - 主包（微信口径）：平台硬上限 4MB，超了微信不让上传；
+ * - 启动包：主包 + 启动必需的分包（main / internal / resources / start-scene）。计划 §5.6 的“主包 ≤ 3MB”说的是它；
+ * - 整包：主包 + 全部分包，计划预算 20MB，平台硬上限 30MB。
+ */
 function checkBuildOutput(buildDir) {
-    const rootFiles = fs.readdirSync(buildDir)
+    const dirBytes = (dir) => walkFiles(dir, []).reduce((s, f) => s + f.bytes, 0);
+    const rootFileBytes = fs.readdirSync(buildDir)
         .map((name) => path.join(buildDir, name))
         .filter((abs) => fs.statSync(abs).isFile())
-        .map((abs) => ({ path: path.basename(abs), bytes: fs.statSync(abs).size }));
-    const mainDirs = ['assets/main', 'assets/internal', 'assets/resources', 'src', 'cocos-js'];
-    const mainFiles = [];
-    for (const d of mainDirs) {
-        mainFiles.push(...walkFiles(path.join(buildDir, d), []));
-    }
-    // js 千字节级文件也要防重：rootFiles 只取直接子文件，mainDirs 是目录，天然不重叠
-    const mainBytes = [...rootFiles, ...mainFiles].reduce((s, f) => s + f.bytes, 0);
-    const assetsDir = path.join(buildDir, 'assets');
+        .reduce((s, abs) => s + fs.statSync(abs).size, 0);
+    const subRoot = path.join(buildDir, 'subpackages');
+    const hasSubpackages = fs.existsSync(subRoot) && fs.statSync(subRoot).isDirectory();
+    const LAUNCH_BUNDLES = ['main', 'internal', 'resources', 'start-scene'];
+
+    let mainBytes;      // 微信口径的主包
+    let launchBytes;    // 启动必需
+    let totalBytes;     // 整包
     const packages = {};
-    let totalBytes = mainBytes;
-    for (const name of fs.readdirSync(assetsDir)) {
-        const abs = path.join(assetsDir, name);
-        if (!fs.statSync(abs).isDirectory() || ['main', 'internal', 'resources'].includes(name)) {
-            continue;
+    if (hasSubpackages) {
+        mainBytes = rootFileBytes;
+        for (const name of fs.readdirSync(buildDir)) {
+            if (name !== 'subpackages' && fs.statSync(path.join(buildDir, name)).isDirectory()) {
+                mainBytes += dirBytes(path.join(buildDir, name));
+            }
         }
-        const files = walkFiles(abs, []);
-        const bytes = files.reduce((s, f) => s + f.bytes, 0);
-        packages[name] = { bytes, files: files.length };
-        totalBytes += bytes;
+        launchBytes = mainBytes;
+        for (const name of fs.readdirSync(subRoot).sort()) {
+            const abs = path.join(subRoot, name);
+            const bytes = dirBytes(abs);
+            packages[name] = { bytes, files: walkFiles(abs, []).length };
+            if (LAUNCH_BUNDLES.includes(name)) launchBytes += bytes;
+        }
+        totalBytes = mainBytes + Object.values(packages).reduce((s, p) => s + p.bytes, 0);
+    } else {
+        mainBytes = rootFileBytes;
+        for (const name of ['src', 'cocos-js', 'assets/main', 'assets/internal', 'assets/resources']) {
+            mainBytes += dirBytes(path.join(buildDir, name));
+        }
+        launchBytes = mainBytes;
+        const assetsDir = path.join(buildDir, 'assets');
+        if (fs.existsSync(assetsDir)) {
+            for (const name of fs.readdirSync(assetsDir).sort()) {
+                const abs = path.join(assetsDir, name);
+                if (fs.statSync(abs).isDirectory() && !['main', 'internal', 'resources'].includes(name)) {
+                    packages[name] = { bytes: dirBytes(abs), files: walkFiles(abs, []).length };
+                }
+            }
+        }
+        totalBytes = mainBytes + Object.values(packages).reduce((s, p) => s + p.bytes, 0);
     }
-    if (mainBytes > BUDGET.mainPackageBytes) {
-        problems.push(`主包 ${fmt(mainBytes)} 超预算 ${fmt(BUDGET.mainPackageBytes)}（计划 §5.6）`);
+
+    if (launchBytes > BUDGET.mainPackageBytes) {
+        problems.push(`启动包 ${fmt(launchBytes)} 超预算 ${fmt(BUDGET.mainPackageBytes)}（计划 §5.6 的“主包”）`);
     }
     if (mainBytes > BUDGET.platformMainBytes) {
-        warns.push(`主包 ${fmt(mainBytes)} 超平台硬上限 ${fmt(BUDGET.platformMainBytes)}——微信不会让这个包过审`);
+        problems.push(`主包 ${fmt(mainBytes)} 超平台硬上限 ${fmt(BUDGET.platformMainBytes)}——微信不让上传`);
     }
     if (totalBytes > BUDGET.totalBytes) {
-        problems.push(`主包+分包 ${fmt(totalBytes)} 超预算 ${fmt(BUDGET.totalBytes)}（计划 §5.6）`);
+        problems.push(`整包（主包+分包）${fmt(totalBytes)} 超预算 ${fmt(BUDGET.totalBytes)}（计划 §5.6）`);
     }
     if (totalBytes > BUDGET.platformTotalBytes) {
-        warns.push(`主包+分包 ${fmt(totalBytes)} 超平台硬上限 ${fmt(BUDGET.platformTotalBytes)}`);
+        warns.push(`整包 ${fmt(totalBytes)} 超平台硬上限 ${fmt(BUDGET.platformTotalBytes)}——微信不让上传`);
     }
-    console.log(`[体积][产物口径] 主包 ${fmt(mainBytes)} / 预算 ${fmt(BUDGET.mainPackageBytes)}；主包+分包 ${fmt(totalBytes)} / 预算 ${fmt(BUDGET.totalBytes)}`);
+    console.log(`[体积][产物口径] ${hasSubpackages ? '分包布局' : '平铺布局'}：主包 ${fmt(mainBytes)}（平台上限 ${fmt(BUDGET.platformMainBytes)}）；`
+        + `启动包 ${fmt(launchBytes)} / 预算 ${fmt(BUDGET.mainPackageBytes)}；整包 ${fmt(totalBytes)} / 预算 ${fmt(BUDGET.totalBytes)}`);
     for (const [name, p] of Object.entries(packages)) {
-        console.log(`  ${name.padEnd(12)} ${fmt(p.bytes).padStart(8)}  ${String(p.files).padStart(4)} 个文件`);
+        const tag = hasSubpackages && LAUNCH_BUNDLES.includes(name) ? ' 启动必需' : '';
+        console.log(`  ${name.padEnd(14)} ${fmt(p.bytes).padStart(9)}  ${String(p.files).padStart(4)} 个文件${tag}`);
     }
 }
-
 function main() {
     const buildDir = process.argv[2];
     if (buildDir) {

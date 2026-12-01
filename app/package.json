@@ -15,6 +15,10 @@
     "check:types": "node tools/check-standalone-types.cjs",
     "check": "npm run check:parse && npm run check:deps && npm run check:types && npm run test",
     "sync-config": "node tools/sync-config.cjs",
+    "build:web": "node tools/creator-build.cjs web-mobile",
+    "build:wechat": "node tools/creator-build.cjs wechatgame",
+    "check:release": "node ../tools/asset-pipeline/check-sgcity-release.cjs build/wechatgame",
+    "check:size": "node ../tools/asset-pipeline/check-sgcity-size.cjs build/wechatgame",
     "build:android": "node tools/build-android.cjs"
   }
 }

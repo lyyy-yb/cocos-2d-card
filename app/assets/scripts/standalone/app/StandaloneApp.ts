@@ -1,8 +1,13 @@
 import { Node } from 'cc';
 import { uiManager } from '../../ui/framework/UIManager';
-import { TitleView } from '../ui/TitleView';
+import { StartupError, TitleView, TitleViewParams } from '../ui/TitleView';
 import { createPlatformStorage, PlatformStorage } from '../platform/storage';
 import { onAppHide, onAppShow } from '../platform/lifecycle';
+import { battleEngine } from '../domain/battle';
+import { SaveUnrecoverableError, SaveWriteError, createSession, createSgcitySaveSchema } from '../domain';
+import type { DomainConfig, GameSession } from '../domain';
+import { createSaveStore, DEFAULT_BACKUP_KEY, DEFAULT_MAIN_KEY } from '../save';
+import { loadSgcityConfigFromBundle } from './tables';
 
 /** 路由名集中定义：页面之间不互相 import，统一由这里注册与切换。 */
 export const ROUTES = {
@@ -13,13 +18,17 @@ export const ROUTES = {
 export type LifecycleAction = () => void;
 
 /**
- * 单机版编排器：建 UI 层级、注册页面、分发前后台事件。
+ * 单机版编排器：读配置、建领域会话、注册页面、分发前后台事件。
  *
- * <p>领域层（standalone/domain）接入后由这里创建会话并注入页面；页面只拿回调，不互相 import。
+ * <p>页面只拿数据与回调，不互相 import；页面也不认识本类。
  */
 export class StandaloneApp {
     /** 平台存储（存档引擎的输入）。 */
     readonly platform: PlatformStorage = createPlatformStorage();
+    /** 领域会话。启动完成后才有；存档两槽都坏时为 null，页面显示恢复引导。 */
+    session: GameSession | null = null;
+    private config: DomainConfig | null = null;
+    private startupError: StartupError | null = null;
     private readonly offs: (() => void)[] = [];
     private readonly hideActions: LifecycleAction[] = [];
     private readonly showActions: LifecycleAction[] = [];
@@ -67,9 +76,58 @@ export class StandaloneApp {
         });
         this.offs.push(onAppHide(() => this.runAll(this.hideActions)));
         this.offs.push(onAppShow(() => this.runAll(this.showActions)));
-        // 页面只拿数据，不认识编排器
-        const titleParams = { storage: this.platform.storage, storageKind: this.platform.kind };
-        await uiManager.open(ROUTES.title, titleParams);
+        // 微信没有“退出前”回调：切后台立即落盘。
+        this.offs.push(this.onHide(() => { this.session?.flush(); }));
+        this.config = await loadSgcityConfigFromBundle();
+        await this.openGame();
+    }
+
+    /** 建会话并进标题页。玩家确认放弃旧档后也会再走这里。 */
+    async openGame(): Promise<void> {
+        const config = this.config;
+        if (!config) {
+            throw new Error('配置尚未加载');
+        }
+        this.session = null;
+        this.startupError = null;
+        const persistence = createSaveStore(this.platform.storage, createSgcitySaveSchema(config));
+        try {
+            this.session = createSession({ config, engine: battleEngine, persistence, now: () => Date.now() });
+        } catch (e) {
+            // 两类可预期的存档故障交给页面引导；其余异常照常抛出，由启动状态行显示。
+            if (e instanceof SaveUnrecoverableError || e instanceof SaveWriteError) {
+                this.startupError = {
+                    kind: e instanceof SaveUnrecoverableError ? 'unrecoverable' : 'write-failed',
+                    message: e.message,
+                };
+            } else {
+                throw e;
+            }
+        }
+        if (uiManager.has(ROUTES.title) && uiManager.getOpened(ROUTES.title)) {
+            uiManager.close(ROUTES.title);
+        }
+        await uiManager.open(ROUTES.title, this.titleParams());
+    }
+
+    /** 玩家明确确认放弃旧档后调用：清掉两个存档槽再重开。 */
+    async restartFromScratch(): Promise<void> {
+        this.platform.storage.remove(DEFAULT_MAIN_KEY);
+        this.platform.storage.remove(DEFAULT_BACKUP_KEY);
+        await this.openGame();
+    }
+
+    private titleParams(): TitleViewParams {
+        return {
+            storage: this.platform.storage,
+            storageKind: this.platform.kind,
+            session: this.session,
+            config: this.config ?? undefined,
+            error: this.startupError,
+            onRestart: () => {
+                void this.restartFromScratch();
+            },
+        };
     }
 
     private runAll(actions: LifecycleAction[]): void {

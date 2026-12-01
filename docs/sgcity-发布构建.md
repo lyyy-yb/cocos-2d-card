@@ -1,78 +1,113 @@
 # 《三国模拟城池》发布构建与包体门禁
 
 > 单机线（分支 `standalone-wechat-sgcity`）。产品口径见《三国模拟城池-微信单机版改造计划》§5.5/§5.6/§9.3。  
-> 2026-12-01 建立文档；微信构建部分待 AppID 后补实测。
+> 2026-12-01 建立文档；同日随第一批集成更新：分包已用命令行解决，新增产物完整性检查，补微信包实测。
 
 ## 1. 构建命令
 
 ```bash
 cd app
-node tools/sync-config.cjs                 # 同步 sgcity 配置进包（当前目录为空时跳过）
-node tools/creator-build.cjs web-mobile    # Web 包：预览、自检、产物扫描
-node tools/creator-build.cjs wechatgame    # 微信包：需要环境变量 SG_WX_APPID
+npm run build:web       # Web 包：预览、自检用
+npm run build:wechat    # 微信小游戏包：提审、体积实测、开发者工具用
 ```
 
-- Creator 退出码 36 = 成功。新工作树首次构建约 100s，增量约 30s。
-- 构建会改写 `app/settings/v2/packages/engine.json`（仅行尾），提交前 `git checkout --` 还原。
+- 两个命令都会自动做两件事：构建前同步配置表；构建后跑产物完整性检查（§2 的第一道），不通过就按失败退出。
+- AppID 的默认值写在 `app/tools/creator-build.cjs` 里，换号用环境变量 `SG_WX_APPID` 覆盖。
+- Creator 退出码 36 = 成功，32 = 参数不合法，34 = 构建出错。增量构建约 30 秒，新工作树首次约 100 秒。
+- 构建会改写 `app/settings/v2/packages/engine.json` 的行尾，提交前 `git checkout -- app/settings/v2/packages/engine.json` 还原。
 - Android 包仍走 `node tools/build-android.cjs`（需要 SDK/NDK 环境变量），单机线暂不用。
 
-## 2. 提审前的两道产物门禁
+## 2. 提审前的三道产物检查
 
 ```bash
-node tools/asset-pipeline/check-sgcity-size.cjs app/build/web-mobile     # 体积预算（§5.6）
-node tools/asset-pipeline/check-sgcity-size.cjs                          # 源 bundle 口径（开发期日常）
-node tools/asset-pipeline/check-sgcity-release.cjs app/build/web-mobile  # 首发禁止项扫描（§9.3）
+cd app
+npm run build:wechat
+node ../tools/asset-pipeline/check-sgcity-build.cjs build/wechatgame     # 产物完整性（build 命令已自动跑）
+npm run check:release                                                      # 首发禁止项扫描（计划 §9.3）
+npm run check:size                                                         # 体积预算（计划 §5.6）
+node ../tools/asset-pipeline/check-sgcity-size.cjs                         # 体积预算，源 bundle 口径（开发期日常）
 ```
 
-两道都过才允许提审。体积门禁当前**预期是红的**（见 §4 现状），量化落地后转绿。
+| 检查 | 管什么 | 现状 |
+|---|---|---|
+| 产物完整性 | 配置表齐全且导入文件在、启动场景在 main、分包登记一致、AppID 合法 | 通过 |
+| 禁止项扫描 | 构建产物里逐条检索联网线特征 | 通过，零命中 |
+| 体积预算 | 主包、启动包、整包 | 启动包达标；**整包未达标**，见 §4 |
+
+为什么单独有一道“产物完整性”：Creator 退出码 36 只说明构建流程走完，不说明包能启动。2026-12-01 实测，构建参数里带了 `bundleConfigs` 之后，没列出的 Bundle（resources 里的 11 张配置表）被整包丢掉，构建照样成功。
 
 ## 3. 主包与分包的划分
 
-微信构建里每个 Cocos bundle = 一个分包；主包 = 引擎 + 全部脚本 + `assets/main` + 内置资源。
+### 3.1 配置在哪里
 
-| 包 | 内容 | 预算 |
+从 Cocos Creator 3.8 起，Bundle 的压缩类型配置在**项目设置**里，不在文件夹的 meta 里。本项目写在 `app/settings/v2/packages/builder.json` 的 `bundleConfig.custom` 下（等同 Creator 界面的“项目设置 → Bundle 配置”），已入库：
+
+| 方案 | 小游戏平台的压缩类型 | 谁在用 |
 |---|---|---|
-| 主包 | 引擎（web 口径含 cocos-js 约 2.7MB）、全部脚本、internal/resources | ≤ 3MB |
-| `ui` 分包 | 界面图集（背景、按钮、卡框、页签图标） | 合计 |
-| `role` / `skill` 分包 | 头像、卡面、战斗图、技能图标 | 合计 |
-| `spine-demo` 分包 | Spine 骨架（量产目录沿用；只保留切片用到的英雄、怪物、Boss） | ≤ 20MB |
-| `audio` 分包 | BGM 与音效 | ≤ 3MB |
-| `common` / `preload` / `stage` | 空骨架，暂未使用 | — |
+| `default` | 小游戏分包 | 所有自定义 Bundle：ui、role、skill、spine-demo、audio，以及 common、preload、stage |
+| `in-main` | 合并依赖（留在主包） | `assets/resources`。它的 meta 里用 `bundleConfigID` 指向这个方案。配置表启动就要读，不值得为它多加载一个分包 |
 
-量化规则与单体预算（Spine ≤ 400KB、背景 ≤ 300KB、音频合计 ≤ 3MB）由源口径门禁逐文件检查。
+内置的 `main`、`internal` 两个 Bundle 由构建脚本里的 `mainBundleCompressionType: 'subpackage'` 指定为分包。
 
-## 4. 实测现状（2026-12-01，web-mobile，Creator 3.8.8）
+### 3.2 结果
+
+微信包的目录布局：
+
+```text
+wechatgame/
+  game.js  game.json  project.config.json  application.js  …   ← 微信口径的“主包”
+  cocos-js/  src/                                              ← 引擎与脚本 chunks，也属于主包
+  assets/resources/                                            ← 配置表，留在主包
+  subpackages/
+    main/  internal/        ← 启动必需
+    ui/  role/  skill/  spine-demo/  audio/  common/  preload/  stage/
+```
+
+`game.json` 里自动生成 10 个分包的登记，体积门禁的产物口径按这个布局计算。
+
+### 3.3 三个数各有各的约束
+
+| 数 | 含义 | 约束 |
+|---|---|---|
+| 主包 | `subpackages/` 之外的一切 | 微信硬上限 4MB |
+| 启动包 | 主包 + 启动必需的分包（main、internal、resources、start-scene） | 计划 §5.6 的“主包不超过 3MB”说的是它 |
+| 整包 | 主包 + 全部分包 | 计划预算 20MB，微信硬上限 30MB |
+
+### 3.4 一个会静默出坏包的坑
+
+不要在构建参数里带 `bundleConfigs`。它不是“覆盖 Bundle 配置”，而是“只构建列出的这些 Bundle”：没列的会被整包丢掉，构建照样成功。另外命令行 `--build` 串里的每一段都是文本，数组型参数传进去会变成字符串；完整参数要写成 JSON 文件，用 `configPath` 指过去（手册《命令行发布项目》）。微信包的构建脚本就是这么做的。
+
+## 4. 实测现状（2026-12-01，Creator 3.8.8，第一批集成后）
+
+### 微信包（分包布局）
 
 | 项 | 实测 | 预算 | 结论 |
 |---|---|---|---|
-| 主包 | 2.94MB | 3MB | ✅（引擎 2.7MB 是大头，脚本已降到 51KB） |
-| 分包合计 | 64.33MB | 20MB | ❌ 量化前已知超标 |
-| 其中 spine-demo | 52.79MB（34 将） | — | 切片只需 12 英雄 + 怪物 + Boss，多余目录在资产任务里清 |
-| 禁止项扫描 | 1405 文件零命中 | — | ✅ |
+| 主包 | 2.32MB | 平台 4MB | ✅（引擎 2.2MB 是大头） |
+| 启动包 | 2.59MB | 3MB | ✅ |
+| 整包 | 70.31MB | 20MB | ❌ 待量化与裁剪 |
+| 其中 spine-demo | 55.46MB | — | 34 个英雄的 Spine 占 53MB，切片只用得到 9 个（13MB）；新增的 12 个怪物与 Boss 已量化，3.2MB |
+| 其中 ui | 6.51MB | — | 未量化 |
+| 其中 role | 2.87MB | — | 62 个目录，切片只用 12 个（0.55MB） |
+| 其中 skill | 2.14MB | — | 旧技能图标，切片的新技能用不到 |
+| 其中 audio | 0.75MB | 3MB | ✅ |
+| 产物完整性 | 11 张配置表齐全、启动场景在 main、10 个分包登记一致 | — | ✅ |
+| 禁止项扫描 | 1593 个文件零命中 | — | ✅ |
 
-转绿路径（归属见任务书）：WorkBuddy sg1c-2 量化工具落地 → 全量量化（预计降到 13%~20%）→ sg1c-5 裁掉切片外的 Spine 目录。
+### Web 包（平铺布局）
 
-## 5. 微信小游戏（AppID 已接入，2026-12-01 冒烟通过）
+启动包 3.04MB，整包 70.77MB。Web 包不是发布目标，仅作自检。
 
-- AppID `wxea588bc5fcf49e94` 已写入 `creator-build.cjs`（计划 §7.1 允许入库；换号用 `SG_WX_APPID` 覆盖）；
-- 注册名 **模拟城池大冒险**——对外名称，游戏内标题与审核材料一律用它（2026-12-01 用户确认）；
-- 冒烟结果：`node tools/creator-build.cjs wechatgame` 出包成功（Creator 退出码 36，约 85s），产物 `app/build/wechatgame`（game.js / game.json / project.config.json 带 AppID / cocos-js 引擎 / assets）；两道门禁跑产物通过（禁止项零命中）。
+### 转绿路径
 
-### 5.1 分包配置（待办，非阻塞）
+集成方在内存里试算过（没有改任何文件）：只留 9 个英雄与 12 个怪物的 Spine 并量化，15.6MB 降到 4.5MB；界面图集量化后 6.5MB 降到 0.9MB；头像卡面只留 12 人 0.55MB；旧技能图标不用带。**整包可以到 10MB 左右。**
 
-当前微信包所有 bundle 都在主包（`game.json` 无 `subpackages`）。两个原因先记下：
+归属：WorkBuddy 的第二批任务 sg2c-3（量化、裁剪、刷新登记、合并两个体积工具）。
 
-1. **总量先超上限，分包不是当前瓶颈**：实测产物 67MB，微信硬上限主包 4MB / 全部合计 30MB。在 sg1c-2（量化）与 sg1c-5（裁掉切片外的 Spine）把总量压进 30MB 之前，配分包也过不了审；
-2. **CLI 配不了分包**：`--build` 的 `bundleConfigs` 参数会被解析成字符串（`forEach is not a function`，Creator 3.8.8 实测）；meta 里手写 `compressionType`（试过 `miniGame`、`wechatgame` 两个键）都不被构建读取。可靠路径是**在 Creator 界面里配置一次**（官方文档《小游戏分包》流程），之后 CLI 构建复用面板设置。
+## 5. 微信开发者工具
 
-界面操作（等切片资源集稳定后做一次，约 2 分钟）：
-
-> 用 Creator 打开本项目 → 资源管理器依次选中 `app/assets/bundles/` 下 5 个目录（ui / role / skill / spine-demo / audio）→ 属性检查器勾选「配置为 Bundle」→ 目标平台选「微信小游戏」→ 压缩类型选「小游戏分包」→ 点右上角打勾。5 个都配完后，在构建面板点一次微信小游戏构建，随后命令行构建继承该配置。
-
-验证：构建后 `game.json` 出现 `subpackages` 数组、产物出现 `subpackages/<bundle>/` 目录，体积门禁的产物口径把每个 bundle 按分包计。
-
-### 5.2 开发者工具
-
-1. 微信开发者工具导入 `app/build/wechatgame`；
-2. 详情 → 本地设置 → 调试基础库 ≥ 2.1.0（分包要求）；
-3. 真机预览与截图留档（第二批任务）。
+- AppID `wxea588bc5fcf49e94`；注册名 **模拟城池大冒险**（对外名称，游戏内标题与审核材料一律用它）。
+- 工具已安装在 `C:\Program Files (x86)\Tencent\微信web开发者工具`，命令行入口是 `cli.bat`。
+- 命令行要用起来，需要先在工具里做一次：扫码登录 → 设置 → 安全设置 → 打开服务端口。2026-12-01 实测未开时 `cli open` 报找不到 `.cli` 文件。
+- 导入目录：`app/build/wechatgame`。调试基础库不低于 2.1.0（分包要求）。
+- 模拟器验证、真机预览与截图留档是第二批任务。
