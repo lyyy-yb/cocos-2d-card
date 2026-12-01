@@ -1,14 +1,14 @@
 [
-  {"id":"e0101","name":"黄巾义军","mapId":"map-01","artId":"sgc0101","kind":"normal","stats":{"hp":360,"atk":46,"def":10,"spd":88},"basicSkillId":"skill-e0101-basic","skillIds":[]},
-  {"id":"e0102","name":"黄巾弓手","mapId":"map-01","artId":"sgc0102","kind":"normal","stats":{"hp":300,"atk":54,"def":7,"spd":104},"basicSkillId":"skill-e0102-basic","skillIds":[]},
-  {"id":"e0103","name":"黄巾力士","mapId":"map-01","artId":"sgc0103","kind":"elite","stats":{"hp":560,"atk":62,"def":18,"spd":82},"basicSkillId":"skill-e0103-basic","skillIds":["skill-e0103-heavy"]},
-  {"id":"e0190","name":"张角","mapId":"map-01","artId":"sgc0190","kind":"boss","stats":{"hp":1280,"atk":72,"def":20,"spd":96},"basicSkillId":"skill-e0190-basic","skillIds":["skill-e0190-charge"]},
-  {"id":"e0201","name":"西凉刀兵","mapId":"map-02","artId":"sgc0201","kind":"normal","stats":{"hp":650,"atk":82,"def":22,"spd":96},"basicSkillId":"skill-e0201-basic","skillIds":[]},
-  {"id":"e0202","name":"西凉骑卒","mapId":"map-02","artId":"sgc0202","kind":"normal","stats":{"hp":560,"atk":96,"def":16,"spd":118},"basicSkillId":"skill-e0202-basic","skillIds":[]},
-  {"id":"e0203","name":"铁甲先锋","mapId":"map-02","artId":"sgc0203","kind":"elite","stats":{"hp":940,"atk":102,"def":34,"spd":88},"basicSkillId":"skill-e0203-basic","skillIds":["skill-e0203-guard"]},
-  {"id":"e0290","name":"华雄","mapId":"map-02","artId":"sgc0290","kind":"boss","stats":{"hp":2100,"atk":132,"def":34,"spd":108},"basicSkillId":"skill-e0290-basic","skillIds":["skill-e0290-mark","skill-e0290-execute"]},
-  {"id":"e0301","name":"江东水卒","mapId":"map-03","artId":"sgc0301","kind":"normal","stats":{"hp":900,"atk":118,"def":30,"spd":102},"basicSkillId":"skill-e0301-basic","skillIds":[]},
-  {"id":"e0302","name":"赤壁弩手","mapId":"map-03","artId":"sgc0302","kind":"normal","stats":{"hp":760,"atk":140,"def":22,"spd":116},"basicSkillId":"skill-e0302-basic","skillIds":[]},
-  {"id":"e0303","name":"火油舟师","mapId":"map-03","artId":"sgc0303","kind":"elite","stats":{"hp":1260,"atk":148,"def":38,"spd":94},"basicSkillId":"skill-e0303-basic","skillIds":["skill-e0303-burn"]},
-  {"id":"e0390","name":"周瑜","mapId":"map-03","artId":"sgc0390","kind":"boss","stats":{"hp":3200,"atk":174,"def":46,"spd":112},"basicSkillId":"skill-e0390-basic","skillIds":["skill-e0390-phase","skill-e0390-fire"]}
+  {"id":"e0101","name":"黄巾义军","mapId":"map-01","artId":"sgc0101","kind":"normal","stats":{"hp":4500,"atk":58,"def":10,"spd":88},"basicSkillId":"skill-e0101-basic","skillIds":[]},
+  {"id":"e0102","name":"黄巾弓手","mapId":"map-01","artId":"sgc0102","kind":"normal","stats":{"hp":3800,"atk":64,"def":7,"spd":104},"basicSkillId":"skill-e0102-basic","skillIds":[]},
+  {"id":"e0103","name":"黄巾力士","mapId":"map-01","artId":"sgc0103","kind":"elite","stats":{"hp":10500,"atk":82,"def":18,"spd":82},"basicSkillId":"skill-e0103-basic","skillIds":["skill-e0103-heavy"]},
+  {"id":"e0190","name":"张角","mapId":"map-01","artId":"sgc0190","kind":"boss","stats":{"hp":20000,"atk":80,"def":20,"spd":96},"basicSkillId":"skill-e0190-basic","skillIds":["skill-e0190-charge"]},
+  {"id":"e0201","name":"西凉刀兵","mapId":"map-02","artId":"sgc0201","kind":"normal","stats":{"hp":8200,"atk":120,"def":22,"spd":96},"basicSkillId":"skill-e0201-basic","skillIds":[]},
+  {"id":"e0202","name":"西凉骑卒","mapId":"map-02","artId":"sgc0202","kind":"normal","stats":{"hp":8000,"atk":130,"def":16,"spd":118},"basicSkillId":"skill-e0202-basic","skillIds":[]},
+  {"id":"e0203","name":"铁甲先锋","mapId":"map-02","artId":"sgc0203","kind":"elite","stats":{"hp":13500,"atk":100,"def":34,"spd":88},"basicSkillId":"skill-e0203-basic","skillIds":["skill-e0203-guard"]},
+  {"id":"e0290","name":"华雄","mapId":"map-02","artId":"sgc0290","kind":"boss","stats":{"hp":22000,"atk":95,"def":34,"spd":108},"basicSkillId":"skill-e0290-basic","skillIds":["skill-e0290-mark","skill-e0290-execute"]},
+  {"id":"e0301","name":"江东水卒","mapId":"map-03","artId":"sgc0301","kind":"normal","stats":{"hp":9000,"atk":150,"def":30,"spd":102},"basicSkillId":"skill-e0301-basic","skillIds":[]},
+  {"id":"e0302","name":"赤壁弩手","mapId":"map-03","artId":"sgc0302","kind":"normal","stats":{"hp":7000,"atk":100,"def":22,"spd":116},"basicSkillId":"skill-e0302-basic","skillIds":[]},
+  {"id":"e0303","name":"火油舟师","mapId":"map-03","artId":"sgc0303","kind":"elite","stats":{"hp":14000,"atk":85,"def":38,"spd":94},"basicSkillId":"skill-e0303-basic","skillIds":["skill-e0303-burn"]},
+  {"id":"e0390","name":"周瑜","mapId":"map-03","artId":"sgc0390","kind":"boss","stats":{"hp":45000,"atk":80,"def":46,"spd":112},"basicSkillId":"skill-e0390-basic","skillIds":["skill-e0390-phase","skill-e0390-fire"]}
 ]

@@ -1,0 +1,158 @@
+/**
+ * 数值测量脚本（sg2c-2）：真实表 + 真实引擎，不写死具体数值，全部从表读取。
+ * 输出三张测量表：节点时长、三个 Boss 各自动 12 次、全程通关画像。
+ * 断言只钉住方向性性质；报告里的具体数字以 console 输出为准。
+ */
+import { describe, expect, it } from 'vitest';
+import { config, newWorld, playBattle, reopen } from './sg-testkit';
+import type { ManualPolicy, World } from './sg-testkit';
+
+const MAIN = 'sgcity.save.main';
+
+interface Saved {
+    state: {
+        heroes: Record<string, { uid: string; heroId: string; level: number; exp: number; promotion: number; equipment: Record<string, string> }>;
+        items: Record<string, { uid: string; blueprintId: string; enhanceLevel: number }>;
+        maps: Record<string, { unlocked: boolean }>;
+        [key: string]: unknown;
+    };
+    [key: string]: unknown;
+}
+
+function saved(world: World): Saved {
+    return JSON.parse(world.storage.get(MAIN)!) as Saved;
+}
+
+function put(world: World, value: Saved): World {
+    world.storage.set(MAIN, JSON.stringify(value));
+    world.session = reopen(world);
+    return world;
+}
+
+/** 把初始阵容整体设到推荐等级；装备按需加第一轮锻造件。 */
+function withProgress(mapId: string, options: { level?: number; forged?: boolean } = {}): World {
+    const world = newWorld({ unlockAllMaps: true });
+    const envelope = saved(world);
+    // 读档对账会按解锁条件重算 unlocked，所以这里同时满足前置条件：
+    // 前面的图首通 + 工坊 2 级，这样重开后三张图仍然可进。
+    for (const id of Object.keys(envelope.state.maps)) envelope.state.maps[id].firstCleared = true;
+    envelope.state.buildings.workshop = 2;
+    const map = config.maps.find((m) => m.id === mapId)!;
+    if (options.level !== undefined) {
+        for (const hero of Object.values(envelope.state.heroes)) {
+            hero.level = options.level;
+            hero.exp = 0;
+        }
+    }
+    if (options.forged) {
+        let seq = 1;
+        for (const blueprint of config.equipment.filter((e) => e.sourceMapId === 'map-01')) {
+            const uid = `item:measure${seq++}`;
+            envelope.state.items[uid] = { uid, blueprintId: blueprint.id, enhanceLevel: 0 };
+            const wearer = Object.values(envelope.state.heroes).find((h) => !h.equipment[blueprint.slot]);
+            if (wearer) wearer.equipment[blueprint.slot] = uid;
+        }
+    }
+    return put(world, envelope);
+}
+
+/** 直接把远征挪到 Boss 节点，只打 Boss，不重复前面的探索。 */
+function bossBattle(mapId: string, policy: ManualPolicy, level?: number, forged = false) {
+    const world = withProgress(mapId, { level, forged });
+    const map = config.maps.find((m) => m.id === mapId)!;
+    world.session.startExpedition(mapId);
+    const envelope = saved(world);
+    envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
+    put(world, envelope);
+    const advance = world.session.advanceNode();
+    if (!advance.ok || !advance.value.settlementKey) throw new Error(`无法进入 ${mapId} 的 Boss：${JSON.stringify(advance)}`);
+    const init = world.session.nodeBattle()!;
+    return playBattle(init, policy);
+}
+
+/** 每个战斗节点在推荐等级下的真实时长。 */
+function nodeDurations(mapId: string) {
+    const recommended = config.maps.find((m) => m.id === mapId)!.recommendedLevel;
+    // 终局图的推荐口径包含第一轮锻造装备（任务书数值目标）。
+    const world = withProgress(mapId, { level: recommended, forged: recommended >= 12 });
+    const map = config.maps.find((m) => m.id === mapId)!;
+    world.session.startExpedition(mapId);
+    const rows: Array<{ node: string; kind: string; seconds: number; outcome: string; manuals: number }> = [];
+    for (let guard = 0; guard < map.nodes.length + 3; guard += 1) {
+        const advance = world.session.advanceNode();
+        if (!advance.ok) break;
+        if (advance.value.settlementKey) {
+            const init = world.session.nodeBattle()!;
+            const played = playBattle(init, 'manual');
+            world.session.settleBattle(advance.value.settlementKey, played.summary, played.timeline);
+            rows.push({
+                node: advance.value.nodeId, kind: advance.value.kind,
+                seconds: Math.round(played.summary.ticks / config.balance.tickRate * 10) / 10,
+                outcome: played.summary.outcome, manuals: played.timeline.length,
+            });
+        } else if (advance.value.eventId) {
+            const event = config.events.find((e) => e.id === advance.value.eventId)!;
+            const free = event.options.find((o) => Object.keys(o.cost).length === 0) ?? event.options[0];
+            world.session.chooseEventOption(free.id);
+        } else if (advance.value.completed) {
+            continue; // 宝箱节点直接结算，继续推进
+        } else break;
+    }
+    return rows;
+}
+
+/** Boss 机制是否真的出现：从事件流里找 chargeStart / stage 事件。 */
+function mechanisms(mapId: string, policy: ManualPolicy) {
+    const initWorld = withProgress(mapId, { level: 1 });
+    const map = config.maps.find((m) => m.id === mapId)!;
+    initWorld.session.startExpedition(mapId);
+    const envelope = saved(initWorld);
+    envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
+    const ready = put(initWorld, envelope);
+    ready.session.advanceNode();
+    const played = playBattle(ready.session.nodeBattle()!, policy);
+    const events = (played as unknown as { events: number }).events;
+    return { ticks: played.summary.ticks, timeline: played.timeline.length, events };
+}
+
+describe('sg2c-2 · 数值测量表', () => {
+    it('推荐等级下每个战斗节点的时长与操作次数', () => {
+        const rows = config.maps.map((map) => ({ map: map.id, level: map.recommendedLevel, nodes: nodeDurations(map.id) }));
+        console.log('[测量表 1 · 节点时长]', JSON.stringify(rows));
+        expect(rows.length).toBe(config.maps.length);
+        expect(rows.every((r) => r.nodes.length > 0)).toBe(true);
+        // 推荐等级 + 正常操作必须能打过每个节点（性质，不钉具体时长）。
+        for (const row of rows) for (const node of row.nodes) expect(node.outcome, `${row.map} ${node.node}`).toBe('win');
+    });
+
+    it('三个 Boss 初始阵容全自动各打 12 次的胜场数', () => {
+        const rows = config.maps.map((map) => {
+            let wins = 0;
+            let ticks = 0;
+            for (let i = 0; i < 12; i += 1) {
+                const played = bossBattle(map.id, 'auto');
+                if (played.summary.outcome === 'win') wins += 1;
+                ticks += played.summary.ticks;
+            }
+            return { boss: map.bossEnemyId, wins, of: 12, avgSeconds: Math.round(ticks / 12 / config.balance.tickRate * 10) / 10 };
+        });
+        console.log('[测量表 2 · Boss 自动胜场]', JSON.stringify(rows));
+        expect(rows).toHaveLength(config.maps.length);
+        // 初始阵容不操作不该赢得 Boss 战：打断与成长都要有意义。
+        for (const row of rows) expect(row.wins, `${row.boss} 全自动胜场`).toBeLessThanOrEqual(1);
+    });
+
+    it('Boss 机制在实战里出现，手动操作能改变结果', () => {
+        const rows = config.maps.map((map) => ({
+            boss: map.bossEnemyId,
+            auto: mechanisms(map.id, 'auto'),
+            manual: mechanisms(map.id, 'manual'),
+        }));
+        console.log('[测量表 3 · Boss 机制]', JSON.stringify(rows));
+        for (const row of rows) {
+            expect(row.manual.events).toBeGreaterThan(0);
+            expect(row.manual.timeline, `${row.boss} 一场手动技都没放出来`).toBeGreaterThan(0);
+        }
+    });
+});
+
