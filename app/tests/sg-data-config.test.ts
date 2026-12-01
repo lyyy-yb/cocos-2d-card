@@ -96,3 +96,47 @@ describe('sg1c-1 负向诊断', () => {
         expect(() => loadSgcityConfig(bad)).toThrow(/equipment:eq-01-wp\.sourceMapId/);
     });
 });
+
+describe('sg3c-2 事件选项与文案核对', () => {
+    it('每个选项都带完整成本对象，页面可直接据此置灰', () => {
+        const config = loadSgcityConfig(tables);
+        const resourceIds = new Set(config.resources.map((r) => r.id));
+        for (const event of config.events) {
+            expect(event.options.length, `${event.id} 没有选项`).toBeGreaterThan(0);
+            for (const option of event.options) {
+                const at = `${event.id}.${option.id}`;
+                expect(option.cost, `${at}.cost 缺失，页面无法判断能否购买`).toBeDefined();
+                expect(typeof option.cost, `${at}.cost 必须是对象`).toBe('object');
+                for (const key of Object.keys(option.cost)) {
+                    expect(resourceIds.has(key), `${at}.cost.${key} 不是已知资源`).toBe(true);
+                }
+            }
+        }
+    });
+
+    it('伏兵事件维持迎战免费、绕路花粮草', () => {
+        const config = loadSgcityConfig(tables);
+        const ambushes = config.events.filter((e) => e.template === 'ambush');
+        expect(ambushes.length, '没有任何伏兵事件').toBeGreaterThan(0);
+        for (const event of ambushes) {
+            const fight = event.options.find((o) => o.id === 'fight');
+            const detour = event.options.find((o) => o.id === 'detour');
+            expect(fight, `${event.id} 缺少迎战选项`).toBeDefined();
+            expect(detour, `${event.id} 缺少绕路选项`).toBeDefined();
+            expect(Object.keys(fight!.cost), `${event.id} 迎战不应收费`).toHaveLength(0);
+            expect(detour!.cost.food ?? 0, `${event.id} 绕路应收粮草`).toBeGreaterThan(0);
+        }
+    });
+
+    it('每个事件模板在三张图都有对应条目', () => {
+        const config = loadSgcityConfig(tables);
+        const templates = [...new Set(config.events.map((e) => e.template))];
+        expect(templates.length, '没有任何事件模板').toBeGreaterThan(0);
+        for (const template of templates) {
+            for (const map of config.maps) {
+                expect(config.events.some((e) => e.template === template && e.mapId === map.id),
+                    `${template} 在 ${map.id} 缺少事件`).toBe(true);
+            }
+        }
+    });
+});
