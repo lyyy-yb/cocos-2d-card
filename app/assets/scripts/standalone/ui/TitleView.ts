@@ -116,7 +116,8 @@ export class TitleView extends UIBase {
     private runSelfCheck(): void {
         const storage = this.storage;
         try {
-            const probe = `ok-${Math.floor(performance.now())}`;
+            // 用 Date 而不是 performance：微信小游戏的运行时没有 performance 全局（模拟器实测报错）
+            const probe = `ok-${Date.now()}`;
             storage.set(SELF_CHECK_KEY, probe);
             const back = storage.get(SELF_CHECK_KEY);
             storage.remove(SELF_CHECK_KEY);
