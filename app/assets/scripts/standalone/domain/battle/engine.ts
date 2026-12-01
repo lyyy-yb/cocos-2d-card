@@ -410,6 +410,25 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
     resolveOutcome(rt);
 }
 
+/**
+ * 手动技的剩余冷却。键是配置了冷却的手动技 id，值是剩余 tick（0 = 已就绪）。
+ * 战斗页只显示手动技的冷却遮罩，所以自动技不统计；没有冷却的技能也不出现。
+ */
+function buildCooldowns(rt: BattleRuntime, unit: UnitRuntime): Record<string, number> {
+    const cooldowns: Record<string, number> = {};
+    for (const skill of unit.spec.skills) {
+        if (!skill.manual) {
+            continue;
+        }
+        if (!skill.cooldownTicks || skill.cooldownTicks <= 0) {
+            continue;
+        }
+        const readyTick = unit.cooldowns[skill.id] ?? 0;
+        cooldowns[skill.id] = Math.max(0, readyTick - rt.tick);
+    }
+    return cooldowns;
+}
+
 function buildView(rt: BattleRuntime): BattleView {
     const units: BattleUnitView[] = [];
     for (const unit of rt.units) {
@@ -429,6 +448,7 @@ function buildView(rt: BattleRuntime): BattleView {
             energy: unit.energy,
             alive: unit.alive,
             states: labels,
+            cooldowns: buildCooldowns(rt, unit),
         });
     }
     return { tick: rt.tick, over: rt.over, units };
