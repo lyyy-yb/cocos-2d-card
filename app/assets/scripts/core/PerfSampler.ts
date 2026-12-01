@@ -92,7 +92,7 @@ export function samplePerf(source: string, scene: string, mode: string, duration
                 drawCalls: drawSamples > 0 ? drawMax : (null as unknown as number),
                 jsHeapMb: heapMax,
                 frames: total,
-                note: '模拟器 sg_test(AVD, Android 14) 实测；drawCalls 为采样期单帧最大值；jsHeap 原生不可读时为 null。',
+                note: '采样环境由调用方在结果落盘时补记；drawCalls 为采样期单帧最大值；jsHeap 原生不可读时为 null。',
             };
             resolve(result);
         }, durationSec * 1000);
