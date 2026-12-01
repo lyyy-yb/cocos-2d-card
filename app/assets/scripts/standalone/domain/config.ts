@@ -79,6 +79,8 @@ export interface DomainGridCell {
     x: number;
     y: number;
     type: GridCellType;
+    /** 战斗/事件格引用的线性节点 id：让 nodeBattle/settleBattle/chooseEventOption 完全复用。 */
+    nodeId?: string;
     gate?: { stat: 'str' | 'int' | 'dex'; required: number };
     enemyIds?: string[];
     reward: ResourceBag;

@@ -85,6 +85,8 @@ export interface GridCell {
     x: number;
     y: number;
     type: GridCellType;
+    /** 战斗/事件格引用的线性节点 id，让战斗与事件结算复用现有会话 API。 */
+    nodeId?: string;
     /** gate 格的门槛，缺省表示无门槛。 */
     gate?: { stat: 'str' | 'int' | 'dex'; required: number };
     /** battle/elite/boss 格的敌人组；与 nodes 里的敌人组同结构。 */

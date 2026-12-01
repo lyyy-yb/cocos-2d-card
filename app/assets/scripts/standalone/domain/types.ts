@@ -109,10 +109,33 @@ export interface ProductionResult {
 
 export interface NodeAdvance {
     nodeId: string;
-    kind: 'battle' | 'elite' | 'event' | 'chest' | 'boss';
+    kind: 'battle' | 'elite' | 'event' | 'chest' | 'boss' | 'move' | 'herb' | 'forage' | 'mine' | 'quest' | 'empty' | 'gate' | 'hidden';
     settlementKey?: string;
     eventId?: string;
     completed: boolean;
+    /** 网格移动后的落脚点；线性推进时为 undefined。 */
+    pos?: GridPos;
+    /** 本次移动途经的格子键（逐格结算）；线性推进时为 undefined。 */
+    path?: string[];
+    /** 强制回城原因；无回城时为 undefined。 */
+    forcedReturn?: 'ration' | 'injured';
+}
+
+/** 网格远征状态快照，供客户端渲染探索页。 */
+export interface GridView {
+    pos: GridPos;
+    rations: number;
+    stepsAfterEmpty: number;
+    carried: CarriedBag;
+    secured: CarriedBag;
+    load: number;
+    capacity: number;
+    camps: number;
+    maxCamps: number;
+    visited: string[];
+    visible: string[];
+    /** 当前可见格的内容（按种子展开），客户端据此渲染图标。 */
+    cells: Array<{ x: number; y: number; type: string; nodeId?: string }>;
 }
 
 export interface SettlementResult {
@@ -145,6 +168,12 @@ export interface GameSession {
     advanceNode(): Result<NodeAdvance>;
     chooseEventOption(optionId: string): Result<NodeAdvance>;
     retreat(): Result<boolean>;
+    /** sg4c 网格命令，仅对 mode='grid' 的远征有效。 */
+    moveTo(x: number, y: number): Result<NodeAdvance>;
+    camp(): Result<{ rations: number; camps: number; consumed: number }>;
+    useScroll(): Result<boolean>;
+    dropItem(key: string, amount: number): Result<CarriedBag>;
+    gridView(): GridView | null;
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;
