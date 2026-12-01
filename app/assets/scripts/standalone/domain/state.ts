@@ -2,7 +2,7 @@ import type { DomainConfig, ResourceId } from './config';
 import type { GameState, HeroState, ItemState, MapState } from './types';
 import { RESOURCE_KEYS } from './utils';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 function record(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -35,6 +35,8 @@ export function validateGameState(value: unknown): value is GameState {
     for (const raw of Object.values(value.heroes)) {
         if (!record(raw) || typeof raw.uid !== 'string' || typeof raw.heroId !== 'string') return false;
         if (!nonnegativeInt(raw.level) || !nonnegativeInt(raw.exp) || !nonnegativeInt(raw.promotion) || !record(raw.equipment)) return false;
+        // injured 是 sg4c-3 新增的可选字段；存在时必须是 0~3 的整数。
+        if (raw.injured !== undefined && (!nonnegativeInt(raw.injured) || (raw.injured as number) > 3)) return false;
     }
     for (const raw of Object.values(value.items)) {
         if (!record(raw) || typeof raw.uid !== 'string' || typeof raw.blueprintId !== 'string' || !nonnegativeInt(raw.enhanceLevel)) return false;
@@ -50,6 +52,29 @@ export function validateGameState(value: unknown): value is GameState {
         const e = value.expedition;
         if (typeof e.id !== 'string' || typeof e.mapId !== 'string' || !nonnegativeInt(e.seed)) return false;
         if (!nonnegativeInt(e.nextNodeIndex) || !nonnegativeInt(e.attempt)) return false;
+        // 网格远征的字段可选；存在时逐个校验，避免坏档混进状态。
+        if (e.mode !== undefined && e.mode !== 'linear' && e.mode !== 'grid') return false;
+        if (e.rations !== undefined && !nonnegativeInt(e.rations)) return false;
+        if (e.stepsAfterEmpty !== undefined && (!nonnegativeInt(e.stepsAfterEmpty) || (e.stepsAfterEmpty as number) > 6)) return false;
+        if (e.camps !== undefined && (!nonnegativeInt(e.camps) || (e.camps as number) > 3)) return false;
+        if (e.load !== undefined && !nonnegativeInt(e.load)) return false;
+        for (const slot of ['entry', 'pos'] as const) {
+            const p = e[slot];
+            if (p !== undefined) {
+                if (!record(p) || !nonnegativeInt(p.x) || !nonnegativeInt(p.y)) return false;
+            }
+        }
+        for (const bag of ['carried', 'secured'] as const) {
+            const b = e[bag];
+            if (b !== undefined) {
+                if (!record(b)) return false;
+                for (const amount of Object.values(b)) if (!nonnegativeInt(amount)) return false;
+            }
+        }
+        for (const list of ['visited', 'visible'] as const) {
+            const arr = e[list];
+            if (arr !== undefined && (!Array.isArray(arr) || arr.some((k) => typeof k !== 'string'))) return false;
+        }
     }
     return true;
 }

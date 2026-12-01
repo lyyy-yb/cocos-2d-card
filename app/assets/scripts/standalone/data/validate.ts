@@ -17,7 +17,7 @@ import type {
     ValidationError,
 } from './types';
 
-const RESOURCE_IDS = ['silver', 'food', 'wood', 'iron', 'blueprint'];
+const RESOURCE_IDS = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb'];
 
 /** 返回全部问题而不是遇错即停，方便导表后一次修完。 */
 export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
@@ -224,6 +224,10 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         if (r.nodes.some((n) => n.kind === 'event') && !events.some((e) => e.mapId === r.id)) {
             fail('map', r.id, 'nodes', '本图有事件节点但没有配置任何事件');
         }
+        // 网格布局（sg4c，可选）：旧图没有 grid 字段，仍走线性节点。
+        if (r.grid !== undefined) {
+            validateMapGrid(r, new Set(events.map((e) => e.id)), enemyIds, equipmentIds, fail);
+        }
     }
     for (const r of events) {
         ref('event', r.id, 'mapId', r.mapId, mapIds);
@@ -427,6 +431,64 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         }
     }
     return errors;
+}
+
+/** 网格布局校验：枚举、坐标、唯一入口/Boss、引用与种子池。只校验结构，可达性归领域层性质测试。 */
+function validateMapGrid(
+    map: MapRow,
+    eventIds: Set<string>,
+    enemyIds: Set<string>,
+    equipmentIds: Set<string>,
+    fail: (table: string, rowId: string, field: string, message: string) => void,
+): void {
+    const grid = map.grid!;
+    const path = 'grid';
+    const int = (field: string, value: unknown, min = 0): void => {
+        if (!Number.isInteger(value) || (value as number) < min) fail('map', map.id, `${path}.${field}`, `必须是大于等于 ${min} 的整数`);
+    };
+    int('width', grid.width, 1);
+    int('height', grid.height, 1);
+    const cellTypes = ['empty', 'battle', 'elite', 'event', 'chest', 'mine', 'herb', 'forage', 'quest', 'boss', 'entry', 'hidden', 'gate'];
+    const counts: Record<string, number> = {};
+    const seen = new Set<string>();
+    (grid.cells || []).forEach((cell, index) => {
+        const at = `${path}.cells[${index}]`;
+        if (cellTypes.indexOf(cell.type) < 0) fail('map', map.id, `${at}.type`, `非法格子类型：${cell.type}`);
+        int(`${at}.x`, cell.x);
+        int(`${at}.y`, cell.y);
+        if (cell.x >= grid.width || cell.y >= grid.height) fail('map', map.id, at, '格子坐标越界');
+        const key = `${cell.x},${cell.y}`;
+        if (seen.has(key)) fail('map', map.id, at, `格子坐标重复：${key}`);
+        seen.add(key);
+        counts[cell.type] = (counts[cell.type] || 0) + 1;
+        if (cell.gate) {
+            if (['str', 'int', 'dex'].indexOf(cell.gate.stat) < 0) fail('map', map.id, `${at}.gate.stat`, '非法门槛属性');
+            int(`${at}.gate.required`, cell.gate.required);
+        }
+        for (const id of cell.enemyIds || []) {
+            if (!enemyIds.has(id)) fail('map', map.id, `${at}.enemyIds`, `悬空引用：${id}`);
+        }
+        for (const id of cell.blueprintIds || []) {
+            if (!equipmentIds.has(id)) fail('map', map.id, `${at}.blueprintIds`, `悬空引用：${id}`);
+        }
+        if (cell.eventId && !eventIds.has(cell.eventId)) fail('map', map.id, `${at}.eventId`, `悬空引用：${cell.eventId}`);
+        if (cell.reward) {
+            for (const key of Object.keys(cell.reward)) {
+                if (RESOURCE_IDS.indexOf(key) < 0) fail('map', map.id, `${at}.reward.${key}`, '未知资源 id');
+                int(`${at}.reward.${key}`, (cell.reward as Record<string, unknown>)[key]);
+            }
+        }
+    });
+    if (counts.entry !== 1) fail('map', map.id, `${path}.cells`, '入口必须且只能有一个');
+    if (counts.boss !== 1) fail('map', map.id, `${path}.cells`, 'Boss 必须且只能有一个');
+    for (const type of Object.keys(grid.shufflePool || {})) {
+        if (cellTypes.indexOf(type) < 0) fail('map', map.id, `${path}.shufflePool.${type}`, '非法格子类型');
+        int(`${path}.shufflePool.${type}`, (grid.shufflePool as Record<string, unknown>)[type]);
+    }
+    if (!Array.isArray(grid.eventPool)) fail('map', map.id, `${path}.eventPool`, '必须是数组');
+    else for (const id of grid.eventPool) {
+        if (!eventIds.has(id)) fail('map', map.id, `${path}.eventPool`, `悬空引用：${id}`);
+    }
 }
 
 export function loadSgcityConfig(tables: SgcityTables): LoadedSgcityConfig {

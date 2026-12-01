@@ -6,8 +6,10 @@ import type {
     BattleTargetRule,
 } from '../contract/battle';
 
-export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint';
+export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint' | 'herb';
 export type ResourceBag = Partial<Record<ResourceId, number>>;
+/** 远征携带包：城池资源 + 食材（ingredient 只在探索内存在，跨不出 carried）。 */
+export type CarriedBag = Partial<Record<ResourceId | 'ingredient', number>>;
 export type EquipmentSlot = 'weapon' | 'armor' | 'seal';
 
 export interface DomainStats {
@@ -69,6 +71,31 @@ export interface DomainMapNode {
     exp: number;
 }
 
+export type GridCellType =
+    | 'empty' | 'battle' | 'elite' | 'event' | 'chest' | 'mine' | 'herb'
+    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate';
+
+export interface DomainGridCell {
+    x: number;
+    y: number;
+    type: GridCellType;
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number };
+    enemyIds?: string[];
+    reward: ResourceBag;
+    blueprintIds: string[];
+    eventId?: string;
+    revealsAs?: GridCellType;
+    exp: number;
+}
+
+export interface DomainGrid {
+    width: number;
+    height: number;
+    cells: DomainGridCell[];
+    shufflePool: Partial<Record<GridCellType, number>>;
+    eventPool: string[];
+}
+
 export interface DomainMap {
     id: string;
     order: number;
@@ -78,6 +105,8 @@ export interface DomainMap {
     unlock: { bossMapId?: string; buildingId?: string; buildingLevel?: number };
     bossEnemyId: string;
     nodes: DomainMapNode[];
+    /** 网格布局；缺省表示该图仍走线性节点，兼容 sg4c 之前的表。 */
+    grid?: DomainGrid;
 }
 
 export interface DomainEventOption {
@@ -160,7 +189,41 @@ export interface DomainBalance {
     bossScoreRoundPenalty: number;
     bossScoreHpWeight: number;
     bossScoreAliveWeight: number;
+    visionRadius: number;
+    torchVisionRadius: number;
+    rationGraceSteps: number;
+    maxCamps: number;
+    carryCapacity: number;
+    rationsPerFood: number;
+    foodPerRation: number;
+    rationsPerIngredient: number;
+    foodPerIngredient: number;
+    gridItemWeights: Record<string, number>;
+    initialScrolls: number;
+    herbInitial: number;
+    gateStatMap: { str: string; int: string; dex: string };
+    maxGridLog: number;
+    baseActionIntervalTicks: number;
 }
+
+/** 旧表缺 sg4c 常量时的兜底值；契约 §4、§7 的切片口径。 */
+export const GRID_DEFAULTS = {
+    visionRadius: 2,
+    torchVisionRadius: 4,
+    rationGraceSteps: 6,
+    maxCamps: 3,
+    carryCapacity: 60,
+    rationsPerFood: 1,
+    foodPerRation: 1,
+    rationsPerIngredient: 2,
+    foodPerIngredient: 1,
+    gridItemWeights: { silver: 0, food: 1, wood: 2, iron: 3, blueprint: 1, herb: 1, ingredient: 1 },
+    initialScrolls: 1,
+    herbInitial: 3,
+    gateStatMap: { str: 'atk', int: 'atk', dex: 'spd' },
+    maxGridLog: 200,
+    baseActionIntervalTicks: 30,
+} as const;
 
 /** 与 data.LoadedSgcityConfig 结构兼容，但反向依赖被门禁禁止，所以这里只声明所需形状。 */
 export interface DomainConfig {

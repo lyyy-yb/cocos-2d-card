@@ -76,6 +76,39 @@ export interface MapNode {
     exp: number;
 }
 
+/** 网格格子的类型。sg4c-1 契约 §2.2 定稿，取枚举外的值时校验器拒绝。 */
+export type GridCellType =
+    | 'empty' | 'battle' | 'elite' | 'event' | 'chest' | 'mine' | 'herb'
+    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate';
+
+export interface GridCell {
+    x: number;
+    y: number;
+    type: GridCellType;
+    /** gate 格的门槛，缺省表示无门槛。 */
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number };
+    /** battle/elite/boss 格的敌人组；与 nodes 里的敌人组同结构。 */
+    enemyIds?: string[];
+    reward?: ResourceCost;
+    blueprintIds?: string[];
+    /** 固定事件 id；event 格按种子从 grid.eventPool 取，本字段缺省。 */
+    eventId?: string;
+    /** hidden 格揭示后的真实类型；缺省为 empty。 */
+    revealsAs?: GridCellType;
+    exp?: number;
+}
+
+export interface GridMap {
+    width: number;
+    height: number;
+    /** 手工固定的格子；未列出的坐标是扰动空地。 */
+    cells: GridCell[];
+    /** 扰动空地时允许出现的类型及相对权重，键为 GridCellType。 */
+    shufflePool: Partial<Record<GridCellType, number>>;
+    /** event 格按种子从本池取事件。 */
+    eventPool: string[];
+}
+
 export interface MapRow {
     id: string;
     name: string;
@@ -87,6 +120,8 @@ export interface MapRow {
     unlock: MapUnlock;
     bossEnemyId: string;
     nodes: MapNode[];
+    /** 网格布局。sg4c 之前的表没有此字段，领域层据此判断走线性还是网格。 */
+    grid?: GridMap;
 }
 
 export interface EventOption {
@@ -158,6 +193,23 @@ export interface BalanceRow {
     bossScoreRoundPenalty: number;
     bossScoreHpWeight: number;
     bossScoreAliveWeight: number;
+    /** 以下为 sg4c 网格探索常量，全部可选：旧表缺字段时领域层用 GRID_DEFAULTS 兜底。 */
+    visionRadius?: number;
+    torchVisionRadius?: number;
+    rationGraceSteps?: number;
+    maxCamps?: number;
+    carryCapacity?: number;
+    rationsPerFood?: number;
+    foodPerRation?: number;
+    rationsPerIngredient?: number;
+    foodPerIngredient?: number;
+    gridItemWeights?: Partial<Record<string, number>>;
+    initialScrolls?: number;
+    herbInitial?: number;
+    gateStatMap?: { str: string; int: string; dex: string };
+    maxGridLog?: number;
+    /** 行动间隔基准 tick，由内容线填进 BattleInit（sg4c-3）。 */
+    baseActionIntervalTicks?: number;
 }
 
 /** 效果联合由战斗线的 sgcity-battle.md 定稿，数据层只保留接缝形状。 */

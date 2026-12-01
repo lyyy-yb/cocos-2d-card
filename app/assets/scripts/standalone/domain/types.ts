@@ -1,6 +1,6 @@
 import type { BattleInit, BattleSummary, BattleEngine, TimedCommand } from '../contract/battle';
 import type { StatePersistence } from '../contract/persistence';
-import type { DomainConfig, EquipmentSlot, ResourceBag, ResourceId } from './config';
+import type { CarriedBag, DomainConfig, EquipmentSlot, ResourceBag, ResourceId } from './config';
 
 export type Result<T> = { ok: true; value: T } | {
     ok: false;
@@ -16,6 +16,8 @@ export interface HeroState {
     exp: number;
     promotion: number;
     equipment: Partial<Record<EquipmentSlot, string>>;
+    /** 战后重伤层数：0 健康，1~3 层。sg4c-3 引入，旧档迁移补 0。 */
+    injured?: number;
 }
 
 export interface ItemState {
@@ -31,15 +33,41 @@ export interface MapState {
     bestRounds: number;
 }
 
+export interface GridPos { x: number; y: number; }
+
+/**
+ * 网格远征状态（sg4c-1 契约 §4）。
+ *
+ * `mode` 区分新旧：旧存档的线性远征是 'linear'，保留 nextNodeIndex 等字段让旧 API 继续工作；
+ * sg4c 的新远征是 'grid'，走 pos/visible/carried 等字段。两套字段共存于同一接口，
+ * 是为了让不可改的集成测试（advanceNode/retreat）与新网格命令共用一份状态结构。
+ */
 export interface ExpeditionState {
     id: string;
     mapId: string;
     seed: number;
-    nextNodeIndex: number;
     attempt: number;
     pendingNodeId: string | null;
     pendingEventId: string | null;
     pendingSettlementKey: string | null;
+    /** 旧线性节点索引；线性远征用，网格远征为 0。 */
+    nextNodeIndex: number;
+    /** 探索模式：缺省视为 'linear'，兼容 sg4c 之前的存档。 */
+    mode?: 'linear' | 'grid';
+    /** 入口坐标，回城无损判定用。 */
+    entry?: GridPos;
+    pos?: GridPos;
+    visited?: string[];
+    visible?: string[];
+    /** 本次远征续航，归零后进入宽限。 */
+    rations?: number;
+    stepsAfterEmpty?: number;
+    /** 未入仓奖励（含食材 ingredient）。 */
+    carried?: CarriedBag;
+    /** 本次已入仓累计，仅统计不重复发奖。 */
+    secured?: CarriedBag;
+    camps?: number;
+    load?: number;
 }
 
 export interface SettlementState {
@@ -48,7 +76,7 @@ export interface SettlementState {
 }
 
 export interface GameState {
-    saveVersion: 2;
+    saveVersion: 3;
     saveId: string;
     createdAt: number;
     updatedAt: number;

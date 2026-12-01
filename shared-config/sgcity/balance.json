@@ -1,3 +1,72 @@
 [
-  {"id":"global","maxFormation":4,"maxLevel":20,"maxEnhanceLevel":10,"tickRate":30,"battleMaxTicks":5400,"seedSalt":314159,"offlineBaseSeconds":7200,"offlineSecondsPerWarehouseLevel":3600,"initialHeroIds":["h10002","h10001","h10011","h10022"],"xpPerLevel":[30,60,90,120,150,190,230,280,340,400,910,1050,1200,1360,1530,1710,1900,2120,2400,0],"bossScoreBasePerMap":100000,"bossScoreRoundPenalty":120,"bossScoreHpWeight":100,"bossScoreAliveWeight":1000}
+  {
+    "id": "global",
+    "maxFormation": 4,
+    "maxLevel": 20,
+    "maxEnhanceLevel": 10,
+    "tickRate": 30,
+    "battleMaxTicks": 5400,
+    "seedSalt": 314159,
+    "offlineBaseSeconds": 7200,
+    "offlineSecondsPerWarehouseLevel": 3600,
+    "initialHeroIds": [
+      "h10002",
+      "h10001",
+      "h10011",
+      "h10022"
+    ],
+    "xpPerLevel": [
+      30,
+      60,
+      90,
+      120,
+      150,
+      190,
+      230,
+      280,
+      340,
+      400,
+      910,
+      1050,
+      1200,
+      1360,
+      1530,
+      1710,
+      1900,
+      2120,
+      2400,
+      0
+    ],
+    "bossScoreBasePerMap": 100000,
+    "bossScoreRoundPenalty": 120,
+    "bossScoreHpWeight": 100,
+    "bossScoreAliveWeight": 1000,
+    "visionRadius": 2,
+    "torchVisionRadius": 4,
+    "rationGraceSteps": 6,
+    "maxCamps": 3,
+    "carryCapacity": 60,
+    "rationsPerFood": 1,
+    "foodPerRation": 1,
+    "rationsPerIngredient": 2,
+    "foodPerIngredient": 1,
+    "gridItemWeights": {
+      "silver": 0,
+      "food": 1,
+      "wood": 2,
+      "iron": 3,
+      "blueprint": 1,
+      "herb": 1,
+      "ingredient": 1
+    },
+    "initialScrolls": 1,
+    "herbInitial": 3,
+    "gateStatMap": {
+      "str": "atk",
+      "int": "atk",
+      "dex": "spd"
+    },
+    "maxGridLog": 200,
+    "baseActionIntervalTicks": 30
+  }
 ]
