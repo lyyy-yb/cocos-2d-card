@@ -28,6 +28,8 @@ export interface TitleViewParams {
     error?: StartupError | null;
     /** 玩家确认“放弃旧档，重新开始”时调用。 */
     onRestart?: () => void;
+    /** 未放弃旧档、只是想再试一次读档（例如刚才存储暂时不可写）时调用。 */
+    onRetry?: () => void;
 }
 
 function sourceText(session: Readonly<GameSession>): string {
@@ -90,6 +92,9 @@ export class TitleView extends UIBase {
             for (const part of lines) line(part, Palette.text);
             if (p.error?.kind === 'unrecoverable' && p.onRestart) {
                 button(this.body, '放弃旧档，重新开始', 440, 88, 0, y - 30, () => p.onRestart!(), Palette.accent, 28);
+            }
+            if (p.onRetry) {
+                button(this.body, '重试读档', 440, 72, 0, y - 140, () => p.onRetry!(), Palette.panelLight, 26);
             }
             return;
         }
