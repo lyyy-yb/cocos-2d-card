@@ -1,5 +1,17 @@
-import type { ResourceBag } from './config';
+import type { BattleSummary } from '../contract/battle';
+import type { CarriedBag, ResourceBag } from './config';
+import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle } from './battle-adapter';
+import { appendLog, serializeGridLog } from './gridlog';
+import {
+    buildGrid,
+    cellKey,
+    findPath,
+    gridReachable,
+    loadOf,
+    parseCellKey,
+    visibleKeys,
+} from './grid';
 import {
     createInitialState,
     heroStats,
@@ -16,10 +28,14 @@ import type {
     ExpeditionState,
     GameSession,
     GameState,
+    GridView,
     HeroState,
+    InjurySummaryFields,
+    NodeAdvance,
     Result,
     SessionDeps,
     SessionLoadInfo,
+    TacticsRules,
 } from './types';
 import {
     RESOURCE_KEYS,
@@ -132,6 +148,93 @@ export function createSession(deps: SessionDeps): GameSession {
         return total - owned;
     }
 
+    // ---- sg4c 网格探索辅助 ----
+
+    /** 网格平衡常量：旧表缺字段时用契约缺省兜底。 */
+    const gridCfg = {
+        visionRadius: config.balance.visionRadius ?? GRID_DEFAULTS.visionRadius,
+        torchVisionRadius: config.balance.torchVisionRadius ?? GRID_DEFAULTS.torchVisionRadius,
+        rationGraceSteps: config.balance.rationGraceSteps ?? GRID_DEFAULTS.rationGraceSteps,
+        maxCamps: config.balance.maxCamps ?? GRID_DEFAULTS.maxCamps,
+        carryCapacity: config.balance.carryCapacity ?? GRID_DEFAULTS.carryCapacity,
+        rationsPerFood: config.balance.rationsPerFood ?? GRID_DEFAULTS.rationsPerFood,
+        foodPerRation: config.balance.foodPerRation ?? GRID_DEFAULTS.foodPerRation,
+        rationsPerIngredient: config.balance.rationsPerIngredient ?? GRID_DEFAULTS.rationsPerIngredient,
+        foodPerIngredient: config.balance.foodPerIngredient ?? GRID_DEFAULTS.foodPerIngredient,
+        gridItemWeights: { ...GRID_DEFAULTS.gridItemWeights, ...(config.balance.gridItemWeights || {}) } as Record<string, number>,
+        initialScrolls: config.balance.initialScrolls ?? GRID_DEFAULTS.initialScrolls,
+        herbInitial: config.balance.herbInitial ?? GRID_DEFAULTS.herbInitial,
+        gateStatMap: { ...GRID_DEFAULTS.gateStatMap, ...(config.balance.gateStatMap || {}) } as unknown as Record<string, string>,
+        maxGridLog: config.balance.maxGridLog ?? GRID_DEFAULTS.maxGridLog,
+    };
+
+    /** 追加一条验收记录到草稿状态（sg4c-7）。 */
+    function log(next: GameState, kind: 'move' | 'resource' | 'return' | 'config' | 'battle', text: string, detail?: { from?: string; to?: string; key?: string; delta?: number; reason?: string }): void {
+        next.gridLog = appendLog(next.gridLog, kind, text, gridCfg.maxGridLog, detail);
+    }
+
+    /** 把 carried 里的食材与资源按换算入仓；返回溢出后仍留在 carried 的部分。 */
+    function secureCarried(state: GameState): CarriedBag {
+        const carried = state.expedition?.carried || {};
+        const toBank: ResourceBag = {};
+        for (const key of Object.keys(carried) as Array<keyof CarriedBag>) {
+            const amount = carried[key] || 0;
+            if (amount <= 0) continue;
+            if (key === 'ingredient') {
+                toBank.food = (toBank.food || 0) + amount * gridCfg.foodPerIngredient;
+            } else {
+                toBank[key as keyof ResourceBag] = (toBank[key as keyof ResourceBag] || 0) + amount;
+            }
+        }
+        const capacities = resourceCapacities(state, config);
+        const actual = grant(state.resources, toBank, capacities);
+        const remainder: CarriedBag = {};
+        for (const key of Object.keys(carried) as Array<keyof CarriedBag>) {
+            const amount = carried[key] || 0;
+            if (amount <= 0) continue;
+            const sourceKey = key === 'ingredient' ? 'food' : key;
+            const got = actual[sourceKey as keyof ResourceBag] || 0;
+            const consumed = sourceKey === 'food' && key === 'ingredient'
+                ? Math.floor(got / gridCfg.foodPerIngredient)
+                : got;
+            if (amount > consumed) remainder[key] = amount - consumed;
+            state.expedition!.secured![key] = (state.expedition!.secured![key] || 0) + consumed;
+        }
+        return remainder;
+    }
+
+    /** 结束远征并结算：无损入仓时先 secure；强制回城时丢弃 carried。 */
+    function endExpedition(state: GameState, keepCarried: boolean): void {
+        const expedition = state.expedition;
+        if (!expedition) return;
+        if (keepCarried && expedition.mode === 'grid' && expedition.carried) {
+            expedition.carried = secureCarried(state);
+        }
+        // 剩余粮草按换算变回食物（在入仓之后，受仓库上限约束）。
+        if (expedition.mode === 'grid' && (expedition.rations || 0) > 0) {
+            grant(state.resources, { food: expedition.rations! * gridCfg.foodPerRation }, resourceCapacities(state, config));
+        }
+        state.expedition = null;
+    }
+
+    /** 队伍三属性合计，门槛判定用。读传入状态，便于在草稿上判定。 */
+    function partyStatsFrom(state: GameState): { str: number; int: number; dex: number } {
+        let str = 0;
+        let int = 0;
+        let dex = 0;
+        for (const uid of state.formation) {
+            if (!uid) continue;
+            const hero = state.heroes[uid];
+            const heroRow = config.heroes.find((h) => h.id === hero.heroId);
+            if (!heroRow) continue;
+            const levelBonus = hero.level - 1;
+            str += heroRow.base.atk + heroRow.growth.atk * levelBonus;
+            int += heroRow.base.atk + heroRow.growth.atk * levelBonus;
+            dex += heroRow.base.spd + heroRow.growth.spd * levelBonus;
+        }
+        return { str, int, dex };
+    }
+
     function promotionCost(heroUid: string): Result<{ cost: ResourceBag; missing: Record<string, number> }> {
         const hero = current.heroes[heroUid];
         if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
@@ -180,7 +283,11 @@ export function createSession(deps: SessionDeps): GameSession {
             const gained: ResourceBag = {};
             let changed = false;
             for (const key of RESOURCE_KEYS) {
-                const rate = level?.productionPerHour[key] || 0;
+                // 基础草药线（sg4c-4）：不消耗食物、不受停产影响，只提供最低恢复能力。
+                // 表里没配 herb 产量时给一条保底低产，避免死档时完全没有恢复途径。
+                const rate = key === 'herb'
+                    ? (level?.productionPerHour.herb || 2 * (current.buildings.manor || 1))
+                    : (level?.productionPerHour[key] || 0);
                 if (rate <= 0) continue;
                 const scaled = Math.floor(rate * elapsedSeconds * PRODUCTION_SCALE / 3600);
                 const total = scaled + (current.productionRemainder[key] || 0);
@@ -231,6 +338,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (uid === null) continue;
                 if (typeof uid !== 'string' || !current.heroes[uid]) return fail('NOT_OWNED', '编队包含未拥有英雄');
                 if (seen.has(uid)) return fail('DUPLICATE_HERO', '同一英雄不能重复上阵');
+                if ((current.heroes[uid].injured || 0) > 0) return fail('EXPEDITION_INJURED', '重伤英雄不能编入队伍');
                 seen.add(uid);
             }
             const next = clone<GameState>(current);
@@ -285,18 +393,51 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!current.maps[mapId]?.unlocked) return fail('MAP_LOCKED', '地图尚未解锁');
             if (current.expedition) return fail('EXPEDITION_ACTIVE', '已有进行中的探索');
             if (current.formation.some((uid) => uid === null)) return fail('FORMATION_INCOMPLETE', '探索要求 4 人满编');
+            // sg4c-3：重伤英雄不能出战；只有队伍里一个健康英雄都没有时才拒绝出征。
+            // 部分重伤时允许带健康成员出征（玩家应用替补把重伤位换下，但这不阻塞核心循环）。
+            const anyHealthy = current.formation.some((uid) => uid && (current.heroes[uid].injured || 0) === 0);
+            if (!anyHealthy) return fail('EXPEDITION_INJURED', '队伍中没有可出战英雄，请先恢复重伤');
             const next = clone<GameState>(current);
             const sequence = next.nextExpeditionSeq++;
+            const seed = hash32(`${next.saveId}:${mapId}:${sequence}:${config.balance.seedSalt}`);
             const expedition: ExpeditionState = {
                 id: `expedition:${sequence}`,
                 mapId,
-                seed: hash32(`${next.saveId}:${mapId}:${sequence}:${config.balance.seedSalt}`),
+                seed,
                 nextNodeIndex: 0,
                 attempt: 0,
                 pendingNodeId: null,
                 pendingEventId: null,
                 pendingSettlementKey: null,
             };
+            if (map.grid) {
+                const runtime = buildGrid(map, seed);
+                const entryCell = map.grid.cells.find((c) => c.type === 'entry');
+                if (!entryCell) return fail('INVALID_STATE', '网格地图缺少入口');
+                const entry = { x: entryCell.x, y: entryCell.y };
+                const key = cellKey(entry.x, entry.y);
+                // 出征粮草由食物转换，带上限：food → rations。
+                // rationsPerFood 是整数倍（默认 1），粮草上限取负重上限与转换量的较小值。
+                const converted = current.resources.food * gridCfg.rationsPerFood;
+                const rations = Math.min(converted, gridCfg.carryCapacity);
+                const foodCost = Math.ceil(rations / gridCfg.rationsPerFood);
+                spend(next.resources, { food: foodCost });
+                expedition.mode = 'grid';
+                expedition.entry = entry;
+                expedition.pos = entry;
+                expedition.visited = [key];
+                expedition.visible = visibleKeys(entry, gridCfg.visionRadius, map.grid);
+                expedition.rations = rations;
+                expedition.stepsAfterEmpty = 0;
+                expedition.carried = {};
+                expedition.secured = {};
+                expedition.camps = 0;
+                expedition.load = 0;
+                // 种子可达性：构造时断言，避免把不可达的种子写进档。
+                if (runtime.size === 0 || !gridReachable(map, seed, partyStatsFrom(next))) {
+                    return fail('INVALID_STATE', '该种子的地图不可达，请重试');
+                }
+            }
             next.expedition = expedition;
             return committed(next, expedition);
         },
@@ -355,9 +496,302 @@ export function createSession(deps: SessionDeps): GameSession {
         retreat() {
             if (!current.expedition) return fail('NO_EXPEDITION', '当前没有探索');
             const next = clone<GameState>(current);
-            next.expedition = null;
+            const exp = next.expedition!;
+            if (exp.mode === 'grid') {
+                // 网格远征：在入口处撤退无损，否则丢未入仓奖励。
+                const atEntry = !!exp.pos && !!exp.entry && exp.pos.x === exp.entry.x && exp.pos.y === exp.entry.y;
+                endExpedition(next, atEntry);
+            } else {
+                // 线性远征沿用 v2 语义：奖励已即时入仓，直接结束。
+                next.expedition = null;
+            }
             return committed(next, true);
         },
+
+        // ---- sg4c 网格命令 ----
+
+        moveTo(x, y) {
+            const exp = current.expedition;
+            if (!exp) return fail('NO_EXPEDITION', '当前没有探索');
+            if (exp.mode !== 'grid') return fail('INVALID_STATE', '当前远征不是网格模式');
+            if (exp.pendingNodeId || exp.pendingEventId || exp.pendingSettlementKey) {
+                return fail('NODE_PENDING', '请先完成当前格子');
+            }
+            const map = byId(config.maps, exp.mapId)!;
+            const grid = map.grid!;
+            const runtime = buildGrid(map, exp.seed);
+            const from = exp.pos!;
+            const targetKey = cellKey(x, y);
+            if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) {
+                return fail('INVALID_ARGUMENT', `目标格越界：${targetKey}`);
+            }
+            const visible = new Set(exp.visible || []);
+            const path = findPath(runtime, visible, from, { x, y }, partyStatsFrom(current), gridCfg.gateStatMap);
+            if (path === null) return fail('NO_PATH', `没有通往 ${targetKey} 的已知路径`);
+            if (path.length === 0) return ok({ nodeId: cellKey(from.x, from.y), kind: 'move', completed: true, pos: from, path: [] });
+
+            const next = clone<GameState>(current);
+            const target = next.expedition!;
+            const visited = new Set(target.visited || []);
+            let rations = target.rations || 0;
+            let stepsAfterEmpty = target.stepsAfterEmpty || 0;
+            let moved = 0;
+            let lastPos = from;
+            let forcedReturn: 'ration' | undefined;
+
+            for (const stepKey of path) {
+                const stepPos = parseCellKey(stepKey);
+                if (!stepPos) continue;
+                // 逐格消耗粮草：粮草归零后进入宽限，超过宽限强制回城。
+                if (rations > 0) {
+                    rations -= 1;
+                } else {
+                    stepsAfterEmpty += 1;
+                    if (stepsAfterEmpty > gridCfg.rationGraceSteps) {
+                        forcedReturn = 'ration';
+                        break;
+                    }
+                }
+                lastPos = stepPos;
+                visited.add(stepKey);
+                moved += 1;
+            }
+
+            // 更新视野（含走过的格子永久可见）。
+            const newVisible = new Set(visible);
+            for (const key of visibleKeys(lastPos, gridCfg.visionRadius, grid)) newVisible.add(key);
+            for (const key of visited) newVisible.add(key);
+
+            target.pos = lastPos;
+            target.visited = Array.from(visited);
+            target.visible = Array.from(newVisible);
+            target.rations = rations;
+            target.stepsAfterEmpty = stepsAfterEmpty;
+
+            // 强制回城：丢未入仓奖励，粮草剩余变回食物。
+            if (forcedReturn) {
+                log(next, 'return', '粮草耗尽，强制回城，未入仓奖励丢失', { reason: 'ration' });
+                endExpedition(next, false);
+                return committed(next, {
+                    nodeId: cellKey(lastPos.x, lastPos.y), kind: 'move', completed: true,
+                    path: path.slice(0, moved), forcedReturn,
+                });
+            }
+
+            // 落脚格结算：战斗/事件设 pending；采集/宝箱/草药进 carried。
+            const landing = runtime.get(cellKey(lastPos.x, lastPos.y));
+            const result: NodeAdvance = {
+                nodeId: landing?.nodeId || cellKey(lastPos.x, lastPos.y),
+                kind: (landing?.type || 'empty') as NodeAdvance['kind'],
+                completed: false,
+                pos: lastPos,
+                path: path.slice(0, moved),
+            };
+            if (!landing) {
+                result.completed = true;
+                return committed(next, result);
+            }
+            switch (landing.type) {
+                case 'battle':
+                case 'elite':
+                case 'boss': {
+                    const node = landing.nodeId ? map.nodes.find((n) => n.id === landing.nodeId) : undefined;
+                    if (!node) {
+                        result.completed = true;
+                        return committed(next, result);
+                    }
+                    target.attempt += 1;
+                    const key = `battle:${target.id}:${landing.nodeId || cellKey(lastPos.x, lastPos.y)}:${target.attempt}`;
+                    target.pendingNodeId = node.id;
+                    target.pendingSettlementKey = key;
+                    target.pendingGridCell = cellKey(lastPos.x, lastPos.y);
+                    result.settlementKey = key;
+                    result.kind = node.kind;
+                    break;
+                }
+                case 'event': {
+                    const pool = config.events.filter((e) => e.mapId === map.id && grid.eventPool.indexOf(e.id) >= 0);
+                    const candidates = pool.length > 0 ? pool : config.events.filter((e) => e.mapId === map.id);
+                    if (candidates.length > 0) {
+                        const eventId = landing.eventId || candidates[hash32(`${target.seed}:${cellKey(lastPos.x, lastPos.y)}`) % candidates.length].id;
+                        target.pendingNodeId = landing.nodeId || cellKey(lastPos.x, lastPos.y);
+                        target.pendingEventId = eventId;
+                        result.eventId = eventId;
+                    } else {
+                        result.completed = true;
+                    }
+                    break;
+                }
+                case 'chest':
+                case 'mine':
+                case 'herb':
+                case 'forage': {
+                    // 采集奖励进 carried（未入仓），受负重上限约束。
+                    const carried = target.carried || {};
+                    let load = target.load || 0;
+                    for (const [key, amount] of Object.entries(landing.reward)) {
+                        const weight = gridCfg.gridItemWeights[key] ?? 1;
+                        const room = gridCfg.carryCapacity - load;
+                        if (room <= 0) break;
+                        const take = Math.min(amount, Math.floor(room / weight));
+                        if (take <= 0) continue;
+                        carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + take;
+                        load += take * weight;
+                    }
+                    target.carried = carried;
+                    target.load = load;
+                    addUnique(next.knownBlueprintIds, landing.blueprintIds);
+                    result.completed = true;
+                    break;
+                }
+                default:
+                    result.completed = true;
+                    break;
+            }
+            log(next, 'move', `走到 ${cellKey(lastPos.x, lastPos.y)}，粮草 ${rations}`, {
+                from: cellKey(from.x, from.y), to: cellKey(lastPos.x, lastPos.y), delta: moved,
+            });
+            return committed(next, result);
+        },
+
+        camp() {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return fail('NO_EXPEDITION', '当前没有网格探索');
+            const camps = exp.camps || 0;
+            if (camps >= gridCfg.maxCamps) return fail('CAMP_LIMIT', '本图扎营次数已用尽');
+            const carried = exp.carried || {};
+            const ingredient = carried.ingredient || 0;
+            if (ingredient <= 0) return fail('INSUFFICIENT_RESOURCES', '没有食材可做成粮草');
+            const consumed = ingredient;
+            const gained = consumed * gridCfg.rationsPerIngredient;
+            const next = clone<GameState>(current);
+            const target = next.expedition!;
+            target.carried = { ...carried, ingredient: 0 };
+            target.rations = (target.rations || 0) + gained;
+            target.camps = camps + 1;
+            target.load = loadOf(target.carried, gridCfg.gridItemWeights);
+            log(next, 'resource', `扎营用 ${consumed} 食材做成 ${gained} 粮草`, { key: 'ingredient', delta: -consumed });
+            return committed(next, { rations: target.rations, camps: target.camps, consumed });
+        },
+
+        useScroll() {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return fail('NO_EXPEDITION', '当前没有网格探索');
+            if (current.resources.food < 0) return fail('INVALID_STATE', '资源状态异常');
+            // 回城卷轴是城池道具，切片里用 silver 表示一次性补给；持有 silver 才能用。
+            if (current.resources.silver < 1) return fail('NO_SCROLL', '没有回城卷轴');
+            const next = clone<GameState>(current);
+            spend(next.resources, { silver: 1 });
+            endExpedition(next, true);
+            return committed(next, true);
+        },
+
+        dropItem(key, amount) {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return fail('NO_EXPEDITION', '当前没有网格探索');
+            if (!Number.isInteger(amount) || amount <= 0) return fail('INVALID_ARGUMENT', '丢弃数量必须是正整数');
+            const carried = exp.carried || {};
+            const held = carried[key as keyof CarriedBag] || 0;
+            if (held < amount) return fail('INVALID_ARGUMENT', `丢弃数量超过持有量：${key}`);
+            const next = clone<GameState>(current);
+            const target = next.expedition!;
+            const rest = held - amount;
+            if (rest === 0) delete target.carried![key as keyof CarriedBag];
+            else target.carried![key as keyof CarriedBag] = rest;
+            target.load = loadOf(target.carried!, gridCfg.gridItemWeights);
+            return committed(next, target.carried!);
+        },
+
+        gridView() {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return null;
+            const map = byId(config.maps, exp.mapId)!;
+            const runtime = buildGrid(map, exp.seed);
+            const visible = new Set(exp.visible || []);
+            const cells: GridView['cells'] = [];
+            for (const key of visible) {
+                const cell = runtime.get(key);
+                if (!cell) continue;
+                cells.push({ x: cell.x, y: cell.y, type: cell.type, ...(cell.nodeId ? { nodeId: cell.nodeId } : {}) });
+            }
+            return {
+                pos: exp.pos!,
+                rations: exp.rations || 0,
+                stepsAfterEmpty: exp.stepsAfterEmpty || 0,
+                carried: exp.carried || {},
+                secured: exp.secured || {},
+                load: exp.load || 0,
+                capacity: gridCfg.carryCapacity,
+                camps: exp.camps || 0,
+                maxCamps: gridCfg.maxCamps,
+                visited: exp.visited || [],
+                visible: exp.visible || [],
+                cells,
+            };
+        },
+
+        recoverHero(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
+            const injured = hero.injured || 0;
+            if (injured <= 0) return ok(hero);
+            const have = current.resources.herb || 0;
+            if (have < injured) return fail('INSUFFICIENT_RESOURCES', `草药不足，还缺 ${injured - have} 份`, { herb: injured - have });
+            const next = clone<GameState>(current);
+            spend(next.resources, { herb: injured });
+            next.heroes[heroUid].injured = 0;
+            log(next, 'config', `用 ${injured} 份草药恢复 ${heroUid}`, { key: 'herb', delta: -injured });
+            return committed(next, next.heroes[heroUid]);
+        },
+
+        emergencyRelief() {
+            // 触发条件：没有可出战英雄（全员重伤），且草药不足以恢复任何一人。
+            const heroes = Object.values(current.heroes);
+            const healthy = heroes.filter((h) => (h.injured || 0) === 0);
+            if (healthy.length > 0) return fail('INVALID_STATE', '还有健康英雄，无需应急救助');
+            const recoverable = heroes.slice().sort((a, b) => (a.injured || 0) - (b.injured || 0))[0];
+            if (!recoverable) return fail('NO_HERO', '没有可救助的英雄');
+            const need = recoverable.injured || 0;
+            if (need <= 0) return fail('INVALID_STATE', '英雄未重伤');
+            const have = current.resources.herb || 0;
+            if (have >= need) return fail('INVALID_STATE', '草药足够，请使用 recoverHero');
+            const grantAmount = need - have;
+            const next = clone<GameState>(current);
+            next.resources.herb = have + grantAmount;
+            return committed(next, { heroUid: recoverable.uid, herbGranted: grantAmount });
+        },
+
+        setTactics(heroUid, rules) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
+            if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
+            const heroRow = config.heroes.find((h) => h.id === hero.heroId);
+            const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId, heroRow.manualSkillId] : []);
+            for (const [skillId, tactic] of Object.entries(rules)) {
+                if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
+                if (!tactic || typeof tactic !== 'object') return fail('INVALID_ARGUMENT', `战术规则形状非法：${skillId}`);
+                if (tactic.mode !== undefined && tactic.mode !== 'always' && tactic.mode !== 'off') {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 mode 非法`);
+                }
+                if (tactic.healThresholdPermille !== undefined
+                    && (!Number.isInteger(tactic.healThresholdPermille) || tactic.healThresholdPermille < 0 || tactic.healThresholdPermille > 1000)) {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的治疗阈值必须是 0~1000 的整数`);
+                }
+                if (tactic.healOnly !== undefined && typeof tactic.healOnly !== 'boolean') {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 healOnly 必须是布尔值`);
+                }
+                if (tactic.target !== undefined && ['lowestHp', 'current', 'backRow'].indexOf(tactic.target) < 0) {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的目标偏好非法`);
+                }
+            }
+            const next = clone<GameState>(current);
+            next.heroes[heroUid].tactics = clone<TacticsRules>(rules);
+            log(next, 'config', `调整 ${heroUid} 的战术规则（${Object.keys(rules).length} 个技能）`, { key: heroUid });
+            return committed(next, next.heroes[heroUid]);
+        },
+
+        serializeGridLog() { return serializeGridLog(current.gridLog); },
+
         nodeBattle() { return buildNodeBattle(current, config); },
         settleBattle(settlementKey, summary, timeline) {
             if (current.settlements[settlementKey]) return ok({ duplicate: true });
@@ -382,6 +816,20 @@ export function createSession(deps: SessionDeps): GameSession {
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+
+            // sg4c-3 战后重伤结算（防御式读取战斗轨 sg4a-0 的扩展字段）。
+            // 战斗轨契约尚未合入时摘要没有这些字段：跳过结算，不伪造数据、不改引擎。
+            const extra = summary as BattleSummary & InjurySummaryFields;
+            const downedAtEnd = Array.isArray(extra.downedAtEnd) ? extra.downedAtEnd : null;
+            const downedCounts = extra.downedCounts && typeof extra.downedCounts === 'object' ? extra.downedCounts : null;
+            if (downedAtEnd) {
+                for (const uid of downedAtEnd) {
+                    const hero = next.heroes[uid];
+                    if (!hero) continue;
+                    const count = Math.floor(downedCounts?.[uid] || 1);
+                    hero.injured = Math.max(1, Math.min(3, count));
+                }
+            }
             const settlementKeys = Object.keys(next.settlements);
             if (settlementKeys.length > MAX_SETTLEMENTS) {
                 for (const key of settlementKeys.slice(0, settlementKeys.length - MAX_SETTLEMENTS)) {
@@ -389,8 +837,25 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
             }
             let score: number | undefined;
+            // 只有 moveTo 进入的战斗才走「未入仓」结算；advanceNode 的线性推进沿用即时入仓，
+            // 两套 API 在同一份远征上并存，不可改的集成测试与网格探索互不干扰。
+            const isGridBattle = !!expedition.pendingGridCell;
             if (summary.outcome === 'win') {
-                completeNodeRewards(next, node);
+                if (isGridBattle) {
+                    // 网格战斗：奖励进 carried（未入仓），经验与蓝图即时生效。
+                    const target = next.expedition!;
+                    const carried = target.carried || {};
+                    for (const [key, amount] of Object.entries(node.reward)) {
+                        carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + amount;
+                    }
+                    target.carried = carried;
+                    target.load = loadOf(carried, gridCfg.gridItemWeights);
+                    addUnique(next.knownBlueprintIds, node.blueprintIds);
+                    grantExp(next, node.exp);
+                } else {
+                    completeNodeRewards(next, node);
+                }
+                // nextNodeIndex 无条件推进：线性远征靠它前进；网格远征也推进但不依赖它判定结束。
                 next.expedition!.nextNodeIndex += 1;
                 if (node.kind === 'boss') {
                     const mapState = next.maps[map.id];
@@ -411,7 +876,21 @@ export function createSession(deps: SessionDeps): GameSession {
             next.expedition!.pendingNodeId = null;
             next.expedition!.pendingEventId = null;
             next.expedition!.pendingSettlementKey = null;
-            if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) next.expedition = null;
+            next.expedition!.pendingGridCell = undefined;
+            // 全队重伤立即强制回城（网格模式丢未入仓、保留已入仓）。
+            const allInjured = next.formation.every((uid) => !uid || (next.heroes[uid]?.injured || 0) > 0)
+                && next.formation.some((uid) => uid !== null);
+            if (allInjured && next.expedition) {
+                if (isGridBattle) endExpedition(next, false);
+                else next.expedition = null;
+            }
+            if (isGridBattle && next.expedition) {
+                // 网格 Boss 胜利：更新首通后远征结束，未入仓奖励按入口规则入仓。
+                if (summary.outcome === 'win' && node.kind === 'boss') endExpedition(next, true);
+            } else if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) {
+                next.expedition = null;
+            }
+            log(next, 'battle', `${node.id} ${summary.outcome}，${summary.rounds} 回合，伤害/治疗见摘要`, { key: node.id, reason: summary.outcome });
             return committed(next, { duplicate: false, score });
         },
         forge(blueprintId) {

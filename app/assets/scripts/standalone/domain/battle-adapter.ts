@@ -60,11 +60,32 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };
     });
-    return {
+    const init: BattleInit = {
         seed: hash32(`${expedition.seed}:${node.id}:${expedition.attempt}`),
         tickRate: config.balance.tickRate,
         maxTicks: config.balance.battleMaxTicks,
         allies,
         enemies,
     };
+    // sg4c-3：战术配置与行动间隔基准。战斗轨 sg4a-0 在 contract/battle.ts 定义字段后才生效；
+    // 这里用可选扩展注入，类型未定义时不写字段，引擎按现状行为（缺省兼容）。
+    const extended = init as BattleInit & {
+        tactics?: Record<string, unknown>;
+        baseActionIntervalTicks?: number;
+    };
+    const tactics: Record<string, unknown> = {};
+    let hasTactics = false;
+    for (const uid of state.formation) {
+        if (!uid) continue;
+        const hero = state.heroes[uid];
+        if (hero.tactics && Object.keys(hero.tactics).length > 0) {
+            tactics[uid] = hero.tactics;
+            hasTactics = true;
+        }
+    }
+    if (hasTactics) extended.tactics = tactics;
+    if (config.balance.baseActionIntervalTicks !== undefined) {
+        extended.baseActionIntervalTicks = config.balance.baseActionIntervalTicks;
+    }
+    return init;
 }

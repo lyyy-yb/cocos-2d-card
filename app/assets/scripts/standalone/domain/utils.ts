@@ -1,6 +1,6 @@
 import type { ResourceBag, ResourceId } from './config';
 
-export const RESOURCE_KEYS: ResourceId[] = ['silver', 'food', 'wood', 'iron', 'blueprint'];
+export const RESOURCE_KEYS: ResourceId[] = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb'];
 
 export function clone<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;

@@ -25,13 +25,49 @@ function migrate1to2(raw: unknown): unknown {
 }
 
 /**
+ * v2 → v3（sg4c，网格与重伤）：
+ * - 英雄补 injured=0（旧档英雄全健康）；
+ * - resources.herb 缺省补 3（契约 §9：草药给 3），productionRemainder.herb 补 0；
+ * - 进行中的线性远征直接结束：旧线性远征的奖励本来就是即时入仓的，
+ *   结束它不会丢奖励，只是要求玩家重新出征；新的网格远征按 v3 字段走。
+ * - 网格远征若已带 v3 字段，只补齐缺省值，不覆盖已有进度。
+ */
+function migrate2to3(raw: unknown): unknown {
+    if (!isRecord(raw)) return raw;
+    const next: Record<string, unknown> = { ...raw };
+
+    if (isRecord(next.heroes)) {
+        const heroes: Record<string, unknown> = {};
+        for (const [uid, hero] of Object.entries(next.heroes)) {
+            heroes[uid] = isRecord(hero) && hero.injured === undefined ? { ...hero, injured: 0 } : hero;
+        }
+        next.heroes = heroes;
+    }
+    if (isRecord(next.resources)) {
+        const resources = { ...next.resources };
+        if (!Number.isInteger(resources.herb)) resources.herb = 3;
+        next.resources = resources;
+    }
+    if (isRecord(next.productionRemainder)) {
+        const remainder = { ...next.productionRemainder };
+        if (!Number.isInteger(remainder.herb)) remainder.herb = 0;
+        next.productionRemainder = remainder;
+    }
+    if (isRecord(next.expedition) && next.expedition.mode === undefined) {
+        // 旧线性远征：按契约 §9 直接结束，按已入仓奖励保留（线性远征奖励已即时入仓）。
+        next.expedition = null;
+    }
+    return { ...next, saveVersion: 3 };
+}
+
+/**
  * 只校验结构、不依赖配置表的存档描述。单测与不依赖内容的场景用。
  * 迁移表按版本逐级执行；发过版本之后只能追加，不能删改已有步长。
  */
 export const sgcitySaveSchema: SaveSchema<GameState> = {
     saveVersion: SAVE_VERSION,
     validate: validateGameState,
-    migrate: { 1: migrate1to2 } as Record<number, (state: unknown) => unknown>,
+    migrate: { 1: migrate1to2, 2: migrate2to3 } as Record<number, (state: unknown) => unknown>,
 };
 
 /**
@@ -43,6 +79,6 @@ export function createSgcitySaveSchema(config: DomainConfig): SaveSchema<GameSta
     return {
         saveVersion: SAVE_VERSION,
         validate: (raw): raw is GameState => validateGameState(raw) && validateStateReferences(raw, config) === null,
-        migrate: { 1: migrate1to2 } as Record<number, (state: unknown) => unknown>,
+        migrate: { 1: migrate1to2, 2: migrate2to3 } as Record<number, (state: unknown) => unknown>,
     };
 }

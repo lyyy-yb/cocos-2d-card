@@ -1,5 +1,596 @@
 [
-  {"id":"map-01","name":"涿郡近郊","order":1,"recommendedLevel":2,"recommendedPower":9000,"foodCost":2,"unlock":{},"bossEnemyId":"e0190","nodes":[{"id":"n01","kind":"battle","enemyIds":["e0101","e0102"],"reward":{"silver":90,"food":4,"wood":24,"iron":8},"blueprintIds":[],"exp":110},{"id":"n02","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n03","kind":"battle","enemyIds":["e0101","e0101","e0102"],"reward":{"silver":110,"food":4,"wood":28,"iron":10},"blueprintIds":[],"exp":130},{"id":"n04","kind":"chest","enemyIds":[],"reward":{"silver":80,"wood":35,"iron":24,"blueprint":1},"blueprintIds":["eq-01-wp","eq-01-ar"],"exp":0},{"id":"n05","kind":"elite","enemyIds":["e0103","e0102"],"reward":{"silver":150,"food":6,"wood":36,"iron":16},"blueprintIds":[],"exp":170},{"id":"n06","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n07","kind":"boss","enemyIds":["e0190","e0101"],"reward":{"silver":300,"food":12,"wood":70,"iron":35,"blueprint":2},"blueprintIds":["eq-01-se"],"exp":300}]},
-  {"id":"map-02","name":"虎牢古道","order":2,"recommendedLevel":8,"recommendedPower":22000,"foodCost":3,"unlock":{"bossMapId":"map-01"},"bossEnemyId":"e0290","nodes":[{"id":"n01","kind":"battle","enemyIds":["e0201","e0202","e0201"],"reward":{"silver":150,"food":5,"wood":38,"iron":16},"blueprintIds":[],"exp":180},{"id":"n02","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n03","kind":"battle","enemyIds":["e0202","e0202","e0201"],"reward":{"silver":180,"food":5,"wood":42,"iron":20},"blueprintIds":[],"exp":210},{"id":"n04","kind":"chest","enemyIds":[],"reward":{"silver":140,"wood":55,"iron":38,"blueprint":1},"blueprintIds":["eq-02-wp","eq-02-ar"],"exp":0},{"id":"n05","kind":"elite","enemyIds":["e0203","e0202","e0201"],"reward":{"silver":240,"food":7,"wood":58,"iron":28},"blueprintIds":[],"exp":280},{"id":"n06","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n07","kind":"boss","enemyIds":["e0290","e0203"],"reward":{"silver":480,"food":16,"wood":110,"iron":62,"blueprint":3},"blueprintIds":["eq-02-se"],"exp":480}]},
-  {"id":"map-03","name":"赤壁水寨","order":3,"recommendedLevel":13,"recommendedPower":36000,"foodCost":4,"unlock":{"bossMapId":"map-02","buildingId":"workshop","buildingLevel":2},"bossEnemyId":"e0390","nodes":[{"id":"n01","kind":"battle","enemyIds":["e0301","e0302","e0301"],"reward":{"silver":240,"food":6,"wood":56,"iron":26},"blueprintIds":[],"exp":310},{"id":"n02","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n03","kind":"battle","enemyIds":["e0302","e0302","e0301","e0301"],"reward":{"silver":280,"food":7,"wood":64,"iron":32},"blueprintIds":[],"exp":360},{"id":"n04","kind":"chest","enemyIds":[],"reward":{"silver":220,"wood":85,"iron":58,"blueprint":2},"blueprintIds":["eq-03-wp","eq-03-ar"],"exp":0},{"id":"n05","kind":"elite","enemyIds":["e0303","e0302","e0301"],"reward":{"silver":360,"food":9,"wood":88,"iron":44},"blueprintIds":[],"exp":460},{"id":"n06","kind":"event","enemyIds":[],"reward":{},"blueprintIds":[],"exp":0},{"id":"n07","kind":"boss","enemyIds":["e0390","e0303","e0302"],"reward":{"silver":760,"food":22,"wood":160,"iron":96,"blueprint":4},"blueprintIds":["eq-03-se"],"exp":720}]}
+  {
+    "id": "map-01",
+    "name": "涿郡近郊",
+    "order": 1,
+    "recommendedLevel": 2,
+    "recommendedPower": 9000,
+    "foodCost": 2,
+    "unlock": {},
+    "bossEnemyId": "e0190",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0101",
+          "e0102"
+        ],
+        "reward": {
+          "silver": 90,
+          "food": 4,
+          "wood": 24,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 110
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "battle",
+        "enemyIds": [
+          "e0101",
+          "e0101",
+          "e0102"
+        ],
+        "reward": {
+          "silver": 110,
+          "food": 4,
+          "wood": 28,
+          "iron": 10
+        },
+        "blueprintIds": [],
+        "exp": 130
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 80,
+          "wood": 35,
+          "iron": 24,
+          "blueprint": 1
+        },
+        "blueprintIds": [
+          "eq-01-wp",
+          "eq-01-ar"
+        ],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "elite",
+        "enemyIds": [
+          "e0103",
+          "e0102"
+        ],
+        "reward": {
+          "silver": 150,
+          "food": 6,
+          "wood": 36,
+          "iron": 16
+        },
+        "blueprintIds": [],
+        "exp": 170
+      },
+      {
+        "id": "n06",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n07",
+        "kind": "boss",
+        "enemyIds": [
+          "e0190",
+          "e0101"
+        ],
+        "reward": {
+          "silver": 300,
+          "food": 12,
+          "wood": 70,
+          "iron": 35,
+          "blueprint": 2
+        },
+        "blueprintIds": [
+          "eq-01-se"
+        ],
+        "exp": 300
+      }
+    ],
+    "grid": {
+      "width": 9,
+      "height": 12,
+      "cells": [
+        {
+          "x": 0,
+          "y": 11,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "type": "boss",
+          "reward": {
+            "silver": 300,
+            "food": 12,
+            "wood": 70,
+            "iron": 35,
+            "blueprint": 2
+          },
+          "blueprintIds": [
+            "eq-01-se"
+          ],
+          "exp": 300,
+          "nodeId": "n07",
+          "enemyIds": [
+            "e0190",
+            "e0101"
+          ]
+        },
+        {
+          "x": 2,
+          "y": 9,
+          "type": "battle",
+          "reward": {
+            "silver": 90,
+            "food": 4,
+            "wood": 24,
+            "iron": 8
+          },
+          "blueprintIds": [],
+          "exp": 110,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0101",
+            "e0102"
+          ]
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "type": "battle",
+          "reward": {
+            "silver": 110,
+            "food": 4,
+            "wood": 28,
+            "iron": 10
+          },
+          "blueprintIds": [],
+          "exp": 130,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0101",
+            "e0101",
+            "e0102"
+          ]
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "elite",
+          "reward": {
+            "silver": 150,
+            "food": 6,
+            "wood": 36,
+            "iron": 16
+          },
+          "blueprintIds": [],
+          "exp": 170,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0103",
+            "e0102"
+          ]
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "type": "chest",
+          "reward": {
+            "silver": 80,
+            "wood": 35,
+            "iron": 24,
+            "blueprint": 1
+          },
+          "blueprintIds": [
+            "eq-01-wp",
+            "eq-01-ar"
+          ],
+          "exp": 0,
+          "nodeId": "n04"
+        },
+        {
+          "x": 1,
+          "y": 9,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "type": "forage",
+          "reward": {
+            "ingredient": 4
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "type": "forage",
+          "reward": {
+            "ingredient": 3
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "mine",
+          "reward": {
+            "wood": 6,
+            "iron": 3
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "type": "mine",
+          "reward": {
+            "wood": 5,
+            "iron": 4
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "type": "quest",
+          "reward": {
+            "silver": 120,
+            "herb": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "gate": {
+            "stat": "str",
+            "required": 30
+          }
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "hidden",
+          "reward": {
+            "silver": 100,
+            "blueprint": 1
+          },
+          "blueprintIds": [
+            "eq-01-ar"
+          ],
+          "exp": 0,
+          "revealsAs": "chest"
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ]
+    }
+  },
+  {
+    "id": "map-02",
+    "name": "虎牢古道",
+    "order": 2,
+    "recommendedLevel": 8,
+    "recommendedPower": 22000,
+    "foodCost": 3,
+    "unlock": {
+      "bossMapId": "map-01"
+    },
+    "bossEnemyId": "e0290",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0201",
+          "e0202",
+          "e0201"
+        ],
+        "reward": {
+          "silver": 150,
+          "food": 5,
+          "wood": 38,
+          "iron": 16
+        },
+        "blueprintIds": [],
+        "exp": 180
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "battle",
+        "enemyIds": [
+          "e0202",
+          "e0202",
+          "e0201"
+        ],
+        "reward": {
+          "silver": 180,
+          "food": 5,
+          "wood": 42,
+          "iron": 20
+        },
+        "blueprintIds": [],
+        "exp": 210
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 140,
+          "wood": 55,
+          "iron": 38,
+          "blueprint": 1
+        },
+        "blueprintIds": [
+          "eq-02-wp",
+          "eq-02-ar"
+        ],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "elite",
+        "enemyIds": [
+          "e0203",
+          "e0202",
+          "e0201"
+        ],
+        "reward": {
+          "silver": 240,
+          "food": 7,
+          "wood": 58,
+          "iron": 28
+        },
+        "blueprintIds": [],
+        "exp": 280
+      },
+      {
+        "id": "n06",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n07",
+        "kind": "boss",
+        "enemyIds": [
+          "e0290",
+          "e0203"
+        ],
+        "reward": {
+          "silver": 480,
+          "food": 16,
+          "wood": 110,
+          "iron": 62,
+          "blueprint": 3
+        },
+        "blueprintIds": [
+          "eq-02-se"
+        ],
+        "exp": 480
+      }
+    ]
+  },
+  {
+    "id": "map-03",
+    "name": "赤壁水寨",
+    "order": 3,
+    "recommendedLevel": 13,
+    "recommendedPower": 36000,
+    "foodCost": 4,
+    "unlock": {
+      "bossMapId": "map-02",
+      "buildingId": "workshop",
+      "buildingLevel": 2
+    },
+    "bossEnemyId": "e0390",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0301",
+          "e0302",
+          "e0301"
+        ],
+        "reward": {
+          "silver": 240,
+          "food": 6,
+          "wood": 56,
+          "iron": 26
+        },
+        "blueprintIds": [],
+        "exp": 310
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "battle",
+        "enemyIds": [
+          "e0302",
+          "e0302",
+          "e0301",
+          "e0301"
+        ],
+        "reward": {
+          "silver": 280,
+          "food": 7,
+          "wood": 64,
+          "iron": 32
+        },
+        "blueprintIds": [],
+        "exp": 360
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 220,
+          "wood": 85,
+          "iron": 58,
+          "blueprint": 2
+        },
+        "blueprintIds": [
+          "eq-03-wp",
+          "eq-03-ar"
+        ],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "elite",
+        "enemyIds": [
+          "e0303",
+          "e0302",
+          "e0301"
+        ],
+        "reward": {
+          "silver": 360,
+          "food": 9,
+          "wood": 88,
+          "iron": 44
+        },
+        "blueprintIds": [],
+        "exp": 460
+      },
+      {
+        "id": "n06",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n07",
+        "kind": "boss",
+        "enemyIds": [
+          "e0390",
+          "e0303",
+          "e0302"
+        ],
+        "reward": {
+          "silver": 760,
+          "food": 22,
+          "wood": 160,
+          "iron": 96,
+          "blueprint": 4
+        },
+        "blueprintIds": [
+          "eq-03-se"
+        ],
+        "exp": 720
+      }
+    ]
+  }
 ]
