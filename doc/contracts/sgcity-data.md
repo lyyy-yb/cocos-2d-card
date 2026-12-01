@@ -159,7 +159,7 @@
 单行全局常量：`maxFormation=4`、`maxLevel=20`、`tickRate=30`、`battleMaxTicks`、新档种子盐、离线生产上限、经验表与 Boss 分数参数。
 
 - `offlineBaseSeconds` 与 `offlineSecondsPerWarehouseLevel` 决定单次生产结算的最大有效时长；修改系统时间回拨不产生收益。
-- `xpPerLevel` 下标表示“当前等级”，值表示升到下一级所需经验；末级为 0。
+- `xpPerLevel` 下标 0 对应 1 级，值表示升到下一级所需经验；末级为 0。
 - `initialHeroIds` 必须全部指向 `acquire=initial` 英雄，并自动组成新档四人队。
 - `bossScoreBasePerMap`、`bossScoreRoundPenalty`、`bossScoreHpWeight`、`bossScoreAliveWeight` 仅用于本地最佳成绩，不发放高价值排名奖励。
 

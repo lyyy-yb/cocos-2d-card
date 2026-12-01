@@ -136,6 +136,7 @@ export interface BalanceRow {
     id: string;
     maxFormation: number;
     maxLevel: number;
+    maxEnhanceLevel: number;
     tickRate: number;
     battleMaxTicks: number;
     seedSalt: number;

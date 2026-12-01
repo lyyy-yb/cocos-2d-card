@@ -256,6 +256,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     for (const r of balances) {
         int('balance', r.id, 'maxFormation', r.maxFormation, 1);
         int('balance', r.id, 'maxLevel', r.maxLevel, 1);
+        int('balance', r.id, 'maxEnhanceLevel', r.maxEnhanceLevel, 1);
         int('balance', r.id, 'tickRate', r.tickRate, 1);
         int('balance', r.id, 'battleMaxTicks', r.battleMaxTicks, 1);
         int('balance', r.id, 'seedSalt', r.seedSalt);
