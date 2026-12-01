@@ -1,0 +1,18 @@
+[
+  {
+    "id":"global",
+    "maxFormation":4,
+    "maxLevel":20,
+    "tickRate":30,
+    "battleMaxTicks":5400,
+    "seedSalt":314159,
+    "offlineBaseSeconds":7200,
+    "offlineSecondsPerWarehouseLevel":3600,
+    "initialHeroIds":["h10011","h10001","h10002","h10022"],
+    "xpPerLevel":[0,60,100,150,210,280,360,450,550,660,780,910,1050,1200,1360,1530,1710,1900,2120,0],
+    "bossScoreBasePerMap":100000,
+    "bossScoreRoundPenalty":120,
+    "bossScoreHpWeight":100,
+    "bossScoreAliveWeight":1000
+  }
+]
