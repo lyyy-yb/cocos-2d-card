@@ -27,3 +27,45 @@ python tools/asset-pipeline/sgcity/gen-audio.py
 - Python 3.14 / numpy 2.5.1 / lameenc 1.9.0（本机已安装，未写入仓库依赖清单）。
 - 同一脚本与 seed 重跑得到相同字节；替换 BGM 后须重跑 `node tools/asset-pipeline/check-size-budget.cjs --mode source`。
 - 音频总计必须 ≤ 3MB（计划 §5.6）。
+
+## 第三批（sg3c-3）正式 BGM 试产候选清单
+
+> 状态：**候选未生成**。当前工作树所在的执行环境没有可用的 AI 音乐生成账号或端点；授权明确的工具都需要用户自己的付费订阅，按任务书「条款不明的来源不用，只列清单报用户」执行本节。占位 BGM 保持原样，不做替换。
+
+### 1. 工具与授权核对
+
+| 工具 | 商用授权原文链接 | 条款核对结论 | 本批判定 |
+|---|---|---|---|
+| Suno Pro / Premier | https://suno.com/terms （§3 Commercial Rights）；官网定价页 https://suno.com 写明「Commercial use rights for new songs made」 | 付费订阅期间生成并下载的新歌授予商用权；免费档明确「No commercial use」；升级不追溯免费期作品 | **可用，但需用户提供自己的付费账号**。生成后须保留订阅凭证与下载日期截图 |
+| Mureka Pro / 开放平台 API | https://www.mureka.ai/subscribe （FAQ「订阅会员后，我生成的音乐可以拿去商业变现吗？」）；https://platform.mureka.cn/docs/cn/faq.html （「生成的内容是否可以商用？」答：付费 API 生成内容拥有完整使用权和商用授权，可用于商业产品、平台发布） | 付费订阅与付费 API 均明确商业授权；API 生成文件尾部带音频水印（合规标识） | **可用，但需用户付费订阅或 API 充值**。国内平台、中文条款，沟通成本低 |
+| Udio | https://www.udio.com/ | 2025-10-29 与 UMG 和解后关闭音频/分轨下载；现行过渡条款禁止将服务或 Output 用于商业目的，且平台保留产出权利 | **不用**：无法导出文件，且条款不允许商用 |
+| Google Lyria 3（OpenRouter / Vertex AI） | https://openrouter.ai/google/lyria-3-pro-preview ；https://cloud.google.com/vertex-ai/generative-ai/docs/music/overview | OpenRouter 模型页只写价格（$0.08/首），未写输出商用授权；Google 文档说明输出带 SynthID 水印与 C2PA，并要求遵守服务条款 | **不用**：本环境未能取得明确允许游戏内商业发布的条款原文，按「条款不明不用」处理 |
+
+> 以上条款链接与摘要基于 2026-12-01 的公开页面核对；正式付费生成前，应由账号持有人再次截图留存当日有效条款——平台条款会变更。
+
+### 2. 三首候选的提示词草案与参数
+
+用户选定工具并登录后，按下列草案各生成 1~2 个候选。提示词以纯器乐为硬约束，避免人声与歌词引入额外授权面。
+
+| 目标文件 | 提示词（英文，供模型使用） | 中文意图 | 生成参数 |
+|---|---|---|---|
+| `bgm-city.mp3` | `Instrumental only, ancient Chinese city at dawn, pentatonic scale, guzheng and dizi lead, soft low drum, calm and spacious, seamless loop, 30-60 seconds, no vocals, no lyrics` | 城池清晨、安宁开阔，五声音阶，古筝与笛主奏 | Suno Custom：Style 填左列，Lyrics 填 `[Instrumental]`，v5.5；Mureka 简单模式（跳过人声）。时长 30~60s，导出 MP3 |
+| `bgm-explore.mp3` | `Instrumental only, journey through countryside, Chinese pentatonic, pipa with light percussion, subtle strings, steady forward momentum, seamless loop, 30-60 seconds, no vocals, no lyrics` | 野外行军、轻快推进，琵琶与轻打击 | 同上 |
+| `bgm-boss.mp3` | `Instrumental only, epic boss battle, driving low pulse, rapid pipa tremolo, war drums, tense and urgent, seamless loop, 30-60 seconds, no vocals, no lyrics` | 决战压迫感，低音脉冲与急促扫弦、战鼓 | 同上 |
+
+### 3. 归档与替换约定
+
+- 候选生成后放到仓库外 `E:\youxiworkspace\_tmp\sg3c-bgm-candidates\`（每首一个文件，附生成截图与条款截图），**不进 git、不替换 bundle**。
+- 用户选定后，按同名覆盖 `app/assets/bundles/audio/sgcity/bgm-*.mp3`，重新登记本台账的字节与 sha256，并重跑体积门禁。
+- 单首候选上限 500KB；生成物若超过，先降码率到 192kbps 或裁到 45s 以内，不要用有损二次压缩掩盖底噪。
+
+### 4. 体积预算试算（含候选）
+
+| 口径 | 当前 | 加入 3 首正式 BGM 后 |
+|---|---:|---:|
+| 音频 bundle（含占位） | 0.74MB | 0.74MB |
+| 试产候选（仓库外，不入包） | 0 | 约 1.47MB（3 × 500KB 上限） |
+| 定稿入包后的音频 bundle | — | 约 2.21MB |
+| 计划预算 | ≤ 3MB | ✅ 余量约 0.79MB |
+
+> 若每类生成 2 个候选（共 6 首），候选总量约 2.93MB，仍可全部放在仓库外；定稿时每类只选 1 首入包，入包口径不变。
