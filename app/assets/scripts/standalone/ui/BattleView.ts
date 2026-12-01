@@ -172,8 +172,14 @@ export class BattleView extends UIBase {
                 fillRect(btn.node, Palette.bg);
                 continue;
             }
-            const readyAt = this.cooldownReadyAt.get(`${btn.uid}:${btn.skillId}`);
-            const remaining = readyAt !== undefined ? Math.max(0, readyAt - tick) : 0;
+            // 冷却以引擎数据为权威（打断等情况引擎会调整）；view 未带 cooldowns 时退回客户端自计时
+            let remaining: number;
+            if (unit.cooldowns && unit.cooldowns[btn.skillId] !== undefined) {
+                remaining = Math.max(0, unit.cooldowns[btn.skillId]);
+            } else {
+                const readyAt = this.cooldownReadyAt.get(`${btn.uid}:${btn.skillId}`);
+                remaining = readyAt !== undefined ? Math.max(0, readyAt - tick) : 0;
+            }
             if (remaining > 0) {
                 // 冷却中：压暗按钮并显示剩余秒数（30 tick = 1 秒）
                 fillRect(btn.node, COOLDOWN_DIM);
