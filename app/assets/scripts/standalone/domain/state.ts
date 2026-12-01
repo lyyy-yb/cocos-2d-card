@@ -1,0 +1,161 @@
+import type { DomainConfig, ResourceId } from './config';
+import type { GameState, HeroState, ItemState, MapState } from './types';
+import { RESOURCE_KEYS } from './utils';
+
+export const SAVE_VERSION = 1;
+
+function record(value: unknown): value is Record<string, unknown> {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function nonnegativeInt(value: unknown): boolean {
+    return Number.isInteger(value) && (value as number) >= 0;
+}
+
+/** 通用存档结构校验；表间引用由 createSession 再用配置校验。 */
+export function validateGameState(value: unknown): value is GameState {
+    if (!record(value)) return false;
+    if (value.saveVersion !== SAVE_VERSION || typeof value.saveId !== 'string' || value.saveId.length === 0) return false;
+    if (!nonnegativeInt(value.createdAt) || !nonnegativeInt(value.updatedAt) || !nonnegativeInt(value.lastProductionAt)) return false;
+    if (!record(value.resources)) return false;
+    for (const key of RESOURCE_KEYS) if (!nonnegativeInt(value.resources[key])) return false;
+    if (!record(value.buildings) || !record(value.heroes) || !record(value.items) || !record(value.maps) || !record(value.settlements)) return false;
+    if (!Array.isArray(value.formation) || !Array.isArray(value.knownBlueprintIds)) return false;
+    const used = new Set<string>();
+    for (const uid of value.formation) {
+        if (uid !== null && typeof uid !== 'string') return false;
+        if (typeof uid === 'string') {
+            if (used.has(uid)) return false;
+            used.add(uid);
+        }
+    }
+    for (const raw of Object.values(value.heroes)) {
+        if (!record(raw) || typeof raw.uid !== 'string' || typeof raw.heroId !== 'string') return false;
+        if (!nonnegativeInt(raw.level) || !nonnegativeInt(raw.exp) || !nonnegativeInt(raw.promotion) || !record(raw.equipment)) return false;
+    }
+    for (const raw of Object.values(value.items)) {
+        if (!record(raw) || typeof raw.uid !== 'string' || typeof raw.blueprintId !== 'string' || !nonnegativeInt(raw.enhanceLevel)) return false;
+    }
+    for (const raw of Object.values(value.maps)) {
+        if (!record(raw) || typeof raw.unlocked !== 'boolean' || typeof raw.firstCleared !== 'boolean') return false;
+        if (!nonnegativeInt(raw.bestScore) || !nonnegativeInt(raw.bestRounds)) return false;
+    }
+    if (!nonnegativeInt(value.nextItemSeq) || !nonnegativeInt(value.nextExpeditionSeq)) return false;
+    if (!record(value.settings) || typeof value.settings.bgm !== 'boolean' || typeof value.settings.sfx !== 'boolean') return false;
+    if (value.expedition !== null) {
+        if (!record(value.expedition)) return false;
+        const e = value.expedition;
+        if (typeof e.id !== 'string' || typeof e.mapId !== 'string' || !nonnegativeInt(e.seed)) return false;
+        if (!nonnegativeInt(e.nextNodeIndex) || !nonnegativeInt(e.attempt)) return false;
+    }
+    return true;
+}
+
+export function validateStateReferences(state: GameState, config: DomainConfig): string | null {
+    const heroIds = new Set(config.heroes.map((h) => h.id));
+    const itemIds = new Set(config.equipment.map((e) => e.id));
+    if (state.formation.length !== config.balance.maxFormation) return 'formation.length';
+    for (const building of config.buildings) {
+        const level = state.buildings[building.id];
+        if (!Number.isInteger(level) || level < 1 || level > building.levels.length) return `buildings.${building.id}`;
+    }
+    for (const resource of config.resources) {
+        if (!nonnegativeInt(state.resources[resource.id])) return `resources.${resource.id}`;
+    }
+    const equipped = new Set<string>();
+    for (const hero of Object.values(state.heroes)) {
+        if (!heroIds.has(hero.heroId)) return `heroes.${hero.uid}.heroId`;
+        if (hero.level < 1 || hero.level > config.balance.maxLevel) return `heroes.${hero.uid}.level`;
+        for (const itemUid of Object.values(hero.equipment)) {
+            if (!itemUid) continue;
+            if (!state.items[itemUid]) return `heroes.${hero.uid}.equipment`;
+            if (equipped.has(itemUid)) return `items.${itemUid}.duplicate`;
+            equipped.add(itemUid);
+        }
+    }
+    for (const uid of state.formation) if (uid !== null && !state.heroes[uid]) return 'formation.reference';
+    for (const item of Object.values(state.items)) if (!itemIds.has(item.blueprintId)) return `items.${item.uid}.blueprintId`;
+    return null;
+}
+
+export function createInitialState(config: DomainConfig, now: number): GameState {
+    const resources = {} as Record<ResourceId, number>;
+    for (const row of config.resources) resources[row.id] = row.initial;
+    const buildings: Record<string, number> = {};
+    for (const row of config.buildings) buildings[row.id] = 1;
+    const heroes: Record<string, HeroState> = {};
+    const formation: Array<string | null> = [];
+    for (const heroId of config.balance.initialHeroIds) {
+        const uid = `hero:${heroId}`;
+        heroes[uid] = { uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {} };
+        formation.push(uid);
+    }
+    while (formation.length < config.balance.maxFormation) formation.push(null);
+    const maps: Record<string, MapState> = {};
+    for (const map of config.maps) maps[map.id] = { unlocked: !map.unlock.bossMapId, firstCleared: false, bestScore: 0, bestRounds: 0 };
+    const state: GameState = {
+        saveVersion: SAVE_VERSION,
+        saveId: `save-${now}`,
+        createdAt: now,
+        updatedAt: now,
+        resources,
+        lastProductionAt: now,
+        buildings,
+        heroes,
+        formation,
+        items: {},
+        knownBlueprintIds: [],
+        maps,
+        expedition: null,
+        settlements: {},
+        nextItemSeq: 1,
+        nextExpeditionSeq: 1,
+        settings: { bgm: true, sfx: true },
+    };
+    refreshMapUnlocks(state, config);
+    return state;
+}
+
+export function refreshMapUnlocks(state: GameState, config: DomainConfig): void {
+    for (const map of config.maps) {
+        const unlock = map.unlock;
+        const bossReady = !unlock.bossMapId || !!state.maps[unlock.bossMapId]?.firstCleared;
+        const buildingReady = !unlock.buildingId || state.buildings[unlock.buildingId] >= (unlock.buildingLevel || 1);
+        state.maps[map.id].unlocked = bossReady && buildingReady;
+    }
+}
+
+export function resourceCapacities(state: GameState, config: DomainConfig): Record<ResourceId, number> {
+    const warehouse = config.buildings.find((b) => b.id === 'warehouse');
+    const level = warehouse ? warehouse.levels[state.buildings.warehouse - 1] : undefined;
+    const capacities = {} as Record<ResourceId, number>;
+    for (const row of config.resources) {
+        capacities[row.id] = row.baseCapacity + (level?.capacity[row.id] || 0);
+    }
+    return capacities;
+}
+
+/** 供战斗装配与自动编队共用的纯整数属性公式。 */
+export function heroStats(state: GameState, config: DomainConfig, hero: HeroState): { hp: number; atk: number; def: number; spd: number } {
+    const row = config.heroes.find((h) => h.id === hero.heroId)!;
+    const result = {
+        hp: row.base.hp + row.growth.hp * (hero.level - 1),
+        atk: row.base.atk + row.growth.atk * (hero.level - 1),
+        def: row.base.def + row.growth.def * (hero.level - 1),
+        spd: row.base.spd + row.growth.spd * (hero.level - 1),
+    };
+    const progression = config.progression.slice().sort((a, b) => a.level - b.level);
+    const bonus = progression.slice(0, hero.promotion).reduce((sum, p) => sum + p.statBonusPermille, 0);
+    for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * (1000 + bonus) / 1000);
+    for (const itemUid of Object.values(hero.equipment)) {
+        if (!itemUid) continue;
+        const item: ItemState = state.items[itemUid];
+        const equipment = config.equipment.find((e) => e.id === item.blueprintId)!;
+        const factor = 1000 + item.enhanceLevel * 100;
+        result.hp += Math.floor(equipment.stats.hp * factor / 1000);
+        result.atk += Math.floor(equipment.stats.atk * factor / 1000);
+        result.def += Math.floor(equipment.stats.def * factor / 1000);
+        result.spd += Math.floor(equipment.stats.spd * factor / 1000);
+    }
+    return result;
+}

@@ -1,0 +1,11 @@
+[
+  {"id":"eq-01-wp","name":"环首刀","slot":"weapon","quality":1,"stats":{"hp":0,"atk":28,"def":0,"spd":0},"sourceMapId":"map-01","forgeCost":{"silver":100,"iron":18},"enhanceBaseCost":{"silver":35,"iron":5},"decomposeReward":{"iron":6}},
+  {"id":"eq-01-ar","name":"皮甲","slot":"armor","quality":1,"stats":{"hp":180,"atk":0,"def":10,"spd":0},"sourceMapId":"map-01","forgeCost":{"silver":100,"iron":18},"enhanceBaseCost":{"silver":35,"iron":5},"decomposeReward":{"iron":6}},
+  {"id":"eq-01-se","name":"行军印","slot":"seal","quality":1,"stats":{"hp":60,"atk":0,"def":0,"spd":8},"sourceMapId":"map-01","forgeCost":{"silver":120,"iron":14,"blueprint":1},"enhanceBaseCost":{"silver":40,"iron":5},"decomposeReward":{"iron":5}},
+  {"id":"eq-02-wp","name":"镔铁长枪","slot":"weapon","quality":2,"stats":{"hp":0,"atk":52,"def":0,"spd":3},"sourceMapId":"map-02","forgeCost":{"silver":240,"iron":42,"blueprint":1},"enhanceBaseCost":{"silver":70,"iron":10},"decomposeReward":{"iron":15}},
+  {"id":"eq-02-ar","name":"玄铁札甲","slot":"armor","quality":2,"stats":{"hp":340,"atk":0,"def":22,"spd":0},"sourceMapId":"map-02","forgeCost":{"silver":240,"iron":42,"blueprint":1},"enhanceBaseCost":{"silver":70,"iron":10},"decomposeReward":{"iron":15}},
+  {"id":"eq-02-se","name":"破阵军印","slot":"seal","quality":2,"stats":{"hp":100,"atk":12,"def":0,"spd":14},"sourceMapId":"map-02","forgeCost":{"silver":260,"iron":36,"blueprint":1},"enhanceBaseCost":{"silver":75,"iron":10},"decomposeReward":{"iron":13}},
+  {"id":"eq-03-wp","name":"赤羽神兵","slot":"weapon","quality":3,"stats":{"hp":0,"atk":86,"def":0,"spd":6},"sourceMapId":"map-03","forgeCost":{"silver":480,"iron":80,"blueprint":2},"enhanceBaseCost":{"silver":130,"iron":18},"decomposeReward":{"iron":28}},
+  {"id":"eq-03-ar","name":"赤壁明光铠","slot":"armor","quality":3,"stats":{"hp":560,"atk":0,"def":38,"spd":0},"sourceMapId":"map-03","forgeCost":{"silver":480,"iron":80,"blueprint":2},"enhanceBaseCost":{"silver":130,"iron":18},"decomposeReward":{"iron":28}},
+  {"id":"eq-03-se","name":"江东都督印","slot":"seal","quality":3,"stats":{"hp":180,"atk":24,"def":8,"spd":20},"sourceMapId":"map-03","forgeCost":{"silver":520,"iron":72,"blueprint":2},"enhanceBaseCost":{"silver":140,"iron":18},"decomposeReward":{"iron":26}}
+]

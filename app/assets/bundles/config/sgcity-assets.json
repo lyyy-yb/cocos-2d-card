@@ -1,0 +1,218 @@
+{
+  "game": "三国模拟城池",
+  "version": 1,
+  "source": "sg1c-5 本地出图 + 程序化音频",
+  "units": {
+    "sgc0101": {
+      "enemyId": "e0101",
+      "name": "黄巾义军",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0101/skeleton.json",
+      "atlas": "spine-demo/sgc0101/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0101/head.png",
+        "spine-demo/sgc0101/torso.png",
+        "spine-demo/sgc0101/lower.png",
+        "spine-demo/sgc0101/weapon.png"
+      ],
+      "spineBytes": 125273,
+      "seed": 101,
+      "promptSha256": "99880f397cff63c36e2265089edf3183077af9f830faf2a7613fe49613022acd"
+    },
+    "sgc0102": {
+      "enemyId": "e0102",
+      "name": "黄巾弓手",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0102/skeleton.json",
+      "atlas": "spine-demo/sgc0102/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0102/head.png",
+        "spine-demo/sgc0102/torso.png",
+        "spine-demo/sgc0102/lower.png",
+        "spine-demo/sgc0102/weapon.png"
+      ],
+      "spineBytes": 147075,
+      "seed": 102,
+      "promptSha256": "dfb75fc211e771f211e49f6be1be7bf072016ea1b17344adadccb941a8105270"
+    },
+    "sgc0103": {
+      "enemyId": "e0103",
+      "name": "黄巾力士",
+      "kind": "elite",
+      "spine": "spine-demo/sgc0103/skeleton.json",
+      "atlas": "spine-demo/sgc0103/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0103/head.png",
+        "spine-demo/sgc0103/torso.png",
+        "spine-demo/sgc0103/lower.png",
+        "spine-demo/sgc0103/weapon.png"
+      ],
+      "spineBytes": 191644,
+      "seed": 103,
+      "promptSha256": "998a7227666e936e5e464e4fc73a8faac22760987fba9b260f3d48454fd689fa"
+    },
+    "sgc0190": {
+      "enemyId": "e0190",
+      "name": "张角",
+      "kind": "boss",
+      "spine": "spine-demo/sgc0190/skeleton.json",
+      "atlas": "spine-demo/sgc0190/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0190/head.png",
+        "spine-demo/sgc0190/torso.png",
+        "spine-demo/sgc0190/lower.png",
+        "spine-demo/sgc0190/weapon.png"
+      ],
+      "spineBytes": 196219,
+      "seed": 190,
+      "promptSha256": "213413465aa53b04953f418638418c4bc669b4b5d109646e43fc6bef4045cf18"
+    },
+    "sgc0201": {
+      "enemyId": "e0201",
+      "name": "西凉刀兵",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0201/skeleton.json",
+      "atlas": "spine-demo/sgc0201/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0201/head.png",
+        "spine-demo/sgc0201/torso.png",
+        "spine-demo/sgc0201/lower.png",
+        "spine-demo/sgc0201/weapon.png"
+      ],
+      "spineBytes": 160242,
+      "seed": 201,
+      "promptSha256": "c2d5d8d6bcfd709779a535365de33fa7089592ac15382d108fe74d6992d520cb"
+    },
+    "sgc0202": {
+      "enemyId": "e0202",
+      "name": "西凉骑卒",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0202/skeleton.json",
+      "atlas": "spine-demo/sgc0202/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0202/head.png",
+        "spine-demo/sgc0202/torso.png",
+        "spine-demo/sgc0202/lower.png",
+        "spine-demo/sgc0202/weapon.png"
+      ],
+      "spineBytes": 138972,
+      "seed": 202,
+      "promptSha256": "4837441f5aa8332a51138c93f4f7127379a7e99aef5d1da4a635e40461687dbd"
+    },
+    "sgc0203": {
+      "enemyId": "e0203",
+      "name": "铁甲先锋",
+      "kind": "elite",
+      "spine": "spine-demo/sgc0203/skeleton.json",
+      "atlas": "spine-demo/sgc0203/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0203/head.png",
+        "spine-demo/sgc0203/torso.png",
+        "spine-demo/sgc0203/lower.png",
+        "spine-demo/sgc0203/weapon.png"
+      ],
+      "spineBytes": 180583,
+      "seed": 203,
+      "promptSha256": "abfbdf20aceec2e41717310eb1df8257e31cfc12e1dd565a796aa871b70d85fd"
+    },
+    "sgc0290": {
+      "enemyId": "e0290",
+      "name": "华雄",
+      "kind": "boss",
+      "spine": "spine-demo/sgc0290/skeleton.json",
+      "atlas": "spine-demo/sgc0290/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0290/head.png",
+        "spine-demo/sgc0290/torso.png",
+        "spine-demo/sgc0290/lower.png",
+        "spine-demo/sgc0290/weapon.png"
+      ],
+      "spineBytes": 203502,
+      "seed": 290,
+      "promptSha256": "96370399c593e605736ba38eb03ae98b13b2696875b8a0561a0efd7cdebf6868"
+    },
+    "sgc0301": {
+      "enemyId": "e0301",
+      "name": "江东水卒",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0301/skeleton.json",
+      "atlas": "spine-demo/sgc0301/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0301/head.png",
+        "spine-demo/sgc0301/torso.png",
+        "spine-demo/sgc0301/lower.png",
+        "spine-demo/sgc0301/weapon.png"
+      ],
+      "spineBytes": 183766,
+      "seed": 301,
+      "promptSha256": "195547d5499f5c7f62f1be08e5752674f78ad27d7f03d64a00049301553875a5"
+    },
+    "sgc0302": {
+      "enemyId": "e0302",
+      "name": "赤壁弩手",
+      "kind": "normal",
+      "spine": "spine-demo/sgc0302/skeleton.json",
+      "atlas": "spine-demo/sgc0302/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0302/head.png",
+        "spine-demo/sgc0302/torso.png",
+        "spine-demo/sgc0302/lower.png",
+        "spine-demo/sgc0302/weapon.png"
+      ],
+      "spineBytes": 143146,
+      "seed": 302,
+      "promptSha256": "0b0b3694dd1ad60535b7fc7e5e1a09cf05cec51756e80f8eefa5c1a52657611b"
+    },
+    "sgc0303": {
+      "enemyId": "e0303",
+      "name": "火油舟师",
+      "kind": "elite",
+      "spine": "spine-demo/sgc0303/skeleton.json",
+      "atlas": "spine-demo/sgc0303/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0303/head.png",
+        "spine-demo/sgc0303/torso.png",
+        "spine-demo/sgc0303/lower.png",
+        "spine-demo/sgc0303/weapon.png"
+      ],
+      "spineBytes": 161097,
+      "seed": 303,
+      "promptSha256": "932f70d04fc80b807c558fe8c47399f6cd422c23e71e6842b9bcb6d061b9c2fe"
+    },
+    "sgc0390": {
+      "enemyId": "e0390",
+      "name": "周瑜",
+      "kind": "boss",
+      "spine": "spine-demo/sgc0390/skeleton.json",
+      "atlas": "spine-demo/sgc0390/skeleton.atlas",
+      "pieces": [
+        "spine-demo/sgc0390/head.png",
+        "spine-demo/sgc0390/torso.png",
+        "spine-demo/sgc0390/lower.png",
+        "spine-demo/sgc0390/weapon.png"
+      ],
+      "spineBytes": 178115,
+      "seed": 390,
+      "promptSha256": "ee0d21fa83ba0cdd69d0562f89ee9ed94c0649369df331d64ae73c887082a286"
+    }
+  },
+  "icons": [
+    "spine-demo/sgcity-icons/icon-city-01.png",
+    "spine-demo/sgcity-icons/icon-city-02.png",
+    "spine-demo/sgcity-icons/icon-city-03.png"
+  ],
+  "audio": [
+    "audio/sgcity/bgm-boss.mp3",
+    "audio/sgcity/bgm-city.mp3",
+    "audio/sgcity/bgm-explore.mp3",
+    "audio/sgcity/sfx-click.mp3",
+    "audio/sgcity/sfx-defeat.mp3",
+    "audio/sgcity/sfx-heal.mp3",
+    "audio/sgcity/sfx-hit.mp3",
+    "audio/sgcity/sfx-material.mp3",
+    "audio/sgcity/sfx-shield.mp3",
+    "audio/sgcity/sfx-skill.mp3",
+    "audio/sgcity/sfx-victory.mp3"
+  ],
+  "fallback": "缺图时退回程序化灰模；spine 缺骨架时退回 battle.png 静态图"
+}

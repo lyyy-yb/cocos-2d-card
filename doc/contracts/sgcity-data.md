@@ -1,0 +1,215 @@
+# 《三国模拟城池》数据契约（sgcity-data）
+
+> 版本：v1.1（2026-12-01，sg1c-1 出表；sg1c-4 补齐 `skill.json` 与技能校验）  
+> 唯一数据源：`shared-config/sgcity/*.json`。旧联网配置不参与本分支运行。  
+> 语言：zh-CN；文本直接写中文，不走词条表。
+
+## 1. 通用规则
+
+1. 每张表为 JSON 数组；每行必须有非空字符串 `id`，同表唯一。
+2. 除文本、id、枚举与布尔值外，配置数值均为整数；资源、成本、属性、次数不得为负。比率使用千分比，`1000 = 100%`。
+3. 跨表引用必须指向已存在的行；加载时发现缺字段、重复 id、悬空引用、负数、非整数或非法枚举即失败。
+4. 校验错误统一为 `{ table, rowId, field, message }`，错误文本必须含表名、行 id 和字段路径。
+5. 时间由领域会话注入，配置只保存时长与速率；战斗时间单位为 tick，全局 30 tick/秒。
+6. 资源对象使用稀疏键值：缺省键视为 0，不允许未知资源 id。
+
+### 1.1 id 与美术编号
+
+| 对象 | 规则 | 示例 |
+|---|---|---|
+| 英雄 | `h` + 旧角色 ID | `h10001`，`artId: "10001"` |
+| 敌人 | `e` + 地图序号 2 位 + 序号 2 位；Boss 序号 `90` | `e0190` 为涿郡 Boss |
+| 技能 | `skill-` + 单位 id + `-basic/-manual`；通用技用语义后缀 | `skill-h10001-manual` |
+| 装备蓝图 | `eq-` + 地图序号 + 部位缩写 | `eq-01-wp` |
+| 节点 | `n01`～`n07` | 每张地图内部唯一 |
+| 新怪物美术 | `sgc` + 敌人数字部分 | `e0190` → `sgc0190` |
+
+英雄沿用 `doc/assets/art-registry.json` 中的旧角色资产。怪物与 Boss 使用新增 `sgcNNNN` 键，资源目录与清单由 sg1c-5 落地。
+
+## 2. 表结构
+
+### 2.1 `class.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `id/name` | string | 非空 |
+| `role` | string | 职责说明 |
+| `defaultSlot` | enum | `front / back` |
+| `autoBehavior` | enum | `front / lowestHp / current / support` |
+| `manualDirection` | string | 手动技能设计说明 |
+
+六条职业线为护卫、猛将、弓手、谋士、游侠、医者。
+
+### 2.2 `hero.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `artId` | string | 对应现有角色资源 ID |
+| `camp` | enum | `蜀 / 魏 / 吴` |
+| `classId` | ref | `class.id` |
+| `acquire` | enum | `initial / tavern` |
+| `requiredTavernLevel` | int | 酒馆招募最低等级；初始英雄为 1 |
+| `recruitCost` | resources | 初始英雄为全 0；酒馆英雄固定银两价格 |
+| `base/growth` | stats | `hp/atk/def/spd` 非负整数；成长为每级增加值 |
+| `basicSkillId/manualSkillId` | ref | sg1c-4 后指向 `skill.id` |
+
+等级公式：`当前属性 = base + growth × (level - 1)`，再叠加进阶千分比与装备属性。所有中间结果向下取整。
+
+### 2.3 `building.json`
+
+每行代表一个建筑，`levels` 必须按 1 级开始连续排列。
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `levels[].level` | int | 从 1 连续递增 |
+| `levels[].cost` | resources | 升至本级所需成本；1 级为 0 |
+| `levels[].productionPerHour` | resources | 每小时本地产量；仅庄园非零 |
+| `levels[].capacity` | resources | 仓库对资源总容量的增量 |
+| `levels[].recruitSlots` | int | 酒馆可见招募位，仅作界面展示 |
+| `levels[].forgeQuality` | int | 工坊可锻造最高品质，1～3 |
+
+### 2.4 `resource.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `name` | string | 中文显示名 |
+| `baseCapacity` | int | 1 级仓库之外的基础容量，大于 0 |
+| `initial` | int | 新档初始数量，不超过基础容量 |
+
+固定五种：银两、粮草、木材、精铁、蓝图。
+
+### 2.5 `map.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `order` | int | 从 1 开始且唯一，用于难度与 Boss 分数 |
+| `recommendedPower` | int | 仅展示，不阻止玩家挑战 |
+| `foodCost` | int | 每前进一个节点消耗，大于 0 |
+| `unlock.bossMapId` | ref? | 需首通的前置地图 |
+| `unlock.buildingId/buildingLevel` | ref/int? | 附加建筑等级条件 |
+| `bossEnemyId` | ref | 必须是本图 `kind=boss` 敌人 |
+| `nodes` | array | 恰好 7 个；最后一个为 Boss，其余为战斗/精英/事件/宝箱 |
+| `nodes[].kind` | enum | `battle / elite / event / chest / boss` |
+| `nodes[].enemyIds` | refs | 战斗节点至少 1 个；非战斗节点为空 |
+| `nodes[].reward` | resources | 胜利、事件完成或宝箱入仓的一次性奖励 |
+| `nodes[].blueprintIds` | refs | 节点完成时解锁的锻造蓝图 |
+| `nodes[].exp` | int | 战斗胜利时给予上阵英雄的经验 |
+
+第三图定稿：击败华雄（`map-02`）且工坊达到 **2 级**后解锁；第三名 Boss 为**周瑜**（`e0390`）。周瑜承担赤壁水寨的阶段转换与范围伤害教学，且不在 12 名可招募英雄名单中。
+
+### 2.6 `event.json`
+
+每张地图各 6 行，对应流民求粮、商队路过、废弃辎重、山间伏兵、工匠求助、军情残卷六个机制模板，文本分别原创。
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `mapId` | ref | 所属地图 |
+| `template` | enum | `refugees / caravan / supplies / ambush / artisan / intel` |
+| `title/text` | string | 中文原创文本 |
+| `options[].id/label` | string | 行内选项 id 唯一 |
+| `options[].cost` | resources | 选择时原子扣除 |
+| `options[].reward` | resources | 选择后立即入仓 |
+| `options[].blueprintIds` | refs | 解锁的蓝图 |
+| `options[].exp` | int | 给予当前队伍的经验 |
+
+事件选择由“地图种子 + 节点 id”确定；同一存档与同一操作序列结果一致。
+
+### 2.7 `equipment.json`
+
+每行是一张固定装备蓝图，不含随机词条。
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `slot` | enum | `weapon / armor / seal` |
+| `quality` | int | 1～3，要求对应等级工坊 |
+| `stats` | stats | 固定基础属性 |
+| `sourceMapId` | ref | 必须已首通该图才可锻造 |
+| `forgeCost` | resources | 打造一件实例的成本 |
+| `enhanceBaseCost` | resources | 强化基础成本，每强化一级按 `(当前强化等级 + 1)` 倍增 |
+| `decomposeReward` | resources | 分解返还，不返还全部打造材料 |
+
+实例 ID 由领域会话生成，同一实例不能同时由两名英雄装备。
+
+### 2.8 `enemy.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `mapId` | ref | 所属地图 |
+| `artId` | string | `sgcNNNN`，对应新增 Spine/图标资源键 |
+| `kind` | enum | `normal / elite / boss` |
+| `stats` | stats | 基础战斗属性 |
+| `basicSkillId` | ref | sg1c-4 后指向技能表 |
+| `skillIds` | refs | 自动技或 Boss 机制技，可为空数组 |
+
+每图三种普通/精英敌人加一名 Boss，只制作实际进入地图节点的单位。
+
+### 2.9 `progression.json`
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `level` | int | 10、20 各一行 |
+| `cost` | resources | 进阶成本 |
+| `statBonusPermille` | int | 相对基础成长的永久加成，非负 |
+| `skillBonusPermille` | int | 技能效果加成预留，非负 |
+
+进阶按数组顺序执行，英雄达到等级后才允许操作；条件不满足时返回 `missing`，不扣资源。
+
+### 2.10 `balance.json`
+
+单行全局常量：`maxFormation=4`、`maxLevel=20`、`tickRate=30`、`battleMaxTicks`、新档种子盐、离线生产上限、经验表与 Boss 分数参数。
+
+- `offlineBaseSeconds` 与 `offlineSecondsPerWarehouseLevel` 决定单次生产结算的最大有效时长；修改系统时间回拨不产生收益。
+- `xpPerLevel` 下标 0 对应 1 级，值表示升到下一级所需经验；末级为 0。
+- `initialHeroIds` 必须全部指向 `acquire=initial` 英雄，并自动组成新档四人队。
+- `bossScoreBasePerMap`、`bossScoreRoundPenalty`、`bossScoreHpWeight`、`bossScoreAliveWeight` 仅用于本地最佳成绩，不发放高价值排名奖励。
+
+### 2.11 `skill.json`（v1.1，sg1c-4 定稿）
+
+结构严格跟随战斗线定稿的 `doc/contracts/sgcity-battle.md`（sg-1a 分支 `sg1a-1`）。本分支不复制战斗实现，只交表与校验。
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `id/name` | string | 非空；id 规则见 §1.1 |
+| `manual` | bool | `true` 为玩家手动技，消耗 `energyCost` |
+| `energyCost` | int | 0~1000；手动技不得为零 |
+| `cooldownTicks` | int | 非负，单位 tick |
+| `effects` | array | 至少一项，效果类型必须是契约的 14 种之一 |
+| `auto` | enum | `basicAttack / autoCast`；普攻唯一 |
+| `target` | enum | `currentTarget / frontEnemy / lowestHpEnemy / backEnemy / randomEnemy / lowestHpAlly / allAllies / allEnemies / self` |
+| `intervalTicks` | int | ≥1，普攻缺省 30 |
+| `autoEnergyThreshold` | int | 0~1000；自动技门槛不得低于同英雄手动技的 `energyCost` |
+| `priority` | int | 非负，大者先放 |
+| `phase` | int | ≥1，不得超出所属 Boss 的 `phaseTable` 长度 |
+| `phaseTable` | array | `{index, hpPermille, label?}`；阶段从 1 连续，阈值从 1000 严格递减至更低值；一个单位只允许在一条技能上声明 |
+| `charge` | object | `{ticks, releaseEffects?}`，`ticks≥1`；范围技必须是蓄力技，`chargeStart` 即预警 |
+
+效果的必填字段按类型校验：`damage/aoeDamage/heal` 要 `power`；`multiHit` 要 `power`、`hits≥1`；`hot/dot/shield` 要 `power` 与 `durationTicks≥1`；`defDown` 要 `value` 与 `durationTicks`；`buff` 要 `stat=atk|def`、`value`、`durationTicks`；`delayDamage` 要 `power`、`delayTicks≥1`；`reflect` 要 `value`、`durationTicks`；`energyRefund` 要 `value`；`interruptCharge` 与 `dispel` 可无必填参数。可选字段包括 `flat/target/when/stack/intervalTicks/count/onKillOnly/bossOnly/vsChargingBonus`。`when.kind` 取 `always`、四种血量条件、`targetIsCharging/targetIsBoss/selfIsTarget`；带 `permille` 的条件值在 0~1000。`power` 是施法者攻击的千分比倍率，**可以大于 1000**（例如 1450 = 1.45 倍攻击），不按百分比上限校验。
+
+英雄的每个单位必须有且只有一条 `auto=basicAttack`，并由 `basicSkillId` 指向它；`manualSkillId` 必须指向 `manual=true` 且有效果的技能。敌人同理，且 `kind=boss` 的单位必须恰好有一条技能声明 `phaseTable`。战斗线约定「只有带 `interruptCharge` 的技能能打断蓄力」：当任一 Boss 配了蓄力技时，英雄手动技中必须至少有一条 `interruptCharge` 效果，否则校验失败。
+
+首发内容：12 名英雄各 1 普攻 + 1 手动技；12 名敌人按实际清单配普攻与精英技；张角 = 可打断蓄力，华雄 = 延迟点名 + 二阶段处刑，周瑜 = 二/三阶段范围蓄力，三个 Boss 均有阶段表。sg1c-1 阶段允许技能表缺省；领域会话保留编译适配点，不自行发明战斗效果结构。
+
+## 3. 经济与恢复约束
+
+1. 新档资源足够完成第一轮探索并至少招募一名酒馆英雄，不依赖广告、付费或离线等待。
+2. 主动探索是主要材料来源；庄园只产银两和粮草，仓库限制资源容量与离线收益。
+3. 粮草见底时可通过庄园恢复；已经首通的低级地图可重复探索，但不能重复领取 Boss 首通奖励。
+4. 所有奖励由节点完成或战斗结算统一发放，结算键幂等；撤退只保留已入仓收益。
+5. 数值真表必须由 `loadSgcityConfig` 校验通过，后续无头机器人另行验证整个三图经济闭环，不能用“表校验通过”替代“无死局”结论。
+
+## 4. 英雄资产映射
+
+| 英雄行 | 名称 | 现有 artId | Spine 现状 |
+|---|---|---:|---|
+| `h10001` | 关羽 | 10001 | 有 |
+| `h10002` | 张飞 | 10002 | 有 |
+| `h10022` | 黄忠 | 10022 | 有 |
+| `h10011` | 刘备 | 10011 | 有 |
+| `h10003` | 赵云 | 10003 | 无，切片用静态回退 |
+| `h10004` | 诸葛亮 | 10004 | 有 |
+| `h10006` | 夏侯惇 | 10006 | 无，切片用静态回退 |
+| `h10014` | 张辽 | 10014 | 有 |
+| `h10005` | 曹操 | 10005 | 无，切片用静态回退 |
+| `h10007` | 司马懿 | 10007 | 有 |
+| `h10027` | 甘宁 | 10027 | 有 |
+| `h10031` | 大乔 | 10031 | 有 |

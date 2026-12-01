@@ -1,0 +1,7 @@
+[
+  {"id":"silver","name":"银两","baseCapacity":4000,"initial":1200},
+  {"id":"food","name":"粮草","baseCapacity":180,"initial":80},
+  {"id":"wood","name":"木材","baseCapacity":800,"initial":240},
+  {"id":"iron","name":"精铁","baseCapacity":400,"initial":100},
+  {"id":"blueprint","name":"蓝图","baseCapacity":16,"initial":1}
+]

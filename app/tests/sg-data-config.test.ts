@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import classRows from '../../shared-config/sgcity/class.json';
+import heroRows from '../../shared-config/sgcity/hero.json';
+import buildingRows from '../../shared-config/sgcity/building.json';
+import resourceRows from '../../shared-config/sgcity/resource.json';
+import mapRows from '../../shared-config/sgcity/map.json';
+import eventRows from '../../shared-config/sgcity/event.json';
+import equipmentRows from '../../shared-config/sgcity/equipment.json';
+import enemyRows from '../../shared-config/sgcity/enemy.json';
+import progressionRows from '../../shared-config/sgcity/progression.json';
+import balanceRows from '../../shared-config/sgcity/balance.json';
+import skillRows from '../../shared-config/sgcity/skill.json';
+import { loadSgcityConfig, validateSgcityConfig } from '../assets/scripts/standalone/data';
+import type { SgcityTables } from '../assets/scripts/standalone/data';
+
+const tables = {
+    class: classRows,
+    hero: heroRows,
+    building: buildingRows,
+    resource: resourceRows,
+    map: mapRows,
+    event: eventRows,
+    equipment: equipmentRows,
+    enemy: enemyRows,
+    progression: progressionRows,
+    balance: balanceRows,
+    skill: skillRows,
+} as unknown as SgcityTables;
+
+function copy(): SgcityTables {
+    return JSON.parse(JSON.stringify(tables)) as SgcityTables;
+}
+
+function expectLocated(errors: ReturnType<typeof validateSgcityConfig>, table: string, rowId: string, field: string): void {
+    const hit = errors.find((e) => e.table === table && e.rowId === rowId && e.field.includes(field));
+    expect(hit, JSON.stringify(errors)).toBeDefined();
+    expect(`${hit?.table}:${hit?.rowId}.${hit?.field}`).toContain(rowId);
+    expect(hit?.message.length).toBeGreaterThan(0);
+}
+
+describe('sg1c-1 真表校验', () => {
+    it('真表引用、数值和枚举全部有效', () => {
+        const errors = validateSgcityConfig(tables);
+        expect(errors).toEqual([]);
+        expect(() => loadSgcityConfig(tables)).not.toThrow();
+    });
+
+    it('初始资源覆盖首轮探索与至少一次确定性招募', () => {
+        const config = loadSgcityConfig(tables);
+        const silver = config.resources.find((r) => r.id === 'silver')!.initial;
+        const food = config.resources.find((r) => r.id === 'food')!.initial;
+        const firstMap = config.maps.reduce((a, b) => a.order < b.order ? a : b);
+        const cheapestRecruit = Math.min(...config.heroes.filter((h) => h.acquire === 'tavern').map((h) => h.recruitCost.silver || 0));
+        expect(silver).toBeGreaterThanOrEqual(cheapestRecruit);
+        expect(food).toBeGreaterThanOrEqual(firstMap.foodCost * firstMap.nodes.length);
+    });
+});
+
+describe('sg1c-1 负向诊断', () => {
+    it('缺字段会指出表、行和字段', () => {
+        const bad = copy();
+        delete (bad.hero[0] as Partial<typeof bad.hero[0]>).name;
+        expectLocated(validateSgcityConfig(bad), 'hero', bad.hero[0].id, 'name');
+    });
+
+    it('悬空引用会指出位置', () => {
+        const bad = copy();
+        bad.hero[0].classId = 'missing-class';
+        expectLocated(validateSgcityConfig(bad), 'hero', bad.hero[0].id, 'classId');
+    });
+
+    it('负数与非整数会被拒绝', () => {
+        const negative = copy();
+        negative.hero[0].base.hp = -1;
+        expectLocated(validateSgcityConfig(negative), 'hero', negative.hero[0].id, 'base.hp');
+        const fractional = copy();
+        fractional.map[0].foodCost = 1.5;
+        expectLocated(validateSgcityConfig(fractional), 'map', fractional.map[0].id, 'foodCost');
+    });
+
+    it('重复 id 会指出位置', () => {
+        const bad = copy();
+        bad.class[1].id = bad.class[0].id;
+        expectLocated(validateSgcityConfig(bad), 'class', bad.class[0].id, 'id');
+    });
+
+    it('非法枚举会指出位置', () => {
+        const bad = copy();
+        (bad.hero[0] as { camp: string }).camp = '群';
+        expectLocated(validateSgcityConfig(bad), 'hero', bad.hero[0].id, 'camp');
+    });
+
+    it('加载失败时错误文本保留定位信息', () => {
+        const bad = copy();
+        bad.equipment[0].sourceMapId = 'missing-map';
+        expect(() => loadSgcityConfig(bad)).toThrow(/equipment:eq-01-wp\.sourceMapId/);
+    });
+});

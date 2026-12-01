@@ -1,0 +1,6 @@
+{
+  "note": "内容线接手前 validate-assets.cjs 的既存失败数（旧联网美术 art-registry 的 sha256 不匹配），内容线无权修改该清单；新增资产不得使失败数增加。",
+  "baselineFailedCount": 64,
+  "measuredAt": "2026-12-01",
+  "source": "sg-1c-content 分支，未加入任何 sgc* / icon-city 资产前"
+}

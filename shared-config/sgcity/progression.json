@@ -1,0 +1,4 @@
+[
+  {"id":"level-10","level":10,"cost":{"silver":400,"iron":30,"blueprint":1},"statBonusPermille":120,"skillBonusPermille":100},
+  {"id":"level-20","level":20,"cost":{"silver":1000,"iron":80,"blueprint":3},"statBonusPermille":180,"skillBonusPermille":160}
+]
