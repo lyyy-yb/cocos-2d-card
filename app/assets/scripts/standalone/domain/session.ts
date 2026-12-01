@@ -2,6 +2,7 @@ import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, ResourceBag } from './config';
 import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle } from './battle-adapter';
+import { appendLog, serializeGridLog } from './gridlog';
 import {
     buildGrid,
     cellKey,
@@ -164,7 +165,13 @@ export function createSession(deps: SessionDeps): GameSession {
         initialScrolls: config.balance.initialScrolls ?? GRID_DEFAULTS.initialScrolls,
         herbInitial: config.balance.herbInitial ?? GRID_DEFAULTS.herbInitial,
         gateStatMap: { ...GRID_DEFAULTS.gateStatMap, ...(config.balance.gateStatMap || {}) } as unknown as Record<string, string>,
+        maxGridLog: config.balance.maxGridLog ?? GRID_DEFAULTS.maxGridLog,
     };
+
+    /** 追加一条验收记录到草稿状态（sg4c-7）。 */
+    function log(next: GameState, kind: 'move' | 'resource' | 'return' | 'config' | 'battle', text: string, detail?: { from?: string; to?: string; key?: string; delta?: number; reason?: string }): void {
+        next.gridLog = appendLog(next.gridLog, kind, text, gridCfg.maxGridLog, detail);
+    }
 
     /** 把 carried 里的食材与资源按换算入仓；返回溢出后仍留在 carried 的部分。 */
     function secureCarried(state: GameState): CarriedBag {
@@ -563,6 +570,7 @@ export function createSession(deps: SessionDeps): GameSession {
 
             // 强制回城：丢未入仓奖励，粮草剩余变回食物。
             if (forcedReturn) {
+                log(next, 'return', '粮草耗尽，强制回城，未入仓奖励丢失', { reason: 'ration' });
                 endExpedition(next, false);
                 return committed(next, {
                     nodeId: cellKey(lastPos.x, lastPos.y), kind: 'move', completed: true,
@@ -640,6 +648,9 @@ export function createSession(deps: SessionDeps): GameSession {
                     result.completed = true;
                     break;
             }
+            log(next, 'move', `走到 ${cellKey(lastPos.x, lastPos.y)}，粮草 ${rations}`, {
+                from: cellKey(from.x, from.y), to: cellKey(lastPos.x, lastPos.y), delta: moved,
+            });
             return committed(next, result);
         },
 
@@ -659,6 +670,7 @@ export function createSession(deps: SessionDeps): GameSession {
             target.rations = (target.rations || 0) + gained;
             target.camps = camps + 1;
             target.load = loadOf(target.carried, gridCfg.gridItemWeights);
+            log(next, 'resource', `扎营用 ${consumed} 食材做成 ${gained} 粮草`, { key: 'ingredient', delta: -consumed });
             return committed(next, { rations: target.rations, camps: target.camps, consumed });
         },
 
@@ -728,6 +740,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             spend(next.resources, { herb: injured });
             next.heroes[heroUid].injured = 0;
+            log(next, 'config', `用 ${injured} 份草药恢复 ${heroUid}`, { key: 'herb', delta: -injured });
             return committed(next, next.heroes[heroUid]);
         },
 
@@ -773,8 +786,11 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const next = clone<GameState>(current);
             next.heroes[heroUid].tactics = clone<TacticsRules>(rules);
+            log(next, 'config', `调整 ${heroUid} 的战术规则（${Object.keys(rules).length} 个技能）`, { key: heroUid });
             return committed(next, next.heroes[heroUid]);
         },
+
+        serializeGridLog() { return serializeGridLog(current.gridLog); },
 
         nodeBattle() { return buildNodeBattle(current, config); },
         settleBattle(settlementKey, summary, timeline) {
@@ -874,6 +890,7 @@ export function createSession(deps: SessionDeps): GameSession {
             } else if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) {
                 next.expedition = null;
             }
+            log(next, 'battle', `${node.id} ${summary.outcome}，${summary.rounds} 回合，伤害/治疗见摘要`, { key: node.id, reason: summary.outcome });
             return committed(next, { duplicate: false, score });
         },
         forge(blueprintId) {

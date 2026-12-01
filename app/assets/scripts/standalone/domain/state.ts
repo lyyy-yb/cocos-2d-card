@@ -47,6 +47,13 @@ export function validateGameState(value: unknown): value is GameState {
     }
     if (!nonnegativeInt(value.nextItemSeq) || !nonnegativeInt(value.nextExpeditionSeq)) return false;
     if (!record(value.settings) || typeof value.settings.bgm !== 'boolean' || typeof value.settings.sfx !== 'boolean') return false;
+    if (value.gridLog !== undefined) {
+        if (!Array.isArray(value.gridLog)) return false;
+        for (const entry of value.gridLog) {
+            if (!record(entry) || !nonnegativeInt(entry.seq) || typeof entry.text !== 'string') return false;
+            if (['move', 'resource', 'return', 'config', 'battle'].indexOf(entry.kind as string) < 0) return false;
+        }
+    }
     if (value.expedition !== null) {
         if (!record(value.expedition)) return false;
         const e = value.expedition;

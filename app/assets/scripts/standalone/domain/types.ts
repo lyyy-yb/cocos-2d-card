@@ -123,7 +123,17 @@ export interface GameState {
     settlements: Record<string, SettlementState>;
     nextItemSeq: number;
     nextExpeditionSeq: number;
+    /** 本地验收记录（sg4c-7），封顶 maxGridLog 条；只存本地，不接外部服务。 */
+    gridLog?: GridLogEntry[];
     settings: { bgm: boolean; sfx: boolean };
+}
+
+/** 本地验收记录条目：每次移动、资源变化、回城原因、配置变更、战斗结果都记一条。 */
+export interface GridLogEntry {
+    seq: number;
+    kind: 'move' | 'resource' | 'return' | 'config' | 'battle';
+    text: string;
+    detail?: { from?: string; to?: string; key?: string; delta?: number; reason?: string };
 }
 
 export interface CostView {
@@ -209,6 +219,8 @@ export interface GameSession {
     setTactics(heroUid: string, rules: TacticsRules): Result<HeroState>;
     /** 应急救助：无可出战英雄且草药不足时，只补足 1 名英雄本次恢复所需。 */
     emergencyRelief(): Result<{ heroUid: string; herbGranted: number }>;
+    /** 导出本地验收记录（只读，不接外部服务）。 */
+    serializeGridLog(): string;
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;
