@@ -41,6 +41,9 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             art: row.artId,
             stats: heroStats(state, config, hero),
             skills: [skill(config, row.basicSkillId), skill(config, row.manualSkillId)],
+            // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
+            ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
+            ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         });
     }
     const enemies: BattleUnitSpec[] = node.enemyIds.map((enemyId, index) => {
@@ -53,6 +56,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             art: row.artId,
             stats: { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
+            ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
+            ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };
     });
     return {
