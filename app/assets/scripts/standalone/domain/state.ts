@@ -185,9 +185,13 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     for (const id of Object.keys(state.maps)) {
         if (!mapIds.has(id)) { delete state.maps[id]; changed = true; }
     }
-    const beforeUnlocks = Object.keys(state.maps).map((id) => `${id}:${state.maps[id].unlocked ? 1 : 0}`).join(',');
+    // 解锁只会从锁到开，不会反向：内容更新不该把玩家已经打过的图重新锁上。
+    // 先记下旧档的解锁状态，重算补齐新图后再把原已解锁的恢复。
+    const wasUnlocked = new Map(Object.keys(state.maps).map((id) => [id, state.maps[id].unlocked]));
     refreshMapUnlocks(state, config);
-    if (Object.keys(state.maps).map((id) => `${id}:${state.maps[id].unlocked ? 1 : 0}`).join(',') !== beforeUnlocks) changed = true;
+    for (const [id, unlocked] of wasUnlocked) {
+        if (unlocked && !state.maps[id].unlocked) { state.maps[id].unlocked = true; changed = true; }
+    }
 
     const eventIds = new Set(config.events.map((e) => e.id));
     const expedition = state.expedition;
