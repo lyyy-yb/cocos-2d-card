@@ -89,6 +89,8 @@ export interface ExpeditionState {
     /** 本次远征续航，归零后进入宽限。 */
     rations?: number;
     stepsAfterEmpty?: number;
+    /** moveTo 进入战斗/事件时记录所在格键；advanceNode 线性推进时为 undefined。 */
+    pendingGridCell?: string;
     /** 未入仓奖励（含食材 ingredient）。 */
     carried?: CarriedBag;
     /** 本次已入仓累计，仅统计不重复发奖。 */

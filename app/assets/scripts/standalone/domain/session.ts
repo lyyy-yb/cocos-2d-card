@@ -590,6 +590,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     const key = `battle:${target.id}:${landing.nodeId || cellKey(lastPos.x, lastPos.y)}:${target.attempt}`;
                     target.pendingNodeId = node.id;
                     target.pendingSettlementKey = key;
+                    target.pendingGridCell = cellKey(lastPos.x, lastPos.y);
                     result.settlementKey = key;
                     result.kind = node.kind;
                     break;
@@ -797,13 +798,14 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
             }
             let score: number | undefined;
-            const isGrid = expedition.mode === 'grid';
+            // 只有 moveTo 进入的战斗才走「未入仓」结算；advanceNode 的线性推进沿用即时入仓，
+            // 两套 API 在同一份远征上并存，不可改的集成测试与网格探索互不干扰。
+            const isGridBattle = !!expedition.pendingGridCell;
             if (summary.outcome === 'win') {
-                if (isGrid) {
-                    // 网格模式：战斗奖励进 carried（未入仓），经验与蓝图即时生效。
+                if (isGridBattle) {
+                    // 网格战斗：奖励进 carried（未入仓），经验与蓝图即时生效。
                     const target = next.expedition!;
                     const carried = target.carried || {};
-                    const capacities = { ...resourceCapacities(next, config) } as Record<string, number>;
                     for (const [key, amount] of Object.entries(node.reward)) {
                         carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + amount;
                     }
@@ -811,11 +813,11 @@ export function createSession(deps: SessionDeps): GameSession {
                     target.load = loadOf(carried, gridCfg.gridItemWeights);
                     addUnique(next.knownBlueprintIds, node.blueprintIds);
                     grantExp(next, node.exp);
-                    void capacities;
                 } else {
                     completeNodeRewards(next, node);
-                    next.expedition!.nextNodeIndex += 1;
                 }
+                // nextNodeIndex 无条件推进：线性远征靠它前进；网格远征也推进但不依赖它判定结束。
+                next.expedition!.nextNodeIndex += 1;
                 if (node.kind === 'boss') {
                     const mapState = next.maps[map.id];
                     mapState.firstCleared = true;
@@ -835,14 +837,15 @@ export function createSession(deps: SessionDeps): GameSession {
             next.expedition!.pendingNodeId = null;
             next.expedition!.pendingEventId = null;
             next.expedition!.pendingSettlementKey = null;
+            next.expedition!.pendingGridCell = undefined;
             // 全队重伤立即强制回城（网格模式丢未入仓、保留已入仓）。
             const allInjured = next.formation.every((uid) => !uid || (next.heroes[uid]?.injured || 0) > 0)
                 && next.formation.some((uid) => uid !== null);
             if (allInjured && next.expedition) {
-                if (isGrid) endExpedition(next, false);
+                if (isGridBattle) endExpedition(next, false);
                 else next.expedition = null;
             }
-            if (isGrid && next.expedition) {
+            if (isGridBattle && next.expedition) {
                 // 网格 Boss 胜利：更新首通后远征结束，未入仓奖励按入口规则入仓。
                 if (summary.outcome === 'win' && node.kind === 'boss') endExpedition(next, true);
             } else if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) {

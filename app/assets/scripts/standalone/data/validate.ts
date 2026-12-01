@@ -473,8 +473,10 @@ function validateMapGrid(
         }
         if (cell.eventId && !eventIds.has(cell.eventId)) fail('map', map.id, `${at}.eventId`, `悬空引用：${cell.eventId}`);
         if (cell.reward) {
+            // 格子奖励允许 ingredient（食材只在探索 carried 里，不是城池资源）。
+            const allowed = RESOURCE_IDS.concat(['ingredient']);
             for (const key of Object.keys(cell.reward)) {
-                if (RESOURCE_IDS.indexOf(key) < 0) fail('map', map.id, `${at}.reward.${key}`, '未知资源 id');
+                if (allowed.indexOf(key) < 0) fail('map', map.id, `${at}.reward.${key}`, '未知资源 id');
                 int(`${at}.reward.${key}`, (cell.reward as Record<string, unknown>)[key]);
             }
         }

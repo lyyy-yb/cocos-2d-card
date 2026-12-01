@@ -83,7 +83,7 @@ export interface DomainGridCell {
     nodeId?: string;
     gate?: { stat: 'str' | 'int' | 'dex'; required: number };
     enemyIds?: string[];
-    reward: ResourceBag;
+    reward: CarriedBag;
     blueprintIds: string[];
     eventId?: string;
     revealsAs?: GridCellType;

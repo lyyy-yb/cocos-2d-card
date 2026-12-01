@@ -91,7 +91,8 @@ export interface GridCell {
     gate?: { stat: 'str' | 'int' | 'dex'; required: number };
     /** battle/elite/boss 格的敌人组；与 nodes 里的敌人组同结构。 */
     enemyIds?: string[];
-    reward?: ResourceCost;
+    /** 格子奖励：允许 ingredient（食材只在探索里存在，不是城池资源）。 */
+    reward?: ResourceCost & { ingredient?: number };
     blueprintIds?: string[];
     /** 固定事件 id；event 格按种子从 grid.eventPool 取，本字段缺省。 */
     eventId?: string;
