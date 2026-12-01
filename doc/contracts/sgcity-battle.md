@@ -390,7 +390,22 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 
 超时与重伤：重伤单位不行动，若双方都只剩重伤单位，第 1/2 条会在同一 tick 内先判定，残局不会无限拖到 maxTicks。因为「没有一个能行动」本身就是胜负条件。
 
-对既有事件的影响：`death` 保留，含义收窄为「真阵亡」；`lethalRule='death'` 下语义完全不变。`lethalRule='downed'` 下我方不会再收到 `death`，播放层要同时处理 `downed`（倒地）与 `death`（阵亡，仅敌方）。
+对既有事件的影响：`death` 保留，含义收窄为「真阵亡」；`lethalRule='death'` 下语义完全不变。`lethalRule='downed'` 下我方不会再收到 `death`，播放层要同时处理 `downed`（倒地）与 `death`（阵亡）。
+
+本模式新增/扩展的字段：
+
+| 位置 | 字段 | 说明 |
+|---|---|---|
+| BattleEventType | downed | 进入重伤态。data：target、side、downedCount（本场第几次）、source |
+| BattleEventType | revive | 复活。data：target、side、hpAfter、source |
+| BattleDamageEventData | dodged? | 为真表示这次攻击被重伤闪避：amount / shieldAbsorbed / overkill 恒为 0，生命未变。仍发一条 damage，播放层据此播「闪避」而不是「无损命中」 |
+| BattleUnitView | downed? | 该单位是否处于重伤态。仅 `lethalRule='downed'` 时写；重伤时 `alive` 仍为 true |
+
+选靶口径（重要）：自动选靶优先未重伤的单位；只有对面全员重伤时才回退到可以打重伤单位。己方集合（`allAllies` / `lowestHpAlly`）**保留**重伤单位——治疗是唯一能把人救回来的手段，救护必须能选中倒地的人。
+
+引擎常量：`DOWNED_DODGE_PERMILLE = 500`（闪避率）、`REVIVE_HP_PERMILLE = 300`（复活阈值）。
+
+死亡模式的摘要形状不变：`downedCounts` / `downedAtEnd` / `unitStats` 三个字段只在 `lethalRule='downed'` 时写入，所以 `lab/fixtures/sgcity/battle/` 的基线样本一个都不受影响。
 
 ### 14.3 出手间隔与力速比
 

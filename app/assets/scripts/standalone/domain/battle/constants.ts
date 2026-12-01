@@ -35,6 +35,18 @@ export const DEFAULT_TARGET_RULE = 'frontEnemy';
 /** 蓄力被打断后，该蓄力技至少再冷却多少 tick。打断必须买得到停顿。 */
 export const CHARGE_RETRY_LOCK = 30;
 
+/**
+ * 重伤闪避率（千分比）。重伤单位受击时按这个概率闪避——倒地不是无敌，
+ * 但也不能被当作必中的靶子。走引擎自己的确定性随机，同种子可复现。
+ */
+export const DOWNED_DODGE_PERMILLE = 500;
+
+/**
+ * 复活阈值（生命千分比）。重伤单位被治疗到最大生命的 30%（含）以上即复活。
+ * 低于它只回血不复活，这就是「群奶 + 单保一」能成立的原因。
+ */
+export const REVIVE_HP_PERMILLE = 300;
+
 /** 校验和算法的常量（FNV-1a 32 位变体，按 UTF-16 码元混入） */
 export const FNV_OFFSET_BASIS = 0x811c9dc5;
 export const FNV_PRIME = 0x01000193;

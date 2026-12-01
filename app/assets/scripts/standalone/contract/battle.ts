@@ -407,6 +407,11 @@ export interface BattleUnitView {
     /** 当前能量（千分比，1000 = 满槽） */
     energy: number;
     alive: boolean;
+    /**
+     * 是否处于重伤态（sg4a-1，可选，仅 lethalRule='downed'）。
+     * 重伤单位 alive 仍为 true（还在场，可被攻击与被治疗），但不能行动。
+     */
+    downed?: boolean;
     /** 状态标签（护盾 / 减防 / 持续伤害等），HUD 只做展示 */
     states: string[];
     /**
@@ -517,6 +522,11 @@ export interface BattleDamageEventData {
     overkill: number;
     kind: 'attack' | 'skill' | 'dot' | 'reflect' | 'delay';
     skillId?: string;
+    /**
+     * 本次攻击被重伤闪避（sg4a-1，可选，仅 lethalRule='downed' 且目标处于重伤态）。
+     * 为真时 amount、shieldAbsorbed、overkill 恒为 0，生命未变。
+     */
+    dodged?: boolean;
 }
 
 export interface BattleHealEventData {

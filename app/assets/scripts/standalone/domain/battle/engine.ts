@@ -12,6 +12,7 @@ import type {
     BattleOutcome,
     BattleSkillSpec,
     BattleSummary,
+    BattleUnitSummary,
     BattleUnitView,
     BattleView,
     CommandRejection,
@@ -31,8 +32,10 @@ import {
 import {
     BattleRuntime,
     UnitRuntime,
+    canAct,
     createBattleRuntime,
     effectiveInterval,
+    isIncapacitated,
 } from './state';
 import { resolveByRule, updateFocus } from './target';
 
@@ -95,9 +98,9 @@ function dedupeUids(uids: readonly string[]): string[] {
     return out;
 }
 
-/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按存活数再判一次。 */
+/** 战斗是否已经分出胜负。over 在 tick 末尾才更新，这里按「还有没有能行动的人」再判一次。 */
 function battleDecided(rt: BattleRuntime): boolean {
-    return rt.allies.every((u) => !u.alive) || rt.enemies.every((u) => !u.alive);
+    return rt.allies.every(isIncapacitated) || rt.enemies.every(isIncapacitated);
 }
 
 /** 结算一条手动指令。被拒时不改变任何战斗状态。 */
@@ -113,7 +116,7 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
     if (unit.side === 'enemy') {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'enemy-unit');
     }
-    if (!unit.alive) {
+    if (!canAct(unit)) {
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'dead');
     }
     const skill = findSkill(unit, cmd.skillId);
@@ -196,7 +199,9 @@ function releaseCharge(rt: BattleRuntime, unit: UnitRuntime): void {
 /** 行动阶段里一个单位的动作。 */
 function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     const cadence = basicAttackSkill(unit);
-    unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.maxTicks);
+    // 读条先推进：无论这次放的是技能还是普攻，节奏都按普攻（cadence）的间隔走，
+    // 技能不会打断读条。这也是「排队的大招不重置读条」能成立的前提。
+    unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.baseActionInterval, rt.maxTicks);
     let chosen: BattleSkillSpec | undefined;
     for (const skill of unit.spec.skills) {
         if (skill.manual || skill.auto !== 'autoCast') {
@@ -222,6 +227,7 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
         }
     }
     if (chosen) {
+        unit.actions += 1;
         spendEnergy(rt, unit, chosen.energyCost ?? 0);
         if (chosen.cooldownTicks && chosen.cooldownTicks > 0) {
             unit.cooldowns[chosen.id] = rt.tick + chosen.cooldownTicks;
@@ -244,6 +250,7 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
         return;
     }
     updateFocus(rt, unit, targets);
+    unit.actions += 1;
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
     // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
     applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
@@ -268,6 +275,14 @@ function resolveDue(rt: BattleRuntime): void {
         }
         for (const state of unit.states.slice()) {
             if (state.kind !== 'dot' && state.kind !== 'hot') {
+                continue;
+            }
+            // 重伤期间持续伤害暂停：把错过的跳数空推过去，不扣血。
+            // 空推而不是冻结 nextTick，是为了复活后按原节奏继续，不会把整段停摆期一次性补算成暴毙。
+            if (state.kind === 'dot' && unit.downed) {
+                while (rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
+                    state.nextTick += state.interval;
+                }
                 continue;
             }
             while (unit.alive && rt.tick >= state.nextTick && state.nextTick <= state.expireTick) {
@@ -319,7 +334,7 @@ function expireStates(rt: BattleRuntime): void {
 /** 阶段检查。放在 tick 末尾，切换在下一 tick 生效。 */
 function checkPhases(rt: BattleRuntime): void {
     for (const unit of rt.units) {
-        if (!unit.alive || !unit.phaseTable) {
+        if (!unit.alive || unit.downed || !unit.phaseTable) {
             continue;
         }
         const permille = unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
@@ -334,17 +349,70 @@ function checkPhases(rt: BattleRuntime): void {
     }
 }
 
-/** 胜负与摘要。end 事件先入流，再算校验和，这样校验和覆盖 end。 */
+/** 单个单位的战果统计。战后页的「谁打了多少、谁被击倒几次」全来自这里。 */
+function toUnitSummary(unit: UnitRuntime): BattleUnitSummary {
+    return {
+        uid: unit.uid,
+        side: unit.side,
+        actions: unit.actions,
+        damageDealt: unit.damageDealt,
+        healingDone: unit.healingDone,
+        damageTaken: unit.damageTaken,
+        downedCount: unit.downedCount,
+        ailmentApplied: unit.ailmentApplied,
+        ailmentResisted: unit.ailmentResisted,
+        lastDownedBy: unit.lastDownedBy,
+    };
+}
+
+/**
+ * 组装摘要。校验和取的是「已经封口」的事件流，所以必须在 end 事件入流之后才调用。
+ *
+ * downedCounts / downedAtEnd / unitStats 只在重伤模式下写入：
+ * death 模式保持旧摘要逐位不变，基线样本的 JSON 对比不受影响。
+ */
+function buildSummary(rt: BattleRuntime, outcome: BattleOutcome, ticks: number): BattleSummary {
+    let hpSum = 0;
+    let maxSum = 0;
+    for (const unit of rt.allies) {
+        hpSum += unit.hp;
+        maxSum += unit.maxHp;
+    }
+    const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
+    const summary: BattleSummary = {
+        outcome,
+        ticks,
+        allyAlive: rt.allies.filter((u) => u.alive).length,
+        allyHpPermille,
+        rounds: Math.ceil(ticks / rt.tickRate),
+        checksum: rt.hash.value(),
+    };
+    if (rt.lethalRule === 'downed') {
+        const counts: Record<string, number> = {};
+        for (const unit of rt.units) {
+            counts[unit.uid] = unit.downedCount;
+        }
+        summary.downedCounts = counts;
+        summary.downedAtEnd = rt.units.filter((u) => u.downed).map((u) => u.uid);
+        summary.unitStats = rt.units.map(toUnitSummary);
+    }
+    return summary;
+}
+
+/**
+ * 胜负与摘要。end 事件先入流，再算校验和，这样校验和覆盖 end。
+ *
+ * 判定顺序不可交换：先看敌方是否全失去战斗力（判 win），再看我方（判 lose）。
+ * 同归于尽算 win——打 Boss 的目标是杀 Boss，与既有口径一致。
+ */
 function resolveOutcome(rt: BattleRuntime): void {
     if (rt.over) {
         return;
     }
-    const allyAlive = rt.allies.filter((u) => u.alive).length;
-    const enemyAlive = rt.enemies.filter((u) => u.alive).length;
     let outcome: BattleOutcome | null = null;
-    if (enemyAlive === 0) {
+    if (rt.enemies.every(isIncapacitated)) {
         outcome = 'win';
-    } else if (allyAlive === 0) {
+    } else if (rt.allies.every(isIncapacitated)) {
         outcome = 'lose';
     } else if (rt.tick + 1 >= rt.maxTicks) {
         outcome = 'timeout';
@@ -361,9 +429,10 @@ function resolveOutcome(rt: BattleRuntime): void {
         maxSum += unit.maxHp;
     }
     const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
+    const allyAlive = rt.allies.filter((u) => u.alive).length;
     const rounds = Math.ceil(ticks / rt.tickRate);
     pushEvent(rt, 'end', { outcome, ticks, allyAlive, allyHpPermille, rounds });
-    rt.summary = { outcome, ticks, allyAlive, allyHpPermille, rounds, checksum: rt.hash.value() };
+    rt.summary = buildSummary(rt, outcome, ticks);
 }
 
 /** 开战事件。simulate 与 createSession 共用，保证事件流一致。 */
@@ -395,9 +464,9 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
         }
     }
     resolveDue(rt);
-    const order = rt.units.filter((u) => u.alive).slice().sort(compareActionOrder);
+    const order = rt.units.filter((u) => canAct(u)).slice().sort(compareActionOrder);
     for (const unit of order) {
-        if (!unit.alive || unit.charge) {
+        if (!canAct(unit) || unit.charge) {
             continue;
         }
         if (rt.tick < unit.nextActionTick) {
@@ -450,6 +519,10 @@ function buildView(rt: BattleRuntime): BattleView {
             states: labels,
             cooldowns: buildCooldowns(rt, unit),
         });
+        // 重伤态只在开启重伤模式时出现；death 模式的 view 与旧版逐位一致
+        if (rt.lethalRule === 'downed') {
+            units[units.length - 1].downed = unit.downed;
+        }
     }
     return { tick: rt.tick, over: rt.over, units };
 }
@@ -540,5 +613,5 @@ function forceTimeout(rt: BattleRuntime): void {
     const allyHpPermille = maxSum > 0 ? Math.floor((hpSum * 1000) / maxSum) : 0;
     const rounds = Math.ceil(ticks / rt.tickRate);
     pushEvent(rt, 'end', { outcome: 'timeout', ticks, allyAlive, allyHpPermille, rounds });
-    rt.summary = { outcome: 'timeout', ticks, allyAlive, allyHpPermille, rounds, checksum: rt.hash.value() };
+    rt.summary = buildSummary(rt, 'timeout', ticks);
 }
