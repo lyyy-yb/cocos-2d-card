@@ -25,7 +25,10 @@ const PATTERNS = [
     { re: /ProtoWsTransport|WebSocketClient|WS_SUBPROTOCOL|subscribePush/, why: '旧 WebSocket' },
     { re: /GameApi|GrowthApi|Wave1Api|Wave2Api|SocialApi|CommerceApi|HttpClient|ApiEnvelope|AuthToken|NetworkConfig/, why: '旧 API 层' },
     { re: /ConfigService|configVersion|clientPackageVersion|verifyAgainstServer/, why: '旧配置加载器（新配置走 standalone/data）' },
-    { re: /LobbyView|BattleView|BattleScreen|ReplayScreen|PlotScreen|TaskView|RankView|ArenaView|MailView|ShopView|ChatView|FriendsView|SocialView|EquipmentView|CardDetailView|DungeonView|TowerBossView|ActivityView|BenefitsView|ArenaSettleView|NetStatusView/, why: '旧联网页面' },
+    // BattleView 已从本规则移除：单机切片自己的战斗页就叫 BattleView（standalone/ui/BattleView.ts，
+    // 继承 UIBase、只读 battleEngine 事件）。旧联网页面的真正特征是下面这些联网专属页面；
+    // 只按类名一刀切会把单机战斗页误判成联网残留（第二批集成实测）。
+    { re: /LobbyView|BattleScreen|ReplayScreen|PlotScreen|TaskView|RankView|ArenaView|MailView|ShopView|ChatView|FriendsView|SocialView|EquipmentView|CardDetailView|DungeonView|TowerBossView|ActivityView|BenefitsView|ArenaSettleView|NetStatusView/, why: '旧联网页面' },
     { re: /StandaloneApp|TitleView/, why: '【自检】新入口应存在（反向规则，missing 时失败）', inverted: true },
     // 旧产品方向：登录、区服、社交、商业化
     { re: /serverList|initLord|saveFormation|手机号|选服|区服/, why: '登录与选服' },
