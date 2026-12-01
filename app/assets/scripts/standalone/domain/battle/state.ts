@@ -260,9 +260,26 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
 }
 
 /**
- * 行动间隔。速度基准 100：spd = 100 时等于技能表写的 intervalTicks。
- * 技能没声明 intervalTicks 时用 BattleInit 的基准间隔（缺省 30）。
+ * 行动间隔（tick）。速度基准 100：spd = 100 时等于传入的基准间隔。
  * 公式见 doc/contracts/sgcity-battle.md 第 14.3 节：只在最后一步向下取整一次。
+ * 力量完全不进这个公式——出手快慢只由速度决定。
+ */
+export function actionIntervalTicks(unit: UnitRuntime, baseTicks: number): number {
+    const spd = unit.spd > 1 ? unit.spd : 1;
+    return Math.max(1, Math.floor((baseTicks * ACTION_SPEED_BASE) / spd));
+}
+
+/**
+ * 一个单位实际使用的基准间隔：技能声明了 intervalTicks 就用技能的，
+ * 否则用 BattleInit 的基准间隔（缺省 30）。
+ */
+export function baseIntervalOf(baseActionInterval: number, skill: BattleSkillSpec | undefined): number {
+    return skill && skill.intervalTicks && skill.intervalTicks > 0 ? skill.intervalTicks : baseActionInterval;
+}
+
+/**
+ * 出手间隔。技能没声明 intervalTicks 时用 BattleInit 的基准间隔（缺省 30）。
+ * 上限夹在 maxTicks，避免单场战斗里出现一次行动跨过整场的情况。
  */
 export function effectiveInterval(
     skill: BattleSkillSpec | undefined,
@@ -270,10 +287,7 @@ export function effectiveInterval(
     baseActionInterval: number,
     maxTicks: number,
 ): number {
-    const base = skill && skill.intervalTicks && skill.intervalTicks > 0 ? skill.intervalTicks : baseActionInterval;
-    const spd = unit.spd > 1 ? unit.spd : 1;
-    const scaled = Math.floor((base * ACTION_SPEED_BASE) / spd);
-    return Math.min(maxTicks, Math.max(1, scaled));
+    return Math.min(maxTicks, actionIntervalTicks(unit, baseIntervalOf(baseActionInterval, skill)));
 }
 
 /** 能行动：未阵亡且不在重伤态。重伤单位不行动，也不累积读条。 */

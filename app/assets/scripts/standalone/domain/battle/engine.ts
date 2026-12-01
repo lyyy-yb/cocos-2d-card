@@ -32,6 +32,8 @@ import {
 import {
     BattleRuntime,
     UnitRuntime,
+    actionIntervalTicks,
+    baseIntervalOf,
     canAct,
     createBattleRuntime,
     effectiveInterval,
@@ -510,6 +512,8 @@ function buildView(rt: BattleRuntime): BattleView {
                 labels.push(state.kind);
             }
         }
+        const interval = actionIntervalTicks(unit, baseIntervalOf(rt.baseActionInterval, basicAttackSkill(unit)));
+        const spd = unit.spd > 1 ? unit.spd : 1;
         units.push({
             uid: unit.uid,
             hp: unit.hp,
@@ -518,6 +522,10 @@ function buildView(rt: BattleRuntime): BattleView {
             alive: unit.alive,
             states: labels,
             cooldowns: buildCooldowns(rt, unit),
+            // 三个读数只在 view 里出现，不进结算。UI 直接显示，不得另算一套（计划 §3.4）
+            attackIntervalTicks: interval,
+            attacksPerSecondPermille: Math.floor((1000 * rt.tickRate) / interval),
+            powerSpeedRatioPermille: Math.floor((unit.baseAtk * 1000) / spd),
         });
         // 重伤态只在开启重伤模式时出现；death 模式的 view 与旧版逐位一致
         if (rt.lethalRule === 'downed') {
