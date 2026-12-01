@@ -9,6 +9,23 @@ export type Result<T> = { ok: true; value: T } | {
     missing?: Record<string, number>;
 };
 
+/**
+ * 战前战术规则（sg4c-3 落档）。最终类型由战斗轨 sg4a-0 在 contract/battle.ts 定稿；
+ * 内容线只存玩家配置、原样透传给 BattleInit。这里先声明形状一致的本地类型，
+ * 战斗轨合入后按契约对齐字段名即可，不改会话 API。
+ */
+export interface SkillTactic {
+    /** always = 始终释放；off = 关闭。缺省按技能 auto。 */
+    mode?: 'always' | 'off';
+    /** 治疗技能：触发阈值（队友生命千分比）与「只治疗不攻击」。 */
+    healThresholdPermille?: number;
+    healOnly?: boolean;
+    /** 攻击目标偏好。 */
+    target?: 'lowestHp' | 'current' | 'backRow';
+}
+
+export type TacticsRules = Record<string, SkillTactic>;
+
 export interface HeroState {
     uid: string;
     heroId: string;
@@ -18,6 +35,16 @@ export interface HeroState {
     equipment: Partial<Record<EquipmentSlot, string>>;
     /** 战后重伤层数：0 健康，1~3 层。sg4c-3 引入，旧档迁移补 0。 */
     injured?: number;
+    /** 战术配置：技能 id → 规则；战斗轨契约合入后原样透传。 */
+    tactics?: TacticsRules;
+}
+
+/** 战斗摘要的 sg4a-0 扩展字段（防御式读取，缺字段时不影响结算）。 */
+export interface InjurySummaryFields {
+    /** 结束时仍重伤的单位 uid → 被击倒次数。 */
+    downedCounts?: Record<string, number>;
+    /** 战斗结束时仍处于重伤态的单位 uid 列表。 */
+    downedAtEnd?: string[];
 }
 
 export interface ItemState {
@@ -174,6 +201,10 @@ export interface GameSession {
     useScroll(): Result<boolean>;
     dropItem(key: string, amount: number): Result<CarriedBag>;
     gridView(): GridView | null;
+    /** 重伤恢复：消耗 injured 份草药；原子失败时不扣药。 */
+    recoverHero(heroUid: string): Result<HeroState>;
+    /** 战前战术配置落档；校验形状，失败不改状态。 */
+    setTactics(heroUid: string, rules: TacticsRules): Result<HeroState>;
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;

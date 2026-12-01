@@ -1,3 +1,4 @@
+import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, ResourceBag } from './config';
 import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle } from './battle-adapter';
@@ -28,10 +29,12 @@ import type {
     GameState,
     GridView,
     HeroState,
+    InjurySummaryFields,
     NodeAdvance,
     Result,
     SessionDeps,
     SessionLoadInfo,
+    TacticsRules,
 } from './types';
 import {
     RESOURCE_KEYS,
@@ -708,6 +711,47 @@ export function createSession(deps: SessionDeps): GameSession {
             };
         },
 
+        recoverHero(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
+            const injured = hero.injured || 0;
+            if (injured <= 0) return ok(hero);
+            const have = current.resources.herb || 0;
+            if (have < injured) return fail('INSUFFICIENT_RESOURCES', `草药不足，还缺 ${injured - have} 份`, { herb: injured - have });
+            const next = clone<GameState>(current);
+            spend(next.resources, { herb: injured });
+            next.heroes[heroUid].injured = 0;
+            return committed(next, next.heroes[heroUid]);
+        },
+
+        setTactics(heroUid, rules) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
+            if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
+            const heroRow = config.heroes.find((h) => h.id === hero.heroId);
+            const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId, heroRow.manualSkillId] : []);
+            for (const [skillId, tactic] of Object.entries(rules)) {
+                if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
+                if (!tactic || typeof tactic !== 'object') return fail('INVALID_ARGUMENT', `战术规则形状非法：${skillId}`);
+                if (tactic.mode !== undefined && tactic.mode !== 'always' && tactic.mode !== 'off') {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 mode 非法`);
+                }
+                if (tactic.healThresholdPermille !== undefined
+                    && (!Number.isInteger(tactic.healThresholdPermille) || tactic.healThresholdPermille < 0 || tactic.healThresholdPermille > 1000)) {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的治疗阈值必须是 0~1000 的整数`);
+                }
+                if (tactic.healOnly !== undefined && typeof tactic.healOnly !== 'boolean') {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 healOnly 必须是布尔值`);
+                }
+                if (tactic.target !== undefined && ['lowestHp', 'current', 'backRow'].indexOf(tactic.target) < 0) {
+                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的目标偏好非法`);
+                }
+            }
+            const next = clone<GameState>(current);
+            next.heroes[heroUid].tactics = clone<TacticsRules>(rules);
+            return committed(next, next.heroes[heroUid]);
+        },
+
         nodeBattle() { return buildNodeBattle(current, config); },
         settleBattle(settlementKey, summary, timeline) {
             if (current.settlements[settlementKey]) return ok({ duplicate: true });
@@ -732,6 +776,20 @@ export function createSession(deps: SessionDeps): GameSession {
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+
+            // sg4c-3 战后重伤结算（防御式读取战斗轨 sg4a-0 的扩展字段）。
+            // 战斗轨契约尚未合入时摘要没有这些字段：跳过结算，不伪造数据、不改引擎。
+            const extra = summary as BattleSummary & InjurySummaryFields;
+            const downedAtEnd = Array.isArray(extra.downedAtEnd) ? extra.downedAtEnd : null;
+            const downedCounts = extra.downedCounts && typeof extra.downedCounts === 'object' ? extra.downedCounts : null;
+            if (downedAtEnd) {
+                for (const uid of downedAtEnd) {
+                    const hero = next.heroes[uid];
+                    if (!hero) continue;
+                    const count = Math.floor(downedCounts?.[uid] || 1);
+                    hero.injured = Math.max(1, Math.min(3, count));
+                }
+            }
             const settlementKeys = Object.keys(next.settlements);
             if (settlementKeys.length > MAX_SETTLEMENTS) {
                 for (const key of settlementKeys.slice(0, settlementKeys.length - MAX_SETTLEMENTS)) {
@@ -777,7 +835,14 @@ export function createSession(deps: SessionDeps): GameSession {
             next.expedition!.pendingNodeId = null;
             next.expedition!.pendingEventId = null;
             next.expedition!.pendingSettlementKey = null;
-            if (isGrid) {
+            // 全队重伤立即强制回城（网格模式丢未入仓、保留已入仓）。
+            const allInjured = next.formation.every((uid) => !uid || (next.heroes[uid]?.injured || 0) > 0)
+                && next.formation.some((uid) => uid !== null);
+            if (allInjured && next.expedition) {
+                if (isGrid) endExpedition(next, false);
+                else next.expedition = null;
+            }
+            if (isGrid && next.expedition) {
                 // 网格 Boss 胜利：更新首通后远征结束，未入仓奖励按入口规则入仓。
                 if (summary.outcome === 'win' && node.kind === 'boss') endExpedition(next, true);
             } else if (summary.outcome === 'win' && next.expedition!.nextNodeIndex >= map.nodes.length) {
