@@ -1,11 +1,17 @@
-import { Component, Label, Node, UITransform } from 'cc';
+import { Color, Component, Label, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
 import type { BattleCommand, BattleInit, BattleSession, BattleUnitView, CommandResult, TimedCommand } from '../contract/battle';
 import { battleEngine } from '../domain/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
-import { button, label, make, Palette, rect } from '../../ui/Ui';
+import { button, fillRect, label, make, Palette, rect } from '../../ui/Ui';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
+
+/** 伤害/治疗飘字颜色。 */
+const FLOAT_ENEMY_DAMAGE = new Color(255, 224, 130, 255); // 打敌人：金黄
+const FLOAT_ALLY_DAMAGE = new Color(255, 118, 100, 255);  // 我方挨打：红
+const FLOAT_HEAL = new Color(110, 230, 120, 255);
+const COOLDOWN_DIM = new Color(24, 26, 33, 175);
 
 /**
  * 战斗页（full 层）：按帧推进真实 BattleSession，手动技按钮转发指令。
@@ -24,9 +30,13 @@ export class BattleView extends UIBase {
     private accum = 0;
     private ticker: BattleTicker | null = null;
     private unitBoxes = new Map<string, UnitBox>();
-    private skillButtons: Array<{ uid: string; skillId: string; status: Label }> = [];
+    private skillButtons: Array<{ uid: string; skillId: string; status: Label; node: Node; cooldownTicks: number }> = [];
     private manualCost = new Map<string, number>();
+    /** key = `${uid}:${skillId}`，值 = 该手动技就绪的 tick。冷却遮罩按它倒计时（客户端自行计时，不依赖引擎状态）。 */
+    private cooldownReadyAt = new Map<string, number>();
     private overNode: Node | null = null;
+    /** 场上活跃飘字数：上限 24，战斗密集时丢掉多余飘字保帧率。 */
+    private activeFloats = 0;
 
     init(params: unknown): void {
         const p = params as PageParams & BattlePageParams;
@@ -77,9 +87,9 @@ export class BattleView extends UIBase {
             const status = label(node, '', 15, Palette.dim, 0, -14);
             node.on(Node.EventType.TOUCH_END, (e) => {
                 e.propagationStopped = true;
-                this.cast(ally.uid, manual!.id);
+                this.cast(ally.uid, manual.id);
             });
-            this.skillButtons.push({ uid: ally.uid, skillId: manual.id, status });
+            this.skillButtons.push({ uid: ally.uid, skillId: manual.id, status, node, cooldownTicks: manual.cooldownTicks ?? 0 });
             x += 175;
         }
 
@@ -102,6 +112,17 @@ export class BattleView extends UIBase {
                 else if (e.type === 'heal') this.audio?.sfx('heal');
                 else if (e.type === 'shield') this.audio?.sfx('shield');
                 else if (e.type === 'chargeStart') uiManager.toast('Boss 开始蓄力！手动技可打断');
+                else if (e.type === 'damage' || e.type === 'heal') {
+                    // 飘字：打敌人金黄、我方挨打红、治疗绿。事件 data 的结构见契约 §8
+                    const d = e.data as { target: string; amount: number };
+                    const box = this.unitBoxes.get(d.target);
+                    if (box) {
+                        const allyHit = e.type === 'damage' && !box.isEnemy;
+                        const text = e.type === 'heal' ? `+${d.amount}` : `-${d.amount}`;
+                        const color = e.type === 'heal' ? FLOAT_HEAL : allyHit ? FLOAT_ALLY_DAMAGE : FLOAT_ENEMY_DAMAGE;
+                        this.floatText(d.target, text, color);
+                    }
+                }
             }
             if (session.over) {
                 this.finish();
@@ -122,6 +143,11 @@ export class BattleView extends UIBase {
         if (result.ok) {
             this.audio?.sfx('click');
             this.timeline.push({ ...cmd, tick: session.tick });
+            // 客户端自行倒计时：手动技释放后按冷却 tick 数记就绪时间点（不依赖引擎状态）
+            const btn = this.skillButtons.find((b) => b.uid === uid && b.skillId === skillId);
+            if (btn && btn.cooldownTicks > 0) {
+                this.cooldownReadyAt.set(`${uid}:${skillId}`, session.tick + btn.cooldownTicks);
+            }
         } else if (result.reason === 'energy') {
             uiManager.toast('能量不足');
         } else if (result.reason === 'cooldown') {
@@ -138,15 +164,56 @@ export class BattleView extends UIBase {
 
     private refreshSkillButtons(): void {
         const view = this.session!.view();
+        const tick = this.session!.tick;
         for (const btn of this.skillButtons) {
             const unit = view.units.find((u) => u.uid === btn.uid);
             if (!unit || !unit.alive) {
                 btn.status.string = '已阵亡';
+                fillRect(btn.node, Palette.bg);
                 continue;
             }
+            const readyAt = this.cooldownReadyAt.get(`${btn.uid}:${btn.skillId}`);
+            const remaining = readyAt !== undefined ? Math.max(0, readyAt - tick) : 0;
+            if (remaining > 0) {
+                // 冷却中：压暗按钮并显示剩余秒数（30 tick = 1 秒）
+                fillRect(btn.node, COOLDOWN_DIM);
+                btn.status.string = `冷却 ${Math.ceil(remaining / 30)}s`;
+                continue;
+            }
+            fillRect(btn.node, Palette.panel);
             const cost = this.manualCost.get(btn.skillId) ?? 0;
-            btn.status.string = unit.energy >= cost ? '可释放' : `能量 ${unit.energy}`;
+            if (unit.energy >= cost) {
+                btn.status.string = '可释放';
+                btn.status.color = Palette.heal;
+            } else {
+                btn.status.string = `能量 ${unit.energy}`;
+                btn.status.color = Palette.dim;
+            }
         }
+    }
+
+    /** 在单位头顶飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。 */
+    private floatText(unitUid: string, text: string, color: Color): void {
+        if (this.activeFloats >= 24) {
+            return;
+        }
+        const box = this.unitBoxes.get(unitUid);
+        if (!box) {
+            return;
+        }
+        const node = make('float', this.root, 140, 28, box.x, box.y + 40);
+        const opacity = node.addComponent(UIOpacity);
+        label(node, text, 26, color, 0, 0);
+        this.activeFloats += 1;
+        // 位移走节点补间；淡出走 UIOpacity 自己的补间，两条并行，结束后统一销毁
+        tween(node).by(650, { position: new Vec3(0, 56, 0) }).start();
+        tween(opacity)
+            .to(180, { opacity: 0 }, { delay: 470 })
+            .call(() => {
+                this.activeFloats -= 1;
+                node.destroy();
+            })
+            .start();
     }
 
     /** 战斗结束：结算 + 结果面板。settle 幂等，重复结算不会重复发奖。 */
@@ -179,6 +246,8 @@ export class BattleView extends UIBase {
         this.session = null;
         this.unitBoxes.clear();
         this.skillButtons = [];
+        this.cooldownReadyAt.clear();
+        this.activeFloats = 0;
         if (this.overNode && this.overNode.isValid) {
             this.overNode.destroy();
         }
@@ -194,6 +263,9 @@ export class BattleView extends UIBase {
 
 /** 单位框：名称 + 生命条 + 能量条。每帧 refresh 只改宽度。 */
 class UnitBox {
+    readonly x: number;
+    readonly y: number;
+    readonly isEnemy: boolean;
     private node: Node;
     private hpBar: Node;
     private hpLabel: Label;
@@ -202,10 +274,13 @@ class UnitBox {
     private maxHp: number;
 
     constructor(parent: Node, uid: string, enemy: boolean, name: string, maxHp: number) {
+        this.isEnemy = enemy;
         this.maxHp = Math.max(1, maxHp);
         const slot = uidSlot(uid);
         const x = enemy ? -180 + (slot % 4) * 120 : -265 + (slot % 4) * 180;
         const y = enemy ? 380 + Math.floor(slot / 4) * 90 : -140 - Math.floor(slot / 4) * 90;
+        this.x = x;
+        this.y = y;
         this.node = make(`unit:${uid}`, parent, 110, 84, x, y);
         rect(this.node, 110, 84, Palette.panel);
         this.nameLabel = label(this.node, name, 18, enemy ? Palette.hpEnemy : Palette.gold, 0, 28);

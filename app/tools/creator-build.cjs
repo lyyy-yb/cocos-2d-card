@@ -11,6 +11,9 @@
  *   SG_WX_APPID      微信小游戏 AppID（wechatgame 用），覆盖脚本里的默认 AppID
  *   SG_BUILD_EXTRA   web-mobile 用：追加的构建参数，分号分隔，原样拼在 --build 串末尾
  *
+ * 本脚本会自动清掉 ELECTRON_RUN_AS_NODE / NODE_OPTIONS / NODE_EXTRA_CA_CERTS 再拉起 Creator：
+ * 这些变量会让 Electron 主程序以纯 Node 模式启动，报 "bad option: --project"（sg-2c 实测）。
+ *
  * 每次构建自动做两件事：构建前同步配置表（sync-config.cjs）；构建后核对产物完整性
  * （check-sgcity-build.cjs），不通过就按失败退出——退出码 36 只说明构建流程走完，不说明包能启动。
  *
@@ -90,10 +93,18 @@ if (sync.status !== 0) {
     process.exit(1);
 }
 
+// 清掉会被 CocosCreator.exe 误读的环境变量：ELECTRON_RUN_AS_NODE=1 会让 Electron 主程序
+// 以纯 Node 模式启动，把 --project 当 Node 参数报 "bad option: --project"（sg-2c 实测）。
+// NODE_OPTIONS / NODE_EXTRA_CA_CERTS 同理可能注入 Node 侧行为，一并清掉。
+const spawnEnv = { ...process.env };
+delete spawnEnv.ELECTRON_RUN_AS_NODE;
+delete spawnEnv.NODE_OPTIONS;
+delete spawnEnv.NODE_EXTRA_CA_CERTS;
+
 const started = Date.now();
 const result = spawnSync(creatorExe, ['--project', project, '--build', buildParam], {
     stdio: 'inherit',
-    env: process.env,
+    env: spawnEnv,
 });
 if (result.error) {
     console.error('[build] 启动失败', result.error);
