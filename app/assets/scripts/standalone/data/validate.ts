@@ -87,6 +87,10 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     const ref = (table: string, rowId: string, field: string, value: unknown, ids: Set<string>): void => {
         if (typeof value !== 'string' || !ids.has(value)) fail(table, rowId, field, `悬空引用：${String(value)}`);
     };
+    const permille = (table: string, rowId: string, field: string, value: unknown): void => {
+        int(table, rowId, field, value);
+        if (Number.isInteger(value) && (value as number) > 1000) fail(table, rowId, field, '千分比不能超过 1000');
+    };
 
     const classes = rows<ClassRow>('class');
     const heroes = rows<HeroRow>('hero');
@@ -137,6 +141,8 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         resources('hero', r.id, 'recruitCost', r.recruitCost);
         stats('hero', r.id, 'base', r.base);
         stats('hero', r.id, 'growth', r.growth);
+        if (r.startEnergy !== undefined) permille('hero', r.id, 'startEnergy', r.startEnergy);
+        if (r.energyGainPermille !== undefined) int('hero', r.id, 'energyGainPermille', r.energyGainPermille, 1);
         if (skills.length > 0) {
             ref('hero', r.id, 'basicSkillId', r.basicSkillId, skillIds);
             ref('hero', r.id, 'manualSkillId', r.manualSkillId, skillIds);
@@ -165,6 +171,8 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         ref('enemy', r.id, 'mapId', r.mapId, mapIds);
         oneOf('enemy', r.id, 'kind', r.kind, ['normal', 'elite', 'boss']);
         stats('enemy', r.id, 'stats', r.stats);
+        if (r.startEnergy !== undefined) permille('enemy', r.id, 'startEnergy', r.startEnergy);
+        if (r.energyGainPermille !== undefined) int('enemy', r.id, 'energyGainPermille', r.energyGainPermille, 1);
         if (!Array.isArray(r.skillIds)) fail('enemy', r.id, 'skillIds', '必须是数组');
         if (skills.length > 0) {
             ref('enemy', r.id, 'basicSkillId', r.basicSkillId, skillIds);
@@ -177,7 +185,8 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         int('map', r.id, 'order', r.order, 1);
         if (mapOrders.has(r.order)) fail('map', r.id, 'order', '地图顺序重复');
         mapOrders.add(r.order);
-        int('map', r.id, 'recommendedPower', r.recommendedPower);
+        int('map', r.id, 'recommendedLevel', r.recommendedLevel, 1);
+        int('map', r.id, 'recommendedPower', r.recommendedPower, 1);
         int('map', r.id, 'foodCost', r.foodCost, 1);
         ref('map', r.id, 'bossEnemyId', r.bossEnemyId, enemyIds);
         const boss = enemies.find((e) => e.id === r.bossEnemyId);
@@ -208,8 +217,13 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             if (['battle', 'elite', 'boss'].indexOf(node.kind) >= 0 && (node.enemyIds || []).length === 0) {
                 fail('map', r.id, `${path}.enemyIds`, '战斗节点至少一个敌人');
             }
-            (node.blueprintIds || []).forEach((id, i) => ref('map', r.id, `${path}.blueprintIds[${i}]`, id, equipmentIds));
+            if (!Array.isArray(node.blueprintIds)) fail('map', r.id, `${path}.blueprintIds`, '必须是数组（领域层直接读取）');
+            else (node.blueprintIds || []).forEach((id, i) => ref('map', r.id, `${path}.blueprintIds[${i}]`, id, equipmentIds));
         });
+        // 事件节点必须能在事件池里抽到事件，否则推进时会除以零。
+        if (r.nodes.some((n) => n.kind === 'event') && !events.some((e) => e.mapId === r.id)) {
+            fail('map', r.id, 'nodes', '本图有事件节点但没有配置任何事件');
+        }
     }
     for (const r of events) {
         ref('event', r.id, 'mapId', r.mapId, mapIds);
@@ -230,7 +244,8 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             resources('event', r.id, `${path}.cost`, option.cost);
             resources('event', r.id, `${path}.reward`, option.reward);
             int('event', r.id, `${path}.exp`, option.exp);
-            (option.blueprintIds || []).forEach((id, i) => ref('event', r.id, `${path}.blueprintIds[${i}]`, id, equipmentIds));
+            if (!Array.isArray(option.blueprintIds)) fail('event', r.id, `${path}.blueprintIds`, '必须是数组（领域层直接读取）');
+            else (option.blueprintIds || []).forEach((id, i) => ref('event', r.id, `${path}.blueprintIds[${i}]`, id, equipmentIds));
         });
     }
     for (const r of equipment) {
@@ -269,7 +284,13 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             if (hero && hero.acquire !== 'initial') fail('balance', r.id, `initialHeroIds[${i}]`, '初始英雄 acquire 必须为 initial');
         });
         if (!Array.isArray(r.xpPerLevel) || r.xpPerLevel.length !== r.maxLevel) fail('balance', r.id, 'xpPerLevel', '经验表长度必须等于最大等级');
-        (r.xpPerLevel || []).forEach((xp, i) => int('balance', r.id, `xpPerLevel[${i}]`, xp));
+        (r.xpPerLevel || []).forEach((xp, i) => {
+            int('balance', r.id, `xpPerLevel[${i}]`, xp);
+            // 末项是满级后的占位；其余任何 0 都会把等级永久封死在这一级。
+            if (i < r.xpPerLevel.length - 1 && Number.isInteger(xp) && xp <= 0) {
+                fail('balance', r.id, `xpPerLevel[${i}]`, '除最后一项外必须大于 0');
+            }
+        });
         int('balance', r.id, 'bossScoreBasePerMap', r.bossScoreBasePerMap);
         int('balance', r.id, 'bossScoreRoundPenalty', r.bossScoreRoundPenalty);
         int('balance', r.id, 'bossScoreHpWeight', r.bossScoreHpWeight);
@@ -288,10 +309,6 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         'targetHpAtLeast', 'targetIsCharging', 'targetIsBoss', 'selfIsTarget'];
     const TARGETS = ['currentTarget', 'frontEnemy', 'lowestHpEnemy', 'backEnemy', 'randomEnemy',
         'lowestHpAlly', 'allAllies', 'allEnemies', 'self'];
-    const permille = (table: string, rowId: string, field: string, value: unknown): void => {
-        int(table, rowId, field, value);
-        if (Number.isInteger(value) && (value as number) > 1000) fail(table, rowId, field, '千分比不能超过 1000');
-    };
     for (const r of skills) {
         text('skill', r, 'name', r.name);
         if (typeof r.manual !== 'boolean') fail('skill', r.id, 'manual', '必须是布尔值');

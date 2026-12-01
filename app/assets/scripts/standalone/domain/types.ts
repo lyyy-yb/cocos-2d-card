@@ -48,11 +48,13 @@ export interface SettlementState {
 }
 
 export interface GameState {
-    saveVersion: 1;
+    saveVersion: 2;
     saveId: string;
     createdAt: number;
     updatedAt: number;
     resources: Record<ResourceId, number>;
+    /** 生产结算的零头，单位为百万分之一资源；避免频繁收菜把产量取整丢光。 */
+    productionRemainder: Record<ResourceId, number>;
     lastProductionAt: number;
     buildings: Record<string, number>;
     heroes: Record<string, HeroState>;

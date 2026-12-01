@@ -242,7 +242,8 @@ describe('集成 · 手动操作必须有意义（数值哨兵）', () => {
         expect(auto.summary.outcome, '全自动就赢了：首个 Boss 的打断教学无从谈起').not.toBe('win');
     });
 
-    it.fails('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
+    // 初始站位修正（B11）后，首图 Boss 战已能攒够一次手动技；这条哨兵转绿。
+    it('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
         const manual = playBoss('map-01', 'manual');
         expect(manual.timeline.length, '整场 Boss 战能量都没攒够一次手动技').toBeGreaterThan(0);
     });

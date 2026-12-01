@@ -278,7 +278,8 @@ describe('sg1c-3 恢复路径与长序列', () => {
         }
         expect(config.maps.every((m) => session.state.maps[m.id].firstCleared)).toBe(true);
         expect(session.state.buildings.workshop).toBeGreaterThanOrEqual(2);
-        expect(sgcitySaveSchema.saveVersion).toBe(1);
-        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual([]);
+        expect(sgcitySaveSchema.saveVersion).toBe(2);
+        // v1 的旧档升到 v2 时补生产零头；迁移表只能追加，不能删改已有步长。
+        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual(['1']);
     });
 });

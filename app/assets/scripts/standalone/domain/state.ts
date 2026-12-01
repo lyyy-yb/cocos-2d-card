@@ -2,7 +2,7 @@ import type { DomainConfig, ResourceId } from './config';
 import type { GameState, HeroState, ItemState, MapState } from './types';
 import { RESOURCE_KEYS } from './utils';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 function record(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -17,8 +17,11 @@ export function validateGameState(value: unknown): value is GameState {
     if (!record(value)) return false;
     if (value.saveVersion !== SAVE_VERSION || typeof value.saveId !== 'string' || value.saveId.length === 0) return false;
     if (!nonnegativeInt(value.createdAt) || !nonnegativeInt(value.updatedAt) || !nonnegativeInt(value.lastProductionAt)) return false;
-    if (!record(value.resources)) return false;
-    for (const key of RESOURCE_KEYS) if (!nonnegativeInt(value.resources[key])) return false;
+    if (!record(value.resources) || !record(value.productionRemainder)) return false;
+    for (const key of RESOURCE_KEYS) {
+        if (!nonnegativeInt(value.resources[key])) return false;
+        if (!nonnegativeInt(value.productionRemainder[key])) return false;
+    }
     if (!record(value.buildings) || !record(value.heroes) || !record(value.items) || !record(value.maps) || !record(value.settlements)) return false;
     if (!Array.isArray(value.formation) || !Array.isArray(value.knownBlueprintIds)) return false;
     const used = new Set<string>();
@@ -91,6 +94,8 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         formation.push(uid);
     }
     while (formation.length < config.balance.maxFormation) formation.push(null);
+    const productionRemainder = {} as Record<ResourceId, number>;
+    for (const key of RESOURCE_KEYS) productionRemainder[key] = 0;
     const maps: Record<string, MapState> = {};
     for (const map of config.maps) maps[map.id] = { unlocked: !map.unlock.bossMapId, firstCleared: false, bestScore: 0, bestRounds: 0 };
     const state: GameState = {
@@ -99,6 +104,7 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         createdAt: now,
         updatedAt: now,
         resources,
+        productionRemainder,
         lastProductionAt: now,
         buildings,
         heroes,
@@ -159,3 +165,81 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
     }
     return result;
 }
+
+/**
+ * 读档后的内容对账。配置表会随版本更新，旧档不能因为多了 / 少了一条内容就进不了游戏。
+ * 这里只处理「能安全修复」的悬空引用；英雄与装备实例的悬空引用属于不可修复，
+ * 由 validateStateReferences 交给存档引擎回退备份。
+ * 返回是否发生过修改，调用方负责落盘。
+ */
+export function reconcileState(state: GameState, config: DomainConfig): boolean {
+    let changed = false;
+    const mapIds = new Set(config.maps.map((m) => m.id));
+
+    for (const map of config.maps) {
+        if (!state.maps[map.id]) {
+            state.maps[map.id] = { unlocked: false, firstCleared: false, bestScore: 0, bestRounds: 0 };
+            changed = true;
+        }
+    }
+    for (const id of Object.keys(state.maps)) {
+        if (!mapIds.has(id)) { delete state.maps[id]; changed = true; }
+    }
+    const beforeUnlocks = Object.keys(state.maps).map((id) => `${id}:${state.maps[id].unlocked ? 1 : 0}`).join(',');
+    refreshMapUnlocks(state, config);
+    if (Object.keys(state.maps).map((id) => `${id}:${state.maps[id].unlocked ? 1 : 0}`).join(',') !== beforeUnlocks) changed = true;
+
+    const eventIds = new Set(config.events.map((e) => e.id));
+    const expedition = state.expedition;
+    if (expedition) {
+        const map = config.maps.find((m) => m.id === expedition.mapId);
+        const node = map && map.nodes[expedition.nextNodeIndex];
+        const dangling = !map || !node
+            || !!expedition.pendingNodeId && !(map?.nodes || []).some((n) => n.id === expedition.pendingNodeId)
+            || !!expedition.pendingEventId && !eventIds.has(expedition.pendingEventId)
+            || !!expedition.pendingSettlementKey && !expedition.pendingNodeId;
+        if (dangling) { state.expedition = null; changed = true; }
+    }
+
+    const blueprintIds = new Set(config.equipment.map((e) => e.id));
+    state.knownBlueprintIds = state.knownBlueprintIds.filter((id) => {
+        if (blueprintIds.has(id)) return true;
+        changed = true;
+        return false;
+    });
+    const itemIds = new Set(Object.keys(state.items));
+    for (const hero of Object.values(state.heroes)) {
+        for (const slot of Object.keys(hero.equipment) as Array<keyof typeof hero.equipment>) {
+            const uid = hero.equipment[slot];
+            if (uid && !itemIds.has(uid)) { delete hero.equipment[slot]; changed = true; }
+        }
+    }
+    for (const uid of Object.keys(state.items)) {
+        if (blueprintIds.has(state.items[uid].blueprintId)) continue;
+        for (const hero of Object.values(state.heroes)) {
+            for (const slot of Object.keys(hero.equipment) as Array<keyof typeof hero.equipment>) {
+                if (hero.equipment[slot] === uid) { delete hero.equipment[slot]; changed = true; }
+            }
+        }
+        delete state.items[uid];
+        changed = true;
+    }
+    const heroUids = new Set(Object.keys(state.heroes));
+    state.formation = state.formation.map((uid) => {
+        if (uid === null || heroUids.has(uid)) return uid;
+        changed = true;
+        return null;
+    });
+
+    const settlementKeys = Object.keys(state.settlements);
+    if (settlementKeys.length > MAX_SETTLEMENTS) {
+        for (const key of settlementKeys.slice(0, settlementKeys.length - MAX_SETTLEMENTS)) {
+            delete state.settlements[key];
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+/** 结算历史只用于幂等与审计摘要；超过这个数量旧记录会被裁掉，防止存档无限膨胀。 */
+export const MAX_SETTLEMENTS = 300;

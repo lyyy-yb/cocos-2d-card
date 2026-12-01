@@ -29,6 +29,9 @@ export interface DomainHero {
     growth: DomainStats;
     basicSkillId: string;
     manualSkillId: string;
+    /** 单位级能量参数，与战斗线 sg2a-3 同名同义；读取方必须容忍缺省。 */
+    startEnergy?: number;
+    energyGainPermille?: number;
 }
 
 export interface DomainClass {
@@ -41,6 +44,8 @@ export interface DomainBuildingLevel {
     cost: ResourceBag;
     productionPerHour: ResourceBag;
     capacity: ResourceBag;
+    /** 酒馆该等级最多可拥有的招募英雄数；领域层按它拒绝超员招募。 */
+    recruitSlots: number;
     forgeQuality: number;
 }
 
@@ -67,6 +72,8 @@ export interface DomainMapNode {
 export interface DomainMap {
     id: string;
     order: number;
+    /** 推荐等级由表给出，测量脚本与界面共用同一口径。 */
+    recommendedLevel: number;
     foodCost: number;
     unlock: { bossMapId?: string; buildingId?: string; buildingLevel?: number };
     bossEnemyId: string;
@@ -105,6 +112,8 @@ export interface DomainEnemy {
     stats: DomainStats;
     basicSkillId: string;
     skillIds: string[];
+    startEnergy?: number;
+    energyGainPermille?: number;
 }
 
 export interface DomainProgression {
