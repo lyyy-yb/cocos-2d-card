@@ -9,7 +9,7 @@
  * fallback 也失败由加载层返回 null——调用方保留色块底，缺失资产不白屏（联调验收 #9）。
  */
 
-export type AssetBundleName = 'role' | 'skill';
+export type AssetBundleName = 'role' | 'skill' | 'ui';
 export type RoleSlot = 'icon' | 'card' | 'battle';
 export type SkillSlot = 'icon' | 'effect';
 
@@ -42,8 +42,9 @@ export function toBundleLoadPath(manifestPath: string, bundle: AssetBundleName):
     return withoutPrefix.replace(/\.png$/, '');
 }
 
-/** 武将槽位解析：清单优先，缺清单/缺条目时按约定 `role/{roleId}/{slot}.png`。 */
-export function roleAsset(m: AssetManifest | null, roleId: number, slot: RoleSlot): ResolvedAsset {
+/** 武将槽位解析：清单优先，缺清单/缺条目时按约定 `role/{artId}/{slot}.png`。artId 是数字 id 或怪物 id 字符串。 */
+export function roleAsset(m: AssetManifest | null, artId: string | number, slot: RoleSlot): ResolvedAsset {
+    const roleId = String(artId);
     const entry = m?.roles?.[String(roleId)];
     const manifestPath = entry?.[slot];
     return {

@@ -11,6 +11,7 @@ export const ROUTE = {
     workshop: 'workshop',
     expedition: 'expedition',
     battle: 'battle',
+    recover: 'recover',
     settings: 'settings',
 } as const;
 
@@ -34,6 +35,8 @@ export interface PageNav {
     openWorkshop(): void;
     openExpedition(): void;
     openSettings(): void;
+    /** 伤兵恢复页（草药与重伤层数）。 */
+    openRecover(): void;
     /** 打开战斗页。battle 结束后由战斗页自行结算并 close 自己，探索页 onShow 刷新。 */
     openBattle(params: BattlePageParams): void;
     /** 关闭最上层功能页（页内返回按钮）。 */

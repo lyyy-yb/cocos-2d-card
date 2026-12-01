@@ -27,26 +27,29 @@ export class FormationView extends SgPage {
         let y = y0 - 70;
         state.formation.forEach((uid, slot) => {
             const hero = uid ? state.heroes[uid] : null;
-            rect(parent, 690, 88, Palette.panel, 0, y);
+            const slotRow = rect(parent, 690, 88, Palette.panel, 0, y);
+            this.skinNode(slotRow, 'panel-main');
             label(parent, `${slot < 2 ? '前' : '后'}${slot % 2 + 1}`, 24, Palette.dim, -300, y);
             if (hero) {
                 label(parent, heroName(hero.heroId), 28, Palette.gold, -210, y + 12);
                 label(parent, `Lv ${hero.level} · ${className(config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '')}`, 22, Palette.text, -210, y - 20);
-                button(parent, '详情', 110, 52, 240, y, () => {
+                const detailBtn = button(parent, '详情', 110, 52, 240, y, () => {
                     this.selected = uid;
                     this.renderDetail(y0 - 460);
                 }, Palette.panelLight, 24);
+                this.skinNode(detailBtn, 'btn-normal');
             } else {
                 label(parent, '空位', 26, Palette.dim, -210, y);
-                button(parent, '上阵', 110, 52, 240, y, () => {
+                const pickBtn = button(parent, '上阵', 110, 52, 240, y, () => {
                     this.selected = null;
                     this.renderDetail(y0 - 460);
                 }, Palette.panelLight, 24);
+                this.skinNode(pickBtn, 'btn-normal');
             }
             y -= 100;
         });
 
-        button(parent, '一键编队（按战力自动站位）', 640, 60, 0, y - 10, () => {
+        const autoBtn = button(parent, '一键编队（按战力自动站位）', 640, 60, 0, y - 10, () => {
             const r = this.params.session.autoFormation();
             this.params.audio.sfx(r.ok ? 'click' : 'click');
             if (!r.ok) {
@@ -54,6 +57,7 @@ export class FormationView extends SgPage {
             }
             this.render();
         }, Palette.accent);
+        this.skinNode(autoBtn, 'btn-primary');
     }
 
     /** 详情区：选中英雄显示属性与装备槽；选空位显示可上阵英雄列表。 */
@@ -77,9 +81,10 @@ export class FormationView extends SgPage {
             const onField = new Set(state.formation.filter((u): u is string => u !== null));
             for (const h of Object.values(state.heroes)) {
                 if (onField.has(h.uid)) continue;
-                rect(detail, 690, 72, Palette.panel, 0, y);
+                const benchRow = rect(detail, 690, 72, Palette.panel, 0, y);
+                this.skinNode(benchRow, 'panel-main');
                 label(detail, `${heroName(h.heroId)}  Lv ${h.level}`, 26, Palette.gold, -280, y);
-                button(detail, '上阵', 110, 48, 250, y, () => {
+                const benchBtn = button(detail, '上阵', 110, 48, 250, y, () => {
                     const slots = state.formation.slice();
                     const idx = slots.indexOf(null);
                     if (idx < 0) { this.replaceWeakest(slots, h.uid); } else { slots[idx] = h.uid; }
@@ -87,6 +92,7 @@ export class FormationView extends SgPage {
                     if (!r.ok) { this.failToast(r, '编队'); }
                     this.render();
                 }, Palette.accent, 24);
+                this.skinNode(benchBtn, 'btn-primary');
                 y -= 84;
             }
             if (y >= PAGE_TOP - 60) {
@@ -109,12 +115,13 @@ export class FormationView extends SgPage {
         const promoteLabel = costView.ok
             ? `进阶（银两 ${costView.value.cost.silver ?? 0} · 精铁 ${costView.value.cost.iron ?? 0} · 蓝图 ${costView.value.cost.blueprint ?? 0}）`
             : '进阶';
-        button(detail, promoteLabel, 640, 56, 0, PAGE_TOP - 190, () => {
+        const promoteBtn = button(detail, promoteLabel, 640, 56, 0, PAGE_TOP - 190, () => {
             const r = promote(hero.uid);
             this.params.audio.sfx(r.ok ? 'victory' : 'click');
             if (!r.ok) { this.failToast(r, '进阶'); }
             this.render();
         }, Palette.panelLight, 24);
+        this.skinNode(promoteBtn, 'btn-normal');
 
         // 装备槽
         label(detail, '装备（穿戴后立即生效）', 26, Palette.dim, -280, PAGE_TOP - 250);
@@ -126,14 +133,16 @@ export class FormationView extends SgPage {
             const itemRow = item
                 ? `${slotName}：${config.equipment.find((e) => e.id === item.blueprintId)?.name ?? item.blueprintId} +${item.enhanceLevel}`
                 : `${slotName}：空`;
-            rect(detail, 690, 72, Palette.panel, 0, y);
+            const slotRow = rect(detail, 690, 72, Palette.panel, 0, y);
+            this.skinNode(slotRow, 'panel-main');
             label(detail, itemRow, 24, item ? Palette.text : Palette.dim, -280, y);
             if (item) {
-                button(detail, '卸下', 100, 44, 260, y, () => {
+                const off = button(detail, '卸下', 100, 44, 260, y, () => {
                     const r = session.unequipItem(hero.uid, slot);
                     if (!r.ok) { this.failToast(r, '卸下'); }
                     this.render();
                 }, Palette.panelLight, 22);
+                this.skinNode(off, 'btn-normal');
             }
             y -= 84;
         }
@@ -148,14 +157,16 @@ export class FormationView extends SgPage {
             const row2 = config.equipment.find((e) => e.id === item.blueprintId);
             if (!row2) continue;
             found = true;
-            rect(detail, 690, 72, Palette.panel, 0, y);
+            const bagRow = rect(detail, 690, 72, Palette.panel, 0, y);
+            this.skinNode(bagRow, 'panel-main');
             label(detail, `${row2.name} +${item.enhanceLevel}（${slotNameOf(row2.slot)}）`, 24, Palette.text, -280, y);
-            button(detail, '穿戴', 110, 48, 250, y, () => {
+            const wear = button(detail, '穿戴', 110, 48, 250, y, () => {
                 const r = session.equipItem(hero.uid, item.uid);
                 this.params.audio.sfx(r.ok ? 'material' : 'click');
                 if (!r.ok) { this.failToast(r, '穿戴'); }
                 this.render();
             }, Palette.accent, 24);
+            this.skinNode(wear, 'btn-primary');
             y -= 84;
         }
         if (!found) {

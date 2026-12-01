@@ -5,7 +5,7 @@
   "uuid": "ceb3b7ff-4bbe-4982-af3a-08b4a5e21577",
   "files": [
     ".json",
-    ".png"
+    ".webp"
   ],
   "subMetas": {
     "6c48a": {
@@ -36,7 +36,7 @@
   "userData": {
     "type": "texture",
     "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": true,
+    "hasAlpha": false,
     "redirect": "ceb3b7ff-4bbe-4982-af3a-08b4a5e21577@6c48a"
   }
 }

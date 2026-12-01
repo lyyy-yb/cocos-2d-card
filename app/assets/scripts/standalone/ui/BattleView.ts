@@ -6,6 +6,8 @@ import type { BattlePageParams } from '../contract/routes';
 import { button, fillRect, label, make, Palette, rect } from '../../ui/Ui';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
+import { Skin } from './skin';
+import { AssetRepo } from '../../core/AssetRepo';
 
 /** 伤害/治疗飘字颜色。 */
 const FLOAT_ENEMY_DAMAGE = new Color(255, 224, 130, 255); // 打敌人：金黄
@@ -37,6 +39,8 @@ export class BattleView extends UIBase {
     private overNode: Node | null = null;
     /** 场上活跃飘字数：上限 24，战斗密集时丢掉多余飘字保帧率。 */
     private activeFloats = 0;
+    /** 换肤助手。战斗页不是 SgPage（没有 full 层骨架），所以自己持有一个。 */
+    private readonly skin = new Skin(new AssetRepo());
 
     init(params: unknown): void {
         const p = params as PageParams & BattlePageParams;
@@ -62,7 +66,9 @@ export class BattleView extends UIBase {
 
     /** 一次性搭建战场布局；后续每帧只改数值。 */
     private build(p: PageParams & BattlePageParams, init: BattleInit): void {
-        rect(this.root, 750, 1334, Palette.bg);
+        const bg = rect(this.root, 750, 1334, Palette.bg);
+        // 战场底用野地图，暗色不抢单位框与飘字
+        this.skin.onto(bg, 'bg-field');
         this.applySafeArea(96, 16);
 
         label(this.root, p.nodeLabel, 30, Palette.gold, 0, 620);
@@ -70,11 +76,18 @@ export class BattleView extends UIBase {
             this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 4 : 1;
             speedNode.getChildByName('label')!.getComponent(Label)!.string = `×${this.speed}`;
         }, Palette.panelLight, 24);
+        this.skin.onto(speedNode, 'btn-normal');
 
         // 敌方（上）与我方（下）单位框
-        for (const spec of [...init.enemies, ...init.allies]) {
-            this.unitBoxes.set(spec.uid, new UnitBox(this.root, spec.uid, spec.side === 'enemy', spec.name, spec.stats.hp));
-        }
+        const paint = (node: Node, name: string): void => this.skin.onto(node, name);
+        // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
+        // 抠不出结尾数字时全返回 0，四个我方单位会叠在同一个点上（看起来只剩一个人）。
+        init.enemies.forEach((spec, i) => {
+            this.unitBoxes.set(spec.uid, new UnitBox(this.root, spec.uid, true, spec.name, spec.stats.hp, i, paint));
+        });
+        init.allies.forEach((spec, i) => {
+            this.unitBoxes.set(spec.uid, new UnitBox(this.root, spec.uid, false, spec.name, spec.stats.hp, i, paint));
+        });
 
         // 手动技按钮：我方每单位一个
         let x = -265;
@@ -83,6 +96,7 @@ export class BattleView extends UIBase {
             if (!manual) continue;
             if (manual.energyCost !== undefined) this.manualCost.set(manual.id, manual.energyCost);
             const node = rect(this.root, 150, 64, Palette.panel, x, -450, `skill:${ally.uid}`);
+            this.skin.onto(node, 'btn-normal');
             label(node, manual.name, 18, Palette.text, 0, 18);
             const status = label(node, '', 15, Palette.dim, 0, -14);
             node.on(Node.EventType.TOUCH_END, (e) => {
@@ -233,17 +247,23 @@ export class BattleView extends UIBase {
         const node = make('over', this.root, 640, 320, 0, 100);
         this.overNode = node;
         rect(node, 640, 320, Palette.panel);
+        this.skin.onto(node, 'panel-dialog');
         const win = summary.outcome === 'win';
         label(node, win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
         label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 存活 ${summary.allyAlive} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
         if (score !== undefined) {
             label(node, `Boss 挑战分 ${score}`, 26, Palette.gold, 0, -30);
         }
-        button(node, win ? '继续' : '再战', 400, 72, 0, -110, () => {
+        if (!win) {
+            // 重伤是回城后才结算的，所以这里说「回城后可恢复」，不能承诺「已重伤」
+            label(node, '回城后到「恢复」页用草药治疗伤兵', 20, Palette.dim, 0, -62);
+        }
+        const next = button(node, win ? '继续' : '再战', 400, 72, 0, -110, () => {
             // 回探索页；战败后探索页里可再「进入战斗」重试（attempt 已 +1，结算键是新的）
             this.teardown();
             this.nav!.back();
         }, Palette.accent, 30);
+        this.skin.onto(next, 'btn-primary');
     }
 
     private teardown(): void {
@@ -263,6 +283,7 @@ export class BattleView extends UIBase {
 
     destroy(): void {
         this.teardown();
+        this.skin.dispose();
         super.destroy();
     }
 }
@@ -279,16 +300,18 @@ class UnitBox {
     private nameLabel: Label;
     private maxHp: number;
 
-    constructor(parent: Node, uid: string, enemy: boolean, name: string, maxHp: number) {
+    constructor(parent: Node, uid: string, enemy: boolean, name: string, maxHp: number, slot: number,
+                paint: (node: Node, name: string) => void) {
         this.isEnemy = enemy;
         this.maxHp = Math.max(1, maxHp);
-        const slot = uidSlot(uid);
         const x = enemy ? -180 + (slot % 4) * 120 : -265 + (slot % 4) * 180;
         const y = enemy ? 380 + Math.floor(slot / 4) * 90 : -140 - Math.floor(slot / 4) * 90;
         this.x = x;
         this.y = y;
         this.node = make(`unit:${uid}`, parent, 110, 84, x, y);
         rect(this.node, 110, 84, Palette.panel);
+        // 单位框统一用主面板底；sg4b-2 才换成立绘与骨架表现
+        paint(this.node, 'panel-main');
         this.nameLabel = label(this.node, name, 18, enemy ? Palette.hpEnemy : Palette.gold, 0, 28);
         this.hpBar = rect(this.node, 100, 10, Palette.hp, 0, 6);
         this.energyBar = rect(this.node, 100, 6, Palette.gold, 0, -12);
@@ -325,10 +348,4 @@ class BattleTicker extends Component {
     stop(): void {
         this.cb = null;
     }
-}
-
-/** uid 形如 `e0101:0`，取结尾序号做槽位。 */
-function uidSlot(uid: string): number {
-    const m = uid.match(/:(\d+)$/);
-    return m ? Number(m[1]) : 0;
 }

@@ -116,14 +116,31 @@ export class AssetRepo {
         }));
     }
 
-    /** 武将头像（卡列表/招募/阵容用）。 */
-    roleIconFrame(roleId: number): Promise<SpriteFrame | null> {
-        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, roleId, 'icon')));
+    /** 武将头像（卡列表/招募/阵容用）。怪物没有卡面头像，会落到 fallback 图。 */
+    roleIconFrame(artId: string | number): Promise<SpriteFrame | null> {
+        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon')));
     }
 
-    /** 武将战斗图（战斗单位底图用）。 */
-    roleBattleFrame(roleId: number): Promise<SpriteFrame | null> {
-        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, roleId, 'battle')));
+    /** 武将卡面（酒馆/编队/详情页的大图）。 */
+    roleCardFrame(artId: string | number): Promise<SpriteFrame | null> {
+        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'card')));
+    }
+
+    /** 武将战斗图（没有骨架时的战斗单位底图）。 */
+    roleBattleFrame(artId: string | number): Promise<SpriteFrame | null> {
+        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'battle')));
+    }
+
+    /**
+     * ui bundle 里的界面素材（换肤用的背景/面板/按钮/页签等）。失败给 null，调用方保留色块。
+     * 与 UISkin 同源：ui bundle 的 atlas/<name> 是 texture 类型，取 `/texture` 子资源。
+     */
+    uiFrame(name: string): Promise<SpriteFrame | null> {
+        return this.loadFrame('ui', `atlas/${name}`)
+            .catch((e) => {
+                console.warn('[AssetRepo] ui 素材缺失', name, (e as Error)?.message ?? e);
+                return null;
+            });
     }
 
     /** 技能图标（预留：英雄详情页/战斗技能名提示用）。 */

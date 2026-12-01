@@ -11,8 +11,12 @@ import { assetManager, Asset, sp } from 'cc';
  * `loadAny({uuid, bundle})` 不带 type，再自行校验实例类型。
  */
 const BUNDLE = 'spine-demo';
-const cache = new Map<number, sp.SkeletonData | null>();
-let pending = new Map<number, Promise<sp.SkeletonData | null>>();
+/**
+ * 缓存键是 bundle 目录名：英雄是数字 id 的字符串（`10001`），怪物是 `sgc0101` 这类字符串。
+ * 领域层的 artId 两类都有，所以这里统一用 string，不再假设数字。
+ */
+const cache = new Map<string, sp.SkeletonData | null>();
+let pending = new Map<string, Promise<sp.SkeletonData | null>>();
 let known = false;
 
 /** 预载 bundle（启动或进战斗前调一次即可；重复调无害）。 */
@@ -23,19 +27,20 @@ export async function preloadSpineBundle(): Promise<void> {
     });
 }
 
-/** 该 roleId 是否有量产骨架（bundle 路径表里有条目）。 */
-export function hasSpine(roleId: number): boolean {
+/** 该 artId 是否有骨架（bundle 路径表里有条目）。预载前恒为 false。 */
+export function hasSpine(artId: string | number): boolean {
     if (!known) { return false; }
     const bundle = assetManager.getBundle(BUNDLE);
     if (!bundle) { return false; }
     const config = bundle.config as unknown as {
         paths?: { _map?: Record<string, unknown[]> };
     };
-    return ((config.paths?._map?.[`${roleId}/skeleton`]) ?? []).length > 0;
+    return ((config.paths?._map?.[`${artId}/skeleton`]) ?? []).length > 0;
 }
 
-/** 取 SkeletonData（缓存）；失败 null。 */
-export function spineDataOf(roleId: number): Promise<sp.SkeletonData | null> {
+/** 取 SkeletonData（缓存）；失败 null。英雄与怪物同一个入口，按 artId 取。 */
+export function spineDataOf(artId: string | number): Promise<sp.SkeletonData | null> {
+    const roleId = String(artId);
     if (cache.has(roleId)) { return Promise.resolve(cache.get(roleId) ?? null); }
     const inFlight = pending.get(roleId);
     if (inFlight) { return inFlight; }

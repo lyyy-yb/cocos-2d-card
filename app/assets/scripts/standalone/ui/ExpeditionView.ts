@@ -11,7 +11,7 @@ import { button, label, make, Palette, rect } from '../../ui/Ui';
  */
 export class ExpeditionView extends SgPage {
     protected render(): void {
-        const content = this.beginRender('探索');
+        const content = this.beginRender('探索', 'bg-citygate');
         const { session, config } = this.params;
         const state = session.state;
 
@@ -26,28 +26,35 @@ export class ExpeditionView extends SgPage {
             const mapState = state.maps[map.id];
             const card = make(`map:${map.id}`, content, 690, 150, 0, y);
             rect(card, 690, 150, mapState.unlocked ? Palette.panel : Palette.bg);
+            // 未解锁的图不给素材：灰底本身就说明「还不能去」
+            if (mapState.unlocked) this.skinNode(card, 'panel-main');
             const bossRow = config.enemies.find((e) => e.id === map.bossEnemyId);
-            label(card, map.name, 30, mapState.unlocked ? Palette.gold : Palette.dim, -280, y + 40);
+            // 卡内一律用**卡片局部坐标**：这里原来传的是内容的绝对 y，卡片一旦有了可见底图，
+            // 文字就整块飘到卡片外面（连标题栏都会被顶到屏外）。
+            // 文案也压短：卡片右侧要留出 150 宽的按钮位，长句子会顶穿。
+            label(card, map.name, 30, mapState.unlocked ? Palette.gold : Palette.dim, -80, 40);
             label(card, mapState.unlocked
-                ? `推荐战力 ${map.recommendedPower} · 粮草 ${map.foodCost}/节点`
-                : lockText(map.unlock), 22, Palette.dim, -280, y + 4);
+                ? `战力 ${map.recommendedPower} · 粮草 ${map.foodCost}/节点`
+                : lockText(map.unlock), 22, Palette.dim, -80, 2);
             label(card, mapState.firstCleared
-                ? `已首通 · Boss ${bossRow?.name ?? ''} 最高分 ${mapState.bestScore}`
-                : `Boss：${bossRow?.name ?? ''}`, 22, mapState.firstCleared ? Palette.heal : Palette.text, -280, y - 30);
+                ? `已首通 · ${bossRow?.name ?? ''} 最高分 ${mapState.bestScore}`
+                : `Boss：${bossRow?.name ?? ''}`, 22, mapState.firstCleared ? Palette.heal : Palette.text, -80, -36);
             if (mapState.unlocked && !mapState.firstCleared) {
-                button(card, '出征', 150, 60, 250, y, () => {
+                const go = button(card, '出征', 150, 60, 250, 0, () => {
                     const r = session.startExpedition(map.id);
                     this.params.audio.sfx(r.ok ? 'victory' : 'click');
                     if (!r.ok) { this.failToast(r, '出征'); }
                     this.render();
                 }, Palette.accent, 28);
+                this.skinNode(go, 'btn-primary');
             } else if (mapState.firstCleared) {
-                button(card, '再战', 150, 60, 250, y, () => {
+                const again = button(card, '再战', 150, 60, 250, 0, () => {
                     const r = session.startExpedition(map.id);
                     this.params.audio.sfx('click');
                     if (!r.ok) { this.failToast(r, '出征'); }
                     this.render();
                 }, Palette.panelLight, 28);
+                this.skinNode(again, 'btn-normal');
             }
             y -= 170;
         }
@@ -77,10 +84,11 @@ export class ExpeditionView extends SgPage {
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             label(content, `当前：${node.kind === 'boss' ? 'Boss 战' : node.kind === 'elite' ? '精英战' : '战斗'}（${nodeLabel(node.enemyIds, config)}）`, 26, Palette.text, 0, y);
             y -= 70;
-            button(content, '进入战斗', 640, 76, 0, y, () => {
+            const enterBattle = button(content, '进入战斗', 640, 76, 0, y, () => {
                 this.params.audio.sfx('click');
                 this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: map.name });
             }, Palette.accent, 32);
+            this.skinNode(enterBattle, 'btn-primary');
             y -= 110;
         } else if (expedition.pendingEventId) {
             // 事件待处理
@@ -92,15 +100,17 @@ export class ExpeditionView extends SgPage {
             for (const option of event.options) {
                 const cost = Object.entries(option.cost).map(([k, v]) => `${kName(k)} ${v}`).join('  ');
                 const reward = Object.entries(option.reward).map(([k, v]) => `${kName(k)} +${v}`).join('  ');
-                rect(content, 690, 88, Palette.panel, 0, y);
+                const optionRow = rect(content, 690, 88, Palette.panel, 0, y);
+                this.skinNode(optionRow, 'panel-main');
                 label(content, `${option.label}${cost ? `（${cost}）` : ''}`, 26, Palette.text, -280, y + 14);
                 label(content, reward ? `奖励：${reward}${option.exp ? ` · 经验 ${option.exp}` : ''}` : '', 22, Palette.dim, -280, y - 16);
-                button(content, '选择', 120, 52, 250, y, () => {
+                const pick = button(content, '选择', 120, 52, 250, y, () => {
                     const r = session.chooseEventOption(option.id);
                     this.params.audio.sfx(r.ok ? 'click' : 'click');
                     if (!r.ok) { this.failToast(r, '选项'); }
                     this.render();
                 }, Palette.accent, 26);
+                this.skinNode(pick, 'btn-primary');
                 y -= 100;
             }
             y -= 10;
@@ -117,7 +127,7 @@ export class ExpeditionView extends SgPage {
                 label(content, `下一节点：${what}`, 28, Palette.text, 0, y);
                 label(content, `消耗粮草 ${map.foodCost}（现有 ${session.state.resources.food}）`, 24, session.state.resources.food >= map.foodCost ? Palette.dim : Palette.accent, 0, y - 40);
                 y -= 110;
-                button(content, '前进', 640, 76, 0, y, () => {
+                const forward = button(content, '前进', 640, 76, 0, y, () => {
                     const r = session.advanceNode();
                     this.params.audio.sfx('click');
                     if (r.ok) {
@@ -130,23 +140,25 @@ export class ExpeditionView extends SgPage {
                     }
                     this.render();
                 }, Palette.accent, 32);
+                this.skinNode(forward, 'btn-primary');
                 y -= 110;
             }
         }
 
         // 撤退
-        button(content, '撤退回城（保留已入仓奖励）', 640, 60, 0, -430, () => {
+        const retreat = button(content, '撤退回城（保留已入仓奖励）', 640, 60, 0, -430, () => {
             const r = session.retreat();
             this.params.audio.sfx('click');
             if (!r.ok) { this.failToast(r, '撤退'); }
             this.render();
         }, Palette.panelLight, 26);
+        this.skinNode(retreat, 'btn-normal');
     }
 }
 
 function lockText(unlock: { bossMapId?: string; buildingId?: string; buildingLevel?: number }): string {
     const parts: string[] = [];
-    if (unlock.bossMapId) parts.push('前置地图通关');
+    if (unlock.bossMapId) parts.push('前置通关');
     if (unlock.buildingId) parts.push(`${({ manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' } as Record<string, string>)[unlock.buildingId] ?? unlock.buildingId} Lv${unlock.buildingLevel ?? 1}`);
     return `未解锁：${parts.join(' + ')}`;
 }
