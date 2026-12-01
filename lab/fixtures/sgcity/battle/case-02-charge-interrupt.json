@@ -1,0 +1,276 @@
+{
+  "name": "case-02-charge-interrupt",
+  "description": "张角教学场景：tick 31 手动打断 Boss 蓄力",
+  "init": {
+    "seed": 7,
+    "maxTicks": 1200,
+    "allies": [
+      {
+        "uid": "guanyu",
+        "side": "ally",
+        "slot": 0,
+        "name": "关羽",
+        "stats": {
+          "hp": 900,
+          "atk": 120,
+          "def": 150,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 700
+              }
+            ]
+          },
+          {
+            "id": "shan",
+            "name": "青龙偃月",
+            "manual": true,
+            "energyCost": 200,
+            "cooldownTicks": 30,
+            "target": "currentTarget",
+            "effects": [
+              {
+                "type": "damage",
+                "power": 500
+              },
+              {
+                "type": "interruptCharge"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "uid": "zhangfei",
+        "side": "ally",
+        "slot": 1,
+        "name": "张飞",
+        "stats": {
+          "hp": 900,
+          "atk": 120,
+          "def": 150,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 500
+              }
+            ]
+          },
+          {
+            "id": "hudun",
+            "name": "怒吼",
+            "manual": true,
+            "energyCost": 200,
+            "cooldownTicks": 30,
+            "target": "allAllies",
+            "effects": [
+              {
+                "type": "shield",
+                "power": 400,
+                "durationTicks": 150,
+                "target": "allAllies"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "uid": "huangzhong",
+        "side": "ally",
+        "slot": 2,
+        "name": "黄忠",
+        "stats": {
+          "hp": 900,
+          "atk": 120,
+          "def": 150,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "lowestHpEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 600
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "uid": "simayi",
+        "side": "ally",
+        "slot": 3,
+        "name": "司马懿",
+        "stats": {
+          "hp": 900,
+          "atk": 120,
+          "def": 150,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 300
+              }
+            ]
+          },
+          {
+            "id": "yanchi",
+            "name": "延时",
+            "manual": true,
+            "energyCost": 200,
+            "cooldownTicks": 30,
+            "target": "currentTarget",
+            "effects": [
+              {
+                "type": "delayDamage",
+                "power": 0,
+                "flat": 1200,
+                "delayTicks": 20,
+                "vsChargingBonus": 500
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "enemies": [
+      {
+        "uid": "boss",
+        "side": "enemy",
+        "slot": 0,
+        "name": "张角",
+        "stats": {
+          "hp": 2800,
+          "atk": 300,
+          "def": 100,
+          "spd": 90
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 250
+              }
+            ]
+          },
+          {
+            "id": "leiji",
+            "name": "雷击",
+            "manual": false,
+            "auto": "autoCast",
+            "priority": 20,
+            "target": "allEnemies",
+            "intervalTicks": 30,
+            "autoEnergyThreshold": 0,
+            "cooldownTicks": 90,
+            "charge": {
+              "ticks": 90
+            },
+            "effects": [
+              {
+                "type": "aoeDamage",
+                "power": 1300,
+                "target": "allEnemies"
+              }
+            ],
+            "phaseTable": [
+              {
+                "index": 1,
+                "hpPermille": 100
+              },
+              {
+                "index": 2,
+                "hpPermille": 50
+              }
+            ]
+          },
+          {
+            "id": "leiji2",
+            "name": "雷击二段",
+            "manual": false,
+            "auto": "autoCast",
+            "priority": 25,
+            "phase": 2,
+            "target": "allEnemies",
+            "intervalTicks": 30,
+            "autoEnergyThreshold": 0,
+            "cooldownTicks": 90,
+            "charge": {
+              "ticks": 90
+            },
+            "effects": [
+              {
+                "type": "aoeDamage",
+                "power": 1950,
+                "target": "allEnemies"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "commands": [
+    {
+      "tick": 31,
+      "uid": "guanyu",
+      "skillId": "shan",
+      "targetUids": [
+        "boss"
+      ]
+    }
+  ],
+  "expected": {
+    "summary": {
+      "outcome": "win",
+      "ticks": 361,
+      "allyAlive": 4,
+      "allyHpPermille": 229,
+      "rounds": 13,
+      "checksum": 3129734557
+    },
+    "checksum": 3129734557
+  }
+}

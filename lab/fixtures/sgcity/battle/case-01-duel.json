@@ -1,0 +1,94 @@
+{
+  "name": "case-01-duel",
+  "description": "单挑：一方一个单位一个手动技，零指令",
+  "init": {
+    "seed": 3,
+    "maxTicks": 300,
+    "allies": [
+      {
+        "uid": "hero",
+        "side": "ally",
+        "slot": 0,
+        "name": "甲",
+        "stats": {
+          "hp": 500,
+          "atk": 80,
+          "def": 100,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 600
+              }
+            ]
+          },
+          {
+            "id": "manual",
+            "name": "手动技",
+            "manual": true,
+            "energyCost": 100,
+            "cooldownTicks": 30,
+            "target": "currentTarget",
+            "effects": [
+              {
+                "type": "damage",
+                "power": 400
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "enemies": [
+      {
+        "uid": "foe",
+        "side": "enemy",
+        "slot": 0,
+        "name": "乙",
+        "stats": {
+          "hp": 400,
+          "atk": 60,
+          "def": 50,
+          "spd": 100
+        },
+        "skills": [
+          {
+            "id": "pa",
+            "name": "pa",
+            "manual": false,
+            "auto": "basicAttack",
+            "target": "frontEnemy",
+            "intervalTicks": 30,
+            "effects": [
+              {
+                "type": "damage",
+                "power": 500
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "commands": [],
+  "expected": {
+    "summary": {
+      "outcome": "win",
+      "ticks": 241,
+      "allyAlive": 1,
+      "allyHpPermille": 514,
+      "rounds": 9,
+      "checksum": 1092939907
+    },
+    "checksum": 1092939907
+  }
+}
