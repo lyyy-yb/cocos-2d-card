@@ -1,4 +1,4 @@
-import { Node } from 'cc';
+import { Color, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
 import { AptitudeColor, label, labelLeft, make, outline, Palette, rect, button } from '../../ui/Ui';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
@@ -36,6 +36,7 @@ export class TavernView extends SgPage {
             // 卡面只保留武将名字 + 招募费用（点卡看详情，文字介绍全部移到详情弹窗）。
             // 文字区宽度算到按钮左缘之前，按钮右缘收在卡片内，避免真机上越界。
             labelLeft(content, preview.name, 280, 42, Palette.gold, -330, y + 30);
+            labelLeft(content, `资质 · ${preview.aptitudeName}`, 280, 20, AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim, -330, y + 2);
             const costText = cand.duplicate
                 ? `重复 · 转化精髓 +${cand.essenceGain}`
                 : `招募：银两 ${cand.silverCost}${cand.essenceCost ? ` + 精髓 ${cand.essenceCost}` : ''}`;
@@ -97,6 +98,13 @@ export class TavernView extends SgPage {
     private renderPreview(parent: Node, candidateId: string): void {
         const preview = this.params.session.getCandidatePreview(candidateId);
         if (!preview) return;
+        // 半屏详情背后压一层遮罩：点空白关闭，避免误触后面的招募/刷新按钮。
+        const mask = rect(parent, 750, 1334, new Color(4, 6, 10, 190), 0, -100, 'candidate-mask');
+        mask.on(Node.EventType.TOUCH_END, (e) => {
+            e.propagationStopped = true;
+            this.previewId = null;
+            this.render();
+        });
         const sheet = make('candidate-sheet', parent, 690, 600, 0, -70);
         const bg = rect(sheet, 690, 600, Palette.panelLight, 0, 0);
         this.skinNode(bg, 'panel-dialog');

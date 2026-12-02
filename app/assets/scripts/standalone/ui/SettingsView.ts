@@ -208,7 +208,7 @@ export class SettingsView extends SgPage {
         y -= 56;
         if (this.exportNotice) { label(parent, this.exportNotice, 21, Palette.heal, 0, y); y -= 50; }
 
-        const diagBtn = button(parent, this.showDiagnostics ? '收起开发诊断' : '展开开发诊断', 320, 46, 0, y, () => {
+        const diagBtn = button(parent, this.showDiagnostics ? '收起验收记录' : '验收记录', 320, 46, 0, y, () => {
             this.showDiagnostics = !this.showDiagnostics;
             this.render();
         }, Palette.panelLight, 20);
@@ -235,7 +235,7 @@ export class SettingsView extends SgPage {
         for (const line of [
             '模拟城池大冒险 · 微信单机版',
             '全部数据本地保存，无账号、无广告、无隐藏上传。',
-            '城主可在酒馆招募、编队、探索、打造和 challenge 试炼塔。',
+            '城主可在酒馆招募、编队、探索、打造，并挑战试炼塔。',
             '素材许可与版本说明见随包文档。',
         ]) {
             label(parent, line, 22, Palette.text, 0, y);

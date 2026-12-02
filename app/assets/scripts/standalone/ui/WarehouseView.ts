@@ -70,11 +70,18 @@ export class WarehouseView extends SgPage {
         for (const id of this.params.session.state.knownBlueprintIds) {
             const row = this.params.config.equipment.find((e) => e.id === id);
             if (!row) continue;
-            const unlocked = !!this.params.session.state.maps[row.sourceMapId]?.firstCleared;
+            const isTower = row.sourceMapId.indexOf('tower-') === 0;
+            const towerFloor = isTower ? Number(row.sourceMapId.slice(6)) : 0;
+            const unlocked = isTower
+                ? this.params.session.state.tower.maxCleared >= towerFloor
+                : !!this.params.session.state.maps[row.sourceMapId]?.firstCleared;
             rect(parent, 690, 72, Palette.panel, 0, y);
             label(parent, `${row.name} · ${unlocked ? '已解锁可打造' : '条件不足'}`, 22,
                 unlocked ? Palette.heal : Palette.dim, -320, y + 16);
-            label(parent, `来源：${this.params.config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId}`,
+            const source = isTower
+                ? `试炼塔第 ${towerFloor} 层首通`
+                : this.params.config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId;
+            label(parent, `来源：${source}`,
                 19, Palette.dim, -320, y - 16);
             y -= 82;
         }
@@ -86,7 +93,7 @@ export class WarehouseView extends SgPage {
     private renderItems(parent: Node, y0: number): void {
         const s = this.params.session.state;
         const lines = [
-            `回城卷轴：${s.settings.resettableGuide ? '道具制作尚未开放，当前由银两支付回城' : '—'}`,
+            '回城卷轴：探索时可从底部行动条使用，带已入仓奖励回城',
             `草药：${s.resources.herb} · 重伤恢复专用，不占工人`,
             `图纸残页：${s.resources.blueprint} · 解锁装备蓝图`,
             '奇物：固定来源唯一获得，仓库与图鉴均可查看来源。',

@@ -93,6 +93,18 @@ export class CityView extends SgPage {
     /** 建筑区 + 领取产出。 */
     private renderBuildings(parent: Node): void {
         const { session, config } = this.params;
+        const heroes = Object.values(session.state.heroes);
+        const firstMap = config.maps.slice().sort((a, b) => a.order - b.order)[0];
+        const step = !session.state.maps[firstMap?.id ?? '']?.firstCleared
+            ? '下一步：编队后出征，击败涿郡近郊·张角'
+            : !session.getTowerView().unlocked
+                ? '主线已通，前往任务页领取目标奖励'
+                : session.state.tower.maxCleared === 0
+                    ? '下一步：进入试炼塔，挑战第 1 层'
+                    : heroes.some((hero) => (hero.injured ?? 0) > 0)
+                        ? '有伤兵：先到恢复页用草药治疗'
+                        : '继续推图或扫荡试炼塔，打造更强阵容';
+        label(parent, step, 24, Palette.heal, 0, 245);
         const names: Record<string, string> = { manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' };
         let y = 195;
         for (const b of config.buildings) {
