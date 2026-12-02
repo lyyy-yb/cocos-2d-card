@@ -442,6 +442,8 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     // 读条先推进：无论这次放的是技能还是普攻，节奏都按普攻（cadence）的间隔走，
     // 技能不会打断读条。这也是「排队的大招不重置读条」能成立的前提。
     unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.baseActionInterval, rt.maxTicks);
+    // 本次行动周期内累计的延迟到此清零：下一轮延迟重新开始算
+    unit.delayedTicks = 0;
 
     // 第 1 优先：已排队的手动大招。释放完就结束本次行动，读条已经在上一步推进过。
     if (unit.queued) {

@@ -25,6 +25,14 @@ import {
     validateStateReferences,
 } from './state';
 import { SaveUnrecoverableError, SaveWriteError } from './errors';
+import {
+    buildProfessionPreview,
+    professionIdOf,
+    professionSkillIds,
+    resetBranchTactics,
+    splitCost,
+    stageOf,
+} from './profession';
 import type {
     CostView,
     ExpeditionObjective,
@@ -1475,7 +1483,9 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
             if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
             const heroRow = config.heroes.find((h) => h.id === hero.heroId);
+            // 合法技能 = 普攻 + 个人专属技 + 已解锁的职业分支主动技。
             const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId, heroRow.manualSkillId] : []);
+            for (const id of professionSkillIds(config, hero)) validSkillIds.add(id);
             for (const [skillId, tactic] of Object.entries(rules)) {
                 if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
                 if (!tactic || typeof tactic !== 'object') return fail('INVALID_ARGUMENT', `战术规则形状非法：${skillId}`);
@@ -1746,6 +1756,89 @@ export function createSession(deps: SessionDeps): GameSession {
                 active: pieces >= 4 ? 4 : pieces >= 2 ? 2 : 0,
                 bonus: pieces >= 4 ? '四件套：核心机制强化' : pieces >= 2 ? '二件套：基础属性提升' : '未激活',
             }));
+        },
+
+        previewProfession(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return null;
+            return buildProfessionPreview(current, config, hero);
+        },
+
+        changeProfession(heroUid, branchId) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
+            const classId = professionIdOf(config, hero);
+            if (!classId) return fail('UNKNOWN_ID', '英雄没有职业');
+            if ((hero.professionRank ?? 0) !== 0) return fail('INVALID_STATE', '已经选定分支，换分支请用职业重修');
+            const branch = config.professions.find((p) => p.id === branchId && p.classId === classId);
+            if (!branch) return fail('UNKNOWN_ID', '分支不属于该英雄的职业');
+            const stage = stageOf(branch, 1);
+            if (!stage) return fail('INVALID_STATE', '分支缺少第一阶');
+            if (hero.level < stage.level) {
+                return fail('LEVEL_REQUIRED', `需要 ${stage.level} 级才能转职`, { level: stage.level - hero.level });
+            }
+            const cost = splitCost(stage.cost);
+            const missing = missingOf(current.resources, cost.resources);
+            if (cost.essence > current.essence) missing.essence = cost.essence - current.essence;
+            if (hasMissing(missing)) return fail('INSUFFICIENT_RESOURCES', '转职条件不足', missing);
+            const next = clone<GameState>(current);
+            spend(next.resources, cost.resources);
+            if (cost.essence > 0) addEssence(next, -cost.essence, 'profession', now());
+            next.heroes[heroUid].professionId = classId;
+            next.heroes[heroUid].branchId = branch.id;
+            next.heroes[heroUid].professionRank = 1;
+            log(next, 'config', `${heroUid} 选定分支 ${branch.name}`, { key: heroUid });
+            return committed(next, next.heroes[heroUid]);
+        },
+
+        advanceProfession(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
+            const rank = hero.professionRank ?? 0;
+            if (rank === 0) return fail('INVALID_STATE', '先在 30 级选择分支');
+            if (rank >= 3) return fail('MAX_LEVEL', '已达终阶');
+            const branch = config.professions.find((p) => p.id === hero.branchId);
+            if (!branch) return fail('INVALID_STATE', '分支数据缺失');
+            const stage = stageOf(branch, (rank + 1) as 1 | 2 | 3);
+            if (!stage) return fail('INVALID_STATE', '分支缺少该阶');
+            if (hero.level < stage.level) {
+                return fail('LEVEL_REQUIRED', `需要 ${stage.level} 级才能进阶`, { level: stage.level - hero.level });
+            }
+            const cost = splitCost(stage.cost);
+            const missing = missingOf(current.resources, cost.resources);
+            if (cost.essence > current.essence) missing.essence = cost.essence - current.essence;
+            if (hasMissing(missing)) return fail('INSUFFICIENT_RESOURCES', '进阶条件不足', missing);
+            const next = clone<GameState>(current);
+            spend(next.resources, cost.resources);
+            if (cost.essence > 0) addEssence(next, -cost.essence, 'profession', now());
+            next.heroes[heroUid].professionRank = (rank + 1) as 1 | 2 | 3;
+            log(next, 'config', `${heroUid} 进阶到第 ${rank + 1} 阶`, { key: heroUid });
+            return committed(next, next.heroes[heroUid]);
+        },
+
+        respecProfession(heroUid, branchId) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
+            if ((hero.professionRank ?? 0) < 1) return fail('INVALID_STATE', '达到 30 级并选定分支后才能重修');
+            if (current.expedition) return fail('INVALID_STATE', '远征或战斗进行中，不能重修');
+            const classId = professionIdOf(config, hero);
+            const branch = config.professions.find((p) => p.id === branchId && p.classId === classId);
+            if (!branch) return fail('UNKNOWN_ID', '分支不属于该英雄的职业');
+            if (branch.id === hero.branchId) return fail('INVALID_STATE', '已经是该分支');
+            const cost = splitCost(branch.respecCost);
+            const missing = missingOf(current.resources, cost.resources);
+            if (cost.essence > current.essence) missing.essence = cost.essence - current.essence;
+            if (hasMissing(missing)) return fail('INSUFFICIENT_RESOURCES', '重修条件不足', missing);
+            const next = clone<GameState>(current);
+            spend(next.resources, cost.resources);
+            if (cost.essence > 0) addEssence(next, -cost.essence, 'profession', now());
+            next.heroes[heroUid].branchId = branch.id;
+            // 重修回到 30 级分支阶段：等级、经验、资质与装备都保留
+            next.heroes[heroUid].professionRank = 1;
+            // 旧分支的技能规则不再适用：换分支后按新分支重建这些规则
+            resetBranchTactics(next, config, heroUid, branch.id);
+            log(next, 'config', `${heroUid} 重修到分支 ${branch.name}`, { key: heroUid });
+            return committed(next, next.heroes[heroUid]);
         },
 
         promoteHero(heroUid) {

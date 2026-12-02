@@ -1,8 +1,8 @@
 [
   {"id":"guard","name":"护卫","role":"承伤与保护","defaultSlot":"front","autoBehavior":"front","manualDirection":"全队护盾或减伤，处理 Boss 蓄力"},
-  {"id":"warrior","name":"猛将","role":"近战爆发","defaultSlot":"front","autoBehavior":"current","manualDirection":"高伤害单体并打断特定蓄力"},
-  {"id":"archer","name":"弓手","role":"稳定远程输出","defaultSlot":"back","autoBehavior":"lowestHp","manualDirection":"点杀 Boss 或高威胁后排"},
+  {"id":"warrior","name":"长枪兵","role":"近战爆发与范围压制","defaultSlot":"front","autoBehavior":"current","manualDirection":"高伤害单体并打断特定蓄力"},
+  {"id":"archer","name":"弓箭手","role":"单体点杀与多段覆盖","defaultSlot":"back","autoBehavior":"lowestHp","manualDirection":"点杀 Boss 或以多段覆盖全场"},
   {"id":"strategist","name":"谋士","role":"群体输出与削弱","defaultSlot":"back","autoBehavior":"current","manualDirection":"群体伤害、减防或全队增益"},
-  {"id":"ranger","name":"游侠","role":"连击与收割","defaultSlot":"back","autoBehavior":"lowestHp","manualDirection":"多段攻击，击杀后返还能量"},
-  {"id":"healer","name":"医者","role":"治疗与续航","defaultSlot":"back","autoBehavior":"support","manualDirection":"治疗最低生命队友或全队回复"}
+  {"id":"ranger","name":"骑兵","role":"连击与收割","defaultSlot":"back","autoBehavior":"lowestHp","manualDirection":"多段攻击，击杀后返还能量"},
+  {"id":"healer","name":"方士","role":"治疗与丹毒","defaultSlot":"back","autoBehavior":"support","manualDirection":"治疗最低生命队友或以丹毒削弱敌方"}
 ]

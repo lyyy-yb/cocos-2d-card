@@ -2,6 +2,7 @@
  * 效果结算。所有数值都是整数，不产生浮点。
  */
 import type {
+    BattleAilmentKind,
     BattleDamageEventData,
     BattleEffectSpec,
     BattleEvent,
@@ -13,6 +14,7 @@ import type {
 } from '../../contract/battle';
 import {
     CHARGE_RETRY_LOCK,
+    DELAY_ACTION_CAP_TICKS,
     DEFAULT_STATE_INTERVAL,
     DOWNED_DODGE_PERMILLE,
     ENERGY_ON_DEAL_DAMAGE,
@@ -39,10 +41,12 @@ export interface EffectContext {
     tookEnergy: Set<string>;
     /** 本次行动是否杀死了敌方单位 */
     killedEnemy: boolean;
+    /** 本次行动已造成的伤害合计。吸血按它结算。 */
+    damageDealt: number;
 }
 
 export function createEffectContext(): EffectContext {
-    return { tookEnergy: new Set<string>(), killedEnemy: false };
+    return { tookEnergy: new Set<string>(), killedEnemy: false, damageDealt: 0 };
 }
 
 export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: BattleEventData): void {
@@ -56,6 +60,58 @@ export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: Battle
 
 function hpPermille(unit: UnitRuntime): number {
     return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
+}
+
+/** 闪避概率千分比：自身闪避增益之和。0 表示不闪避。 */
+export function dodgePermilleOf(unit: UnitRuntime): number {
+    let value = 0;
+    for (const state of unit.states) {
+        if (state.kind === 'dodgeUp') {
+            value += state.value;
+        }
+    }
+    return Math.min(1000, value);
+}
+
+/** 目标身上是否挂着指定异常。 */
+export function hasAilmentOf(unit: UnitRuntime, ailment: BattleAilmentKind): boolean {
+    for (const state of unit.states) {
+        if (state.kind === ailment) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** 指定异常在目标身上的累计层数。异常按叠加策略合并在一个状态里，层数单独记。 */
+export function ailmentLayersOf(unit: UnitRuntime, ailment: BattleAilmentKind): number {
+    for (const state of unit.states) {
+        if (state.kind === ailment) {
+            return state.stacks;
+        }
+    }
+    return 0;
+}
+
+/** 指定异常的增伤千分比。 */
+export function ailmentAmpOf(unit: UnitRuntime, ailment: BattleAilmentKind): number {
+    let value = 0;
+    for (const state of unit.states) {
+        if (state.kind === 'ailmentAmp' && state.subKind === ailment) {
+            value += state.value;
+        }
+    }
+    return value;
+}
+
+/** 目标是否被标记过。 */
+export function isMarkedOf(unit: UnitRuntime): boolean {
+    for (const state of unit.states) {
+        if (state.kind === 'mark') {
+            return true;
+        }
+    }
+    return false;
 }
 
 /** 能量变化。夹紧后没有变化就不发事件。 */
@@ -166,6 +222,26 @@ export function dealDamage(
     if (!target.alive || raw <= 0) {
         return;
     }
+    // 闪避：骑影迂回这类分支给自身挂闪避增益，增益值就是概率千分比。
+    // 闪避与重伤闪避同口径：不扣血、不给受击能量、不触发反弹，但仍发一条 dodged 事件。
+    const dodgePermille = dodgePermilleOf(target);
+    if (dodgePermille > 0 && rt.rng.nextInt(1000) < dodgePermille) {
+        const missed: BattleDamageEventData = {
+            source: source ? source.uid : null,
+            target: target.uid,
+            amount: 0,
+            shieldAbsorbed: 0,
+            hpAfter: target.hp,
+            overkill: 0,
+            kind,
+            dodged: true,
+        };
+        if (skillId) {
+            missed.skillId = skillId;
+        }
+        pushEvent(rt, 'damage', missed);
+        return;
+    }
     // 重伤闪避：倒地单位不是必中靶子。闪避时不扣血、不给受击能量、不触发反弹，
     // 但仍发一条 amount=0 的 damage（dodged=true），播放层据此播「闪避」而不是「无损命中」。
     if (target.downed && rt.lethalRule === 'downed' && rt.rng.nextInt(1000) < DOWNED_DODGE_PERMILLE) {
@@ -210,6 +286,10 @@ export function dealDamage(
     // 战果统计：damageDealt 是落到生命上的实伤（含溢出），damageTaken 还要算上被护盾吃掉的部分
     if (source) {
         source.damageDealt += remaining;
+    }
+    // 吸血按本次行动的伤害结算，只统计攻击与技能伤害，反弹与延迟伤害不算
+    if (ctx && source && (kind === 'attack' || kind === 'skill')) {
+        ctx.damageDealt += remaining;
     }
     target.damageTaken += remaining + absorbed;
     const data: BattleDamageEventData = {
@@ -326,6 +406,8 @@ export interface StateOptions {
     perTick?: number;
     interval?: number;
     polarity: 'buff' | 'debuff';
+    /** 子类型。同一种状态按子类型分开挂，异常增伤用它区分增幅的是哪种异常。 */
+    subKind?: string;
 }
 
 /** 挂一个状态。叠加策略由内容表决定。 */
@@ -342,7 +424,7 @@ export function applyState(
         return;
     }
     const stack: BattleStackMode = options.stack ?? 'replace';
-    const existing = target.states.find((s) => s.kind === kind);
+    const existing = target.states.find((s) => s.kind === kind && s.subKind === options.subKind);
     if (existing) {
         if (stack === 'max') {
             if (existing.value >= value) {
@@ -352,6 +434,7 @@ export function applyState(
             existing.value += value;
             // A1：dot/hot 真正结算的是每跳数值，叠加时必须一起涨，否则状态事件报的数字与实际伤害对不上
             existing.perTick += options.perTick ?? 0;
+            existing.stacks += 1;
             existing.remaining = durationTicks;
             existing.expireTick = rt.tick + durationTicks;
             pushEvent(rt, 'state', {
@@ -376,6 +459,8 @@ export function applyState(
         expireTick: rt.tick + durationTicks,
         source: source ? source.uid : null,
         polarity: options.polarity,
+        stacks: 1,
+        subKind: options.subKind,
     };
     target.states.push(state);
     pushEvent(rt, 'state', {
@@ -411,6 +496,10 @@ function conditionOk(rt: BattleRuntime, actor: UnitRuntime, effect: BattleEffect
             return target ? target.isBoss : false;
         case 'selfIsTarget':
             return target === actor;
+        case 'targetHasAilment':
+            return target ? hasAilmentOf(target, cond.ailment) : false;
+        case 'targetIsMarked':
+            return target ? isMarkedOf(target) : false;
         default:
             return true;
     }
@@ -460,6 +549,12 @@ function applyEffect(
     switch (effect.type) {
         case 'damage':
         case 'aoeDamage': {
+            // 概率触发：缺省必触发，配置了 chance 就先掷一次确定性随机
+            if (effect.chance !== undefined && effect.chance < 1000) {
+                if (rt.rng.nextInt(1000) >= effect.chance) {
+                    break;
+                }
+            }
             const raw = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
             for (const target of targets) {
                 if (!target.alive || !conditionOk(rt, actor, effect, target)) {
@@ -536,7 +631,11 @@ function applyEffect(
             break;
         }
         case 'buff': {
-            const kind: RuntimeStateKind = effect.stat === 'atk' ? 'atkUp' : 'defUp';
+            const kind: RuntimeStateKind =
+                effect.stat === 'atk' ? 'atkUp'
+                    : effect.stat === 'def' ? 'defUp'
+                        : effect.stat === 'spd' ? 'spdUp'
+                            : 'dodgeUp';
             for (const target of targets) {
                 if (!target.alive || !conditionOk(rt, actor, effect, target)) {
                     continue;
@@ -641,7 +740,11 @@ function applyEffect(
                 if (!target.alive || !conditionOk(rt, actor, effect, target)) {
                     continue;
                 }
-                applyState(rt, actor, target, 'reflect', effect.value, effect.durationTicks, { polarity: 'buff' });
+                // 以守为攻：防御越高反弹越强。防御点按千分比折算成额外反弹比例。
+                const fromDef = effect.powerFromDef
+                    ? Math.floor((currentDef(target) * effect.powerFromDef) / 1000)
+                    : 0;
+                applyState(rt, actor, target, 'reflect', effect.value + fromDef, effect.durationTicks, { polarity: 'buff' });
             }
             break;
         }
@@ -674,7 +777,12 @@ function applyEffect(
                     break;
                 }
                 const base = Math.floor((atk * (effect.power ?? 0)) / 1000);
-                const perTick = Math.floor((base * (1000 - resist)) / 1000);
+                let perTick = Math.floor((base * (1000 - resist)) / 1000);
+                // 异常增伤（火上添油）：目标身上已有的同类增幅会提高这一次挂上的每跳伤害
+                const amp = ailmentAmpOf(target, kind);
+                if (amp > 0) {
+                    perTick = Math.floor((perTick * (1000 + amp)) / 1000);
+                }
                 if (perTick <= 0) {
                     break;
                 }
@@ -684,6 +792,115 @@ function applyEffect(
                     stack: effect.stack,
                     polarity: 'debuff',
                 });
+            }
+            break;
+        }
+        case 'mark': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'mark', 1, effect.durationTicks, { polarity: 'buff' });
+            }
+            break;
+        }
+        case 'focus': {
+            // 聚焦累计：同一目标连续命中才叠层，换目标从第一层重新开始。
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                if (actor.focusTargetUid === target.uid) {
+                    actor.focusStacks = Math.min(effect.maxStacks, actor.focusStacks + 1);
+                } else {
+                    actor.focusTargetUid = target.uid;
+                    actor.focusStacks = 1;
+                }
+                applyState(rt, actor, actor, 'focusUp', effect.valuePerStack * actor.focusStacks, effect.durationTicks, {
+                    stack: 'replace',
+                    polarity: 'buff',
+                });
+            }
+            break;
+        }
+        case 'detonate': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                const layers = ailmentLayersOf(target, effect.ailment);
+                if (layers <= 0) {
+                    continue;
+                }
+                const used = effect.maxStacks ? Math.min(effect.maxStacks, layers) : layers;
+                const raw = Math.floor((atk * effect.powerPerStack * used) / 1000);
+                // 引爆会消耗异常：层数归零，异常状态移除
+                for (const state of target.states.slice()) {
+                    if (state.kind === effect.ailment) {
+                        removeState(rt, target, state);
+                    }
+                }
+                if (raw > 0) {
+                    dealDamage(rt, actor, target, mitigate(target, raw), 'skill', skillId, ctx);
+                }
+            }
+            break;
+        }
+        case 'ailmentAmp': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'ailmentAmp', effect.value, effect.durationTicks, {
+                    stack: 'stack',
+                    polarity: 'buff',
+                    subKind: effect.ailment,
+                });
+            }
+            break;
+        }
+        case 'cooldownReduce': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                for (const key of Object.keys(target.cooldowns)) {
+                    const remaining = target.cooldowns[key];
+                    if (remaining > rt.tick) {
+                        target.cooldowns[key] = Math.max(rt.tick, remaining - effect.value);
+                    }
+                }
+            }
+            break;
+        }
+        case 'delayAction': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                // 延迟有上限：每个行动周期内累计最多 90 tick。
+                // 不封顶的话，敌方的下一次行动会被永久推后，战斗变成单方面演出。
+                if (target.delayedTicks >= DELAY_ACTION_CAP_TICKS) {
+                    continue;
+                }
+                target.nextActionTick += effect.ticks;
+                target.delayedTicks += effect.ticks;
+            }
+            break;
+        }
+        case 'lifesteal': {
+            const amount = Math.floor((ctx.damageDealt * effect.value) / 1000);
+            if (amount > 0 && actor.alive) {
+                healUnit(rt, actor, actor, amount);
+            }
+            break;
+        }
+        case 'taunt': {
+            for (const target of targets) {
+                if (!target.alive || !conditionOk(rt, actor, effect, target)) {
+                    continue;
+                }
+                applyState(rt, actor, target, 'taunt', 1, effect.durationTicks, { polarity: 'buff' });
             }
             break;
         }

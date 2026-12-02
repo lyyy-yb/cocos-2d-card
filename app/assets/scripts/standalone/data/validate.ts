@@ -9,6 +9,7 @@ import type {
     LoadedSgcityConfig,
     MapRow,
     ProgressionRow,
+    ProfessionRow,
     ResourceCost,
     ResourceRow,
     SgcityTables,
@@ -310,16 +311,23 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         int('balance', r.id, 'bossScoreAliveWeight', r.bossScoreAliveWeight);
     }
     const EFFECT_TYPES = ['damage', 'aoeDamage', 'multiHit', 'heal', 'hot', 'shield', 'defDown', 'buff',
-        'dot', 'energyRefund', 'interruptCharge', 'delayDamage', 'dispel', 'reflect'];
+        'dot', 'energyRefund', 'interruptCharge', 'delayDamage', 'dispel', 'reflect', 'ailment',
+        'mark', 'focus', 'detonate', 'ailmentAmp', 'cooldownReduce', 'delayAction', 'lifesteal', 'taunt'];
     const EFFECT_REQUIRED: Record<string, string[]> = {
         damage: ['power'], aoeDamage: ['power'], multiHit: ['power', 'hits'], heal: ['power'],
         hot: ['power', 'durationTicks'], shield: ['power', 'durationTicks'],
         defDown: ['value', 'durationTicks'], buff: ['stat', 'value', 'durationTicks'],
         dot: ['power', 'durationTicks'], energyRefund: ['value'], interruptCharge: [],
         delayDamage: ['power', 'delayTicks'], dispel: [], reflect: ['value', 'durationTicks'],
+        ailment: ['ailment', 'durationTicks'], mark: ['durationTicks'],
+        focus: ['valuePerStack', 'maxStacks', 'durationTicks'],
+        detonate: ['ailment', 'powerPerStack'], ailmentAmp: ['ailment', 'value', 'durationTicks'],
+        cooldownReduce: ['value'], delayAction: ['ticks'], lifesteal: ['value'], taunt: ['durationTicks'],
     };
     const CONDITIONS = ['always', 'casterHpBelow', 'casterHpAtLeast', 'targetHpBelow',
-        'targetHpAtLeast', 'targetIsCharging', 'targetIsBoss', 'selfIsTarget'];
+        'targetHpAtLeast', 'targetIsCharging', 'targetIsBoss', 'selfIsTarget',
+        'targetHasAilment', 'targetIsMarked'];
+    const AILMENTS = ['bleed', 'poison', 'burn', 'plague'];
     const TARGETS = ['currentTarget', 'frontEnemy', 'lowestHpEnemy', 'backEnemy', 'randomEnemy',
         'lowestHpAlly', 'allAllies', 'allEnemies', 'self'];
     for (const r of skills) {
@@ -374,11 +382,17 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             oneOf('skill', r.id, `${path}.type`, type, EFFECT_TYPES);
             if (typeof type !== 'string' || EFFECT_REQUIRED[type] === undefined) return;
             for (const field of EFFECT_REQUIRED[type]) {
-                if (field === 'stat') oneOf('skill', r.id, `${path}.stat`, effect.stat, ['atk', 'def']);
-                else if (['durationTicks', 'delayTicks', 'hits'].indexOf(field) >= 0) int('skill', r.id, `${path}.${field}`, effect[field], 1);
+                if (field === 'stat') oneOf('skill', r.id, `${path}.stat`, effect.stat, ['atk', 'def', 'spd', 'dodge']);
+                else if (field === 'ailment') oneOf('skill', r.id, `${path}.ailment`, effect.ailment, AILMENTS);
+                else if (['durationTicks', 'delayTicks', 'hits', 'ticks', 'maxStacks'].indexOf(field) >= 0) int('skill', r.id, `${path}.${field}`, effect[field], 1);
                 else int('skill', r.id, `${path}.${field}`, effect[field]);
             }
             if (effect.power !== undefined) int('skill', r.id, `${path}.power`, effect.power);
+            if (effect.powerPerStack !== undefined) int('skill', r.id, `${path}.powerPerStack`, effect.powerPerStack);
+            if (effect.valuePerStack !== undefined) int('skill', r.id, `${path}.valuePerStack`, effect.valuePerStack);
+            if (effect.chance !== undefined) permille('skill', r.id, `${path}.chance`, effect.chance);
+            if (effect.powerFromDef !== undefined) int('skill', r.id, `${path}.powerFromDef`, effect.powerFromDef);
+            if (effect.maxStacks !== undefined) int('skill', r.id, `${path}.maxStacks`, effect.maxStacks, 1);
             for (const field of ['value', 'flat']) {
                 if (effect[field] !== undefined) int('skill', r.id, `${path}.${field}`, effect[field]);
             }
@@ -392,6 +406,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
                 else {
                     oneOf('skill', r.id, `${path}.when.kind`, when.kind, CONDITIONS);
                     if (when.permille !== undefined) permille('skill', r.id, `${path}.when.permille`, when.permille);
+                    if (when.ailment !== undefined) oneOf('skill', r.id, `${path}.when.ailment`, when.ailment, AILMENTS);
                 }
             }
         });
@@ -437,6 +452,57 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             && [e.basicSkillId, ...(e.skillIds || [])].some((id) => byId.get(id)?.charge !== undefined));
         if (bossCharges && !heroInterrupts) {
             fail('skill', '-', 'effects', '存在 Boss 蓄力技时，英雄手动技必须至少有一条 interruptCharge 效果');
+        }
+    }
+    // 职业分支表：每个基础职业两条分支，每条分支三阶（30/60/90），技能引用必须存在且形态正确。
+    const professions = rows<ProfessionRow>('profession', false);
+    if (professions.length > 0) {
+        const skillById = new Map(skills.map((s) => [s.id, s]));
+        const byClass = new Map<string, ProfessionRow[]>();
+        for (const r of professions) {
+            text('profession', r, 'name', r.name);
+            if (!classIds.has(r.classId)) fail('profession', r.id, 'classId', '基础职业不存在');
+            if (r.slot !== 'front' && r.slot !== 'back') fail('profession', r.id, 'slot', '必须是 front 或 back');
+            if (!Array.isArray(r.stages) || r.stages.length !== 3) {
+                fail('profession', r.id, 'stages', '必须恰好三阶（30/60/90）');
+                continue;
+            }
+            const seenRanks = new Set<number>();
+            for (const stage of r.stages) {
+                if (stage.rank !== 1 && stage.rank !== 2 && stage.rank !== 3) {
+                    fail('profession', r.id, 'stages.rank', '阶级只能是 1/2/3');
+                    continue;
+                }
+                if (seenRanks.has(stage.rank)) fail('profession', r.id, 'stages.rank', '阶级重复');
+                seenRanks.add(stage.rank);
+                const expectedLevel = stage.rank * 30;
+                if (stage.level !== expectedLevel) {
+                    fail('profession', r.id, 'stages.level', `第 ${stage.rank} 阶必须对应 ${expectedLevel} 级`);
+                }
+                text('profession', r, 'stages.name', stage.name);
+                text('profession', r, 'stages.desc', stage.desc);
+                const skill = skillById.get(stage.skillId);
+                if (!skill) {
+                    fail('profession', r.id, 'stages.skillId', `技能不存在：${stage.skillId}`);
+                } else if (stage.rank === 2 && skill.passive !== true) {
+                    fail('profession', r.id, 'stages.skillId', '60 级分支被动必须标记 passive=true');
+                } else if (stage.rank !== 2 && skill.manual !== true) {
+                    fail('profession', r.id, 'stages.skillId', '30/90 级分支技必须是手动技');
+                }
+                int('profession', r.id, 'stages.cost.silver', stage.cost?.silver ?? 0, 1);
+                int('profession', r.id, 'stages.cost.essence', stage.cost?.essence ?? 0, 1);
+            }
+            int('profession', r.id, 'respecCost.silver', r.respecCost?.silver ?? 0, 1);
+            const list = byClass.get(r.classId) ?? [];
+            list.push(r);
+            byClass.set(r.classId, list);
+        }
+        // 六条职业树固定：每个基础职业恰好两条分支
+        for (const cls of classes) {
+            const list = byClass.get(cls.id) ?? [];
+            if (list.length !== 2) {
+                fail('profession', cls.id, 'classId', `基础职业 ${cls.name} 必须有两条分支，当前 ${list.length} 条`);
+            }
         }
     }
     return errors;
@@ -522,6 +588,7 @@ export function loadSgcityConfig(tables: SgcityTables): LoadedSgcityConfig {
         enemies: tables.enemy,
         progression: tables.progression,
         skills: tables.skill || [],
+        professions: tables.profession || [],
         balance: tables.balance[0],
     };
 }

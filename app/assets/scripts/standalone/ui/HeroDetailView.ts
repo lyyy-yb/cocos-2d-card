@@ -115,8 +115,12 @@ export class HeroDetailView extends SgPage {
         label(content, usage || '未编入任何队伍', 22, usage ? Palette.text : Palette.dim, -320, y);
         y -= 90;
 
-        // 底部操作：返回来源页由页框固定返回按钮承担；这里只提供下一步引导。
-        const btn = button(content, '返回', 220, 56, 0, y, () => this.params.nav.back(), Palette.panelLight, 24);
+        // 底部操作：转职入口与返回。
+        const professionBtn = button(content, '转职', 220, 56, -130, y, () => {
+            this.params.nav.openProfession({ heroUid: this.heroUid });
+        }, Palette.accent, 24);
+        this.skinNode(professionBtn, 'btn-normal');
+        const btn = button(content, '返回', 220, 56, 130, y, () => this.params.nav.back(), Palette.panelLight, 24);
         this.skinNode(btn, 'btn-normal');
     }
 }

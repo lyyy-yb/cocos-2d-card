@@ -111,7 +111,11 @@ export type BattleCondition =
     | { kind: 'targetHpAtLeast'; permille: number }
     | { kind: 'targetIsCharging' }
     | { kind: 'targetIsBoss' }
-    | { kind: 'selfIsTarget' };
+    | { kind: 'selfIsTarget' }
+    /** 目标身上挂着指定异常。用于「攻击中毒目标时额外施加一层」这类分支机制。 */
+    | { kind: 'targetHasAilment'; ailment: BattleAilmentKind }
+    /** 目标被标记过。标记由 mark 效果挂上，队友的标记效果可以据此加伤。 */
+    | { kind: 'targetIsMarked' };
 
 /** 效果公共部分。 */
 export interface BattleEffectBase {
@@ -126,6 +130,11 @@ export interface BattleDamageEffect extends BattleEffectBase {
     type: 'damage';
     power: number;
     flat?: number;
+    /**
+     * 触发概率千分比（0~1000）。缺省必触发。
+     * 「普攻有概率追加一箭」这类分支用它；概率走战斗引擎的确定性随机。
+     */
+    chance?: number;
 }
 
 /** 群体伤害。target 常用 allEnemies。 */
@@ -133,6 +142,8 @@ export interface BattleAoeDamageEffect extends BattleEffectBase {
     type: 'aoeDamage';
     power: number;
     flat?: number;
+    /** 触发概率千分比，缺省必触发。 */
+    chance?: number;
 }
 
 /** 多段攻击。每段独立结算伤害与能量。 */
@@ -178,10 +189,10 @@ export interface BattleDefDownEffect extends BattleEffectBase {
     stack?: BattleStackMode;
 }
 
-/** 增益。atk 是攻击千分比加成，def 是减免点加成。 */
+/** 增益。atk 是攻击千分比加成，def 是减免点加成，spd 是速度千分比加成，dodge 是闪避千分比。 */
 export interface BattleBuffEffect extends BattleEffectBase {
     type: 'buff';
-    stat: 'atk' | 'def';
+    stat: 'atk' | 'def' | 'spd' | 'dodge';
     value: number;
     durationTicks: number;
     stack?: BattleStackMode;
@@ -235,6 +246,75 @@ export interface BattleDispelEffect extends BattleEffectBase {
 export interface BattleReflectEffect extends BattleEffectBase {
     type: 'reflect';
     value: number;
+    durationTicks: number;
+    /**
+     * 按自身防御换算的额外反弹千分比（防御点 × 此值 / 1000）。
+     * 「以守为攻」这类分支靠它把承伤转成输出；缺省 0。
+     */
+    powerFromDef?: number;
+}
+
+/** 标记。给目标挂一个可被条件读取的标记，用于「标记集火目标」这类协作机制。 */
+export interface BattleMarkEffect extends BattleEffectBase {
+    type: 'mark';
+    durationTicks: number;
+}
+
+/**
+ * 聚焦累计：连续对同一目标使用时逐层叠加攻击加成，换目标重新累计。
+ * 用于「持续攻击同一目标时逐步提高输出」这类分支机制。
+ */
+export interface BattleFocusEffect extends BattleEffectBase {
+    type: 'focus';
+    /** 每层提供的攻击加成，千分比 */
+    valuePerStack: number;
+    /** 最大层数 */
+    maxStacks: number;
+    durationTicks: number;
+}
+
+/** 引爆：立即结算目标身上某类异常的累计伤害并移除该异常。 */
+export interface BattleDetonateEffect extends BattleEffectBase {
+    type: 'detonate';
+    ailment: BattleAilmentKind;
+    /** 每层异常折算的伤害（施法者 atk 的千分比） */
+    powerPerStack: number;
+    /** 最多引爆层数，缺省引爆全部 */
+    maxStacks?: number;
+}
+
+/** 异常增伤：提高目标身上某类异常的每跳伤害。 */
+export interface BattleAilmentAmpEffect extends BattleEffectBase {
+    type: 'ailmentAmp';
+    ailment: BattleAilmentKind;
+    /** 提高的千分比 */
+    value: number;
+    durationTicks: number;
+}
+
+/** 冷却缩减：缩短目标（或全队）已挂技能的剩余冷却 tick 数。 */
+export interface BattleCooldownReduceEffect extends BattleEffectBase {
+    type: 'cooldownReduce';
+    /** 缩短的 tick 数 */
+    value: number;
+}
+
+/** 行动延迟：推迟目标下一次行动。用于沉默与「延迟敌方行动」类机制。 */
+export interface BattleDelayActionEffect extends BattleEffectBase {
+    type: 'delayAction';
+    ticks: number;
+}
+
+/** 吸血：按本次行动已造成的伤害回血。 */
+export interface BattleLifestealEffect extends BattleEffectBase {
+    type: 'lifesteal';
+    /** 吸血千分比 */
+    value: number;
+}
+
+/** 嘲讽：吸引敌方优先攻击自身。 */
+export interface BattleTauntEffect extends BattleEffectBase {
+    type: 'taunt';
     durationTicks: number;
 }
 
@@ -290,7 +370,15 @@ export type BattleEffectSpec =
     | BattleDelayDamageEffect
     | BattleDispelEffect
     | BattleReflectEffect
-    | BattleAilmentEffect;
+    | BattleAilmentEffect
+    | BattleMarkEffect
+    | BattleFocusEffect
+    | BattleDetonateEffect
+    | BattleAilmentAmpEffect
+    | BattleCooldownReduceEffect
+    | BattleDelayActionEffect
+    | BattleLifestealEffect
+    | BattleTauntEffect;
 
 /** 自动技的触发方式。 */
 export type BattleAutoMode = 'basicAttack' | 'autoCast';
@@ -584,7 +672,13 @@ export interface BattleStateEventData {
     state:
         | 'defDown'
         | 'atkUp'
+        | 'focusUp'
         | 'defUp'
+        | 'spdUp'
+        | 'dodgeUp'
+        | 'mark'
+        | 'taunt'
+        | 'ailmentAmp'
         | 'dot'
         | 'hot'
         | 'reflect'

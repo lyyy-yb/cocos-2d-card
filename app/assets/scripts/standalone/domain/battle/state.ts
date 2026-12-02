@@ -30,7 +30,13 @@ import {
 export type RuntimeStateKind =
     | 'defDown'
     | 'atkUp'
+    | 'focusUp'
     | 'defUp'
+    | 'spdUp'
+    | 'dodgeUp'
+    | 'mark'
+    | 'taunt'
+    | 'ailmentAmp'
     | 'dot'
     | 'hot'
     | 'reflect'
@@ -62,6 +68,10 @@ export interface RuntimeState {
     expireTick: number;
     source: string | null;
     polarity: 'buff' | 'debuff';
+    /** 叠加层数。异常按 stack 合并时层数单独累加，供引爆类效果读取。 */
+    stacks: number;
+    /** 子类型。异常增伤用它记住自己增幅的是哪一种异常。 */
+    subKind?: string;
 }
 
 export interface ChargeRuntime {
@@ -130,6 +140,12 @@ export interface UnitRuntime {
     phase: number;
     /** 下一次可以行动的 tick */
     nextActionTick: number;
+    /** 聚焦累计：当前累计的是哪个目标。null 表示没有在累计。 */
+    focusTargetUid: string | null;
+    /** 聚焦累计层数。换目标归零。 */
+    focusStacks: number;
+    /** 本次行动周期内已被推迟的 tick 合计。行动后归零。 */
+    delayedTicks: number;
 }
 
 /** 排队中的手动技。目标在入队时就固定下来，避免排队期间目标变化导致语义漂移。 */
@@ -237,6 +253,9 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         charge: null,
         phase: sorted && sorted.length > 0 ? sorted[0].index : 1,
         nextActionTick: 0,
+        focusTargetUid: null,
+        focusStacks: 0,
+        delayedTicks: 0,
     };
 }
 
@@ -288,7 +307,8 @@ export function createBattleRuntime(init: BattleInit): BattleRuntime {
  * 力量完全不进这个公式——出手快慢只由速度决定。
  */
 export function actionIntervalTicks(unit: UnitRuntime, baseTicks: number): number {
-    const spd = unit.spd > 1 ? unit.spd : 1;
+    // 速度增益（锦囊妙计这类全队提速）进入间隔计算：间隔 = 基准 × 100 / 速度
+    const spd = currentSpd(unit);
     return Math.max(1, Math.floor((baseTicks * ACTION_SPEED_BASE) / spd));
 }
 
@@ -352,12 +372,23 @@ export function plagueReductionOf(unit: UnitRuntime): number {
 export function currentAtk(unit: UnitRuntime): number {
     let bonus = 0;
     for (const state of unit.states) {
-        if (state.kind === 'atkUp') {
+        if (state.kind === 'atkUp' || state.kind === 'focusUp') {
             bonus += state.value;
         }
     }
     const scaled = Math.floor((unit.baseAtk * (1000 + bonus)) / 1000);
     return Math.max(0, scaled);
+}
+
+/** 当前速度：基础速度加上速度增益（千分比）。锦囊妙计这类全队提速靠它生效。 */
+export function currentSpd(unit: UnitRuntime): number {
+    let bonus = 0;
+    for (const state of unit.states) {
+        if (state.kind === 'spdUp') {
+            bonus += state.value;
+        }
+    }
+    return Math.max(1, Math.floor((unit.spd * (1000 + bonus)) / 1000));
 }
 
 /** 当前防御减免点：基础减免点加增益减减益，夹在 0~800。 */

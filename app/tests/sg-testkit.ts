@@ -24,12 +24,13 @@ import enemyRows from '../../shared-config/sgcity/enemy.json';
 import progressionRows from '../../shared-config/sgcity/progression.json';
 import balanceRows from '../../shared-config/sgcity/balance.json';
 import skillRows from '../../shared-config/sgcity/skill.json';
+import professionRows from '../../shared-config/sgcity/profession.json';
 
 /** 全部 11 张真表。少任何一张，测试跑的就不是玩家会玩到的那份数据。 */
 export const tables = {
     class: classRows, hero: heroRows, building: buildingRows, resource: resourceRows, map: mapRows,
     event: eventRows, equipment: equipmentRows, enemy: enemyRows, progression: progressionRows,
-    balance: balanceRows, skill: skillRows,
+    balance: balanceRows, skill: skillRows, profession: professionRows,
 } as unknown as SgcityTables;
 
 export const config: DomainConfig = loadSgcityConfig(tables);

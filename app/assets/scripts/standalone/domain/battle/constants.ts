@@ -36,6 +36,14 @@ export const DEFAULT_TARGET_RULE = 'frontEnemy';
 export const CHARGE_RETRY_LOCK = 30;
 
 /**
+ * 行动延迟的上限（tick）。
+ *
+ * 「延迟敌方行动」这类效果如果可以无限叠加，敌方的下一次行动会被永久推后，
+ * 战斗变成单方面演出——这不是控制，是卡死。上限保证延迟能买到回合，但买不到锁死。
+ */
+export const DELAY_ACTION_CAP_TICKS = 90;
+
+/**
  * 重伤闪避率（千分比）。重伤单位受击时按这个概率闪避——倒地不是无敌，
  * 但也不能被当作必中的靶子。走引擎自己的确定性随机，同种子可复现。
  */

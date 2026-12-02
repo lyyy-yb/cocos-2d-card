@@ -275,6 +275,48 @@ export interface SkillRow {
     phase?: number;
     phaseTable?: SkillPhaseRow[];
     charge?: SkillChargeRow;
+    /**
+     * 被动技：装配时并入普攻的效果，不占行动、不进技能列表。
+     * 60 级分支被动用这个标记。
+     */
+    passive?: boolean;
+}
+
+/** 转职费用。银两与材料走资源池，精髓走钱包（WalletState.essence）。 */
+export interface ProfessionCost {
+    silver?: number;
+    wood?: number;
+    iron?: number;
+    blueprint?: number;
+    essence?: number;
+}
+
+/** 职业分支的某一阶（30/60/90 级）。 */
+export interface ProfessionStage {
+    /** 1 = 30 级分支主动技，2 = 60 级分支被动，3 = 90 级终阶主动技。 */
+    rank: 1 | 2 | 3;
+    /** 该阶要求的等级。 */
+    level: number;
+    /** 技能 id。rank 2 的技能是被动，rank 1/3 是手动技。 */
+    skillId: string;
+    name: string;
+    desc: string;
+    cost: ProfessionCost;
+    /** rank 2 被动给的属性加成（千分比）。 */
+    statBonus?: Partial<Record<'hp' | 'atk' | 'def' | 'spd', number>>;
+}
+
+/** 一条职业分支。同一基础职业下有两条分支，30 级二选一。 */
+export interface ProfessionRow {
+    id: string;
+    name: string;
+    /** 基础职业 id，与 class.json 的 id 一致。 */
+    classId: string;
+    /** 推荐站位。 */
+    slot: 'front' | 'back';
+    stages: ProfessionStage[];
+    /** 职业重修费用：保留等级、经验、资质与装备，只换分支。 */
+    respecCost: ProfessionCost;
 }
 
 export interface SgcityTables {
@@ -289,6 +331,7 @@ export interface SgcityTables {
     progression: ProgressionRow[];
     balance: BalanceRow[];
     skill?: SkillRow[];
+    profession?: ProfessionRow[];
 }
 
 export interface LoadedSgcityConfig {
@@ -302,6 +345,7 @@ export interface LoadedSgcityConfig {
     enemies: EnemyRow[];
     progression: ProgressionRow[];
     skills: SkillRow[];
+    professions: ProfessionRow[];
     balance: BalanceRow;
 }
 

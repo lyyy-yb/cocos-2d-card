@@ -5,7 +5,7 @@ import type { DomainConfig } from '../domain/config';
 
 /** 全部配置表。少任何一张，玩家玩到的就不是校验过的那份数据。 */
 const TABLE_NAMES = ['class', 'hero', 'building', 'resource', 'map', 'event', 'equipment', 'enemy',
-    'progression', 'balance', 'skill'] as const;
+    'progression', 'balance', 'skill', 'profession'] as const;
 
 function loadTable(name: string): Promise<unknown> {
     return new Promise((resolve, reject) => {

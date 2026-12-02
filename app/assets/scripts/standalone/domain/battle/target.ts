@@ -72,6 +72,24 @@ function pickRandom(rt: BattleRuntime, alive: readonly UnitRuntime[]): UnitRunti
 }
 
 /**
+ * 嘲讽目标：敌方阵营里带 taunt 状态的存活单位。
+ * 嘲讽优先于当前目标指针，但只对仍能站着（未重伤）的单位生效。
+ */
+function tauntingUnit(foes: readonly UnitRuntime[]): UnitRuntime | null {
+    for (const unit of foes) {
+        if (!unit.alive || unit.downed) {
+            continue;
+        }
+        for (const state of unit.states) {
+            if (state.kind === 'taunt') {
+                return unit;
+            }
+        }
+    }
+    return null;
+}
+
+/**
  * 按规则解析目标集合。
  *
  * 规则一律以施法者为参照：敌方单位的「敌人」是我方，我方单位的「敌人」是敌方。
@@ -100,6 +118,11 @@ export function resolveByRule(rt: BattleRuntime, actor: UnitRuntime, rule: Battl
             return pickRandom(rt, combatTargets(foes));
         case 'currentTarget':
         default: {
+            // 嘲讽优先：被嘲讽的单位强制成为目标
+            const taunted = tauntingUnit(foes);
+            if (taunted) {
+                return [taunted];
+            }
             const focusUid = rt.focus[actor.side];
             const focused = focusUid ? rt.byUid.get(focusUid) : undefined;
             // 当前目标倒地就换人：除非对面已经没人能站着

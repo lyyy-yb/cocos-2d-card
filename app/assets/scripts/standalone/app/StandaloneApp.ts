@@ -6,6 +6,7 @@ import { CityView } from '../ui/CityView';
 import { TavernView } from '../ui/TavernView';
 import { FormationView } from '../ui/FormationView';
 import { HeroDetailView } from '../ui/HeroDetailView';
+import { ProfessionView } from '../ui/ProfessionView';
 import { WorkshopView } from '../ui/WorkshopView';
 import { ExpeditionView } from '../ui/ExpeditionView';
 import { BattleView } from '../ui/BattleView';
@@ -136,6 +137,7 @@ export class StandaloneApp {
         reg(ROUTE.tavern, TavernView);
         reg(ROUTE.formation, FormationView);
         reg(ROUTE.heroDetail, HeroDetailView);
+        reg(ROUTE.profession, ProfessionView);
         reg(ROUTE.workshop, WorkshopView);
         reg(ROUTE.expedition, ExpeditionView);
         reg(ROUTE.battle, BattleView);
@@ -163,6 +165,7 @@ export class StandaloneApp {
             openTavern: () => open(ROUTE.tavern),
             openFormation: () => open(ROUTE.formation),
             openHeroDetail: (params) => open(ROUTE.heroDetail, { ...this.pageParams(), ...params }),
+            openProfession: (params) => open(ROUTE.profession, { ...this.pageParams(), ...params }),
             openWorkshop: () => open(ROUTE.workshop),
             openExpedition: () => open(ROUTE.expedition),
             openSettings: () => open(ROUTE.settings),
@@ -206,7 +209,7 @@ export class StandaloneApp {
         }
 
         // 存档正常 → 城池；不可恢复 → 标题页（恢复引导）。重开时先关旧页面。
-        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.heroDetail, ROUTE.workshop,
+        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.heroDetail, ROUTE.profession, ROUTE.workshop,
             ROUTE.expedition, ROUTE.battle, ROUTE.tactics, ROUTE.recover, ROUTE.settings, ROUTE.title]) {
             if (uiManager.has(route) && uiManager.getOpened(route)) {
                 uiManager.close(route);

@@ -2,6 +2,7 @@ import { Label, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, make, Palette, rect } from '../../ui/Ui';
 import type { SkillTactic, TacticsRules } from '../domain';
+import { professionSkillIds } from '../domain/profession';
 
 /**
  * 战前战术面板（full 层）：逐技能设置自动释放规则。
@@ -50,6 +51,13 @@ export class TacticsView extends SgPage {
         const skills = [
             { id: row.basicSkillId, name: this.skillName(row.basicSkillId, '普攻'), basic: true, heal: false },
             { id: row.manualSkillId, name: this.skillName(row.manualSkillId, '手动技'), basic: false, heal: this.isHeal(row.manualSkillId) },
+            // 职业分支主动技：写「始终」后由引擎按条件释放，这就是战术面板的核心价值。
+            ...professionSkillIds(config, hero).map((id) => ({
+                id,
+                name: this.skillName(id, '职业技能'),
+                basic: false,
+                heal: this.isHeal(id),
+            })),
         ];
         for (const skill of skills) {
             const rule = rules[skill.id] ?? {};

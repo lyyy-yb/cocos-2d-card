@@ -44,6 +44,8 @@ export interface DomainHero {
 
 export interface DomainClass {
     id: string;
+    /** 显示名：六条职业树的基础职业名。 */
+    name: string;
     defaultSlot: 'front' | 'back';
 }
 
@@ -221,6 +223,8 @@ export interface DomainSkill {
     phase?: number;
     phaseTable?: BattlePhaseSpec[];
     charge?: BattleChargeSpec;
+    /** 被动技：装配时并入普攻效果，不占行动、不进技能列表。60 级分支被动用这个标记。 */
+    passive?: boolean;
 }
 
 export interface DomainBalance {
@@ -278,6 +282,27 @@ export const GRID_DEFAULTS = {
     baseActionIntervalTicks: 30,
 } as const;
 
+/** 职业分支的某一阶（30/60/90 级）。与 data.ProfessionStage 同形。 */
+export interface DomainProfessionStage {
+    rank: 1 | 2 | 3;
+    level: number;
+    skillId: string;
+    name: string;
+    desc: string;
+    cost: { silver?: number; wood?: number; iron?: number; blueprint?: number; essence?: number };
+    statBonus?: Partial<Record<'hp' | 'atk' | 'def' | 'spd', number>>;
+}
+
+/** 一条职业分支。30 级二选一，60/90 级沿分支进阶。 */
+export interface DomainProfession {
+    id: string;
+    name: string;
+    classId: string;
+    slot: 'front' | 'back';
+    stages: DomainProfessionStage[];
+    respecCost: { silver?: number; wood?: number; iron?: number; blueprint?: number; essence?: number };
+}
+
 /** 与 data.LoadedSgcityConfig 结构兼容，但反向依赖被门禁禁止，所以这里只声明所需形状。 */
 export interface DomainConfig {
     classes: DomainClass[];
@@ -290,5 +315,6 @@ export interface DomainConfig {
     enemies: DomainEnemy[];
     progression: DomainProgression[];
     skills: DomainSkill[];
+    professions: DomainProfession[];
     balance: DomainBalance;
 }

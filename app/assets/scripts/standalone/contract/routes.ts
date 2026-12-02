@@ -9,6 +9,7 @@ export const ROUTE = {
     tavern: 'tavern',
     formation: 'formation',
     heroDetail: 'heroDetail',
+    profession: 'profession',
     workshop: 'workshop',
     warehouse: 'warehouse',
     manor: 'manor',
@@ -39,6 +40,11 @@ export interface HeroDetailPageParams {
     heroUid: string;
 }
 
+/** 转职页参数：展示该武将的两条职业分支与每一阶的技能、费用与缺口。 */
+export interface ProfessionPageParams {
+    heroUid: string;
+}
+
 /**
  * 页面导航回调。编排器在打开页面时注入；页面只管调，不知道 uiManager 细节。
  */
@@ -57,6 +63,8 @@ export interface PageNav {
     openTactics(): void;
     /** 独立武将详情页：不再叠在编队/列表内容上。 */
     openHeroDetail(params: HeroDetailPageParams): void;
+    /** 转职页：两条分支对比与 30/60/90 级进阶。 */
+    openProfession(params: ProfessionPageParams): void;
     /** 以下入口在对应系统页实现后接线；未实现前城池不显示可点击入口。 */
     openWarehouse?(): void;
     openManor?(): void;

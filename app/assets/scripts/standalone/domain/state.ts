@@ -4,6 +4,7 @@ import type {
     TavernState, TowerState,
 } from './types';
 import { RESOURCE_KEYS } from './utils';
+import { professionStatBonus } from './profession';
 
 export const SAVE_VERSION = 4;
 export const SQUAD_IDS = ['squad-1', 'squad-2', 'squad-3'] as const;
@@ -318,9 +319,16 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
         def: row.base.def + row.growth.def * (hero.level - 1),
         spd: row.base.spd + row.growth.spd * (hero.level - 1),
     };
+    // 60 级分支被动给的属性加成（千分比）。未到 60 级时全为 0。
+    const profBonus = professionStatBonus(config, hero);
     const progression = config.progression.slice().sort((a, b) => a.level - b.level);
     const bonus = progression.slice(0, hero.promotion).reduce((sum, p) => sum + p.statBonusPermille, 0);
     for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * (1000 + bonus) / 1000);
+    // 分支被动加成：与进阶加成叠加，不覆盖。
+    for (const key of ['hp', 'atk', 'def', 'spd'] as const) {
+        if (profBonus[key] === 0) continue;
+        result[key] = Math.floor(result[key] * (1000 + profBonus[key]) / 1000);
+    }
     const armorSlots = ['armor', 'helmet', 'leggings', 'boots'];
     const setCounts: Record<string, number> = {};
     for (const itemUid of Object.values(hero.equipment)) {

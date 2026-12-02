@@ -1,4 +1,4 @@
-import type { BattleInit, BattleSkillRule, BattleSkillSpec, BattleTactics, BattleUnitSpec } from '../contract/battle';
+import type { BattleEffectSpec, BattleInit, BattleSkillRule, BattleSkillSpec, BattleTactics, BattleUnitSpec } from '../contract/battle';
 import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
 import { buildGrid } from './grid';
@@ -49,6 +49,35 @@ function tacticsOf(hero: HeroState, basicSkillId: string): BattleTactics | undef
     return out;
 }
 
+/**
+ * 职业分支技能：30/90 级是手动主动技（进技能列表，可排队、可在战术面板写「始终释放」）；
+ * 60 级是分支被动，效果并入普攻——它描述的是「攻击时」发生的事，不该占一次行动。
+ */
+function professionSkills(
+    config: DomainConfig,
+    hero: HeroState,
+): { active: BattleSkillSpec[]; passive: BattleEffectSpec[] } {
+    const active: BattleSkillSpec[] = [];
+    const passive: BattleEffectSpec[] = [];
+    const rank = hero.professionRank ?? 0;
+    if (!hero.branchId || rank === 0) return { active, passive };
+    const branch = config.professions.find((p) => p.id === hero.branchId);
+    if (!branch) return { active, passive };
+    for (const stage of branch.stages) {
+        if (stage.rank > rank) continue;
+        const row = config.skills.find((s) => s.id === stage.skillId);
+        if (!row) continue;
+        if (row.passive) {
+            passive.push(...row.effects);
+            continue;
+        }
+        const spec = clone<BattleSkillSpec>(row);
+        delete (spec as unknown as { passive?: boolean }).passive;
+        active.push(spec);
+    }
+    return { active, passive };
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     const expedition = state.expedition;
     if (!expedition || !expedition.pendingNodeId || !expedition.pendingSettlementKey) return null;
@@ -78,7 +107,13 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             name: row.name,
             art: row.artId,
             stats: heroStats(state, config, hero),
-            skills: [skill(config, row.basicSkillId), skill(config, row.manualSkillId)],
+            // 职业技能：普攻带上 60 级分支被动，技能列表带上 30/90 级分支主动技。
+            ...(() => {
+                const prof = professionSkills(config, hero);
+                const basic = skill(config, row.basicSkillId);
+                if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
+                return { skills: [basic, skill(config, row.manualSkillId), ...prof.active] };
+            })(),
             // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),

@@ -519,10 +519,50 @@ export interface GameSession {
     completeQuest(questId: string): Result<boolean>;
     claimQuest(questId: string): Result<{ id: string; reward: import('./config').ResourceBag }>;
     discoverCollection(kind: 'hero' | 'skill' | 'equipment' | 'enemy' | 'map', entryId: string): Result<boolean>;
+    /** v4 profession tree: preview both branches, every stage, cost and gap. */
+    previewProfession(heroUid: string): ProfessionPreview | null;
+    /** Level 30 branch choice: atomic cost and save. */
+    changeProfession(heroUid: string, branchId: string): Result<HeroState>;
+    /** Level 60/90 advance along the current branch. */
+    advanceProfession(heroUid: string): Result<HeroState>;
+    /** Respec: keep level, exp, aptitude and equipment, switch branch. */
+    respecProfession(heroUid: string, branchId: string): Result<HeroState>;
     costOf(kind: 'building' | 'recruit' | 'forge' | 'enhance' | 'promote', id: string): Result<CostView>;
 }
 
 /** 武将详情完整视图模型：详情独立成页，不叠在列表上。 */
+export interface ProfessionStagePreview {
+    rank: 1 | 2 | 3;
+    level: number;
+    skillId: string;
+    skillName: string;
+    desc: string;
+    cost: { silver?: number; wood?: number; iron?: number; blueprint?: number; essence?: number };
+    statBonus?: Partial<Record<'hp' | 'atk' | 'def' | 'spd', number>>;
+    /** 等级与前置是否满足。 */
+    reachable: boolean;
+    /** 费用缺口：资源 id → 还差多少；essence 单独列。 */
+    missing: Record<string, number>;
+}
+
+export interface ProfessionBranchPreview {
+    id: string;
+    name: string;
+    slot: 'front' | 'back';
+    stages: ProfessionStagePreview[];
+}
+
+export interface ProfessionPreview {
+    heroUid: string;
+    professionId: string;
+    professionName: string;
+    currentRank: 0 | 1 | 2 | 3;
+    currentBranchId?: string;
+    level: number;
+    branches: ProfessionBranchPreview[];
+    respec: { cost: { silver?: number; essence?: number }; available: boolean; reason?: string };
+}
+
 export interface HeroDetailView {
     uid: string;
     heroId: string;
