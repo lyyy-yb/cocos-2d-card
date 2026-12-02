@@ -72,7 +72,7 @@ describe('M0 · v4 全量契约与三套编队', () => {
         expect(session.state.squads[0].slots[0]).toBe(benchUid);
         expect(session.state.squads[0].slots.slice(1)).toEqual(expectedRest);
         // 满编时不会自动踢掉任何在阵英雄：目标位原本的英雄被明确替换，其余不变。
-        expect(session.state.squads[0].slots.filter((u) => u === null)).toHaveLength(1);
+        expect(session.state.squads[0].slots.filter((u) => u === null)).toHaveLength(3);
     });
 
     it('交换、下阵、切换编队都原子落档，且 formation 始终等于活动方案', () => {

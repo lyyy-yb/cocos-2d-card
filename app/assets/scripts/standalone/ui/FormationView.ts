@@ -6,7 +6,7 @@ import type { SquadPreset } from '../domain';
 /**
  * 编队页（M0-2 / M0-3）：
  * - 三套完整方案可切换、重命名；
- * - 前排 3 + 后排 3（当前表 4 位时为前 2 + 后 2）；
+ * - 前排 3 + 后排 3 的 2×3 六位置布局，按当前方案槽位数渲染；
  * - 点位置进入选择：指定替换、交换、下阵三个明确动作，绝不自动替玩家换人；
  * - 详情走独立路由，不再把详情节点叠在本页内容上。
  */
@@ -27,7 +27,7 @@ export class FormationView extends SgPage {
         this.renderTabs(content, PAGE_TOP);
         const squad = state.squads.find((s) => s.id === this.squadId)!;
         this.renderSlots(content, squad, PAGE_TOP - 110);
-        this.renderActions(content, squad, PAGE_TOP - 110 - squad.slots.length * 104 - 20);
+        this.renderActions(content, squad, PAGE_TOP - 110 - 250);
     }
 
     private renderTabs(parent: Node, y: number): void {
@@ -58,18 +58,20 @@ export class FormationView extends SgPage {
         squad.slots.forEach((uid, slot) => {
             const hero = uid ? state.heroes[uid] : null;
             const isFront = slot < frontCount;
-            const row = rect(parent, 690, 88, this.selectedSlot === slot ? Palette.panelLight : Palette.panel, 0, y);
+            const column = isFront ? slot : slot - frontCount;
+            const x = -230 + column * 230;
+            const row = rect(parent, 220, 96, this.selectedSlot === slot ? Palette.panelLight : Palette.panel, x, y);
             this.skinNode(row, 'panel-main');
-            label(parent, `${isFront ? '前' : '后'}${isFront ? slot + 1 : slot - frontCount + 1}`, 24, Palette.dim, -310, y);
+            label(parent, `${isFront ? '前' : '后'}${column + 1}`, 22, Palette.dim, x - 82, y + 26);
             if (hero) {
-                label(parent, heroName(hero.heroId), 28, Palette.gold, -215, y + 14);
+                label(parent, heroName(hero.heroId), 25, Palette.gold, x, y + 14);
                 const classId = this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '';
-                label(parent, `Lv ${hero.level} · ${classId}`, 21, Palette.text, -215, y - 18);
-                const detailBtn = button(parent, '详情', 92, 46, 176, y, () => {
+                label(parent, `Lv ${hero.level} · ${classId}`, 19, Palette.text, x, y - 18);
+                const detailBtn = button(parent, '详情', 92, 42, x, y - 34, () => {
                     this.params.nav.openHeroDetail({ heroUid: hero.uid });
                 }, Palette.panelLight, 21);
                 this.skinNode(detailBtn, 'btn-normal');
-                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 46, 272, y, () => {
+                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 42, x + 62, y - 34, () => {
                     if (this.swapFrom !== null && this.swapFrom !== slot) {
                         const r = this.params.session.swapFormationSlots(squad.id, this.swapFrom, slot);
                         this.failToast(r, '交换');
@@ -85,8 +87,8 @@ export class FormationView extends SgPage {
                 }, Palette.panelLight, 21);
                 this.skinNode(replaceBtn, 'btn-normal');
             } else {
-                label(parent, '空位', 26, Palette.dim, -215, y);
-                const pickBtn = button(parent, '上阵', 110, 46, 250, y, () => {
+                label(parent, '空位', 24, Palette.dim, x, y);
+                const pickBtn = button(parent, '上阵', 100, 42, x, y - 34, () => {
                     this.selectedSlot = slot;
                     this.swapFrom = null;
                     this.picking = true;
@@ -94,7 +96,7 @@ export class FormationView extends SgPage {
                 }, Palette.panelLight, 21);
                 this.skinNode(pickBtn, 'btn-normal');
             }
-            y -= 100;
+            if (column === 2) y -= 112;
         });
 
         if (this.picking && this.selectedSlot !== null) {

@@ -91,7 +91,8 @@ describe('sg1c-3 原子命令与编队', () => {
         const result = session.autoFormation();
         expect(result.ok).toBe(true);
         expect(session.state.formation.length).toBe(config.balance.maxFormation);
-        expect(new Set(session.state.formation).size).toBe(session.state.formation.length);
+        expect(new Set(session.state.formation.filter((u): u is string => u !== null)).size)
+            .toBe(session.state.formation.filter((u): u is string => u !== null).length);
     });
 
     it('保存失败时内存状态不变', () => {
@@ -126,7 +127,7 @@ describe('sg1c-3 探索、战斗与幂等', () => {
         expect(advanced.ok).toBe(true);
         if (!advanced.ok || !advanced.value.settlementKey) throw new Error('首节点应进入战斗');
         const init = session.nodeBattle();
-        expect(init?.allies.length).toBe(config.balance.maxFormation);
+        expect(init?.allies.length).toBe(session.state.formation.filter((uid): uid is string => uid !== null).length);
         expect(init?.enemies.length).toBeGreaterThan(0);
         expectFailureUnchanged(session.settleBattle('forged-key', summary(), []), structuredClone(session.state), session);
         const first = session.settleBattle(advanced.value.settlementKey, summary(), []);
@@ -260,7 +261,8 @@ describe('sg1c-3 恢复路径与长序列', () => {
                 }
             }
             for (const value of Object.values(session.state.resources)) expect(value).toBeGreaterThanOrEqual(0);
-            expect(new Set(session.state.formation).size).toBe(session.state.formation.length);
+            expect(new Set(session.state.formation.filter((u): u is string => u !== null)).size)
+            .toBe(session.state.formation.filter((u): u is string => u !== null).length);
             expect(session.state.formation.length).toBe(config.balance.maxFormation);
         }
         expect(session.state.expedition || Object.keys(session.state.settlements).length).toBeTruthy();

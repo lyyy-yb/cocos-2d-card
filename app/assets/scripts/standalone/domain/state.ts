@@ -196,7 +196,8 @@ export function validateGameState(value: unknown): value is GameState {
 export function validateStateReferences(state: GameState, config: DomainConfig): string | null {
     const heroIds = new Set(config.heroes.map((h) => h.id));
     const itemIds = new Set(config.equipment.map((e) => e.id));
-    if (state.formation.length !== config.balance.maxFormation) return 'formation.length';
+    // 六位置是 P2 新口径；旧四位置档由存档引擎补齐后再交给领域层校验。
+    if (state.formation.length < 4 || state.formation.length > config.balance.maxFormation) return 'formation.length';
     for (const building of config.buildings) {
         const level = state.buildings[building.id];
         if (!Number.isInteger(level) || level < 1 || level > building.levels.length) return `buildings.${building.id}`;

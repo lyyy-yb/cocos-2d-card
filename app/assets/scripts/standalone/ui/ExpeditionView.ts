@@ -98,7 +98,10 @@ export class ExpeditionView extends SgPage {
             }
             y -= 170;
         }
-        label(content, '出征把食物换成粮草；撤退保留已入仓奖励，未完成的战斗不结算。', 21, Palette.dim, 0, y - 10);
+        const deployed = state.formation.filter((uid): uid is string => uid !== null).length;
+        const risk = deployed < 4 ? ` · 当前 ${deployed}/6 人，缺 ${4 - deployed} 人建议先补员` : '';
+        label(content, `出征把食物换成粮草；撤退保留已入仓奖励，未完成的战斗不结算。${risk}`,
+            21, deployed < 4 ? Palette.accent : Palette.dim, 0, y - 10);
     }
 
     /** M4 网格远征整页：紧凑 HUD + 目标 + 大格子视窗 + 底部动作。 */

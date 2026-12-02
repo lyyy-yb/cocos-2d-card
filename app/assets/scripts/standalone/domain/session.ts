@@ -743,8 +743,8 @@ export function createSession(deps: SessionDeps): GameSession {
         autoFormation() {
             // 健康优先、战力其次。两条约束必须同时成立：
             // 1）重伤英雄不能出战，所以健康替补要顶上来——否则一场败仗之后编队里留着的全是伤兵；
-            // 2）出征要求 4 人满编，所以不能因为「没有健康英雄」就把位置空着——
-            //    那会让 startExpedition 先报 FORMATION_INCOMPLETE，盖住真正的 EXPEDITION_INJURED 原因。
+            // 2）出征至少 1 人，所以不能因为「没有健康英雄」就把位置空着——
+            //    那会让 startExpedition 先报 FORMATION_EMPTY，盖住真正的 EXPEDITION_INJURED 原因。
             // 因此重伤英雄仍可占位，但排序永远排在健康英雄之后。
             const ranked = Object.values(current.heroes)
                 .slice()
@@ -766,7 +766,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     if (index >= 0) slots[index] = hero.uid;
                 }
             };
-            // 前排 3 + 后排 3（当前表 4 人时为 2 + 2），按 maxFormation 动态计算。
+            // 基线固定前排 3 + 后排 3；maxFormation 只影响可用位置数。
             const frontCount = Math.min(3, Math.ceil(config.balance.maxFormation / 2));
             const frontIndexes = Array.from({ length: frontCount }, (_, i) => i);
             const backIndexes = Array.from({ length: config.balance.maxFormation - frontCount }, (_, i) => frontCount + i);
@@ -907,7 +907,10 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!map) return fail('UNKNOWN_ID', '地图不存在');
             if (!current.maps[mapId]?.unlocked) return fail('MAP_LOCKED', '地图尚未解锁');
             if (current.expedition) return fail('EXPEDITION_ACTIVE', '已有进行中的探索');
-            if (current.formation.some((uid) => uid === null)) return fail('FORMATION_INCOMPLETE', '探索要求 4 人满编');
+            const deployed = current.formation.filter((uid): uid is string => uid !== null);
+            if (deployed.length === 0) return fail('FORMATION_EMPTY', '至少安排 1 名武将才能出征');
+            // 基线允许 1～6 人出征：空位是风险提示，不是硬阻断。
+            // 出征准备页负责把「当前 X/6 人、空位风险」明确写给玩家。
             // sg4c-3：重伤英雄不能出战；只有队伍里一个健康英雄都没有时才拒绝出征。
             // 部分重伤时允许带健康成员出征（玩家应用替补把重伤位换下，但这不阻塞核心循环）。
             const anyHealthy = current.formation.some((uid) => uid && (current.heroes[uid].injured || 0) === 0);

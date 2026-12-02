@@ -113,7 +113,7 @@ describe('集成 · 技能装配把整份技能交给引擎', () => {
         asLinearExpedition(world);
         expectOk(world.session.advanceNode(), '推进');
         const init = world.session.nodeBattle()!;
-        expect(init.allies).toHaveLength(config.balance.maxFormation);
+        expect(init.allies).toHaveLength(world.session.state.formation.filter((uid): uid is string => uid !== null).length);
         const run = battleEngine.simulate(init);
         expect(['win', 'lose', 'timeout']).toContain(run.summary.outcome);
     });
