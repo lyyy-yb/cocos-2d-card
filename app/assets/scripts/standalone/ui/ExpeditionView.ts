@@ -2,6 +2,8 @@ import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { GridCellView, PathPreview } from '../domain/types';
+import { buildGrid, cellKey } from '../domain/grid';
+import type { GameSession } from '../domain/types';
 
 /**
  * 视窗规格（地下城堡2式）：整张地图铺满内容区。
@@ -206,7 +208,7 @@ export class ExpeditionView extends SgPage {
                 const r = this.params.session.moveTo(x, y);
                 if (!r.ok) this.notice = r.message;
                 else if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}` });
+                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindAt(x, y, session) });
                     return;
                 }
                 this.render();
@@ -242,7 +244,7 @@ export class ExpeditionView extends SgPage {
             else {
                 this.notice = '';
                 if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}` });
+                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindAt(x, y, session) });
                     return;
                 }
             }
@@ -289,7 +291,7 @@ export class ExpeditionView extends SgPage {
                     this.previewResult = null;
                     if (!r.ok) this.notice = r.message;
                     else if (r.ok && r.value.settlementKey) {
-                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: '远征路径' });
+                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: '远征路径', kind: battleKindAt(this.previewTarget!.x, this.previewTarget!.y, session) });
                         return;
                     }
                     this.render();
@@ -316,7 +318,7 @@ export class ExpeditionView extends SgPage {
                 label(panel, '遭遇战斗', 26, Palette.gold, 0, 66);
                 label(panel, cellKeyNow ? `${cellKeyNow} · 打赢才能继续前进` : '打赢才能继续前进', 21, Palette.dim, 0, 26);
                 this.skinNode(button(panel, '进入战斗', 280, 56, 0, -38, () => {
-                    this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: '远征遭遇' });
+                    this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: '远征遭遇', kind: battleKindFromPending(this.params.session) });
                 }, Palette.accent, 26), 'btn-primary');
             } else if (pendingEvent) {
                 const event = config.events.find((e) => e.id === expedition.pendingEventId)!;
@@ -388,7 +390,7 @@ export class ExpeditionView extends SgPage {
             y -= 70;
             const enterBattle = button(content, '进入战斗', 640, 76, 0, y, () => {
                 this.params.audio.sfx('click');
-                this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: map.name });
+                this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: map.name, kind: battleKindFromPending(this.params.session) });
             }, Palette.accent, 32);
             this.skinNode(enterBattle, 'btn-primary');
         } else if (expedition.pendingEventId) {
@@ -419,7 +421,7 @@ export class ExpeditionView extends SgPage {
                     const r = session.advanceNode();
                     this.params.audio.sfx('click');
                     if (r.ok && r.value.settlementKey) {
-                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: map.name });
+                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: map.name, kind: battleKindAt(r.value.x, r.value.y, session) });
                         return;
                     }
                     this.failToast(r, '前进');
@@ -505,6 +507,38 @@ function lockText(unlock: { bossMapId?: string; buildingId?: string; buildingLev
 function nodeLabel(enemyIds: string[], config: import('../domain').DomainConfig): string {
     return enemyIds.map((id) => config.enemies.find((e) => e.id === id)?.name ?? id).join('、');
 }
+
+/** P4-5：把格子/节点类型交给战斗页，决定普通快速返回与 Boss 诊断。 */
+function battleKindAt(x: number, y: number, session: GameSession): 'battle' | 'elite' | 'boss' {
+    const exp = session.state.expedition;
+    if (!exp) return 'battle';
+    const map = session.config.maps.find((m) => m.id === exp.mapId);
+    if (!map) return 'battle';
+    const cell = buildGrid(map, exp.seed).get(cellKey(x, y));
+    return battleKindOf(cell?.type, cell?.nodeId, map.id, session.config);
+}
+
+function battleKindFromPending(session: GameSession): 'battle' | 'elite' | 'boss' {
+    const exp = session.state.expedition;
+    if (!exp) return 'battle';
+    const map = session.config.maps.find((m) => m.id === exp.mapId);
+    if (!map) return 'battle';
+    const node = map.nodes.find((n) => n.id === exp.pendingNodeId);
+    if (node && node.kind === 'boss') return 'boss';
+    if (node && node.kind === 'elite') return 'elite';
+    const cell = exp.pendingGridCell ? buildGrid(map, exp.seed).get(exp.pendingGridCell) : undefined;
+    return battleKindOf(cell?.type, cell?.nodeId, exp.mapId, session.config);
+}
+
+/** 手工格与扰动格都可能有 nodeId；以节点 kind 为最高权威。 */
+function battleKindOf(cellType: string | undefined, nodeId: string | undefined, mapId: string,
+                     config: import('../domain').DomainConfig): 'battle' | 'elite' | 'boss' {
+    const node = config.maps.find((m) => m.id === mapId)?.nodes.find((n) => n.id === nodeId);
+    if (node?.kind === 'boss' || node?.kind === 'elite') return node.kind;
+    if (cellType === 'boss') return 'boss';
+    return cellType === 'elite' ? 'elite' : 'battle';
+}
+
 
 /** 单行文本截断，避免长提示溢出视窗边界。 */
 function clip(text: string, max: number): string {

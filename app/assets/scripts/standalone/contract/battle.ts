@@ -464,6 +464,17 @@ export interface BattleCommand {
     uid: string;
     skillId: string;
     targetUids?: string[];
+    /**
+     * P4-1：战中逐人技能控制。true = 按战术规则自动放技能，false = 只有玩家排队才放。
+     * 只影响主动技的选择；普攻照常按行动条执行。已开始的动作不回滚。
+     * 不写存档：仅本场有效，切换编队不会受影响。
+     */
+    auto?: boolean;
+    /**
+     * P4-3：带打断效果的手动技可插入即时打断，消耗该单位本次行动并重新计时。
+     * 只在目标正在蓄力、技能确实带 interruptCharge 时生效，否则按正常指令处理。
+     */
+    immediate?: boolean;
 }
 
 export interface TimedCommand extends BattleCommand {
@@ -558,6 +569,18 @@ export interface BattleUnitView {
      * 没有排队为 null；不在 manualQueue 模式下不写这个字段。
      */
     queuedSkillId?: string | null;
+    /** P4-1：本场技能控制状态。true = 自动技，false = 手动接管；缺省按自动。 */
+    manualOverride?: boolean;
+    /**
+     * P4-3：正在蓄力的技能快照。倒计时由 releaseTick 与 view.tick 推出，
+     * 播放层不必自己维护事件计时器。
+     */
+    charge?: {
+        skillId: string;
+        skillName: string;
+        remainingTicks: number;
+        releaseTick: number;
+    } | null;
 }
 
 /** 当前快照，HUD 每帧读。 */
@@ -589,6 +612,8 @@ export type BattleEventType =
     | 'phase'
     /** 指令被拒绝 */
     | 'rejected'
+    /** P4-1：本场逐人技能控制切换（不进校验和，只供界面反馈） */
+    | 'autoMode'
     | 'end';
 
 export type CommandRejection =
@@ -601,7 +626,9 @@ export type CommandRejection =
     | 'energy'
     | 'cooldown'
     | 'target'
-    /** 该技能已经排队，等待下次行动（仅 manualQueue 模式） */
+    /** 非 Boss 蓄力窗口，或技能没有打断效果 */
+    | 'no-charge'
+    /** 技能已经排队，等待下次行动（仅 manualQueue 模式） */
     | 'queued';
 
 /** 事件 data 的内部结构。字段与语义见 doc/contracts/sgcity-battle.md 第 8 节。 */
@@ -759,6 +786,12 @@ export interface BattleRejectedEventData {
     reason: CommandRejection;
 }
 
+/** P4-1：本场自动/手动切换的事件数据。只做反馈，不参与结算与校验和。 */
+export interface BattleAutoModeEventData {
+    uid: string;
+    auto: boolean;
+}
+
 export interface BattleEndEventData {
     outcome: BattleOutcome;
     ticks: number;
@@ -784,6 +817,7 @@ export type BattleEventData =
     | BattleChargeReleaseEventData
     | BattlePhaseEventData
     | BattleRejectedEventData
+    | BattleAutoModeEventData
     | BattleEndEventData;
 
 /** 播放层只读。data 的结构由战斗线定稿，见 doc/contracts/sgcity-battle.md 第 8 节。 */
@@ -805,6 +839,11 @@ export interface BattleSession {
     advance(ticks: number): BattleEvent[];
     /** 手动释放技能。被拒绝时不改变任何战斗状态。 */
     command(cmd: BattleCommand): CommandResult;
+    /**
+     * P4-4：按已记录的指令时间线做同一确定性模拟，直接推进到结束。
+     * 跳过只省过程，不省奖励、重伤、首通或失败诊断；返回摘要供常规结算。
+     */
+    skip(commands?: readonly TimedCommand[]): BattleSummary;
     /** 当前快照。返回新对象，改它不影响战斗。 */
     view(): BattleView;
 }

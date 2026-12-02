@@ -35,6 +35,8 @@ export interface BattlePageParams {
     source?: 'expedition' | 'tower';
     /** 塔层号；source='tower' 时用于战后返回。 */
     floor?: number;
+    /** 战斗类型；缺省普通战。用于战后返回的节奏与 Boss 诊断。 */
+    kind?: 'battle' | 'elite' | 'boss';
 }
 
 /** 武将详情页参数：从任意来源打开，返回时由 UIManager 回到来源页。 */

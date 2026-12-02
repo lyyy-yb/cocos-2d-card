@@ -114,6 +114,10 @@ function battleDecided(rt: BattleRuntime): boolean {
 
 /** 结算一条手动指令。被拒时不改变任何战斗状态。 */
 export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandResult {
+    // P4-1：逐人自动/手动切换是界面状态，不写存档、不改伤害结算。
+    if (cmd.auto !== undefined) {
+        return setAutoMode(rt, cmd.uid, cmd.auto);
+    }
     // A9：胜负已定就不再接受指令
     if (rt.over || battleDecided(rt)) {
         return { ok: false, reason: 'over' };
@@ -144,6 +148,23 @@ export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandRe
         return rejectCommand(rt, cmd.uid, cmd.skillId, 'cooldown');
     }
     const explicit = cmd.targetUids && cmd.targetUids.length > 0 ? dedupeUids(cmd.targetUids) : null;
+    if (cmd.immediate) {
+        const interruptTargets = explicit
+            ? explicit.map((uid) => rt.byUid.get(uid)).filter((t): t is UnitRuntime => !!t && t.alive)
+            : [];
+        for (const target of interruptTargets) {
+            if (!target.charge || target.side === unit.side) {
+                return rejectCommand(rt, cmd.uid, cmd.skillId, 'no-charge');
+            }
+        }
+        if (hasInterruptEffect(skill) && interruptTargets.some((t) => t.charge !== null)) {
+            immediateInterrupt(rt, unit, skill, interruptTargets);
+            return { ok: true };
+        }
+        if (hasInterruptEffect(skill)) {
+            return rejectCommand(rt, cmd.uid, cmd.skillId, 'no-charge');
+        }
+    }
     if (explicit) {
         const enemyFacing = hasEnemyEffect(skill);
         for (const uid of explicit) {
@@ -294,6 +315,51 @@ function hasInterruptEffect(skill: BattleSkillSpec): boolean {
         }
     }
     return false;
+}
+
+/** P4-1：战中切换单个单位的技能控制（只本场有效，不写存档、不进校验和）。 */
+function setAutoMode(rt: BattleRuntime, uid: string, auto: boolean): CommandResult {
+    if (rt.over || battleDecided(rt)) {
+        return { ok: false, reason: 'over' };
+    }
+    const unit = rt.byUid.get(uid);
+    if (!unit || unit.side !== 'ally') {
+        return { ok: false, reason: 'unknown-unit' };
+    }
+    if (!unit.alive || unit.downed) {
+        return { ok: false, reason: 'dead' };
+    }
+    unit.autoOverride = auto;
+    pushEvent(rt, 'autoMode', { uid, auto });
+    return { ok: true };
+}
+
+/**
+ * P4-3：带打断标签的技能在蓄力窗口内可插队即时释放。
+ * 消耗该单位本次行动并重新计时；不占用队列，避免排队等到下次行动才打断。
+ */
+function immediateInterrupt(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec, explicit: UnitRuntime[]): boolean {
+    if (!hasInterruptEffect(skill)) {
+        return false;
+    }
+    const charging = explicit.length > 0
+        ? explicit.filter((target) => target.alive && target.charge !== null)
+        : rt.enemies.filter((target) => target.alive && target.charge !== null);
+    if (charging.length === 0) {
+        return false;
+    }
+    const cadence = basicAttackSkill(unit);
+    unit.nextActionTick = rt.tick + effectiveInterval(cadence, unit, rt.baseActionInterval, rt.maxTicks);
+    unit.delayedTicks = 0;
+    unit.actions += 1;
+    spendEnergy(rt, unit, skill.energyCost ?? 0);
+    if (skill.cooldownTicks && skill.cooldownTicks > 0) {
+        unit.cooldowns[skill.id] = rt.tick + skill.cooldownTicks;
+    }
+    pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: true });
+    updateFocus(rt, unit, charging);
+    applyEffects(rt, unit, skill.effects, charging, skill.id, createEffectContext());
+    return true;
 }
 
 /** 攻击目标偏好到目标规则的映射。规则值由战斗线定稿，领域层只传偏好。 */
@@ -459,10 +525,14 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
         }
     }
 
-    const chosen = unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit);
-    if (chosen) {
-        castAutoSkill(rt, unit, chosen);
-        return;
+    // P4-1：战中逐人切到手动后，主动技不再自动释放；普攻与读条照常，不取消已开始动作。
+    const manualOnly = unit.side === 'ally' && unit.autoOverride === false;
+    if (!manualOnly) {
+        const chosen = unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit);
+        if (chosen) {
+            castAutoSkill(rt, unit, chosen);
+            return;
+        }
     }
     if (!cadence) {
         return;
@@ -755,6 +825,7 @@ function buildView(rt: BattleRuntime): BattleView {
             maxHp: unit.maxHp,
             energy: unit.energy,
             alive: unit.alive,
+            downed: rt.lethalRule === 'downed' ? unit.downed : undefined,
             states: labels,
             cooldowns: buildCooldowns(rt, unit),
             // 三个读数只在 view 里出现，不进结算。UI 直接显示，不得另算一套（计划 §3.4）
@@ -762,13 +833,20 @@ function buildView(rt: BattleRuntime): BattleView {
             attacksPerSecondPermille: Math.floor((1000 * rt.tickRate) / interval),
             powerSpeedRatioPermille: Math.floor((unit.baseAtk * 1000) / spd),
         });
-        // 重伤态只在开启重伤模式时出现；death 模式的 view 与旧版逐位一致
-        if (rt.lethalRule === 'downed') {
-            units[units.length - 1].downed = unit.downed;
-        }
-        // 排队状态同理：只在排队模式下写，避免给旧消费方多出一个没有意义的 null 字段
+        // 排队状态只在排队模式下写，避免给旧消费方多出一个没有意义的 null 字段
         if (rt.manualQueue) {
             units[units.length - 1].queuedSkillId = unit.queued ? unit.queued.skillId : null;
+        }
+        // P4-1/P4-3：逐人控制与蓄力倒计时都从权威运行时读，UI 不另算一套。
+        units[units.length - 1].manualOverride = unit.autoOverride === null ? undefined : !unit.autoOverride;
+        if (unit.charge) {
+            const chargeSkill = findSkill(unit, unit.charge.skillId);
+            units[units.length - 1].charge = {
+                skillId: unit.charge.skillId,
+                skillName: chargeSkill?.name ?? unit.charge.skillId,
+                remainingTicks: Math.max(0, unit.charge.remaining),
+                releaseTick: unit.charge.releaseTick,
+            };
         }
     }
     return { tick: rt.tick, over: rt.over, units };
@@ -814,6 +892,31 @@ export class BattleSessionImpl {
 
     command(cmd: BattleCommand): CommandResult {
         return resolveCommand(this.rt, cmd);
+    }
+
+    skip(commands?: readonly TimedCommand[]): BattleSummary {
+        if (!this.rt.over) {
+            const byTick = new Map<number, TimedCommand[]>();
+            for (const cmd of commands ?? NO_COMMANDS) {
+                const list = byTick.get(cmd.tick);
+                if (list) {
+                    list.push(cmd);
+                } else {
+                    byTick.set(cmd.tick, [cmd]);
+                }
+            }
+            while (!this.rt.over) {
+                const list = byTick.get(this.rt.tick) ?? NO_COMMANDS;
+                stepTick(this.rt, list);
+                this.rt.tick++;
+            }
+        }
+        this.rt.returnedUpTo = this.rt.events.length;
+        if (this.rt.summary) {
+            return { ...this.rt.summary };
+        }
+        forceTimeout(this.rt);
+        return this.rt.summary!;
     }
 
     view(): BattleView {

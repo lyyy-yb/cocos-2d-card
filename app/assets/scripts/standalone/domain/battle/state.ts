@@ -131,6 +131,8 @@ export interface UnitRuntime {
     ailmentResisted: number;
     /** 已排队的手动技（manualQueue 模式）。没有排队为 null */
     queued: QueuedSkill | null;
+    /** P4-1：本场技能控制覆盖。null 表示按战前编队默认（自动） */
+    autoOverride: boolean | null;
     shield: number;
     shieldExpireTick: number;
     states: RuntimeState[];
@@ -244,6 +246,7 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         ailmentApplied: 0,
         ailmentResisted: 0,
         queued: null,
+        autoOverride: null,
         tactics: spec.tactics ?? null,
         resist: spec.resist ?? {},
         shield: 0,

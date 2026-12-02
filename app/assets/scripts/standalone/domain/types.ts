@@ -523,6 +523,8 @@ export type RecruitCandidateResult =
 
 export interface GameSession {
     readonly state: Readonly<GameState>;
+    /** 当前配置表（只读）：页面只用它查名字/布局，不改规则。 */
+    readonly config: DomainConfig;
     /** 创建会话时的存档来源，创建后不变。 */
     readonly loadInfo: Readonly<SessionLoadInfo>;
     subscribe(listener: (state: Readonly<GameState>) => void): () => void;

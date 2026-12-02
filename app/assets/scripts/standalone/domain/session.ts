@@ -545,6 +545,7 @@ export function createSession(deps: SessionDeps): GameSession {
 
     return {
         get state() { return current; },
+        config,
         loadInfo,
         subscribe(listener) {
             listeners.add(listener);
