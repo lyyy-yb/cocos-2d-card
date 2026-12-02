@@ -134,6 +134,8 @@ export interface TowerFloorRun {
     hpPermilleByHero: Record<string, number>;
     energyByHero: Record<string, number>;
     cooldownsByHero: Record<string, Record<string, number>>;
+    /** 本层出战快照：战斗开始后外部改编队不影响本层后续遭遇。 */
+    formation: Array<string | null>;
     /** P5：当前待结算的塔战格键（同时作为独立 settlementKey）。 */
     pendingCell?: string;
     startedAt: number;
@@ -510,10 +512,12 @@ export interface TowerView {
     lastFailedFloor: number | null;
     nextMilestone: number;
     nextMilestoneText: string;
+    playGuideText: string;
     floors: Array<{
         floor: number;
         kind: 'normal' | 'elite' | 'boss';
         available: boolean;
+        configured: boolean;
         cleared: boolean;
         chestTaken: boolean;
         sweepable: boolean;

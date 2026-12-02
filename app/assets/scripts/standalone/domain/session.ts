@@ -73,6 +73,7 @@ import {
 } from './utils';
 import {
     createTowerRun,
+    floorKind,
     isTowerUnlocked,
     towerCellAt,
     towerFloorView,
@@ -2212,6 +2213,8 @@ export function createSession(deps: SessionDeps): GameSession {
         },
         startTowerFloor(floor?: number) {
             if (!isTowerUnlocked(current, config)) return fail('TOWER_LOCKED', '击败涿郡近郊·张角后开放');
+            const invalidSlot = validateSlots(current.formation);
+            if (invalidSlot && !invalidSlot.ok) return invalidSlot;
             const target = floor ?? current.tower.resumeFloor;
             if (!Number.isInteger(target) || target < 1 || target > config.towerConfig.maxFloor) {
                 return fail('INVALID_ARGUMENT', '楼层不存在');
@@ -2221,14 +2224,17 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             if (target > current.tower.maxUnlocked) return fail('TOWER_LOCKED', '该层尚未解锁');
             if (current.tower.floorRun && current.tower.floorRun.floor === target && !current.tower.floorRun.pendingCell) {
-            const view = towerFloorView(current, config);
-            if (view) {
-                const next = clone<GameState>(current);
-                next.tower.pendingSettlementKey = null;
-                return committed(next, view);
+                const view = towerFloorView(current, config);
+                if (view) {
+                    const next = clone<GameState>(current);
+                    next.tower.pendingSettlementKey = null;
+                    if (!Array.isArray(next.tower.floorRun?.formation)) {
+                        next.tower.floorRun!.formation = current.formation.slice();
+                    }
+                    return committed(next, view);
+                }
             }
-            }
-            const run = createTowerRun(config, target, now());
+            const run = createTowerRun(config, target, now(), current.formation);
             if (!run) return fail('TOWER_FLOOR_UNAVAILABLE', '该层布局不存在');
             const next = clone<GameState>(current);
             next.tower.floorRun = run;
@@ -2336,6 +2342,16 @@ export function createSession(deps: SessionDeps): GameSession {
                 cursor += 1;
             }
             next.tower.sweepCursor = continuous && reason === 'next-uncleared' ? cursor : null;
+            if (reason === 'next-uncleared' && continuous) {
+                const invalidSlot = validateSlots(current.formation);
+                if (invalidSlot && !invalidSlot.ok) return invalidSlot;
+                const run = createTowerRun(config, cursor, now(), current.formation);
+                if (run) {
+                    next.tower.floorRun = run;
+                    next.tower.pendingSettlementKey = null;
+                    next.tower.resumeFloor = cursor;
+                }
+            }
             const result = committed(next, {
                 floors, stoppedAt: cursor, reason, chestReplenished,
             });
@@ -2368,6 +2384,24 @@ export function createSession(deps: SessionDeps): GameSession {
             const cellKeyNow = settlementKey.split(':')[2];
             const cleared = new Set(target.clearedCells);
             cleared.add(cellKeyNow);
+            const mechanismTags = new Set(current.tower.floors[target.floor]?.mechanismTags ?? []);
+            const foughtCell = towerCellAt(config, target, cellKeyNow);
+            if (foughtCell) {
+                if (foughtCell.type === 'boss' || floorKind(config, target.floor) === 'boss') mechanismTags.add('boss');
+                if (foughtCell.type === 'elite' || floorKind(config, target.floor) === 'elite') mechanismTags.add('elite');
+                if (foughtCell.enemyIds && foughtCell.enemyIds.length > 1) mechanismTags.add('multi-wave');
+            }
+            for (const key of Array.from(cleared)) {
+                if (key === cellKeyNow) continue;
+                const clearedCell = towerCellAt(config, target, key);
+                if (!clearedCell) continue;
+                if (clearedCell.type === 'battle') mechanismTags.add('battle');
+                if (clearedCell.type === 'elite' || clearedCell.type === 'boss') mechanismTags.add(clearedCell.type);
+            }
+            next.tower.floors[target.floor] = {
+                ...(next.tower.floors[target.floor] ?? { firstCleared: false, chestTaken: false }),
+                mechanismTags: Array.from(mechanismTags).sort(),
+            };
             target.clearedCells = Array.from(cleared);
             let firstClear = false;
             let unlockedNext: number | null = null;

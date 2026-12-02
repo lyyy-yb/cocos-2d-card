@@ -168,8 +168,10 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
     const allyEnergy = run.energyByHero || {};
     const allyCooldowns = run.cooldownsByHero || {};
     const allies: BattleUnitSpec[] = [];
-    for (let slot = 0; slot < state.formation.length; slot += 1) {
-        const uid = state.formation[slot];
+    const formation = run.formation && run.formation.length === state.formation.length
+        ? run.formation : state.formation;
+    for (let slot = 0; slot < formation.length; slot += 1) {
+        const uid = formation[slot];
         if (!uid) continue;
         const hero = state.heroes[uid];
         if (!hero) continue;

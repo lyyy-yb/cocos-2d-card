@@ -5,6 +5,7 @@ import type {
     EnemyRow,
     EquipmentRow,
     EventRow,
+    GridCell,
     HeroRow,
     LoadedSgcityConfig,
     MapRow,
@@ -603,6 +604,7 @@ function validateTowerGrid(table: string, rowId: string, floor: TowerFloorRow, e
     const cells = Array.isArray(grid.cells) ? grid.cells : [];
     let entry = 0;
     let gate = 0;
+    const cellsByKey = new Map<string, GridCell>();
     for (const cell of cells) {
         const at = `grid.cells[${seen.size}]`;
         intField(errors, table, rowId, `${at}.x`, cell.x);
@@ -616,11 +618,73 @@ function validateTowerGrid(table: string, rowId: string, floor: TowerFloorRow, e
         const key = `${cell.x},${cell.y}`;
         if (seen.has(key)) errors.push({ table, rowId, field: at, message: `格子坐标重复：${key}` });
         seen.add(key);
+        cellsByKey.set(key, cell);
         if (cell.type === 'entry') entry += 1;
         if (cell.type === 'gate') gate += 1;
     }
     if (entry !== 1) errors.push({ table, rowId, field: 'grid.cells', message: '塔层必须且只能有一个入口' });
     if (gate !== 1) errors.push({ table, rowId, field: 'grid.cells', message: '塔层必须且只能有一个登塔门' });
+    // 锁砖必须指向真实战斗格，且不能形成环；否则玩家会看到永远打不开的死局。
+    for (const cell of cells) {
+        if (!cell.lockedBy) continue;
+        const source = cellsByKey.get(`${cell.lockedBy.x},${cell.lockedBy.y}`);
+        if (!source || (source.type !== 'battle' && source.type !== 'elite' && source.type !== 'boss')) {
+            errors.push({ table, rowId, field: 'grid.cells.lockedBy', message: '锁砖必须指向真实战斗格' });
+            continue;
+        }
+        let cursor: GridCell | undefined = source;
+        const visited = new Set<string>();
+        while (cursor?.lockedBy) {
+            const key = `${cursor.x},${cursor.y}`;
+            if (visited.has(key)) {
+                errors.push({ table, rowId, field: 'grid.cells.lockedBy', message: '锁砖不能形成循环依赖' });
+                break;
+            }
+            visited.add(key);
+            cursor = cellsByKey.get(`${cursor.lockedBy.x},${cursor.lockedBy.y}`);
+        }
+    }
+    // 手工格之间可能隔着按种子生成的扰动格；连通性按发布时会实际生成的 7×9 图判定。
+    const entryCell = cells.find((cell) => cell.type === 'entry');
+    const gateCell = cells.find((cell) => cell.type === 'gate');
+    if (!entryCell || !gateCell) return;
+    const runtime = new Map<string, GridCell>();
+    for (let y = 0; y < grid.height; y += 1) {
+        for (let x = 0; x < grid.width; x += 1) {
+            const key = `${x},${y}`;
+            runtime.set(key, cellsByKey.get(key) ?? { x, y, type: 'empty', reward: {}, blueprintIds: [], exp: 0 });
+        }
+    }
+    const open = (cell: GridCell | undefined): boolean =>
+        !!cell && (!cell.lockedBy || (!!runtime.get(`${cell.lockedBy.x},${cell.lockedBy.y}`)
+            && ['battle', 'elite', 'boss'].indexOf(runtime.get(`${cell.lockedBy.x},${cell.lockedBy.y}`)!.type) >= 0));
+    const reachable = (from: GridCell, to: GridCell): boolean => {
+        if (!open(to)) return false;
+        const queue = [from];
+        const visited = new Set([`${from.x},${from.y}`]);
+        while (queue.length > 0) {
+            const cell = queue.shift()!;
+            if (cell.x === to.x && cell.y === to.y) return true;
+            for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+                const key = `${cell.x + dx},${cell.y + dy}`;
+                if (visited.has(key)) continue;
+                const next = runtime.get(key);
+                if (!open(next)) continue;
+                visited.add(key);
+                queue.push(next!);
+            }
+        }
+        return false;
+    };
+    if (!reachable(entryCell, gateCell)) {
+        errors.push({ table, rowId, field: 'grid.cells', message: '入口到登塔门不可达' });
+    }
+    for (const cell of cells) {
+        if (['battle', 'elite', 'boss', 'event', 'chest', 'hidden'].indexOf(cell.type) < 0) continue;
+        if (!reachable(entryCell, cell)) {
+            errors.push({ table, rowId, field: 'grid.cells', message: '关键目标格不可达' });
+        }
+    }
 }
 
 function validateTower(tables: SgcityTables, errors: ValidationError[], enemyIds: Set<string>, equipmentIds: Set<string>): void {

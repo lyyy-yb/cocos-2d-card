@@ -495,7 +495,9 @@ export class BattleView extends UIBase {
             ? this.sessionFacade!.settleTowerBattle(this.settlementKey, summary, this.timeline)
             : null;
         const score = settled.ok ? settled.value.score : undefined;
-        void settledTower;
+        if (settledTower && !settledTower.ok) {
+            uiManager.toast(`塔战结算失败：${settledTower.message}`);
+        }
 
         const node = make('over', this.root, 700, 420, 0, 100);
         this.overNode = node;
@@ -540,7 +542,20 @@ export class BattleView extends UIBase {
             this.nav!.back();
         }, Palette.accent, 26);
         this.skin.onto(next, 'btn-primary');
-        if (!win && this.battleKind === 'boss') {
+        if (!win && this.battleSource === 'tower') {
+            const entries: Array<[string, () => void]> = [
+                ['调整编队并续打', () => this.nav!.openFormation()],
+                ['调整战术', () => this.nav!.openTactics()],
+                ['调整装备', () => this.nav!.openWarehouse()],
+                ['返回塔页', () => this.nav!.back()],
+            ];
+            const gap = 168;
+            entries.forEach(([text, action], i) => {
+                const x = -((entries.length - 1) * gap) / 2 + i * gap;
+                const btn = button(node, text, 158, 54, x, -220, action, Palette.panelLight, 19);
+                this.skin.onto(btn, 'btn-normal');
+            });
+        } else if (!win && this.battleKind === 'boss') {
             const entries: Array<[string, () => void]> = [
                 ['换编队', () => this.nav!.openFormation()],
                 ['调整当前队', () => this.nav!.openTactics()],

@@ -69,6 +69,7 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
             floor,
             kind: floorKind(config, floor),
             available: unlocked && floor <= state.tower.maxUnlocked,
+            configured: !!towerFloorOf(config, floor),
             cleared: !!record?.firstCleared,
             chestTaken: !!record?.chestTaken,
             sweepable: !!record?.firstCleared,
@@ -89,11 +90,17 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
         lastFailedFloor: state.tower.lastFailedFloor,
         nextMilestone,
         nextMilestoneText: nextMilestone <= state.tower.maxCleared ? '已达最终层' : `下一红色套装里程碑：第 ${nextMilestone} 层`,
+        playGuideText: '每层 7×9 翻格，普通层找到登塔门即可通关；精英/Boss 层需先击败守门敌。每 50 层为 Boss。红色套装按固定层首通掉落：焚天 150/200/250/300、神机 650/700/750/800、镇国 1150/1200/1250/1300。',
         floors,
     };
 }
 
-export function createTowerRun(config: DomainConfig, floor: number, now: number): TowerFloorRun | null {
+export function createTowerRun(
+    config: DomainConfig,
+    floor: number,
+    now: number,
+    configFormation: ReadonlyArray<string | null>,
+): TowerFloorRun | null {
     const row = towerFloorOf(config, floor);
     if (!row) return null;
     const entry = row.grid.cells.find((cell) => cell.type === 'entry');
@@ -109,6 +116,7 @@ export function createTowerRun(config: DomainConfig, floor: number, now: number)
         hpPermilleByHero: {},
         energyByHero: {},
         cooldownsByHero: {},
+        formation: configFormation.slice(),
         startedAt: now,
         attempt: 1,
     };
@@ -149,6 +157,10 @@ export function towerOpenable(config: DomainConfig, run: TowerFloorRun): string[
         if (!pos) continue;
         for (const next of neighbors(pos)) {
             if (revealed.has(next)) continue;
+            const nextPos = parseCellKey(next);
+            if (!nextPos) continue;
+            const cell = grid.cells.find((item) => item.x === nextPos.x && item.y === nextPos.y);
+            if (cell?.lockedBy && run.battlesWon.indexOf(cellKey(cell.lockedBy.x, cell.lockedBy.y)) < 0) continue;
             const x = Number(next.split(',')[0]);
             const y = Number(next.split(',')[1]);
             if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue;
@@ -173,6 +185,12 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
     const cells: GridCellView[] = [];
     const revealed = new Set(run.revealed);
     const openable = new Set(towerOpenable(config, run));
+    const blocked = new Set<string>();
+    for (const cell of row.grid.cells) {
+        if (!cell.lockedBy) continue;
+        const sourceKey = cellKey(cell.lockedBy.x, cell.lockedBy.y);
+        if (run.battlesWon.indexOf(sourceKey) < 0) blocked.add(cellKey(cell.x, cell.y));
+    }
     const cleared = new Set(run.clearedCells);
     const map: DomainConfig['maps'][number] = {
         id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
@@ -186,7 +204,8 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
             const isCurrent = run.pos.x === x && run.pos.y === y;
             const stateName: GridCellView['state'] = isCurrent ? 'current'
                 : revealed.has(key) ? 'visible'
-                    : openable.has(key) ? 'openable' : 'unknown';
+                    : blocked.has(key) ? 'blocked'
+                        : openable.has(key) ? 'openable' : 'unknown';
             cells.push({
                 x, y,
                 type: revealed.has(key) ? cell?.type ?? 'empty' : 'unknown',

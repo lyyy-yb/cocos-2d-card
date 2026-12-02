@@ -95,6 +95,8 @@ export interface DomainGridCell {
     blueprintIds: string[];
     eventId?: string;
     revealsAs?: GridCellType;
+    /** P5：被指定战斗格锁住，击败该格后本格才可翻开。 */
+    lockedBy?: { x: number; y: number };
     /** M4：固定唯一奇物来源格。 */
     uniqueItemId?: string;
     exp: number;

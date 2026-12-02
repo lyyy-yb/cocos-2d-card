@@ -103,6 +103,8 @@ export interface GridCell {
     eventId?: string;
     /** hidden 格揭示后的真实类型；缺省为 empty。 */
     revealsAs?: GridCellType;
+    /** P5：被指定战斗格锁住，击败该格后本格才可翻开。 */
+    lockedBy?: { x: number; y: number };
     /** M4：固定唯一奇物的来源格（quality=0 / unique=true 的装备 id）；回城与读档不重复获得。 */
     uniqueItemId?: string;
     exp?: number;

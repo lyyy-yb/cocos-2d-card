@@ -496,6 +496,10 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         state.tower.pendingSettlementKey = null;
         changed = true;
     }
+    if (state.tower.floorRun && !Array.isArray(state.tower.floorRun.formation)) {
+        state.tower.floorRun.formation = state.formation.slice();
+        changed = true;
+    }
     if (!record(state.quests)) { state.quests = { completed: [], claimed: [] }; changed = true; }
     if (!record(state.collection)) { state.collection = { discovered: [], claimed: [] }; changed = true; }
     if (!Array.isArray(state.ownedUniqueEquipment)) { state.ownedUniqueEquipment = []; changed = true; }

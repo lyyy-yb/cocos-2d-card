@@ -674,5 +674,213 @@
       "iron": 160
     },
     "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-shenji-helm",
+    "name": "神机冠",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 1260,
+      "atk": 84,
+      "def": 630,
+      "spd": 28
+    },
+    "sourceMapId": "tower-650",
+    "forgeCost": {
+      "silver": 8400,
+      "iron": 1120,
+      "blueprint": 14
+    },
+    "enhanceBaseCost": {
+      "silver": 1680,
+      "iron": 224
+    },
+    "decomposeReward": {
+      "iron": 840
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-armor",
+    "name": "八阵法袍",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 2240,
+      "atk": 70,
+      "def": 910,
+      "spd": 14
+    },
+    "sourceMapId": "tower-700",
+    "forgeCost": {
+      "silver": 9800,
+      "iron": 1260,
+      "blueprint": 14
+    },
+    "enhanceBaseCost": {
+      "silver": 1820,
+      "iron": 252
+    },
+    "decomposeReward": {
+      "iron": 980
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-legs",
+    "name": "神机绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 1820,
+      "atk": 98,
+      "def": 770,
+      "spd": 70
+    },
+    "sourceMapId": "tower-750",
+    "forgeCost": {
+      "silver": 9800,
+      "iron": 1260,
+      "blueprint": 14
+    },
+    "enhanceBaseCost": {
+      "silver": 1820,
+      "iron": 252
+    },
+    "decomposeReward": {
+      "iron": 980
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-boots",
+    "name": "天机履",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 1540,
+      "atk": 84,
+      "def": 700,
+      "spd": 168
+    },
+    "sourceMapId": "tower-800",
+    "forgeCost": {
+      "silver": 11200,
+      "iron": 1400,
+      "blueprint": 21
+    },
+    "enhanceBaseCost": {
+      "silver": 1960,
+      "iron": 280
+    },
+    "decomposeReward": {
+      "iron": 1120
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-zhenguo-helm",
+    "name": "镇国盔",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 1800,
+      "atk": 120,
+      "def": 900,
+      "spd": 40
+    },
+    "sourceMapId": "tower-1150",
+    "forgeCost": {
+      "silver": 12000,
+      "iron": 1600,
+      "blueprint": 20
+    },
+    "enhanceBaseCost": {
+      "silver": 2400,
+      "iron": 320
+    },
+    "decomposeReward": {
+      "iron": 1200
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-armor",
+    "name": "山河社稷铠",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 3200,
+      "atk": 100,
+      "def": 1300,
+      "spd": 20
+    },
+    "sourceMapId": "tower-1200",
+    "forgeCost": {
+      "silver": 14000,
+      "iron": 1800,
+      "blueprint": 20
+    },
+    "enhanceBaseCost": {
+      "silver": 2600,
+      "iron": 360
+    },
+    "decomposeReward": {
+      "iron": 1400
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-legs",
+    "name": "镇国绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 2600,
+      "atk": 140,
+      "def": 1100,
+      "spd": 100
+    },
+    "sourceMapId": "tower-1250",
+    "forgeCost": {
+      "silver": 14000,
+      "iron": 1800,
+      "blueprint": 20
+    },
+    "enhanceBaseCost": {
+      "silver": 2600,
+      "iron": 360
+    },
+    "decomposeReward": {
+      "iron": 1400
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-boots",
+    "name": "社稷靴",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 2200,
+      "atk": 120,
+      "def": 1000,
+      "spd": 240
+    },
+    "sourceMapId": "tower-1300",
+    "forgeCost": {
+      "silver": 16000,
+      "iron": 2000,
+      "blueprint": 30
+    },
+    "enhanceBaseCost": {
+      "silver": 2800,
+      "iron": 400
+    },
+    "decomposeReward": {
+      "iron": 1600
+    },
+    "setId": "SET-ZHENGUO"
   }
 ]

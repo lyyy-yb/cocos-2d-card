@@ -215,3 +215,141 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
         }
     });
 });
+
+describe('P5 · 收口门禁', () => {
+    function unlockToFloor(world: ReturnType<typeof newWorld>, floor: number): void {
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        envelope.state.maps['map-01'].firstCleared = true;
+        envelope.state.tower.maxUnlocked = floor;
+        envelope.state.tower.maxCleared = floor - 1;
+        envelope.state.tower.resumeFloor = floor;
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+    }
+
+    function winPending(world: ReturnType<typeof newWorld>): void {
+        const key = world.session.state.tower.pendingSettlementKey!;
+        const result = world.session.settleTowerBattle(key, summary(true), [] as TimedCommand[]);
+        expect(result.ok).toBe(true);
+    }
+
+    function findBattle(world: ReturnType<typeof newWorld>): boolean {
+        for (let step = 0; step < 40; step += 1) {
+            if (world.session.state.tower.pendingSettlementKey) return true;
+            const keys = world.session.getTowerFloorView()?.openable ?? [];
+            if (keys.length === 0) return false;
+            if (!world.session.advanceTowerCell(keys[0]).ok) world.advanceClock(1);
+        }
+        return false;
+    }
+
+    it('玩法说明、未开放层和战前准备所需读模型齐备', () => {
+        const world = newWorld();
+        const view = world.session.getTowerView();
+        expect(view.unlocked).toBe(false);
+        expect(view.unlockText).toContain('张角');
+        expect(view.playGuideText).toContain('红色套装');
+        expect(view.floors.length).toBe(10);
+        expect(view.floors.every((row) => row.configured)).toBe(true);
+        unlockToFloor(world, 650);
+        expect(world.session.config.towerFloors.some((row) => row.floor === 650)).toBe(true);
+        expect(world.session.startTowerFloor(650).ok).toBe(true);
+    });
+
+    it('入塔要求健康队伍，失败层直接回到战前准备', () => {
+        const world = newWorld();
+        unlockToFloor(world, 1);
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        const heroUid = envelope.state.formation.find(Boolean);
+        envelope.state.heroes[heroUid].injured = 1;
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+        const blocked = world.session.startTowerFloor(1);
+        expect(blocked.ok).toBe(false);
+        envelope.state.heroes[heroUid].injured = 0;
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+        expect(world.session.startTowerFloor(1).ok).toBe(true);
+        expect(findBattle(world)).toBe(true);
+        const pending = world.session.state.tower.pendingSettlementKey!;
+        const result = world.session.settleTowerBattle(pending, summary(false), [] as TimedCommand[]);
+        expect(result.ok).toBe(true);
+        expect(world.session.state.tower.lastFailedFloor).toBe(1);
+        expect(world.session.getTowerView().resumeFloor).toBe(1);
+    });
+
+    it('层内出战快照不随外部编队改动，机制标签写入楼层记录', () => {
+        const world = newWorld();
+        unlockToFloor(world, 10);
+        expect(world.session.startTowerFloor(10).ok).toBe(true);
+        expect(findBattle(world)).toBe(true);
+        const snapshot = world.session.state.tower.floorRun?.formation.slice();
+        expect(snapshot?.length).toBeGreaterThan(0);
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        const swapped = snapshot!.slice();
+        const first = swapped[0];
+        swapped[0] = swapped[1] ?? first;
+        swapped[1] = first;
+        envelope.state.formation = swapped;
+        envelope.state.squads[0].slots = swapped;
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+        expect(world.session.state.tower.floorRun?.formation).toEqual(snapshot);
+        winPending(world);
+        expect(world.session.state.tower.floors[10].mechanismTags).toContain('elite');
+    });
+
+    it('连续扫荡停在首个未通关层并直接进入该层翻格', () => {
+        const world = newWorld();
+        unlockToFloor(world, 2);
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        envelope.state.tower.floors[1] = { firstCleared: true, chestTaken: false };
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+        const result = world.session.sweepTower(1, true);
+        expect(result.ok).toBe(true);
+        if (result.ok) {
+            expect(result.value.floors).toEqual([1]);
+            expect(result.value.reason).toBe('next-uncleared');
+            expect(result.value.stoppedAt).toBe(2);
+            expect(result.value.chestReplenished).toEqual([1]);
+        }
+        expect(world.session.state.tower.sweepCursor).toBe(2);
+        expect(world.session.getTowerFloorView()?.floor).toBe(2);
+    });
+
+    it('神机与镇国八层首通各发一件，重复与扫荡不重发', () => {
+        const expected: Array<[number, string]> = [
+            [650, 'set-shenji-helm'], [700, 'set-shenji-armor'],
+            [750, 'set-shenji-legs'], [800, 'set-shenji-boots'],
+            [1150, 'set-zhenguo-helm'], [1200, 'set-zhenguo-armor'],
+            [1250, 'set-zhenguo-legs'], [1300, 'set-zhenguo-boots'],
+        ];
+        for (const [floor, blueprintId] of expected) {
+            const world = newWorld();
+            unlockToFloor(world, floor);
+            expect(world.session.startTowerFloor(floor).ok).toBe(true);
+            for (let round = 0; round < 3; round += 1) {
+                expect(findBattle(world)).toBe(true);
+                winPending(world);
+                world.advanceClock(10);
+            }
+            const granted = Object.values(world.session.state.items)
+                .filter((item) => item.blueprintId === blueprintId);
+            expect(granted.length).toBe(1);
+            expect(world.session.state.knownBlueprintIds).toContain(blueprintId);
+            const key = 'sgcity.save.main';
+            const envelope = JSON.parse(world.storage.get(key)!);
+            envelope.state.tower.floors[floor].chestTaken = true;
+            world.storage.set(key, JSON.stringify(envelope));
+            world.session = reopen(world);
+            expect(world.session.sweepTower(floor).ok).toBe(true);
+            expect(Object.values(world.session.state.items)
+                .filter((item) => item.blueprintId === blueprintId).length).toBe(1);
+        }
+    });
+});
