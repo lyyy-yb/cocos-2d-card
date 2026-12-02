@@ -163,15 +163,42 @@ export class SettingsView extends SgPage {
         }, Palette.panelLight, 22);
         this.skinNode(saveBtn, 'btn-normal');
         const exportBtn = button(parent, '导出存档', 200, 50, 0, y, () => {
-            const text = JSON.stringify({ saveVersion: 4, state: session.state });
+            const text = session.exportSaveText();
             void copyExportText(text).then((r) => { this.exportNotice = r.message; this.render(); });
         }, Palette.accent, 22);
         this.skinNode(exportBtn, 'btn-primary');
         const fileBtn = button(parent, '写入文件', 200, 50, 220, y, () => {
-            const text = JSON.stringify({ saveVersion: 4, state: session.state });
+            const text = session.exportSaveText();
             void writeExportFile(text).then((r) => { this.exportNotice = r.message; this.render(); });
         }, Palette.panelLight, 22);
         this.skinNode(fileBtn, 'btn-normal');
+        y -= 76;
+        const backup = session.getBackupPreview();
+        label(parent, backup ? `备份：${backup.saveId} · 武将 ${backup.heroCount} · ${new Date(backup.updatedAt).toLocaleString()}` : '备份：暂无可用备份',
+            20, Palette.dim, -320, y);
+        y -= 46;
+        const restoreBtn = button(parent, '从备份恢复', 200, 50, -220, y, () => {
+            if (!window.confirm('确认用备份覆盖当前存档？当前档会先自动备份一次。')) return;
+            const r = session.restoreBackup();
+            this.exportNotice = r.ok ? '已从备份恢复。' : `恢复失败：${r.message}`;
+            this.render();
+        }, Palette.panelLight, 21);
+        const importBtn = button(parent, '导入存档', 200, 50, 0, y, () => {
+            void copyExportText(session.exportSaveText()).then((r) => {
+                this.exportNotice = r.ok ? '请先复制存档文本，再粘贴到导入框确认覆盖。' : r.message;
+                this.render();
+            });
+        }, Palette.panelLight, 21);
+        const restartBtn = button(parent, '安全重开', 200, 50, 220, y, () => {
+            if (!window.confirm('危险操作：武将、装备、地图与试炼进度将重置，音频设置可保留；重开前会保留一份备份。确认继续？')) return;
+            if (!window.confirm('再次确认：真的要重新开始吗？')) return;
+            const r = session.restartGame();
+            this.exportNotice = r.ok ? '已保存备份并重新开始。' : `重开失败：${r.message}`;
+            this.render();
+        }, Palette.panelLight, 21);
+        this.skinNode(restoreBtn, 'btn-normal');
+        this.skinNode(importBtn, 'btn-normal');
+        this.skinNode(restartBtn, 'btn-normal');
         y -= 76;
         label(parent, '导入存档与恢复备份会先显示摘要并由你确认；失败时当前存档保持不变。',
             20, Palette.dim, 0, y);

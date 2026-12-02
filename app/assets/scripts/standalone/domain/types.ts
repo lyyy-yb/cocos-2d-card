@@ -314,6 +314,78 @@ export interface GridLogEntry {
     detail?: { from?: string; to?: string; key?: string; delta?: number; reason?: string };
 }
 
+/** P3-2 装备详情读模型：页面只读，不自行重算词条范围与来源。 */
+export interface EquipmentDetailView {
+    itemUid: string;
+    name: string;
+    slot: string;
+    quality: number;
+    enhanceLevel: number;
+    maxEnhanceLevel: number;
+    baseStats: { hp: number; atk: number; def: number; spd: number };
+    affixes: Array<{ stat: 'hp' | 'atk' | 'def' | 'spd'; value: number; range: string }>;
+    affixRange: { min: number; max: number };
+    affixRangeNote: string;
+    setId?: string;
+    setName: string;
+    setPieces: number;
+    setEffects: string[];
+    enhanceBonusPercent: number;
+    fixedEffect: string;
+    wearer?: string;
+    wearerUid?: string;
+    squadUsage: string[];
+    source: string;
+    protection?: string;
+    locked: boolean;
+}
+
+/** P3-3 仓库读模型：库存容量、实际获得与保护性超仓。 */
+export interface WarehouseResourceView {
+    id: string;
+    name: string;
+    amount: number;
+    capacity: number;
+    overflow: number;
+    source: string;
+    usage: string;
+}
+
+/** P3-4 庄园读模型：生产线、工人与容量时长都由领域层算好。 */
+export interface ManorLineView {
+    key: string;
+    name: string;
+    workers: number;
+    perHour: number;
+    stock: number;
+    capacity: number;
+    hoursToCap: number | null;
+    guarantee: boolean;
+}
+
+export interface ManorView {
+    level: number;
+    totalWorkers: number;
+    maxWorkers: number;
+    lines: ManorLineView[];
+    offlineCapSeconds: number;
+    lastProductionAt: number;
+    upgradePreview: string;
+}
+
+/** P3-6 存档摘要：导入/备份确认前展示，不暴露设备隐私。 */
+export interface SavePreview {
+    saveVersion: number;
+    saveId: string;
+    createdAt: number;
+    updatedAt: number;
+    heroCount: number;
+    itemCount: number;
+    mapClearedCount: number;
+    towerMaxCleared: number;
+    migratedFrom?: number;
+}
+
 export interface CostView {
     cost: ResourceBag;
     missing: Record<string, number>;
@@ -507,6 +579,23 @@ export interface GameSession {
     /** v4 装备：锁一条重铸另一条、锁定、批量分解保护与套装预览。 */
     reforgeAffix(itemUid: string, lockedAffixIndex: number): Result<{ item: ItemState; before: ItemAffix[]; after: ItemAffix[]; cost: ResourceBag }>;
     setItemLocked(itemUid: string, locked: boolean): Result<ItemState>;
+    /** P3-2 装备详情：词条取值范围、套装、来源与占用一次读全。 */
+    getEquipmentDetail(itemUid: string): EquipmentDetailView | null;
+    /** P3-3 仓库读模型：资源数量、容量与来源。 */
+    getWarehouseView(): WarehouseResourceView[];
+    /** P3-4 庄园读模型：生产线、工人与离线约束。 */
+    getManorView(): ManorView;
+    /** P3-6 导出信封：版本、校验和、元数据；导出只读。 */
+    exportSaveText(): string;
+    /** P3-6 导入预览：解析、校验、迁移后只返回摘要，不改当前档。 */
+    previewImportSave(text: string): Result<SavePreview>;
+    /** P3-6 确认导入：先备份当前档，成功才覆盖会话状态。 */
+    importSave(text: string): Result<GameState>;
+    /** P3-6 备份预览与恢复：显示时间/版本/进度差异，确认后才覆盖。 */
+    getBackupPreview(): SavePreview | null;
+    restoreBackup(): Result<GameState>;
+    /** P3-6 安全重开：保留一份可恢复备份后重建新档。 */
+    restartGame(): Result<GameState>;
     decomposeItems(itemUids: string[]): Result<{ gained: ResourceBag; decomposed: string[]; skipped: Array<{ uid: string; reason: string }> }>;
     /** 套装：四件防具槽组成，按实际穿戴累计 2/4 件；彩色与奇物不参与。 */
     getSetBonus(heroUid: string): Array<{ setId: string; name: string; pieces: number; active: number; bonus: string }>;

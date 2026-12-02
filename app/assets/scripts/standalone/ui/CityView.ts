@@ -46,15 +46,19 @@ export class CityView extends SgPage {
         const nav = this.params.nav;
         const entries: Array<[string, string, () => void]> = [
             ['探索', '出兵征战', () => nav.openExpedition()],
+            ['仓库', '资源与蓝图', () => nav.openWarehouse()],
+            ['庄园', '生产线与工人', () => nav.openManor()],
             ['酒馆', '招募武将', () => nav.openTavern()],
             ['编队', '上阵与装备', () => nav.openFormation()],
             ['工坊', '锻造强化', () => nav.openWorkshop()],
+            ['任务', '目标与图鉴', () => nav.openQuests()],
             ['恢复', '伤兵与草药', () => nav.openRecover()],
             ['设置', '音频与存档', () => nav.openSettings()],
         ];
         entries.forEach(([name, tip, open], i) => {
+            const row = Math.floor(i / 3);
             const x = -230 + (i % 3) * 230;
-            const y = i < 3 ? 385 : 300;
+            const y = 385 - row * 85;
             const cell = rect(this.root, 210, 80, Palette.panel, x, y, `nav:${name}`);
             this.skin.onto(cell, 'panel-main');
             label(cell, name, 28, Palette.text, 0, 14);

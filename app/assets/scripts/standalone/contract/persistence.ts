@@ -21,11 +21,28 @@ export type LoadOutcome<S> =
         detail?: string;
     };
 
+export interface SaveEnvelope<S> {
+    saveVersion: number;
+    state: S;
+    /** 导出元数据；导入只认版本与校验和，不读设备信息。 */
+    meta: { exportedAt: number; checksum: string };
+}
+
 export interface StatePersistence<S> {
     /** 不抛异常：损坏、迁移失败等都体现在返回值里。 */
     load(): LoadOutcome<S>;
     /** 不抛异常。失败时磁盘上的旧档必须仍然完整可用。 */
     save(state: S): boolean;
+    /** P3-6：只读导出（不改当前档）。缺省实现用同形状信封。 */
+    exportEnvelope?(state: S): SaveEnvelope<S>;
+    /** P3-6：解析、校验、迁移；失败不改当前档。 */
+    previewImport?(text: string): { ok: true; state: S; migratedFrom?: number } | { ok: false; reason: string };
+    /** P3-6：把当前主档原文写进备份槽，不覆盖主档。 */
+    backupCurrent?(): boolean;
+    /** P3-6：读取备份槽摘要（只读）。 */
+    inspectBackup?(): { ok: true; state: S; migratedFrom?: number } | { ok: false; reason: string };
+    /** P3-6：用任意合法状态覆盖主档（调用方先备份）。 */
+    overwrite?(state: S): boolean;
 }
 
 /**

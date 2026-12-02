@@ -1,0 +1,63 @@
+import { Node } from 'cc';
+import { SgPage, PAGE_TOP } from './page';
+import { button, label, Palette, rect } from '../../ui/Ui';
+
+/** 庄园页（P3-4）：生产线、工人分配与离线结算口径。 */
+export class ManorView extends SgPage {
+    private notice = '';
+
+    protected render(): void {
+        const content = this.beginRender('庄园');
+        const { session } = this.params;
+        const view = session.getManorView();
+        let y = PAGE_TOP;
+        rect(content, 690, 92, Palette.panelLight, 0, y);
+        label(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 30, Palette.gold, -300, y + 22);
+        label(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 20,
+            Palette.dim, -300, y - 22);
+        y -= 126;
+
+        if (this.notice) {
+            label(content, this.notice, 21, Palette.heal, -320, y);
+            y -= 48;
+        }
+
+        for (const line of view.lines) {
+            rect(content, 690, 104, Palette.panel, 0, y);
+            label(content, `${line.name} · ${line.workers} 人 · ${line.perHour}/小时`, 22,
+                line.guarantee ? Palette.heal : Palette.text, -320, y + 26);
+            label(content, `库存 ${line.stock}/${line.capacity}${line.hoursToCap !== null ? ` · 满仓约 ${line.hoursToCap} 小时` : ' · 已满仓或停产'}`,
+                19, Palette.dim, -320, y);
+            if (!line.guarantee) {
+                const minus = button(content, '−', 60, 42, 160, y - 32, () => {
+                    const next = { ...session.state.manor.workers };
+                    next[line.key] = Math.max(0, (next[line.key] ?? 0) - 1);
+                    const r = session.assignManorWorkers(next);
+                    this.notice = r.ok ? `已调整分配，结算所得 ${JSON.stringify(r.value.gained)}` : `调整失败：${r.message}`;
+                    this.render();
+                }, Palette.panelLight, 24);
+                const plus = button(content, '+', 60, 42, 250, y - 32, () => {
+                    const next = { ...session.state.manor.workers };
+                    next[line.key] = (next[line.key] ?? 0) + 1;
+                    const r = session.assignManorWorkers(next);
+                    this.notice = r.ok ? `已调整分配，结算所得 ${JSON.stringify(r.value.gained)}` : `调整失败：${r.message}`;
+                    this.render();
+                }, Palette.panelLight, 24);
+                this.skinNode(minus, 'btn-normal');
+                this.skinNode(plus, 'btn-normal');
+            } else {
+                label(content, '固定保障', 20, Palette.heal, 210, y - 30);
+            }
+            y -= 116;
+        }
+
+        label(content, view.upgradePreview, 19, Palette.dim, -320, y);
+        y -= 48;
+        const collect = button(content, '领取城池产出', 300, 52, -160, y, () => {
+            const r = session.collectProduction();
+            this.notice = r.ok ? `结算 ${r.value.elapsedSeconds} 秒，获得 ${JSON.stringify(r.value.gained)}` : `领取失败：${r.message}`;
+            this.render();
+        }, Palette.accent, 22);
+        this.skinNode(collect, 'btn-primary');
+    }
+}

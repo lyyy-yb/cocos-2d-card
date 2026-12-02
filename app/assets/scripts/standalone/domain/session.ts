@@ -35,14 +35,18 @@ import {
 } from './profession';
 import type {
     CostView,
+    EquipmentDetailView,
+    GameState,
+    SavePreview,
     ExpeditionObjective,
     ExpeditionState,
     GameSession,
-    GameState,
     GridCellView,
     GridView,
     HeroState,
     InjurySummaryFields,
+    ManorView,
+    ManorLineView,
     NodeAdvance,
     PathPreview,
     Result,
@@ -1939,6 +1943,197 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             next.collection.discovered.push(key);
             return committed(next, true);
+        },
+        getEquipmentDetail(itemUid) {
+            const item = current.items[itemUid];
+            if (!item) return null;
+            const row = byId(config.equipment, item.blueprintId);
+            if (!row) return null;
+            const base = row.slot === 'weapon' ? 12 : row.slot === 'armor' ? 24 : 8;
+            const affixRange = {
+                min: Math.max(2, Math.floor(base * 0.6)),
+                max: base + 8,
+            };
+            const affixes = (item.affixes ?? []).map((a) => ({
+                ...a,
+                range: `${a.stat} ${affixRange.min}～${affixRange.max}`,
+            }));
+            const wearer = Object.values(current.heroes).find((h) => Object.values(h.equipment).indexOf(itemUid) >= 0);
+            const squadUsage: string[] = [];
+            for (const squad of current.squads) {
+                for (const expected of Object.values(squad.expectedEquipment)) {
+                    if (Object.values(expected).indexOf(itemUid) >= 0) squadUsage.push(squad.name);
+                }
+            }
+            const setPieces = wearer ? this.getSetBonus(wearer.uid).find((b) => b.setId === row.setId)?.pieces ?? 0 : 0;
+            const map = config.maps.find((m) => m.id === row.sourceMapId);
+            const view: EquipmentDetailView = {
+                itemUid,
+                name: row.name,
+                slot: row.slot,
+                quality: row.quality,
+                enhanceLevel: item.enhanceLevel,
+                maxEnhanceLevel: config.balance.maxEnhanceLevel,
+                baseStats: { ...row.stats },
+                affixes,
+                affixRange,
+                affixRangeNote: '词条范围由装备槽位决定（基础值及 60% 下限，+8 上限）；生成时固定，重铸只改未锁定的一条。',
+                setId: row.setId,
+                setName: row.setId ?? '',
+                setPieces,
+                setEffects: row.setId ? [
+                    `2 件：${row.setId} 二件套：基础属性提升（当前 ${setPieces}/4）`,
+                    `4 件：${row.setId} 四件套：核心机制强化（当前 ${setPieces}/4）`,
+                ] : [],
+                enhanceBonusPercent: item.enhanceLevel * 5,
+                fixedEffect: row.unique ? '唯一奇物：不可锻造、强化与分解，固定来源获得。' : `强化 +${item.enhanceLevel}：只提高基础属性，不掉级不损毁。`,
+                wearer: wearer ? config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
+                wearerUid: wearer?.uid,
+                squadUsage,
+                source: map?.name ?? row.sourceMapId ?? '未知来源',
+                protection: itemProtection(itemUid) ?? undefined,
+                locked: !!item.locked,
+            };
+            return view;
+        },
+
+        getWarehouseView() {
+            const capacities = resourceCapacities(current, config);
+            const SOURCES: Record<string, string> = {
+                silver: '城池生产 · 战斗与任务奖励', food: '城池生产 · 探索补给', wood: '城池生产 · 蓝图打造',
+                iron: '城池生产 · 装备打造与强化', blueprint: '探索首通与蓝图掉落（图纸残页）', herb: '草药保障线 · 伤兵恢复',
+            };
+            const USAGES: Record<string, string> = {
+                silver: '招募 · 打造 · 强化 · 转职', food: '出征粮草 · 扎营烹饪', wood: '建筑升级 · 打造',
+                iron: '装备打造强化 · 转职', blueprint: '解锁装备蓝图', herb: '重伤恢复',
+            };
+            return config.resources.map((row) => ({
+                id: row.id,
+                name: row.id === 'blueprint' ? '图纸残页' : ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', herb: '草药' } as Record<string, string>)[row.id] ?? row.id,
+                amount: current.resources[row.id],
+                capacity: capacities[row.id],
+                overflow: Math.max(0, current.resources[row.id] - capacities[row.id]),
+                source: SOURCES[row.id] ?? '—',
+                usage: USAGES[row.id] ?? '—',
+            }));
+        },
+
+        getManorView(): ManorView {
+            const level = current.buildings.manor || 1;
+            const warehouseLevel = current.buildings.warehouse || 1;
+            const levelRow = config.buildings.find((b) => b.id === 'manor')?.levels[level - 1];
+            const nextRow = config.buildings.find((b) => b.id === 'manor')?.levels[level];
+            const maxWorkers = Math.min(4, 2 + (level >= 3 ? 1 : 0) + (level >= 5 ? 1 : 0));
+            const capacities = resourceCapacities(current, config);
+            const lines: ManorLineView[] = (['food', 'silver', 'wood', 'iron', 'herb'] as const).map((key) => {
+                const rate = key === 'herb'
+                    ? (levelRow?.productionPerHour.herb || 2 * level)
+                    : (levelRow?.productionPerHour[key] || 0);
+                const capacity = capacities[key];
+                const stock = current.resources[key];
+                return {
+                    key,
+                    name: key === 'herb' ? '草药（保障线）' : `${({ silver: '银两', food: '食物', wood: '木材', iron: '精铁' } as Record<string, string>)[key] ?? key}生产线`,
+                    workers: key === 'herb' ? 0 : (current.manor.workers[key] ?? 0),
+                    perHour: rate,
+                    stock,
+                    capacity,
+                    hoursToCap: rate > 0 && stock < capacity ? Math.ceil((capacity - stock) / rate) : null,
+                    guarantee: key === 'herb',
+                };
+            });
+            const warehouse = config.buildings.find((b) => b.id === 'warehouse');
+            const currentCap = warehouse?.levels[warehouseLevel - 1]?.capacity ?? {};
+            const nextCap = warehouse?.levels[warehouseLevel]?.capacity ?? {};
+            const upgradePreview = nextRow
+                ? `下一级：工人 ${maxWorkers} → ${Math.min(4, 2 + (level + 1 >= 3 ? 1 : 0) + (level + 1 >= 5 ? 1 : 0))}，`
+                    + `产量 ${nextRow.productionPerHour.silver ?? 0} 银两/${nextRow.productionPerHour.food ?? 0} 食物每小时，`
+                    + `容量 ${JSON.stringify(nextCap)}（当前 ${JSON.stringify(currentCap)}）`
+                : '庄园/仓库已达最高等级';
+            return {
+                level,
+                totalWorkers: Object.values(current.manor.workers).reduce((sum, n) => sum + (n || 0), 0),
+                maxWorkers,
+                lines,
+                offlineCapSeconds: config.balance.offlineBaseSeconds + warehouseLevel * config.balance.offlineSecondsPerWarehouseLevel,
+                lastProductionAt: current.lastProductionAt,
+                upgradePreview,
+            };
+        },
+
+        exportSaveText() {
+            const envelope = deps.persistence.exportEnvelope
+                ? deps.persistence.exportEnvelope(current)
+                : { saveVersion: current.saveVersion, state: current };
+            return JSON.stringify(envelope);
+        },
+        previewImportSave(text: string) {
+            if (!deps.persistence.previewImport) return fail('INVALID_STATE', '当前存档后端不支持导入');
+            const preview = deps.persistence.previewImport(text);
+            if (!preview.ok) return fail('INVALID_ARGUMENT', `存档不可导入：${preview.reason}`);
+            const state = preview.state;
+            const summary: SavePreview = {
+                saveVersion: state.saveVersion,
+                saveId: state.saveId,
+                createdAt: state.createdAt,
+                updatedAt: state.updatedAt,
+                heroCount: Object.keys(state.heroes).length,
+                itemCount: Object.keys(state.items).length,
+                mapClearedCount: Object.values(state.maps).filter((m) => m.firstCleared).length,
+                towerMaxCleared: state.tower.maxCleared,
+            };
+            if (preview.migratedFrom !== undefined) summary.migratedFrom = preview.migratedFrom;
+
+            return ok(summary);
+        },
+        importSave(text: string) {
+            const preview = this.previewImportSave(text);
+            if (!preview.ok) return fail(preview.code, preview.message);
+            if (!deps.persistence.backupCurrent?.()) return fail('PERSISTENCE_FAILED', '导入前备份失败，当前档保持不变');
+            const importPreview = deps.persistence.previewImport!;
+            const parsed = importPreview(text);
+            if (!parsed.ok) return fail('INVALID_ARGUMENT', `存档不可导入：${parsed.reason}`);
+            const state = parsed.state;
+            if (!deps.persistence.overwrite?.(state)) return fail('PERSISTENCE_FAILED', '写入失败，当前档未覆盖');
+            current = freeze(state);
+            loadInfo = { source: 'main' };
+            return committed(clone(state), state);
+        },
+        getBackupPreview() {
+            const backup = deps.persistence.inspectBackup?.();
+            if (!backup || !backup.ok) return null;
+            const state = backup.state;
+            const summary: SavePreview = {
+                saveVersion: state.saveVersion,
+                saveId: state.saveId,
+                createdAt: state.createdAt,
+                updatedAt: state.updatedAt,
+                heroCount: Object.keys(state.heroes).length,
+                itemCount: Object.keys(state.items).length,
+                mapClearedCount: Object.values(state.maps).filter((m) => m.firstCleared).length,
+                towerMaxCleared: state.tower.maxCleared,
+            };
+            if (backup.migratedFrom !== undefined) summary.migratedFrom = backup.migratedFrom;
+            return summary;
+        },
+        restoreBackup() {
+            const backup = deps.persistence.inspectBackup?.();
+            if (!backup || !backup.ok) return fail('INVALID_ARGUMENT', '没有可用的备份存档');
+            if (!deps.persistence.backupCurrent?.()) return fail('PERSISTENCE_FAILED', '恢复前备份当前档失败');
+            const state = clone(backup.state);
+            if (!deps.persistence.overwrite?.(state)) return fail('PERSISTENCE_FAILED', '恢复备份失败，当前档保持不变');
+            current = freeze(state);
+            loadInfo = { source: 'backup' };
+            return committed(clone(state), state);
+        },
+        restartGame() {
+            const state = createInitialState(config, now());
+            ensureTavern(state, now());
+            if (!deps.persistence.backupCurrent?.()) return fail('PERSISTENCE_FAILED', '重开前备份失败，当前档保持不变');
+            if (!deps.persistence.overwrite?.(state)) return fail('PERSISTENCE_FAILED', '写入新档失败，当前档保持不变');
+            current = freeze(state);
+            loadInfo = { source: 'new' };
+            return committed(clone(state), state);
         },
         costOf(kind, id) {
             if (kind === 'building') {

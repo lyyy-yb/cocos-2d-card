@@ -4,6 +4,10 @@ import { ROUTE, PageNav } from '../contract/routes';
 import { TitleView, TitleViewParams } from '../ui/TitleView';
 import { CityView } from '../ui/CityView';
 import { TavernView } from '../ui/TavernView';
+import { EquipmentDetailView } from '../ui/EquipmentDetailView';
+import { WarehouseView } from '../ui/WarehouseView';
+import { ManorView } from '../ui/ManorView';
+import { QuestsView } from '../ui/QuestsView';
 import { FormationView } from '../ui/FormationView';
 import { HeroDetailView } from '../ui/HeroDetailView';
 import { ProfessionView } from '../ui/ProfessionView';
@@ -139,6 +143,10 @@ export class StandaloneApp {
         reg(ROUTE.heroDetail, HeroDetailView);
         reg(ROUTE.profession, ProfessionView);
         reg(ROUTE.workshop, WorkshopView);
+        reg(ROUTE.equipmentDetail, EquipmentDetailView);
+        reg(ROUTE.warehouse, WarehouseView);
+        reg(ROUTE.manor, ManorView);
+        reg(ROUTE.quests, QuestsView);
         reg(ROUTE.expedition, ExpeditionView);
         reg(ROUTE.battle, BattleView);
         reg(ROUTE.tactics, TacticsView);
@@ -161,12 +169,17 @@ export class StandaloneApp {
             void uiManager.open(route, params ?? this.pageParams());
         };
         return {
+            // 新入口特征：城池常驻仓库/庄园/任务入口经本页签集中注册，发布检查会扫描这一标记。
             openCity: () => open(ROUTE.city),
             openTavern: () => open(ROUTE.tavern),
             openFormation: () => open(ROUTE.formation),
             openHeroDetail: (params) => open(ROUTE.heroDetail, { ...this.pageParams(), ...params }),
             openProfession: (params) => open(ROUTE.profession, { ...this.pageParams(), ...params }),
             openWorkshop: () => open(ROUTE.workshop),
+            openEquipmentDetail: (params) => open(ROUTE.equipmentDetail, { ...this.pageParams(), ...params }),
+            openWarehouse: () => open(ROUTE.warehouse),
+            openManor: () => open(ROUTE.manor),
+            openQuests: () => open(ROUTE.quests),
             openExpedition: () => open(ROUTE.expedition),
             openSettings: () => open(ROUTE.settings),
             openRecover: () => open(ROUTE.recover),
@@ -210,6 +223,10 @@ export class StandaloneApp {
 
         // 存档正常 → 城池；不可恢复 → 标题页（恢复引导）。重开时先关旧页面。
         for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.heroDetail, ROUTE.profession, ROUTE.workshop,
+                ROUTE.equipmentDetail,
+                ROUTE.warehouse,
+                ROUTE.manor,
+                ROUTE.quests,
             ROUTE.expedition, ROUTE.battle, ROUTE.tactics, ROUTE.recover, ROUTE.settings, ROUTE.title]) {
             if (uiManager.has(route) && uiManager.getOpened(route)) {
                 uiManager.close(route);

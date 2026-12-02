@@ -13,6 +13,8 @@ export const ROUTE = {
     workshop: 'workshop',
     warehouse: 'warehouse',
     manor: 'manor',
+    equipmentDetail: 'equipmentDetail',
+    quests: 'quests',
     tower: 'tower',
     expedition: 'expedition',
     battle: 'battle',
@@ -40,6 +42,12 @@ export interface HeroDetailPageParams {
     heroUid: string;
 }
 
+/** 装备详情页参数：整页展示一件装备的词条、套装、来源与占用。 */
+export interface EquipmentDetailPageParams {
+    itemUid: string;
+    from?: 'workshop' | 'warehouse';
+}
+
 /** 转职页参数：展示该武将的两条职业分支与每一阶的技能、费用与缺口。 */
 export interface ProfessionPageParams {
     heroUid: string;
@@ -53,6 +61,7 @@ export interface PageNav {
     openTavern(): void;
     openFormation(): void;
     openWorkshop(): void;
+    openEquipmentDetail(params: EquipmentDetailPageParams): void;
     openExpedition(): void;
     openSettings(): void;
     /** 伤兵恢复页（草药与重伤层数）。 */
@@ -66,8 +75,9 @@ export interface PageNav {
     /** 转职页：两条分支对比与 30/60/90 级进阶。 */
     openProfession(params: ProfessionPageParams): void;
     /** 以下入口在对应系统页实现后接线；未实现前城池不显示可点击入口。 */
-    openWarehouse?(): void;
-    openManor?(): void;
+    openWarehouse(): void;
+    openManor(): void;
+    openQuests(): void;
     openTower?(): void;
     /** 关闭最上层功能页（页内返回按钮）。 */
     back(): void;

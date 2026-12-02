@@ -52,11 +52,15 @@ export class WorkshopView extends SgPage {
             label(parent, `${row.name}（${slotName(row.slot)} · 品质 ${row.quality}${setText}）`, 23, Palette.gold, -320, y + 18);
             const reason = locked ? `缺 ${Object.keys(missing).join('/')}` : `银两 ${row.forgeCost.silver ?? 0} · 精铁 ${row.forgeCost.iron ?? 0}`;
             label(parent, reason, 20, locked ? Palette.dim : Palette.text, -320, y - 14);
-            const btn = button(parent, '打造', 110, 44, 250, y, () => {
-                const r = session.forge(blueprintId);
-                this.params.audio.sfx(r.ok ? 'material' : 'click');
-                if (!r.ok) this.failToast(r, '打造');
-                this.render();
+            const btn = button(parent, locked ? '打造' : '详情', 110, 44, 250, y, () => {
+                if (locked) {
+                    const r = session.forge(blueprintId);
+                    this.params.audio.sfx(r.ok ? 'material' : 'click');
+                    if (!r.ok) this.failToast(r, '打造');
+                    this.render();
+                } else {
+                    this.params.nav.openEquipmentDetail({ itemUid: this.firstItemOfBlueprint(blueprintId), from: 'workshop' });
+                }
             }, locked ? Palette.panelLight : Palette.accent, 21);
             this.skinNode(btn, locked ? 'btn-normal' : 'btn-primary');
             y -= 92;
@@ -85,6 +89,7 @@ export class WorkshopView extends SgPage {
             label(parent, `${row.name} +${item.enhanceLevel} · ${slotName(row.slot)}${item.locked ? ' · 已锁' : ''}`,
                 22, Palette.gold, -320, y + 16);
             label(parent, `${wearer ? `穿戴：${wearer}` : '未穿戴'} · ${affix}`, 19, Palette.dim, -320, y - 14);
+            this.itemDetailButton(parent, item.uid, 140, y);
             const check = button(parent, protectedReason ? '保护' : (this.checked.has(item.uid) ? '✓ 已选' : '□ 分解'),
                 116, 42, 252, y, () => {
                     if (protectedReason) { this.failToast({ ok: false, message: protectedReason }, '分解'); return; }
@@ -199,6 +204,18 @@ export class WorkshopView extends SgPage {
         label(parent, `已拥有唯一装备 ${state.ownedUniqueEquipment.length} 件 · 已解锁专属蓝图 ${state.signatureUnlocks.length} 件`,
             20, Palette.dim, -320, y);
         return y - 50;
+    }
+
+    private firstItemOfBlueprint(blueprintId: string): string {
+        const item = Object.values(this.params.session.state.items).find((i) => i.blueprintId === blueprintId);
+        return item?.uid ?? '';
+    }
+
+    private itemDetailButton(parent: Node, itemUid: string, x: number, y: number): void {
+        const btn = button(parent, '详情', 100, 42, x, y, () => {
+            this.params.nav.openEquipmentDetail({ itemUid, from: 'workshop' });
+        }, Palette.panelLight, 19);
+        this.skinNode(btn, 'btn-normal');
     }
 
     private wearerOf(itemUid: string): string | null {
