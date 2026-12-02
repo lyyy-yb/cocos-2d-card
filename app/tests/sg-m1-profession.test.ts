@@ -269,6 +269,9 @@ describe('M1-4 · 技能装配', () => {
         levelUp(w, uid, 60);
         expect(w.session.changeProfession(uid, branch.id).ok).toBe(true);
         expect(w.session.advanceProfession(uid).ok).toBe(true);
+        // 90 级终阶技：先进阶再开打——战斗进行中不允许改职业
+        levelUp(w, uid, 90);
+        expect(w.session.advanceProfession(uid).ok).toBe(true);
         const battle = startBossBattle(w);
         const ally = battle.allies.find((a) => a.uid === uid)!;
         const basic = ally.skills.find((s) => s.id === row.basicSkillId)!;
@@ -277,10 +280,19 @@ describe('M1-4 · 技能装配', () => {
             expect(basic.effects.some((e) => e.type === effect.type)).toBe(true);
         }
         // 90 级终阶技进技能列表
-        levelUp(w, uid, 90);
+        expect(ally.skills.map((s) => s.id)).toContain(branch.stages[2].skillId);
+    });
+
+    it('战斗进行中不允许转职与进阶', () => {
+        const w = makeWorld();
+        const uid = Object.keys(w.session.state.heroes)[0];
+        const classId = config.heroes.find((h) => h.id === w.session.state.heroes[uid].heroId)!.classId;
+        const branch = config.professions.find((p) => p.classId === classId)!;
+        levelUp(w, uid, 60);
+        expect(w.session.changeProfession(uid, branch.id).ok).toBe(true);
         expect(w.session.advanceProfession(uid).ok).toBe(true);
-        const ally90 = startBossBattle(w).allies.find((a) => a.uid === uid)!;
-        expect(ally90.skills.map((s) => s.id)).toContain(branch.stages[2].skillId);
+        startBossBattle(w);
+        expect(w.session.advanceProfession(uid).ok).toBe(false);
     });
 
     it('60 级分支被动给的属性加成进入最终属性', () => {

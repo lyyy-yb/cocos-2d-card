@@ -1769,6 +1769,10 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
             const classId = professionIdOf(config, hero);
             if (!classId) return fail('UNKNOWN_ID', '英雄没有职业');
+            // 战斗中不可修改当前单位职业：装配快照已经在跑了
+            if (current.expedition && current.expedition.pendingSettlementKey) {
+                return fail('INVALID_STATE', '战斗进行中，不能转职');
+            }
             if ((hero.professionRank ?? 0) !== 0) return fail('INVALID_STATE', '已经选定分支，换分支请用职业重修');
             const branch = config.professions.find((p) => p.id === branchId && p.classId === classId);
             if (!branch) return fail('UNKNOWN_ID', '分支不属于该英雄的职业');
@@ -1796,6 +1800,10 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
             const rank = hero.professionRank ?? 0;
             if (rank === 0) return fail('INVALID_STATE', '先在 30 级选择分支');
+            // 战斗中不可修改当前单位职业：装配快照已经在跑了
+            if (current.expedition && current.expedition.pendingSettlementKey) {
+                return fail('INVALID_STATE', '战斗进行中，不能转职');
+            }
             if (rank >= 3) return fail('MAX_LEVEL', '已达终阶');
             const branch = config.professions.find((p) => p.id === hero.branchId);
             if (!branch) return fail('INVALID_STATE', '分支数据缺失');
