@@ -17,7 +17,7 @@ import {
 } from '../assets/scripts/standalone/domain';
 import type { GameState } from '../assets/scripts/standalone/domain';
 import { createSaveStore } from '../assets/scripts/standalone/save';
-import { config, expectOk, newWorld, reopen } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, reopen } from './sg-testkit';
 
 const MAIN = 'sgcity.save.main';
 const BACKUP = 'sgcity.save.backup';
@@ -131,6 +131,7 @@ describe('集成 · 存档引擎 × 领域存档描述', () => {
         const w = newWorld();
         expectOk(w.session.collectProduction(), '收菜');
         expectOk(w.session.startExpedition('map-01'), '进入');
+        asLinearExpedition(w);
         expectOk(w.session.advanceNode(), '推进');
         expectOk(w.session.retreat(), '撤退');
         expectOk(w.session.setSetting('bgm', false), '设置');

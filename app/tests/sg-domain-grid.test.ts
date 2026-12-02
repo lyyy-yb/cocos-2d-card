@@ -175,20 +175,41 @@ describe('sg4c-2 · 网格会话命令', () => {
         expect(second).toBeGreaterThanOrEqual(first);
     });
 
-    it('强制回城保留已入仓、丢未入仓', () => {
-        const { session } = gridSession();
-        ok(session.startExpedition('map-01'));
-        ok(session.moveTo(1, 11));
-        // 把粮草清零后连续走超过宽限
-        const view = session.gridView()!;
-        expect(view.stepsAfterEmpty).toBe(0);
+    it('粮草耗尽超过宽限强制回城，未入仓奖励丢失', () => {
+        const fakeEngine: BattleEngine = {
+            createSession: () => { throw new Error('粮草测试不播放战斗'); },
+            simulate: () => { throw new Error('粮草测试不播放战斗'); },
+        };
         let forced = false;
-        for (let i = 0; i < 20; i += 1) {
-            const adv = ok(session.moveTo((i % 8) + 1, 11));
+        // 清掉种子扰动格，只保留入口/Boss/门槛和一条完全空的底边：
+        // 这样逐格走 8 步不会撞上战斗或事件，测的是纯粹的粮草宽限。
+        const clean = gridConfig();
+        const keep = new Set(['entry', 'boss', 'gate']);
+        const cellMap = new Map(clean.maps[0].grid!.cells
+            .filter((c) => keep.has(c.type) || c.y >= 9)
+            .map((c) => [cellKey(c.x, c.y), c]));
+        for (let y = 0; y <= 11; y += 1) {
+            for (let x = 0; x <= 8; x += 1) {
+                if (!cellMap.has(`${x},${y}`)) cellMap.set(`${x},${y}`, { x, y, type: 'empty', reward: {}, blueprintIds: [], exp: 0 });
+            }
+        }
+        clean.maps[0].grid!.cells = Array.from(cellMap.values());
+        const store = { value: null as GameState | null };
+        const bootstrap = createSession({ config: clean, engine: fakeEngine, persistence: memoryPersistence(store), now: () => 0 });
+        ok(bootstrap.startExpedition('map-01'));
+        // session.current 是存档的冻结副本：改 store 不生效，必须带着改过的存档重开会话。
+        const empty = JSON.parse(JSON.stringify(store.value)) as GameState;
+        empty.expedition!.rations = 0;
+        empty.expedition!.stepsAfterEmpty = 0;
+        const store2 = { value: empty };
+        const safeSession = createSession({ config: clean, engine: fakeEngine, persistence: memoryPersistence(store2), now: () => 0 });
+        // 视野半径 2：每走一格只看得到后面两格，逐格往前推。
+        for (let x = 1; x <= 8; x += 1) {
+            const adv = ok(safeSession.moveTo(x, 11));
             if (adv.forcedReturn) { forced = true; break; }
         }
         expect(forced).toBe(true);
-        expect(session.gridView()).toBeNull();
+        expect(safeSession.gridView()).toBeNull();
     });
 
     it('同种子同操作序列得到相同状态快照', () => {

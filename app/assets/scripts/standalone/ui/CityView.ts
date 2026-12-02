@@ -81,7 +81,7 @@ export class CityView extends SgPage {
             this.skin.onto(bar, 'hud-bar');
         }
         clear(bar);
-        // 这里原来还有一个「粮草」小标签压在第一项「银两」上：资源行本身已经写了名称，去掉
+        // 这里原来还有一个「食物」小标签压在第一项「银两」上：资源行本身已经写了名称，去掉
         renderResources(bar, -6, this.params.session, 22, 112, -290);
     }
 
@@ -149,5 +149,5 @@ export class CityView extends SgPage {
 
 /** 资源 id 的中文名。 */
 function kName(id: string): string {
-    return ({ silver: '银两', food: '粮草', wood: '木材', iron: '精铁', blueprint: '蓝图' } as Record<string, string>)[id] ?? id;
+    return ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', blueprint: '蓝图' } as Record<string, string>)[id] ?? id;
 }

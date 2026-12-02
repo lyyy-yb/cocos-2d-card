@@ -78,7 +78,7 @@ export function validateGameState(value: unknown): value is GameState {
                 for (const amount of Object.values(b)) if (!nonnegativeInt(amount)) return false;
             }
         }
-        for (const list of ['visited', 'visible'] as const) {
+        for (const list of ['visited', 'visible', 'takenCells', 'clearedCells'] as const) {
             const arr = e[list];
             if (arr !== undefined && (!Array.isArray(arr) || arr.some((k) => typeof k !== 'string'))) return false;
         }
@@ -229,8 +229,12 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     const expedition = state.expedition;
     if (expedition) {
         const map = config.maps.find((m) => m.id === expedition.mapId);
-        const node = map && map.nodes[expedition.nextNodeIndex];
-        const dangling = !map || !node
+        // 网格远征的进度由坐标决定，nextNodeIndex 不参与判定；线性远征才看节点索引。
+        const dangling = expedition.mode === 'grid'
+            ? !map
+            || !!expedition.pendingEventId && !eventIds.has(expedition.pendingEventId)
+            || !!expedition.pendingSettlementKey && !expedition.pendingNodeId
+            : !map || !map.nodes[expedition.nextNodeIndex]
             || !!expedition.pendingNodeId && !(map?.nodes || []).some((n) => n.id === expedition.pendingNodeId)
             || !!expedition.pendingEventId && !eventIds.has(expedition.pendingEventId)
             || !!expedition.pendingSettlementKey && !expedition.pendingNodeId;

@@ -7,7 +7,7 @@
  * 且凑的方式有限（应急救助不能变成无限供应）。
  */
 import { describe, expect, it } from 'vitest';
-import { config, expectOk, newWorld, playBattle, reopen } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, playBattle } from './sg-testkit';
 import type { World } from './sg-testkit';
 
 const MAIN = 'sgcity.save.main';
@@ -20,7 +20,7 @@ function loseToBoss(world: World): { outcome: string; injuredTotal: number } {
     const envelope = JSON.parse(world.storage.get(MAIN)!);
     envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
     world.storage.set(MAIN, JSON.stringify(envelope));
-    world.session = reopen(world);
+    asLinearExpedition(world);
     const advance = expectOk(world.session.advanceNode(), '推进到 Boss');
     const played = playBattle(world.session.nodeBattle()!, 'auto');
     expectOk(world.session.settleBattle(advance.settlementKey!, played.summary, played.timeline), '结算');

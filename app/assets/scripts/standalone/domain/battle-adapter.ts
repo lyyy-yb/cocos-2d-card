@@ -1,6 +1,7 @@
 import type { BattleInit, BattleSkillRule, BattleSkillSpec, BattleTactics, BattleUnitSpec } from '../contract/battle';
 import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
+import { buildGrid } from './grid';
 import { heroStats } from './state';
 import { clone, hash32 } from './utils';
 
@@ -54,6 +55,14 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     const map = config.maps.find((m) => m.id === expedition.mapId);
     const node = map?.nodes.find((n) => n.id === expedition.pendingNodeId);
     if (!map || !node || ['battle', 'elite', 'boss'].indexOf(node.kind) < 0) return null;
+    // 网格战斗：敌人组来自格子本身（每格各有各的遭遇配置），节点只决定这是不是 Boss 战。
+    const gridCell = expedition.pendingGridCell && map.grid
+        ? buildGrid(map, expedition.seed).get(expedition.pendingGridCell)
+        : undefined;
+    const enemyIds = (gridCell && gridCell.enemyIds && gridCell.enemyIds.length > 0)
+        ? gridCell.enemyIds
+        : node.enemyIds;
+    if (enemyIds.length === 0) return null;
     const allies: BattleUnitSpec[] = [];
     for (let slot = 0; slot < state.formation.length; slot += 1) {
         const uid = state.formation[slot];
@@ -77,7 +86,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ...(tactics !== undefined ? { tactics } : {}),
         });
     }
-    const enemies: BattleUnitSpec[] = node.enemyIds.map((enemyId, index) => {
+    const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         return {
             uid: `${enemyId}:${index}`,

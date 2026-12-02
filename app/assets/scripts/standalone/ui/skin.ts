@@ -46,6 +46,20 @@ export class Skin {
         });
     }
 
+    /** 叠 config bundle 的网格图标（96px 格子图），失败保留色块与文字。 */
+    ontoGridIcon(node: Node | null, name: string): void {
+        if (this.disposed || !node || !node.isValid) {
+            return;
+        }
+        void this.repo.gridIconFrame(name).then((frame) => {
+            if (this.disposed || !frame || !node.isValid) {
+                return;
+            }
+            const ut = node.getComponent(UITransform);
+            this.mount(node, frame, ut?.width ?? 44, ut?.height ?? 44);
+        });
+    }
+
     private mount(node: Node, frame: SpriteFrame, w: number, h: number): void {
         // 重复换肤时先摘掉上一次的图，避免叠多层
         for (const c of node.children.slice()) {

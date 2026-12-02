@@ -7,7 +7,7 @@ import type { GameSession } from '../domain';
 
 const SELF_CHECK_KEY = 'sgcity:self-check';
 const RESOURCE_NAMES: Array<[keyof GameState['resources'], string]> = [
-    ['silver', '银两'], ['food', '粮草'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
+    ['silver', '银两'], ['food', '食物'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
 ];
 
 /** 启动建会话时可预期的存档故障。本页据此给出不同的引导。 */

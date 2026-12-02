@@ -95,6 +95,10 @@ export interface ExpeditionState {
     carried?: CarriedBag;
     /** 本次已入仓累计，仅统计不重复发奖。 */
     secured?: CarriedBag;
+    /** 已结算过采集奖励的格键：同一格再踩一次不再发奖。 */
+    takenCells?: string[];
+    /** 已打赢的战斗格键：清掉的怪不再复活，同一格再踩一次不再开打。 */
+    clearedCells?: string[];
     camps?: number;
     load?: number;
 }
@@ -158,6 +162,8 @@ export interface NodeAdvance {
     path?: string[];
     /** 强制回城原因；无回城时为 undefined。 */
     forcedReturn?: 'ration' | 'injured';
+    /** 路径没走完：中途遇到战斗格或事件格停下，剩下的路留给玩家再点。 */
+    stopped?: boolean;
 }
 
 /** 网格远征状态快照，供客户端渲染探索页。 */

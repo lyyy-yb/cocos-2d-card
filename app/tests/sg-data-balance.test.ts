@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleCommand, BattleEvent, BattleInit } from '../assets/scripts/standalone/contract/battle';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
-import { config, newWorld, playBattle, playBattleTraced, reopen } from './sg-testkit';
+import { asLinearExpedition, config, newWorld, playBattle, playBattleTraced, reopen } from './sg-testkit';
 import type { ManualPolicy, World } from './sg-testkit';
 
 const MAIN = 'sgcity.save.main';
@@ -65,7 +65,8 @@ function bossBattle(mapId: string, policy: ManualPolicy, level?: number, forged 
     world.session.startExpedition(mapId);
     const envelope = saved(world);
     envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
-    put(world, envelope);
+    world.storage.set(MAIN, JSON.stringify(envelope));
+    asLinearExpedition(world);
     const advance = world.session.advanceNode();
     if (!advance.ok || !advance.value.settlementKey) throw new Error(`无法进入 ${mapId} 的 Boss：${JSON.stringify(advance)}`);
     const init = world.session.nodeBattle()!;
@@ -79,6 +80,7 @@ function nodeDurations(mapId: string) {
     const world = withProgress(mapId, { level: recommended, forged: recommended >= 12 });
     const map = config.maps.find((m) => m.id === mapId)!;
     world.session.startExpedition(mapId);
+    asLinearExpedition(world);
     const rows: Array<{ node: string; kind: string; seconds: number; outcome: string; manuals: number }> = [];
     for (let guard = 0; guard < map.nodes.length + 3; guard += 1) {
         const advance = world.session.advanceNode();
@@ -114,7 +116,9 @@ function mechanisms(mapId: string, policy: ManualPolicy) {
     initWorld.session.startExpedition(mapId);
     const envelope = saved(initWorld);
     envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
-    const ready = put(initWorld, envelope);
+    initWorld.storage.set(MAIN, JSON.stringify(envelope));
+    asLinearExpedition(initWorld);
+    const ready = initWorld;
     ready.session.advanceNode();
     const init = ready.session.nodeBattle()!;
     // 一条实现跑两遍是同源的：ticks 与事件流必须来自同一条时间线，否则「机制出现了」

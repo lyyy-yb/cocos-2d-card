@@ -11,26 +11,29 @@ import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { createSession } from '../assets/scripts/standalone/domain/session';
 import type { DomainConfig } from '../assets/scripts/standalone/domain/config';
 import type { StatePersistence } from '../assets/scripts/standalone/contract/persistence';
-import { config, expectOk, newWorld, playBattle } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, playBattle } from './sg-testkit';
 
 /** 把远征推进到指定节点，返回开战输入（前面的节点照常打完、事件选免费选项）。 */
 function battleAt(mapId: string, nodeId: string) {
-    const session = newWorld({ unlockAllMaps: true }).session;
-    expectOk(session.startExpedition(mapId), `进入 ${mapId}`);
+    const world = newWorld({ unlockAllMaps: true });
+    expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
+    asLinearExpedition(world);
     for (let guard = 0; guard < 10; guard += 1) {
-        const adv = expectOk(session.advanceNode(), `推进 ${mapId}`);
+        const adv = expectOk(world.session.advanceNode(), `推进 ${mapId}`);
         if (adv.settlementKey) {
-            const init = session.nodeBattle()!;
+            const init = world.session.nodeBattle()!;
             if (adv.nodeId === nodeId) return init;
             const played = playBattle(init, 'manual');
-            expectOk(session.settleBattle(adv.settlementKey, played.summary, played.timeline), '结算');
+            expectOk(world.session.settleBattle(adv.settlementKey, played.summary, played.timeline), '结算');
             continue;
         }
         if (adv.eventId) {
             const event = config.events.find((e) => e.id === adv.eventId)!;
             const option = event.options.find((o) => Object.keys(o.cost).length === 0) ?? event.options[0];
-            expectOk(session.chooseEventOption(option.id), '事件');
-        }
+            expectOk(world.session.chooseEventOption(option.id), '事件');
+        } else if (adv.completed) {
+            continue;
+        } else break;
     }
     throw new Error(`没走到 ${mapId}/${nodeId}`);
 }
@@ -74,11 +77,12 @@ describe('集成 · 技能装配把整份技能交给引擎', () => {
     });
 
     it('同一次远征里重复取开战输入得到相同结果', () => {
-        const session = newWorld({ unlockAllMaps: true }).session;
-        expectOk(session.startExpedition('map-01'), '进入');
-        expectOk(session.advanceNode(), '推进');
-        const a = session.nodeBattle()!;
-        const b = session.nodeBattle()!;
+        const world = newWorld({ unlockAllMaps: true });
+        expectOk(world.session.startExpedition('map-01'), '进入');
+        asLinearExpedition(world);
+        expectOk(world.session.advanceNode(), '推进');
+        const a = world.session.nodeBattle()!;
+        const b = world.session.nodeBattle()!;
         const ra = battleEngine.simulate(a);
         const rb = battleEngine.simulate(b);
         expect(rb.summary).toEqual(ra.summary);
@@ -94,15 +98,21 @@ describe('集成 · 技能装配把整份技能交给引擎', () => {
         };
         const session = createSession({ config: broken, engine: battleEngine, persistence, now: () => 0 });
         expectOk(session.startExpedition('map-01'), '进入');
-        expectOk(session.advanceNode(), '推进');
-        expect(() => session.nodeBattle()).toThrow(/技能表缺少/);
+        // 这条测试会用新会话重开，线性夹具走的仍是旧存档语义。
+        const envelope = JSON.parse(JSON.stringify(session.state));
+        envelope.expedition = { ...envelope.expedition, mode: 'linear' };
+        persistence.load = () => ({ ok: true, state: envelope, source: 'main' });
+        const linear = createSession({ config: broken, engine: battleEngine, persistence, now: () => 0 });
+        expectOk(linear.advanceNode(), '推进');
+        expect(() => linear.nodeBattle()).toThrow(/技能表缺少/);
     });
 
     it('初始阵容取到的开战输入能被真实引擎完整打完', () => {
-        const session = newWorld().session;
-        expectOk(session.startExpedition('map-01'), '进入');
-        expectOk(session.advanceNode(), '推进');
-        const init = session.nodeBattle()!;
+        const world = newWorld();
+        expectOk(world.session.startExpedition('map-01'), '进入');
+        asLinearExpedition(world);
+        expectOk(world.session.advanceNode(), '推进');
+        const init = world.session.nodeBattle()!;
         expect(init.allies).toHaveLength(config.balance.maxFormation);
         const run = battleEngine.simulate(init);
         expect(['win', 'lose', 'timeout']).toContain(run.summary.outcome);

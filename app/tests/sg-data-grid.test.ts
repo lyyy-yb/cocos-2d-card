@@ -41,7 +41,7 @@ describe('sg4c-5 · 涿郡近郊网格数据', () => {
 
     it('事件池里的事件都存在、属于本图，且求存期文本不含禁词', () => {
         const pool = map.grid!.eventPool;
-        expect(pool.length).toBeGreaterThanOrEqual(6);
+        expect(pool.length).toBeGreaterThanOrEqual(8);
         for (const id of pool) {
             const event = config.events.find((e) => e.id === id);
             expect(event, `事件 ${id} 不存在`).toBeDefined();

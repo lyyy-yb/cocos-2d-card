@@ -84,7 +84,148 @@ export function reopen(world: World): GameSession {
     return createSession({ config, engine: battleEngine, persistence, now: world.now });
 }
 
+/**
+ * 把进行中的网格远征改判为线性远征。
+ *
+ * 4.0 起所有新远征都走网格，但线性节点链仍是旧存档与若干单测的合法路径：
+ * 测试线性语义时不该改产品代码，只需在存档里把 mode 标回 'linear'。
+ */
+export function asLinearExpedition(world: World): void {
+    const KEY = 'sgcity.save.main';
+    const envelope = JSON.parse(world.storage.get(KEY)!);
+    const exp = envelope.state.expedition;
+    if (!exp) throw new Error('没有进行中的远征可改判为线性');
+    // 网格出征时食物已转成 rations；改回线性要把粮草还给食物，否则 advanceNode 必然缺粮。
+    envelope.state.resources.food = (envelope.state.resources.food || 0) + (exp.rations || 0);
+    exp.mode = 'linear';
+    exp.pos = undefined;
+    exp.entry = undefined;
+    exp.visible = undefined;
+    exp.visited = undefined;
+    exp.rations = undefined;
+    exp.stepsAfterEmpty = undefined;
+    exp.carried = undefined;
+    exp.secured = undefined;
+    exp.takenCells = undefined;
+    exp.clearedCells = undefined;
+    exp.camps = undefined;
+    exp.load = undefined;
+    exp.pendingGridCell = undefined;
+    world.storage.set(KEY, JSON.stringify(envelope));
+    world.session = reopen(world);
+}
+
 export type ManualPolicy = 'manual' | 'auto';
+
+/**
+ * 网格探索的机器人策略（sg4c-9）。
+ *
+ * 网格探索不是「点前进」：玩家在迷雾里一格格走，走到战斗格就打，遇到事件就选，
+ * 粮草快没了就扎营或者回城。机器人必须真的走格子，否则集成测试证明不了网格能玩。
+ *
+ * 策略（刻意保持简单，像一个普通玩家）：
+ * 1. 有待结算的战斗 → 打；
+ * 2. 有待处理的事件 → 选一个付得起的选项（优先免费的）；
+ * 3. 否则朝 Boss 方向走一格：Boss 格可见就直接去，否则朝它前进一格；
+ * 4. 走不动了（没有可见的下一格）→ 原地扎营；还是不行 → 回城。
+ */
+export interface GridStepResult {
+    /** 这一步做了什么 */
+    kind: 'battle' | 'event' | 'move' | 'camp' | 'retreat' | 'blocked';
+    /** 战斗的结算键；只在 kind==='battle' 时有 */
+    settlementKey?: string;
+    /** 事件的 id；只在 kind==='event' 时有 */
+    eventId?: string;
+    /** 战斗结果；只在 kind==='battle' 时有 */
+    outcome?: string;
+}
+
+/**
+ * 走一步网格。返回这一步的结果；调用方据此决定打、结算还是继续走。
+ */
+export function stepGrid(session: GameSession, policy: ManualPolicy): GridStepResult {
+    const state = session.state;
+    const expedition = state.expedition;
+    if (!expedition) return { kind: 'blocked' };
+    // 待结算的战斗
+    if (expedition.pendingSettlementKey) {
+        const init = session.nodeBattle();
+        if (!init) return { kind: 'blocked' };
+        const played = playBattle(init, policy);
+        const settled = session.settleBattle(expedition.pendingSettlementKey, played.summary, played.timeline);
+        if (!settled.ok) throw new Error(`结算失败：${settled.code} ${settled.message}`);
+        return { kind: 'battle', settlementKey: expedition.pendingSettlementKey, outcome: played.summary.outcome };
+    }
+    // 待处理的事件
+    if (expedition.pendingEventId) {
+        const event = config.events.find((e) => e.id === expedition.pendingEventId)!;
+        const resources = state.resources;
+        const affordable = event.options.find((option) =>
+            Object.entries(option.cost).every(([key, need]) => resources[key as keyof typeof resources] >= (need ?? 0)));
+        if (!affordable) {
+            // 一个选项都付不起：事件卡住，只能回城（真玩家会这样，卡死是不该发生的死档）。
+            session.retreat();
+            return { kind: 'retreat' };
+        }
+        session.chooseEventOption(affordable.id);
+        return { kind: 'event', eventId: event.id };
+    }
+    // 朝 Boss 走
+    const map = config.maps.find((m) => m.id === expedition.mapId)!;
+    const boss = map.grid!.cells.find((c) => c.type === 'boss')!;
+    const view = session.gridView();
+    if (!view) return { kind: 'blocked' };
+    const bossVisible = view.visible.includes(`${boss.x},${boss.y}`);
+    let target: { x: number; y: number } | null = null;
+    if (bossVisible) {
+        target = { x: boss.x, y: boss.y };
+    } else {
+        // Boss 还没看见：朝它的方向走一格（曼哈顿距离最小的可见邻格）。
+        const here = view.pos;
+        const neighbours: Array<{ x: number; y: number }> = [
+            { x: here.x + 1, y: here.y }, { x: here.x - 1, y: here.y },
+            { x: here.x, y: here.y + 1 }, { x: here.x, y: here.y - 1 },
+        ];
+        const reachable = neighbours.filter((p) => view.visible.includes(`${p.x},${p.y}`));
+        if (reachable.length === 0) {
+            // 走到死胡同：先扎营（有食材才扎），否则回城。
+            const camped = session.camp();
+            if (camped.ok) return { kind: 'camp' };
+            session.retreat();
+            return { kind: 'retreat' };
+        }
+        reachable.sort((a, b) =>
+            (Math.abs(a.x - boss.x) + Math.abs(a.y - boss.y)) - (Math.abs(b.x - boss.x) + Math.abs(b.y - boss.y)));
+        target = reachable[0];
+    }
+    const moved = session.moveTo(target.x, target.y);
+    if (!moved.ok) {
+        if (moved.code === 'NO_PATH' || moved.code === 'GATE_LOCKED') {
+            // 门槛或路径不通：换个方向试试，实在不行就回城换人。
+            const here = view.pos;
+            const alternatives = [
+                { x: here.x + 1, y: here.y }, { x: here.x - 1, y: here.y },
+                { x: here.x, y: here.y + 1 }, { x: here.x, y: here.y - 1 },
+            ].filter((p) => view.visible.includes(`${p.x},${p.y}`) && !(p.x === target.x && p.y === target.y));
+            for (const alt of alternatives) {
+                const again = session.moveTo(alt.x, alt.y);
+                if (again.ok) {
+                    if (again.value.settlementKey) return stepGrid(session, policy);
+                    if (again.value.eventId) return { kind: 'event', eventId: again.value.eventId };
+                    return { kind: 'move' };
+                }
+            }
+        }
+        if (moved.code === 'INSUFFICIENT_RESOURCES' || moved.code === 'RATIONS_EXHAUSTED') {
+            session.retreat();
+            return { kind: 'retreat' };
+        }
+        return { kind: 'blocked' };
+    }
+    if (moved.value.settlementKey) return stepGrid(session, policy);
+    if (moved.value.eventId) return { kind: 'event', eventId: moved.value.eventId };
+    return { kind: 'move' };
+}
 
 /**
  * 打断窗口：蓄力剩余这么久以内才把带打断的手动技排进去。

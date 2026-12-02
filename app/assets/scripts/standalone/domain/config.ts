@@ -96,6 +96,17 @@ export interface DomainGrid {
     cells: DomainGridCell[];
     shufflePool: Partial<Record<GridCellType, number>>;
     eventPool: string[];
+    /**
+     * 采集类与遭遇类扰动格的内容模板：宝箱、矿点、草药、食材、战斗、精英各给若干份，
+     * 扰动时按种子挑一份。缺省则该类型的扰动格没有奖励。
+     */
+    loot?: Partial<Record<GridCellType, GridLoot[]>>;
+}
+
+/** 扰动格的一份内容：奖励与经验。 */
+export interface GridLoot {
+    reward: CarriedBag;
+    exp: number;
 }
 
 export interface DomainMap {
@@ -205,6 +216,8 @@ export interface DomainBalance {
     herbInitial: number;
     gateStatMap: { str: string; int: string; dex: string };
     maxGridLog: number;
+    /** 一次远征能带的粮草上限；与负重上限是两回事。 */
+    maxRations: number;
     baseActionIntervalTicks: number;
 }
 
@@ -224,6 +237,8 @@ export const GRID_DEFAULTS = {
     herbInitial: 3,
     gateStatMap: { str: 'atk', int: 'atk', dex: 'spd' },
     maxGridLog: 200,
+    /** 一次远征能带的粮草上限（食物转换的封顶，与负重上限是两回事）。 */
+    maxRations: 60,
     baseActionIntervalTicks: 30,
 } as const;
 

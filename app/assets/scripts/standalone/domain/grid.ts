@@ -54,6 +54,10 @@ function shuffleType(grid: DomainGrid, mapId: string, seed: number, x: number, y
 /**
  * 由手工格 + 种子扰动生成运行时网格。返回 Map<"x,y", cell>，坐标越界的格子被丢弃。
  * 手工格永不被扰动覆盖（入口、Boss、任务点、门槛格 Positions 固定）。
+ *
+ * 扰动格也要有内容，否则 108 格里 90 格是空壳：战斗格不触发战斗、采集格给不出东西。
+ * 战斗/精英格复用本图的战斗节点（结算与战斗装配都按节点 id 取敌人与奖励），
+ * 采集格从 grid.loot 模板里按种子挑一份奖励，事件格从 eventPool 里挑一个事件。
  */
 export function buildGrid(map: DomainMap, seed: number): Map<string, DomainGridCell> {
     const grid = map.grid;
@@ -63,12 +67,42 @@ export function buildGrid(map: DomainMap, seed: number): Map<string, DomainGridC
         if (cell.x < 0 || cell.y < 0 || cell.x >= grid.width || cell.y >= grid.height) continue;
         out.set(cellKey(cell.x, cell.y), cell);
     }
+    // 战斗节点池：扰动出的战斗/精英格从这里挑一个节点 id，敌人配置随节点走。
+    const battleNodes = map.nodes.filter((n) => n.kind === 'battle');
+    const eliteNodes = map.nodes.filter((n) => n.kind === 'elite');
+    const eventIds = grid.eventPool.length > 0
+        ? grid.eventPool
+        : map.nodes.filter((n) => n.kind === 'event').map((n) => n.id);
     for (let y = 0; y < grid.height; y += 1) {
         for (let x = 0; x < grid.width; x += 1) {
             const key = cellKey(x, y);
             if (out.has(key)) continue;
             const type = shuffleType(grid, map.id, seed, x, y);
-            out.set(key, { x, y, type, reward: {}, blueprintIds: [], exp: 0 });
+            const cell: DomainGridCell = { x, y, type, reward: {}, blueprintIds: [], exp: 0 };
+            const r = hash32(`${seed}:${map.id}:${x}:${y}:content`);
+            // 扰动出的战斗格：敌人借本图的战斗节点（配置来源唯一），
+            // 奖励与经验另给一份小的——一张图上有十几处遭遇，用节点全额会把产出翻好几倍。
+            if (type === 'battle' && battleNodes.length > 0) {
+                const node = battleNodes[r % battleNodes.length];
+                cell.nodeId = node.id;
+                cell.enemyIds = node.enemyIds.slice();
+            } else if (type === 'elite' && eliteNodes.length > 0) {
+                const node = eliteNodes[r % eliteNodes.length];
+                cell.nodeId = node.id;
+                cell.enemyIds = node.enemyIds.slice();
+            } else if (type === 'event' && eventIds.length > 0) {
+                cell.eventId = eventIds[r % eventIds.length];
+            }
+            if (type === 'battle' || type === 'elite' || type === 'chest' || type === 'mine'
+                || type === 'herb' || type === 'forage') {
+                const loot = grid.loot && grid.loot[type];
+                if (loot && loot.length > 0) {
+                    const pick = loot[r % loot.length];
+                    cell.reward = { ...pick.reward };
+                    cell.exp = pick.exp;
+                }
+            }
+            out.set(key, cell);
         }
     }
     return out;
@@ -88,14 +122,18 @@ export function visibleKeys(pos: GridPos, radius: number, grid: DomainGrid): str
     return keys;
 }
 
-/** 格子是否可进入：隐藏格在揭示前视为不可通行；门槛格按队伍属性判定。 */
+/**
+ * 格子是否可进入：门槛格按队伍属性判定。
+ *
+ * 隐藏格（hidden）是可以走进去的——只是走之前看不见、也不显示图标，
+ * 踩上去才现形（revealsAs）。所以它不拦路，但会挡住「这格有什么」的预期。
+ */
 export function passable(
     cell: DomainGridCell | undefined,
     party: GateValues,
     gateStatMap: Record<string, string>,
 ): boolean {
     if (!cell) return false;
-    if (cell.type === 'hidden') return false;
     if (cell.type === 'gate' && cell.gate) {
         const statKey = gateStatMap[cell.gate.stat];
         const value = statKey === 'atk' ? party.str : statKey === 'spd' ? party.dex : party.int;
@@ -162,7 +200,11 @@ export function loadOf(carried: CarriedBag, weights: Record<string, number>): nu
     return total;
 }
 
-/** 队伍三属性合计：从编队的英雄实例与职业默认站位无关，只读基础属性与装备。 */
+/**
+ * 队伍三属性合计（纯表口径，给不需要完整状态的场景用）：
+ * 力量取 atk，技巧取 spd；int 在现有表无独立属性，暂以 atk 计入（见 gateStatMap 缺省）。
+ * 会话层的门槛判定用 heroStats（含装备与进阶加成），两边口径不同，测试里不要混用。
+ */
 export function partyGateValues(heroes: DomainHero[]): GateValues {
     let str = 0;
     let int = 0;

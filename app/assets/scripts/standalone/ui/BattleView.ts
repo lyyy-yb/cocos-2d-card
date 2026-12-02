@@ -7,7 +7,9 @@ import { button, fillRect, label, make, Palette, rect } from '../../ui/Ui';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
 import { Skin } from './skin';
-import { AssetRepo } from '../../core/AssetRepo';
+import { AssetRepo, attachSprite } from '../../core/AssetRepo';
+import { hasSpine, preloadSpineBundle, spineDataOf, SPINE_ACTIONS } from '../../core/SpineRepo';
+import { sp } from 'cc';
 
 /** 伤害/治疗飘字颜色。 */
 const FLOAT_ENEMY_DAMAGE = new Color(255, 224, 130, 255); // 打敌人：金黄
@@ -32,6 +34,8 @@ export class BattleView extends UIBase {
     private accum = 0;
     private ticker: BattleTicker | null = null;
     private unitBoxes = new Map<string, UnitBox>();
+    /** 战场事件的类型只做展示：攻击/治疗/蓄力切换单位动画与状态。 */
+    private eventTypes = new Map<string, string>();
     private skillButtons: Array<{ uid: string; skillId: string; status: Label; node: Node; cooldownTicks: number }> = [];
     private manualCost = new Map<string, number>();
     /** key = `${uid}:${skillId}`，值 = 该手动技就绪的 tick。冷却遮罩按它倒计时（客户端自行计时，不依赖引擎状态）。 */
@@ -49,6 +53,7 @@ export class BattleView extends UIBase {
         this.sessionFacade = p.session;
         this.settlementKey = p.settlementKey;
         this.timeline = [];
+        this.eventTypes.clear();
         this.speed = 1;
         this.accum = 0;
 
@@ -82,11 +87,17 @@ export class BattleView extends UIBase {
         const paint = (node: Node, name: string): void => this.skin.onto(node, name);
         // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
         // 抠不出结尾数字时全返回 0，四个我方单位会叠在同一个点上（看起来只剩一个人）。
+        const assets = new AssetRepo();
         init.enemies.forEach((spec, i) => {
             this.unitBoxes.set(spec.uid, new UnitBox(this.root, spec.uid, true, spec.name, spec.stats.hp, i, paint));
         });
         init.allies.forEach((spec, i) => {
             this.unitBoxes.set(spec.uid, new UnitBox(this.root, spec.uid, false, spec.name, spec.stats.hp, i, paint));
+        });
+        void preloadSpineBundle().then(() => {
+            for (const spec of [...init.enemies, ...init.allies]) {
+                this.unitBoxes.get(spec.uid)?.mountArt(spec.art, assets);
+            }
         });
 
         // 手动技按钮：我方每单位一个
@@ -121,6 +132,9 @@ export class BattleView extends UIBase {
         while (this.accum >= tickInterval && !session.over) {
             this.accum -= tickInterval;
             for (const e of session.advance(1)) {
+                const data = e.data as { caster?: string; target?: string; amount?: number } | undefined;
+                if (data?.caster) this.eventTypes.set(data.caster, e.type);
+                if (data?.target) this.eventTypes.set(data.target, e.type);
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
                 else if (e.type === 'heal') this.audio?.sfx('heal');
@@ -172,7 +186,9 @@ export class BattleView extends UIBase {
 
     private refreshBars(): void {
         for (const unit of this.session!.view().units) {
-            this.unitBoxes.get(unit.uid)?.refresh(unit);
+            const box = this.unitBoxes.get(unit.uid);
+            if (!box) continue;
+            box.refresh(unit, this.eventTypes.get(unit.uid));
         }
     }
 
@@ -244,21 +260,35 @@ export class BattleView extends UIBase {
         const settled = this.sessionFacade!.settleBattle(this.settlementKey, summary, this.timeline);
         const score = settled.ok ? settled.value.score : undefined;
 
-        const node = make('over', this.root, 640, 320, 0, 100);
+        const node = make('over', this.root, 700, 420, 0, 100);
         this.overNode = node;
-        rect(node, 640, 320, Palette.panel);
+        rect(node, 700, 420, Palette.panel);
         this.skin.onto(node, 'panel-dialog');
+        const initNames = (): Array<[string, string]> => [...this.unitBoxes.values()].map((box) => [box.uid, box.unitName]);
         const win = summary.outcome === 'win';
         label(node, win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
         label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 存活 ${summary.allyAlive} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
         if (score !== undefined) {
             label(node, `Boss 挑战分 ${score}`, 26, Palette.gold, 0, -30);
         }
+        const stats = summary.unitStats ?? [];
+        const mine = stats.filter((s) => s.side === 'ally');
+        const damage = mine.reduce((sum, s) => sum + s.damageDealt, 0);
+        const healing = mine.reduce((sum, s) => sum + s.healingDone, 0);
+        const downs = Object.values(summary.downedCounts ?? {}).reduce((sum, n) => sum + n, 0);
+        label(node, `输出 ${damage} · 治疗 ${healing} · 倒地 ${downs} 次`, 20, Palette.text, 0, -58);
+        // 排行榜按伤害降序；只给前两位，结果面板保持紧凑。
+        const leaders = mine.slice().sort((a, b) => b.damageDealt - a.damageDealt).slice(0, 2);
+        if (leaders.length > 0) {
+            const names = new Map(initNames());
+            label(node, leaders.map((s) => `${names.get(s.uid) ?? s.uid} ${s.damageDealt}`).join(' · '),
+                18, Palette.dim, 0, -86);
+        }
         if (!win) {
             // 重伤是回城后才结算的，所以这里说「回城后可恢复」，不能承诺「已重伤」
-            label(node, '回城后到「恢复」页用草药治疗伤兵', 20, Palette.dim, 0, -62);
+            label(node, '回城后到「恢复」页用草药治疗伤兵', 18, Palette.dim, 0, -118);
         }
-        const next = button(node, win ? '继续' : '再战', 400, 72, 0, -110, () => {
+        const next = button(node, win ? '继续' : '再战', 400, 72, 0, -140, () => {
             // 回探索页；战败后探索页里可再「进入战斗」重试（attempt 已 +1，结算键是新的）
             this.teardown();
             this.nav!.back();
@@ -271,6 +301,7 @@ export class BattleView extends UIBase {
         this.ticker = null;
         this.session = null;
         this.unitBoxes.clear();
+        this.eventTypes.clear();
         this.skillButtons = [];
         this.cooldownReadyAt.clear();
         this.activeFloats = 0;
@@ -292,42 +323,112 @@ export class BattleView extends UIBase {
 class UnitBox {
     readonly x: number;
     readonly y: number;
+    readonly uid: string;
+    readonly unitName: string;
     readonly isEnemy: boolean;
     private node: Node;
     private hpBar: Node;
     private hpLabel: Label;
     private energyBar: Node;
     private nameLabel: Label;
+    private stateLabel: Label;
     private maxHp: number;
+    private artNode: Node | null = null;
+    private skeleton: sp.Skeleton | null = null;
+    private currentAction = '';
+    private lastEvent = '';
+    private lastEventTick = 0;
 
     constructor(parent: Node, uid: string, enemy: boolean, name: string, maxHp: number, slot: number,
                 paint: (node: Node, name: string) => void) {
         this.isEnemy = enemy;
+        this.uid = uid;
+        this.unitName = name;
         this.maxHp = Math.max(1, maxHp);
         const x = enemy ? -180 + (slot % 4) * 120 : -265 + (slot % 4) * 180;
         const y = enemy ? 380 + Math.floor(slot / 4) * 90 : -140 - Math.floor(slot / 4) * 90;
         this.x = x;
         this.y = y;
-        this.node = make(`unit:${uid}`, parent, 110, 84, x, y);
-        rect(this.node, 110, 84, Palette.panel);
-        // 单位框统一用主面板底；sg4b-2 才换成立绘与骨架表现
+        this.node = make(`unit:${uid}`, parent, 118, 118, x, y);
+        rect(this.node, 118, 118, Palette.panel);
         paint(this.node, 'panel-main');
-        this.nameLabel = label(this.node, name, 18, enemy ? Palette.hpEnemy : Palette.gold, 0, 28);
-        this.hpBar = rect(this.node, 100, 10, Palette.hp, 0, 6);
-        this.energyBar = rect(this.node, 100, 6, Palette.gold, 0, -12);
-        this.hpLabel = label(this.node, `${maxHp}`, 14, Palette.dim, 0, -28);
+        this.nameLabel = label(this.node, name, 17, enemy ? Palette.hpEnemy : Palette.gold, 0, 45);
+        this.hpBar = rect(this.node, 100, 10, Palette.hp, 0, 22);
+        this.energyBar = rect(this.node, 100, 6, Palette.gold, 0, 8);
+        this.hpLabel = label(this.node, `${maxHp}`, 13, Palette.dim, 0, -10);
+        // 力速比读数：出手间隔 / 每秒出手次数 / 力速比，全部来自 BattleUnitView。
+        this.stateLabel = label(this.node, '', 11, Palette.dim, 0, -32);
+        label(this.node, '战斗', 11, Palette.dim, 0, -48);
     }
 
-    refresh(unit: BattleUnitView): void {
+    /** 异步挂立绘：先 Spine，失败退静态 battle.png；两者都失败保留色块。 */
+    mountArt(artId: string | number, assets: AssetRepo): void {
+        if (!this.node.isValid) return;
+        void spineDataOf(artId).then((data) => {
+            if (!this.node.isValid) return;
+            if (data && hasSpine(artId)) {
+                const n = new Node('art-spine');
+                n.layer = this.node.layer;
+                n.addComponent(UITransform).setContentSize(80, 80);
+                n.setPosition(0, 0, 0);
+                const sk = n.addComponent(sp.Skeleton);
+                sk.skeletonData = data;
+                sk.setSkin('default');
+                sk.setAnimation(0, SPINE_ACTIONS[0], true);
+                this.node.insertChild(n, 0);
+                this.skeleton = sk;
+                this.artNode = n;
+                return;
+            }
+            void assets.roleBattleFrame(artId).then((frame) => {
+                if (!this.node.isValid || !frame) return;
+                this.artNode = attachSprite(this.node, frame, 80, 80, 'art-portrait');
+            });
+        });
+    }
+
+    refresh(unit: BattleUnitView, eventType?: string): void {
         const ratio = Math.max(0, Math.min(1, unit.hp / this.maxHp));
         this.hpBar.getComponent(UITransform)!.setContentSize(100 * ratio, 10);
         this.energyBar.getComponent(UITransform)!.setContentSize(100 * Math.min(1, unit.energy / 1000), 6);
-        if (unit.alive) {
+        if (eventType && eventType !== this.lastEvent) {
+            this.lastEvent = eventType;
+            this.lastEventTick = Date.now();
+            if (eventType === 'attack' || eventType === 'skill') this.play('attack');
+            else if (eventType === 'heal' || eventType === 'shield') this.play('skill');
+            else if (eventType === 'damage') this.play('hit');
+        }
+        if (this.lastEvent && Date.now() - this.lastEventTick > 800) {
+            this.lastEvent = '';
+            this.play('idle');
+        }
+        this.stateLabel.string = [
+            unit.downed ? '重伤' : unit.queuedSkillId ? `排队:${unit.queuedSkillId}` : '',
+            unit.attackIntervalTicks !== undefined ? `间隔${unit.attackIntervalTicks}` : '',
+            unit.attacksPerSecondPermille !== undefined ? `${(unit.attacksPerSecondPermille / 10).toFixed(1)}/秒` : '',
+            unit.powerSpeedRatioPermille !== undefined ? `力速${(unit.powerSpeedRatioPermille / 1000).toFixed(2)}` : '',
+        ].filter(Boolean).join(' ');
+        if (unit.downed) {
+            this.hpLabel.string = '重伤·无法行动';
+            this.hpLabel.color = Palette.accent;
+            this.nameLabel.color = Palette.accent;
+            if (this.artNode) this.artNode.setScale(1, 0.65, 1);
+        } else if (unit.alive) {
             this.hpLabel.string = `${unit.hp}/${this.maxHp}`;
+            this.hpLabel.color = Palette.dim;
+            this.nameLabel.color = this.isEnemy ? Palette.hpEnemy : Palette.gold;
+            if (this.artNode) this.artNode.setScale(1, 1, 1);
         } else {
             this.hpLabel.string = '阵亡';
+            this.hpLabel.color = Palette.dead;
             this.nameLabel.color = Palette.dead;
         }
+    }
+
+    private play(action: string): void {
+        if (!this.skeleton || !this.node.isValid || this.currentAction === action) return;
+        this.currentAction = action;
+        this.skeleton.setAnimation(0, action, action === 'idle');
     }
 }
 

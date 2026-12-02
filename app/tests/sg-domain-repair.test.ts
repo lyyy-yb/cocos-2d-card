@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateSgcityConfig } from '../assets/scripts/standalone/data';
 import type { SgcityTables } from '../assets/scripts/standalone/data';
-import { config, newWorld, reopen } from './sg-testkit';
+import { asLinearExpedition, config, newWorld, reopen } from './sg-testkit';
 import classRows from '../../shared-config/sgcity/class.json';
 import heroRows from '../../shared-config/sgcity/hero.json';
 import buildingRows from '../../shared-config/sgcity/building.json';
@@ -89,6 +89,7 @@ describe('sg2c-1 · 领域与数据修复', () => {
     it('【B3】远征指向不存在的节点时结束这次远征，不把坏引用带进命令', () => {
         const world = newWorld();
         world.session.startExpedition('map-01');
+        asLinearExpedition(world);
         const envelope = saved(world);
         envelope.state.expedition.pendingNodeId = 'node-removed-in-update';
         envelope.state.expedition.pendingSettlementKey = 'battle:stale';
@@ -109,6 +110,7 @@ describe('sg2c-1 · 领域与数据修复', () => {
     it('【B6】伪造的回合数与 tick 不自洽的摘要被拒绝', () => {
         const world = newWorld();
         world.session.startExpedition('map-01');
+        asLinearExpedition(world);
         expect(world.session.advanceNode().ok).toBe(true);
         const key = world.session.state.expedition!.pendingSettlementKey!;
         const result = world.session.settleBattle(key, {

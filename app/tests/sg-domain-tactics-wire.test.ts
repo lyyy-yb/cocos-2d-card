@@ -7,7 +7,7 @@
  * 以前的测试各测一段，中间断开是看不到的。
  */
 import { describe, expect, it } from 'vitest';
-import { config, expectOk, newWorld, playBattleTraced, reopen } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, playBattleTraced, reopen } from './sg-testkit';
 import type { World } from './sg-testkit';
 import type { BattleInit } from '../assets/scripts/standalone/contract/battle';
 
@@ -20,7 +20,7 @@ function bossInit(world: World, mapId: string): BattleInit {
     const envelope = JSON.parse(world.storage.get(MAIN)!);
     envelope.state.expedition.nextNodeIndex = map.nodes.length - 1;
     world.storage.set(MAIN, JSON.stringify(envelope));
-    world.session = reopen(world);
+    asLinearExpedition(world);
     expectOk(world.session.advanceNode(), '推进到 Boss');
     return world.session.nodeBattle()!;
 }

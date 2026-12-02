@@ -80,6 +80,11 @@ export abstract class SgPage extends UIBase {
         this.skin.onto(node, name);
     }
 
+    /** 给格子节点叠 config bundle 的图标（失败保留色块与文字）。 */
+    protected skinGridIcon(node: Node | null, name: string): void {
+        this.skin.ontoGridIcon(node, name);
+    }
+
     /** 命令失败统一提示，返回是否失败。 */
     protected failToast(result: { ok: boolean; message?: string }, what: string): boolean {
         if (result.ok) {
@@ -109,7 +114,7 @@ export function renderResources(
     parent: Node, y: number, session: GameSession, size = 23, step = 122, x0 = -290,
 ): void {
     const names: Array<[keyof GameState['resources'], string]> = [
-        ['silver', '银两'], ['food', '粮草'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
+        ['silver', '银两'], ['food', '食物'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
     ];
     let x = x0;
     for (const [key, name] of names) {

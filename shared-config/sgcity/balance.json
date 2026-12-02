@@ -67,6 +67,7 @@
       "dex": "spd"
     },
     "maxGridLog": 200,
-    "baseActionIntervalTicks": 30
+    "baseActionIntervalTicks": 30,
+    "maxRations": 60
   }
 ]

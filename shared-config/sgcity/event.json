@@ -1,22 +1,722 @@
 [
-  {"id":"event-01-refugees","mapId":"map-01","template":"refugees","title":"流民求粮","text":"涿郡外的流民守着空锅，等候城中援手。","options":[{"id":"aid","label":"交付粮草","cost":{"food":6},"reward":{"silver":100},"blueprintIds":[],"exp":20},{"id":"leave","label":"安抚后离开","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-01-caravan","mapId":"map-01","template":"caravan","title":"商队路过","text":"商旅运来一批精铁，只收现银。","options":[{"id":"trade","label":"购买精铁","cost":{"silver":70},"reward":{"iron":24},"blueprintIds":[],"exp":0},{"id":"leave","label":"保留银两","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-01-supplies","mapId":"map-01","template":"supplies","title":"废弃辎重","text":"路旁旧车还留着可用木料与一张残缺图样。","options":[{"id":"salvage","label":"拆取材料","cost":{},"reward":{"wood":35,"iron":8},"blueprintIds":[],"exp":0},{"id":"study","label":"耗粮细拆图样","cost":{"food":4},"reward":{"blueprint":1},"blueprintIds":["eq-01-wp"],"exp":0}]},
-  {"id":"event-01-ambush","mapId":"map-01","template":"ambush","title":"林间伏兵","text":"树林深处有动静，可以抢先设伏，也可以绕行。","options":[{"id":"fight","label":"抢先设伏","cost":{},"reward":{"silver":90,"iron":8},"blueprintIds":[],"exp":35},{"id":"detour","label":"绕行避战","cost":{"food":4},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-01-artisan","mapId":"map-01","template":"artisan","title":"工匠求助","text":"城中工匠需要木料修缮器械，愿以精铁相谢。","options":[{"id":"help","label":"提供木材","cost":{"wood":24},"reward":{"iron":20,"silver":30},"blueprintIds":[],"exp":0},{"id":"leave","label":"改日再来","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-01-intel","mapId":"map-01","template":"intel","title":"军情残卷","text":"残卷记录黄巾首领蓄力时的破绽。","options":[{"id":"read","label":"研读军情","cost":{},"reward":{},"blueprintIds":[],"exp":45},{"id":"sell","label":"交给书商","cost":{},"reward":{"silver":45},"blueprintIds":[],"exp":0}]},
-
-  {"id":"event-02-refugees","mapId":"map-02","template":"refugees","title":"古道难民","text":"战火烧毁村落，难民沿虎牢古道寻找落脚处。","options":[{"id":"aid","label":"施粮安民","cost":{"food":9},"reward":{"silver":170},"blueprintIds":[],"exp":35},{"id":"leave","label":"指引安全道路","cost":{},"reward":{},"blueprintIds":[],"exp":10}]},
-  {"id":"event-02-caravan","mapId":"map-02","template":"caravan","title":"西凉商队","text":"商队带着军中铁料，开价不低。","options":[{"id":"trade","label":"购入精铁","cost":{"silver":140},"reward":{"iron":42},"blueprintIds":[],"exp":0},{"id":"leave","label":"继续赶路","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-02-supplies","mapId":"map-02","template":"supplies","title":"残破辎重车","text":"重车夹层藏着锻造图，拆除需要额外补给。","options":[{"id":"salvage","label":"取走铁料","cost":{},"reward":{"iron":28,"wood":24},"blueprintIds":[],"exp":0},{"id":"study","label":"拆出夹层图样","cost":{"food":6},"reward":{"blueprint":1},"blueprintIds":["eq-02-ar"],"exp":0}]},
-  {"id":"event-02-ambush","mapId":"map-02","template":"ambush","title":"峡口伏兵","text":"峡口地势狭窄，正适合反制追兵。","options":[{"id":"fight","label":"据险迎战","cost":{},"reward":{"silver":160,"iron":15},"blueprintIds":[],"exp":65},{"id":"detour","label":"从山脊绕行","cost":{"food":6},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-02-artisan","mapId":"map-02","template":"artisan","title":"军匠试锤","text":"军匠愿用新锤法帮你换一批精铁。","options":[{"id":"help","label":"提供木料生火","cost":{"wood":42},"reward":{"iron":36,"silver":60},"blueprintIds":[],"exp":0},{"id":"leave","label":"婉拒试锤","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-02-intel","mapId":"map-02","template":"intel","title":"华雄军情","text":"探报记录华雄点名冲阵前的起手动作。","options":[{"id":"read","label":"推演破阵","cost":{},"reward":{},"blueprintIds":[],"exp":75},{"id":"sell","label":"出售抄本","cost":{},"reward":{"silver":80},"blueprintIds":[],"exp":0}]},
-
-  {"id":"event-03-refugees","mapId":"map-03","template":"refugees","title":"水寨流民","text":"水寨附近的百姓需要补给渡江。","options":[{"id":"aid","label":"赠粮助渡","cost":{"food":12},"reward":{"silver":240},"blueprintIds":[],"exp":55},{"id":"leave","label":"指明渡口","cost":{},"reward":{},"blueprintIds":[],"exp":15}]},
-  {"id":"event-03-caravan","mapId":"map-03","template":"caravan","title":"江上货船","text":"货船载有精炼铁料，只收现银。","options":[{"id":"trade","label":"买下一批精铁","cost":{"silver":230},"reward":{"iron":68},"blueprintIds":[],"exp":0},{"id":"leave","label":"放弃交易","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-03-supplies","mapId":"map-03","template":"supplies","title":"沉船物资","text":"浅水沉船里可能有赤壁军备图。","options":[{"id":"salvage","label":"打捞铁料","cost":{},"reward":{"iron":45,"wood":35},"blueprintIds":[],"exp":0},{"id":"study","label":"耗粮深水打捞","cost":{"food":8},"reward":{"blueprint":2},"blueprintIds":["eq-03-se"],"exp":0}]},
-  {"id":"event-03-ambush","mapId":"map-03","template":"ambush","title":"芦荡伏兵","text":"芦荡适合设伏，也适合悄无声息地穿过。","options":[{"id":"fight","label":"火烧空船诱敌","cost":{},"reward":{"silver":250,"iron":24},"blueprintIds":[],"exp":95},{"id":"detour","label":"潜水绕行","cost":{"food":8},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-03-artisan","mapId":"map-03","template":"artisan","title":"船匠求木","text":"船匠愿以军中铁料换耐水木。","options":[{"id":"help","label":"交付木材","cost":{"wood":65},"reward":{"iron":58,"silver":90},"blueprintIds":[],"exp":0},{"id":"leave","label":"保留木料","cost":{},"reward":{},"blueprintIds":[],"exp":0}]},
-  {"id":"event-03-intel","mapId":"map-03","template":"intel","title":"赤壁火攻图","text":"图上标明周瑜变阵后范围攻击的间隙。","options":[{"id":"read","label":"研究变阵","cost":{},"reward":{},"blueprintIds":[],"exp":120},{"id":"sell","label":"换取军资","cost":{},"reward":{"silver":130},"blueprintIds":[],"exp":0}]}
+  {
+    "id": "event-01-refugees",
+    "mapId": "map-01",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "涿郡外的流民守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 20
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-caravan",
+    "mapId": "map-01",
+    "template": "caravan",
+    "title": "商队路过",
+    "text": "商旅运来一批精铁，只收现银。",
+    "options": [
+      {
+        "id": "trade",
+        "label": "购买精铁",
+        "cost": {
+          "silver": 70
+        },
+        "reward": {
+          "iron": 24
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "保留银两",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-supplies",
+    "mapId": "map-01",
+    "template": "supplies",
+    "title": "废弃辎重",
+    "text": "路旁旧车还留着可用木料与一张残缺图样。",
+    "options": [
+      {
+        "id": "salvage",
+        "label": "拆取材料",
+        "cost": {},
+        "reward": {
+          "wood": 35,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "study",
+        "label": "耗粮细拆图样",
+        "cost": {
+          "food": 4
+        },
+        "reward": {
+          "blueprint": 1
+        },
+        "blueprintIds": [
+          "eq-01-wp"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-ambush",
+    "mapId": "map-01",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "树林深处有动静，可以抢先设伏，也可以绕行。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "抢先设伏",
+        "cost": {},
+        "reward": {
+          "silver": 90,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 35
+      },
+      {
+        "id": "detour",
+        "label": "绕行避战",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-artisan",
+    "mapId": "map-01",
+    "template": "artisan",
+    "title": "工匠求助",
+    "text": "城中工匠需要木料修缮器械，愿以精铁相谢。",
+    "options": [
+      {
+        "id": "help",
+        "label": "提供木材",
+        "cost": {
+          "wood": 24
+        },
+        "reward": {
+          "iron": 20,
+          "silver": 30
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "改日再来",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-intel",
+    "mapId": "map-01",
+    "template": "intel",
+    "title": "军情残卷",
+    "text": "残卷记录黄巾首领蓄力时的破绽。",
+    "options": [
+      {
+        "id": "read",
+        "label": "研读军情",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 45
+      },
+      {
+        "id": "sell",
+        "label": "交给书商",
+        "cost": {},
+        "reward": {
+          "silver": 45
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-refugees",
+    "mapId": "map-02",
+    "template": "refugees",
+    "title": "古道难民",
+    "text": "战火烧毁村落，难民沿虎牢古道寻找落脚处。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "施粮安民",
+        "cost": {
+          "food": 9
+        },
+        "reward": {
+          "silver": 170
+        },
+        "blueprintIds": [],
+        "exp": 35
+      },
+      {
+        "id": "leave",
+        "label": "指引安全道路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 10
+      }
+    ]
+  },
+  {
+    "id": "event-02-caravan",
+    "mapId": "map-02",
+    "template": "caravan",
+    "title": "西凉商队",
+    "text": "商队带着军中铁料，开价不低。",
+    "options": [
+      {
+        "id": "trade",
+        "label": "购入精铁",
+        "cost": {
+          "silver": 140
+        },
+        "reward": {
+          "iron": 42
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "继续赶路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-supplies",
+    "mapId": "map-02",
+    "template": "supplies",
+    "title": "残破辎重车",
+    "text": "重车夹层藏着锻造图，拆除需要额外补给。",
+    "options": [
+      {
+        "id": "salvage",
+        "label": "取走铁料",
+        "cost": {},
+        "reward": {
+          "iron": 28,
+          "wood": 24
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "study",
+        "label": "拆出夹层图样",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "blueprint": 1
+        },
+        "blueprintIds": [
+          "eq-02-ar"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-ambush",
+    "mapId": "map-02",
+    "template": "ambush",
+    "title": "峡口伏兵",
+    "text": "峡口地势狭窄，正适合反制追兵。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "据险迎战",
+        "cost": {},
+        "reward": {
+          "silver": 160,
+          "iron": 15
+        },
+        "blueprintIds": [],
+        "exp": 65
+      },
+      {
+        "id": "detour",
+        "label": "从山脊绕行",
+        "cost": {
+          "food": 6
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-artisan",
+    "mapId": "map-02",
+    "template": "artisan",
+    "title": "军匠试锤",
+    "text": "军匠愿用新锤法帮你换一批精铁。",
+    "options": [
+      {
+        "id": "help",
+        "label": "提供木料生火",
+        "cost": {
+          "wood": 42
+        },
+        "reward": {
+          "iron": 36,
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "婉拒试锤",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-intel",
+    "mapId": "map-02",
+    "template": "intel",
+    "title": "华雄军情",
+    "text": "探报记录华雄点名冲阵前的起手动作。",
+    "options": [
+      {
+        "id": "read",
+        "label": "推演破阵",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 75
+      },
+      {
+        "id": "sell",
+        "label": "出售抄本",
+        "cost": {},
+        "reward": {
+          "silver": 80
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-refugees",
+    "mapId": "map-03",
+    "template": "refugees",
+    "title": "水寨流民",
+    "text": "水寨附近的百姓需要补给渡江。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "赠粮助渡",
+        "cost": {
+          "food": 12
+        },
+        "reward": {
+          "silver": 240
+        },
+        "blueprintIds": [],
+        "exp": 55
+      },
+      {
+        "id": "leave",
+        "label": "指明渡口",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 15
+      }
+    ]
+  },
+  {
+    "id": "event-03-caravan",
+    "mapId": "map-03",
+    "template": "caravan",
+    "title": "江上货船",
+    "text": "货船载有精炼铁料，只收现银。",
+    "options": [
+      {
+        "id": "trade",
+        "label": "买下一批精铁",
+        "cost": {
+          "silver": 230
+        },
+        "reward": {
+          "iron": 68
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "放弃交易",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-supplies",
+    "mapId": "map-03",
+    "template": "supplies",
+    "title": "沉船物资",
+    "text": "浅水沉船里可能有赤壁军备图。",
+    "options": [
+      {
+        "id": "salvage",
+        "label": "打捞铁料",
+        "cost": {},
+        "reward": {
+          "iron": 45,
+          "wood": 35
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "study",
+        "label": "耗粮深水打捞",
+        "cost": {
+          "food": 8
+        },
+        "reward": {
+          "blueprint": 2
+        },
+        "blueprintIds": [
+          "eq-03-se"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-ambush",
+    "mapId": "map-03",
+    "template": "ambush",
+    "title": "芦荡伏兵",
+    "text": "芦荡适合设伏，也适合悄无声息地穿过。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "火烧空船诱敌",
+        "cost": {},
+        "reward": {
+          "silver": 250,
+          "iron": 24
+        },
+        "blueprintIds": [],
+        "exp": 95
+      },
+      {
+        "id": "detour",
+        "label": "潜水绕行",
+        "cost": {
+          "food": 8
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-artisan",
+    "mapId": "map-03",
+    "template": "artisan",
+    "title": "船匠求木",
+    "text": "船匠愿以军中铁料换耐水木。",
+    "options": [
+      {
+        "id": "help",
+        "label": "交付木材",
+        "cost": {
+          "wood": 65
+        },
+        "reward": {
+          "iron": 58,
+          "silver": 90
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "保留木料",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-intel",
+    "mapId": "map-03",
+    "template": "intel",
+    "title": "赤壁火攻图",
+    "text": "图上标明周瑜变阵后范围攻击的间隙。",
+    "options": [
+      {
+        "id": "read",
+        "label": "研究变阵",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 120
+      },
+      {
+        "id": "sell",
+        "label": "换取军资",
+        "cost": {},
+        "reward": {
+          "silver": 130
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-cache",
+    "mapId": "map-01",
+    "template": "supplies",
+    "title": "荒村粮窖",
+    "text": "荒村里藏着一口粮窖，打开前先看看四周。",
+    "options": [
+      {
+        "id": "open",
+        "label": "撬开粮窖",
+        "cost": {},
+        "reward": {
+          "wood": 35,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "不必冒险",
+        "cost": {
+          "food": 4
+        },
+        "reward": {
+          "blueprint": 1
+        },
+        "blueprintIds": [
+          "eq-01-wp"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-01-scout",
+    "mapId": "map-01",
+    "template": "intel",
+    "title": "岗哨残卷",
+    "text": "岗哨旁的残卷记着一条小路。",
+    "options": [
+      {
+        "id": "study",
+        "label": "细读军情",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 45
+      },
+      {
+        "id": "sell",
+        "label": "卖给行商",
+        "cost": {},
+        "reward": {
+          "silver": 45
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-cache",
+    "mapId": "map-02",
+    "template": "supplies",
+    "title": "驿道粮仓",
+    "text": "驿道旁的粮仓尚未上锁，需要先探明守卫。",
+    "options": [
+      {
+        "id": "open",
+        "label": "清点粮仓",
+        "cost": {},
+        "reward": {
+          "wood": 70,
+          "iron": 16
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "不必冒险",
+        "cost": {
+          "food": 8
+        },
+        "reward": {
+          "blueprint": 2
+        },
+        "blueprintIds": [
+          "eq-01-wp"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-02-scout",
+    "mapId": "map-02",
+    "template": "intel",
+    "title": "斥候密报",
+    "text": "斥候留下的密报标出了敌营哨位。",
+    "options": [
+      {
+        "id": "study",
+        "label": "细读军情",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 90
+      },
+      {
+        "id": "sell",
+        "label": "卖给行商",
+        "cost": {},
+        "reward": {
+          "silver": 90
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-cache",
+    "mapId": "map-03",
+    "template": "supplies",
+    "title": "官渡粮仓",
+    "text": "官渡旧粮仓堆着军资，入口处留着巡兵脚印。",
+    "options": [
+      {
+        "id": "open",
+        "label": "清点粮仓",
+        "cost": {},
+        "reward": {
+          "wood": 105,
+          "iron": 24
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "leave",
+        "label": "不必冒险",
+        "cost": {
+          "food": 12
+        },
+        "reward": {
+          "blueprint": 3
+        },
+        "blueprintIds": [
+          "eq-01-wp"
+        ],
+        "exp": 0
+      }
+    ]
+  },
+  {
+    "id": "event-03-scout",
+    "mapId": "map-03",
+    "template": "intel",
+    "title": "军情竹简",
+    "text": "竹简上写满敌军调动的时辰。",
+    "options": [
+      {
+        "id": "study",
+        "label": "细读军情",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 135
+      },
+      {
+        "id": "sell",
+        "label": "卖给行商",
+        "cost": {},
+        "reward": {
+          "silver": 135
+        },
+        "blueprintIds": [],
+        "exp": 0
+      }
+    ]
+  }
 ]

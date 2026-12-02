@@ -7,7 +7,7 @@
   },
   {
     "id": "food",
-    "name": "粮草",
+    "name": "食物",
     "baseCapacity": 180,
     "initial": 80
   },

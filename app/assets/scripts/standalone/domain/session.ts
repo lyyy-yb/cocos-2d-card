@@ -166,6 +166,7 @@ export function createSession(deps: SessionDeps): GameSession {
         herbInitial: config.balance.herbInitial ?? GRID_DEFAULTS.herbInitial,
         gateStatMap: { ...GRID_DEFAULTS.gateStatMap, ...(config.balance.gateStatMap || {}) } as unknown as Record<string, string>,
         maxGridLog: config.balance.maxGridLog ?? GRID_DEFAULTS.maxGridLog,
+        maxRations: config.balance.maxRations ?? GRID_DEFAULTS.maxRations,
     };
 
     /** 追加一条验收记录到草稿状态（sg4c-7）。 */
@@ -217,7 +218,12 @@ export function createSession(deps: SessionDeps): GameSession {
         state.expedition = null;
     }
 
-    /** 队伍三属性合计，门槛判定用。读传入状态，便于在草稿上判定。 */
+    /**
+     * 队伍三属性合计，门槛判定用。
+     *
+     * 用 heroStats 而不是「基础值 + 成长」：门槛是给玩家一个「换人、升级、锻造」的理由，
+     * 装备与进阶的加成必须算数，否则玩家换了装备也过不了门槛，那门槛就只是个摆设。
+     */
     function partyStatsFrom(state: GameState): { str: number; int: number; dex: number } {
         let str = 0;
         let int = 0;
@@ -225,12 +231,11 @@ export function createSession(deps: SessionDeps): GameSession {
         for (const uid of state.formation) {
             if (!uid) continue;
             const hero = state.heroes[uid];
-            const heroRow = config.heroes.find((h) => h.id === hero.heroId);
-            if (!heroRow) continue;
-            const levelBonus = hero.level - 1;
-            str += heroRow.base.atk + heroRow.growth.atk * levelBonus;
-            int += heroRow.base.atk + heroRow.growth.atk * levelBonus;
-            dex += heroRow.base.spd + heroRow.growth.spd * levelBonus;
+            if (!hero) continue;
+            const stats = heroStats(state, config, hero);
+            str += stats.atk;
+            int += stats.atk;
+            dex += stats.spd;
         }
         return { str, int, dex };
     }
@@ -427,9 +432,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 const entry = { x: entryCell.x, y: entryCell.y };
                 const key = cellKey(entry.x, entry.y);
                 // 出征粮草由食物转换，带上限：food → rations。
-                // rationsPerFood 是整数倍（默认 1），粮草上限取负重上限与转换量的较小值。
+                // rationsPerFood 是整数倍（默认 1），粮草上限取 maxRations（负重上限是另一回事）。
                 const converted = current.resources.food * gridCfg.rationsPerFood;
-                const rations = Math.min(converted, gridCfg.carryCapacity);
+                const rations = Math.min(converted, gridCfg.maxRations);
                 const foodCost = Math.ceil(rations / gridCfg.rationsPerFood);
                 spend(next.resources, { food: foodCost });
                 expedition.mode = 'grid';
@@ -454,6 +459,8 @@ export function createSession(deps: SessionDeps): GameSession {
         advanceNode() {
             const expedition = current.expedition;
             if (!expedition) return fail('NO_EXPEDITION', '当前没有探索');
+            // 网格远征只能走 moveTo：两套流程共用一份远征状态，混用会让位置与粮草对不上。
+            if (expedition.mode === 'grid') return fail('INVALID_STATE', '网格探索请用 moveTo 移动');
             if (expedition.pendingNodeId || expedition.pendingEventId) return fail('NODE_PENDING', '请先完成当前节点');
             const map = byId(config.maps, expedition.mapId)!;
             const node = map.nodes[expedition.nextNodeIndex];
@@ -492,16 +499,41 @@ export function createSession(deps: SessionDeps): GameSession {
             const short = insufficient(option.cost);
             if (short) return short;
             const map = byId(config.maps, expedition.mapId)!;
-            const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             spend(next.resources, option.cost);
-            grant(next.resources, option.reward, resourceCapacities(next, config));
-            addUnique(next.knownBlueprintIds, option.blueprintIds);
-            grantExp(next, option.exp);
+            if (expedition.mode === 'grid') {
+                // 网格事件：食材进 carried（未入仓），其余资源按城池容量入仓。
+                const target = next.expedition!;
+                const carried = target.carried || {};
+                let load = target.load || 0;
+                for (const [key, amount] of Object.entries(option.reward)) {
+                    if (key === 'ingredient') {
+                        carried.ingredient = (carried.ingredient || 0) + amount;
+                        load += amount * (gridCfg.gridItemWeights.ingredient ?? 1);
+                        continue;
+                    }
+                    grant(next.resources, { [key]: amount } as ResourceBag, resourceCapacities(next, config));
+                }
+                target.carried = carried;
+                target.load = load;
+                addUnique(next.knownBlueprintIds, option.blueprintIds);
+                grantExp(next, option.exp);
+            } else {
+                // 线性事件：奖励即时入仓。
+                const node = map.nodes.find((n) => n.id === expedition.pendingNodeId);
+                grant(next.resources, option.reward, resourceCapacities(next, config));
+                addUnique(next.knownBlueprintIds, option.blueprintIds);
+                grantExp(next, option.exp);
+                next.expedition!.nextNodeIndex += 1;
+                // 线性远征同样必须清空 pending：否则 nextNodeIndex 已经前进，
+                // 下一次 advanceNode 却被残留的 pendingEventId 挡住，玩家卡死在事件格。
+                next.expedition!.pendingNodeId = null;
+                next.expedition!.pendingEventId = null;
+                return committed(next, { nodeId: node ? node.id : expedition.pendingNodeId, kind: node ? node.kind : 'event', eventId: event.id, completed: true });
+            }
             next.expedition!.pendingNodeId = null;
             next.expedition!.pendingEventId = null;
-            next.expedition!.nextNodeIndex += 1;
-            return committed(next, { nodeId: node.id, kind: node.kind, eventId: event.id, completed: true });
+            return committed(next, { nodeId: expedition.pendingNodeId, kind: 'event', eventId: event.id, completed: true });
         },
         retreat() {
             if (!current.expedition) return fail('NO_EXPEDITION', '当前没有探索');
@@ -543,11 +575,17 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             const target = next.expedition!;
             const visited = new Set(target.visited || []);
+            /** 已结算过采集奖励的格：重复命令不重复发奖。 */
+            const taken = new Set(target.takenCells || []);
+            /** 已打赢的战斗格：清掉的怪不再复活。 */
+            const cleared = new Set(target.clearedCells || []);
             let rations = target.rations || 0;
             let stepsAfterEmpty = target.stepsAfterEmpty || 0;
             let moved = 0;
             let lastPos = from;
             let forcedReturn: 'ration' | undefined;
+            /** 路径中途停下的格键（战斗格或事件格）；剩下的路径留给玩家再次点。 */
+            let stoppedAt: string | undefined;
 
             for (const stepKey of path) {
                 const stepPos = parseCellKey(stepKey);
@@ -565,6 +603,13 @@ export function createSession(deps: SessionDeps): GameSession {
                 lastPos = stepPos;
                 visited.add(stepKey);
                 moved += 1;
+                // 路径中途遇到战斗格或事件格就停在这一格（契约 §5）：
+                // 不许一命令跨过多格待处理事件——踩上去就得打，打完才能继续走。
+                const step = runtime.get(stepKey);
+                if (step && (step.type === 'battle' || step.type === 'elite' || step.type === 'boss' || step.type === 'event')) {
+                    stoppedAt = stepKey;
+                    break;
+                }
             }
 
             // 更新视野（含走过的格子永久可见）。
@@ -577,6 +622,8 @@ export function createSession(deps: SessionDeps): GameSession {
             target.visible = Array.from(newVisible);
             target.rations = rations;
             target.stepsAfterEmpty = stepsAfterEmpty;
+            target.takenCells = Array.from(taken);
+            target.clearedCells = Array.from(cleared);
 
             // 强制回城：丢未入仓奖励，粮草剩余变回食物。
             if (forcedReturn) {
@@ -589,13 +636,17 @@ export function createSession(deps: SessionDeps): GameSession {
             }
 
             // 落脚格结算：战斗/事件设 pending；采集/宝箱/草药进 carried。
-            const landing = runtime.get(cellKey(lastPos.x, lastPos.y));
+            // 路径中途停下时，落脚格就是停下的那一格，不是玩家点的远处那格。
+            const landingKey = stoppedAt || cellKey(lastPos.x, lastPos.y);
+            const landing = runtime.get(landingKey);
             const result: NodeAdvance = {
-                nodeId: landing?.nodeId || cellKey(lastPos.x, lastPos.y),
+                nodeId: landing?.nodeId || landingKey,
                 kind: (landing?.type || 'empty') as NodeAdvance['kind'],
                 completed: false,
                 pos: lastPos,
                 path: path.slice(0, moved),
+                // 路径没走完：剩下的留给玩家再次点。
+                ...(stoppedAt ? { stopped: true } : {}),
             };
             if (!landing) {
                 result.completed = true;
@@ -610,11 +661,17 @@ export function createSession(deps: SessionDeps): GameSession {
                         result.completed = true;
                         return committed(next, result);
                     }
+                    // 打过的怪不再复活：同一格再踩一次不重新开打（清场的怪留在场上没意义）。
+                    const battleCellKey = cellKey(lastPos.x, lastPos.y);
+                    if (cleared.has(battleCellKey)) {
+                        result.completed = true;
+                        break;
+                    }
                     target.attempt += 1;
-                    const key = `battle:${target.id}:${landing.nodeId || cellKey(lastPos.x, lastPos.y)}:${target.attempt}`;
+                    const key = `battle:${target.id}:${landing.nodeId || battleCellKey}:${target.attempt}`;
                     target.pendingNodeId = node.id;
                     target.pendingSettlementKey = key;
-                    target.pendingGridCell = cellKey(lastPos.x, lastPos.y);
+                    target.pendingGridCell = battleCellKey;
                     result.settlementKey = key;
                     result.kind = node.kind;
                     break;
@@ -635,8 +692,17 @@ export function createSession(deps: SessionDeps): GameSession {
                 case 'chest':
                 case 'mine':
                 case 'herb':
-                case 'forage': {
+                case 'forage':
+                case 'hidden': {
                     // 采集奖励进 carried（未入仓），受负重上限约束。
+                    // 隐藏格踩上去才现形：按 revealsAs 当作它隐藏的东西结算。
+                    const asType = landing.type === 'hidden' ? (landing.revealsAs || 'chest') : landing.type;
+                    // 一次性：同一格再踩一次不再发奖（重复命令不重复发奖）。
+                    const cellKeyNow = cellKey(lastPos.x, lastPos.y);
+                    if (taken.has(cellKeyNow)) {
+                        result.completed = true;
+                        break;
+                    }
                     const carried = target.carried || {};
                     let load = target.load || 0;
                     for (const [key, amount] of Object.entries(landing.reward)) {
@@ -650,7 +716,15 @@ export function createSession(deps: SessionDeps): GameSession {
                     }
                     target.carried = carried;
                     target.load = load;
+                    taken.add(cellKeyNow);
                     addUnique(next.knownBlueprintIds, landing.blueprintIds);
+                    result.kind = asType as NodeAdvance['kind'];
+                    result.completed = true;
+                    break;
+                }
+                case 'quest': {
+                    // 任务点：奖励直接入仓（关键进度不因随机布局丢失），并记进蓝图。
+                    completeNodeRewards(next, { reward: landing.reward, blueprintIds: landing.blueprintIds, exp: landing.exp });
                     result.completed = true;
                     break;
                 }
@@ -826,6 +900,11 @@ export function createSession(deps: SessionDeps): GameSession {
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+            // 网格战斗的奖励来自格子本身（每格各有各的内容），不来自它引用的节点。
+            // 节点在这条链上只负责「这场仗打谁」。
+            const gridCell = expedition.pendingGridCell
+                ? buildGrid(map, expedition.seed).get(expedition.pendingGridCell)
+                : undefined;
 
             // sg4c-3 战后重伤结算（防御式读取战斗轨 sg4a-0 的扩展字段）。
             // 战斗轨契约尚未合入时摘要没有这些字段：跳过结算，不伪造数据、不改引擎。
@@ -847,21 +926,31 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
             }
             let score: number | undefined;
-            // 只有 moveTo 进入的战斗才走「未入仓」结算；advanceNode 的线性推进沿用即时入仓，
-            // 两套 API 在同一份远征上并存，不可改的集成测试与网格探索互不干扰。
+            // 网格战斗的奖励来自格子本身；线性战斗沿用节点的即时入仓。
             const isGridBattle = !!expedition.pendingGridCell;
             if (summary.outcome === 'win') {
                 if (isGridBattle) {
                     // 网格战斗：奖励进 carried（未入仓），经验与蓝图即时生效。
                     const target = next.expedition!;
                     const carried = target.carried || {};
-                    for (const [key, amount] of Object.entries(node.reward)) {
-                        carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + amount;
+                    const cleared = new Set(target.clearedCells || []);
+                    cleared.add(expedition.pendingGridCell!);
+                    target.clearedCells = Array.from(cleared);
+                    const reward = gridCell ? gridCell.reward : node.reward;
+                    let load = target.load || 0;
+                    for (const [key, amount] of Object.entries(reward)) {
+                        const weight = gridCfg.gridItemWeights[key] ?? 1;
+                        const room = gridCfg.carryCapacity - load;
+                        if (room <= 0) break;
+                        const take = Math.min(amount, Math.floor(room / weight));
+                        if (take <= 0) continue;
+                        carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + take;
+                        load += take * weight;
                     }
                     target.carried = carried;
-                    target.load = loadOf(carried, gridCfg.gridItemWeights);
-                    addUnique(next.knownBlueprintIds, node.blueprintIds);
-                    grantExp(next, node.exp);
+                    target.load = load;
+                    addUnique(next.knownBlueprintIds, gridCell ? gridCell.blueprintIds : node.blueprintIds);
+                    grantExp(next, gridCell ? gridCell.exp : node.exp);
                 } else {
                     completeNodeRewards(next, node);
                 }

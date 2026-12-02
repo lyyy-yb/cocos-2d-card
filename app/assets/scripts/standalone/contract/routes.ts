@@ -11,6 +11,7 @@ export const ROUTE = {
     workshop: 'workshop',
     expedition: 'expedition',
     battle: 'battle',
+    tactics: 'tactics',
     recover: 'recover',
     settings: 'settings',
 } as const;
@@ -39,6 +40,8 @@ export interface PageNav {
     openRecover(): void;
     /** 打开战斗页。battle 结束后由战斗页自行结算并 close 自己，探索页 onShow 刷新。 */
     openBattle(params: BattlePageParams): void;
+    /** 战前战术面板：按英雄设置技能始终/关闭、治疗阈值与目标偏好。 */
+    openTactics(): void;
     /** 关闭最上层功能页（页内返回按钮）。 */
     back(): void;
 }

@@ -235,6 +235,44 @@ function autoSkillReady(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkill
     return true;
 }
 
+/**
+ * 手动技能不能由引擎按战术规则自动使用。
+ *
+ * 手动技默认只由玩家排队释放（计划 §3.4「现有能量手动技降为辅助」）。
+ * 但玩家在战术面板上给某个手动技写了「始终释放」或治疗阈值，就等于把这条技能
+ * 交给了引擎——这就是 DC2 的「写规则、角色自己打」。
+ * 没有规则的技能不接管：energy 与冷却照付，等同玩家排队释放。
+ */
+function ruledManualReady(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec): boolean {
+    if (!skill.manual) {
+        return false;
+    }
+    const rule = ruleOf(unit, skill.id);
+    if (!rule || rule.mode === 'off') {
+        return false;
+    }
+    // 只有明确的接管意图才接管：写了「始终释放」或设了治疗阈值。
+    if (rule.mode !== 'always' && rule.healThresholdPermille === undefined) {
+        return false;
+    }
+    if (skill.phase !== undefined && skill.phase !== unit.phase) {
+        return false;
+    }
+    if (rt.tick < (unit.cooldowns[skill.id] ?? 0)) {
+        return false;
+    }
+    // 手动技的能量门槛就是它自己的消耗：不够就不放，不能打了再扣成 0。
+    if (unit.energy < (skill.energyCost ?? 0)) {
+        return false;
+    }
+    return true;
+}
+
+/** 技能在当前 tick 能否被战术规则选中（自动技按 auto 字段，手动技按规则接管）。 */
+function ruleSelectable(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillSpec): boolean {
+    return skill.manual ? ruledManualReady(rt, unit, skill) : autoSkillReady(rt, unit, skill);
+}
+
 /** 取某个技能的战术规则。没配置视为全缺省。 */
 function ruleOf(unit: UnitRuntime, skillId: string): BattleSkillRule | undefined {
     return unit.tactics && unit.tactics.skills ? unit.tactics.skills[skillId] : undefined;
@@ -310,7 +348,7 @@ function chooseByTactics(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec 
     // 第 2 优先：能打断敌方蓄力的技能。蓄力预警的意义就在于「你有机会打断」，
     // 所以它排在治疗之前——打断成功省下的伤害通常大于一次治疗。
     for (const skill of unit.spec.skills) {
-        if (!autoSkillReady(rt, unit, skill)) {
+        if (!ruleSelectable(rt, unit, skill)) {
             continue;
         }
         const rule = ruleOf(unit, skill.id);
@@ -332,7 +370,7 @@ function chooseByTactics(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec 
 
     // 第 3 优先：达到阈值的治疗。阈值判定看「有没有低于阈值的存活队友」，重伤单位也算。
     for (const skill of unit.spec.skills) {
-        if (!autoSkillReady(rt, unit, skill) || !isHealSkill(skill)) {
+        if (!ruleSelectable(rt, unit, skill) || !isHealSkill(skill)) {
             continue;
         }
         const rule = ruleOf(unit, skill.id);
@@ -349,7 +387,7 @@ function chooseByTactics(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec 
     // 第 4 优先：「始终释放」。按技能列表顺序，不看 priority——
     // priority 只在无战术配置的旧行为里用来在多个自动技之间定序。
     for (const skill of unit.spec.skills) {
-        if (!autoSkillReady(rt, unit, skill)) {
+        if (!ruleSelectable(rt, unit, skill)) {
             continue;
         }
         const rule = ruleOf(unit, skill.id);
@@ -429,6 +467,11 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     }
     if (isHealOnly(unit)) {
         // 只治疗不攻击：这一轮没触发治疗就空转，不普攻
+        return;
+    }
+    // 「关闭」对普攻同样生效：普攻也是技能，关掉它这个单位就不出手（DC2 的常见配法）。
+    const cadenceRule = ruleOf(unit, cadence.id);
+    if (cadenceRule && cadenceRule.mode === 'off') {
         return;
     }
     const attackRule: BattleTargetRule =

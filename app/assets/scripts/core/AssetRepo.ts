@@ -143,6 +143,20 @@ export class AssetRepo {
             });
     }
 
+    /**
+     * 网格探索图标（config bundle 的 grid/ 目录）。
+     *
+     * 图标是本地图片大模型产出的 96px webp，没进 ui/atlas，不能走 uiFrame；
+     * 失败保留色块，不白屏。
+     */
+    gridIconFrame(name: string): Promise<SpriteFrame | null> {
+        return this.loadFrame('config', `grid/${name}`)
+            .catch((e) => {
+                console.warn('[AssetRepo] 网格图标缺失', name, (e as Error)?.message ?? e);
+                return null;
+            });
+    }
+
     /** 技能图标（预留：英雄详情页/战斗技能名提示用）。 */
     skillIconFrame(skillId: number): Promise<SpriteFrame | null> {
         return this.loadManifest().then((m) => this.resolveFrame('skill', skillAsset(m, skillId, 'icon')));

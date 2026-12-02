@@ -8,6 +8,7 @@ import { FormationView } from '../ui/FormationView';
 import { WorkshopView } from '../ui/WorkshopView';
 import { ExpeditionView } from '../ui/ExpeditionView';
 import { BattleView } from '../ui/BattleView';
+import { TacticsView } from '../ui/TacticsView';
 import { RecoverView } from '../ui/RecoverView';
 import { SettingsView } from '../ui/SettingsView';
 import { createPlatformStorage, PlatformStorage } from '../platform/storage';
@@ -136,6 +137,7 @@ export class StandaloneApp {
         reg(ROUTE.workshop, WorkshopView);
         reg(ROUTE.expedition, ExpeditionView);
         reg(ROUTE.battle, BattleView);
+        reg(ROUTE.tactics, TacticsView);
         reg(ROUTE.recover, RecoverView);
         reg(ROUTE.settings, SettingsView);
     }
@@ -163,6 +165,7 @@ export class StandaloneApp {
             openSettings: () => open(ROUTE.settings),
             openRecover: () => open(ROUTE.recover),
             openBattle: (params) => open(ROUTE.battle, { ...this.pageParams(), ...params }),
+            openTactics: () => open(ROUTE.tactics),
             back: () => uiManager.closeTop(),
         };
     }
@@ -200,7 +203,7 @@ export class StandaloneApp {
 
         // 存档正常 → 城池；不可恢复 → 标题页（恢复引导）。重开时先关旧页面。
         for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.workshop,
-            ROUTE.expedition, ROUTE.battle, ROUTE.recover, ROUTE.settings, ROUTE.title]) {
+            ROUTE.expedition, ROUTE.battle, ROUTE.tactics, ROUTE.recover, ROUTE.settings, ROUTE.title]) {
             if (uiManager.has(route) && uiManager.getOpened(route)) {
                 uiManager.close(route);
             }

@@ -51,5 +51,5 @@ export function campName(camp: string): string {
 }
 
 function kName(id: string): string {
-    return ({ silver: '银两', food: '粮草', wood: '木材', iron: '精铁', blueprint: '蓝图' } as Record<string, string>)[id] ?? id;
+    return ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', blueprint: '蓝图' } as Record<string, string>)[id] ?? id;
 }

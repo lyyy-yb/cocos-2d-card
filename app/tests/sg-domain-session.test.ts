@@ -25,6 +25,11 @@ const tables = { class: classRows, hero: heroRows, building: buildingRows, resou
     progression: progressionRows, balance: balanceRows, skill: skillRows } as unknown as SgcityTables;
 const config: DomainConfig = loadSgcityConfig(tables);
 
+/** 线性远征夹具：把地图的 grid 临时摘掉，测试继续覆盖 v2 的节点语义。 */
+const linearConfig: DomainConfig = { ...config, maps: config.maps.map((m) => ({ ...m, grid: undefined })) };
+
+
+
 class MemoryPersistence {
     saved: GameState | undefined;
     failWrites = false;
@@ -51,10 +56,10 @@ function summary(outcome: BattleSummary['outcome'] = 'win'): BattleSummary {
     return { outcome, ticks: 900, allyAlive: outcome === 'win' ? 4 : 0, allyHpPermille: 700, rounds: 30, checksum: 123456 };
 }
 
-function fixture(seed?: GameState, startNow = 100000) {
+function fixture(seed?: GameState, startNow = 100000, grid = false) {
     let timestamp = startNow;
     const persistence = new MemoryPersistence(seed);
-    const session = createSession({ config, engine, persistence, now: () => timestamp });
+    const session = createSession({ config: grid ? config : linearConfig, engine, persistence, now: () => timestamp });
     return { session, persistence, now: () => timestamp, setNow(value: number) { timestamp = value; } };
 }
 
@@ -212,7 +217,7 @@ describe('sg1c-3 恢复路径与长序列', () => {
     });
 
     it('固定种子随机命令游走不产生非法账面或不可恢复状态', () => {
-        const { session, setNow } = fixture();
+        const { session, setNow } = fixture(undefined, 100000, true);
         let random = 246813579;
         const nextRandom = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random / 4294967296; };
         for (let step = 0; step < 600; step += 1) {
@@ -226,14 +231,30 @@ describe('sg1c-3 恢复路径与长序列', () => {
                 expect(session.settleBattle(expedition.pendingSettlementKey, summary(nextRandom() < 0.8 ? 'win' : 'lose'), []).ok).toBe(true);
             } else if (expedition.pendingEventId) {
                 const event = config.events.find((e) => e.id === expedition.pendingEventId)!;
-                const option = event.options[Math.floor(nextRandom() * event.options.length)];
-                const chosen = session.chooseEventOption(option.id);
-                if (!chosen.ok) expect(session.chooseEventOption(event.options[event.options.length - 1].id).ok).toBe(true);
+                const affordable = event.options.filter((o) =>
+                    Object.entries(o.cost).every(([key, need]) => session.state.resources[key as keyof typeof session.state.resources] >= (need ?? 0)));
+                if (affordable.length === 0) {
+                    expect(session.retreat().ok).toBe(true);
+                } else {
+                    expect(session.chooseEventOption(affordable[Math.floor(nextRandom() * affordable.length)].id).ok).toBe(true);
+                }
             } else if (nextRandom() < 0.08) {
                 expect(session.retreat().ok).toBe(true);
             } else {
-                const advanced = session.advanceNode();
-                if (!advanced.ok) {
+                const view = session.gridView()!;
+                const boss = config.maps.find((m) => m.id === expedition.mapId)!.grid!.cells.find((c) => c.type === 'boss')!;
+                const neighbours = [
+                    { x: view.pos.x + 1, y: view.pos.y }, { x: view.pos.x - 1, y: view.pos.y },
+                    { x: view.pos.x, y: view.pos.y + 1 }, { x: view.pos.x, y: view.pos.y - 1 },
+                ].filter((p) => view.visible.includes(`${p.x},${p.y}`));
+                neighbours.sort((a, b) =>
+                    (Math.abs(a.x - boss.x) + Math.abs(a.y - boss.y)) - (Math.abs(b.x - boss.x) + Math.abs(b.y - boss.y)));
+                let moved = false;
+                for (const p of neighbours) {
+                    const r = session.moveTo(p.x, p.y);
+                    if (r.ok) { moved = true; break; }
+                }
+                if (!moved) {
                     setNow(session.state.lastProductionAt + 3600 * 1000);
                     expect(session.collectProduction().ok).toBe(true);
                 }
@@ -246,7 +267,7 @@ describe('sg1c-3 恢复路径与长序列', () => {
     });
 
     it('战斗替身下可从新档完成三图并满足工坊解锁条件', () => {
-        const { session, setNow } = fixture();
+        const { session, setNow } = fixture(undefined, 100000, true);
         for (let step = 0; step < 800 && !config.maps.every((m) => session.state.maps[m.id].firstCleared); step += 1) {
             if (!session.state.expedition) {
                 const target = config.maps.find((m) => session.state.maps[m.id].unlocked && !session.state.maps[m.id].firstCleared);
@@ -269,8 +290,20 @@ describe('sg1c-3 恢复路径与长序列', () => {
                 const free = event.options.find((o) => Object.keys(o.cost).length === 0) || event.options[event.options.length - 1];
                 expect(session.chooseEventOption(free.id).ok).toBe(true);
             } else {
-                const advanced = session.advanceNode();
-                if (!advanced.ok) {
+                const view = session.gridView()!;
+                const boss = config.maps.find((m) => m.id === expedition.mapId)!.grid!.cells.find((c) => c.type === 'boss')!;
+                const neighbours = [
+                    { x: view.pos.x + 1, y: view.pos.y }, { x: view.pos.x - 1, y: view.pos.y },
+                    { x: view.pos.x, y: view.pos.y + 1 }, { x: view.pos.x, y: view.pos.y - 1 },
+                ].filter((p) => view.visible.includes(`${p.x},${p.y}`));
+                neighbours.sort((a, b) =>
+                    (Math.abs(a.x - boss.x) + Math.abs(a.y - boss.y)) - (Math.abs(b.x - boss.x) + Math.abs(b.y - boss.y)));
+                let moved = false;
+                for (const p of neighbours) {
+                    const r = session.moveTo(p.x, p.y);
+                    if (r.ok) { moved = true; break; }
+                }
+                if (!moved) {
                     setNow(session.state.lastProductionAt + 3600 * 1000);
                     expect(session.collectProduction().ok).toBe(true);
                 }
