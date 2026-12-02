@@ -1,9 +1,0 @@
-{
-  "table": "mail",
-  "note": "邮件模板：DB 的 title_term/body_term 存这里分配的词条 id；附件 dropId 由发信方按业务带，0 = 无附件。code 为发信方稳定枚举。",
-  "rows": [
-    {"id": 1, "code": "ARENA_SEASON_REWARD", "titleTerm": 18511, "bodyTerm": 18512, "dropId": 0},
-    {"id": 2, "code": "RANK_SEASON_REWARD", "titleTerm": 18513, "bodyTerm": 18514, "dropId": 0},
-    {"id": 3, "code": "SYSTEM_NOTICE", "titleTerm": 18515, "bodyTerm": 18516, "dropId": 0}
-  ]
-}
