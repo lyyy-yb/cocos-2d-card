@@ -46,6 +46,7 @@ export class CityView extends SgPage {
         const nav = this.params.nav;
         const entries: Array<[string, string, () => void]> = [
             ['探索', '出兵征战', () => nav.openExpedition()],
+            ['试炼塔', '翻格挑战', () => nav.openTower()],
             ['仓库', '资源与蓝图', () => nav.openWarehouse()],
             ['庄园', '生产线与工人', () => nav.openManor()],
             ['酒馆', '招募武将', () => nav.openTavern()],

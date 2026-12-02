@@ -233,8 +233,10 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         energyGainPermille: spec.energyGainPermille === undefined ? 1000 : Math.trunc(spec.energyGainPermille),
         isBoss: sorted !== null,
         phaseTable: sorted,
-        hp: spec.stats.hp,
-        energy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, Math.trunc(spec.startEnergy ?? 0))),
+        hp: Math.max(0, Math.min(spec.stats.hp,
+            Math.floor((spec.stats.hp * clampPercent(spec.startHpPermille ?? 1000)) / 1000))),
+        energy: Math.min(ENERGY_MAX, Math.max(ENERGY_MIN,
+            Math.trunc(spec.startEnergyOverride ?? spec.startEnergy ?? 0))),
         alive: true,
         downed: false,
         downedCount: 0,
@@ -252,7 +254,7 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         shield: 0,
         shieldExpireTick: -1,
         states: [],
-        cooldowns: {},
+        cooldowns: sanitizeCooldowns(spec.startCooldowns),
         charge: null,
         phase: sorted && sorted.length > 0 ? sorted[0].index : 1,
         nextActionTick: 0,
@@ -410,4 +412,18 @@ export function currentDef(unit: UnitRuntime): number {
 /** 能量夹紧。 */
 export function clampEnergy(value: number): number {
     return Math.min(ENERGY_MAX, Math.max(ENERGY_MIN, value));
+}
+
+function clampPercent(value: number): number {
+    return Number.isFinite(value) ? Math.max(0, Math.min(1000, Math.trunc(value))) : 1000;
+}
+
+function sanitizeCooldowns(value: Record<string, number> | undefined): Record<string, number> {
+    const out: Record<string, number> = {};
+    if (!value) return out;
+    for (const [skillId, ticks] of Object.entries(value)) {
+        if (!Number.isFinite(ticks) || ticks <= 0) continue;
+        out[skillId] = Math.trunc(ticks);
+    }
+    return out;
 }

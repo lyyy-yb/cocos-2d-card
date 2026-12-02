@@ -1,0 +1,11 @@
+[
+  {
+    "id": "tower",
+    "maxFloor": 1500,
+    "realms": 15,
+    "floorsPerRealm": 100,
+    "eliteEvery": 10,
+    "bossEvery": 50,
+    "layoutRevision": 1
+  }
+]

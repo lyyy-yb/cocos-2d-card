@@ -15,10 +15,17 @@ import type {
     SgcityTables,
     SkillRow,
     Stats,
+    TowerFloorRow,
     ValidationError,
 } from './types';
 
 const RESOURCE_IDS = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb'];
+
+function intField(errors: ValidationError[], table: string, rowId: string, field: string, value: unknown, min = 0): void {
+    if (!Number.isInteger(value) || (value as number) < min) {
+        errors.push({ table, rowId, field, message: `必须是大于等于 ${min} 的整数` });
+    }
+}
 
 /** 返回全部问题而不是遇错即停，方便导表后一次修完。 */
 export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
@@ -125,6 +132,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             fail('resource', r.id, 'initial', '初始资源不能超过基础容量');
         }
     }
+    validateTower(tables, errors, enemyIds, equipmentIds);
     for (const r of classes) {
         text('class', r, 'name', r.name);
         text('class', r, 'role', r.role);
@@ -571,6 +579,85 @@ function validateMapGrid(
     }
 }
 
+function validateTowerGrid(table: string, rowId: string, floor: TowerFloorRow, errors: ValidationError[]): void {
+    const grid = floor.grid;
+    if (!grid || typeof grid !== 'object') {
+        errors.push({ table, rowId, field: 'grid', message: '缺少塔层网格' });
+        return;
+    }
+    intField(errors, table, rowId, 'grid.width', grid.width, 1);
+    intField(errors, table, rowId, 'grid.height', grid.height, 1);
+    if (grid.width !== 7 || grid.height !== 9) {
+        errors.push({ table, rowId, field: 'grid', message: '试炼塔固定为 7×9 逻辑格' });
+    }
+    const types = new Set(['empty', 'battle', 'elite', 'event', 'chest', 'hidden', 'entry', 'gate', 'boss']);
+    const seen = new Set<string>();
+    const cells = Array.isArray(grid.cells) ? grid.cells : [];
+    let entry = 0;
+    let gate = 0;
+    for (const cell of cells) {
+        const at = `grid.cells[${seen.size}]`;
+        intField(errors, table, rowId, `${at}.x`, cell.x);
+        intField(errors, table, rowId, `${at}.y`, cell.y);
+        if (cell.x >= grid.width || cell.y >= grid.height) {
+            errors.push({ table, rowId, field: at, message: '格子坐标越界' });
+        }
+        if (!types.has(cell.type)) {
+            errors.push({ table, rowId, field: `${at}.type`, message: `非法塔层格子类型：${cell.type}` });
+        }
+        const key = `${cell.x},${cell.y}`;
+        if (seen.has(key)) errors.push({ table, rowId, field: at, message: `格子坐标重复：${key}` });
+        seen.add(key);
+        if (cell.type === 'entry') entry += 1;
+        if (cell.type === 'gate') gate += 1;
+    }
+    if (entry !== 1) errors.push({ table, rowId, field: 'grid.cells', message: '塔层必须且只能有一个入口' });
+    if (gate !== 1) errors.push({ table, rowId, field: 'grid.cells', message: '塔层必须且只能有一个登塔门' });
+}
+
+function validateTower(tables: SgcityTables, errors: ValidationError[], enemyIds: Set<string>, equipmentIds: Set<string>): void {
+    const configs = tables.towerConfig || [];
+    if (configs.length > 1) {
+        errors.push({ table: 'towerConfig', rowId: '-', field: '$', message: '必须且只能有一行' });
+    }
+    const config = configs[0];
+    if (config) {
+        intField(errors, 'towerConfig', config.id, 'maxFloor', config.maxFloor, 1);
+        intField(errors, 'towerConfig', config.id, 'realms', config.realms, 1);
+        intField(errors, 'towerConfig', config.id, 'floorsPerRealm', config.floorsPerRealm, 1);
+        intField(errors, 'towerConfig', config.id, 'eliteEvery', config.eliteEvery, 1);
+        intField(errors, 'towerConfig', config.id, 'bossEvery', config.bossEvery, 1);
+        intField(errors, 'towerConfig', config.id, 'layoutRevision', config.layoutRevision, 1);
+    }
+    const seen = new Set<number>();
+    for (const floor of tables.towerFloor || []) {
+        const rowId = String(floor.floor);
+        intField(errors, 'towerFloor', rowId, 'floor', floor.floor, 1);
+        if (config && floor.floor > config.maxFloor) {
+            errors.push({ table: 'towerFloor', rowId, field: 'floor', message: '层号超过试炼塔上限' });
+        }
+        if (seen.has(floor.floor)) errors.push({ table: 'towerFloor', rowId, field: 'floor', message: '层号重复' });
+        seen.add(floor.floor);
+        if (['normal', 'elite', 'boss'].indexOf(floor.kind) < 0) {
+            errors.push({ table: 'towerFloor', rowId, field: 'kind', message: `非法层类型：${floor.kind}` });
+        }
+        intField(errors, 'towerFloor', rowId, 'seed', floor.seed, 0);
+        for (const id of floor.firstClearBlueprintIds || []) {
+            if (!equipmentIds.has(id)) errors.push({ table: 'towerFloor', rowId, field: 'firstClearBlueprintIds', message: `悬空引用：${id}` });
+        }
+        for (const id of floor.chestBlueprintIds || []) {
+            if (!equipmentIds.has(id)) errors.push({ table: 'towerFloor', rowId, field: 'chestBlueprintIds', message: `悬空引用：${id}` });
+        }
+        const grid = floor.grid;
+        for (const cell of grid && Array.isArray(grid.cells) ? grid.cells : []) {
+            for (const id of cell.enemyIds || []) {
+                if (!enemyIds.has(id)) errors.push({ table: 'towerFloor', rowId, field: 'grid.cells.enemyIds', message: `悬空引用：${id}` });
+            }
+        }
+        validateTowerGrid('towerFloor', rowId, floor, errors);
+    }
+}
+
 export function loadSgcityConfig(tables: SgcityTables): LoadedSgcityConfig {
     const errors = validateSgcityConfig(tables);
     if (errors.length > 0) {
@@ -590,5 +677,10 @@ export function loadSgcityConfig(tables: SgcityTables): LoadedSgcityConfig {
         skills: tables.skill || [],
         professions: tables.profession || [],
         balance: tables.balance[0],
+        towerConfig: (tables.towerConfig || [{
+            id: 'tower', maxFloor: 1500, realms: 15, floorsPerRealm: 100,
+            eliteEvery: 10, bossEvery: 50, layoutRevision: 1,
+        }])[0],
+        towerFloors: tables.towerFloor || [],
     };
 }

@@ -53,6 +53,10 @@ import type {
     SessionDeps,
     SessionLoadInfo,
     TacticsRules,
+    TowerAdvance,
+    TowerFloorView,
+    TowerSweepResult,
+    TowerView,
 } from './types';
 import {
     RESOURCE_KEYS,
@@ -67,6 +71,15 @@ import {
     multiplyBag,
     spend,
 } from './utils';
+import {
+    createTowerRun,
+    isTowerUnlocked,
+    towerCellAt,
+    towerFloorView,
+    towerGateOpen,
+    towerOpenable,
+    towerView,
+} from './tower';
 
 /**
  * 生产零头的刻度：百万分之一资源。
@@ -2170,6 +2183,210 @@ export function createSession(deps: SessionDeps): GameSession {
                 return ok({ cost, missing: missingOf(current.resources, cost) });
             }
             return promotionCost(id) as Result<CostView>;
+        },
+
+        getTowerView(): TowerView {
+            return towerView(current, config);
+        },
+        getTowerFloorView(): TowerFloorView | null {
+            return towerFloorView(current, config);
+        },
+        startTowerFloor(floor?: number) {
+            if (!isTowerUnlocked(current, config)) return fail('TOWER_LOCKED', '击败涿郡近郊·张角后开放');
+            const target = floor ?? current.tower.resumeFloor;
+            if (!Number.isInteger(target) || target < 1 || target > config.towerConfig.maxFloor) {
+                return fail('INVALID_ARGUMENT', '楼层不存在');
+            }
+            if (!config.towerFloors.some((row) => row.floor === target)) {
+                return fail('TOWER_FLOOR_UNAVAILABLE', '该层尚未开放');
+            }
+            if (target > current.tower.maxUnlocked) return fail('TOWER_LOCKED', '该层尚未解锁');
+            if (current.tower.floorRun && current.tower.floorRun.floor === target && !current.tower.floorRun.pendingCell) {
+            const view = towerFloorView(current, config);
+            if (view) {
+                const next = clone<GameState>(current);
+                next.tower.pendingSettlementKey = null;
+                return committed(next, view);
+            }
+            }
+            const run = createTowerRun(config, target, now());
+            if (!run) return fail('TOWER_FLOOR_UNAVAILABLE', '该层布局不存在');
+            const next = clone<GameState>(current);
+            next.tower.floorRun = run;
+            next.tower.pendingSettlementKey = null;
+            const view = towerFloorView(next, config);
+            if (!view) return fail('TOWER_FLOOR_UNAVAILABLE', '该层布局无法渲染');
+            return committed(next, view);
+        },
+        advanceTowerCell(key: string): Result<TowerAdvance> {
+            const run = current.tower.floorRun;
+            if (!run) return fail('INVALID_ARGUMENT', '尚未进入试炼塔楼层');
+            if (run.pendingCell) return fail('TOWER_BATTLE_PENDING', '先完成当前战斗');
+            if (towerOpenable(config, run).indexOf(key) < 0) return fail('INVALID_ARGUMENT', '只能翻开相邻未覆盖砖');
+            const cell = towerCellAt(config, run, key);
+            if (!cell) return fail('INVALID_ARGUMENT', '格子不存在');
+            const next = clone<GameState>(current);
+            const target = next.tower.floorRun!;
+            target.pos = { x: cell.x, y: cell.y };
+            target.revealed = Array.from(new Set([...target.revealed, key]));
+            const cleared = new Set(target.clearedCells);
+            if (cell.type === 'gate' && !towerGateOpen(config, run)) {
+                return fail('TOWER_GATE_LOCKED', '守门目标尚未击败');
+            } else if (cell.type === 'chest' || cell.type === 'hidden') {
+                const record = next.tower.floors[run.floor] ?? { firstCleared: false, chestTaken: false };
+                if (!record.chestTaken) {
+                    record.chestTaken = true;
+                    next.tower.floors[run.floor] = record;
+                    grant(next.resources, cell.reward, resourceCapacities(next, config));
+                    addUnique(next.knownBlueprintIds, cell.blueprintIds);
+                    grantExp(next, cell.exp || 0);
+                }
+                cleared.add(key);
+            } else if (cell.type === 'empty' || cell.type === 'event') {
+                cleared.add(key);
+                grantExp(next, cell.exp || 0);
+            }
+            target.clearedCells = Array.from(cleared);
+            const message = cell.type === 'gate' ? '登塔门已开启' : `翻开${cell.type}格`;
+            if (['battle', 'elite', 'boss'].indexOf(cell.type) >= 0) {
+                const settlementKey = `tower:${run.floor}:${key}:${run.startedAt}:${run.attempt}:${run.battlesWon.length + 1}`;
+                target.pendingCell = settlementKey;
+                next.tower.pendingSettlementKey = settlementKey;
+                const result = committed(next, {
+                    kind: 'battle' as const, settlementKey, enemyIds: (cell.enemyIds || []).slice(),
+                    completed: false, message: '遭遇守关敌人',
+                });
+                return result;
+            }
+            if (cell.type === 'gate') {
+                const record = next.tower.floors[run.floor] ?? { firstCleared: false, chestTaken: false };
+                record.firstCleared = true;
+                record.lastSquadId = current.activeSquadId;
+                record.lastAt = now();
+                next.tower.floors[run.floor] = record;
+                next.tower.maxCleared = Math.max(next.tower.maxCleared, run.floor);
+                next.tower.maxUnlocked = Math.min(config.towerConfig.maxFloor, Math.max(next.tower.maxUnlocked, run.floor + 1));
+                next.tower.lastFailedFloor = null;
+                next.tower.resumeFloor = Math.min(config.towerConfig.maxFloor, run.floor + 1);
+                next.tower.floorRun = null;
+                next.tower.pendingSettlementKey = null;
+                const row = config.towerFloors.find((item) => item.floor === run.floor)!;
+                grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
+                addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
+                grantExp(next, row.firstClearExp);
+                const result = committed(next, {
+                    kind: 'gate' as const, completed: true, message: '本层通关，登塔门已抵达',
+                });
+                return result;
+            }
+            const kind: TowerAdvance['kind'] = cell.type === 'event' ? 'event' : 'move';
+            const result = committed(next, { kind, completed: true, message });
+            return result;
+        },
+        sweepTower(floor: number, continuous = false): Result<TowerSweepResult> {
+            if (!isTowerUnlocked(current, config)) return fail('TOWER_LOCKED', '击败涿郡近郊·张角后开放');
+            if (!Number.isInteger(floor) || floor < 1 || floor > config.towerConfig.maxFloor) {
+                return fail('INVALID_ARGUMENT', '楼层不存在');
+            }
+            if (!current.tower.floors[floor]?.firstCleared) return fail('TOWER_NOT_CLEARED', '未通关层不能扫荡');
+            if (current.tower.floorRun?.pendingCell) return fail('TOWER_BATTLE_PENDING', '先完成当前战斗');
+            const next = clone<GameState>(current);
+            const floors: number[] = [];
+            const chestReplenished: number[] = [];
+            let cursor = floor;
+            let reason: TowerSweepResult['reason'] = 'complete';
+            while (cursor <= config.towerConfig.maxFloor) {
+                const record = next.tower.floors[cursor];
+                if (!record?.firstCleared) {
+                    reason = 'next-uncleared';
+                    break;
+                }
+                floors.push(cursor);
+                if (!record.chestTaken) {
+                    record.chestTaken = true;
+                    chestReplenished.push(cursor);
+                    const row = config.towerFloors.find((item) => item.floor === cursor);
+                    if (row) {
+                        grant(next.resources, row.chestReward, resourceCapacities(next, config));
+                        addUnique(next.knownBlueprintIds, row.chestBlueprintIds);
+                        grantExp(next, row.chestExp || 0);
+                    }
+                }
+                if (!continuous) break;
+                cursor += 1;
+            }
+            next.tower.sweepCursor = continuous && reason === 'next-uncleared' ? cursor : null;
+            const result = committed(next, {
+                floors, stoppedAt: cursor, reason, chestReplenished,
+            });
+            return result;
+        },
+        settleTowerBattle(settlementKey, summary, timeline) {
+            const run = current.tower.floorRun;
+            if (!run || current.tower.pendingSettlementKey !== settlementKey || run.pendingCell !== settlementKey) {
+                return fail('BATTLE_KEY_MISMATCH', '结算键与当前塔战不匹配');
+            }
+            if (current.settlements[settlementKey]) return ok({ duplicate: true, win: false, firstClear: false, unlockedNext: null, failedFloor: current.tower.lastFailedFloor });
+            const validSummary = ['win', 'lose', 'timeout'].indexOf(summary.outcome) >= 0
+                && [summary.ticks, summary.allyAlive, summary.allyHpPermille, summary.rounds, summary.checksum].every((n) => Number.isInteger(n) && n >= 0)
+                && summary.allyAlive <= config.balance.maxFormation && summary.allyHpPermille <= 1000;
+            if (!validSummary || !timeline.every((cmd) => Number.isInteger(cmd.tick) && cmd.tick >= 0)) {
+                return fail('INVALID_ARGUMENT', '战斗摘要或指令时间线非法');
+            }
+            const next = clone<GameState>(current);
+            next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+            const target = next.tower.floorRun!;
+            const hp = summary.allyHpPermilleByUid || {};
+            const energy = summary.allyEnergyByUid || {};
+            const cooldowns = summary.allyCooldownsByUid || {};
+            target.hpPermilleByHero = { ...target.hpPermilleByHero, ...hp };
+            target.energyByHero = { ...target.energyByHero, ...energy };
+            target.cooldownsByHero = { ...target.cooldownsByHero, ...cooldowns };
+            target.pendingCell = undefined;
+            next.tower.pendingSettlementKey = null;
+            const win = summary.outcome === 'win';
+            const cellKeyNow = settlementKey.split(':')[2];
+            const cleared = new Set(target.clearedCells);
+            cleared.add(cellKeyNow);
+            target.clearedCells = Array.from(cleared);
+            let firstClear = false;
+            let unlockedNext: number | null = null;
+            let failedFloor: number | null = null;
+            if (win) {
+                target.battlesWon = Array.from(new Set([...target.battlesWon, cellKeyNow]));
+                next.tower.lastFailedFloor = null;
+                next.tower.resumeFloor = Math.min(config.towerConfig.maxFloor, target.floor + 1);
+                const record = next.tower.floors[target.floor] ?? { firstCleared: false, chestTaken: false };
+                record.bestRounds = record.bestRounds === undefined ? summary.rounds : Math.min(record.bestRounds, summary.rounds);
+                record.bestHpPermille = record.bestHpPermille === undefined ? summary.allyHpPermille : Math.max(record.bestHpPermille, summary.allyHpPermille);
+                record.lastSquadId = current.activeSquadId;
+                record.lastAt = now();
+                next.tower.floors[target.floor] = record;
+                if (summary.outcome === 'win' && towerGateOpen(config, target)) {
+                    firstClear = !record.firstCleared;
+                    record.firstCleared = true;
+                    const row = config.towerFloors.find((item) => item.floor === target.floor);
+                    if (firstClear && row) {
+                        grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
+                        addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
+                        grantExp(next, row.firstClearExp);
+                    }
+                    next.tower.maxCleared = Math.max(next.tower.maxCleared, target.floor);
+                    unlockedNext = Math.min(config.towerConfig.maxFloor, target.floor + 1);
+                    next.tower.maxUnlocked = Math.max(next.tower.maxUnlocked, unlockedNext);
+                    next.tower.floorRun = null;
+                }
+            } else {
+                failedFloor = target.floor;
+                next.tower.lastFailedFloor = target.floor;
+                next.tower.resumeFloor = target.floor;
+                next.tower.floorRun = null;
+            }
+            const result = committed(next, {
+                duplicate: false, win, firstClear, unlockedNext,
+                failedFloor: win ? null : failedFloor,
+            });
+            return result;
         },
     };
 }

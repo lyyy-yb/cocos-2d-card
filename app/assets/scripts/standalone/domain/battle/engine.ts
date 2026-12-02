@@ -696,12 +696,23 @@ function buildSummary(rt: BattleRuntime, outcome: BattleOutcome, ticks: number):
     };
     if (rt.lethalRule === 'downed') {
         const counts: Record<string, number> = {};
+        const hpByUid: Record<string, number> = {};
+        const energyByUid: Record<string, number> = {};
+        const cooldownsByUid: Record<string, Record<string, number>> = {};
         for (const unit of rt.units) {
             counts[unit.uid] = unit.downedCount;
         }
         summary.downedCounts = counts;
         summary.downedAtEnd = rt.units.filter((u) => u.downed).map((u) => u.uid);
         summary.unitStats = rt.units.map(toUnitSummary);
+        for (const unit of rt.allies) {
+            hpByUid[unit.uid] = hpPermilleOf(unit);
+            energyByUid[unit.uid] = unit.energy;
+            cooldownsByUid[unit.uid] = buildCooldowns(rt, unit);
+        }
+        summary.allyHpPermilleByUid = hpByUid;
+        summary.allyEnergyByUid = energyByUid;
+        summary.allyCooldownsByUid = cooldownsByUid;
     }
     return summary;
 }

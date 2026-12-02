@@ -1,0 +1,217 @@
+/**
+ * P5 试炼塔纯函数层：固定布局、迷雾邻居、解锁与记录语义。
+ * 无 cc、无时间、无 Math.random；会话层负责原子落档。
+ */
+import type {
+    DomainConfig,
+    DomainGrid,
+    DomainGridCell,
+    DomainTowerConfig,
+    DomainTowerFloor,
+} from './config';
+import type {
+    GameState,
+    GridCellView,
+    TowerFloorRun,
+    TowerFloorView,
+    TowerView,
+} from './types';
+import { buildGrid, cellKey, parseCellKey } from './grid';
+import { hash32 } from './utils';
+
+const REALM_NAMES = [
+    '黄巾幻境', '虎牢断魂', '洛阳火海', '江东水镜', '荆州迷阵',
+    '西凉铁骑', '蜀道天险', '南中毒雾', '赤壁烈焰', '淮南兵燹',
+    '祁山星象', '五丈原', '洛阳帝阙', '九州裂隙', '封神天台',
+];
+
+export function towerConfig(config: DomainConfig): DomainTowerConfig {
+    return config.towerConfig;
+}
+
+export function towerFloorOf(config: DomainConfig, floor: number): DomainTowerFloor | null {
+    return config.towerFloors.find((row) => row.floor === floor) ?? null;
+}
+
+export function floorKind(config: DomainConfig, floor: number): 'normal' | 'elite' | 'boss' {
+    const row = towerFloorOf(config, floor);
+    if (row) return row.kind;
+    const cfg = towerConfig(config);
+    if (floor % cfg.bossEvery === 0) return 'boss';
+    if (floor % cfg.eliteEvery === 0) return 'elite';
+    return 'normal';
+}
+
+function realmIndex(config: DomainConfig, floor: number): number {
+    return Math.min(config.towerConfig.realms - 1, Math.floor((Math.max(1, floor) - 1) / config.towerConfig.floorsPerRealm));
+}
+
+export function realmName(config: DomainConfig, floor: number): string {
+    return REALM_NAMES[realmIndex(config, floor)] ?? '试炼塔';
+}
+
+export function isTowerUnlocked(state: GameState, config: DomainConfig): boolean {
+    const firstMap = config.maps.slice().sort((a, b) => a.order - b.order)[0];
+    if (!firstMap) return false;
+    return !!state.maps[firstMap.id]?.firstCleared || state.tower.maxUnlocked > 0;
+}
+
+export function towerView(state: GameState, config: DomainConfig): TowerView {
+    const cfg = towerConfig(config);
+    const unlocked = isTowerUnlocked(state, config);
+    const groupStart = Math.floor((state.tower.resumeFloor - 1) / 10) * 10 + 1;
+    const groupEnd = Math.min(cfg.maxFloor, groupStart + 9);
+    const nextMilestone = Math.min(cfg.maxFloor, Math.ceil(state.tower.resumeFloor / 50) * 50);
+    const floors = [];
+    for (let floor = groupStart; floor <= groupEnd; floor += 1) {
+        const record = state.tower.floors[floor];
+        floors.push({
+            floor,
+            kind: floorKind(config, floor),
+            available: unlocked && floor <= state.tower.maxUnlocked,
+            cleared: !!record?.firstCleared,
+            chestTaken: !!record?.chestTaken,
+            sweepable: !!record?.firstCleared,
+            ...(record?.bestRounds !== undefined ? { bestRounds: record.bestRounds } : {}),
+        });
+    }
+    return {
+        unlocked,
+        unlockText: unlocked ? '' : '击败涿郡近郊·张角后开放',
+        maxFloor: cfg.maxFloor,
+        realm: realmIndex(config, state.tower.resumeFloor) + 1,
+        realmName: realmName(config, state.tower.resumeFloor),
+        groupStart,
+        groupEnd,
+        maxUnlocked: state.tower.maxUnlocked,
+        maxCleared: state.tower.maxCleared,
+        resumeFloor: state.tower.resumeFloor,
+        lastFailedFloor: state.tower.lastFailedFloor,
+        nextMilestone,
+        nextMilestoneText: nextMilestone <= state.tower.maxCleared ? '已达最终层' : `下一红色套装里程碑：第 ${nextMilestone} 层`,
+        floors,
+    };
+}
+
+export function createTowerRun(config: DomainConfig, floor: number, now: number): TowerFloorRun | null {
+    const row = towerFloorOf(config, floor);
+    if (!row) return null;
+    const entry = row.grid.cells.find((cell) => cell.type === 'entry');
+    if (!entry) return null;
+    const start = cellKey(entry.x, entry.y);
+    return {
+        floor,
+        seed: row.seed,
+        pos: { x: entry.x, y: entry.y },
+        revealed: [start],
+        clearedCells: [],
+        battlesWon: [],
+        hpPermilleByHero: {},
+        energyByHero: {},
+        cooldownsByHero: {},
+        startedAt: now,
+        attempt: 1,
+    };
+}
+
+export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid | null {
+    const row = towerFloorOf(config, run.floor);
+    if (!row) return null;
+    return row.grid;
+}
+
+export function towerCellAt(config: DomainConfig, run: TowerFloorRun, key: string): DomainGridCell | undefined {
+    const grid = towerGrid(config, run);
+    if (!grid) return undefined;
+    const map: DomainConfig['maps'][number] = {
+        id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
+        foodCost: 0, unlock: {}, bossEnemyId: '', nodes: [], grid,
+    };
+    return buildGrid(map, run.seed).get(key);
+}
+
+function neighbors(pos: { x: number; y: number }): string[] {
+    return [
+        cellKey(pos.x, pos.y - 1),
+        cellKey(pos.x + 1, pos.y),
+        cellKey(pos.x, pos.y + 1),
+        cellKey(pos.x - 1, pos.y),
+    ];
+}
+
+export function towerOpenable(config: DomainConfig, run: TowerFloorRun): string[] {
+    const grid = towerGrid(config, run);
+    if (!grid) return [];
+    const revealed = new Set(run.revealed);
+    const openable = new Set<string>();
+    for (const key of run.revealed) {
+        const pos = parseCellKey(key);
+        if (!pos) continue;
+        for (const next of neighbors(pos)) {
+            if (revealed.has(next)) continue;
+            const x = Number(next.split(',')[0]);
+            const y = Number(next.split(',')[1]);
+            if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) continue;
+            openable.add(next);
+        }
+    }
+    return Array.from(openable).sort();
+}
+
+export function towerGateOpen(config: DomainConfig, run: TowerFloorRun): boolean {
+    const kind = floorKind(config, run.floor);
+    if (kind === 'boss') return run.battlesWon.length >= 3;
+    if (kind === 'elite') return run.battlesWon.length >= 1;
+    return true;
+}
+
+export function towerFloorView(state: GameState, config: DomainConfig): TowerFloorView | null {
+    const run = state.tower.floorRun;
+    if (!run) return null;
+    const row = towerFloorOf(config, run.floor);
+    if (!row) return null;
+    const cells: GridCellView[] = [];
+    const revealed = new Set(run.revealed);
+    const openable = new Set(towerOpenable(config, run));
+    const cleared = new Set(run.clearedCells);
+    const map: DomainConfig['maps'][number] = {
+        id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
+        foodCost: 0, unlock: {}, bossEnemyId: '', nodes: [], grid: row.grid,
+    };
+    const runtime = buildGrid(map, run.seed);
+    for (let y = 0; y < row.grid.height; y += 1) {
+        for (let x = 0; x < row.grid.width; x += 1) {
+            const key = cellKey(x, y);
+            const cell = runtime.get(key);
+            const isCurrent = run.pos.x === x && run.pos.y === y;
+            const stateName: GridCellView['state'] = isCurrent ? 'current'
+                : revealed.has(key) ? 'visible'
+                    : openable.has(key) ? 'openable' : 'unknown';
+            cells.push({
+                x, y,
+                type: revealed.has(key) ? cell?.type ?? 'empty' : 'unknown',
+                state: stateName,
+                ...(cell?.nodeId && revealed.has(key) ? { nodeId: cell.nodeId } : {}),
+                taken: cleared.has(key),
+                cleared: cleared.has(key),
+            });
+        }
+    }
+    return {
+        floor: run.floor,
+        name: row.name,
+        kind: row.kind,
+        pos: { ...run.pos },
+        cells,
+        openable: Array.from(openable),
+        gateOpen: towerGateOpen(config, run),
+        chestTaken: !!state.tower.floors[run.floor]?.chestTaken,
+        firstClear: !!state.tower.floors[run.floor]?.firstCleared,
+        hpPermilleByHero: { ...run.hpPermilleByHero },
+    };
+}
+
+export function towerSeed(config: DomainConfig, floor: number, attempt: number): number {
+    const cfg = towerConfig(config);
+    return hash32(`tower:${cfg.layoutRevision}:${floor}:${attempt}`);
+}

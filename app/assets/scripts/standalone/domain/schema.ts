@@ -97,7 +97,7 @@ function migrate3to4(raw: unknown): unknown {
     next.manor = { workers: {}, changedAt: Number.isInteger(raw.updatedAt) ? raw.updatedAt : 0 };
     next.tower = {
         maxUnlocked: 0, maxCleared: 0, floors: {}, floorRun: null, layoutVersion: 1,
-        lastFailedFloor: null, resumeFloor: 1, sweepCursor: null,
+        lastFailedFloor: null, resumeFloor: 1, sweepCursor: null, pendingSettlementKey: null,
     };
     next.quests = { completed: [], claimed: [] };
     next.collection = { discovered: [], claimed: [] };

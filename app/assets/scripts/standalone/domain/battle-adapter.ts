@@ -3,6 +3,7 @@ import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
 import { buildGrid } from './grid';
 import { heroStats } from './state';
+import { towerCellAt, towerSeed } from './tower';
 import { clone, hash32 } from './utils';
 
 /**
@@ -79,6 +80,9 @@ function professionSkills(
 }
 
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
+    if (state.tower.pendingSettlementKey) {
+        return buildTowerBattle(state, config);
+    }
     const expedition = state.expedition;
     if (!expedition || !expedition.pendingNodeId || !expedition.pendingSettlementKey) return null;
     const map = config.maps.find((m) => m.id === expedition.mapId);
@@ -150,4 +154,64 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         enemies,
     };
     return init;
+}
+
+/** P5 塔战装配：与主线共用单位装配和战斗语义，战斗来源由会话命令控制。 */
+export function buildTowerBattle(state: GameState, config: DomainConfig): BattleInit | null {
+    const run = state.tower.floorRun;
+    const key = state.tower.pendingSettlementKey;
+    if (!run || !key) return null;
+    const cellKeyFromRun = (run.pendingCell ?? '').split(':')[2] ?? '';
+    const cell = towerCellAt(config, run, cellKeyFromRun);
+    if (!cell || (cell.type !== 'battle' && cell.type !== 'elite' && cell.type !== 'boss')) return null;
+    const allyHp = run.hpPermilleByHero || {};
+    const allyEnergy = run.energyByHero || {};
+    const allyCooldowns = run.cooldownsByHero || {};
+    const allies: BattleUnitSpec[] = [];
+    for (let slot = 0; slot < state.formation.length; slot += 1) {
+        const uid = state.formation[slot];
+        if (!uid) continue;
+        const hero = state.heroes[uid];
+        if (!hero) continue;
+        const row = config.heroes.find((h) => h.id === hero.heroId);
+        if (!row) continue;
+        const tactics = tacticsOf(hero, row.basicSkillId);
+        const hp = allyHp[uid];
+        const energy = allyEnergy[uid];
+        const cooldowns = allyCooldowns[uid];
+        const prof = professionSkills(config, hero);
+        const basic = skill(config, row.basicSkillId);
+        if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
+        allies.push({
+            uid, side: 'ally', slot, name: row.name, art: row.artId,
+            stats: heroStats(state, config, hero),
+            skills: [basic, skill(config, row.manualSkillId), ...prof.active],
+            ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
+            ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
+            ...(tactics !== undefined ? { tactics } : {}),
+            ...(hp !== undefined ? { startHpPermille: hp } : {}),
+            ...(energy !== undefined ? { startEnergyOverride: energy } : {}),
+            ...(cooldowns !== undefined ? { startCooldowns: cooldowns } : {}),
+        });
+    }
+    const enemies: BattleUnitSpec[] = (cell.enemyIds || []).map((enemyId, index) => {
+        const row = config.enemies.find((e) => e.id === enemyId)!;
+        return {
+            uid: `${enemyId}:${index}`, side: 'enemy', slot: index, name: row.name, art: row.artId,
+            stats: { ...row.stats },
+            skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
+            ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
+            ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
+        };
+    });
+    return {
+        seed: towerSeed(config, run.floor, run.battlesWon.length + 1),
+        tickRate: config.balance.tickRate,
+        maxTicks: config.balance.battleMaxTicks,
+        lethalRule: 'downed',
+        manualQueue: true,
+        baseActionIntervalTicks: config.balance.baseActionIntervalTicks,
+        allies,
+        enemies,
+    };
 }

@@ -88,6 +88,12 @@ export interface BattleUnitSpec {
     tactics?: BattleTactics;
     /** 异常抗性（sg4a-3，可选）。四项独立，千分比 0~1000，缺省 0 */
     resist?: BattleResist;
+    /** P5：同层连续战斗时的血量快照（千分比，0~1000）。缺省满血。 */
+    startHpPermille?: number;
+    /** P5：同层连续战斗时的能量快照（千分比，0~1000）。缺省 startEnergy。 */
+    startEnergyOverride?: number;
+    /** P5：技能 id 到剩余冷却 tick 的快照。缺省无冷却。 */
+    startCooldowns?: Record<string, number>;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -533,6 +539,12 @@ export interface BattleSummary {
     downedAtEnd?: string[];
     /** 每个单位的行动统计（sg4a-0 新增，可选），顺序与 start 事件的 allies + enemies 一致 */
     unitStats?: BattleUnitSummary[];
+    /** P5：我方单位战后血量快照（uid → 千分比），供同层下一场战斗续航。 */
+    allyHpPermilleByUid?: Record<string, number>;
+    /** P5：我方单位战后能量快照（uid → 千分比），供同层下一场战斗续航。 */
+    allyEnergyByUid?: Record<string, number>;
+    /** P5：我方单位战后技能剩余冷却（uid → 技能 id → tick），供同层下一场战斗续航。 */
+    allyCooldownsByUid?: Record<string, Record<string, number>>;
 }
 
 export interface BattleUnitView {

@@ -120,6 +120,7 @@ export interface TowerFloorRecord {
     bestHpPermille?: number;
     lastSquadId?: string;
     lastAt?: number;
+    mechanismTags?: string[];
 }
 
 /** 一层进行中的翻格小局（简化快照；具体布局由固定种子重建）。 */
@@ -131,7 +132,12 @@ export interface TowerFloorRun {
     clearedCells: string[];
     battlesWon: string[];
     hpPermilleByHero: Record<string, number>;
+    energyByHero: Record<string, number>;
+    cooldownsByHero: Record<string, Record<string, number>>;
+    /** P5：当前待结算的塔战格键（同时作为独立 settlementKey）。 */
+    pendingCell?: string;
     startedAt: number;
+    attempt: number;
 }
 
 export interface TowerState {
@@ -143,6 +149,8 @@ export interface TowerState {
     lastFailedFloor: number | null;
     resumeFloor: number;
     sweepCursor: number | null;
+    /** P5：塔战独立结算键；不复用主线远征的 pendingSettlementKey。 */
+    pendingSettlementKey: string | null;
 }
 
 export interface QuestState {
@@ -487,6 +495,72 @@ export interface SettlementResult {
     score?: number;
 }
 
+/** P5 试炼塔主页读模型：只显示当前小组与下一里程碑，不渲染 1500 个按钮。 */
+export interface TowerView {
+    unlocked: boolean;
+    unlockText: string;
+    maxFloor: number;
+    realm: number;
+    realmName: string;
+    groupStart: number;
+    groupEnd: number;
+    maxUnlocked: number;
+    maxCleared: number;
+    resumeFloor: number;
+    lastFailedFloor: number | null;
+    nextMilestone: number;
+    nextMilestoneText: string;
+    floors: Array<{
+        floor: number;
+        kind: 'normal' | 'elite' | 'boss';
+        available: boolean;
+        cleared: boolean;
+        chestTaken: boolean;
+        sweepable: boolean;
+        bestRounds?: number;
+    }>;
+}
+
+/** P5 塔层读模型：7×9 迷雾格、出口与宝箱状态。 */
+export interface TowerFloorView {
+    floor: number;
+    name: string;
+    kind: 'normal' | 'elite' | 'boss';
+    pos: GridPos;
+    cells: GridCellView[];
+    openable: string[];
+    gateOpen: boolean;
+    chestTaken: boolean;
+    firstClear: boolean;
+    hpPermilleByHero: Record<string, number>;
+}
+
+/** P5 翻格命令结果。 */
+export interface TowerAdvance {
+    kind: 'move' | 'battle' | 'event' | 'chest' | 'hidden' | 'gate' | 'empty';
+    settlementKey?: string;
+    enemyIds?: string[];
+    completed: boolean;
+    message: string;
+}
+
+/** P5 扫荡结果，不列虚假重复资源。 */
+export interface TowerSweepResult {
+    floors: number[];
+    stoppedAt: number;
+    reason: 'complete' | 'next-uncleared' | 'max-floor' | 'locked';
+    chestReplenished: number[];
+}
+
+/** P5 塔战结算结果。 */
+export interface TowerSettleResult {
+    duplicate: boolean;
+    win: boolean;
+    firstClear: boolean;
+    unlockedNext: number | null;
+    failedFloor: number | null;
+}
+
 /** 这份会话的状态从哪来。页面据此提示玩家。 */
 export interface SessionLoadInfo {
     /** new = 新开的档；main = 主档；backup = 主档不可用、已从备份恢复（必须提示玩家） */
@@ -619,6 +693,13 @@ export interface GameSession {
     /** Respec: keep level, exp, aptitude and equipment, switch branch. */
     respecProfession(heroUid: string, branchId: string): Result<HeroState>;
     costOf(kind: 'building' | 'recruit' | 'forge' | 'enhance' | 'promote', id: string): Result<CostView>;
+    /** P5 试炼塔：主页读模型、开始/翻格、塔战结算与扫荡。 */
+    getTowerView(): TowerView;
+    getTowerFloorView(): TowerFloorView | null;
+    startTowerFloor(floor?: number): Result<TowerFloorView>;
+    advanceTowerCell(key: string): Result<TowerAdvance>;
+    sweepTower(floor: number, continuous?: boolean): Result<TowerSweepResult>;
+    settleTowerBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<TowerSettleResult>;
 }
 
 /** 武将详情完整视图模型：详情独立成页，不叠在列表上。 */

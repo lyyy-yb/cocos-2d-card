@@ -119,6 +119,32 @@ export interface GridMap {
     eventPool: string[];
 }
 
+/** P5 试炼塔单层模板。1500 层结构由 15 重天规则生成；内容表只配已开放层。 */
+export interface TowerFloorRow {
+    floor: number;
+    name: string;
+    realm: number;
+    kind: 'normal' | 'elite' | 'boss';
+    seed: number;
+    firstClearReward: ResourceCost;
+    firstClearBlueprintIds: string[];
+    firstClearExp: number;
+    chestReward: ResourceCost;
+    chestBlueprintIds: string[];
+    chestExp: number;
+    grid: GridMap;
+}
+
+export interface TowerConfigRow {
+    id: string;
+    maxFloor: number;
+    realms: number;
+    floorsPerRealm: number;
+    eliteEvery: number;
+    bossEvery: number;
+    layoutRevision: number;
+}
+
 export interface MapRow {
     id: string;
     name: string;
@@ -332,6 +358,8 @@ export interface SgcityTables {
     balance: BalanceRow[];
     skill?: SkillRow[];
     profession?: ProfessionRow[];
+    towerConfig?: TowerConfigRow[];
+    towerFloor?: TowerFloorRow[];
 }
 
 export interface LoadedSgcityConfig {
@@ -347,6 +375,8 @@ export interface LoadedSgcityConfig {
     skills: SkillRow[];
     professions: ProfessionRow[];
     balance: BalanceRow;
+    towerConfig: TowerConfigRow;
+    towerFloors: TowerFloorRow[];
 }
 
 export interface ValidationError {

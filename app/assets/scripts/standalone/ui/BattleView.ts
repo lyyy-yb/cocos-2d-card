@@ -29,6 +29,7 @@ export class BattleView extends UIBase {
     private timeline: TimedCommand[] = [];
     private settlementKey = '';
     private battleKind: 'battle' | 'elite' | 'boss' = 'battle';
+    private battleSource: 'expedition' | 'tower' = 'expedition';
     private audio: PageParams['audio'] | null = null;
     private nav: PageParams['nav'] | null = null;
     private sessionFacade: PageParams['session'] | null = null;
@@ -71,6 +72,7 @@ export class BattleView extends UIBase {
         this.nav = p.nav;
         this.sessionFacade = p.session;
         this.settlementKey = p.settlementKey;
+        this.battleSource = p.source ?? 'expedition';
         this.battleKind = p.kind ?? 'battle';
         this.timeline = [];
         this.eventTypes.clear();
@@ -486,8 +488,14 @@ export class BattleView extends UIBase {
         const summary = result ?? this.session!.summary!;
         this.ticker?.stop();
         this.audio?.sfx(summary.outcome === 'win' ? 'victory' : 'defeat');
-        const settled = this.sessionFacade!.settleBattle(this.settlementKey, summary, this.timeline);
+        const settled = this.battleSource === 'tower'
+            ? { ok: true as const, value: { duplicate: false, score: undefined } }
+            : this.sessionFacade!.settleBattle(this.settlementKey, summary, this.timeline);
+        const settledTower = this.battleSource === 'tower'
+            ? this.sessionFacade!.settleTowerBattle(this.settlementKey, summary, this.timeline)
+            : null;
         const score = settled.ok ? settled.value.score : undefined;
+        void settledTower;
 
         const node = make('over', this.root, 700, 420, 0, 100);
         this.overNode = node;

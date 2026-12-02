@@ -56,6 +56,7 @@ export function emptyTower(): TowerState {
         lastFailedFloor: null,
         resumeFloor: 1,
         sweepCursor: null,
+        pendingSettlementKey: null,
     };
 }
 
@@ -491,6 +492,10 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     }
     if (!record(state.manor)) { state.manor = { workers: {}, changedAt: nowSafe(state) }; changed = true; }
     if (!record(state.tower)) { state.tower = emptyTower(); changed = true; }
+    if (state.tower.pendingSettlementKey === undefined) {
+        state.tower.pendingSettlementKey = null;
+        changed = true;
+    }
     if (!record(state.quests)) { state.quests = { completed: [], claimed: [] }; changed = true; }
     if (!record(state.collection)) { state.collection = { discovered: [], claimed: [] }; changed = true; }
     if (!Array.isArray(state.ownedUniqueEquipment)) { state.ownedUniqueEquipment = []; changed = true; }

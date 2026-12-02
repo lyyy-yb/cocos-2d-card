@@ -1,0 +1,1702 @@
+[
+  {
+    "floor": 1,
+    "name": "黄巾幻境 · 第 1 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1037,
+    "firstClearReward": {
+      "silver": 120,
+      "wood": 24,
+      "iron": 13,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 140,
+    "chestReward": {
+      "silver": 90,
+      "wood": 18,
+      "iron": 10,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-1-b1",
+          "enemyIds": [
+            "e0101"
+          ],
+          "reward": {
+            "silver": 38,
+            "wood": 10,
+            "iron": 5
+          },
+          "blueprintIds": [],
+          "exp": 50
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-1-b2",
+          "enemyIds": [
+            "e0101",
+            "e0101"
+          ],
+          "reward": {
+            "silver": 48,
+            "wood": 12,
+            "iron": 6
+          },
+          "blueprintIds": [],
+          "exp": 60
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-1-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 80,
+            "wood": 17,
+            "iron": 11
+          },
+          "blueprintIds": [],
+          "exp": 102
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 65,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 55,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 2,
+    "name": "黄巾幻境 · 第 2 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1074,
+    "firstClearReward": {
+      "silver": 140,
+      "wood": 28,
+      "iron": 16,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 160,
+    "chestReward": {
+      "silver": 100,
+      "wood": 20,
+      "iron": 12,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-2-b1",
+          "enemyIds": [
+            "e0101"
+          ],
+          "reward": {
+            "silver": 46,
+            "wood": 12,
+            "iron": 7
+          },
+          "blueprintIds": [],
+          "exp": 60
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-2-b2",
+          "enemyIds": [
+            "e0101",
+            "e0101"
+          ],
+          "reward": {
+            "silver": 56,
+            "wood": 14,
+            "iron": 8
+          },
+          "blueprintIds": [],
+          "exp": 70
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-2-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 90,
+            "wood": 20,
+            "iron": 14
+          },
+          "blueprintIds": [],
+          "exp": 114
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 70,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 60,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 3,
+    "name": "黄巾幻境 · 第 3 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1111,
+    "firstClearReward": {
+      "silver": 160,
+      "wood": 32,
+      "iron": 19,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 180,
+    "chestReward": {
+      "silver": 110,
+      "wood": 22,
+      "iron": 14,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-3-b1",
+          "enemyIds": [
+            "e0101"
+          ],
+          "reward": {
+            "silver": 54,
+            "wood": 14,
+            "iron": 9
+          },
+          "blueprintIds": [],
+          "exp": 70
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-3-b2",
+          "enemyIds": [
+            "e0101",
+            "e0101"
+          ],
+          "reward": {
+            "silver": 64,
+            "wood": 16,
+            "iron": 10
+          },
+          "blueprintIds": [],
+          "exp": 80
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-3-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 100,
+            "wood": 23,
+            "iron": 17
+          },
+          "blueprintIds": [],
+          "exp": 126
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 75,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 65,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 4,
+    "name": "黄巾幻境 · 第 4 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1148,
+    "firstClearReward": {
+      "silver": 180,
+      "wood": 36,
+      "iron": 22,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 200,
+    "chestReward": {
+      "silver": 120,
+      "wood": 24,
+      "iron": 16,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-4-b1",
+          "enemyIds": [
+            "e0102"
+          ],
+          "reward": {
+            "silver": 62,
+            "wood": 16,
+            "iron": 11
+          },
+          "blueprintIds": [],
+          "exp": 80
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-4-b2",
+          "enemyIds": [
+            "e0102",
+            "e0102"
+          ],
+          "reward": {
+            "silver": 72,
+            "wood": 18,
+            "iron": 12
+          },
+          "blueprintIds": [],
+          "exp": 90
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-4-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 110,
+            "wood": 26,
+            "iron": 20
+          },
+          "blueprintIds": [],
+          "exp": 138
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 80,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 70,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 5,
+    "name": "黄巾幻境 · 第 5 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1185,
+    "firstClearReward": {
+      "silver": 200,
+      "wood": 40,
+      "iron": 25,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 220,
+    "chestReward": {
+      "silver": 130,
+      "wood": 26,
+      "iron": 18,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-5-b1",
+          "enemyIds": [
+            "e0102"
+          ],
+          "reward": {
+            "silver": 70,
+            "wood": 18,
+            "iron": 13
+          },
+          "blueprintIds": [],
+          "exp": 90
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-5-b2",
+          "enemyIds": [
+            "e0102",
+            "e0102"
+          ],
+          "reward": {
+            "silver": 80,
+            "wood": 20,
+            "iron": 14
+          },
+          "blueprintIds": [],
+          "exp": 100
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-5-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 120,
+            "wood": 29,
+            "iron": 23
+          },
+          "blueprintIds": [],
+          "exp": 150
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 85,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 75,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 6,
+    "name": "黄巾幻境 · 第 6 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1222,
+    "firstClearReward": {
+      "silver": 220,
+      "wood": 44,
+      "iron": 28,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 240,
+    "chestReward": {
+      "silver": 140,
+      "wood": 28,
+      "iron": 20,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-6-b1",
+          "enemyIds": [
+            "e0102"
+          ],
+          "reward": {
+            "silver": 78,
+            "wood": 20,
+            "iron": 15
+          },
+          "blueprintIds": [],
+          "exp": 100
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-6-b2",
+          "enemyIds": [
+            "e0102",
+            "e0102"
+          ],
+          "reward": {
+            "silver": 88,
+            "wood": 22,
+            "iron": 16
+          },
+          "blueprintIds": [],
+          "exp": 110
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-6-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 130,
+            "wood": 32,
+            "iron": 26
+          },
+          "blueprintIds": [],
+          "exp": 162
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 90,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 80,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 7,
+    "name": "黄巾幻境 · 第 7 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1259,
+    "firstClearReward": {
+      "silver": 240,
+      "wood": 48,
+      "iron": 31,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 260,
+    "chestReward": {
+      "silver": 150,
+      "wood": 30,
+      "iron": 22,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-7-b1",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 86,
+            "wood": 22,
+            "iron": 17
+          },
+          "blueprintIds": [],
+          "exp": 110
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-7-b2",
+          "enemyIds": [
+            "e0103",
+            "e0103"
+          ],
+          "reward": {
+            "silver": 96,
+            "wood": 24,
+            "iron": 18
+          },
+          "blueprintIds": [],
+          "exp": 120
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-7-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 140,
+            "wood": 35,
+            "iron": 29
+          },
+          "blueprintIds": [],
+          "exp": 174
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 95,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 85,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 8,
+    "name": "黄巾幻境 · 第 8 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1296,
+    "firstClearReward": {
+      "silver": 260,
+      "wood": 52,
+      "iron": 34,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 280,
+    "chestReward": {
+      "silver": 160,
+      "wood": 32,
+      "iron": 24,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-8-b1",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 94,
+            "wood": 24,
+            "iron": 19
+          },
+          "blueprintIds": [],
+          "exp": 120
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-8-b2",
+          "enemyIds": [
+            "e0103",
+            "e0103"
+          ],
+          "reward": {
+            "silver": 104,
+            "wood": 26,
+            "iron": 20
+          },
+          "blueprintIds": [],
+          "exp": 130
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-8-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 150,
+            "wood": 38,
+            "iron": 32
+          },
+          "blueprintIds": [],
+          "exp": 186
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 100,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 90,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 9,
+    "name": "黄巾幻境 · 第 9 层",
+    "realm": 1,
+    "kind": "normal",
+    "seed": 1333,
+    "firstClearReward": {
+      "silver": 280,
+      "wood": 56,
+      "iron": 37,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 300,
+    "chestReward": {
+      "silver": 170,
+      "wood": 34,
+      "iron": 26,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-9-b1",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 102,
+            "wood": 26,
+            "iron": 21
+          },
+          "blueprintIds": [],
+          "exp": 130
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-9-b2",
+          "enemyIds": [
+            "e0103",
+            "e0103"
+          ],
+          "reward": {
+            "silver": 112,
+            "wood": 28,
+            "iron": 22
+          },
+          "blueprintIds": [],
+          "exp": 140
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "battle",
+          "nodeId": "tower-9-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 160,
+            "wood": 41,
+            "iron": 35
+          },
+          "blueprintIds": [],
+          "exp": 198
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 105,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 95,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 10,
+    "name": "黄巾幻境 · 第 10 层",
+    "realm": 1,
+    "kind": "elite",
+    "seed": 1370,
+    "firstClearReward": {
+      "silver": 300,
+      "wood": 60,
+      "iron": 40,
+      "blueprint": 1
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 320,
+    "chestReward": {
+      "silver": 180,
+      "wood": 36,
+      "iron": 28,
+      "blueprint": 1
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-10-b1",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 110,
+            "wood": 28,
+            "iron": 23
+          },
+          "blueprintIds": [],
+          "exp": 140
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-10-b2",
+          "enemyIds": [
+            "e0103",
+            "e0103"
+          ],
+          "reward": {
+            "silver": 120,
+            "wood": 30,
+            "iron": 24
+          },
+          "blueprintIds": [],
+          "exp": 150
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "elite",
+          "nodeId": "tower-10-guard",
+          "enemyIds": [
+            "e0103"
+          ],
+          "reward": {
+            "silver": 170,
+            "wood": 44,
+            "iron": 38
+          },
+          "blueprintIds": [],
+          "exp": 210
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 110,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 100,
+            "wood": 12,
+            "iron": 6,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 760,
+        "battle": 120,
+        "event": 60,
+        "herb": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 25,
+              "wood": 6,
+              "iron": 3
+            },
+            "exp": 40
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 20,
+              "wood": 8,
+              "iron": 4
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  }
+]

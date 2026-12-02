@@ -14,6 +14,7 @@ import { ProfessionView } from '../ui/ProfessionView';
 import { WorkshopView } from '../ui/WorkshopView';
 import { ExpeditionView } from '../ui/ExpeditionView';
 import { BattleView } from '../ui/BattleView';
+import { TowerView } from '../ui/TowerView';
 import { TacticsView } from '../ui/TacticsView';
 import { RecoverView } from '../ui/RecoverView';
 import { SettingsView } from '../ui/SettingsView';
@@ -148,6 +149,7 @@ export class StandaloneApp {
         reg(ROUTE.manor, ManorView);
         reg(ROUTE.quests, QuestsView);
         reg(ROUTE.expedition, ExpeditionView);
+        reg(ROUTE.tower, TowerView);
         reg(ROUTE.battle, BattleView);
         reg(ROUTE.tactics, TacticsView);
         reg(ROUTE.recover, RecoverView);
@@ -181,6 +183,7 @@ export class StandaloneApp {
             openManor: () => open(ROUTE.manor),
             openQuests: () => open(ROUTE.quests),
             openExpedition: () => open(ROUTE.expedition),
+            openTower: () => open(ROUTE.tower),
             openSettings: () => open(ROUTE.settings),
             openRecover: () => open(ROUTE.recover),
             openBattle: (params) => open(ROUTE.battle, { ...this.pageParams(), ...params }),

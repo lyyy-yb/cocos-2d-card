@@ -113,6 +113,30 @@ export interface DomainGrid {
     loot?: Partial<Record<GridCellType, GridLoot[]>>;
 }
 
+export interface DomainTowerFloor {
+    floor: number;
+    name: string;
+    realm: number;
+    kind: 'normal' | 'elite' | 'boss';
+    seed: number;
+    firstClearReward: ResourceBag;
+    firstClearBlueprintIds: string[];
+    firstClearExp: number;
+    chestReward: ResourceBag;
+    chestBlueprintIds: string[];
+    chestExp: number;
+    grid: DomainGrid;
+}
+
+export interface DomainTowerConfig {
+    maxFloor: number;
+    realms: number;
+    floorsPerRealm: number;
+    eliteEvery: number;
+    bossEvery: number;
+    layoutRevision: number;
+}
+
 /** 扰动格的一份内容：奖励与经验。 */
 export interface GridLoot {
     reward: CarriedBag;
@@ -317,4 +341,6 @@ export interface DomainConfig {
     skills: DomainSkill[];
     professions: DomainProfession[];
     balance: DomainBalance;
+    towerConfig: DomainTowerConfig;
+    towerFloors: DomainTowerFloor[];
 }
