@@ -60,18 +60,18 @@ export class FormationView extends SgPage {
             const isFront = slot < frontCount;
             const column = isFront ? slot : slot - frontCount;
             const x = -230 + column * 230;
-            const row = rect(parent, 220, 96, this.selectedSlot === slot ? Palette.panelLight : Palette.panel, x, y);
+            const row = rect(parent, 220, 104, this.selectedSlot === slot ? Palette.panelLight : Palette.panel, x, y);
             this.skinNode(row, 'panel-main');
-            label(parent, `${isFront ? '前' : '后'}${column + 1}`, 22, Palette.dim, x - 82, y + 26);
+            label(parent, `${isFront ? '前' : '后'}${column + 1}`, 22, Palette.dim, x - 82, y + 32);
             if (hero) {
-                label(parent, heroName(hero.heroId), 25, Palette.gold, x, y + 14);
+                label(parent, heroName(hero.heroId), 25, Palette.gold, x, y + 30);
                 const classId = this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '';
-                label(parent, `Lv ${hero.level} · ${classId}`, 19, Palette.text, x, y - 18);
-                const detailBtn = button(parent, '详情', 92, 42, x, y - 34, () => {
+                label(parent, `Lv ${hero.level} · ${classId}`, 19, Palette.text, x, y + 6);
+                const detailBtn = button(parent, '详情', 92, 42, x, y - 28, () => {
                     this.params.nav.openHeroDetail({ heroUid: hero.uid });
                 }, Palette.panelLight, 21);
                 this.skinNode(detailBtn, 'btn-normal');
-                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 42, x + 62, y - 34, () => {
+                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 42, x + 62, y - 28, () => {
                     if (this.swapFrom !== null && this.swapFrom !== slot) {
                         const r = this.params.session.swapFormationSlots(squad.id, this.swapFrom, slot);
                         this.failToast(r, '交换');
@@ -87,8 +87,8 @@ export class FormationView extends SgPage {
                 }, Palette.panelLight, 21);
                 this.skinNode(replaceBtn, 'btn-normal');
             } else {
-                label(parent, '空位', 24, Palette.dim, x, y);
-                const pickBtn = button(parent, '上阵', 100, 42, x, y - 34, () => {
+                label(parent, '空位', 24, Palette.dim, x, y + 12);
+                const pickBtn = button(parent, '上阵', 100, 42, x, y - 28, () => {
                     this.selectedSlot = slot;
                     this.swapFrom = null;
                     this.picking = true;
@@ -96,7 +96,7 @@ export class FormationView extends SgPage {
                 }, Palette.panelLight, 21);
                 this.skinNode(pickBtn, 'btn-normal');
             }
-            if (column === 2) y -= 112;
+            if (column === 2) y -= 118;
         });
 
         if (this.picking && this.selectedSlot !== null) {
