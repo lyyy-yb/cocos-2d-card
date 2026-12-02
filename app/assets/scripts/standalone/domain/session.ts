@@ -415,10 +415,23 @@ export function createSession(deps: SessionDeps): GameSession {
         return remainder;
     }
 
+    /**
+     * P6：把连走/撤退的停止原因写成可读日志，异常退出后也能从远征日志里追到原因。
+     */
+    function reasonOfReturn(state: GameState, keepCarried: boolean): string {
+        const exp = state.expedition;
+        if (!exp) return keepCarried ? '带奖励回城' : '撤离并放弃未入仓奖励';
+        const atEntry = !!exp.pos && !!exp.entry && exp.pos.x === exp.entry.x && exp.pos.y === exp.entry.y;
+        if (keepCarried) return atEntry ? '入口撤退：奖励全部保留' : '带奖励回城：携带已入仓';
+        return '强制回城：未入仓奖励丢失';
+    }
+
     /** 结束远征并结算：无损入仓时先 secure；强制回城时丢弃 carried。 */
     function endExpedition(state: GameState, keepCarried: boolean): void {
         const expedition = state.expedition;
         if (!expedition) return;
+        const reason = reasonOfReturn(state, keepCarried);
+        log(state, 'return', reason, { reason: keepCarried ? 'keep' : 'lost' });
         if (keepCarried && expedition.mode === 'grid' && expedition.carried) {
             expedition.carried = secureCarried(state);
         }
@@ -524,7 +537,10 @@ export function createSession(deps: SessionDeps): GameSession {
     ): PathPreview | null {
         const visible = new Set(exp.visible || []);
         const party = partyStatsFrom(state);
-        const path = findPath(runtime, visible, exp.pos!, to, party, gridCfg.gateStatMap);
+        // 预览要能把「看得到但属性不够的关口」算进路径，才能在风险栏里说清为何过不去；
+        // 用无门槛的队伍找路，再在下面逐格用真实属性判定停下点。可通行关口的结果与普通寻路一致。
+        const unrestricted = { str: 999999, int: 999999, dex: 999999 };
+        const path = findPath(runtime, visible, exp.pos!, to, unrestricted, gridCfg.gateStatMap);
         if (path === null) return null;
         let rations = exp.rations || 0;
         let stepsAfterEmpty = exp.stepsAfterEmpty || 0;
@@ -555,14 +571,22 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             if (!taken.has(key) && ['chest', 'mine', 'herb', 'forage'].indexOf(cell.type) >= 0) {
                 const weight = gridCfg.gridItemWeights.iron ?? 1;
-                if (load >= gridCfg.carryCapacity - weight) risks.push('负重将满，采集受限');
+                if (load >= gridCfg.carryCapacity - weight) {
+                    risks.push('负重将满，采集受限');
+                    if (!stopReason) stopReason = '负重已满，后续采集将被放弃';
+                }
                 load += weight;
+            }
+            if (cell.type === 'gate' && !passable(cell, party, gridCfg.gateStatMap)) {
+                risks.push('属性关口未达标');
+                if (!stopReason) stopReason = '属性关口未达标，无法继续前进';
+                break;
             }
         }
         const steps = path.length;
         const rationCost = path.length;
         const affordable = steps <= (exp.rations || 0) + Math.max(0, gridCfg.rationGraceSteps - (exp.stepsAfterEmpty || 0));
-        return { path, steps, rationCost, risks: Array.from(new Set(risks)), ...(stopReason ? { stopReason } : {}), affordable };
+        return { path, steps, rationCost, risks: Array.from(new Set(risks)), ...(stopReason ? { stopReason } : {}), affordable, projectedLoad: load };
     }
 
     function promotionCost(heroUid: string): Result<{ cost: ResourceBag; missing: Record<string, number> }> {
@@ -1602,6 +1626,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
             }
             let score: number | undefined;
+            let objectiveDone = false;
             // 网格战斗的奖励来自格子本身；线性战斗沿用节点的即时入仓。
             const isGridBattle = !!expedition.pendingGridCell;
             if (summary.outcome === 'win') {
@@ -1661,15 +1686,18 @@ export function createSession(deps: SessionDeps): GameSession {
                 else next.expedition = null;
             }
             if (isGridBattle && next.expedition) {
-                // 网格 Boss 胜利：更新首通后远征结束，未入仓奖励按入口规则入仓。
-                if (summary.outcome === 'win' && node.kind === 'boss') endExpedition(next, true);
+                // 网格 Boss 胜利：只标记主目标完成；继续探索或带奖励回城由玩家明确选择。
+                if (summary.outcome === 'win' && node.kind === 'boss') {
+                    next.expedition.objectiveDone = true;
+                    objectiveDone = true;
+                }
             } else if (next.expedition && summary.outcome === 'win' && next.expedition.nextNodeIndex >= map.nodes.length) {
                 // 上面「全队重伤强制回城」可能已经把远征清空（sg4a 起「重伤」是真实状态，
                 // 打赢一场但全员倒下是可能发生的），所以这里必须先确认远征还在再读 nextNodeIndex。
                 next.expedition = null;
             }
             log(next, 'battle', `${node.id} ${summary.outcome}，${summary.rounds} 回合，伤害/治疗见摘要`, { key: node.id, reason: summary.outcome });
-            return committed(next, { duplicate: false, score });
+            return committed(next, { duplicate: false, score, ...(objectiveDone ? { objectiveDone: true } : {}) });
         },
         forge(blueprintId) {
             const row = byId(config.equipment, blueprintId);

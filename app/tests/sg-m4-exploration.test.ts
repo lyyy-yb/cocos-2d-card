@@ -7,11 +7,14 @@ import { createMemoryStorage } from '../assets/scripts/standalone/contract/stora
 import { createSession } from '../assets/scripts/standalone/domain';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { parseCellKey } from '../assets/scripts/standalone/domain/grid';
-import { config } from './sg-testkit';
+import type { BattleSummary } from '../assets/scripts/standalone/contract/battle';
+import type { DomainConfig } from '../assets/scripts/standalone/domain/config';
+import { config, newWorld } from './sg-testkit';
+import type { World } from './sg-testkit';
 
 const MAIN_KEY = 'sgcity.save.main';
 
-function makeWorld() {
+function makeWorld(activeConfig: DomainConfig = config) {
     let now = 1764547200000;
     const storage = createMemoryStorage({});
     const persistence = {
@@ -22,12 +25,57 @@ function makeWorld() {
         },
         save: (s: unknown) => { storage.set(MAIN_KEY, JSON.stringify(s)); return true; },
     };
-    const open = () => createSession({ config, engine: battleEngine, persistence, now: () => now });
+    const open = () => createSession({ config: activeConfig, engine: battleEngine, persistence, now: () => now });
     let session = open();
     return {
         get session() { return session; },
         raw: () => JSON.parse(storage.get(MAIN_KEY)!) as Record<string, any>,
         setRaw(s: unknown) { storage.set(MAIN_KEY, JSON.stringify(s)); session = open(); return session; },
+    };
+}
+
+function gridWorldForGate(): World {
+    const world = newWorld();
+    const key = 'sgcity.save.main';
+    const envelope = JSON.parse(world.storage.get(key)!);
+    envelope.state.resources.food = 500;
+    const exp = {
+        id: 'test-grid', mapId: 'map-01', seed: 777, mode: 'grid',
+        entry: { x: 0, y: 11 }, pos: { x: 0, y: 11 },
+        visible: ['0,11', '1,11', '1,10', '0,10', '0,9', '1,9', '2,11', '2,10', '2,9'],
+        visited: ['0,11'], rations: 60, stepsAfterEmpty: 0,
+        carried: {}, secured: {}, load: 0, camps: 0, objectiveDone: false,
+        nextNodeIndex: 0, attempt: 0, pendingNodeId: null, pendingEventId: null,
+        pendingSettlementKey: null, scoutedCells: [], restCount: 0,
+    };
+    // 把门槛放在入口旁，且把属性要求抬到队伍够不到的程度。
+    const gateConfig: DomainConfig = {
+        ...config,
+        maps: config.maps.map((m, i) => i === 0 && m.grid ? {
+            ...m,
+            grid: {
+                ...m.grid,
+                cells: [
+                    ...m.grid.cells.filter((c) => !(c.x === 1 && c.y === 11)),
+                    { x: 1, y: 11, type: 'gate' as const, gate: { stat: 'str' as const, required: 99999 }, reward: {}, blueprintIds: [], exp: 0 },
+                ],
+            },
+        } : m),
+    };
+    envelope.state.expedition = exp;
+    world.storage.set(key, JSON.stringify(envelope));
+    const persistence = {
+        load: () => ({ ok: true as const, state: JSON.parse(world.storage.get(key)!).state as never, source: 'main' as const }),
+        save: (s: unknown) => { world.storage.set(key, JSON.stringify(s)); return true; },
+    };
+    world.session = createSession({ config: gateConfig, engine: battleEngine, persistence, now: () => 0 });
+    return world;
+}
+
+function p6Summary(win: boolean): BattleSummary {
+    return {
+        outcome: win ? 'win' : 'lose', ticks: 180, allyAlive: win ? 3 : 0,
+        allyHpPermille: 700, rounds: 6, checksum: 12345,
     };
 }
 
@@ -138,5 +186,67 @@ describe('M4 · 探索交互契约', () => {
         expect(session.moveTo(target.x, target.y).ok).toBe(true);
         expect(session.previewPath(view.pos.x, view.pos.y)).toBeNull();
         expect(session.moveTo(view.pos.x, view.pos.y).ok).toBe(false);
+    });
+
+    it('P6：远格预览给出预计负重；负重已满写明停止原因', () => {
+        const w = makeWorld();
+        const raw = w.raw();
+        raw.resources.food = 500;
+        let session = w.setRaw(raw);
+        expect(session.startExpedition('map-01').ok).toBe(true);
+        const view = session.gridView()!;
+        const target = view.cellStates.find((c) => c.type === 'chest' || c.type === 'mine' || c.type === 'herb');
+        expect(target).toBeTruthy();
+        const preview = session.previewPath(target!.x, target!.y)!;
+        expect(preview).toBeTruthy();
+        expect(preview.projectedLoad).toBeGreaterThanOrEqual(session.state.expedition!.load!);
+
+        const loaded = w.raw();
+        loaded.expedition.load = config.balance.carryCapacity;
+        loaded.expedition.rations = 60;
+        session = w.setRaw(loaded);
+        const blocked = session.previewPath(target!.x, target!.y)!;
+        expect(blocked).toBeTruthy();
+        expect(blocked.risks.some((r) => r.includes('负重'))).toBe(true);
+        expect(blocked.stopReason).toContain('负重已满');
+    });
+
+    it('P6：属性关口不达标时预览直接标出无法继续前进', () => {
+        const world = gridWorldForGate();
+        const preview = world.session.previewPath(1, 11);
+        expect(preview).toBeTruthy();
+        expect(preview!.risks.some((r) => r.includes('属性关口未达标'))).toBe(true);
+        expect(preview!.stopReason).toContain('属性关口未达标');
+    });
+
+    it('P6：网格 Boss 胜利只标记主目标完成，玩家选择回城才入仓', () => {
+        const w = makeWorld();
+        const raw = w.raw();
+        raw.resources.food = 500;
+        const boss = config.maps[0].grid!.cells.find((c) => c.type === 'boss')!;
+        raw.expedition = {
+            id: 'test-boss', mapId: 'map-01', seed: 777, mode: 'grid',
+            entry: { x: 0, y: 11 }, pos: { x: boss.x, y: boss.y - 1 },
+            visible: [`${boss.x},${boss.y - 1}`, `${boss.x},${boss.y}`],
+            visited: [`${boss.x},${boss.y - 1}`], rations: 60, stepsAfterEmpty: 0,
+            carried: { silver: 300 }, secured: {}, load: 0, camps: 0, objectiveDone: false,
+            nextNodeIndex: 0, attempt: 0, pendingNodeId: null,
+            pendingEventId: null, pendingSettlementKey: null, scoutedCells: [], restCount: 0,
+        };
+        const session = w.setRaw(raw);
+        const moved = session.moveTo(boss.x, boss.y);
+        expect(moved.ok, moved.ok ? '' : `${moved.code}: ${moved.message}`).toBe(true);
+        const settlementKey = moved.ok ? moved.value.settlementKey : null;
+        expect(settlementKey).toBeTruthy();
+        const settled = session.settleBattle(settlementKey!, p6Summary(true), []);
+        expect(settled.ok, settled.ok ? '' : `${settled.code}: ${settled.message}`).toBe(true);
+        expect(settled.ok && settled.value.objectiveDone).toBe(true);
+        expect(session.state.maps['map-01'].firstCleared).toBe(true);
+        expect(session.state.expedition).toBeTruthy();
+        expect(session.state.expedition!.objectiveDone).toBe(true);
+        expect(session.state.expedition!.carried!.silver).toBe(600);
+        expect(session.retreat().ok).toBe(true);
+        expect(session.state.expedition).toBeNull();
+        expect(session.serializeGridLog()).toContain('强制回城：未入仓奖励丢失');
     });
 });

@@ -418,6 +418,8 @@ export interface NodeAdvance {
     path?: string[];
     /** 强制回城原因；无回城时为 undefined。 */
     forcedReturn?: 'ration' | 'injured';
+    /** 主目标刚完成：战后给「继续探索 / 带奖励回城」选择，不自动结束远征。 */
+    objectiveDone?: boolean;
     /** 路径没走完：中途遇到战斗格或事件格停下，剩下的路留给玩家再点。 */
     stopped?: boolean;
 }
@@ -450,6 +452,8 @@ export interface PathPreview {
     /** 没走完的原因：战斗/事件/门槛/断粮/负重。 */
     stopReason?: string;
     affordable: boolean;
+    /** 按预览路径走完后的预计负重，便于出发前判断采集空间。 */
+    projectedLoad: number;
 }
 
 /** M4 主目标与全探索进度。 */
@@ -495,6 +499,8 @@ export interface GridView {
 export interface SettlementResult {
     duplicate: boolean;
     score?: number;
+    /** 网格 Boss 战后主目标完成：由玩家选择继续探索还是带奖励回城。 */
+    objectiveDone?: boolean;
 }
 
 /** P5 试炼塔主页读模型：只显示当前小组与下一里程碑，不渲染 1500 个按钮。 */

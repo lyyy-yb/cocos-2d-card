@@ -158,6 +158,11 @@ export function stepGrid(session: GameSession, policy: ManualPolicy): GridStepRe
         const played = playBattle(init, policy);
         const settled = session.settleBattle(expedition.pendingSettlementKey, played.summary, played.timeline);
         if (!settled.ok) throw new Error(`结算失败：${settled.code} ${settled.message}`);
+        // P6：主目标完成后不再自动回城；无头机器人替玩家选择「带奖励回城」。
+        if (settled.value.objectiveDone && session.state.expedition) {
+            expectOk(session.retreat(), '主目标达成后带奖励回城');
+            return { kind: 'retreat' };
+        }
         return { kind: 'battle', settlementKey: expedition.pendingSettlementKey, outcome: played.summary.outcome };
     }
     // 待处理的事件

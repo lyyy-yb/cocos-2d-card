@@ -494,6 +494,7 @@ export class BattleView extends UIBase {
         const settledTower = this.battleSource === 'tower'
             ? this.sessionFacade!.settleTowerBattle(this.settlementKey, summary, this.timeline)
             : null;
+        const mainObjectiveDone = win && settled.ok && settled.value.objectiveDone === true;
         const score = settled.ok ? settled.value.score : undefined;
         if (settledTower && !settledTower.ok) {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
@@ -536,12 +537,25 @@ export class BattleView extends UIBase {
                 }
             });
         }
-        const next = button(node, win ? '继续' : '再战', 360, 64, 0, -156, () => {
-            // 回探索页；战败后探索页里可再「进入战斗」重试（attempt 已 +1，结算键是新的）
-            this.teardown();
-            this.nav!.back();
-        }, Palette.accent, 26);
-        this.skin.onto(next, 'btn-primary');
+        if (mainObjectiveDone) {
+            label(node, '主目标已达成：可继续清图，也可带奖励回城。', 19, Palette.heal, 0, -118);
+            this.skin.onto(button(node, '继续探索', 250, 58, -135, -156, () => {
+                this.teardown();
+                this.nav!.back();
+            }, Palette.panelLight, 24), 'btn-normal');
+            this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -156, () => {
+                this.sessionFacade!.retreat();
+                this.teardown();
+                this.nav!.back();
+            }, Palette.accent, 24), 'btn-primary');
+        } else {
+            const next = button(node, win ? '继续' : '再战', 360, 64, 0, -156, () => {
+                // 回探索页；战败后探索页里可再「进入战斗」重试（attempt 已 +1，结算键是新的）
+                this.teardown();
+                this.nav!.back();
+            }, Palette.accent, 26);
+            this.skin.onto(next, 'btn-primary');
+        }
         if (!win && this.battleSource === 'tower') {
             const entries: Array<[string, () => void]> = [
                 ['调整编队并续打', () => this.nav!.openFormation()],
@@ -555,6 +569,8 @@ export class BattleView extends UIBase {
                 const btn = button(node, text, 158, 54, x, -220, action, Palette.panelLight, 19);
                 this.skin.onto(btn, 'btn-normal');
             });
+        } else if (mainObjectiveDone) {
+            // 主目标战后的两个主按钮已经是「继续探索 / 带奖励回城」，不再叠加统计入口。
         } else if (!win && this.battleKind === 'boss') {
             const entries: Array<[string, () => void]> = [
                 ['换编队', () => this.nav!.openFormation()],
