@@ -194,6 +194,24 @@ export function createSession(deps: SessionDeps): GameSession {
         return true;
     }
 
+    /** P5 红色套装首通奖励：普通装备允许同名多件；只在此处由塔层固定发放。 */
+    function grantFirstClearGear(state: GameState, itemIds: readonly string[]): string[] {
+        const granted: string[] = [];
+        for (const itemId of itemIds) {
+            const row = config.equipment.find((e) => e.id === itemId);
+            if (!row || row.unique) continue;
+            const seq = state.nextItemSeq++;
+            const uid = `item:${seq}`;
+            state.items[uid] = {
+                uid, blueprintId: itemId, enhanceLevel: 0,
+                affixes: rollAffixes(uid, row.slot), createdSeq: seq,
+            };
+            granted.push(uid);
+            log(state, 'resource', `获得试炼塔首通装备：${row.name}`, { key: itemId });
+        }
+        return granted;
+    }
+
     /** v4 装备保护：穿戴中、锁定、编队期望引用、唯一物品都拒绝分解。 */
     function itemProtection(uid: string): string | null {
         const item = current.items[uid];
@@ -2004,7 +2022,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 wearer: wearer ? config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
                 wearerUid: wearer?.uid,
                 squadUsage,
-                source: map?.name ?? row.sourceMapId ?? '未知来源',
+                source: map?.name ?? (row.sourceMapId?.indexOf('tower-') === 0
+                    ? `试炼塔第 ${row.sourceMapId.slice(6)} 层` : row.sourceMapId) ?? '未知来源',
                 protection: itemProtection(itemUid) ?? undefined,
                 locked: !!item.locked,
             };
@@ -2273,6 +2292,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 const row = config.towerFloors.find((item) => item.floor === run.floor)!;
                 grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
                 addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
+                grantFirstClearGear(next, row.firstClearBlueprintIds);
                 grantExp(next, row.firstClearExp);
                 const result = committed(next, {
                     kind: 'gate' as const, completed: true, message: '本层通关，登塔门已抵达',
@@ -2369,6 +2389,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     if (firstClear && row) {
                         grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
                         addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
+                        grantFirstClearGear(next, row.firstClearBlueprintIds);
                         grantExp(next, row.firstClearExp);
                     }
                     next.tower.maxCleared = Math.max(next.tower.maxCleared, target.floor);

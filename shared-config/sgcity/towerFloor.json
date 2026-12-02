@@ -1698,5 +1698,873 @@
         ]
       }
     }
+  },
+  {
+    "floor": 50,
+    "name": "试炼塔 · 第 50 层",
+    "realm": 1.0,
+    "kind": "boss",
+    "seed": 2850,
+    "firstClearReward": {
+      "silver": 900,
+      "wood": 310,
+      "iron": 240,
+      "blueprint": 3
+    },
+    "firstClearBlueprintIds": [],
+    "firstClearExp": 1400,
+    "chestReward": {
+      "silver": 600,
+      "wood": 190,
+      "iron": 130,
+      "blueprint": 2
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-50-b1",
+          "enemyIds": [
+            "e0190"
+          ],
+          "reward": {
+            "silver": 400,
+            "wood": 130,
+            "iron": 70
+          },
+          "blueprintIds": [],
+          "exp": 600
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-50-b2",
+          "enemyIds": [
+            "e0190",
+            "e0190"
+          ],
+          "reward": {
+            "silver": 420,
+            "wood": 134,
+            "iron": 74
+          },
+          "blueprintIds": [],
+          "exp": 640
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "boss",
+          "nodeId": "tower-50-boss",
+          "enemyIds": [
+            "e0190",
+            "e0190"
+          ],
+          "reward": {
+            "silver": 700,
+            "wood": 200,
+            "iron": 140,
+            "blueprint": 3
+          },
+          "blueprintIds": [],
+          "exp": 1000
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 360,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 340,
+            "wood": 30,
+            "iron": 20,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 160,
+        "event": 60,
+        "herb": 40,
+        "chest": 40
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 60,
+              "wood": 10,
+              "iron": 6
+            },
+            "exp": 120
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 40,
+              "wood": 12,
+              "iron": 8
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 150,
+    "name": "试炼塔 · 第 150 层",
+    "realm": 2.0,
+    "kind": "boss",
+    "seed": 6550,
+    "firstClearReward": {
+      "silver": 2100,
+      "wood": 810,
+      "iron": 640,
+      "blueprint": 3
+    },
+    "firstClearBlueprintIds": [
+      "set-fentian-helm"
+    ],
+    "firstClearExp": 3400,
+    "chestReward": {
+      "silver": 1400,
+      "wood": 490,
+      "iron": 330,
+      "blueprint": 2
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-150-b1",
+          "enemyIds": [
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1000,
+            "wood": 330,
+            "iron": 170
+          },
+          "blueprintIds": [],
+          "exp": 1400
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-150-b2",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1020,
+            "wood": 334,
+            "iron": 174
+          },
+          "blueprintIds": [],
+          "exp": 1440
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "boss",
+          "nodeId": "tower-150-boss",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1700,
+            "wood": 500,
+            "iron": 340,
+            "blueprint": 3
+          },
+          "blueprintIds": [],
+          "exp": 2200
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 760,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 740,
+            "wood": 30,
+            "iron": 20,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 160,
+        "event": 60,
+        "herb": 40,
+        "chest": 40
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 60,
+              "wood": 10,
+              "iron": 6
+            },
+            "exp": 120
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 40,
+              "wood": 12,
+              "iron": 8
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 200,
+    "name": "试炼塔 · 第 200 层",
+    "realm": 2.0,
+    "kind": "boss",
+    "seed": 8400,
+    "firstClearReward": {
+      "silver": 2700,
+      "wood": 1060,
+      "iron": 840,
+      "blueprint": 3
+    },
+    "firstClearBlueprintIds": [
+      "set-fentian-armor"
+    ],
+    "firstClearExp": 4400,
+    "chestReward": {
+      "silver": 1800,
+      "wood": 640,
+      "iron": 430,
+      "blueprint": 2
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-200-b1",
+          "enemyIds": [
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1300,
+            "wood": 430,
+            "iron": 220
+          },
+          "blueprintIds": [],
+          "exp": 1800
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-200-b2",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1320,
+            "wood": 434,
+            "iron": 224
+          },
+          "blueprintIds": [],
+          "exp": 1840
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "boss",
+          "nodeId": "tower-200-boss",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 2200,
+            "wood": 650,
+            "iron": 440,
+            "blueprint": 3
+          },
+          "blueprintIds": [],
+          "exp": 2800
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 960,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 940,
+            "wood": 30,
+            "iron": 20,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 160,
+        "event": 60,
+        "herb": 40,
+        "chest": 40
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 60,
+              "wood": 10,
+              "iron": 6
+            },
+            "exp": 120
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 40,
+              "wood": 12,
+              "iron": 8
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 250,
+    "name": "试炼塔 · 第 250 层",
+    "realm": 3.0,
+    "kind": "boss",
+    "seed": 10250,
+    "firstClearReward": {
+      "silver": 3300,
+      "wood": 1310,
+      "iron": 1040,
+      "blueprint": 3
+    },
+    "firstClearBlueprintIds": [
+      "set-fentian-legs"
+    ],
+    "firstClearExp": 5400,
+    "chestReward": {
+      "silver": 2200,
+      "wood": 790,
+      "iron": 530,
+      "blueprint": 2
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-250-b1",
+          "enemyIds": [
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1600,
+            "wood": 530,
+            "iron": 270
+          },
+          "blueprintIds": [],
+          "exp": 2200
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-250-b2",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1620,
+            "wood": 534,
+            "iron": 274
+          },
+          "blueprintIds": [],
+          "exp": 2240
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "boss",
+          "nodeId": "tower-250-boss",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 2700,
+            "wood": 800,
+            "iron": 540,
+            "blueprint": 3
+          },
+          "blueprintIds": [],
+          "exp": 3400
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 1160,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 1140,
+            "wood": 30,
+            "iron": 20,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 160,
+        "event": 60,
+        "herb": 40,
+        "chest": 40
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 60,
+              "wood": 10,
+              "iron": 6
+            },
+            "exp": 120
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 40,
+              "wood": 12,
+              "iron": 8
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "floor": 300,
+    "name": "试炼塔 · 第 300 层",
+    "realm": 3.0,
+    "kind": "boss",
+    "seed": 12100,
+    "firstClearReward": {
+      "silver": 3900,
+      "wood": 1560,
+      "iron": 1240,
+      "blueprint": 3
+    },
+    "firstClearBlueprintIds": [
+      "set-fentian-boots"
+    ],
+    "firstClearExp": 6400,
+    "chestReward": {
+      "silver": 2600,
+      "wood": 940,
+      "iron": 630,
+      "blueprint": 2
+    },
+    "chestBlueprintIds": [],
+    "chestExp": 0,
+    "grid": {
+      "width": 7,
+      "height": 9,
+      "cells": [
+        {
+          "x": 3,
+          "y": 8,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-300-b1",
+          "enemyIds": [
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1900,
+            "wood": 630,
+            "iron": 320
+          },
+          "blueprintIds": [],
+          "exp": 2600
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "battle",
+          "nodeId": "tower-300-b2",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 1920,
+            "wood": 634,
+            "iron": 324
+          },
+          "blueprintIds": [],
+          "exp": 2640
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "boss",
+          "nodeId": "tower-300-boss",
+          "enemyIds": [
+            "e0290",
+            "e0290"
+          ],
+          "reward": {
+            "silver": 3200,
+            "wood": 950,
+            "iron": 640,
+            "blueprint": 3
+          },
+          "blueprintIds": [],
+          "exp": 4000
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "revealsAs": "chest",
+          "reward": {
+            "silver": 1360,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "type": "chest",
+          "reward": {
+            "silver": 1340,
+            "wood": 30,
+            "iron": 20,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 160,
+        "event": 60,
+        "herb": 40,
+        "chest": 40
+      },
+      "eventPool": [
+        "event-01-refugees",
+        "event-01-caravan",
+        "event-01-supplies",
+        "event-01-ambush",
+        "event-01-artisan",
+        "event-01-intel"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 60,
+              "wood": 10,
+              "iron": 6
+            },
+            "exp": 120
+          }
+        ],
+        "event": [
+          {
+            "reward": {},
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 40,
+              "wood": 12,
+              "iron": 8
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
   }
 ]

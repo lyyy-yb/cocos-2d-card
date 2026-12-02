@@ -275,7 +275,15 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         }
         stats('equipment', r.id, 'stats', r.stats);
         // 奇物来源图尚未实装时 sourceMapId 允许为空串；固定来源由格子/事件配置说明。
-        if (r.sourceMapId) ref('equipment', r.id, 'sourceMapId', r.sourceMapId, mapIds);
+        if (r.sourceMapId && r.sourceMapId.indexOf('tower-') !== 0) {
+            ref('equipment', r.id, 'sourceMapId', r.sourceMapId, mapIds);
+        } else if (r.sourceMapId && r.sourceMapId.indexOf('tower-') === 0) {
+            const floor = Number(r.sourceMapId.slice(6));
+            const towerFloorRows = tables.towerFloor || [];
+            if (towerFloorRows.length > 0 && (!Number.isInteger(floor) || !towerFloorRows.some((row) => row.floor === floor))) {
+                fail('equipment', r.id, 'sourceMapId', `悬空引用：${r.sourceMapId}`);
+            }
+        }
         resources('equipment', r.id, 'forgeCost', r.forgeCost);
         resources('equipment', r.id, 'enhanceBaseCost', r.enhanceBaseCost);
         resources('equipment', r.id, 'decomposeReward', r.decomposeReward);

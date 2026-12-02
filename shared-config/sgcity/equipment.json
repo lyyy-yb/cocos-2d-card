@@ -570,5 +570,109 @@
     "unique": true,
     "equipmentId": "uq-liutao",
     "description": "五丈原星台终局所藏的兵家至典。"
+  },
+  {
+    "id": "set-fentian-helm",
+    "name": "离火盔",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 180,
+      "atk": 12,
+      "def": 90,
+      "spd": 4
+    },
+    "sourceMapId": "tower-150",
+    "forgeCost": {
+      "silver": 1200,
+      "iron": 160,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 240,
+      "iron": 32
+    },
+    "decomposeReward": {
+      "iron": 120
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-armor",
+    "name": "离火道袍",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 320,
+      "atk": 10,
+      "def": 130,
+      "spd": 2
+    },
+    "sourceMapId": "tower-200",
+    "forgeCost": {
+      "silver": 1400,
+      "iron": 180,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 260,
+      "iron": 36
+    },
+    "decomposeReward": {
+      "iron": 140
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-legs",
+    "name": "焚天绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 260,
+      "atk": 14,
+      "def": 110,
+      "spd": 10
+    },
+    "sourceMapId": "tower-250",
+    "forgeCost": {
+      "silver": 1400,
+      "iron": 180,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 260,
+      "iron": 36
+    },
+    "decomposeReward": {
+      "iron": 140
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-boots",
+    "name": "朱雀履",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 220,
+      "atk": 12,
+      "def": 100,
+      "spd": 24
+    },
+    "sourceMapId": "tower-300",
+    "forgeCost": {
+      "silver": 1600,
+      "iron": 200,
+      "blueprint": 3
+    },
+    "enhanceBaseCost": {
+      "silver": 280,
+      "iron": 40
+    },
+    "decomposeReward": {
+      "iron": 160
+    },
+    "setId": "SET-FENTIAN"
   }
 ]

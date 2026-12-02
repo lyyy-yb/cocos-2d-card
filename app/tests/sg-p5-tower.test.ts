@@ -134,3 +134,84 @@ describe('P5 · 试炼塔翻格、首通与续打', () => {
         if (again.ok) expect(again.value.chestReplenished).toEqual([]);
     });
 });
+
+describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
+    function unlockToFloor(world: ReturnType<typeof newWorld>, floor: number): void {
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        envelope.state.tower.maxUnlocked = floor;
+        envelope.state.tower.maxCleared = floor - 1;
+        envelope.state.tower.resumeFloor = floor;
+        envelope.state.maps['map-01'].firstCleared = true;
+        world.storage.set(key, JSON.stringify(envelope));
+        world.session = reopen(world);
+    }
+
+    function winBattle(world: ReturnType<typeof newWorld>): void {
+        const key = world.session.state.tower.pendingSettlementKey!;
+        expect(world.session.settleTowerBattle(key, summary(true), []).ok).toBe(true);
+    }
+
+    function findBattle(world: ReturnType<typeof newWorld>): boolean {
+        for (let step = 0; step < 40; step += 1) {
+            if (world.session.state.tower.pendingSettlementKey) return true;
+            const openable = world.session.getTowerFloorView()?.openable ?? [];
+            if (openable.length === 0) return false;
+            const result = world.session.advanceTowerCell(openable[0]);
+            if (!result.ok) {
+                world.advanceClock(1);
+                continue;
+            }
+        }
+        return false;
+    }
+
+    it('第 50 层是 Boss 层，守门需要三场胜利而不是普通出口', () => {
+        const world = newWorld();
+        unlockToFloor(world, 50);
+        const started = world.session.startTowerFloor(50);
+        expect(started.ok).toBe(true);
+        if (!started.ok) return;
+        expect(started.value.kind).toBe('boss');
+        for (let round = 0; round < 3; round += 1) {
+            expect(findBattle(world)).toBe(true);
+            winBattle(world);
+            world.advanceClock(10);
+        }
+        expect(world.session.state.tower.maxCleared).toBeGreaterThanOrEqual(50);
+        expect(world.session.state.tower.maxUnlocked).toBeGreaterThanOrEqual(51);
+    });
+
+    it('焚天四件按 150/200/250/300 层首通各发一件，重复挑战和扫荡不重发', () => {
+        const expected: Array<[number, string]> = [
+            [150, 'set-fentian-helm'],
+            [200, 'set-fentian-armor'],
+            [250, 'set-fentian-legs'],
+            [300, 'set-fentian-boots'],
+        ];
+        for (const [floor, blueprintId] of expected) {
+            const world = newWorld();
+            unlockToFloor(world, floor);
+            world.session.startTowerFloor(floor);
+            for (let round = 0; round < 3; round += 1) {
+                expect(findBattle(world)).toBe(true);
+                winBattle(world);
+                world.advanceClock(10);
+            }
+            const before = world.session.state.items;
+            const firstItems = Object.values(before).filter((item) => item.blueprintId === blueprintId);
+            expect(firstItems.length).toBe(1);
+            expect(world.session.state.knownBlueprintIds).toContain(blueprintId);
+
+            const key = 'sgcity.save.main';
+            const envelope = JSON.parse(world.storage.get(key)!);
+            envelope.state.tower.floors[floor].firstCleared = true;
+            envelope.state.tower.floors[floor].chestTaken = true;
+            world.storage.set(key, JSON.stringify(envelope));
+            world.session = reopen(world);
+            world.session.sweepTower(floor);
+            const afterSweep = Object.values(world.session.state.items).filter((item) => item.blueprintId === blueprintId);
+            expect(afterSweep.length).toBe(1);
+        }
+    });
+});

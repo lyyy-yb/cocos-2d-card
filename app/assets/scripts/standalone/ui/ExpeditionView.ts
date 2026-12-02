@@ -30,6 +30,10 @@ const LONG_PRESS_MS = 600;
  */
 export class ExpeditionView extends SgPage {
     private notice = '';
+    /** P6：true 时镜头不再抢回队伍位置，玩家拖动画面后进入自由查看。 */
+    private freeCamera = false;
+    /** P6：当前镜头中心格；每次渲染由队伍位置或自由查看状态决定。 */
+    private cameraPos: { x: number; y: number } | null = null;
     /** 待确认的远格路径预览。 */
     private previewTarget: { x: number; y: number } | null = null;
     private previewResult: PathPreview | null = null;
@@ -66,6 +70,8 @@ export class ExpeditionView extends SgPage {
 
         this.showChrome();
         this.notice = '';
+        this.freeCamera = false;
+        this.cameraPos = null;
         this.previewTarget = null;
         this.campOpen = false;
         this.infoOpen = false;
@@ -119,11 +125,14 @@ export class ExpeditionView extends SgPage {
         const pendingBattle = !!expedition.pendingSettlementKey;
         const pendingEvent = !!expedition.pendingEventId;
         const canAct = !pendingBattle && !pendingEvent;
+        if (!this.freeCamera || !this.cameraPos) this.cameraPos = { ...view.pos };
+        const centerX = Math.max(0, Math.min(map.grid!.width - 1, this.cameraPos.x));
+        const centerY = Math.max(0, Math.min(map.grid!.height - 1, this.cameraPos.y));
 
         // ---- 顶部悬浮 HUD：两行，压在地图上缘之上，不占地图主体 ----
         const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
         const hudY = WINDOW_Y + VIEW_H / 2 + 58; // 地图上缘之上，约 553
-        labelLeft(content, clip(`${map.name} · ${rationText}`, 24), 330, 19,
+        labelLeft(content, clip(`${this.freeCamera ? '自由查看 · ' : '跟随队伍 · '}${map.name} · ${rationText}`, 24), 330, 19,
             view.rations === 0 ? Palette.hpEnemy : Palette.gold, -342, hudY + 30);
         if (this.notice) labelLeft(content, clip(this.notice, 20), 350, 17, Palette.hpEnemy, 0, hudY + 30);
         const obj = view.objective;
@@ -134,14 +143,14 @@ export class ExpeditionView extends SgPage {
                 obj.main.done ? Palette.heal : Palette.text, -342, hudY);
         }
 
-        // ---- 整图铺满：9×12 全部铺在视窗，起点固定左上，不再有镜头拖动 ----
+        // ---- P6 镜头视窗：默认跟随队伍；拖动进入自由查看，回队按钮恢复跟随 ----
         const windowY = WINDOW_Y;
         const viewport = rect(content, VIEW_W, VIEW_H, Palette.bg, 0, windowY, 'map-viewport');
         this.skinNode(viewport, 'panel-main');
         const cells = new Map(view.cellStates.map((c) => [`${c.x},${c.y}`, c]));
         const openable = new Set(view.openable);
-        const startX = 0;
-        const startY = map.grid!.height - 1;
+        const startX = centerX - Math.floor((VIEW_COLS - 1) / 2);
+        const startY = centerY + Math.floor((VIEW_ROWS - 1) / 2);
 
         for (let row = 0; row < VIEW_ROWS; row += 1) {
             for (let col = 0; col < VIEW_COLS; col += 1) {
@@ -169,6 +178,29 @@ export class ExpeditionView extends SgPage {
                 if (!canAct || state === 'unknown') continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
+        }
+
+        // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
+        viewport.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
+            const delta = e.getUIDelta();
+            if (Math.abs(delta.x) + Math.abs(delta.y) < 3) return;
+            this.dragged = true;
+            this.freeCamera = true;
+            const stepX = delta.x > 0 ? -1 : 1;
+            const stepY = delta.y > 0 ? 1 : -1;
+            this.cameraPos = {
+                x: Math.max(0, Math.min(map.grid!.width - 1, centerX + stepX)),
+                y: Math.max(0, Math.min(map.grid!.height - 1, centerY + stepY)),
+            };
+        });
+        if (this.freeCamera) {
+            const backToParty = button(content, '回到队伍', 150, 46, -300, windowY + VIEW_H / 2 - 28, () => {
+                this.freeCamera = false;
+                this.cameraPos = null;
+                this.notice = '';
+                this.render();
+            }, Palette.accent, 20);
+            this.skinNode(backToParty, 'btn-primary');
         }
 
         // 右上角悬浮「信息」：携带/入仓/位置/机制，点开才显示，平时不占地图。
