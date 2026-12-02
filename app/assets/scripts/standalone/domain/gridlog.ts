@@ -31,3 +31,12 @@ export function countDecisions(entries: readonly GridLogEntry[] | undefined): nu
     if (!entries) return 0;
     return entries.filter((e) => e.kind === 'move' || e.kind === 'resource' || e.kind === 'config').length;
 }
+
+/**
+ * 导出为验收报告：逐行记录 + 抉择计数，便于真机核对 §4.0 的「至少 3 次抉择」。
+ * 纯文本、不上传；与逐行导出并存，不破坏已有测试与调用方。
+ */
+export function serializeGridLogReport(entries: readonly GridLogEntry[] | undefined): string {
+    const header = `=== 模拟城池大冒险 · 本地验收记录 ===\n记录条数：${entries?.length ?? 0}\n抉择次数：${countDecisions(entries)}（路径/续航/配置）`;
+    return `${header}\n\n${serializeGridLog(entries)}`;
+}

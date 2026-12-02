@@ -197,7 +197,18 @@ function play(policy: ManualPolicy, onStep?: (world: World, step: number) => voi
             const before = JSON.parse(JSON.stringify(session.state));
             world.session = reopen(world);
             const after = JSON.parse(JSON.stringify(world.session.state));
-            expect(JSON.parse(JSON.stringify(world.session.state)), `第 ${step + 1} 步重启后状态变了`).toEqual(before);
+            // 跨天时 createSession 会按基线「每日 00:00 自动刷新」重 roll 候选（groupNo 递增），
+            // 这是合法的状态变化，不属于「重开丢状态」。仅在这种情况下排除酒馆的跨天刷新字段，
+            // 其余状态仍然逐字段严格比较。
+            if (after.tavern.groupNo !== before.tavern.groupNo) {
+                expect(after.tavern.candidates.length, `第 ${step + 1} 步跨天刷新后候选数异常`).toBe(3);
+                for (const k of ['candidates', 'groupNo', 'lastAutoRefreshDate', 'manualRefreshCount',
+                    'pityCount', 'rngState', 'recruitedCandidateIds']) {
+                    delete before.tavern[k];
+                    delete after.tavern[k];
+                }
+            }
+            expect(after, `第 ${step + 1} 步重启后状态变了`).toEqual(before);
             report.restarts += 1;
         }
         if (onStep) onStep(world, step);

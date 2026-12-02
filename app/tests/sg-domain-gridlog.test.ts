@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleEngine } from '../assets/scripts/standalone/contract/battle';
 import type { GameState } from '../assets/scripts/standalone/domain';
-import { appendLog, countDecisions, serializeGridLog } from '../assets/scripts/standalone/domain/gridlog';
+import { appendLog, countDecisions, serializeGridLog, serializeGridLogReport } from '../assets/scripts/standalone/domain/gridlog';
 import { createSession } from '../assets/scripts/standalone/domain/session';
 import { config } from './sg-testkit';
 
@@ -69,6 +69,10 @@ describe('sg4c-7 · 本地验收记录', () => {
         expect(text).toContain('1. [resource] 扎营');
         expect(text).toContain('key=ingredient');
         expect(serializeGridLog(undefined)).toContain('暂无');
+        const report = serializeGridLogReport(log);
+        expect(report).toContain('抉择次数：1（路径/续航/配置）');
+        expect(report).toContain('记录条数：1');
+        expect(report).toContain('1. [resource] 扎营');
     });
 
     it('走完切片流程后记录里至少有 3 次抉择', () => {
@@ -81,5 +85,6 @@ describe('sg4c-7 · 本地验收记录', () => {
         const lines = text.split('\n').filter((l) => l.includes('[move]') || l.includes('[resource]') || l.includes('[config]'));
         expect(lines.length).toBeGreaterThanOrEqual(3);
         expect(countDecisions(session.state.gridLog)).toBeGreaterThanOrEqual(3);
+        expect(session.serializeGridLogReport()).toContain('抉择次数：3');
     });
 });

@@ -106,7 +106,7 @@ export class BattleView extends UIBase {
             const manual = ally.skills.find((s) => s.manual);
             if (!manual) continue;
             if (manual.energyCost !== undefined) this.manualCost.set(manual.id, manual.energyCost);
-            const node = rect(this.root, 150, 64, Palette.panel, x, -450, `skill:${ally.uid}`);
+            const node = rect(this.root, 150, 64, Palette.panel, x, -505, `skill:${ally.uid}`);
             this.skin.onto(node, 'btn-normal');
             label(node, manual.name, 18, Palette.text, 0, 18);
             const status = label(node, '', 15, Palette.dim, 0, -14);
@@ -319,7 +319,12 @@ export class BattleView extends UIBase {
     }
 }
 
-/** 单位框：名称 + 生命条 + 能量条。每帧 refresh 只改宽度。 */
+/**
+ * 单位框：立绘按缩放锁在卡内，名字/血条/能量分三层。每帧 refresh 只改宽度。
+ *
+ * <p>旧版把 Spine 节点按骨架原始尺寸渲染(contentSize 控制不了)，立绘巨大倾斜盖住整屏；
+ * 这里给骨架节点固定缩放，并把诊断读数收进一行小字，不再与名字/血条挤在一起。
+ */
 class UnitBox {
     readonly x: number;
     readonly y: number;
@@ -345,23 +350,28 @@ class UnitBox {
         this.uid = uid;
         this.unitName = name;
         this.maxHp = Math.max(1, maxHp);
-        const x = enemy ? -180 + (slot % 4) * 120 : -265 + (slot % 4) * 180;
-        const y = enemy ? 380 + Math.floor(slot / 4) * 90 : -140 - Math.floor(slot / 4) * 90;
+        // 上下两排：敌方顶部、我方底部，各自横向均分，卡片之间留缝不重叠。
+        const perRow = 3;
+        const col = slot % perRow;
+        const row = Math.floor(slot / perRow);
+        const x = enemy ? -230 + col * 230 : -230 + col * 230;
+        const y = enemy ? 435 - row * 196 : -148 - row * 196;
         this.x = x;
         this.y = y;
-        this.node = make(`unit:${uid}`, parent, 118, 118, x, y);
-        rect(this.node, 118, 118, Palette.panel);
+        this.node = make(`unit:${uid}`, parent, 200, 182, x, y);
+        rect(this.node, 200, 182, Palette.panel);
         paint(this.node, 'panel-main');
-        this.nameLabel = label(this.node, name, 17, enemy ? Palette.hpEnemy : Palette.gold, 0, 45);
-        this.hpBar = rect(this.node, 100, 10, Palette.hp, 0, 22);
-        this.energyBar = rect(this.node, 100, 6, Palette.gold, 0, 8);
-        this.hpLabel = label(this.node, `${maxHp}`, 13, Palette.dim, 0, -10);
-        // 力速比读数：出手间隔 / 每秒出手次数 / 力速比，全部来自 BattleUnitView。
-        this.stateLabel = label(this.node, '', 11, Palette.dim, 0, -32);
-        label(this.node, '战斗', 11, Palette.dim, 0, -48);
+        // 立绘区（上半 118px）与信息区（下半）用分隔色带划开，信息不再压在脸上。
+        rect(this.node, 200, 4, enemy ? Palette.hpEnemy : Palette.gold, 0, 30, 'unit-divider');
+        this.nameLabel = label(this.node, name, 18, enemy ? Palette.hpEnemy : Palette.gold, 0, 70);
+        this.hpBar = rect(this.node, 176, 12, Palette.hp, 0, 8);
+        this.energyBar = rect(this.node, 176, 6, Palette.gold, 0, -6);
+        this.hpLabel = label(this.node, `${maxHp}`, 16, Palette.text, 0, -26);
+        // 力速比等诊断读数收成一行小字，默认留空，只有数据变化时显示。
+        this.stateLabel = label(this.node, '', 12, Palette.dim, 0, -50);
     }
 
-    /** 异步挂立绘：先 Spine，失败退静态 battle.png；两者都失败保留色块。 */
+    /** 异步挂立绘：先 Spine（缩放锁在卡内），失败退静态 battle.png；两者都失败保留色块。 */
     mountArt(artId: string | number, assets: AssetRepo): void {
         if (!this.node.isValid) return;
         void spineDataOf(artId).then((data) => {
@@ -369,8 +379,10 @@ class UnitBox {
             if (data && hasSpine(artId)) {
                 const n = new Node('art-spine');
                 n.layer = this.node.layer;
-                n.addComponent(UITransform).setContentSize(80, 80);
-                n.setPosition(0, 0, 0);
+                n.addComponent(UITransform).setContentSize(96, 96);
+                // 骨架按原始像素渲染，contentSize 无效；固定缩放让立绘落在 180×118 的卡内。
+                n.setScale(0.42, 0.42, 1);
+                n.setPosition(0, 52, 0);
                 const sk = n.addComponent(sp.Skeleton);
                 sk.skeletonData = data;
                 sk.setSkin('default');
@@ -382,15 +394,15 @@ class UnitBox {
             }
             void assets.roleBattleFrame(artId).then((frame) => {
                 if (!this.node.isValid || !frame) return;
-                this.artNode = attachSprite(this.node, frame, 80, 80, 'art-portrait');
+                this.artNode = attachSprite(this.node, frame, 150, 150, 'art-portrait', 0, 48);
             });
         });
     }
 
     refresh(unit: BattleUnitView, eventType?: string): void {
         const ratio = Math.max(0, Math.min(1, unit.hp / this.maxHp));
-        this.hpBar.getComponent(UITransform)!.setContentSize(100 * ratio, 10);
-        this.energyBar.getComponent(UITransform)!.setContentSize(100 * Math.min(1, unit.energy / 1000), 6);
+        this.hpBar.getComponent(UITransform)!.setContentSize(176 * ratio, 12);
+        this.energyBar.getComponent(UITransform)!.setContentSize(176 * Math.min(1, unit.energy / 1000), 6);
         if (eventType && eventType !== this.lastEvent) {
             this.lastEvent = eventType;
             this.lastEventTick = Date.now();

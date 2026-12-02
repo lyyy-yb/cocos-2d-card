@@ -3,7 +3,7 @@
     "id": "global",
     "maxFormation": 4,
     "maxLevel": 20,
-    "maxEnhanceLevel": 10,
+    "maxEnhanceLevel": 20,
     "tickRate": 30,
     "battleMaxTicks": 5400,
     "seedSalt": 314159,

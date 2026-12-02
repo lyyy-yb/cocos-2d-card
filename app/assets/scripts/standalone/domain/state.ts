@@ -1,8 +1,76 @@
 import type { DomainConfig, ResourceId } from './config';
-import type { GameState, HeroState, ItemState, MapState } from './types';
+import type {
+    AptitudeTier, GameState, HeroState, ItemState, MapState, SettingsState, SquadPreset,
+    TavernState, TowerState,
+} from './types';
 import { RESOURCE_KEYS } from './utils';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+export const SQUAD_IDS = ['squad-1', 'squad-2', 'squad-3'] as const;
+
+export const DEFAULT_SETTINGS: SettingsState = {
+    bgm: true,
+    sfx: true,
+    bgmVolume: 80,
+    sfxVolume: 90,
+    mapSpeed: 1,
+    defaultBattleSpeed: 1,
+    damageNumbers: true,
+    shake: true,
+    reduceMotion: false,
+    largeFont: false,
+    colorAssist: false,
+    pauseOnTarget: true,
+    confirmNormalEnhance: true,
+    resettableGuide: true,
+};
+
+/** 人物固定资质：优先读武将表 v4 字段，缺省按旧档兜底为三流。 */
+export function aptitudeOf(config: DomainConfig, heroId: string): AptitudeTier {
+    const row = config.heroes.find((h) => h.id === heroId);
+    const tier = (row as { aptitudeTier?: AptitudeTier } | undefined)?.aptitudeTier;
+    return tier && tier >= 1 && tier <= 5 ? tier : 1;
+}
+
+/** 空酒馆：首次进入或迁移时由领域层生成第一组候选。 */
+export function emptyTavern(now: number): TavernState {
+    return {
+        candidates: [],
+        groupNo: 0,
+        manualRefreshCount: 0,
+        lastAutoRefreshDate: '',
+        pityCount: 0,
+        rngState: 0,
+        recruitedCandidateIds: [],
+    };
+}
+
+export function emptyTower(): TowerState {
+    return {
+        maxUnlocked: 0,
+        maxCleared: 0,
+        floors: {},
+        floorRun: null,
+        layoutVersion: 1,
+        lastFailedFloor: null,
+        resumeFloor: 1,
+        sweepCursor: null,
+    };
+}
+
+function emptySquads(config: DomainConfig, initialUids: string[]): SquadPreset[] {
+    const size = config.balance.maxFormation;
+    const blank = (): Record<string, never> => ({});
+    const first: SquadPreset = {
+        id: SQUAD_IDS[0], name: '主队',
+        slots: initialUids.slice(0, size).concat(new Array(Math.max(0, size - initialUids.length)).fill(null)),
+        tactics: blank(), expectedEquipment: blank(), autoMode: {},
+    };
+    return [first, ...SQUAD_IDS.slice(1).map((id, i) => ({
+        id, name: `编队 ${i + 2}`, slots: new Array(size).fill(null),
+        tactics: blank(), expectedEquipment: blank(), autoMode: {},
+    }))];
+}
 
 function record(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -37,9 +105,18 @@ export function validateGameState(value: unknown): value is GameState {
         if (!nonnegativeInt(raw.level) || !nonnegativeInt(raw.exp) || !nonnegativeInt(raw.promotion) || !record(raw.equipment)) return false;
         // injured 是 sg4c-3 新增的可选字段；存在时必须是 0~3 的整数。
         if (raw.injured !== undefined && (!nonnegativeInt(raw.injured) || (raw.injured as number) > 3)) return false;
+        // v4 资质存在时必须是 1~5 的整数。
+        if (raw.aptitudeTier !== undefined && (!nonnegativeInt(raw.aptitudeTier) || (raw.aptitudeTier as number) < 1 || (raw.aptitudeTier as number) > 5)) return false;
     }
     for (const raw of Object.values(value.items)) {
         if (!record(raw) || typeof raw.uid !== 'string' || typeof raw.blueprintId !== 'string' || !nonnegativeInt(raw.enhanceLevel)) return false;
+        if ((raw.enhanceLevel as number) > 20) return false;
+        if (raw.affixes !== undefined) {
+            if (!Array.isArray(raw.affixes) || raw.affixes.length > 2) return false;
+            for (const affix of raw.affixes) {
+                if (!record(affix) || ['hp', 'atk', 'def', 'spd'].indexOf(affix.stat as string) < 0 || !nonnegativeInt(affix.value)) return false;
+            }
+        }
     }
     for (const raw of Object.values(value.maps)) {
         if (!record(raw) || typeof raw.unlocked !== 'boolean' || typeof raw.firstCleared !== 'boolean') return false;
@@ -47,6 +124,35 @@ export function validateGameState(value: unknown): value is GameState {
     }
     if (!nonnegativeInt(value.nextItemSeq) || !nonnegativeInt(value.nextExpeditionSeq)) return false;
     if (!record(value.settings) || typeof value.settings.bgm !== 'boolean' || typeof value.settings.sfx !== 'boolean') return false;
+    // v4 结构：缺失时由迁移/对账补齐，这里只校验已存在的形状。
+    if (value.squads !== undefined) {
+        if (!Array.isArray(value.squads)) return false;
+        for (const squad of value.squads) {
+            if (!record(squad) || typeof squad.id !== 'string' || typeof squad.name !== 'string') return false;
+            if (!Array.isArray(squad.slots)) return false;
+            if (!record(squad.tactics) || !record(squad.expectedEquipment) || !record(squad.autoMode)) return false;
+            // 每套方案内部同一武将不能重复；不同方案可共用同一武将（预设互不干扰）。
+            const usedInSquad = new Set<string>();
+            for (const uid of squad.slots) {
+                if (uid !== null && typeof uid !== 'string') return false;
+                if (typeof uid === 'string') {
+                    if (usedInSquad.has(uid)) return false;
+                    usedInSquad.add(uid);
+                }
+            }
+        }
+    }
+    if (value.activeSquadId !== undefined && typeof value.activeSquadId !== 'string') return false;
+    if (value.essence !== undefined && !nonnegativeInt(value.essence)) return false;
+    if (value.essenceLedger !== undefined && !Array.isArray(value.essenceLedger)) return false;
+    if (value.tavern !== undefined) {
+        if (!record(value.tavern) || !Array.isArray(value.tavern.candidates)) return false;
+    }
+    if (value.tower !== undefined) {
+        if (!record(value.tower) || !record(value.tower.floors)) return false;
+    }
+    if (value.ownedUniqueEquipment !== undefined && !Array.isArray(value.ownedUniqueEquipment)) return false;
+    if (value.signatureUnlocks !== undefined && !Array.isArray(value.signatureUnlocks)) return false;
     if (value.gridLog !== undefined) {
         if (!Array.isArray(value.gridLog)) return false;
         for (const entry of value.gridLog) {
@@ -109,6 +215,16 @@ export function validateStateReferences(state: GameState, config: DomainConfig):
         }
     }
     for (const uid of state.formation) if (uid !== null && !state.heroes[uid]) return 'formation.reference';
+    // v4：三套方案的英雄/装备/战术引用全部要能解析。
+    for (const squad of state.squads) {
+        for (const uid of squad.slots) if (uid !== null && !state.heroes[uid]) return `squads.${squad.id}.hero`;
+        for (const expected of Object.values(squad.expectedEquipment)) {
+            for (const itemUid of Object.values(expected)) {
+                if (itemUid && !state.items[itemUid]) return `squads.${squad.id}.equipment`;
+            }
+        }
+    }
+    if (state.squads.length > 0 && !state.squads.some((s) => s.id === state.activeSquadId)) return 'squads.active';
     for (const item of Object.values(state.items)) if (!itemIds.has(item.blueprintId)) return `items.${item.uid}.blueprintId`;
     return null;
 }
@@ -122,7 +238,13 @@ export function createInitialState(config: DomainConfig, now: number): GameState
     const formation: Array<string | null> = [];
     for (const heroId of config.balance.initialHeroIds) {
         const uid = `hero:${heroId}`;
-        heroes[uid] = { uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {} };
+        const row = config.heroes.find((h) => h.id === heroId);
+        heroes[uid] = {
+            uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {},
+            aptitudeTier: aptitudeOf(config, heroId),
+            professionId: row?.classId,
+            professionRank: 0,
+        };
         formation.push(uid);
     }
     while (formation.length < config.balance.maxFormation) formation.push(null);
@@ -148,7 +270,21 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         settlements: {},
         nextItemSeq: 1,
         nextExpeditionSeq: 1,
-        settings: { bgm: true, sfx: true },
+        settings: { ...DEFAULT_SETTINGS },
+
+        squads: emptySquads(config, formation.filter((u): u is string => u !== null)),
+        activeSquadId: SQUAD_IDS[0],
+        essence: 0,
+        essenceLedger: [],
+        tavern: emptyTavern(now),
+        workshop: { forgeExp: 0, proficiencyLevel: 1, totalForged: 0, rngState: 0 },
+        manor: { workers: {}, changedAt: now },
+        tower: emptyTower(),
+        quests: { completed: [], claimed: [] },
+        collection: { discovered: [], claimed: [] },
+        ownedUniqueEquipment: [],
+        signatureUnlocks: [],
+        nextEssenceSeq: 1,
     };
     refreshMapUnlocks(state, config);
     return state;
@@ -185,15 +321,31 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
     const progression = config.progression.slice().sort((a, b) => a.level - b.level);
     const bonus = progression.slice(0, hero.promotion).reduce((sum, p) => sum + p.statBonusPermille, 0);
     for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * (1000 + bonus) / 1000);
+    const armorSlots = ['armor', 'helmet', 'leggings', 'boots'];
+    const setCounts: Record<string, number> = {};
     for (const itemUid of Object.values(hero.equipment)) {
         if (!itemUid) continue;
         const item: ItemState = state.items[itemUid];
-        const equipment = config.equipment.find((e) => e.id === item.blueprintId)!;
-        const factor = 1000 + item.enhanceLevel * 100;
+        if (!item) continue;
+        const equipment = config.equipment.find((e) => e.id === item.blueprintId);
+        if (!equipment) continue;
+        const factor = 1000 + Math.min(20, item.enhanceLevel) * 50;
         result.hp += Math.floor(equipment.stats.hp * factor / 1000);
         result.atk += Math.floor(equipment.stats.atk * factor / 1000);
         result.def += Math.floor(equipment.stats.def * factor / 1000);
         result.spd += Math.floor(equipment.stats.spd * factor / 1000);
+        // v4：两条词条直接加到最终属性。
+        for (const affix of item.affixes ?? []) result[affix.stat] += affix.value;
+        // 四件防具槽累计套装件数。
+        if (equipment.setId && armorSlots.some((s) => hero.equipment[s as keyof typeof hero.equipment] === itemUid)) {
+            setCounts[equipment.setId] = (setCounts[equipment.setId] ?? 0) + 1;
+        }
+    }
+    // v4：2 件 +5%，4 件 +12%（只从实际穿戴的四防具计算，彩色/奇物不参与）。
+    for (const count of Object.values(setCounts)) {
+        const factor = count >= 4 ? 1120 : count >= 2 ? 1050 : 1000;
+        if (factor === 1000) continue;
+        for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * factor / 1000);
     }
     return result;
 }
@@ -271,6 +423,81 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         return null;
     });
 
+    // ---- v4 结构补齐（幂等）：迁移后或对账时缺字段就补默认，不吞已有进度 ----
+    if (!Array.isArray(state.squads) || state.squads.length === 0) {
+        state.squads = emptySquads(config, state.formation.filter((u): u is string => u !== null));
+        changed = true;
+    } else {
+        const size = config.balance.maxFormation;
+        for (const squad of state.squads) {
+            if (!Array.isArray(squad.slots)) { squad.slots = new Array(size).fill(null); changed = true; }
+            if (squad.slots.length !== size) {
+                squad.slots = squad.slots.slice(0, size);
+                while (squad.slots.length < size) squad.slots.push(null);
+                changed = true;
+            }
+            if (!record(squad.tactics)) { squad.tactics = {}; changed = true; }
+            if (!record(squad.expectedEquipment)) { squad.expectedEquipment = {}; changed = true; }
+            if (!record(squad.autoMode)) { squad.autoMode = {}; changed = true; }
+            squad.slots = squad.slots.map((uid) => {
+                if (uid === null || heroUids.has(uid)) return uid;
+                changed = true;
+                return null;
+            });
+        }
+        while (state.squads.length < SQUAD_IDS.length) {
+            const i = state.squads.length;
+            state.squads.push({
+                id: SQUAD_IDS[i], name: `编队 ${i + 1}`,
+                slots: new Array(size).fill(null), tactics: {}, expectedEquipment: {}, autoMode: {},
+            });
+            changed = true;
+        }
+    }
+    if (SQUAD_IDS.indexOf(state.activeSquadId as typeof SQUAD_IDS[number]) < 0) {
+        state.activeSquadId = SQUAD_IDS[0];
+        changed = true;
+    }
+    const active = state.squads.find((s) => s.id === state.activeSquadId);
+    if (active && JSON.stringify(active.slots) !== JSON.stringify(state.formation)) {
+        // 以编队方案为准，formation 始终是活动方案的镜像。
+        state.formation = active.slots.slice();
+        changed = true;
+    }
+    for (const hero of Object.values(state.heroes)) {
+        if (hero.aptitudeTier === undefined) { hero.aptitudeTier = aptitudeOf(config, hero.heroId); changed = true; }
+        if (hero.professionRank === undefined) { hero.professionRank = 0; changed = true; }
+        if (hero.professionId === undefined) {
+            hero.professionId = config.heroes.find((h) => h.id === hero.heroId)?.classId;
+            changed = true;
+        }
+    }
+    if (typeof state.essence !== 'number') { state.essence = 0; changed = true; }
+    if (!Array.isArray(state.essenceLedger)) { state.essenceLedger = []; changed = true; }
+    if (!Number.isInteger(state.nextEssenceSeq)) { state.nextEssenceSeq = 1; changed = true; }
+    if (!record(state.tavern)) { state.tavern = emptyTavern(nowSafe(state)); changed = true; }
+    if (!record(state.workshop)) {
+        state.workshop = { forgeExp: 0, proficiencyLevel: 1, totalForged: 0, rngState: 0 };
+        changed = true;
+    }
+    if (!record(state.manor)) { state.manor = { workers: {}, changedAt: nowSafe(state) }; changed = true; }
+    if (!record(state.tower)) { state.tower = emptyTower(); changed = true; }
+    if (!record(state.quests)) { state.quests = { completed: [], claimed: [] }; changed = true; }
+    if (!record(state.collection)) { state.collection = { discovered: [], claimed: [] }; changed = true; }
+    if (!Array.isArray(state.ownedUniqueEquipment)) { state.ownedUniqueEquipment = []; changed = true; }
+    if (!Array.isArray(state.signatureUnlocks)) { state.signatureUnlocks = []; changed = true; }
+    // 设置补齐 v4 默认值，旧音频开关原样保留。
+    const settingsBag = state.settings as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+        if (settingsBag[key] === undefined) {
+            settingsBag[key] = value;
+            changed = true;
+        }
+    }
+    for (const item of Object.values(state.items)) {
+        if (!Array.isArray(item.affixes)) { item.affixes = []; changed = true; }
+    }
+
     const settlementKeys = Object.keys(state.settlements);
     if (settlementKeys.length > MAX_SETTLEMENTS) {
         for (const key of settlementKeys.slice(0, settlementKeys.length - MAX_SETTLEMENTS)) {
@@ -279,6 +506,11 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         }
     }
     return changed;
+}
+
+/** 对账时的稳定时间源：不引入真实时钟，保证同一存档的迁移结果可复现。 */
+function nowSafe(state: GameState): number {
+    return Number.isInteger(state.updatedAt) ? state.updatedAt : 0;
 }
 
 /** 结算历史只用于幂等与审计摘要；超过这个数量旧记录会被裁掉，防止存档无限膨胀。 */

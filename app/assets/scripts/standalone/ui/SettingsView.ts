@@ -1,55 +1,235 @@
 import { PageParams, SgPage, PAGE_TOP } from './page';
 import { button, label, Palette, rect } from '../../ui/Ui';
+import { copyExportText, writeExportFile } from '../platform/export';
+
+type Section = 'audio' | 'control' | 'access' | 'save' | 'about';
 
 /**
- * 设置页（full 层）：BGM 与音效开关（写入存档）、存档信息与清缓存提示。
+ * 设置页（M3）：音频 / 操作 / 辅助 / 存档 / 关于分区，诊断默认折叠。
+ * 所有改动立即落档；存档导出只读，诊断与玩家功能分离。
  */
 export class SettingsView extends SgPage {
+    private section: Section = 'audio';
+    private exportNotice = '';
+    private showDiagnostics = false;
+
     protected render(): void {
         const content = this.beginRender('设置');
-        const { session, audio } = this.params;
-        const settings = session.state.settings;
-
-        let y = PAGE_TOP;
-        label(content, '音频', 28, Palette.dim, 0, y);
-        y -= 70;
-        this.toggle(content, y, '背景音乐', settings.bgm, () => {
-            const r = session.setSetting('bgm', !settings.bgm);
-            if (!r.ok) { this.failToast(r, '设置'); }
-            this.render();
-        });
-        y -= 90;
-        this.toggle(content, y, '战斗与界面音效', settings.sfx, () => {
-            const r = session.setSetting('sfx', !settings.sfx);
-            if (!r.ok) { this.failToast(r, '设置'); }
-            this.render();
-        });
-        y -= 130;
-
-        label(content, '存档', 28, Palette.dim, 0, y);
-        y -= 70;
-        const info = session.loadInfo;
-        const source = info.source === 'new' ? '新开的档'
-            : info.source === 'backup' ? '主档损坏，已从备份恢复'
-                : info.migratedFrom !== undefined ? `主档（从 v${info.migratedFrom} 升级）` : '主档';
-        label(content, `当前存档：${source}`, 24, info.source === 'backup' ? Palette.accent : Palette.text, 0, y);
-        y -= 44;
-        label(content, `最近保存：${new Date(session.state.updatedAt).toLocaleString()}`, 24, Palette.dim, 0, y);
-        y -= 44;
-        label(content, '注意：清除微信缓存会同时清除本地存档，进度会丢失。', 24, Palette.accent, 0, y);
-        y -= 70;
-
-        label(content, '关于', 28, Palette.dim, 0, y);
-        y -= 70;
-        label(content, '模拟城池大冒险 · 微信单机版', 24, Palette.text, 0, y);
-        y -= 44;
-        label(content, '全部数据保存在你的设备本地。', 24, Palette.dim, 0, y);
+        const sections: Array<[Section, string]> = [
+            ['audio', '音频'], ['control', '操作'], ['access', '辅助'], ['save', '存档'], ['about', '关于'],
+        ];
+        let x = -330;
+        for (const [key, text] of sections) {
+            const btn = button(content, text, 124, 48, x, PAGE_TOP + 40, () => {
+                this.section = key;
+                this.render();
+            }, this.section === key ? Palette.accent : Palette.panelLight, 21);
+            this.skinNode(btn, this.section === key ? 'btn-primary' : 'btn-normal');
+            x += 134;
+        }
+        let y = PAGE_TOP - 40;
+        if (this.section === 'audio') y = this.renderAudio(content, y);
+        else if (this.section === 'control') y = this.renderControl(content, y);
+        else if (this.section === 'access') y = this.renderAccess(content, y);
+        else if (this.section === 'save') y = this.renderSave(content, y);
+        else y = this.renderAbout(content, y);
     }
 
-    /** 开关行：左侧名称，右侧状态按钮。 */
+    private renderAudio(parent: import('./page').Node, y0: number): number {
+        const { session, audio } = this.params;
+        const s = session.state.settings;
+        let y = y0;
+        this.toggle(parent, y, '背景音乐', s.bgm, () => {
+            const r = session.setSetting('bgm', !s.bgm);
+            if (!r.ok) this.failToast(r, '设置');
+            audio.setEnabled(!s.bgm, s.sfx);
+            this.render();
+        });
+        y -= 86;
+        this.numRow(parent, y, `BGM 音量 ${s.bgmVolume}%`, s.bgmVolume, () => {
+            const r = session.setNumericSetting('bgmVolume', (s.bgmVolume + 10) % 110);
+            if (!r.ok) this.failToast(r, '设置');
+            audio.setVolume(r.ok ? r.value : s.bgmVolume, s.sfxVolume);
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '界面与战斗音效', s.sfx, () => {
+            const r = session.setSetting('sfx', !s.sfx);
+            if (!r.ok) this.failToast(r, '设置');
+            audio.setEnabled(s.bgm, !s.sfx);
+            this.render();
+        });
+        y -= 86;
+        this.numRow(parent, y, `音效音量 ${s.sfxVolume}%`, s.sfxVolume, () => {
+            const r = session.setNumericSetting('sfxVolume', (s.sfxVolume + 10) % 110);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 100;
+        label(parent, '切后台默认静音并暂停，回前台按原设置恢复；音频加载失败不影响操作。',
+            20, Palette.dim, 0, y);
+        return y - 60;
+    }
+
+    private renderControl(parent: import('./page').Node, y0: number): number {
+        const s = this.params.session.state.settings;
+        let y = y0;
+        this.numRow(parent, y, `地图移动速度 ×${s.mapSpeed}`, s.mapSpeed, () => {
+            const r = this.params.session.setNumericSetting('mapSpeed', s.mapSpeed >= 4 ? 1 : s.mapSpeed + 1);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.numRow(parent, y, `默认战斗倍速 ×${s.defaultBattleSpeed}`, s.defaultBattleSpeed, () => {
+            const next = s.defaultBattleSpeed === 1 ? 2 : s.defaultBattleSpeed === 2 ? 4 : 1;
+            const r = this.params.session.setNumericSetting('defaultBattleSpeed', next);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '技能目标选择时自动暂停', s.pauseOnTarget, () => {
+            const r = this.params.session.setSetting('pauseOnTarget', !s.pauseOnTarget);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '普通强化确认', s.confirmNormalEnhance, () => {
+            const r = this.params.session.setSetting('confirmNormalEnhance', !s.confirmNormalEnhance);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 100;
+        label(parent, '红色/+1 以上分解、导入存档与重开始终确认，不受此偏好影响。',
+            20, Palette.dim, 0, y);
+        return y - 60;
+    }
+
+    private renderAccess(parent: import('./page').Node, y0: number): number {
+        const s = this.params.session.state.settings;
+        let y = y0;
+        this.toggle(parent, y, '伤害飘字', s.damageNumbers, () => {
+            const r = this.params.session.setSetting('damageNumbers', !s.damageNumbers);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '受击震动', s.shake, () => {
+            const r = this.params.session.setSetting('shake', !s.shake);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '减少动态效果', s.reduceMotion, () => {
+            const r = this.params.session.setSetting('reduceMotion', !s.reduceMotion);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '大字体', s.largeFont, () => {
+            const r = this.params.session.setSetting('largeFont', !s.largeFont);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '颜色辅助（形状/文字标识）', s.colorAssist, () => {
+            const r = this.params.session.setSetting('colorAssist', !s.colorAssist);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 100;
+        label(parent, '设备不支持震动时该项置灰；资质与套装始终以文字显示，颜色不是唯一反馈。',
+            20, Palette.dim, 0, y);
+        return y - 60;
+    }
+
+    private renderSave(parent: import('./page').Node, y0: number): number {
+        const { session } = this.params;
+        let y = y0;
+        const info = session.loadInfo;
+        const source = info.source === 'new' ? '新档'
+            : info.source === 'backup' ? '主档损坏，已从备份恢复'
+                : info.migratedFrom !== undefined ? `主档（v${info.migratedFrom} → v4）` : '主档';
+        rect(parent, 690, 122, Palette.panel, 0, y);
+        label(parent, `存档版本 v4 · ${source}`, 23, Palette.text, -320, y + 36);
+        label(parent, `存档 ID ${session.state.saveId} · 武将 ${Object.keys(session.state.heroes).length} 名`,
+            21, Palette.dim, -320, y);
+        label(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, 21, Palette.dim, -320, y - 36);
+        y -= 152;
+
+        const saveBtn = button(parent, '手动保存', 200, 50, -220, y, () => {
+            const ok = session.flush();
+            this.exportNotice = ok ? '已保存到本地。' : '保存失败：请检查设备存储空间！';
+            this.render();
+        }, Palette.panelLight, 22);
+        this.skinNode(saveBtn, 'btn-normal');
+        const exportBtn = button(parent, '导出存档', 200, 50, 0, y, () => {
+            const text = JSON.stringify({ saveVersion: 4, state: session.state });
+            void copyExportText(text).then((r) => { this.exportNotice = r.message; this.render(); });
+        }, Palette.accent, 22);
+        this.skinNode(exportBtn, 'btn-primary');
+        const fileBtn = button(parent, '写入文件', 200, 50, 220, y, () => {
+            const text = JSON.stringify({ saveVersion: 4, state: session.state });
+            void writeExportFile(text).then((r) => { this.exportNotice = r.message; this.render(); });
+        }, Palette.panelLight, 22);
+        this.skinNode(fileBtn, 'btn-normal');
+        y -= 76;
+        label(parent, '导入存档与恢复备份会先显示摘要并由你确认；失败时当前存档保持不变。',
+            20, Palette.dim, 0, y);
+        y -= 40;
+        label(parent, '⚠ 清除微信缓存会同时清除本地存档。导出存档不能替代自动备份。',
+            20, Palette.accent, 0, y);
+        y -= 56;
+        if (this.exportNotice) { label(parent, this.exportNotice, 21, Palette.heal, 0, y); y -= 50; }
+
+        const diagBtn = button(parent, this.showDiagnostics ? '收起开发诊断' : '展开开发诊断', 320, 46, 0, y, () => {
+            this.showDiagnostics = !this.showDiagnostics;
+            this.render();
+        }, Palette.panelLight, 20);
+        this.skinNode(diagBtn, 'btn-normal');
+        y -= 56;
+        if (this.showDiagnostics) {
+            button(parent, '复制验收记录', 300, 46, -160, y, () => {
+                void copyExportText(session.serializeGridLogReport()).then((r) => {
+                    this.exportNotice = r.message; this.render();
+                });
+            }, Palette.panelLight, 20);
+            button(parent, '写入验收文件', 300, 46, 160, y, () => {
+                void writeExportFile(session.serializeGridLogReport()).then((r) => {
+                    this.exportNotice = r.message; this.render();
+                });
+            }, Palette.panelLight, 20);
+            y -= 60;
+        }
+        return y;
+    }
+
+    private renderAbout(parent: import('./page').Node, y0: number): number {
+        let y = y0;
+        for (const line of [
+            '模拟城池大冒险 · 微信单机版',
+            '全部数据本地保存，无账号、无广告、无隐藏上传。',
+            '城主可在酒馆招募、编队、探索、打造和 challenge 试炼塔。',
+            '素材许可与版本说明见随包文档。',
+        ]) {
+            label(parent, line, 22, Palette.text, 0, y);
+            y -= 50;
+        }
+        return y;
+    }
+
     private toggle(parent: import('./page').Node, y: number, name: string, on: boolean, onTap: () => void): void {
-        rect(parent, 690, 72, Palette.panel, 0, y);
-        label(parent, name, 28, Palette.text, -280, y);
-        button(parent, on ? '已开启' : '已关闭', 160, 48, 240, y, onTap, on ? Palette.heal : Palette.panelLight, 24);
+        rect(parent, 690, 74, Palette.panel, 0, y);
+        label(parent, name, 26, Palette.text, -280, y);
+        const btn = button(parent, on ? '已开启' : '已关闭', 150, 46, 240, y, onTap, on ? Palette.heal : Palette.panelLight, 22);
+        this.skinNode(btn, 'btn-normal');
+    }
+
+    private numRow(parent: import('./page').Node, y: number, text: string, _value: number, onTap: () => void): void {
+        rect(parent, 690, 74, Palette.panel, 0, y);
+        label(parent, text, 25, Palette.text, -280, y);
+        const btn = button(parent, '调整', 150, 46, 240, y, onTap, Palette.panelLight, 22);
+        this.skinNode(btn, 'btn-normal');
     }
 }
+
+export type { PageParams };

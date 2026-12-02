@@ -8,7 +8,11 @@ export const ROUTE = {
     city: 'city',
     tavern: 'tavern',
     formation: 'formation',
+    heroDetail: 'heroDetail',
     workshop: 'workshop',
+    warehouse: 'warehouse',
+    manor: 'manor',
+    tower: 'tower',
     expedition: 'expedition',
     battle: 'battle',
     tactics: 'tactics',
@@ -18,12 +22,21 @@ export const ROUTE = {
 
 export type RouteName = (typeof ROUTE)[keyof typeof ROUTE];
 
-/** 战斗页的打开参数（由探索页组装）。 */
+/** 战斗页的打开参数（由探索页/试炼塔组装）。 */
 export interface BattlePageParams {
     /** 本次战斗的结算键，打完原样传回领域层 settleBattle */
     settlementKey: string;
     /** 节点显示名，只用于标题 */
     nodeLabel: string;
+    /** 战斗来源；塔战不耗粮草、不添持久重伤。缺省为主线探索。 */
+    source?: 'expedition' | 'tower';
+    /** 塔层号；source='tower' 时用于战后返回。 */
+    floor?: number;
+}
+
+/** 武将详情页参数：从任意来源打开，返回时由 UIManager 回到来源页。 */
+export interface HeroDetailPageParams {
+    heroUid: string;
 }
 
 /**
@@ -42,6 +55,12 @@ export interface PageNav {
     openBattle(params: BattlePageParams): void;
     /** 战前战术面板：按英雄设置技能始终/关闭、治疗阈值与目标偏好。 */
     openTactics(): void;
+    /** 独立武将详情页：不再叠在编队/列表内容上。 */
+    openHeroDetail(params: HeroDetailPageParams): void;
+    /** 以下入口在对应系统页实现后接线；未实现前城池不显示可点击入口。 */
+    openWarehouse?(): void;
+    openManor?(): void;
+    openTower?(): void;
     /** 关闭最上层功能页（页内返回按钮）。 */
     back(): void;
 }

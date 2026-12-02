@@ -141,7 +141,8 @@
           "enemyIds": [
             "e0190",
             "e0101"
-          ]
+          ],
+          "uniqueItemId": "uq-taiping-scroll"
         },
         {
           "x": 7,
@@ -225,7 +226,8 @@
             "eq-01-ar"
           ],
           "exp": 0,
-          "nodeId": "n04"
+          "nodeId": "n04",
+          "uniqueItemId": "uq-march-bag"
         },
         {
           "x": 5,
@@ -413,6 +415,21 @@
             "exp": 0
           }
         ]
+      }
+    },
+    "objective": {
+      "main": {
+        "text": "击败张角，完成涿郡主线",
+        "hint": "先点燃两座烽火驱散妖雾，再挑战张角",
+        "kind": "boss",
+        "target": "e0190"
+      },
+      "full": {
+        "text": "走遍涿郡，取得行军囊与隐藏蓝图"
+      },
+      "mechanic": {
+        "name": "烽火视野",
+        "text": "点燃西、东两座烽火揭露伏兵；未点燃时张角获得妖雾"
       }
     }
   },
@@ -757,7 +774,8 @@
           },
           "blueprintIds": [],
           "exp": 0,
-          "revealsAs": "chest"
+          "revealsAs": "chest",
+          "uniqueItemId": "uq-army-token"
         }
       ],
       "shufflePool": {
@@ -836,6 +854,21 @@
             "exp": 0
           }
         ]
+      }
+    },
+    "objective": {
+      "main": {
+        "text": "取得虎牢令，击败华雄",
+        "hint": "沿南侧山道找到虎牢令，再选择破门或绕后",
+        "kind": "boss",
+        "target": "e0290"
+      },
+      "full": {
+        "text": "探索虎牢古道，取得军令符与战马蓝图"
+      },
+      "mechanic": {
+        "name": "虎牢令与关口",
+        "text": "持令可开正门；绕后路线更险但奖励更高"
       }
     }
   },
@@ -990,7 +1023,8 @@
             "e0390",
             "e0303",
             "e0302"
-          ]
+          ],
+          "uniqueItemId": "uq-vermilion-jade"
         },
         {
           "x": 7,
@@ -1266,6 +1300,21 @@
             "exp": 0
           }
         ]
+      }
+    },
+    "objective": {
+      "main": {
+        "text": "击败周瑜，打通赤壁水寨",
+        "hint": "调整风向、清理火船后再挑战周瑜",
+        "kind": "boss",
+        "target": "e0390"
+      },
+      "full": {
+        "text": "探索赤壁水寨，取得朱雀宝玉"
+      },
+      "mechanic": {
+        "name": "风向与火船",
+        "text": "风向改变火船连锁路径，未处理时周瑜全体灼烧更强"
       }
     }
   }

@@ -1,211 +1,199 @@
-import { Label, Node } from 'cc';
-import { SgPage, PAGE_TOP, PAGE_STEP } from './page';
+import { Node } from 'cc';
+import { SgPage, PAGE_TOP } from './page';
 import { button, label, make, Palette, rect } from '../../ui/Ui';
-import type { HeroState, GameState } from '../domain';
+import type { SquadPreset } from '../domain';
 
 /**
- * 编队页（full 层）：4 个上阵位、一键编队、英雄详情（等级、装备槽）。
+ * 编队页（M0-2 / M0-3）：
+ * - 三套完整方案可切换、重命名；
+ * - 前排 3 + 后排 3（当前表 4 位时为前 2 + 后 2）；
+ * - 点位置进入选择：指定替换、交换、下阵三个明确动作，绝不自动替玩家换人；
+ * - 详情走独立路由，不再把详情节点叠在本页内容上。
  */
 export class FormationView extends SgPage {
-    private detail: Node | null = null;
-    private selected: string | null = null;
+    /** 当前正在编辑的方案（未应用时可切到别套查看，不改 activeSquadId）。 */
+    private squadId = '';
+    /** 当前选中的位置索引；null 表示未选位置。 */
+    private selectedSlot: number | null = null;
+    /** 是否显示待上阵武将列表（点空位或“换人”后打开）。 */
+    private picking = false;
+    /** 交换源位置；再次点另一有人的位置即交换。 */
+    private swapFrom: number | null = null;
 
     protected render(): void {
         const content = this.beginRender('编队');
-        this.detail = null;
-        this.renderParty(content, PAGE_TOP);
+        const state = this.params.session.state;
+        if (!state.squads.some((s) => s.id === this.squadId)) this.squadId = state.activeSquadId;
+        this.renderTabs(content, PAGE_TOP);
+        const squad = state.squads.find((s) => s.id === this.squadId)!;
+        this.renderSlots(content, squad, PAGE_TOP - 110);
+        this.renderActions(content, squad, PAGE_TOP - 110 - squad.slots.length * 104 - 20);
     }
 
-    private renderParty(parent: Node, y0: number): void {
-        const { session, config } = this.params;
-        const state = session.state;
-        const classes = config.classes;
-        const heroName = (heroId: string) => config.heroes.find((h) => h.id === heroId)?.name ?? heroId;
-        const className = (classId: string) => classes.find((c) => c.id === classId)?.name ?? classId;
+    private renderTabs(parent: Node, y: number): void {
+        const state = this.params.session.state;
+        let x = -330;
+        for (const squad of state.squads) {
+            const isActive = squad.id === state.activeSquadId;
+            const isViewing = squad.id === this.squadId;
+            const text = `${squad.name}${isActive ? '（出征）' : ''}`;
+            const btn = button(parent, text, 208, 52, x, y, () => {
+                this.squadId = squad.id;
+                this.selectedSlot = null;
+                this.picking = false;
+                this.swapFrom = null;
+                this.render();
+            }, isViewing ? Palette.accent : Palette.panelLight, 20);
+            this.skinNode(btn, isViewing ? 'btn-primary' : 'btn-normal');
+            x += 220;
+        }
+    }
 
-        label(parent, '上阵（最多 4 人，同一英雄不重复）', 26, Palette.dim, 0, y0);
-        let y = y0 - 70;
-        state.formation.forEach((uid, slot) => {
+    private renderSlots(parent: Node, squad: SquadPreset, y0: number): void {
+        const state = this.params.session.state;
+        const heroName = (heroId: string) => this.params.config.heroes.find((h) => h.id === heroId)?.name ?? heroId;
+        const size = squad.slots.length;
+        const frontCount = Math.min(3, Math.ceil(size / 2));
+        let y = y0;
+        squad.slots.forEach((uid, slot) => {
             const hero = uid ? state.heroes[uid] : null;
-            const slotRow = rect(parent, 690, 88, Palette.panel, 0, y);
-            this.skinNode(slotRow, 'panel-main');
-            label(parent, `${slot < 2 ? '前' : '后'}${slot % 2 + 1}`, 24, Palette.dim, -300, y);
+            const isFront = slot < frontCount;
+            const row = rect(parent, 690, 88, this.selectedSlot === slot ? Palette.panelLight : Palette.panel, 0, y);
+            this.skinNode(row, 'panel-main');
+            label(parent, `${isFront ? '前' : '后'}${isFront ? slot + 1 : slot - frontCount + 1}`, 24, Palette.dim, -310, y);
             if (hero) {
-                label(parent, heroName(hero.heroId), 28, Palette.gold, -210, y + 12);
-                label(parent, `Lv ${hero.level} · ${className(config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '')}`, 22, Palette.text, -210, y - 20);
-                const detailBtn = button(parent, '详情', 110, 52, 240, y, () => {
-                    this.selected = uid;
-                    this.renderDetail(y0 - 460);
-                }, Palette.panelLight, 24);
+                label(parent, heroName(hero.heroId), 28, Palette.gold, -215, y + 14);
+                const classId = this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '';
+                label(parent, `Lv ${hero.level} · ${classId}`, 21, Palette.text, -215, y - 18);
+                const detailBtn = button(parent, '详情', 92, 46, 176, y, () => {
+                    this.params.nav.openHeroDetail({ heroUid: hero.uid });
+                }, Palette.panelLight, 21);
                 this.skinNode(detailBtn, 'btn-normal');
+                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 46, 272, y, () => {
+                    if (this.swapFrom !== null && this.swapFrom !== slot) {
+                        const r = this.params.session.swapFormationSlots(squad.id, this.swapFrom, slot);
+                        this.failToast(r, '交换');
+                        this.swapFrom = null;
+                        this.selectedSlot = null;
+                        this.picking = false;
+                    } else {
+                        this.swapFrom = slot;
+                        this.selectedSlot = slot;
+                        this.picking = false;
+                    }
+                    this.render();
+                }, Palette.panelLight, 21);
+                this.skinNode(replaceBtn, 'btn-normal');
             } else {
-                label(parent, '空位', 26, Palette.dim, -210, y);
-                const pickBtn = button(parent, '上阵', 110, 52, 240, y, () => {
-                    this.selected = null;
-                    this.renderDetail(y0 - 460);
-                }, Palette.panelLight, 24);
+                label(parent, '空位', 26, Palette.dim, -215, y);
+                const pickBtn = button(parent, '上阵', 110, 46, 250, y, () => {
+                    this.selectedSlot = slot;
+                    this.swapFrom = null;
+                    this.picking = true;
+                    this.render();
+                }, Palette.panelLight, 21);
                 this.skinNode(pickBtn, 'btn-normal');
             }
             y -= 100;
         });
 
-        const autoBtn = button(parent, '一键编队（按战力自动站位）', 640, 60, 0, y - 10, () => {
-            const r = this.params.session.autoFormation();
-            this.params.audio.sfx(r.ok ? 'click' : 'click');
-            if (!r.ok) {
-                this.failToast(r, '编队');
-            }
-            this.render();
-        }, Palette.accent);
-        this.skinNode(autoBtn, 'btn-primary');
+        if (this.picking && this.selectedSlot !== null) {
+            this.renderPicker(parent, squad, this.selectedSlot, y);
+        }
     }
 
-    /** 详情区：选中英雄显示属性与装备槽；选空位显示可上阵英雄列表。 */
-    private renderDetail(y0: number): void {
-        const { session, config } = this.params;
-        const state = session.state;
-        if (this.detail) {
-            this.detail.removeFromParent();
-            this.detail.destroy();
-        }
-        const detail = make('detail', this.content!, 690, 900, 0, y0 + 450);
-        this.detail = detail;
-        const heroName = (heroId: string) => config.heroes.find((h) => h.id === heroId)?.name ?? heroId;
-
-        const selectedUid = this.selected;
-        const hero = selectedUid ? state.heroes[selectedUid] : null;
-        if (!hero) {
-            // 空位：列出未上阵英雄
-            label(detail, '未上阵英雄（点选上阵）', 26, Palette.dim, 0, PAGE_TOP);
-            let y = PAGE_TOP - 60;
-            const onField = new Set(state.formation.filter((u): u is string => u !== null));
-            for (const h of Object.values(state.heroes)) {
-                if (onField.has(h.uid)) continue;
-                const benchRow = rect(detail, 690, 72, Palette.panel, 0, y);
-                this.skinNode(benchRow, 'panel-main');
-                label(detail, `${heroName(h.heroId)}  Lv ${h.level}`, 26, Palette.gold, -280, y);
-                const benchBtn = button(detail, '上阵', 110, 48, 250, y, () => {
-                    const slots = state.formation.slice();
-                    const idx = slots.indexOf(null);
-                    if (idx < 0) { this.replaceWeakest(slots, h.uid); } else { slots[idx] = h.uid; }
-                    const r = session.setFormation(slots);
-                    if (!r.ok) { this.failToast(r, '编队'); }
-                    this.render();
-                }, Palette.accent, 24);
-                this.skinNode(benchBtn, 'btn-primary');
-                y -= 84;
-            }
-            if (y >= PAGE_TOP - 60) {
-                label(detail, '没有空闲英雄，先去酒馆招募。', 24, Palette.dim, 0, y - 10);
-            }
-            return;
-        }
-
-        // 英雄详情
-        const row = config.heroes.find((h) => h.id === hero.heroId)!;
-        const stats = heroStatsOf(state, config, hero);
-        label(detail, `${heroName(hero.heroId)}  Lv ${hero.level}`, 30, Palette.gold, -280, PAGE_TOP);
-        label(detail, `经验 ${hero.exp} · 进阶 ${hero.promotion} 阶`, 22, Palette.dim, -280, PAGE_TOP - 40);
-        label(detail, `生命 ${stats.hp} · 攻击 ${stats.atk} · 防御 ${stats.def} · 速度 ${stats.spd}`, 24, Palette.text, -280, PAGE_TOP - 78);
-        button(detail, '升级提示：英雄经验在探索胜利后获得', 640, 44, 0, PAGE_TOP - 130, () => { }, Palette.bg, 20);
-
-        // 进阶
-        const promote = session.promoteHero;
-        const costView = session.costOf('promote', hero.uid);
-        const promoteLabel = costView.ok
-            ? `进阶（银两 ${costView.value.cost.silver ?? 0} · 精铁 ${costView.value.cost.iron ?? 0} · 蓝图 ${costView.value.cost.blueprint ?? 0}）`
-            : '进阶';
-        const promoteBtn = button(detail, promoteLabel, 640, 56, 0, PAGE_TOP - 190, () => {
-            const r = promote(hero.uid);
-            this.params.audio.sfx(r.ok ? 'victory' : 'click');
-            if (!r.ok) { this.failToast(r, '进阶'); }
-            this.render();
-        }, Palette.panelLight, 24);
-        this.skinNode(promoteBtn, 'btn-normal');
-
-        // 装备槽
-        label(detail, '装备（穿戴后立即生效）', 26, Palette.dim, -280, PAGE_TOP - 250);
-        let y = PAGE_TOP - 300;
-        for (const slot of ['weapon', 'armor', 'seal'] as const) {
-            const slotName = { weapon: '武器', armor: '铠甲', seal: '军印' }[slot];
-            const itemUid = hero.equipment[slot];
-            const item = itemUid ? state.items[itemUid] : null;
-            const itemRow = item
-                ? `${slotName}：${config.equipment.find((e) => e.id === item.blueprintId)?.name ?? item.blueprintId} +${item.enhanceLevel}`
-                : `${slotName}：空`;
-            const slotRow = rect(detail, 690, 72, Palette.panel, 0, y);
-            this.skinNode(slotRow, 'panel-main');
-            label(detail, itemRow, 24, item ? Palette.text : Palette.dim, -280, y);
-            if (item) {
-                const off = button(detail, '卸下', 100, 44, 260, y, () => {
-                    const r = session.unequipItem(hero.uid, slot);
-                    if (!r.ok) { this.failToast(r, '卸下'); }
-                    this.render();
-                }, Palette.panelLight, 22);
-                this.skinNode(off, 'btn-normal');
-            }
-            y -= 84;
-        }
-
-        // 背包：未穿戴的装备可穿到该英雄
-        label(detail, '背包（点选穿戴到该英雄）', 26, Palette.dim, -280, y - 10);
-        y -= 60;
-        const equipped = new Set(Object.values(state.heroes).flatMap((h) => Object.values(h.equipment)));
-        let found = false;
-        for (const item of Object.values(state.items)) {
-            if (equipped.has(item.uid)) continue;
-            const row2 = config.equipment.find((e) => e.id === item.blueprintId);
-            if (!row2) continue;
-            found = true;
-            const bagRow = rect(detail, 690, 72, Palette.panel, 0, y);
-            this.skinNode(bagRow, 'panel-main');
-            label(detail, `${row2.name} +${item.enhanceLevel}（${slotNameOf(row2.slot)}）`, 24, Palette.text, -280, y);
-            const wear = button(detail, '穿戴', 110, 48, 250, y, () => {
-                const r = session.equipItem(hero.uid, item.uid);
-                this.params.audio.sfx(r.ok ? 'material' : 'click');
-                if (!r.ok) { this.failToast(r, '穿戴'); }
+    /** 候选列表：点某武将即明确替换到 selectedSlot；下阵按钮把该位置清空。 */
+    private renderPicker(parent: Node, squad: SquadPreset, slotIndex: number, y: number): void {
+        const state = this.params.session.state;
+        const panel = make('picker', parent, 690, 720, 0, y - 340);
+        const bg = rect(panel, 690, 720, Palette.panel, 0, 0);
+        this.skinNode(bg, 'panel-main');
+        label(panel, `选择第 ${slotIndex + 1} 位上阵武将`, 26, Palette.gold, 0, 320);
+        const current = squad.slots[slotIndex];
+        if (current) {
+            const off = button(panel, '下阵（清空此位）', 640, 50, 0, 270, () => {
+                const r = this.params.session.replaceFormationSlot(squad.id, slotIndex, null);
+                this.failToast(r, '下阵');
+                this.picking = false;
+                this.selectedSlot = null;
                 this.render();
-            }, Palette.accent, 24);
-            this.skinNode(wear, 'btn-primary');
-            y -= 84;
+            }, Palette.accent, 22);
+            this.skinNode(off, 'btn-primary');
         }
-        if (!found) {
-            label(detail, '背包里没有空闲装备，去工坊锻造。', 24, Palette.dim, -280, y - 10);
+        let rowY = 220;
+        const onField = new Set(squad.slots.filter((u): u is string => u !== null));
+        for (const hero of Object.values(state.heroes)) {
+            if (rowY < -320) break;
+            if (onField.has(hero.uid) && hero.uid !== current) continue;
+            const row = configRow(this.params.config, hero.heroId);
+            label(panel, `${row}  Lv ${hero.level}${(hero.injured ?? 0) > 0 ? ' · 重伤' : ''}`, 22, Palette.text, -320, rowY);
+            const btn = button(panel, '替换到此位', 140, 44, 250, rowY, () => {
+                const r = this.params.session.replaceFormationSlot(squad.id, slotIndex, hero.uid);
+                this.failToast(r, '上阵');
+                this.picking = false;
+                this.selectedSlot = null;
+                this.swapFrom = null;
+                this.render();
+            }, Palette.panelLight, 20);
+            this.skinNode(btn, 'btn-normal');
+            rowY -= 56;
         }
+        const cancel = button(panel, '取消', 200, 46, 0, -320, () => {
+            this.picking = false;
+            this.selectedSlot = null;
+            this.swapFrom = null;
+            this.render();
+        }, Palette.panelLight, 21);
+        this.skinNode(cancel, 'btn-normal');
     }
 
-    private replaceWeakest(slots: Array<string | null>, uid: string): void {
-        // 满员时替换等级最低的一位（简单代理：等级最低≈战力最低）
-        let weakestIdx = -1;
-        let weakestLevel = Number.MAX_SAFE_INTEGER;
-        slots.forEach((slotUid, idx) => {
-            if (!slotUid) return;
-            const level = this.params.session.state.heroes[slotUid]?.level ?? 0;
-            if (level < weakestLevel) { weakestLevel = level; weakestIdx = idx; }
-        });
-        if (weakestIdx >= 0) slots[weakestIdx] = uid;
-    }
+    private renderActions(parent: Node, squad: SquadPreset, y: number): void {
+        const state = this.params.session.state;
+        const isActive = squad.id === state.activeSquadId;
+        const applyBtn = button(parent, isActive ? '当前出征编队' : '设为出征编队', 640, 56, 0, y, () => {
+            if (isActive) return;
+            const r = this.params.session.applySquad(squad.id);
+            this.failToast(r, '切换编队');
+            this.render();
+        }, isActive ? Palette.panelLight : Palette.accent, 24);
+        this.skinNode(applyBtn, isActive ? 'btn-normal' : 'btn-primary');
 
-    /** 兜底：详情区删除后置空。 */
-    protected onDestroy(): void {
-        this.detail = null;
+        const renameBtn = button(parent, '重命名', 300, 50, -170, y - 72, () => {
+            const names = ['推图队', 'Boss 队', '续航队', '主力队', '采集队'];
+            const name = names[(squad.name.length + this.squadId.length) % names.length];
+            const r = this.params.session.renameSquad(squad.id, name);
+            this.failToast(r, '重命名');
+            this.render();
+        }, Palette.panelLight, 22);
+        this.skinNode(renameBtn, 'btn-normal');
+
+        const autoBtn = button(parent, '按战力自动排布', 300, 50, 170, y - 72, () => {
+            // 自动排布只影响当前查看的方案：逐格清空再按战力填入，不踢“未指定”的他人。
+            const ranked = Object.values(this.params.session.state.heroes)
+                .filter((h) => (h.injured ?? 0) === 0)
+                .sort((a, b) => powerOf(this.params.config, b) - powerOf(this.params.config, a));
+            let slot = 0;
+            for (const hero of ranked) {
+                if (slot >= squad.slots.length) break;
+                const r = this.params.session.replaceFormationSlot(squad.id, slot, hero.uid);
+                if (!r.ok) continue;
+                slot += 1;
+            }
+            this.render();
+        }, Palette.panelLight, 22);
+        this.skinNode(autoBtn, 'btn-normal');
+
+        label(parent, '点“换人”后再点另一有人位置可交换；点空位上阵；详情独立打开。',
+            20, Palette.dim, 0, y - 125);
     }
 }
 
-function heroStatsOf(state: GameState, config: import('../domain').DomainConfig, hero: HeroState) {
-    // 与领域层 heroStats 相同的公式（展示用）；数值以领域层为准
-    const row = config.heroes.find((h) => h.id === hero.heroId)!;
-    const bonus = config.progression.slice().sort((a, b) => a.level - b.level)
-        .slice(0, hero.promotion).reduce((sum, p) => sum + p.statBonusPermille, 0);
-    const factor = (v: number) => Math.floor(v * (1000 + bonus) / 1000);
-    return {
-        hp: factor(row.base.hp + row.growth.hp * (hero.level - 1)),
-        atk: factor(row.base.atk + row.growth.atk * (hero.level - 1)),
-        def: factor(row.base.def + row.growth.def * (hero.level - 1)),
-        spd: factor(row.base.spd + row.growth.spd * (hero.level - 1)),
-    };
+function configRow(config: import('../domain').DomainConfig, heroId: string): string {
+    return config.heroes.find((h) => h.id === heroId)?.name ?? heroId;
 }
 
-function slotNameOf(slot: string): string {
-    return ({ weapon: '武器', armor: '铠甲', seal: '军印' } as Record<string, string>)[slot] ?? slot;
+function powerOf(config: import('../domain').DomainConfig, hero: import('../domain').HeroState): number {
+    const row = config.heroes.find((h) => h.id === hero.heroId);
+    if (!row) return 0;
+    return row.base.hp + row.base.atk * 10 + row.base.def * 8 + row.base.spd * 4 + hero.level * 100;
 }

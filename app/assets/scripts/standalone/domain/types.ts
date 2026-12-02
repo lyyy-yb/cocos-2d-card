@@ -26,6 +26,13 @@ export interface SkillTactic {
 
 export type TacticsRules = Record<string, SkillTactic>;
 
+/** 五档固定资质：1 三流、2 二流、3 一流、4 绝世、5 封神。人物固有，招募不随机。 */
+export type AptitudeTier = 1 | 2 | 3 | 4 | 5;
+
+export const APTITUDE_NAMES: Record<AptitudeTier, string> = {
+    1: '三流', 2: '二流', 3: '一流', 4: '绝世', 5: '封神',
+};
+
 export interface HeroState {
     uid: string;
     heroId: string;
@@ -37,6 +44,133 @@ export interface HeroState {
     injured?: number;
     /** 战术配置：技能 id → 规则；战斗轨契约合入后原样透传。 */
     tactics?: TacticsRules;
+    /** v4：人物固定资质，由武将表映射；读档时按配置补写。 */
+    aptitudeTier?: AptitudeTier;
+    /** v4：基础职业 id（与武将表 classId 一致）。 */
+    professionId?: string;
+    /** v4：30/60/90 级选择的分支 id；未转职时为 undefined。 */
+    branchId?: string;
+    /** v4：0 初始职业，1/2/3 分别对应 30/60/90 级转职阶段。 */
+    professionRank?: 0 | 1 | 2 | 3;
+}
+
+/** 一套完整的编队方案。槽位数由 balance.maxFormation 决定，切换时原子保存。 */
+export interface SquadPreset {
+    id: string;
+    name: string;
+    /** 六（当前表为四）个站位；null 为空位。 */
+    slots: Array<string | null>;
+    /** 逐武将战术：heroUid → 技能规则。 */
+    tactics: Record<string, TacticsRules>;
+    /** 逐武将期望装备：heroUid → 槽位 → itemUid。 */
+    expectedEquipment: Record<string, Partial<Record<EquipmentSlot, string>>>;
+    /** 逐武将默认自动/手动：true 自动。 */
+    autoMode: Record<string, boolean>;
+}
+
+/** 精髓余额流水；重复招募获得、转职与酒馆刷新消耗都记一条。 */
+export interface EssenceEntry {
+    seq: number;
+    at: number;
+    reason: 'duplicate' | 'profession' | 'tavernRefresh' | 'recruit' | 'migration';
+    delta: number;
+    balance: number;
+}
+
+/** 酒馆候选：费用与重复转化所得在生成时固定并落档。 */
+export interface TavernCandidate {
+    candidateId: string;
+    heroId: string;
+    duplicate: boolean;
+    silverCost: number;
+    essenceCost: number;
+    essenceGain: number;
+}
+
+/** 酒馆当日状态：三个候选、手动刷新次数、自动刷新日期与保底计数。 */
+export interface TavernState {
+    candidates: TavernCandidate[];
+    groupNo: number;
+    manualRefreshCount: number;
+    lastAutoRefreshDate: string;
+    pityCount: number;
+    rngState: number;
+    /** 已招募候选在本批内保留状态，招募一人不清空其他候选。 */
+    recruitedCandidateIds: string[];
+}
+
+export interface WorkshopState {
+    forgeExp: number;
+    proficiencyLevel: number;
+    totalForged: number;
+    rngState: number;
+}
+
+/** 庄园分配：工人按生产线完整分配；变更先结算旧分配再原子保存。 */
+export interface ManorState {
+    workers: Record<string, number>;
+    changedAt: number;
+}
+
+/** 试炼塔单层记录；首通与宝箱分别幂等。 */
+export interface TowerFloorRecord {
+    firstCleared: boolean;
+    chestTaken: boolean;
+    bestRounds?: number;
+    bestHpPermille?: number;
+    lastSquadId?: string;
+    lastAt?: number;
+}
+
+/** 一层进行中的翻格小局（简化快照；具体布局由固定种子重建）。 */
+export interface TowerFloorRun {
+    floor: number;
+    seed: number;
+    pos: GridPos;
+    revealed: string[];
+    clearedCells: string[];
+    battlesWon: string[];
+    hpPermilleByHero: Record<string, number>;
+    startedAt: number;
+}
+
+export interface TowerState {
+    maxUnlocked: number;
+    maxCleared: number;
+    floors: Record<number, TowerFloorRecord>;
+    floorRun: TowerFloorRun | null;
+    layoutVersion: number;
+    lastFailedFloor: number | null;
+    resumeFloor: number;
+    sweepCursor: number | null;
+}
+
+export interface QuestState {
+    completed: string[];
+    claimed: string[];
+}
+
+export interface CollectionState {
+    discovered: string[];
+    claimed: string[];
+}
+
+/** v4 玩家设置：保留 bgm/sfx，其余带默认值，读档时补齐。 */
+export interface SettingsState {
+    bgm: boolean;
+    sfx: boolean;
+    bgmVolume: number;
+    sfxVolume: number;
+    mapSpeed: number;
+    defaultBattleSpeed: 1 | 2 | 4;
+    damageNumbers: boolean;
+    shake: boolean;
+    reduceMotion: boolean;
+    largeFont: boolean;
+    colorAssist: boolean;
+    pauseOnTarget: boolean;
+    confirmNormalEnhance: boolean;
+    resettableGuide: boolean;
 }
 
 /** 战斗摘要的 sg4a-0 扩展字段（防御式读取，缺字段时不影响结算）。 */
@@ -47,10 +181,24 @@ export interface InjurySummaryFields {
     downedAtEnd?: string[];
 }
 
+/** 装备词条：重铸时锁定一条，只改另一条。 */
+export interface ItemAffix {
+    stat: 'hp' | 'atk' | 'def' | 'spd';
+    value: number;
+}
+
 export interface ItemState {
     uid: string;
     blueprintId: string;
     enhanceLevel: number;
+    /** v4：两条已生成词条，旧档迁移按固定种子补齐。 */
+    affixes?: ItemAffix[];
+    /** v4：唯一装备（奇物/彩色）永久保护，普通装备玩家可锁。 */
+    locked?: boolean;
+    /** v4：生成序号，用于固定种子与来源追踪。 */
+    createdSeq?: number;
+    /** v4：彩色专属武器/战马与唯一奇物的固定装备 id。 */
+    equipmentId?: string;
 }
 
 export interface MapState {
@@ -101,6 +249,12 @@ export interface ExpeditionState {
     clearedCells?: string[];
     camps?: number;
     load?: number;
+    /** M4：主目标是否完成（击败 Boss / 完成关键任务点）。 */
+    objectiveDone?: boolean;
+    /** M4：侦察额外揭示的格键（不计入正常视野，只读信息）。 */
+    scoutedCells?: string[];
+    /** M4：扎营休整已用次数（与 camps 共用帐篷次数额度）。 */
+    restCount?: number;
 }
 
 export interface SettlementState {
@@ -109,7 +263,8 @@ export interface SettlementState {
 }
 
 export interface GameState {
-    saveVersion: 3;
+    /** v4 完整契约；旧版本经一次性迁移补齐全字段。 */
+    saveVersion: 4;
     saveId: string;
     createdAt: number;
     updatedAt: number;
@@ -119,6 +274,7 @@ export interface GameState {
     lastProductionAt: number;
     buildings: Record<string, number>;
     heroes: Record<string, HeroState>;
+    /** 兼容字段：始终镜像 activeSquadId 对应方案的槽位，供旧命令与战斗装配读取。 */
     formation: Array<string | null>;
     items: Record<string, ItemState>;
     knownBlueprintIds: string[];
@@ -129,7 +285,25 @@ export interface GameState {
     nextExpeditionSeq: number;
     /** 本地验收记录（sg4c-7），封顶 maxGridLog 条；只存本地，不接外部服务。 */
     gridLog?: GridLogEntry[];
-    settings: { bgm: boolean; sfx: boolean };
+    settings: SettingsState;
+
+    // ---- v4 新增（迁移与初始状态都会补齐） ----
+    /** 三套编队方案，id 固定为 squad-1 / squad-2 / squad-3。 */
+    squads: SquadPreset[];
+    activeSquadId: string;
+    essence: number;
+    essenceLedger: EssenceEntry[];
+    tavern: TavernState;
+    workshop: WorkshopState;
+    manor: ManorState;
+    tower: TowerState;
+    quests: QuestState;
+    collection: CollectionState;
+    /** 彩色专属与唯一奇物按 equipmentId 建立的永久唯一索引。 */
+    ownedUniqueEquipment: string[];
+    /** 剧情/条件解锁的彩色蓝图 id；只解锁蓝图，不发成品。 */
+    signatureUnlocks: string[];
+    nextEssenceSeq: number;
 }
 
 /** 本地验收记录条目：每次移动、资源变化、回城原因、配置变更、战斗结果都记一条。 */
@@ -166,6 +340,53 @@ export interface NodeAdvance {
     stopped?: boolean;
 }
 
+/** M4 格子状态：未知/可翻开/可见/记忆/当前位置/受阻。 */
+export type GridCellState = 'unknown' | 'openable' | 'visible' | 'memory' | 'current' | 'blocked';
+
+/** M4 单格渲染模型：状态与内容分离，UI 不再自己推断迷雾。 */
+export interface GridCellView {
+    x: number;
+    y: number;
+    type: string;
+    state: GridCellState;
+    nodeId?: string;
+    /** 受阻格显示门槛属性、需求值与当前队伍值。 */
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number; current: number };
+    taken: boolean;
+    cleared: boolean;
+    /** 已揭示格的内容摘要（未揭示格不带此字段）。 */
+    label?: string;
+}
+
+/** M4 远格路径预览：只读，不提交；确认后由 moveTo 按同一算法执行。 */
+export interface PathPreview {
+    path: string[];
+    steps: number;
+    rationCost: number;
+    /** 途中可能触发的内容；长按快捷与两段确认都要先显示这些风险。 */
+    risks: string[];
+    /** 没走完的原因：战斗/事件/门槛/断粮/负重。 */
+    stopReason?: string;
+    affordable: boolean;
+}
+
+/** M4 主目标与全探索进度。 */
+export interface ExpeditionObjective {
+    main: { text: string; hint: string; done: boolean };
+    full: { text: string; revealed: number; total: number; percent: number; done: boolean };
+    mechanic?: { name: string; text: string };
+}
+
+/** M4 扎营四动作结果。 */
+export interface CampActionResult {
+    kind: 'cook' | 'rest' | 'prepare' | 'scout';
+    message: string;
+    rations?: number;
+    camps?: number;
+    recovered?: number;
+    revealed?: number;
+}
+
 /** 网格远征状态快照，供客户端渲染探索页。 */
 export interface GridView {
     pos: GridPos;
@@ -181,6 +402,12 @@ export interface GridView {
     visible: string[];
     /** 当前可见格的内容（按种子展开），客户端据此渲染图标。 */
     cells: Array<{ x: number; y: number; type: string; nodeId?: string }>;
+    /** M4：每个已揭示格的状态，未揭示格由 UI 按 unknown 处理。 */
+    cellStates: GridCellView[];
+    /** M4：可翻开的相邻格；UI 只允许这些格直接单击。 */
+    openable: string[];
+    /** M4：主目标/全探索进度。 */
+    objective: ExpeditionObjective | null;
 }
 
 export interface SettlementResult {
@@ -196,6 +423,32 @@ export interface SessionLoadInfo {
     migratedFrom?: number;
 }
 
+/** 酒馆候选摘要：点卡看属性/成长/技能/费用/转化，不与招募按钮同区。 */
+export interface CandidatePreview {
+    candidateId: string;
+    heroId: string;
+    name: string;
+    classId: string;
+    camp: string;
+    aptitudeTier: AptitudeTier;
+    aptitudeName: string;
+    base: { hp: number; atk: number; def: number; spd: number };
+    growth: { hp: number; atk: number; def: number; spd: number };
+    skillName: string;
+    hasSignature: boolean;
+    owned: boolean;
+    silverCost: number;
+    essenceCost: number;
+    essenceGain: number;
+    /** 同职业当前主力对比（未拥有时给出其名与战力）。 */
+    comparable: { name: string; power: number } | null;
+}
+
+/** 招募结果：新武将或重复转化，二选一。 */
+export type RecruitCandidateResult =
+    | { kind: 'newHero'; hero: HeroState }
+    | { kind: 'essenceConverted'; heroId: string; gained: number; balance: number };
+
 export interface GameSession {
     readonly state: Readonly<GameState>;
     /** 创建会话时的存档来源，创建后不变。 */
@@ -205,8 +458,19 @@ export interface GameSession {
     upgradeBuilding(buildingId: string): Result<number>;
     collectProduction(): Result<ProductionResult>;
     recruitHero(heroId: string): Result<HeroState>;
+    /** v4 酒馆：三候选、手动/每日刷新、重复转化精髓。 */
+    refreshTavern(reason: 'manual' | 'daily'): Result<{ candidates: import('./types').TavernCandidate[]; cost: number }>;
+    recruitCandidate(candidateId: string): Result<import('./types').RecruitCandidateResult>;
+    getCandidatePreview(candidateId: string): CandidatePreview | null;
     setFormation(slots: Array<string | null>): Result<Array<string | null>>;
     autoFormation(): Result<Array<string | null>>;
+    /** v4 编队：三套方案管理，指定位置替换/交换/下阵，切换时原子保存冲突清单。 */
+    renameSquad(squadId: string, name: string): Result<SquadPreset>;
+    replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
+    swapFormationSlots(squadId: string, fromIndex: number, toIndex: number): Result<SquadPreset>;
+    applySquad(squadId: string): Result<SquadPreset>;
+    getHeroDetail(heroUid: string): HeroDetailView | null;
+    setHeroAutoMode(heroUid: string, auto: boolean): Result<boolean>;
     equipItem(heroUid: string, itemUid: string): Result<HeroState>;
     unequipItem(heroUid: string, slot: EquipmentSlot): Result<HeroState>;
     startExpedition(mapId: string): Result<ExpeditionState>;
@@ -215,6 +479,12 @@ export interface GameSession {
     retreat(): Result<boolean>;
     /** sg4c 网格命令，仅对 mode='grid' 的远征有效。 */
     moveTo(x: number, y: number): Result<NodeAdvance>;
+    /** M4：远格路径预览（只读）；确认后仍走 moveTo，两者共用同一路径算法。 */
+    previewPath(x: number, y: number): PathPreview | null;
+    /** M4：相邻可翻开格（上下左右，已揭示但未走过）。 */
+    openableCells(): string[];
+    /** M4：扎营四动作：烹饪/休整/整备/侦察。 */
+    campAction(kind: 'cook' | 'rest' | 'prepare' | 'scout'): Result<CampActionResult>;
     camp(): Result<{ rations: number; camps: number; consumed: number }>;
     useScroll(): Result<boolean>;
     dropItem(key: string, amount: number): Result<CarriedBag>;
@@ -227,14 +497,51 @@ export interface GameSession {
     emergencyRelief(): Result<{ heroUid: string; herbGranted: number }>;
     /** 导出本地验收记录（只读，不接外部服务）。 */
     serializeGridLog(): string;
+    /** 导出带抉择计数的验收报告文本（只读，不接外部服务）。 */
+    serializeGridLogReport(): string;
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;
     enhanceEquipment(itemUid: string): Result<ItemState>;
     decomposeEquipment(itemUid: string): Result<ResourceBag>;
+    /** v4 装备：锁一条重铸另一条、锁定、批量分解保护与套装预览。 */
+    reforgeAffix(itemUid: string, lockedAffixIndex: number): Result<{ item: ItemState; before: ItemAffix[]; after: ItemAffix[]; cost: ResourceBag }>;
+    setItemLocked(itemUid: string, locked: boolean): Result<ItemState>;
+    decomposeItems(itemUids: string[]): Result<{ gained: ResourceBag; decomposed: string[]; skipped: Array<{ uid: string; reason: string }> }>;
+    /** 套装：四件防具槽组成，按实际穿戴累计 2/4 件；彩色与奇物不参与。 */
+    getSetBonus(heroUid: string): Array<{ setId: string; name: string; pieces: number; active: number; bonus: string }>;
     promoteHero(heroUid: string): Result<HeroState>;
-    setSetting(key: 'bgm' | 'sfx', value: boolean): Result<boolean>;
+    setSetting(key: 'bgm' | 'sfx' | 'damageNumbers' | 'shake' | 'reduceMotion' | 'largeFont' | 'colorAssist' | 'pauseOnTarget' | 'confirmNormalEnhance', value: boolean): Result<boolean>;
+    setNumericSetting(key: 'bgmVolume' | 'sfxVolume' | 'mapSpeed' | 'defaultBattleSpeed', value: number): Result<number>;
+    /** 庄园工人分配：四条普通线 + 草药保障线，变更先结算旧分配。 */
+    assignManorWorkers(allocations: Record<string, number>): Result<{ workers: Record<string, number>; gained: import('./config').ResourceBag }>;
+    /** 任务与图鉴：一次性完成/领取，稳定 ID 索引，可补领。 */
+    completeQuest(questId: string): Result<boolean>;
+    claimQuest(questId: string): Result<{ id: string; reward: import('./config').ResourceBag }>;
+    discoverCollection(kind: 'hero' | 'skill' | 'equipment' | 'enemy' | 'map', entryId: string): Result<boolean>;
     costOf(kind: 'building' | 'recruit' | 'forge' | 'enhance' | 'promote', id: string): Result<CostView>;
+}
+
+/** 武将详情完整视图模型：详情独立成页，不叠在列表上。 */
+export interface HeroDetailView {
+    uid: string;
+    heroId: string;
+    name: string;
+    classId: string;
+    level: number;
+    exp: number;
+    aptitudeTier: AptitudeTier;
+    aptitudeName: string;
+    professionId: string;
+    branchId?: string;
+    professionRank: 0 | 1 | 2 | 3;
+    stats: { hp: number; atk: number; def: number; spd: number };
+    injured: number;
+    equipment: Partial<Record<EquipmentSlot, string>>;
+    tactics: TacticsRules;
+    autoMode: boolean;
+    /** 所属编队与站位（若有）。 */
+    squadUsage: Array<{ squadId: string; slotIndex: number }>;
 }
 
 export interface SessionDeps {

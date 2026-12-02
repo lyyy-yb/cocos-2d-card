@@ -75,6 +75,13 @@ export class AudioService {
         }
     }
 
+    /** v4：音量 0～100，立即作用到正在播放的音源；未加载完成时记住设置。 */
+    setVolume(bgmVolume: number, sfxVolume: number): void {
+        const clamp = (v: number) => Math.max(0, Math.min(100, Number.isFinite(v) ? v : 100)) / 100;
+        if (this.bgmSource) this.bgmSource.volume = clamp(bgmVolume);
+        if (this.sfxSource) this.sfxSource.volume = clamp(sfxVolume);
+    }
+
     /** 同步开关（编排器在会话状态变化时调用）。 */
     setEnabled(bgm: boolean, sfx: boolean): void {
         this.bgmEnabled = bgm;

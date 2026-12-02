@@ -5,6 +5,7 @@ import { TitleView, TitleViewParams } from '../ui/TitleView';
 import { CityView } from '../ui/CityView';
 import { TavernView } from '../ui/TavernView';
 import { FormationView } from '../ui/FormationView';
+import { HeroDetailView } from '../ui/HeroDetailView';
 import { WorkshopView } from '../ui/WorkshopView';
 import { ExpeditionView } from '../ui/ExpeditionView';
 import { BattleView } from '../ui/BattleView';
@@ -134,6 +135,7 @@ export class StandaloneApp {
         reg(ROUTE.city, CityView);
         reg(ROUTE.tavern, TavernView);
         reg(ROUTE.formation, FormationView);
+        reg(ROUTE.heroDetail, HeroDetailView);
         reg(ROUTE.workshop, WorkshopView);
         reg(ROUTE.expedition, ExpeditionView);
         reg(ROUTE.battle, BattleView);
@@ -160,6 +162,7 @@ export class StandaloneApp {
             openCity: () => open(ROUTE.city),
             openTavern: () => open(ROUTE.tavern),
             openFormation: () => open(ROUTE.formation),
+            openHeroDetail: (params) => open(ROUTE.heroDetail, { ...this.pageParams(), ...params }),
             openWorkshop: () => open(ROUTE.workshop),
             openExpedition: () => open(ROUTE.expedition),
             openSettings: () => open(ROUTE.settings),
@@ -188,6 +191,7 @@ export class StandaloneApp {
             this.sessionOffs.push(this.session.subscribe(() => {
                 const s = this.session!.state.settings;
                 this.audio?.setEnabled(s.bgm, s.sfx);
+                this.audio?.setVolume(s.bgmVolume, s.sfxVolume);
             }));
         } catch (e) {
             // 两类可预期的存档故障交给标题页引导；其余异常照常抛出
@@ -202,7 +206,7 @@ export class StandaloneApp {
         }
 
         // 存档正常 → 城池；不可恢复 → 标题页（恢复引导）。重开时先关旧页面。
-        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.workshop,
+        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.heroDetail, ROUTE.workshop,
             ROUTE.expedition, ROUTE.battle, ROUTE.tactics, ROUTE.recover, ROUTE.settings, ROUTE.title]) {
             if (uiManager.has(route) && uiManager.getOpened(route)) {
                 uiManager.close(route);
@@ -211,6 +215,7 @@ export class StandaloneApp {
         if (this.session) {
             const s = this.session.state.settings;
             this.audio?.setEnabled(s.bgm, s.sfx);
+            this.audio?.setVolume(s.bgmVolume, s.sfxVolume);
             this.audio?.bgm('city');
             await uiManager.open(ROUTE.city, this.pageParams());
         } else {

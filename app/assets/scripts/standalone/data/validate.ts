@@ -250,14 +250,23 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             int('event', r.id, `${path}.exp`, option.exp);
             if (!Array.isArray(option.blueprintIds)) fail('event', r.id, `${path}.blueprintIds`, '必须是数组（领域层直接读取）');
             else (option.blueprintIds || []).forEach((id, i) => ref('event', r.id, `${path}.blueprintIds[${i}]`, id, equipmentIds));
+            if (option.uniqueItemId !== undefined) ref('event', r.id, `${path}.uniqueItemId`, option.uniqueItemId, equipmentIds);
         });
     }
+    const uniqueIds = new Set<string>();
     for (const r of equipment) {
         text('equipment', r, 'name', r.name);
-        oneOf('equipment', r.id, 'slot', r.slot, ['weapon', 'armor', 'seal']);
-        int('equipment', r.id, 'quality', r.quality, 1);
+        oneOf('equipment', r.id, 'slot', r.slot, ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket', 'seal']);
+        // 0 = 唯一奇物（无品质）；1～5 = 白蓝紫橙彩。
+        int('equipment', r.id, 'quality', r.quality, 0);
+        if (r.quality === 0 && !r.unique) fail('equipment', r.id, 'unique', '无品质装备必须标记 unique=true');
+        if (r.equipmentId) {
+            if (uniqueIds.has(r.equipmentId)) fail('equipment', r.id, 'equipmentId', '永久唯一 id 重复');
+            uniqueIds.add(r.equipmentId);
+        }
         stats('equipment', r.id, 'stats', r.stats);
-        ref('equipment', r.id, 'sourceMapId', r.sourceMapId, mapIds);
+        // 奇物来源图尚未实装时 sourceMapId 允许为空串；固定来源由格子/事件配置说明。
+        if (r.sourceMapId) ref('equipment', r.id, 'sourceMapId', r.sourceMapId, mapIds);
         resources('equipment', r.id, 'forgeCost', r.forgeCost);
         resources('equipment', r.id, 'enhanceBaseCost', r.enhanceBaseCost);
         resources('equipment', r.id, 'decomposeReward', r.decomposeReward);
@@ -470,6 +479,9 @@ function validateMapGrid(
         }
         for (const id of cell.blueprintIds || []) {
             if (!equipmentIds.has(id)) fail('map', map.id, `${at}.blueprintIds`, `悬空引用：${id}`);
+        }
+        if (cell.uniqueItemId !== undefined && !equipmentIds.has(cell.uniqueItemId)) {
+            fail('map', map.id, `${at}.uniqueItemId`, `悬空引用：${cell.uniqueItemId}`);
         }
         if (cell.eventId && !eventIds.has(cell.eventId)) fail('map', map.id, `${at}.eventId`, `悬空引用：${cell.eventId}`);
         if (cell.reward) {

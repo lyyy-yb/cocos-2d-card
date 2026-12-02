@@ -2,7 +2,7 @@ import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, ResourceBag } from './config';
 import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle } from './battle-adapter';
-import { appendLog, serializeGridLog } from './gridlog';
+import { appendLog, serializeGridLog, serializeGridLogReport } from './gridlog';
 import {
     buildGrid,
     cellKey,
@@ -10,9 +10,11 @@ import {
     gridReachable,
     loadOf,
     parseCellKey,
+    passable,
     visibleKeys,
 } from './grid';
 import {
+    aptitudeOf,
     createInitialState,
     heroStats,
     MAX_SETTLEMENTS,
@@ -25,13 +27,16 @@ import {
 import { SaveUnrecoverableError, SaveWriteError } from './errors';
 import type {
     CostView,
+    ExpeditionObjective,
     ExpeditionState,
     GameSession,
     GameState,
+    GridCellView,
     GridView,
     HeroState,
     InjurySummaryFields,
     NodeAdvance,
+    PathPreview,
     Result,
     SessionDeps,
     SessionLoadInfo,
@@ -57,6 +62,10 @@ import {
  */
 const PRODUCTION_SCALE = 1000000;
 
+/** v4 酒馆：每日首次手动免费，之后每次刷新的精髓价与重复转化档位所得。 */
+const MANUAL_REFRESH_BASE = 8;
+const ESSENCE_TIER_GAIN: Record<number, number> = { 1: 2, 2: 3, 3: 6, 4: 12, 5: 24 };
+
 function ok<T>(value: T): Result<T> {
     return { ok: true, value };
 }
@@ -79,12 +88,18 @@ export function createSession(deps: SessionDeps): GameSession {
         // 内容更新后旧档可能缺地图条目、远征指向已删除的节点。能修的在这里修掉，
         // 修完先落盘；写不进去也保留内存里的修复状态，不能让玩家卡在启动页。
         const restored = clone(loaded.state);
-        if (reconcileState(restored, config)) persistence.save(restored);
+        let changed = reconcileState(restored, config);
+        // 跨天自动刷新：只在日期变化时生成候选，读档当天不重 roll。
+        const beforeGroup = restored.tavern.groupNo;
+        ensureTavern(restored, now());
+        if (restored.tavern.groupNo !== beforeGroup) changed = true;
+        if (changed) persistence.save(restored);
         current = freeze(restored);
         loadInfo = { source: loaded.source };
         if (loaded.migratedFrom !== undefined) loadInfo.migratedFrom = loaded.migratedFrom;
     } else if (loaded.reason === 'empty') {
         const initial = createInitialState(config, now());
+        ensureTavern(initial, now());
         if (!persistence.save(initial)) throw new SaveWriteError();
         current = freeze(initial);
         loadInfo = { source: 'new' };
@@ -117,6 +132,77 @@ export function createSession(deps: SessionDeps): GameSession {
         return hasMissing(missing) ? fail('INSUFFICIENT_RESOURCES', '资源不足', missing) : null;
     }
 
+    /** 把槽位写入活动方案并同步 formation 镜像；调用方负责落盘。 */
+    function writeActiveSlots(state: GameState, slots: Array<string | null>): void {
+        state.formation = slots.slice();
+        const active = state.squads.find((s) => s.id === state.activeSquadId);
+        if (active) active.slots = slots.slice();
+    }
+
+    /** v4：按装备 uid 的固定种子生成两条词条；品质越高数值越高，读档不重 roll。 */
+    function rollAffixes(uid: string, slot: import('./config').EquipmentSlot): import('./types').ItemAffix[] {
+        const seed = hash32(`${current.saveId}:${uid}`);
+        const stats: Array<'hp' | 'atk' | 'def' | 'spd'> = ['hp', 'atk', 'def', 'spd'];
+        const pick = (offset: number): 'hp' | 'atk' | 'def' | 'spd' => stats[(seed >>> offset) & 3];
+        const first = pick(2);
+        let second = pick(6);
+        if (second === first) second = stats[(stats.indexOf(first) + 1 + ((seed >>> 10) & 3)) % stats.length];
+        const base = slot === 'weapon' ? 12 : slot === 'armor' ? 24 : 8;
+        return [
+            { stat: first, value: base + ((seed >>> 14) % 9) },
+            { stat: second, value: Math.max(2, Math.floor(base * 0.6) + ((seed >>> 20) % 6)) },
+        ];
+    }
+
+    /** M4 奇物固定来源：全档唯一，重复来源只记录不生成第二件。 */
+    function grantUnique(state: GameState, itemId: string | undefined): boolean {
+        if (!itemId || state.ownedUniqueEquipment.indexOf(itemId) >= 0) return false;
+        const row = config.equipment.find((e) => e.id === itemId && e.unique);
+        if (!row) return false;
+        state.ownedUniqueEquipment.push(itemId);
+        const seq = state.nextItemSeq++;
+        state.items[`item:${seq}`] = {
+            uid: `item:${seq}`, blueprintId: itemId, enhanceLevel: 0,
+            affixes: [], equipmentId: row.equipmentId ?? itemId, createdSeq: seq,
+        };
+        log(state, 'resource', `获得唯一奇物：${row.name}`, { key: itemId });
+        return true;
+    }
+
+    /** v4 装备保护：穿戴中、锁定、编队期望引用、唯一物品都拒绝分解。 */
+    function itemProtection(uid: string): string | null {
+        const item = current.items[uid];
+        if (!item) return '装备不存在';
+        if (Object.values(current.heroes).some((h) => Object.values(h.equipment).indexOf(uid) >= 0)) return '装备穿戴中';
+        if (item.locked) return '装备已锁定';
+        if (item.equipmentId && current.ownedUniqueEquipment.indexOf(item.equipmentId) >= 0) return '唯一装备不可分解';
+        for (const squad of current.squads) {
+            for (const expected of Object.values(squad.expectedEquipment)) {
+                if (Object.values(expected).indexOf(uid) >= 0) return '编队期望装备引用中';
+            }
+        }
+        return null;
+    }
+
+    /** 防具四槽；彩色与奇物不在其中。 */
+    const ARMOR_SLOTS: import('./config').EquipmentSlot[] = ['armor', 'helmet', 'leggings', 'boots'];
+
+    /** 编队槽位校验：拥有、不重复、健康、数量；允许空位（1～6 人出征）。 */
+    function validateSlots(slots: Array<string | null>): Result<Array<string | null>> | null {
+        if (!Array.isArray(slots) || slots.length !== config.balance.maxFormation) {
+            return fail('INVALID_ARGUMENT', `编队必须有 ${config.balance.maxFormation} 个位置`);
+        }
+        const seen = new Set<string>();
+        for (const uid of slots) {
+            if (uid === null) continue;
+            if (typeof uid !== 'string' || !current.heroes[uid]) return fail('NOT_OWNED', '编队包含未拥有英雄');
+            if (seen.has(uid)) return fail('DUPLICATE_HERO', '同一英雄不能重复上阵');
+            if ((current.heroes[uid].injured || 0) > 0) return fail('EXPEDITION_INJURED', '重伤英雄不能编入队伍');
+            seen.add(uid);
+        }
+        return null;
+    }
+
     function grantExp(state: GameState, amount: number): void {
         if (amount <= 0) return;
         for (const uid of state.formation) {
@@ -146,6 +232,87 @@ export function createSession(deps: SessionDeps): GameSession {
         const owned = Object.values(current.heroes).filter((hero) =>
             config.heroes.find((row) => row.id === hero.heroId)?.acquire === 'tavern').length;
         return total - owned;
+    }
+
+    // ---- v4 酒馆辅助 ----
+    function localDate(ts: number): string {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /** 精髓流水：一条原子记录，余额不得为负。 */
+    function addEssence(state: GameState, delta: number, reason: import('./types').EssenceEntry['reason'], at: number): void {
+        const balance = state.essence + delta;
+        if (balance < 0) throw new Error('ESSENCE_NEGATIVE');
+        state.essence = balance;
+        state.essenceLedger.push({ seq: state.nextEssenceSeq++, at, reason, delta, balance });
+    }
+
+    /** 候选池：当前酒馆等级已开放的全部武将；未拥有与已拥有都可出现。 */
+    function candidatePool(state: GameState): import('./config').DomainHero[] {
+        const level = state.buildings.tavern;
+        return config.heroes.filter((h) => h.acquire === 'tavern' && level >= h.requiredTavernLevel);
+    }
+
+    /**
+     * 固定种子生成三个独立候选：种子由 saveId + 组号 + 随机数状态构成，
+     * 生成后立即落档，读档不重 roll。保底计数提高高资质的出现权重。
+     */
+    function rollCandidates(state: GameState, groupNo: number, rngState: number): import('./types').TavernCandidate[] {
+        const pool = candidatePool(state);
+        const out: import('./types').TavernCandidate[] = [];
+        let rng = rngState >>> 0;
+        const nextRand = (): number => {
+            rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+            return rng / 0x100000000;
+        };
+        const pityBoost = state.tavern.pityCount >= 10 ? 0.35 : state.tavern.pityCount >= 5 ? 0.12 : 0;
+        const picked = new Set<string>();
+        for (let i = 0; i < 3; i += 1) {
+            // 三个候选尽量是不同武将：每轮只从尚未选中的池里抽，池耗尽才允许重复。
+            const remaining = pool.filter((h) => !picked.has(h.id));
+            const drawPool = remaining.length > 0 ? remaining : pool;
+            const roll = nextRand();
+            // 保底：提高绝世/封神权重；命中后清空计数。
+            const highs = drawPool.filter((h) => (h.aptitudeTier ?? aptitudeOf(config, h.id)) >= 4);
+            if (highs.length > 0 && roll < pityBoost) {
+                const pick = highs[Math.floor(nextRand() * highs.length) % highs.length];
+                state.tavern.pityCount = 0;
+                picked.add(pick.id);
+                out.push(makeCandidate(pick, i, groupNo, state));
+                continue;
+            }
+            const pick = drawPool[Math.floor(roll * drawPool.length) % drawPool.length];
+            const tier = pick.aptitudeTier ?? aptitudeOf(config, pick.id);
+            state.tavern.pityCount = tier >= 4 ? 0 : state.tavern.pityCount + 1;
+            picked.add(pick.id);
+            out.push(makeCandidate(pick, i, groupNo, state));
+        }
+        state.tavern.rngState = rng >>> 0;
+        return out;
+    }
+
+    function makeCandidate(row: import('./config').DomainHero, index: number, groupNo: number, state: GameState): import('./types').TavernCandidate {
+        const tier = row.aptitudeTier ?? aptitudeOf(config, row.id);
+        return {
+            candidateId: `cand:${groupNo}:${index}:${row.id}`,
+            heroId: row.id,
+            duplicate: !!state.heroes[`hero:${row.id}`],
+            silverCost: Math.floor((row.recruitCost.silver ?? 120) * (tier >= 4 ? 1.5 : 1)),
+            essenceCost: row.essenceCost ?? (tier >= 5 ? 24 : tier === 4 ? 12 : 0),
+            essenceGain: ESSENCE_TIER_GAIN[tier] ?? 2,
+        };
+    }
+
+    /** 首次进入或跨天时生成一组候选，无需玩家操作。 */
+    function ensureTavern(state: GameState, ts: number): void {
+        const today = localDate(ts);
+        if (state.tavern.candidates.length > 0 && state.tavern.lastAutoRefreshDate === today) return;
+        state.tavern.lastAutoRefreshDate = today;
+        state.tavern.groupNo += 1;
+        state.tavern.manualRefreshCount = 0;
+        state.tavern.recruitedCandidateIds = [];
+        state.tavern.candidates = rollCandidates(state, state.tavern.groupNo, state.tavern.rngState || hash32(state.saveId));
     }
 
     // ---- sg4c 网格探索辅助 ----
@@ -238,6 +405,120 @@ export function createSession(deps: SessionDeps): GameSession {
             dex += stats.spd;
         }
         return { str, int, dex };
+    }
+
+    // ---- M4 探索交互辅助（只读，不改状态） ----
+
+    /** 相邻四方向、可通行、尚未走过的格：只有这些格允许单击直接翻开。 */
+    function openableKeys(exp: ExpeditionState, runtime: Map<string, import('./config').DomainGridCell>, party: { str: number; int: number; dex: number }): string[] {
+        if (!exp.pos) return [];
+        const visited = new Set(exp.visited || []);
+        const out: string[] = [];
+        for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+            const x = exp.pos.x + dx;
+            const y = exp.pos.y + dy;
+            const key = cellKey(x, y);
+            const cell = runtime.get(key);
+            if (!cell || visited.has(key)) continue;
+            if (!passable(cell, party, gridCfg.gateStatMap)) continue;
+            out.push(key);
+        }
+        return out;
+    }
+
+    /** 已揭示格的内容摘要：让视野内玩家能读出这是什么，而不是一个色块。 */
+    function cellLabel(cell: import('./config').DomainGridCell, taken: boolean, cleared: boolean): string {
+        const names: Record<string, string> = {
+            empty: '空地', battle: '敌军', elite: '精英', boss: 'Boss', event: '事件',
+            chest: '宝箱', mine: '矿点', herb: '草药', forage: '食材', quest: '任务',
+            entry: '入口', hidden: '未知', gate: '关口',
+        };
+        const base = names[cell.type] ?? '空地';
+        if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden'].indexOf(cell.type) >= 0) return `${base}·已取`;
+        if (cleared && ['battle', 'elite', 'boss'].indexOf(cell.type) >= 0) return `${base}·已清`;
+        return base;
+    }
+
+    /** 主目标/全探索进度；配置可覆盖文案，缺省按 Boss 格与任务格派生。 */
+    function objectiveOf(
+        state: GameState,
+        map: import('./config').DomainMap,
+        runtime: Map<string, import('./config').DomainGridCell>,
+        exp: ExpeditionState,
+    ): ExpeditionObjective {
+        const cleared = new Set(exp.clearedCells || []);
+        const bossCell = map.grid?.cells.find((c) => c.type === 'boss');
+        const questCells = (map.grid?.cells || []).filter((c) => c.type === 'quest');
+        const bossDone = !!bossCell && cleared.has(cellKey(bossCell.x, bossCell.y));
+        const questDone = questCells.length > 0 && questCells.every((c) => cleared.has(cellKey(c.x, c.y)));
+        const bossName = config.enemies.find((e) => e.id === map.bossEnemyId)?.name ?? '主将';
+        const configured = map.objective;
+        const mainDone = exp.objectiveDone ?? (configured?.main.kind === 'quest' ? questDone : bossDone);
+        const mainText = configured?.main.text ?? `击败 ${bossName}，完成主线`;
+        const mainHint = configured?.main.hint ?? (mainDone ? '主目标已完成，可回城或继续探索' : `沿路径寻找 ${bossName}（Boss 格为红色标记）`);
+        const visited = new Set(exp.visited || []);
+        const total = Math.max(1, runtime.size);
+        const revealed = Math.min(total, visited.size);
+        const fullText = configured?.full.text ?? '走遍地图，取得隐藏奇物与蓝图';
+        return {
+            main: { text: mainText, hint: mainHint, done: mainDone },
+            full: {
+                text: fullText, revealed, total,
+                percent: revealed > 0 ? Math.max(1, Math.floor(revealed * 100 / total)) : 0,
+                done: revealed >= total,
+            },
+            ...(configured?.mechanic ? { mechanic: configured.mechanic } : {}),
+        };
+    }
+
+    /** 路径预览：与 moveTo 共用 findPath 与逐格结算口径，只读不提交。 */
+    function previewOf(
+        state: GameState,
+        runtime: Map<string, import('./config').DomainGridCell>,
+        exp: ExpeditionState,
+        to: { x: number; y: number },
+    ): PathPreview | null {
+        const visible = new Set(exp.visible || []);
+        const party = partyStatsFrom(state);
+        const path = findPath(runtime, visible, exp.pos!, to, party, gridCfg.gateStatMap);
+        if (path === null) return null;
+        let rations = exp.rations || 0;
+        let stepsAfterEmpty = exp.stepsAfterEmpty || 0;
+        let load = exp.load || 0;
+        const risks: string[] = [];
+        const taken = new Set(exp.takenCells || []);
+        const cleared = new Set(exp.clearedCells || []);
+        let stopReason: string | undefined;
+        for (const key of path) {
+            if (rations > 0) rations -= 1;
+            else {
+                stepsAfterEmpty += 1;
+                if (stepsAfterEmpty > gridCfg.rationGraceSteps) {
+                    stopReason = '粮草耗尽，将在该格强制回城';
+                    break;
+                }
+            }
+            const cell = runtime.get(key);
+            if (!cell) continue;
+            if (cell.type === 'battle') risks.push('普通战斗');
+            else if (cell.type === 'elite') risks.push('精英战');
+            else if (cell.type === 'boss') risks.push('Boss 战');
+            else if (cell.type === 'event') risks.push('事件抉择');
+            else if (cell.type === 'gate') risks.push('属性关口');
+            if (['battle', 'elite', 'boss', 'event'].indexOf(cell.type) >= 0 && !cleared.has(key)) {
+                stopReason = '遇战斗或事件将停下';
+                break;
+            }
+            if (!taken.has(key) && ['chest', 'mine', 'herb', 'forage'].indexOf(cell.type) >= 0) {
+                const weight = gridCfg.gridItemWeights.iron ?? 1;
+                if (load >= gridCfg.carryCapacity - weight) risks.push('负重将满，采集受限');
+                load += weight;
+            }
+        }
+        const steps = path.length;
+        const rationCost = path.length;
+        const affordable = steps <= (exp.rations || 0) + Math.max(0, gridCfg.rationGraceSteps - (exp.stepsAfterEmpty || 0));
+        return { path, steps, rationCost, risks: Array.from(new Set(risks)), ...(stopReason ? { stopReason } : {}), affordable };
     }
 
     function promotionCost(heroUid: string): Result<{ cost: ResourceBag; missing: Record<string, number> }> {
@@ -333,21 +614,122 @@ export function createSession(deps: SessionDeps): GameSession {
             if (short) return short;
             const next = clone<GameState>(current);
             spend(next.resources, row.recruitCost);
-            next.heroes[uid] = { uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {} };
+            next.heroes[uid] = {
+                uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {},
+                aptitudeTier: aptitudeOf(config, heroId),
+                professionId: row.classId,
+                professionRank: 0,
+            };
             return committed(next, next.heroes[uid]);
         },
-        setFormation(slots) {
-            if (!Array.isArray(slots) || slots.length !== config.balance.maxFormation) return fail('INVALID_ARGUMENT', '编队必须有 4 个位置');
-            const seen = new Set<string>();
-            for (const uid of slots) {
-                if (uid === null) continue;
-                if (typeof uid !== 'string' || !current.heroes[uid]) return fail('NOT_OWNED', '编队包含未拥有英雄');
-                if (seen.has(uid)) return fail('DUPLICATE_HERO', '同一英雄不能重复上阵');
-                if ((current.heroes[uid].injured || 0) > 0) return fail('EXPEDITION_INJURED', '重伤英雄不能编入队伍');
-                seen.add(uid);
+
+        refreshTavern(reason) {
+            if (reason !== 'manual' && reason !== 'daily') return fail('INVALID_ARGUMENT', '刷新原因非法');
+            const ts = now();
+            const today = localDate(ts);
+            const isNewDay = current.tavern.lastAutoRefreshDate !== today;
+            let cost = 0;
+            if (reason === 'manual' && !isNewDay) {
+                // 每日首次手动免费；之后消耗精髓。
+                cost = current.tavern.manualRefreshCount === 0 ? 0 : MANUAL_REFRESH_BASE;
+                if (cost > current.essence) {
+                    return fail('INSUFFICIENT_ESSENCE', `精髓不足，还缺 ${cost - current.essence}`, { essence: cost - current.essence });
+                }
             }
             const next = clone<GameState>(current);
-            next.formation = slots.slice();
+            if (cost > 0) {
+                try { addEssence(next, -cost, 'tavernRefresh', ts); } catch { return fail('INSUFFICIENT_ESSENCE', '精髓不足'); }
+            }
+            next.tavern.lastAutoRefreshDate = today;
+            if (reason === 'manual' && !isNewDay) next.tavern.manualRefreshCount += 1;
+            else next.tavern.manualRefreshCount = 0;
+            next.tavern.groupNo += 1;
+            next.tavern.recruitedCandidateIds = [];
+            next.tavern.candidates = rollCandidates(next, next.tavern.groupNo, next.tavern.rngState);
+            const r = committed(next, { candidates: next.tavern.candidates, cost });
+            return r;
+        },
+
+        getCandidatePreview(candidateId) {
+            const cand = current.tavern.candidates.find((c) => c.candidateId === candidateId);
+            if (!cand) return null;
+            const row = byId(config.heroes, cand.heroId);
+            if (!row) return null;
+            const tier = row.aptitudeTier ?? aptitudeOf(config, row.id);
+            const hasSignature = tier >= 3;
+            const skillName = hasSignature
+                ? (config.skills.find((s) => s.id === row.manualSkillId)?.name ?? row.manualSkillId)
+                : '无个人专属技（30 级获得职业主动技）';
+            const ownedUid = `hero:${row.id}`;
+            const owned = !!current.heroes[ownedUid];
+            let comparable: { name: string; power: number } | null = null;
+            const sameClass = Object.values(current.heroes).find((h) =>
+                config.heroes.find((r) => r.id === h.heroId)?.classId === row.classId);
+            if (sameClass && !owned) {
+                const stats = heroStats(current, config, sameClass);
+                const cname = config.heroes.find((r) => r.id === sameClass.heroId)?.name ?? sameClass.heroId;
+                comparable = { name: cname, power: stats.hp + stats.atk * 10 + stats.def * 8 + stats.spd * 4 };
+            }
+            return {
+                candidateId: cand.candidateId, heroId: cand.heroId,
+                name: row.name, classId: row.classId, camp: row.camp ?? '',
+                aptitudeTier: tier, aptitudeName: ['三流', '二流', '一流', '绝世', '封神'][tier - 1] ?? '三流',
+                base: row.base, growth: row.growth, skillName, hasSignature,
+                owned, silverCost: cand.silverCost, essenceCost: cand.essenceCost, essenceGain: cand.essenceGain,
+                comparable,
+            };
+        },
+
+        recruitCandidate(candidateId) {
+            const cand = current.tavern.candidates.find((c) => c.candidateId === candidateId);
+            if (!cand) return fail('UNKNOWN_ID', '候选不存在或已刷新');
+            if (current.tavern.recruitedCandidateIds.indexOf(candidateId) >= 0) {
+                return fail('ALREADY_RECRUITED', '该候选已招募');
+            }
+            const row = byId(config.heroes, cand.heroId);
+            if (!row) return fail('UNKNOWN_ID', '武将配置不存在');
+            if (current.buildings.tavern < row.requiredTavernLevel) {
+                return fail('BUILDING_LOCKED', '酒馆等级不足', { tavernLevel: row.requiredTavernLevel - current.buildings.tavern });
+            }
+            const costBag = { silver: cand.silverCost };
+            const short = insufficient(costBag);
+            if (short) return short;
+            if (cand.essenceCost > current.essence) {
+                return fail('INSUFFICIENT_ESSENCE', `精髓不足，还缺 ${cand.essenceCost - current.essence}`, { essence: cand.essenceCost - current.essence });
+            }
+            const uid = `hero:${row.id}`;
+            const isDuplicate = !!current.heroes[uid];
+            // 未拥有者还受酒馆招募位限制；重复转化不占新名额。
+            if (!isDuplicate && tavernSlots() <= 0) {
+                return fail('BUILDING_LOCKED', '酒馆招募位已满', { tavernSlots: 1 });
+            }
+            const next = clone<GameState>(current);
+            spend(next.resources, costBag);
+            if (cand.essenceCost > 0) {
+                try { addEssence(next, -cand.essenceCost, 'recruit', now()); } catch { return fail('INSUFFICIENT_ESSENCE', '精髓不足'); }
+            }
+            next.tavern.recruitedCandidateIds.push(candidateId);
+            let result: import('./types').RecruitCandidateResult;
+            if (isDuplicate) {
+                addEssence(next, cand.essenceGain, 'duplicate', now());
+                result = { kind: 'essenceConverted', heroId: row.id, gained: cand.essenceGain, balance: next.essence };
+            } else {
+                next.heroes[uid] = {
+                    uid, heroId: row.id, level: 1, exp: 0, promotion: 0, equipment: {},
+                    aptitudeTier: row.aptitudeTier ?? aptitudeOf(config, row.id),
+                    professionId: row.classId, professionRank: 0,
+                };
+                result = { kind: 'newHero', hero: next.heroes[uid] };
+            }
+            const committedResult = committed(next, result);
+            return committedResult;
+        },
+
+        setFormation(slots) {
+            const invalid = validateSlots(slots);
+            if (invalid) return invalid;
+            const next = clone<GameState>(current);
+            writeActiveSlots(next, slots);
             return committed(next, next.formation);
         },
         autoFormation() {
@@ -376,12 +758,122 @@ export function createSession(deps: SessionDeps): GameSession {
                     if (index >= 0) slots[index] = hero.uid;
                 }
             };
-            place(ranked.filter((h) => config.classes.find((c) => c.id === byId(config.heroes, h.heroId)?.classId)?.defaultSlot === 'front'), [0, 1]);
-            place(ranked.filter((h) => slots.indexOf(h.uid) < 0), [2, 3]);
+            // 前排 3 + 后排 3（当前表 4 人时为 2 + 2），按 maxFormation 动态计算。
+            const frontCount = Math.min(3, Math.ceil(config.balance.maxFormation / 2));
+            const frontIndexes = Array.from({ length: frontCount }, (_, i) => i);
+            const backIndexes = Array.from({ length: config.balance.maxFormation - frontCount }, (_, i) => frontCount + i);
+            place(ranked.filter((h) => config.classes.find((c) => c.id === byId(config.heroes, h.heroId)?.classId)?.defaultSlot === 'front'), frontIndexes);
+            place(ranked.filter((h) => slots.indexOf(h.uid) < 0), backIndexes);
             const next = clone<GameState>(current);
-            next.formation = slots;
+            writeActiveSlots(next, slots);
             return committed(next, next.formation);
         },
+
+        // ---- v4 三套编队与详情 ----
+        renameSquad(squadId, name) {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
+            const trimmed = typeof name === 'string' ? name.trim() : '';
+            if (!trimmed || trimmed.length > 12) return fail('INVALID_ARGUMENT', '编队名需为 1～12 字');
+            const next = clone<GameState>(current);
+            next.squads.find((s) => s.id === squadId)!.name = trimmed;
+            return committed(next, next.squads.find((s) => s.id === squadId)!);
+        },
+
+        replaceFormationSlot(squadId, slotIndex, heroUid) {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
+            if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= squad.slots.length) {
+                return fail('INVALID_ARGUMENT', '位置越界');
+            }
+            if (heroUid !== null && (!current.heroes[heroUid])) return fail('NOT_OWNED', '武将不存在');
+            if (heroUid !== null && (current.heroes[heroUid].injured || 0) > 0) {
+                return fail('EXPEDITION_INJURED', '重伤武将不能上阵');
+            }
+            // 指定位置替换：若该武将在方案内其他位置，先清空旧位，避免重复。
+            const slots = squad.slots.slice();
+            const oldIndex = heroUid !== null ? slots.indexOf(heroUid) : -1;
+            if (oldIndex >= 0 && oldIndex !== slotIndex) slots[oldIndex] = null;
+            slots[slotIndex] = heroUid;
+            const invalid = validateSlots(slots);
+            if (invalid && !invalid.ok) return fail(invalid.code, invalid.message, invalid.missing);
+            const next = clone<GameState>(current);
+            const target = next.squads.find((s) => s.id === squadId)!;
+            target.slots = slots;
+            if (squadId === next.activeSquadId) next.formation = slots.slice();
+            return committed(next, target);
+        },
+
+        swapFormationSlots(squadId, fromIndex, toIndex) {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
+            if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex)
+                || fromIndex < 0 || toIndex < 0
+                || fromIndex >= squad.slots.length || toIndex >= squad.slots.length) {
+                return fail('INVALID_ARGUMENT', '位置越界');
+            }
+            const next = clone<GameState>(current);
+            const target = next.squads.find((s) => s.id === squadId)!;
+            const tmp = target.slots[fromIndex];
+            target.slots[fromIndex] = target.slots[toIndex];
+            target.slots[toIndex] = tmp;
+            if (squadId === next.activeSquadId) next.formation = target.slots.slice();
+            return committed(next, target);
+        },
+
+        applySquad(squadId) {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
+            const invalid = validateSlots(squad.slots);
+            if (invalid && !invalid.ok) return fail(invalid.code, invalid.message, invalid.missing);
+            const next = clone<GameState>(current);
+            next.activeSquadId = squadId;
+            next.formation = squad.slots.slice();
+            return committed(next, next.squads.find((s) => s.id === squadId)!);
+        },
+
+        getHeroDetail(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return null;
+            const row = config.heroes.find((h) => h.id === hero.heroId);
+            const tier = hero.aptitudeTier ?? 1;
+            const squadUsage: Array<{ squadId: string; slotIndex: number }> = [];
+            for (const squad of current.squads) {
+                const slotIndex = squad.slots.indexOf(heroUid);
+                if (slotIndex >= 0) squadUsage.push({ squadId: squad.id, slotIndex });
+            }
+            return {
+                uid: hero.uid,
+                heroId: hero.heroId,
+                name: row?.name ?? hero.heroId,
+                classId: row?.classId ?? '',
+                level: hero.level,
+                exp: hero.exp,
+                aptitudeTier: tier,
+                aptitudeName: ['三流', '二流', '一流', '绝世', '封神'][tier - 1] ?? '三流',
+                professionId: hero.professionId ?? row?.classId ?? '',
+                branchId: hero.branchId,
+                professionRank: hero.professionRank ?? 0,
+                stats: heroStats(current, config, hero),
+                injured: hero.injured ?? 0,
+                equipment: hero.equipment,
+                tactics: hero.tactics ?? {},
+                autoMode: current.squads.find((s) => s.id === current.activeSquadId)?.autoMode[heroUid] ?? true,
+                squadUsage,
+            };
+        },
+
+        setHeroAutoMode(heroUid, auto) {
+            if (!current.heroes[heroUid]) return fail('UNKNOWN_ID', '武将不存在');
+            if (typeof auto !== 'boolean') return fail('INVALID_ARGUMENT', '自动标记非法');
+            const next = clone<GameState>(current);
+            const squad = next.squads.find((s) => s.id === next.activeSquadId);
+            if (!squad) return fail('UNKNOWN_ID', '活动编队不存在');
+            squad.autoMode[heroUid] = auto;
+            next.heroes[heroUid].tactics = next.heroes[heroUid].tactics ?? {};
+            return committed(next, auto);
+        },
+
         equipItem(heroUid, itemUid) {
             const hero = current.heroes[heroUid];
             const item = current.items[itemUid];
@@ -448,6 +940,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 expedition.secured = {};
                 expedition.camps = 0;
                 expedition.load = 0;
+                expedition.objectiveDone = false;
+                expedition.scoutedCells = [];
+                expedition.restCount = 0;
                 // 种子可达性：构造时断言，避免把不可达的种子写进档。
                 if (runtime.size === 0 || !gridReachable(map, seed, partyStatsFrom(next))) {
                     return fail('INVALID_STATE', '该种子的地图不可达，请重试');
@@ -517,6 +1012,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 target.carried = carried;
                 target.load = load;
                 addUnique(next.knownBlueprintIds, option.blueprintIds);
+                grantUnique(next, option.uniqueItemId);
                 grantExp(next, option.exp);
             } else {
                 // 线性事件：奖励即时入仓。
@@ -718,13 +1214,18 @@ export function createSession(deps: SessionDeps): GameSession {
                     target.load = load;
                     taken.add(cellKeyNow);
                     addUnique(next.knownBlueprintIds, landing.blueprintIds);
-                    result.kind = asType as NodeAdvance['kind'];
+                    if (grantUnique(next, landing.uniqueItemId)) {
+                        result.kind = 'hidden';
+                    } else {
+                        result.kind = asType as NodeAdvance['kind'];
+                    }
                     result.completed = true;
                     break;
                 }
                 case 'quest': {
                     // 任务点：奖励直接入仓（关键进度不因随机布局丢失），并记进蓝图。
                     completeNodeRewards(next, { reward: landing.reward, blueprintIds: landing.blueprintIds, exp: landing.exp });
+                    grantUnique(next, landing.uniqueItemId);
                     result.completed = true;
                     break;
                 }
@@ -756,6 +1257,94 @@ export function createSession(deps: SessionDeps): GameSession {
             target.load = loadOf(target.carried, gridCfg.gridItemWeights);
             log(next, 'resource', `扎营用 ${consumed} 食材做成 ${gained} 粮草`, { key: 'ingredient', delta: -consumed });
             return committed(next, { rations: target.rations, camps: target.camps, consumed });
+        },
+
+        // ---- M4 探索交互命令 ----
+
+        previewPath(x, y) {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return null;
+            const map = byId(config.maps, exp.mapId)!;
+            if (!map.grid || !Number.isInteger(x) || !Number.isInteger(y)) return null;
+            if (x < 0 || y < 0 || x >= map.grid.width || y >= map.grid.height) return null;
+            if (exp.pendingNodeId || exp.pendingEventId || exp.pendingSettlementKey) return null;
+            return previewOf(current, buildGrid(map, exp.seed), exp, { x, y });
+        },
+
+        openableCells() {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return [];
+            const map = byId(config.maps, exp.mapId)!;
+            if (!map.grid) return [];
+            if (exp.pendingNodeId || exp.pendingEventId || exp.pendingSettlementKey) return [];
+            return openableKeys(exp, buildGrid(map, exp.seed), partyStatsFrom(current));
+        },
+
+        campAction(kind) {
+            const exp = current.expedition;
+            if (!exp || exp.mode !== 'grid') return fail('NO_EXPEDITION', '当前没有网格探索');
+            if (exp.pendingNodeId || exp.pendingEventId || exp.pendingSettlementKey) {
+                return fail('NODE_PENDING', '请先完成当前格子');
+            }
+            if (kind === 'prepare') {
+                // 整备只打开队伍/装备面板，不改变战斗与远征状态；表述为只读确认。
+                return ok({ kind, message: '可查看队伍、调整装备；已发生的战斗不受影响' });
+            }
+            const next = clone<GameState>(current);
+            const target = next.expedition!;
+            const camps = target.camps || 0;
+            if (camps >= gridCfg.maxCamps) return fail('CAMP_LIMIT', '本次远征扎营次数已用尽');
+
+            if (kind === 'cook') {
+                const ingredient = (target.carried || {}).ingredient || 0;
+                if (ingredient <= 0) return fail('INSUFFICIENT_RESOURCES', '没有食材可做成粮草');
+                const gained = ingredient * gridCfg.rationsPerIngredient;
+                target.carried = { ...target.carried, ingredient: 0 };
+                target.rations = (target.rations || 0) + gained;
+                target.load = loadOf(target.carried, gridCfg.gridItemWeights);
+                target.camps = camps + 1;
+                log(next, 'resource', `扎营用 ${ingredient} 食材做成 ${gained} 粮草`, { key: 'ingredient', delta: -ingredient });
+                return committed(next, { kind, message: `用 ${ingredient} 食材做成 ${gained} 粮草`, rations: target.rations, camps: target.camps });
+            }
+
+            if (kind === 'rest') {
+                let recovered = 0;
+                for (const uid of next.formation) {
+                    if (!uid) continue;
+                    const hero = next.heroes[uid];
+                    if (!hero || (hero.injured || 0) <= 0) continue;
+                    hero.injured = (hero.injured || 0) - 1;
+                    recovered += 1;
+                }
+                if (recovered === 0) return ok({ kind, message: '全队无需休整，未消耗扎营次数', recovered: 0 });
+                target.camps = camps + 1;
+                target.restCount = (target.restCount || 0) + 1;
+                log(next, 'resource', `扎营休整，${recovered} 人恢复 1 层重伤`, { reason: 'rest' });
+                return committed(next, { kind, message: `${recovered} 人各恢复 1 层重伤`, camps: target.camps, recovered });
+            }
+
+            // scout：揭示当前视野外一圈格子，只给地形信息，不触发事件与战斗。
+            const map = byId(config.maps, exp.mapId)!;
+            const runtime = buildGrid(map, exp.seed);
+            const visible = new Set(target.visible || []);
+            const scouted = new Set(target.scoutedCells || []);
+            const center = target.pos!;
+            let revealed = 0;
+            for (let dy = -gridCfg.visionRadius - 1; dy <= gridCfg.visionRadius + 1; dy += 1) {
+                for (let dx = -gridCfg.visionRadius - 1; dx <= gridCfg.visionRadius + 1; dx += 1) {
+                    const key = cellKey(center.x + dx, center.y + dy);
+                    if (!runtime.has(key) || visible.has(key)) continue;
+                    visible.add(key);
+                    scouted.add(key);
+                    revealed += 1;
+                }
+            }
+            if (revealed === 0) return ok({ kind, message: '附近没有可侦察的新区域', revealed: 0 });
+            target.visible = Array.from(visible);
+            target.scoutedCells = Array.from(scouted);
+            target.camps = camps + 1;
+            log(next, 'resource', `扎营侦察，揭示 ${revealed} 格`, { reason: 'scout' });
+            return committed(next, { kind, message: `揭示 ${revealed} 格地形`, camps: target.camps, revealed });
         },
 
         useScroll() {
@@ -792,11 +1381,44 @@ export function createSession(deps: SessionDeps): GameSession {
             const map = byId(config.maps, exp.mapId)!;
             const runtime = buildGrid(map, exp.seed);
             const visible = new Set(exp.visible || []);
+            const visited = new Set(exp.visited || []);
+            const taken = new Set(exp.takenCells || []);
+            const cleared = new Set(exp.clearedCells || []);
+            const party = partyStatsFrom(current);
+            const openable = new Set(openableKeys(exp, runtime, party));
+            const currentKey = exp.pos ? cellKey(exp.pos.x, exp.pos.y) : '';
             const cells: GridView['cells'] = [];
-            for (const key of visible) {
-                const cell = runtime.get(key);
-                if (!cell) continue;
-                cells.push({ x: cell.x, y: cell.y, type: cell.type, ...(cell.nodeId ? { nodeId: cell.nodeId } : {}) });
+            const cellStates: GridCellView[] = [];
+            // 注意：Cocos 转译器会把 [...Set] 变成 [].concat(Set)，得到 Set 对象而非键。
+            // 这里显式循环添加，保证 web/微信包与 vitest 的领域行为一致。
+            const known = new Set<string>();
+            for (const key of visible) known.add(key);
+            for (const key of visited) known.add(key);
+            for (const key of exp.scoutedCells || []) known.add(key);
+            for (const [key, cell] of runtime) {
+                if (!known.has(key)) continue;
+                const state: GridCellView['state'] = key === currentKey ? 'current'
+                    : openable.has(key) ? 'openable'
+                        : visible.has(key) ? 'visible'
+                            : 'memory';
+                const view: GridCellView = {
+                    x: cell.x, y: cell.y, type: cell.type, state,
+                    taken: taken.has(key), cleared: cleared.has(key),
+                    label: cellLabel(cell, taken.has(key), cleared.has(key)),
+                };
+                if (cell.nodeId) view.nodeId = cell.nodeId;
+                if (cell.type === 'gate' && cell.gate) {
+                    const statKey = gridCfg.gateStatMap[cell.gate.stat];
+                    view.gate = {
+                        stat: cell.gate.stat,
+                        required: cell.gate.required,
+                        current: statKey === 'spd' ? party.dex : statKey === 'int' ? party.int : party.str,
+                    };
+                }
+                cellStates.push(view);
+                if (visible.has(key)) {
+                    cells.push({ x: cell.x, y: cell.y, type: cell.type, ...(cell.nodeId ? { nodeId: cell.nodeId } : {}) });
+                }
             }
             return {
                 pos: exp.pos!,
@@ -811,6 +1433,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 visited: exp.visited || [],
                 visible: exp.visible || [],
                 cells,
+                cellStates,
+                openable: Array.from(openable),
+                objective: objectiveOf(current, map, runtime, exp),
             };
         },
 
@@ -875,6 +1500,7 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         serializeGridLog() { return serializeGridLog(current.gridLog); },
+        serializeGridLogReport() { return serializeGridLogReport(current.gridLog); },
 
         nodeBattle() { return buildNodeBattle(current, config); },
         settleBattle(settlementKey, summary, timeline) {
@@ -950,6 +1576,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     target.carried = carried;
                     target.load = load;
                     addUnique(next.knownBlueprintIds, gridCell ? gridCell.blueprintIds : node.blueprintIds);
+                    grantUnique(next, gridCell ? gridCell.uniqueItemId : undefined);
                     grantExp(next, gridCell ? gridCell.exp : node.exp);
                 } else {
                     completeNodeRewards(next, node);
@@ -997,6 +1624,7 @@ export function createSession(deps: SessionDeps): GameSession {
         forge(blueprintId) {
             const row = byId(config.equipment, blueprintId);
             if (!row) return fail('UNKNOWN_ID', '蓝图不存在');
+            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可打造，只能按固定来源获得');
             if (current.knownBlueprintIds.indexOf(blueprintId) < 0) return fail('BLUEPRINT_LOCKED', '蓝图尚未解锁');
             if (!current.maps[row.sourceMapId]?.firstCleared) return fail('SOURCE_MAP_LOCKED', '来源地图尚未首通');
             const workshop = config.buildings.find((b) => b.id === 'workshop')!;
@@ -1007,7 +1635,8 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             spend(next.resources, row.forgeCost);
             const uid = `item:${next.nextItemSeq++}`;
-            next.items[uid] = { uid, blueprintId, enhanceLevel: 0 };
+            // v4：新装备固定种子生成两条合法词条并落档，读档不重 roll。
+            next.items[uid] = { uid, blueprintId, enhanceLevel: 0, affixes: rollAffixes(uid, row.slot), createdSeq: next.nextItemSeq - 1 };
             return committed(next, next.items[uid]);
         },
         enhanceEquipment(itemUid) {
@@ -1015,6 +1644,7 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!item) return fail('UNKNOWN_ID', '装备不存在');
             if (item.enhanceLevel >= config.balance.maxEnhanceLevel) return fail('MAX_LEVEL', '装备已满强化');
             const row = byId(config.equipment, item.blueprintId)!;
+            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可强化');
             const cost = multiplyBag(row.enhanceBaseCost, item.enhanceLevel + 1);
             const short = insufficient(cost);
             if (short) return short;
@@ -1030,11 +1660,94 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('ITEM_EQUIPPED', '请先卸下装备');
             }
             const row = byId(config.equipment, item.blueprintId)!;
+            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可分解');
             const next = clone<GameState>(current);
             delete next.items[itemUid];
             const gained = grant(next.resources, row.decomposeReward, resourceCapacities(next, config));
             return committed(next, gained);
         },
+
+        // ---- v4 装备：重铸、锁定、批量分解、套装预览 ----
+        setItemLocked(itemUid, locked) {
+            if (!current.items[itemUid]) return fail('UNKNOWN_ID', '装备不存在');
+            if (typeof locked !== 'boolean') return fail('INVALID_ARGUMENT', '锁定标记非法');
+            const next = clone<GameState>(current);
+            next.items[itemUid].locked = locked;
+            return committed(next, next.items[itemUid]);
+        },
+
+        reforgeAffix(itemUid, lockedAffixIndex) {
+            const item = current.items[itemUid];
+            if (!item) return fail('UNKNOWN_ID', '装备不存在');
+            const affixes = item.affixes ?? [];
+            if (affixes.length === 0) return fail('INVALID_STATE', '旧装备无词条，不能重铸');
+            if (!Number.isInteger(lockedAffixIndex) || lockedAffixIndex < 0 || lockedAffixIndex >= affixes.length) {
+                return fail('INVALID_ARGUMENT', '锁定词条下标越界');
+            }
+            const row = byId(config.equipment, item.blueprintId)!;
+            const cost: ResourceBag = { silver: 40 + row.quality * 20, iron: 3 + row.quality * 2 };
+            const short = insufficient(cost);
+            if (short) return short;
+            const next = clone<GameState>(current);
+            spend(next.resources, cost);
+            const target = next.items[itemUid];
+            const before = (target.affixes ?? []).slice();
+            const after = before.slice();
+            const seed = hash32(`${current.saveId}:reforge:${itemUid}:${current.nextItemSeq}:${now()}`);
+            const changedIdx = lockedAffixIndex === 0 ? 1 : 0;
+            const stats: Array<'hp' | 'atk' | 'def' | 'spd'> = ['hp', 'atk', 'def', 'spd'];
+            const stat = stats[(seed >>> 4) % stats.length];
+            const base = row.slot === 'weapon' ? 12 : row.slot === 'armor' ? 24 : 8;
+            after[changedIdx] = { stat, value: base + (seed >>> 12) % 12 };
+            target.affixes = after;
+            const r = committed(next, { item: target, before, after, cost });
+            return r;
+        },
+
+        decomposeItems(itemUids) {
+            if (!Array.isArray(itemUids) || itemUids.length === 0) return fail('INVALID_ARGUMENT', '请选择要分解的装备');
+            const skipped: Array<{ uid: string; reason: string }> = [];
+            const decomposed: string[] = [];
+            const total: ResourceBag = {};
+            for (const uid of itemUids) {
+                const reason = itemProtection(uid);
+                if (reason) { skipped.push({ uid, reason }); continue; }
+                const row = byId(config.equipment, current.items[uid].blueprintId)!;
+                for (const [key, value] of Object.entries(row.decomposeReward)) {
+                    total[key as keyof ResourceBag] = (total[key as keyof ResourceBag] ?? 0) + value;
+                }
+                decomposed.push(uid);
+            }
+            // 全部被保护时仍返回成功+skipped，让界面逐条说明原因，而不是一句“失败”。
+            const next = clone<GameState>(current);
+            for (const uid of decomposed) delete next.items[uid];
+            const gained = grant(next.resources, total, resourceCapacities(next, config));
+            const r = committed(next, { gained, decomposed, skipped });
+            return r;
+        },
+
+        getSetBonus(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero) return [];
+            const counts: Record<string, number> = {};
+            const names: Record<string, string> = {};
+            for (const slot of ARMOR_SLOTS) {
+                const uid = hero.equipment[slot];
+                if (!uid) continue;
+                const item = current.items[uid];
+                if (!item) continue;
+                const row = config.equipment.find((e) => e.id === item.blueprintId);
+                if (!row?.setId) continue;
+                counts[row.setId] = (counts[row.setId] ?? 0) + 1;
+                names[row.setId] = row.setId;
+            }
+            return Object.entries(counts).map(([setId, pieces]) => ({
+                setId, name: names[setId], pieces,
+                active: pieces >= 4 ? 4 : pieces >= 2 ? 2 : 0,
+                bonus: pieces >= 4 ? '四件套：核心机制强化' : pieces >= 2 ? '二件套：基础属性提升' : '未激活',
+            }));
+        },
+
         promoteHero(heroUid) {
             const view = promotionCost(heroUid);
             if (!view.ok) return view;
@@ -1047,11 +1760,81 @@ export function createSession(deps: SessionDeps): GameSession {
             return committed(next, next.heroes[heroUid]);
         },
         setSetting(key, value) {
-            if (['bgm', 'sfx'].indexOf(key) < 0 || typeof value !== 'boolean') return fail('INVALID_ARGUMENT', '设置项非法');
-            if (current.settings[key] === value) return ok(value);
+            const booleanKeys = ['bgm', 'sfx', 'damageNumbers', 'shake', 'reduceMotion', 'largeFont',
+                'colorAssist', 'pauseOnTarget', 'confirmNormalEnhance'];
+            if (booleanKeys.indexOf(key) < 0 || typeof value !== 'boolean') return fail('INVALID_ARGUMENT', '设置项非法');
+            if ((current.settings as unknown as Record<string, unknown>)[key] === value) return ok(value);
             const next = clone<GameState>(current);
-            next.settings[key] = value;
+            (next.settings as unknown as Record<string, unknown>)[key] = value;
             return committed(next, value);
+        },
+
+        setNumericSetting(key, value) {
+            const limits: Record<string, [number, number]> = {
+                bgmVolume: [0, 100], sfxVolume: [0, 100], mapSpeed: [1, 4], defaultBattleSpeed: [1, 4],
+            };
+            const range = limits[key];
+            if (!range || !Number.isFinite(value) || value < range[0] || value > range[1]) {
+                return fail('INVALID_ARGUMENT', '设置值超出范围');
+            }
+            if (key === 'defaultBattleSpeed' && value !== 1 && value !== 2 && value !== 4) {
+                return fail('INVALID_ARGUMENT', '战斗倍速只能是 1 / 2 / 4');
+            }
+            const next = clone<GameState>(current);
+            (next.settings as unknown as Record<string, unknown>)[key] = value;
+            return committed(next, value);
+        },
+
+        assignManorWorkers(allocations) {
+            if (!allocations || typeof allocations !== 'object' || Array.isArray(allocations)) {
+                return fail('INVALID_ARGUMENT', '分配参数非法');
+            }
+            const level = current.buildings.manor || 1;
+            const maxWorkers = Math.min(4, 2 + (level >= 3 ? 1 : 0) + (level >= 5 ? 1 : 0));
+            let total = 0;
+            for (const [line, count] of Object.entries(allocations)) {
+                if (!Number.isInteger(count) || count < 0) return fail('INVALID_ARGUMENT', `${line} 工人数非法`);
+                total += count;
+            }
+            if (total > maxWorkers) return fail('TOO_MANY_WORKERS', `工人不足：最多 ${maxWorkers} 名`, { workers: total - maxWorkers });
+            // 先按旧分配结算到变更时点，再原子保存新分配，防止反复切换重复领取。
+            const settled = this.collectProduction();
+            if (!settled.ok) return fail(settled.code, settled.message, settled.missing);
+            const fresh = clone<GameState>(current);
+            fresh.manor = { workers: { ...allocations }, changedAt: now() };
+            const committedResult = committed(fresh, { workers: fresh.manor.workers, gained: settled.value.gained });
+            return committedResult;
+        },
+
+        completeQuest(questId) {
+            if (typeof questId !== 'string' || !questId) return fail('INVALID_ARGUMENT', '任务 ID 非法');
+            if (current.quests.completed.indexOf(questId) >= 0) return ok(false);
+            const next = clone<GameState>(current);
+            next.quests.completed.push(questId);
+            const r = committed(next, true);
+            return r;
+        },
+
+        claimQuest(questId) {
+            if (current.quests.completed.indexOf(questId) < 0) return fail('QUEST_INCOMPLETE', '任务尚未完成');
+            if (current.quests.claimed.indexOf(questId) >= 0) return fail('ALREADY_CLAIMED', '奖励已领取');
+            // 一次性任务固定奖励：银两 100 + 精铁 10，可补领但不重复。
+            const reward: ResourceBag = { silver: 100, iron: 10 };
+            const next = clone<GameState>(current);
+            next.quests.claimed.push(questId);
+            const gained = grant(next.resources, reward, resourceCapacities(next, config));
+            return committed(next, { id: questId, reward: gained });
+        },
+
+        discoverCollection(kind, entryId) {
+            if (['hero', 'skill', 'equipment', 'enemy', 'map'].indexOf(kind) < 0 || typeof entryId !== 'string') {
+                return fail('INVALID_ARGUMENT', '图鉴条目非法');
+            }
+            const key = `${kind}:${entryId}`;
+            if (current.collection.discovered.indexOf(key) >= 0) return ok(false);
+            const next = clone<GameState>(current);
+            next.collection.discovered.push(key);
+            return committed(next, true);
         },
         costOf(kind, id) {
             if (kind === 'building') {

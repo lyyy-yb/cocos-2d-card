@@ -311,8 +311,8 @@ describe('sg1c-3 恢复路径与长序列', () => {
         }
         expect(config.maps.every((m) => session.state.maps[m.id].firstCleared)).toBe(true);
         expect(session.state.buildings.workshop).toBeGreaterThanOrEqual(2);
-        expect(sgcitySaveSchema.saveVersion).toBe(3);
-        // 迁移表只能追加，不能删改已有步长：v1→v2 补生产零头，v2→v3 补草药与重伤。
-        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual(['1', '2']);
+        expect(sgcitySaveSchema.saveVersion).toBe(4);
+        // 迁移表只能追加，不能删改已有步长：v1→v2 补零头，v2→v3 补草药与重伤，v3→v4 补三编队与全量契约。
+        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual(['1', '2', '3']);
     });
 });

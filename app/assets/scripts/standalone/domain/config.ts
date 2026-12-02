@@ -10,7 +10,8 @@ export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint' | 'he
 export type ResourceBag = Partial<Record<ResourceId, number>>;
 /** 远征携带包：城池资源 + 食材（ingredient 只在探索内存在，跨不出 carried）。 */
 export type CarriedBag = Partial<Record<ResourceId | 'ingredient', number>>;
-export type EquipmentSlot = 'weapon' | 'armor' | 'seal';
+/** v4 七槽：武器、头盔、防具、绑腿、战靴、战马、奇物。 */
+export type EquipmentSlot = 'weapon' | 'helmet' | 'armor' | 'leggings' | 'boots' | 'mount' | 'trinket';
 
 export interface DomainStats {
     hp: number;
@@ -24,9 +25,14 @@ export interface DomainHero {
     name: string;
     artId: string;
     classId: string;
+    camp?: string;
     acquire: 'initial' | 'tavern';
     requiredTavernLevel: number;
     recruitCost: ResourceBag;
+    /** v4：固定资质 1 三流 / 2 二流 / 3 一流 / 4 绝世 / 5 封神；缺省按三流兜底。 */
+    aptitudeTier?: 1 | 2 | 3 | 4 | 5;
+    /** v4：绝世/封神招募的额外精髓费用；缺省按资质档位派生。 */
+    essenceCost?: number;
     base: DomainStats;
     growth: DomainStats;
     basicSkillId: string;
@@ -87,6 +93,8 @@ export interface DomainGridCell {
     blueprintIds: string[];
     eventId?: string;
     revealsAs?: GridCellType;
+    /** M4：固定唯一奇物来源格。 */
+    uniqueItemId?: string;
     exp: number;
 }
 
@@ -109,8 +117,18 @@ export interface GridLoot {
     exp: number;
 }
 
+/** M4 地图目标与机制说明；缺省时由 session 按 Boss/任务格派生。 */
+export interface DomainMapObjective {
+    main: { text: string; hint: string; kind: 'boss' | 'quest' | 'reach'; target?: string };
+    full: { text: string };
+    mechanic?: { name: string; text: string };
+}
+
 export interface DomainMap {
     id: string;
+    /** 地图展示名与推荐战力，UI 直接读取。 */
+    name: string;
+    recommendedPower: number;
     order: number;
     /** 推荐等级由表给出，测量脚本与界面共用同一口径。 */
     recommendedLevel: number;
@@ -120,24 +138,34 @@ export interface DomainMap {
     nodes: DomainMapNode[];
     /** 网格布局；缺省表示该图仍走线性节点，兼容 sg4c 之前的表。 */
     grid?: DomainGrid;
+    /** M4：主目标/全探索/机制文案；缺省时按 Boss 与任务格派生。 */
+    objective?: DomainMapObjective;
 }
 
 export interface DomainEventOption {
     id: string;
+    /** 选项展示文案，UI 直接读取。 */
+    label: string;
     cost: ResourceBag;
     reward: ResourceBag;
     blueprintIds: string[];
     exp: number;
+    /** M4：事件选项固定产出的唯一奇物 id。 */
+    uniqueItemId?: string;
 }
 
 export interface DomainEvent {
     id: string;
     mapId: string;
+    /** 事件标题与正文，UI 直接读取。 */
+    title: string;
+    text: string;
     options: DomainEventOption[];
 }
 
 export interface DomainEquipment {
     id: string;
+    name: string;
     slot: EquipmentSlot;
     quality: number;
     stats: DomainStats;
@@ -145,6 +173,14 @@ export interface DomainEquipment {
     forgeCost: ResourceBag;
     enhanceBaseCost: ResourceBag;
     decomposeReward: ResourceBag;
+    /** v4：四件防具套装 id；同武将 2/4 件累计。 */
+    setId?: string;
+    /** v4：唯一装备的永久 id（奇物/彩色专属），不参与分解与套装。 */
+    equipmentId?: string;
+    /** v4：固定解锁条件 id；留空表示普通打造即可。 */
+    unlockId?: string;
+    /** M4：奇物无品质（0）、不可打造/强化/分解，全档唯一。 */
+    unique?: boolean;
 }
 
 export interface DomainEnemy {

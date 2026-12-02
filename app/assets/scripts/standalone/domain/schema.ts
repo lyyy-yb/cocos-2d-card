@@ -61,13 +61,66 @@ function migrate2to3(raw: unknown): unknown {
 }
 
 /**
+ * v3 → v4（全量契约）：
+ * - 原 formation 复制为主队，另外两套创建为空方案；
+ * - v4 字段先在此给出结构性默认值，人物资质、装备词条、酒馆候选等内容相关补齐
+ *   由 createSession 的 reconcileState(config) 完成（此处不依赖配置表）。
+ * - 旧 promotion 不冒充新转职阶，等级/经验/装备/重伤/战术全部保留。
+ */
+function migrate3to4(raw: unknown): unknown {
+    if (!isRecord(raw)) return raw;
+    const next: Record<string, unknown> = { ...raw };
+    const formation = Array.isArray(raw.formation) ? raw.formation.slice() : [];
+    const size = 4;
+    while (formation.length < size) formation.push(null);
+    const squads = [{
+        id: 'squad-1', name: '主队',
+        slots: formation, tactics: {}, expectedEquipment: {}, autoMode: {},
+    }, {
+        id: 'squad-2', name: '编队 2',
+        slots: new Array(size).fill(null), tactics: {}, expectedEquipment: {}, autoMode: {},
+    }, {
+        id: 'squad-3', name: '编队 3',
+        slots: new Array(size).fill(null), tactics: {}, expectedEquipment: {}, autoMode: {},
+    }];
+    next.formation = formation;
+    next.squads = squads;
+    next.activeSquadId = 'squad-1';
+    next.essence = Number.isInteger(raw.essence) ? raw.essence : 0;
+    next.essenceLedger = Array.isArray(raw.essenceLedger) ? raw.essenceLedger : [];
+    next.nextEssenceSeq = 1;
+    next.tavern = {
+        candidates: [], groupNo: 0, manualRefreshCount: 0, lastAutoRefreshDate: '',
+        pityCount: 0, rngState: 0, recruitedCandidateIds: [],
+    };
+    next.workshop = { forgeExp: 0, proficiencyLevel: 1, totalForged: 0, rngState: 0 };
+    next.manor = { workers: {}, changedAt: Number.isInteger(raw.updatedAt) ? raw.updatedAt : 0 };
+    next.tower = {
+        maxUnlocked: 0, maxCleared: 0, floors: {}, floorRun: null, layoutVersion: 1,
+        lastFailedFloor: null, resumeFloor: 1, sweepCursor: null,
+    };
+    next.quests = { completed: [], claimed: [] };
+    next.collection = { discovered: [], claimed: [] };
+    next.ownedUniqueEquipment = [];
+    next.signatureUnlocks = [];
+    next.settings = {
+        bgm: true, sfx: true, bgmVolume: 80, sfxVolume: 90, mapSpeed: 1,
+        defaultBattleSpeed: 1, damageNumbers: true, shake: true, reduceMotion: false,
+        largeFont: false, colorAssist: false, pauseOnTarget: true,
+        confirmNormalEnhance: true, resettableGuide: true,
+        ...(isRecord(raw.settings) ? raw.settings : {}),
+    };
+    return { ...next, saveVersion: 4 };
+}
+
+/**
  * 只校验结构、不依赖配置表的存档描述。单测与不依赖内容的场景用。
  * 迁移表按版本逐级执行；发过版本之后只能追加，不能删改已有步长。
  */
 export const sgcitySaveSchema: SaveSchema<GameState> = {
     saveVersion: SAVE_VERSION,
     validate: validateGameState,
-    migrate: { 1: migrate1to2, 2: migrate2to3 } as Record<number, (state: unknown) => unknown>,
+    migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4 } as Record<number, (state: unknown) => unknown>,
 };
 
 /**
@@ -79,6 +132,6 @@ export function createSgcitySaveSchema(config: DomainConfig): SaveSchema<GameSta
     return {
         saveVersion: SAVE_VERSION,
         validate: (raw): raw is GameState => validateGameState(raw) && validateStateReferences(raw, config) === null,
-        migrate: { 1: migrate1to2, 2: migrate2to3 } as Record<number, (state: unknown) => unknown>,
+        migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4 } as Record<number, (state: unknown) => unknown>,
     };
 }

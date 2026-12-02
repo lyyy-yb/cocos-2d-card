@@ -1,4 +1,4 @@
-import { Node, UITransform, view } from 'cc';
+import { Label, Node, UITransform, view } from 'cc';
 import { UIBase } from '../../ui/framework/UIBase';
 import { button, label, make, Palette, rect } from '../../ui/Ui';
 import { Color } from 'cc';
@@ -32,6 +32,8 @@ export interface FullPage {
     titleBar: Node;
     /** 返回按钮节点。 */
     backButton: Node;
+    /** 标题文字节点（全屏页面需要连同标题栏一起隐藏）。 */
+    titleLabel: Node;
 }
 
 /**
@@ -63,6 +65,11 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
     content.setPosition(0, -100);
     const titleBar = rect(view.root, 750, 56, Palette.panel, 0, 545, 'title-bg');
     const backButton = button(view.root, '‹ 返回', 150, 44, -280, 545, onBack, Palette.panelLight, 26);
-    label(view.root, title, 34, Palette.gold, 0, 545);
-    return { content, width: w - 60, background, titleBar, backButton };
+    const titleLabel = make('page-title', view.root, 0, 0, 0, 545);
+    const titleComp = titleLabel.addComponent(Label);
+    titleComp.string = title;
+    titleComp.fontSize = 34;
+    titleComp.lineHeight = 40;
+    titleComp.color = Palette.gold;
+    return { content, width: w - 60, background, titleBar, backButton, titleLabel };
 }

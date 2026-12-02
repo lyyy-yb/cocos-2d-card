@@ -32,6 +32,18 @@ export const CampColor: Record<string, Color> = {
     DEMON: new Color(110, 58, 150, 255),
 };
 
+/**
+ * 五档资质边框色（下标 = tier-1）：三流灰、二流青绿、一流蓝、绝世紫、封神金。
+ * 卡片用边框区分资质，文字介绍移到详情页，手机窄屏一眼可辨且不挤占文本宽度。
+ */
+export const AptitudeColor: Color[] = [
+    new Color(150, 156, 168, 255),
+    new Color(96, 196, 112, 255),
+    new Color(78, 148, 226, 255),
+    new Color(168, 104, 220, 255),
+    new Color(238, 190, 88, 255),
+];
+
 export function make(name: string, parent?: Node, w = 0, h = 0, x = 0, y = 0): Node {
     const n = new Node(name);
     n.layer = Layers.Enum.UI_2D;
@@ -73,6 +85,38 @@ export function label(parent: Node, text: string, size = 28, color = Palette.tex
     l.lineHeight = size + 6;
     l.color = color;
     return l;
+}
+
+/**
+ * 左对齐文本：给定宽度与左边界 x，文字从 x 向右排布，超出宽度自动缩字号。
+ * 修复手机窄屏用负坐标模拟左对齐导致长文本溢出屏幕被裁切的问题。
+ */
+export function labelLeft(parent: Node, text: string, width: number, size: number, color: Color,
+                          x: number, y: number): Label {
+    // 高度必须给到行高：SHRINK 会把文字缩放到 contentSize 内，高度为 0 时字被缩到不可见。
+    const lineH = size + 8;
+    const n = make('label-left', parent, width, lineH, x + width / 2, y);
+    const l = n.addComponent(Label);
+    l.string = text;
+    l.fontSize = size;
+    l.lineHeight = size + 6;
+    l.color = color;
+    l.horizontalAlign = Label.HorizontalAlign.LEFT;
+    l.verticalAlign = Label.VerticalAlign.CENTER;
+    l.overflow = Label.Overflow.SHRINK;
+    return l;
+}
+
+/** 描边框：给卡片按资质上色，线宽可控，色块底仍保留。 */
+export function outline(parent: Node, w: number, h: number, color: Color, lineWidth = 4,
+                        x = 0, y = 0, name = 'outline'): Node {
+    const n = make(name, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.lineWidth = lineWidth;
+    g.strokeColor = color;
+    g.rect(-w / 2, -h / 2, w, h);
+    g.stroke();
+    return n;
 }
 
 /** 色块按钮。点击用 TOUCH_END，避免拖动列表时误触发 TOUCH_START。 */

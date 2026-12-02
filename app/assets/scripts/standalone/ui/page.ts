@@ -75,6 +75,23 @@ export abstract class SgPage extends UIBase {
         return this.content!;
     }
 
+    /** 全屏页面（如网格探索）隐藏标题栏/返回/标题，让内容铺满整屏。 */
+    protected hideChrome(): void {
+        if (!this.page) return;
+        this.page.titleBar.active = false;
+        this.page.backButton.active = false;
+        this.page.titleLabel.active = false;
+        this.page.background.active = true;
+    }
+
+    /** 需要标题栏时恢复（同一页面在地图选择与网格之间切换）。 */
+    protected showChrome(): void {
+        if (!this.page) return;
+        this.page.titleBar.active = true;
+        this.page.backButton.active = true;
+        this.page.titleLabel.active = true;
+    }
+
     /** 给一个刚建的色块节点叠素材（失败保留色块）。 */
     protected skinNode(node: Node | null, name: string): void {
         this.skin.onto(node, name);

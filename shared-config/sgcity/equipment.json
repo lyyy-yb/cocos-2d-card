@@ -1,11 +1,574 @@
 [
-  {"id":"eq-01-wp","name":"环首刀","slot":"weapon","quality":1,"stats":{"hp":0,"atk":28,"def":0,"spd":0},"sourceMapId":"map-01","forgeCost":{"silver":100,"iron":18},"enhanceBaseCost":{"silver":35,"iron":5},"decomposeReward":{"iron":6}},
-  {"id":"eq-01-ar","name":"皮甲","slot":"armor","quality":1,"stats":{"hp":180,"atk":0,"def":10,"spd":0},"sourceMapId":"map-01","forgeCost":{"silver":100,"iron":18},"enhanceBaseCost":{"silver":35,"iron":5},"decomposeReward":{"iron":6}},
-  {"id":"eq-01-se","name":"行军印","slot":"seal","quality":1,"stats":{"hp":60,"atk":0,"def":0,"spd":8},"sourceMapId":"map-01","forgeCost":{"silver":120,"iron":14,"blueprint":1},"enhanceBaseCost":{"silver":40,"iron":5},"decomposeReward":{"iron":5}},
-  {"id":"eq-02-wp","name":"镔铁长枪","slot":"weapon","quality":2,"stats":{"hp":0,"atk":52,"def":0,"spd":3},"sourceMapId":"map-02","forgeCost":{"silver":240,"iron":42,"blueprint":1},"enhanceBaseCost":{"silver":70,"iron":10},"decomposeReward":{"iron":15}},
-  {"id":"eq-02-ar","name":"玄铁札甲","slot":"armor","quality":2,"stats":{"hp":340,"atk":0,"def":22,"spd":0},"sourceMapId":"map-02","forgeCost":{"silver":240,"iron":42,"blueprint":1},"enhanceBaseCost":{"silver":70,"iron":10},"decomposeReward":{"iron":15}},
-  {"id":"eq-02-se","name":"破阵军印","slot":"seal","quality":2,"stats":{"hp":100,"atk":12,"def":0,"spd":14},"sourceMapId":"map-02","forgeCost":{"silver":260,"iron":36,"blueprint":1},"enhanceBaseCost":{"silver":75,"iron":10},"decomposeReward":{"iron":13}},
-  {"id":"eq-03-wp","name":"赤羽神兵","slot":"weapon","quality":3,"stats":{"hp":0,"atk":86,"def":0,"spd":6},"sourceMapId":"map-03","forgeCost":{"silver":480,"iron":80,"blueprint":2},"enhanceBaseCost":{"silver":130,"iron":18},"decomposeReward":{"iron":28}},
-  {"id":"eq-03-ar","name":"赤壁明光铠","slot":"armor","quality":3,"stats":{"hp":560,"atk":0,"def":38,"spd":0},"sourceMapId":"map-03","forgeCost":{"silver":480,"iron":80,"blueprint":2},"enhanceBaseCost":{"silver":130,"iron":18},"decomposeReward":{"iron":28}},
-  {"id":"eq-03-se","name":"江东都督印","slot":"seal","quality":3,"stats":{"hp":180,"atk":24,"def":8,"spd":20},"sourceMapId":"map-03","forgeCost":{"silver":520,"iron":72,"blueprint":2},"enhanceBaseCost":{"silver":140,"iron":18},"decomposeReward":{"iron":26}}
+  {
+    "id": "eq-01-wp",
+    "name": "环首刀",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "eq-01-ar",
+    "name": "皮甲",
+    "slot": "armor",
+    "quality": 1,
+    "stats": {
+      "hp": 180,
+      "atk": 0,
+      "def": 10,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-01-se",
+    "name": "行军印",
+    "slot": "seal",
+    "quality": 1,
+    "stats": {
+      "hp": 60,
+      "atk": 0,
+      "def": 0,
+      "spd": 8
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 120,
+      "iron": 14,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 40,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 5
+    }
+  },
+  {
+    "id": "eq-02-wp",
+    "name": "镔铁长枪",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    }
+  },
+  {
+    "id": "eq-02-ar",
+    "name": "玄铁札甲",
+    "slot": "armor",
+    "quality": 2,
+    "stats": {
+      "hp": 340,
+      "atk": 0,
+      "def": 22,
+      "spd": 0
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-02-se",
+    "name": "破阵军印",
+    "slot": "seal",
+    "quality": 2,
+    "stats": {
+      "hp": 100,
+      "atk": 12,
+      "def": 0,
+      "spd": 14
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 260,
+      "iron": 36,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 75,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 13
+    }
+  },
+  {
+    "id": "eq-03-wp",
+    "name": "赤羽神兵",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    }
+  },
+  {
+    "id": "eq-03-ar",
+    "name": "赤壁明光铠",
+    "slot": "armor",
+    "quality": 3,
+    "stats": {
+      "hp": 560,
+      "atk": 0,
+      "def": 38,
+      "spd": 0
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-03-se",
+    "name": "江东都督印",
+    "slot": "seal",
+    "quality": 3,
+    "stats": {
+      "hp": 180,
+      "atk": 24,
+      "def": 8,
+      "spd": 20
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 520,
+      "iron": 72,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 140,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 26
+    }
+  },
+  {
+    "id": "eq-01-he",
+    "name": "玄铁兜鍪",
+    "slot": "helmet",
+    "quality": 1,
+    "stats": {
+      "hp": 90,
+      "atk": 0,
+      "def": 6,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-01-lg",
+    "name": "皮扎护腿",
+    "slot": "leggings",
+    "quality": 1,
+    "stats": {
+      "hp": 110,
+      "atk": 0,
+      "def": 5,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-01-bt",
+    "name": "踏云战靴",
+    "slot": "boots",
+    "quality": 1,
+    "stats": {
+      "hp": 60,
+      "atk": 0,
+      "def": 3,
+      "spd": 6
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "set-tianxia"
+  },
+  {
+    "id": "eq-01-mt",
+    "name": "乌骓马",
+    "slot": "mount",
+    "quality": 1,
+    "stats": {
+      "hp": 40,
+      "atk": 6,
+      "def": 0,
+      "spd": 10
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 140,
+      "iron": 20
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "uq-march-bag",
+    "name": "行军囊",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-march-bag",
+    "description": "行军粮袋，远征时携带的粮草不易洒失。"
+  },
+  {
+    "id": "uq-taiping-scroll",
+    "name": "太平要术",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-taiping-scroll",
+    "description": "张角传承的符箓，记载雷击蓄力的破法。"
+  },
+  {
+    "id": "uq-army-token",
+    "name": "军令符",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-army-token",
+    "description": "虎牢关令，可调遣关口守军。"
+  },
+  {
+    "id": "uq-qingnang-book",
+    "name": "青囊书",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-qingnang-book",
+    "description": "医者秘卷，扎营休整额外恢复一层重伤。"
+  },
+  {
+    "id": "uq-imperial-seal",
+    "name": "传国玉玺",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-imperial-seal",
+    "description": "洛阳密室所藏，王朝气运的象征。"
+  },
+  {
+    "id": "uq-mengde-book",
+    "name": "孟德新书",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-mengde-book",
+    "description": "曹操亲撰兵书，增益全军谋略。"
+  },
+  {
+    "id": "uq-sunzi-art",
+    "name": "孙子兵法",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-sunzi-art",
+    "description": "粮道全探索所得，削弱敌方援军护盾。"
+  },
+  {
+    "id": "uq-taiping-dao",
+    "name": "太平清领道",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-taiping-dao",
+    "description": "荆州阵门隐藏道藏。"
+  },
+  {
+    "id": "uq-24strategems",
+    "name": "兵法二十四篇",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-24strategems",
+    "description": "孔明所遗，八阵图的总纲。"
+  },
+  {
+    "id": "uq-dunjia-book",
+    "name": "遁甲天书",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-dunjia-book",
+    "description": "奇门遁甲之书，记载星位与传送规律。"
+  },
+  {
+    "id": "uq-vermilion-jade",
+    "name": "朱雀宝玉",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-vermilion-jade",
+    "description": "赤壁火船尽除后取得的南方灵玉。"
+  },
+  {
+    "id": "uq-white-tiger-jade",
+    "name": "白虎宝玉",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-white-tiger-jade",
+    "description": "南中毒林解泉全开后取得的西方灵玉。"
+  },
+  {
+    "id": "uq-liutao",
+    "name": "六韬三略",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-liutao",
+    "description": "五丈原星台终局所藏的兵家至典。"
+  }
 ]

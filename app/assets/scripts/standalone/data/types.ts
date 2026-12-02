@@ -2,7 +2,8 @@ import type { BattleEffectSpec } from '../contract/battle';
 
 export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint';
 export type ResourceCost = Partial<Record<ResourceId, number>>;
-export type EquipmentSlot = 'weapon' | 'armor' | 'seal';
+/** 七槽加旧档兼容的 seal（军印）；新内容只用七槽。 */
+export type EquipmentSlot = 'weapon' | 'helmet' | 'armor' | 'leggings' | 'boots' | 'mount' | 'trinket' | 'seal';
 
 export interface Stats {
     hp: number;
@@ -29,6 +30,10 @@ export interface HeroRow {
     acquire: 'initial' | 'tavern';
     requiredTavernLevel: number;
     recruitCost: ResourceCost;
+    /** v4：固定资质 1 三流 / 2 二流 / 3 一流 / 4 绝世 / 5 封神。 */
+    aptitudeTier?: 1 | 2 | 3 | 4 | 5;
+    /** v4：绝世/封神招募的额外精髓费用。 */
+    essenceCost?: number;
     base: Stats;
     growth: Stats;
     basicSkillId: string;
@@ -98,6 +103,8 @@ export interface GridCell {
     eventId?: string;
     /** hidden 格揭示后的真实类型；缺省为 empty。 */
     revealsAs?: GridCellType;
+    /** M4：固定唯一奇物的来源格（quality=0 / unique=true 的装备 id）；回城与读档不重复获得。 */
+    uniqueItemId?: string;
     exp?: number;
 }
 
@@ -125,6 +132,12 @@ export interface MapRow {
     nodes: MapNode[];
     /** 网格布局。sg4c 之前的表没有此字段，领域层据此判断走线性还是网格。 */
     grid?: GridMap;
+    /** M4：主目标/全探索文案与机制说明，缺省由 Boss 派生。 */
+    objective?: {
+        main: { text: string; hint: string; kind: 'boss' | 'quest' | 'reach'; target?: string };
+        full: { text: string };
+        mechanic?: { name: string; text: string };
+    };
 }
 
 export interface EventOption {
@@ -134,6 +147,8 @@ export interface EventOption {
     reward: ResourceCost;
     blueprintIds: string[];
     exp: number;
+    /** M4：事件选项固定产出的唯一奇物 id。 */
+    uniqueItemId?: string;
 }
 
 export interface EventRow {
@@ -149,12 +164,17 @@ export interface EquipmentRow {
     id: string;
     name: string;
     slot: EquipmentSlot;
+    /** 0 表示无品质（唯一奇物）；普通装备 1 白～5 彩。 */
     quality: number;
     stats: Stats;
     sourceMapId: string;
     forgeCost: ResourceCost;
     enhanceBaseCost: ResourceCost;
     decomposeReward: ResourceCost;
+    /** M4：唯一奇物，全档一件；不进随机池、不可分解、不可强化。 */
+    unique?: boolean;
+    /** M4：永久唯一索引 id；奇物与彩色专属共用。 */
+    equipmentId?: string;
 }
 
 export interface EnemyRow {
