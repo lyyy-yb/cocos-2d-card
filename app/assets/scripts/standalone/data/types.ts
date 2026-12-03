@@ -192,7 +192,7 @@ export interface EquipmentRow {
     id: string;
     name: string;
     slot: EquipmentSlot;
-    /** 0 表示无品质（唯一奇物）；普通装备 1 白～5 彩。 */
+    /** 0 表示无品质（唯一奇物）；普通装备 1 白 2 蓝 3 紫 4 橙 5 红 6 彩。 */
     quality: number;
     stats: Stats;
     sourceMapId: string;
@@ -203,6 +203,12 @@ export interface EquipmentRow {
     unique?: boolean;
     /** M4：永久唯一索引 id；奇物与彩色专属共用。 */
     equipmentId?: string;
+    /** v5：彩色专属装备绑定的武将 id（绝世/封神的绑定武器与战马）。 */
+    ownerHeroId?: string;
+    /** v5：彩色专属的解锁条件：转职阶数与工坊等级（总表 §6.1）。 */
+    unlockCondition?: { professionRank?: number; workshopLevel?: number; signatureUnlockId?: string };
+    /** 固定特性/说明文案（彩色专属的绑定武将与特性类型写在这里）。 */
+    description?: string;
 }
 
 export interface EnemyRow {

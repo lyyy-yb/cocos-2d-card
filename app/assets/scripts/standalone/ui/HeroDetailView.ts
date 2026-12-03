@@ -3,11 +3,13 @@ import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, label, Palette, rect } from '../../ui/Ui';
 import { campName, classNameOf } from './components';
+import { AssetRepo, attachSprite } from '../../core/AssetRepo';
 import type { HeroDetailPageParams } from '../contract/routes';
 import {
     aptitudeColor,
     emptyState,
     equipmentCard,
+    equipmentQualityColor,
     equipmentQualityName,
     heroCardModel,
     setRow,
@@ -46,12 +48,22 @@ export class HeroDetailView extends SgPage {
             uid: detail.uid, heroId: detail.heroId, level: detail.level, exp: detail.exp, promotion: 0,
             equipment: {}, aptitudeTier: detail.aptitudeTier, injured: detail.injured,
         }, { onField: detail.squadUsage.length > 0 });
-        rect(content, 690, 150, Palette.panelLight, 0, y);
-        label(content, `${detail.name}`, 36, Palette.gold, -280, y + 40);
+        rect(content, 690, 210, Palette.panelLight, 0, y);
+        const heroCard = rect(content, 160, 190, Palette.panel, -250, y, 'hero-art');
+        const artId = heroRow?.artId;
+        if (artId) {
+            // assetKey 传武将 id（H126）：包内资源按 id 目录存放。
+            void new AssetRepo().roleCardFrame(artId, heroRow?.id).then((frame) => {
+                if (heroCard.isValid && frame) attachSprite(heroCard, frame, 150, 180, 'hero-card-art');
+            });
+        }
+        label(content, `${detail.name}`, 36, Palette.gold, -110, y + 56);
         label(content, `Lv.${detail.level} · 资质·${detail.aptitudeName}`, 26,
-            aptitudeColor(detail.aptitudeTier), -280, y - 4);
-        label(content, `${classNameOf(detail.classId)} · 经验 ${detail.exp} · 战力 ${card.power}`, 22, Palette.dim, -280, y - 44);
-        y -= 190;
+            aptitudeColor(detail.aptitudeTier), -110, y + 10);
+        label(content, `${classNameOf(detail.classId)} · ${campName(heroRow?.camp ?? '')} · 战力 ${card.power}`,
+            22, Palette.dim, -110, y - 30);
+        label(content, `经验 ${detail.exp}`, 19, Palette.dim, -110, y - 68);
+        y -= 250;
 
         // 属性：完整四项战斗读数。
         label(content, '基础属性（含装备与进阶）', 26, Palette.gold, -280, y);
@@ -81,6 +93,45 @@ export class HeroDetailView extends SgPage {
         label(content, '30 级选双分支，60/90 级沿该分支进阶；选前可在转职页比较两分支技能。',
             20, Palette.dim, -320, y - 20);
         y -= 130;
+
+        // 专属装备（彩色）：只有绝世/封神有；一流及以下不显示这一段（总表 §6.1）。
+        const colorGears = config.equipment.filter((e) => e.quality >= 6 && e.ownerHeroId === detail.heroId);
+        if (colorGears.length > 0) {
+            const state = this.params.session.state;
+            const cond = colorGears[0].unlockCondition ?? {};
+            const storyId = cond.signatureUnlockId;
+            const storyDone = !storyId || state.signatureUnlocks.indexOf(storyId) >= 0;
+            const storyName = storyId?.replace(/^story:/, '') ?? '';
+            const needWorkshop = cond.workshopLevel ?? 1;
+            const needRank = cond.professionRank ?? 1;
+            label(content, '专属装备（彩色，只能打造）', 26, Palette.gold, -280, y);
+            y -= 52;
+            for (const gear of colorGears) {
+                const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
+                const workshopOk = state.buildings.workshop >= needWorkshop;
+                const rankOk = detail.professionRank >= needRank;
+                rect(content, 690, 112, Palette.panel, 0, y);
+                label(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
+                    24, equipmentQualityColor(gear.quality), -320, y + 32);
+                const status = owned
+                    ? '已拥有：同款彩色专属不可重复打造'
+                    : (!storyDone
+                        ? `专属剧情《${storyName}》尚未解锁`
+                        : (!workshopOk
+                        ? `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`
+                        : (!rankOk
+                            ? `还差：完成 ${needRank} 阶转职（当前 ${detail.professionRank} 阶）`
+                            : '条件齐备，去工坊打造')));
+                label(content, status, 20, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -320, y - 6);
+                if (gear.description) label(content, gear.description, 19, Palette.dim, -320, y - 34);
+                const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
+                    this.params.nav.openWorkshop();
+                }, owned ? Palette.panelLight : Palette.accent, 20);
+                this.skinNode(go, owned ? 'btn-normal' : 'btn-primary');
+                y -= 126;
+            }
+            y -= 20;
+        }
 
         // 技能：一流及以上有个人专属技，三流/二流明确写出「无个人专属技」。
         label(content, '技能', 26, Palette.gold, -280, y);
@@ -122,7 +173,7 @@ export class HeroDetailView extends SgPage {
             const item = this.params.session.state.items[itemUid];
             const bp = item && config.equipment.find((e) => e.id === item.blueprintId);
             // 卸下走领域命令；七槽通用，失败原因直接提示。
-            const unequip = button(content, '卸下', 100, 42, 280, y, () => {
+            const unequip = button(content, '卸下', 100, 48, 280, y, () => {
                 const r = this.params.session.unequipItem(this.heroUid, slot as import('../domain/config').EquipmentSlot);
                 uiManager.toast(r.ok ? `已卸下 ${slotName(slot)}` : `卸下失败：${r.message}`);
                 this.render();

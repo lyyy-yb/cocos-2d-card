@@ -1,6 +1,7 @@
-import { Node } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, clear, FontSize, label, Palette, rect } from '../../ui/Ui';
+import { button, clear, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { wrapText } from './layout';
 
 /** P5 试炼塔主页 + 楼层页：固定 10 层小组、7×9 翻格与战后入口。 */
 export class TowerView extends SgPage {
@@ -16,18 +17,61 @@ export class TowerView extends SgPage {
         }
     }
 
-    /** 玩法说明与红色套装里程碑；未解锁时也能点开，不靠 toast 一闪而过。 */
+    /**
+     * 玩法说明与红色套装里程碑；未解锁时也能点开，不靠 toast 一闪而过。
+     *
+     * <p>按段拆开：「开放条件」「楼层玩法」「红色套装」，长句按字数折行，
+     * 三套红装各占一行（原来一长串横排读不出来）。弹层高度由行数决定，
+     * 遮罩盖住整屏并拦住底下的触控。
+     */
     private showGuide(): void {
         this.hideGuide();
-        const overlay = rect(this.root, 720, 700, Palette.panel, 0, 0, 'tower-guide');
-        this.overlay = overlay;
-        const guide = this.params.session.getTowerView().playGuideText;
-        label(overlay, '试炼塔玩法说明', 34, Palette.gold, 0, 280);
-        label(overlay, '击败涿郡近郊·张角后开放第 1 层', 22, Palette.dim, 0, 234);
-        label(overlay, guide, 20, Palette.text, 0, 110);
-        label(overlay, '焚天 150/200/250/300 · 神机 650/700/750/800 · 镇国 1150/1200/1250/1300',
-            20, Palette.gold, 0, -60);
-        const close = button(overlay, '知道了', 220, 56, 0, -268, () => this.hideGuide(), Palette.accent, 24);
+        const layout = this.pageLayout;
+        const screenH = layout?.height ?? 1334;
+        const view = this.params.session.getTowerView();
+        const sentences = view.playGuideText.split('。').map((s) => s.trim()).filter((s) => s.length > 0);
+        const setSentence = sentences.find((s) => s.includes('：')) ?? '';
+        const setTitle = setSentence.includes('：') ? setSentence.split('：')[0] : '红色套装';
+        const setRows = setSentence.includes('：')
+            ? setSentence.split('：')[1].split('、').filter((s) => s.length > 0)
+            : [];
+        const bodyLines = sentences
+            .filter((s) => s !== setSentence)
+            .flatMap((s) => wrapText(s, 24));
+
+        // 遮罩：盖住整屏（含标题栏）并吞掉底下的触控。
+        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'tower-guide-mask');
+        mask.addComponent(BlockInputEvents);
+        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.hideGuide();
+        });
+        this.overlay = mask;
+
+        const bodyH = bodyLines.length * 30;
+        const setH = setRows.length * 34;
+        const sheetH = 150 + bodyH + 46 + setH + 84;
+        const sheet = rect(mask, 690, sheetH, Palette.panel, 0, 0, 'tower-guide');
+        const top = sheetH / 2;
+        label(sheet, '试炼塔玩法说明', 30, Palette.gold, 0, top - 34);
+        labelLeft(sheet, '开放条件', 600, 20, Palette.gold, -300, top - 72);
+        labelLeft(sheet, '击败涿郡近郊·张角后开放第 1 层', 600, 19, Palette.dim, -300, top - 100);
+        let y = top - 138;
+        labelLeft(sheet, '楼层玩法', 600, 20, Palette.gold, -300, y);
+        y -= 32;
+        for (const line of bodyLines) {
+            labelLeft(sheet, line, 600, 19, Palette.text, -300, y);
+            y -= 30;
+        }
+        y -= 10;
+        labelLeft(sheet, setTitle, 600, 20, Palette.gold, -300, y);
+        y -= 34;
+        for (const row of setRows) {
+            labelLeft(sheet, row, 600, 19, Palette.gold, -300, y);
+            y -= 34;
+        }
+        const close = button(sheet, '知道了', 220, 52, 0, -sheetH / 2 + 42, () => this.hideGuide(),
+            Palette.accent, 22);
         this.skinNode(close, 'btn-primary');
     }
 
@@ -77,9 +121,10 @@ export class TowerView extends SgPage {
 
     private renderHome(parent: Node): void {
         const view = this.params.session.getTowerView();
-        label(parent, `${view.realm} · 第 ${view.realm} 重天（${view.realm}/15）`, 26, Palette.gold, -320, PAGE_TOP);
-        label(parent, `最高解锁 ${view.maxUnlocked} / ${view.maxFloor} 层 · 最高通关 ${view.maxCleared} 层`, 22, Palette.text, -320, PAGE_TOP - 42);
-        label(parent, view.unlocked ? view.nextMilestoneText : view.unlockText, 20,
+        // 左对齐并给固定宽度：原来用居中标签，长文本从左侧被切掉。
+        labelLeft(parent, `${view.realm} · 第 ${view.realm} 重天（${view.realm}/15）`, 600, 26, Palette.gold, -320, PAGE_TOP);
+        labelLeft(parent, `最高解锁 ${view.maxUnlocked} / ${view.maxFloor} 层 · 最高通关 ${view.maxCleared} 层`, 600, 22, Palette.text, -320, PAGE_TOP - 42);
+        labelLeft(parent, view.unlocked ? view.nextMilestoneText : view.unlockText, 390, 20,
             view.unlocked ? Palette.heal : Palette.dim, -320, PAGE_TOP - 80);
         const guide = button(parent, '玩法说明 / 红色套装', 230, 44, 200, PAGE_TOP - 78,
             () => this.showGuide(), Palette.panelLight, 18);
@@ -119,9 +164,9 @@ export class TowerView extends SgPage {
                 + `${row.chestTaken ? ' · 宝箱已取' : ' · 宝箱未取'}`
                 + `${row.bestRounds !== undefined ? ` · 最佳 ${row.bestRounds} 回合` : ''}`;
             rect(parent, 690, 54, Palette.panel, 0, y);
-            label(parent, text, 20, row.available ? Palette.text : Palette.dim, -320, y);
+            labelLeft(parent, text, 520, 20, row.available ? Palette.text : Palette.dim, -320, y);
             if (row.sweepable) {
-                const btn = button(parent, '扫荡', 120, 42, 260, y, () => {
+                const btn = button(parent, '扫荡', 120, 48, 260, y, () => {
                     const result = this.params.session.sweepTower(row.floor);
                     this.failToast(result, '扫荡');
                     this.render();
@@ -136,9 +181,9 @@ export class TowerView extends SgPage {
 
     private renderFloor(parent: Node): void {
         const view = this.params.session.getTowerFloorView()!;
-        label(parent, `第 ${view.floor} 层 · ${view.name}`, 24, Palette.gold, -320, PAGE_TOP);
-        label(parent, `出口 ${view.gateOpen ? '已开启' : '守门未破'} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
-            19, Palette.text, -320, PAGE_TOP - 38);
+        labelLeft(parent, `第 ${view.floor} 层 · ${view.name}`, 600, 24, Palette.gold, -320, PAGE_TOP);
+        labelLeft(parent, `出口 ${view.gateOpen ? '已开启' : '守门未破'} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
+            600, 19, Palette.text, -320, PAGE_TOP - 38);
         const size = 58;
         const startY = PAGE_TOP - 110;
         for (const cell of view.cells) {

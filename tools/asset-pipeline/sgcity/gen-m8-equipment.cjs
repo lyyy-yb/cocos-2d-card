@@ -116,7 +116,8 @@ function parseSignature() {
         if (!weapon || !mount || weapon === '彩色武器' || mount === '彩色战马') continue;
         const mountMatch = mount.match(/^(.+)（(.+?)型）$/);
         if (!mountMatch) continue;
-        out.push({ heroName: cells[1], weapon, mount: mountMatch[1], mountType: mountMatch[2] });
+        const story = (cells[5] || '').replace(/[《》]/g, '').trim();
+        out.push({ heroName: cells[1], weapon, mount: mountMatch[1], mountType: mountMatch[2], story });
     }
     return out;
 }
@@ -177,6 +178,9 @@ function main() {
     // ---- 60 人 × 2 件彩色专武 ----
     const signatures = parseSignature();
     if (signatures.length !== 60) throw new Error(`解析到 ${signatures.length} 名彩装武将，应为 60`);
+    const stories = signatures.map((s) => s.story);
+    if (stories.some((s) => !s)) throw new Error('总表 §6.3～§6.7 有武将缺专属剧情名，无法生成 signatureUnlockId');
+    if (new Set(stories).size !== stories.length) throw new Error('专属剧情名重复，signatureUnlockId 必须唯一');
     for (const entry of signatures) {
         const hero = heroes.find((h) => h.name === entry.heroName);
         if (!hero) throw new Error(`找不到武将 ${entry.heroName}`);
@@ -196,7 +200,7 @@ function main() {
             equipmentId: weaponId,
             unique: true,
             ownerHeroId: hero.id,
-            unlockCondition: { professionRank: hero.aptitudeTier === 5 ? 3 : 2, workshopLevel: 5 },
+            unlockCondition: { professionRank: hero.aptitudeTier === 5 ? 3 : 2, workshopLevel: 5, signatureUnlockId: `story:${entry.story}` },
             description: `${entry.heroName} 绑定彩色武器。${entry.weapon}`,
         });
         add({
@@ -212,7 +216,7 @@ function main() {
             equipmentId: mountId,
             unique: true,
             ownerHeroId: hero.id,
-            unlockCondition: { professionRank: hero.aptitudeTier === 5 ? 3 : 2, workshopLevel: 5 },
+            unlockCondition: { professionRank: hero.aptitudeTier === 5 ? 3 : 2, workshopLevel: 5, signatureUnlockId: `story:${entry.story}` },
             description: `${entry.heroName} 绑定彩色战马（${entry.mountType}型）。`,
         });
     }

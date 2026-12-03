@@ -1,0 +1,6 @@
+发布禁项扫描实测（2026-12-03 18:57，微信构建产物 app/build/wechatgame）
+
+[禁止项][OK] 688 个文件（文本匹配 418 个）零命中，新入口特征在包内
+
+结论：R-01 关闭。构建产物无远程 HTTP 资源链路命中。
+复跑命令：cd app && node ../tools/asset-pipeline/check-sgcity-release.cjs build/wechatgame

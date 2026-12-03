@@ -88,7 +88,7 @@ export class TacticsView extends SgPage {
                 let tx = -270;
                 for (const [value, text] of targets) {
                     const active = rule.target === value;
-                    const btn = button(card, text, 170, 42, tx, -50, () => {
+                    const btn = button(card, text, 170, 48, tx, -50, () => {
                         this.setRule(skill.id!, { ...rule, target: active ? undefined : value as SkillTactic['target'] });
                     }, active ? Palette.accent : Palette.panelLight, FontSize.S);
                     this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
@@ -100,7 +100,7 @@ export class TacticsView extends SgPage {
                 let tx = -270;
                 for (const [value, text] of thresholds) {
                     const active = rule.healThresholdPermille === value;
-                    const btn = button(card, text, 145, 42, tx, -36, () => {
+                    const btn = button(card, text, 145, 48, tx, -36, () => {
                         this.setRule(skill.id!, {
                             ...rule,
                             healThresholdPermille: value === 0 ? undefined : value,
@@ -110,7 +110,7 @@ export class TacticsView extends SgPage {
                     tx += 155;
                 }
                 const healOnly = rule.healOnly === true;
-                const only = button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 42, -130, -92, () => {
+                const only = button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 48, -130, -92, () => {
                     this.setRule(skill.id!, { ...rule, healOnly: healOnly ? undefined : true });
                 }, healOnly ? Palette.heal : Palette.panelLight, FontSize.S);
                 this.skinNode(only, healOnly ? 'btn-primary' : 'btn-normal');

@@ -8,7 +8,18 @@
  *
  * <p>坐标系约定：内容节点的本地坐标，锚点在中心（0.5, 0.5），
  * 因此可见范围是 [-viewportHeight/2, +viewportHeight/2]。
- * 滚动偏移是内容节点相对视窗的纵向位移：0 = 顶部，负数 = 向下滚。
+ * 滚动偏移是内容节点相对视窗的纵向位移：0 = 顶部，正数 = 向下滚
+ * （内容整体上移，屏幕露出更靠下的一段）。
+ *
+ * <p>轴向依据（引擎源码，改动前请复核）：触点 y 是**底部原点**——
+ * pal/input/minigame/touch-input.js 的 _getLocation 用 `windowSize.height - clientY * dpr`，
+ * web 端 pal/input/web/mouse-input.js 同样 `canvasRect.y + canvasRect.height - clientY`；
+ * 而 cocos/ui/view.ts 的 _convertToUISpace 只做缩放平移、不翻轴。
+ * 所以手指上移 → dy>0 → 偏移增大 → 内容整体上移 → 露出下方内容（往下滚）。
+ *
+ * <p>baseY：内容帧不一定顶在视窗中心——长屏上内容区更高，内容帧整体上移
+ * （见 standalone/ui/layout.ts 的 contentBaseY）。可见区间在内容坐标里
+ * 要跟着这个基点平移，否则长页会算出「滚不动」或「滚过头」。
  */
 
 /** 与引擎无关的节点盒子描述。 */
@@ -97,11 +108,16 @@ export function measureExtent(boxes: PlainBox[]): Extent {
  * <p>内容比视窗短时区间收敛到 {0, 0}（不滚）；比视窗长时向下滚到内容末尾为止。
  * 内容顶端超出视窗顶端时允许往上滚一点点，保证首行不会被裁掉。
  */
-export function scrollRange(viewportHeight: number, extent: Extent): OffsetRange {
+export function scrollRange(viewportHeight: number, extent: Extent, baseY = 0): OffsetRange {
     const half = viewportHeight / 2;
+    // 内容帧整体偏离视窗中心 baseY：内容顶端/底端在屏幕上的位置都要加上它。
+    const minY = extent.minY + baseY;
+    const maxY = extent.maxY + baseY;
     return {
-        min: Math.min(0, extent.minY + half),
-        max: Math.max(0, extent.maxY - half),
+        // 往上滚：只允许到「内容顶端刚好不被裁」，平时停在 0（首行不动）。
+        min: Math.min(0, half - maxY),
+        // 往下滚：内容底边移到屏幕底边为止。
+        max: Math.max(0, -half - minY),
     };
 }
 

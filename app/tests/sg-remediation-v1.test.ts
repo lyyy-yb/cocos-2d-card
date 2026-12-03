@@ -8,7 +8,7 @@ import { createSaveStore } from '../assets/scripts/standalone/save';
 import { createMemoryStorage } from '../assets/scripts/standalone/contract/storage';
 import { sgcitySaveSchema } from '../assets/scripts/standalone/domain/schema';
 import { basicAttack, makeStats, makeUnit } from './sg-battle-fixtures';
-import { newWorld } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, reopen } from './sg-testkit';
 import { exportFileName } from '../assets/scripts/standalone/platform/export';
 import { validateTermTable } from '../assets/scripts/standalone/data';
 
@@ -177,7 +177,7 @@ describe('F-12 导出文件名', () => {
 describe('F-15 术语映射表', () => {
     it('真实 term.json 校验通过，缺映射与孤儿子被拦截', () => {
         const raw = JSON.parse(io.readFileSync(path.resolve(__dirname, '../../shared-config/sgcity/term.json'), 'utf8'));
-        const result = validateTermTable(raw, { quality: [0, 1, 2, 3, 4, 5], slot: ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'] });
+        const result = validateTermTable(raw, { quality: [0, 1, 2, 3, 4, 5, 6], slot: ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'] });
         expect(result.ok).toBe(true);
         const broken = JSON.parse(JSON.stringify(raw));
         delete broken.categories.slot.trinket;
@@ -185,5 +185,83 @@ describe('F-15 术语映射表', () => {
         expect(validateTermTable(broken, { slot: ['trinket'] }).ok).toBe(false);
         broken.categories.slot.extra = '额外';
         expect(validateTermTable(broken, { slot: ['trinket'] }).ok).toBe(false);
+    });
+
+    it('术语表覆盖配置里真实出现的品质、槽位、阵营与资质（防漏项回归）', () => {
+        const dir = path.resolve(__dirname, '../../shared-config/sgcity');
+        const term = JSON.parse(io.readFileSync(path.join(dir, 'term.json'), 'utf8'));
+        const equipment = JSON.parse(io.readFileSync(path.join(dir, 'equipment.json'), 'utf8'));
+        const heroes = JSON.parse(io.readFileSync(path.join(dir, 'hero.json'), 'utf8'));
+        const qualities = new Set(equipment.map((e: { quality: number }) => e.quality));
+        const slots = new Set(equipment.map((e: { slot: string }) => e.slot));
+        const camps = new Set(heroes.map((h: { camp?: string }) => h.camp).filter(Boolean));
+        const aptitudes = new Set(heroes.map((h: { aptitudeTier?: number }) => h.aptitudeTier).filter(Boolean));
+        for (const q of qualities) expect(term.categories.quality[String(q)], `品质 ${q} 缺中文名`).toBeTruthy();
+        for (const s of slots) expect(term.categories.slot[s], `槽位 ${s} 缺中文名`).toBeTruthy();
+        for (const c of camps) expect(term.categories.camp[c], `阵营 ${c} 缺中文名`).toBeTruthy();
+        for (const a of aptitudes) expect(term.categories.aptitude[String(a)], `资质 ${a} 缺中文名`).toBeTruthy();
+        // 品质口径与《装备与专武配置总表》一致：1 白 2 蓝 3 紫 4 橙 5 红 6 彩。
+        expect(term.categories.quality).toMatchObject({
+            '0': '唯一奇物', '1': '白', '2': '蓝', '3': '紫', '4': '橙', '5': '红', '6': '彩',
+        });
+    });
+});
+
+describe('F-11 危险操作保护', () => {
+    it('彩色装备不可分解，普通装备仍可分解', () => {
+        const world = newWorld();
+        const raw = JSON.parse(world.session.exportSaveText());
+        const colorRow = config.equipment.find((e) => e.quality >= 6);
+        const normalRow = config.equipment.find((e) => e.quality === 1);
+        expect(colorRow).toBeTruthy();
+        expect(normalRow).toBeTruthy();
+        raw.state.items['item:color'] = {
+            uid: 'item:color', blueprintId: colorRow!.id, enhanceLevel: 0, affixes: [],
+            equipmentId: colorRow!.id, createdSeq: 9001,
+        };
+        raw.state.items['item:normal'] = {
+            uid: 'item:normal', blueprintId: normalRow!.id, enhanceLevel: 0, affixes: [],
+            createdSeq: 9002,
+        };
+        world.storage.set('sgcity.save.main', JSON.stringify(raw));
+        world.storage.set('sgcity.save.backup', JSON.stringify(raw));
+        const reopened = reopen(world);
+        const r = reopened.decomposeItems(['item:color', 'item:normal']);
+        expect(r.ok).toBe(true);
+        if (r.ok) {
+            expect(r.value.skipped.map((s) => s.reason)).toContain('彩色装备不可分解');
+            expect(r.value.decomposed).toEqual(['item:normal']);
+        }
+        expect(reopened.state.items['item:color']).toBeTruthy();
+        expect(reopened.state.items['item:normal']).toBeUndefined();
+    });
+});
+
+describe('F-04 / F-05 编队方案的战术真的进战斗', () => {
+    it('方案里配的战术在战前装配生效；没配的方案不串用别的方案规则', () => {
+        const world = newWorld({ unlockAllMaps: true });
+        const uid = world.session.state.formation[0]!;
+        const hero = world.session.state.heroes[uid];
+        const row = config.heroes.find((h) => h.id === hero.heroId)!;
+        const squadId = world.session.state.activeSquadId;
+        expectOk(world.session.setSquadTactics(squadId, uid, { [row.basicSkillId]: { target: 'backEnemy', mode: 'off' } }, 'preset'), '写方案战术');
+
+        // 走到 Boss 拿到开战输入（与 sg-domain-tactics-wire 同款路径）。
+        expectOk(world.session.startExpedition('map-01'), '进入 map-01');
+        const envelope = JSON.parse(world.storage.get('sgcity.save.main')!);
+        envelope.state.expedition.nextNodeIndex = config.maps.find((m) => m.id === 'map-01')!.nodes.length - 1;
+        world.storage.set('sgcity.save.main', JSON.stringify(envelope));
+        asLinearExpedition(world);
+        expectOk(world.session.advanceNode(), '推进到 Boss');
+        const init = world.session.nodeBattle()!;
+        const self = init.allies.find((u) => u.uid === uid);
+        expect(self, '编队里的英雄要出现在开战输入里').toBeTruthy();
+        expect(self!.tactics?.attackPreference, '方案战术没有进战前装配').toBe('backEnemy');
+        expect(self!.tactics?.skills?.[row.basicSkillId]?.mode, '方案里的逐技能规则没有进战前装配').toBe('off');
+
+        // 另一套方案没配这条规则，就不能把当前方案的规则串过去。
+        const other = world.session.state.squads.find((s) => s.id !== squadId)!;
+        expect(world.session.state.squads.find((s) => s.id === squadId)!.tactics[uid]).toBeTruthy();
+        expect(other.tactics[uid]).toBeUndefined();
     });
 });

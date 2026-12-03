@@ -46,7 +46,7 @@ export class QuestsView extends SgPage {
             label(parent, `${goal.name} · ${claimed ? '已领取' : completed ? '可领取' : goal.done ? '可完成' : '进行中'}`,
                 22, completed ? Palette.heal : Palette.text, -320, y + 22);
             label(parent, '一次性任务 · 完成奖励：银两 100 / 精铁 10（可补领）', 19, Palette.dim, -320, y - 10);
-            const btn = button(parent, claimed ? '已领取' : completed ? '领奖' : goal.done ? '完成' : '未完成', 120, 42, 270, y,
+            const btn = button(parent, claimed ? '已领取' : completed ? '领奖' : goal.done ? '完成' : '未完成', 120, 48, 270, y,
                 () => {
                     const r = !completed ? session.completeQuest(goal.id) : session.claimQuest(goal.id);
                     this.notice = r.ok ? '任务状态已更新' : `操作失败：${r.message}`;

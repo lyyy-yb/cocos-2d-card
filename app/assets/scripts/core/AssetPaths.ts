@@ -39,16 +39,26 @@ export interface ResolvedAsset {
 export function toBundleLoadPath(manifestPath: string, bundle: AssetBundleName): string {
     const prefix = `${bundle}/`;
     const withoutPrefix = manifestPath.startsWith(prefix) ? manifestPath.slice(prefix.length) : manifestPath;
-    return withoutPrefix.replace(/\.png$/, '');
+    // 清单里的扩展名不止 png（武将头像是 webp）：都要去掉，
+    // 否则路径带着 .webp 去找资源必然落空（真机「武将不显示图片」的一半原因）。
+    return withoutPrefix.replace(/\.[a-zA-Z0-9]+$/, '');
 }
 
 /** 武将槽位解析：清单优先，缺清单/缺条目时按约定 `role/{artId}/{slot}.png`。artId 是数字 id 或怪物 id 字符串。 */
-export function roleAsset(m: AssetManifest | null, artId: string | number, slot: RoleSlot): ResolvedAsset {
+export function roleAsset(
+    m: AssetManifest | null, artId: string | number, slot: RoleSlot, assetKey?: string,
+): ResolvedAsset {
     const roleId = String(artId);
-    const entry = m?.roles?.[String(roleId)];
+    // 清单里武将条目有两套键：武将 id（H126）与 artId（126）。
+    // 包内资源目录用的是武将 id 那一套（role/H126/icon.webp），
+    // 按 artId 查会命中「role/126/icon.webp」这种指向空目录的死路径，
+    // 于是头像永远退到占位图（真机「武将不显示图片」）。
+    // 因此：给了武将 id 就先按 id 查，再退回 artId；都没给就按 artId。
+    const key = assetKey ?? roleId;
+    const entry = m?.roles?.[key] ?? (assetKey ? m?.roles?.[roleId] : undefined);
     const manifestPath = entry?.[slot];
     return {
-        path: manifestPath ? toBundleLoadPath(manifestPath, 'role') : `${roleId}/${slot}`,
+        path: manifestPath ? toBundleLoadPath(manifestPath, 'role') : `${key}/${slot}`,
         fallbackPath: `_fallback/${slot}`,
         placeholder: entry?.placeholder ?? false,
     };

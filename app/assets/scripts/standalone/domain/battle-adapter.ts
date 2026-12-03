@@ -41,13 +41,23 @@ function optionalSkill(config: DomainConfig, id: string | null | undefined): Bat
  * 领域层按「技能 id → 规则」存（玩家在面板上逐技能点），契约里目标偏好是单位级的一个字段，
  * 所以偏好从普攻技能那条规则里取——面板上目标偏好的入口就在普攻那一行。
  * 没有任何有效规则时返回 undefined，让引擎走缺省的旧选择逻辑。
+ *
+ * 优先级（F-04 / F-05）：当前编队方案里这名武将的战术 > 武将默认战术。
+ * 三套方案各自保存战术，切换方案后必须立刻用新方案的规则装配，
+ * 否则玩家在编队页配的战术在战斗中不生效（面板写的就是 squad.tactics）。
  */
-function tacticsOf(hero: HeroState, basicSkillId: string): BattleTactics | undefined {
-    if (!hero.tactics) return undefined;
+function tacticsOf(state: GameState, hero: HeroState, basicSkillId: string): BattleTactics | undefined {
+    const squad = state.squads.find((q) => q.id === state.activeSquadId);
+    // 方案里「配过这名武将」就用方案的（哪怕配成空 = 清除战术，回落普攻）；
+    // 方案里没配过才用武将默认战术。
+    const squadTactics = squad?.tactics;
+    const hasSquadRule = !!squadTactics && Object.prototype.hasOwnProperty.call(squadTactics, hero.uid);
+    const rules = hasSquadRule ? squadTactics![hero.uid] : hero.tactics;
+    if (!rules) return undefined;
     const skills: Record<string, BattleSkillRule> = {};
     let count = 0;
-    for (const skillId of Object.keys(hero.tactics)) {
-        const tactic = hero.tactics[skillId];
+    for (const skillId of Object.keys(rules)) {
+        const tactic = rules[skillId];
         if (!tactic) continue;
         const rule: BattleSkillRule = {};
         if (tactic.mode !== undefined) rule.mode = tactic.mode;
@@ -58,7 +68,7 @@ function tacticsOf(hero: HeroState, basicSkillId: string): BattleTactics | undef
     }
     if (count === 0) return undefined;
     const out: BattleTactics = { skills };
-    const preference = hero.tactics[basicSkillId]?.target;
+    const preference = rules[basicSkillId]?.target;
     if (preference !== undefined) out.attackPreference = preference;
     return out;
 }
@@ -116,7 +126,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const hero = state.heroes[uid];
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
-        const tactics = tacticsOf(hero, row.basicSkillId);
+        const tactics = tacticsOf(state, hero, row.basicSkillId);
         allies.push({
             uid,
             side: 'ally',
@@ -197,7 +207,7 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         if (!hero) continue;
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
-        const tactics = tacticsOf(hero, row.basicSkillId);
+        const tactics = tacticsOf(state, hero, row.basicSkillId);
         const hp = allyHp[uid];
         const energy = allyEnergy[uid];
         const cooldowns = allyCooldowns[uid];

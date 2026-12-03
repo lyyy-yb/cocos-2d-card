@@ -1,6 +1,6 @@
 import { Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
-    AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
+    accentBar, AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
     make, outline, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
 import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
@@ -102,7 +102,7 @@ export function aptitudeName(tier: number): string {
 /** 阵营中文名：配置里也可能已有中文，这里只兜住内部键。 */
 export function campName(camp: string): string {
     return term('camp', camp,
-        ({ SHU: '蜀', WEI: '魏', WU: '吴', GOD: '神', DEMON: '魔', 群: '群雄' } as Record<string, string>)[camp] ?? camp);
+        ({ SHU: '蜀', WEI: '魏', WU: '吴', GOD: '神', DEMON: '魔', 群: '群雄', 晋: '晋' } as Record<string, string>)[camp] ?? camp);
 }
 
 /** 五档资质颜色（与 Ui.ts 的 AptitudeColor 同源）。 */
@@ -110,10 +110,10 @@ export function aptitudeColor(tier: number): Color {
     return AptitudeColor[Math.min(5, Math.max(1, tier)) - 1] ?? AptitudeColor[0];
 }
 
-/** 装备品质中文名。0 = 唯一奇物（无品质）。 */
+/** 装备品质中文名。口径与《装备与专武配置总表》一致：0 = 唯一奇物，1 白 2 蓝 3 紫 4 橙 5 红 6 彩。 */
 export function equipmentQualityName(quality: number): string {
     return term('quality', quality,
-        ({ 0: '唯一奇物', 1: '普通', 2: '精良', 3: '稀有', 4: '史诗', 5: '传说' } as Record<number, string>)[quality] ?? '普通');
+        ({ 0: '唯一奇物', 1: '白', 2: '蓝', 3: '紫', 4: '橙', 5: '红', 6: '彩' } as Record<number, string>)[quality] ?? '白');
 }
 
 /** 装备品质颜色：颜色只是辅助，名字始终写在卡面上。 */
@@ -121,10 +121,11 @@ export function equipmentQualityColor(quality: number): Color {
     return ({
         0: Palette.gold,
         1: Palette.text,
-        2: Palette.hp,
-        3: new Color(96, 148, 226, 255),
-        4: new Color(176, 104, 220, 255),
-        5: new Color(238, 140, 88, 255),
+        2: Palette.azure,
+        3: Palette.purple,
+        4: Palette.crit,
+        5: Palette.vermilion,
+        6: new Color(255, 205, 110, 255),
     } as Record<number, Color>)[quality] ?? Palette.text;
 }
 
@@ -352,7 +353,7 @@ export function resourceGap(
     const x = opts.x ?? 0;
     const parts = Object.entries(missing)
         .filter(([, v]) => v > 0)
-        .map(([k, v]) => `缺 ${resourceName(k)} ${v}`);
+        .map(([k, v]) => `缺 ${missingName(k)} ${v}`);
     if (parts.length === 0) {
         return;
     }
@@ -423,6 +424,23 @@ export function resourceName(id: string): string {
     return ({
         silver: '银两', food: '食物', wood: '木材', iron: '精铁',
         blueprint: '图纸残页', herb: '草药', essence: '精髓',
+    } as Record<string, string>)[id] ?? id;
+}
+
+/**
+ * 缺口键的中文名：资源 id 与「锁定原因」键都走这里，
+ * 免得玩家在工坊看到「缺 blueprintLocked 1」这种内部键（U-09 / F-13）。
+ */
+export function missingName(id: string): string {
+    return ({
+        silver: '银两', food: '食物', wood: '木材', iron: '精铁',
+        blueprint: '图纸残页', herb: '草药', essence: '精髓',
+        blueprintLocked: '蓝图未解锁', sourceMapLocked: '来源地图未首通',
+        qualityLocked: '工坊品质等级不足', tavernLevel: '酒馆等级不足',
+        tavernSlots: '招募位不足', level: '等级',
+        workshopLevelLocked: '工坊等级不足', professionRankLocked: '转职阶数不足',
+        ownerHeroLocked: '未拥有绑定武将', uniqueOwned: '同款彩色专属已拥有',
+        storyLocked: '专属剧情未解锁',
     } as Record<string, string>)[id] ?? id;
 }
 
@@ -655,4 +673,61 @@ export function textField(
             placeholder.node.active = true;
         },
     };
+}
+
+// ---------------------------------------------------------------- 模态确认框（F-11 / U-12）
+
+export interface ConfirmOptions {
+    title: string;
+    message: string;
+    /** 明细行：危险操作必须逐条列出影响范围，不能只给一句「确定吗」。 */
+    detail?: string[];
+    confirmText?: string;
+    cancelText?: string;
+    /** 危险操作：确认按钮用红色，并额外提示后果。 */
+    danger?: boolean;
+    onConfirm: () => void;
+    onCancel?: () => void;
+}
+
+/**
+ * 全屏模态确认框：遮罩覆盖整屏、底层不可点，确认与取消都是真按钮。
+ *
+ * <p>微信小游戏没有 `window.confirm`，危险操作（强化、批量分解、覆盖导入、
+ * 重开存档）一律走这里：既有二次确认，也有可核对的明细，失败时还能说明原因。
+ */
+export function confirmOverlay(parent: Node, opts: ConfirmOptions): void {
+    const lines = opts.detail ?? [];
+    const modal = make('confirm-modal', parent, 750, 1334, 0, 0);
+    const mask = rect(modal, 750, 1334, new Color(4, 6, 10, 210), 0, 0, 'confirm-mask');
+    const close = (): void => {
+        if (modal.isValid) modal.destroy();
+    };
+    mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+        e.propagationStopped = true;
+        close();
+        opts.onCancel?.();
+    });
+    const sheetH = 260 + lines.length * 38;
+    const sheet = make('confirm-sheet', modal, 620, sheetH, 0, -40);
+    panel(sheet, 620, sheetH, 0, 0);
+    accentBar(sheet, 620, 6, opts.danger ? Palette.vermilion : Palette.gold);
+    labelLeft(sheet, opts.title, 560, FontSize.H2, opts.danger ? Palette.hpEnemy : Palette.gold,
+        -280, sheetH / 2 - 54);
+    labelLeft(sheet, opts.message, 560, FontSize.S, Palette.text, -280, sheetH / 2 - 100);
+    let y = sheetH / 2 - 146;
+    for (const line of lines) {
+        labelLeft(sheet, line, 560, FontSize.XS, Palette.dim, -280, y);
+        y -= 38;
+    }
+    const cancel = button(sheet, opts.cancelText ?? '取消', 240, 52, -130, -sheetH / 2 + 54, () => {
+        close();
+        opts.onCancel?.();
+    }, Palette.panelLight, FontSize.S);
+    cancel.name = 'confirm-cancel';
+    const ok = button(sheet, opts.confirmText ?? '确认', 240, 52, 130, -sheetH / 2 + 54, () => {
+        close();
+        opts.onConfirm();
+    }, opts.danger ? Palette.vermilion : Palette.accent, FontSize.S);
+    ok.name = 'confirm-ok';
 }

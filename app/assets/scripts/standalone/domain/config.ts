@@ -212,6 +212,12 @@ export interface DomainEquipment {
     setId?: string;
     /** v4：唯一装备的永久 id（奇物/彩色专属），不参与分解与套装。 */
     equipmentId?: string;
+    /** v5：彩色专属装备绑定的武将 id（绝世/封神的绑定武器与战马）。 */
+    ownerHeroId?: string;
+    /** v5：彩色专属的解锁条件：转职阶数与工坊等级（总表 §6.1）。 */
+    unlockCondition?: { professionRank?: number; workshopLevel?: number; signatureUnlockId?: string };
+    /** 固定特性/说明文案（彩色专属的绑定武将与特性类型写在这里）。 */
+    description?: string;
     /** v4：固定解锁条件 id；留空表示普通打造即可。 */
     unlockId?: string;
     /** M4：奇物无品质（0）、不可打造/强化/分解，全档唯一。 */

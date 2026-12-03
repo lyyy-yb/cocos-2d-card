@@ -3,6 +3,9 @@
  *
  * <p>「超过一屏必须真实滚动并有底部留白」是硬要求，而滚动范围靠量内容真实高度算出来。
  * 这一层把量边界 → 算区间 → 夹取拆成纯函数，所以不需要引擎就能测。
+ *
+ * <p>方向约定：偏移是内容节点相对视窗的纵向位移，0 = 顶部，正数 = 向下滚
+ * （内容整体上移，屏幕露出更靠下的一段）。手指向上拖 → 偏移增大 → 往下滚。
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -72,23 +75,31 @@ describe('滚动 · 可滚区间', () => {
     });
 
     it('内容比视窗长时可以向下滚到底', () => {
-        // 视窗半高 567；内容底边 -900 → 最多下滚 333。
+        // 视窗半高 567；内容底边 -900 → 内容比视窗多 333，偏移最多 +333。
         const range = scrollRange(VIEW, { minY: -900, maxY: 470 });
-        expect(range.max).toBe(0);
-        expect(range.min).toBe(-333);
+        expect(range.max).toBe(333);
+        expect(range.min).toBe(0);
     });
 
     it('内容顶端超出视窗顶端时允许往上滚，保证首行不被裁', () => {
         const range = scrollRange(VIEW, { minY: 400, maxY: 700 });
-        expect(range.max).toBe(133);
-        expect(range.min).toBe(0);
+        expect(range.min).toBe(-133);
+        expect(range.max).toBe(0);
+    });
+
+    it('内容帧基点上移时，可滚距离按基点重算', () => {
+        // baseY=158：内容帧整体上移，底边离屏幕更近（可下滚 175），
+        // 顶端也更高出视窗 61（可上滚 61 把首行拉回来）。
+        const range = scrollRange(VIEW, { minY: -900, maxY: 470 }, 158);
+        expect(range.max).toBe(175);
+        expect(range.min).toBe(-61);
     });
 
     it('偏移永远被夹在合法区间内', () => {
-        const range = { min: -333, max: 0 };
-        expect(clampOffset(-999, range)).toBe(-333);
-        expect(clampOffset(999, range)).toBe(0);
-        expect(clampOffset(-120, range)).toBe(-120);
+        const range = { min: 0, max: 333 };
+        expect(clampOffset(-999, range)).toBe(0);
+        expect(clampOffset(999, range)).toBe(333);
+        expect(clampOffset(120, range)).toBe(120);
     });
 });
 

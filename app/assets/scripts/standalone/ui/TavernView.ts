@@ -1,9 +1,10 @@
 import { campName, classNameOf } from './components';
 import { Color, EventTouch, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
-import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect } from '../../ui/Ui';
+import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect, Radius } from '../../ui/Ui';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
+import { AssetRepo, attachSprite } from '../../core/AssetRepo';
 
 /**
  * 酒馆页（M1）：仅三个独立候选，点卡看摘要，招募按钮独立不入卡面；
@@ -31,7 +32,7 @@ export class TavernView extends SgPage {
                 this.render();
             },
         });
-        renderResources(content, PAGE_TOP + 56, session, 22, 116, -300);
+        renderResources(content, PAGE_TOP + 56, session, 22, 116, -345);
         label(content, `精髓 ${session.state.essence}   今日已刷新 ${session.state.tavern.manualRefreshCount} 次`,
             22, Palette.gold, 0, PAGE_TOP + 16);
 
@@ -47,7 +48,20 @@ export class TavernView extends SgPage {
             // 卡片：左侧 6px 资质色条（替代整圈霓虹描边），资质用文字胶囊双编码。
             const row = panel(content, 690, 128, 0, y, `candidate:${cand.candidateId}`);
             accentBar(row, 690, 128, AptitudeColor[preview.aptitudeTier - 1] ?? AptitudeColor[0]);
-            iconGlyph(row, 'tavern', -290, 22, 44, AptitudeColor[preview.aptitudeTier - 1] ?? Palette.gold);
+            // 候选头像：用该武将本人的头像素材（缺素材才退阵营色首字）。
+            // 之前这里画的是一个统一的「酒馆」图标，列表里三个人长得一模一样。
+            const heroRow = this.params.config.heroes.find((h) => h.id === preview.heroId);
+            const artId = heroRow?.artId;
+            const artBox = roundRect(row, 76, 96, Radius.avatar, Palette.silkLight, -300, 20,
+                `cand-art:${cand.candidateId}`);
+            if (artId) {
+                // assetKey 传武将 id（H126）：包内资源按 id 目录存放。
+                void new AssetRepo().roleIconFrame(artId, heroRow?.id).then((frame) => {
+                    if (artBox.isValid && frame) attachSprite(artBox, frame, 68, 88, 'cand-icon');
+                });
+            } else {
+                label(artBox, preview.name.slice(0, 1), 30, Palette.text, 0, 0);
+            }
             labelLeft(row, preview.name, 300, 28, Palette.gold, -252, 28);
             chip(row, `资质 · ${preview.aptitudeName}`, -216, -8, {
                 color: Palette.silkLight, textColor: AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim, size: 17, width: 120,
@@ -119,7 +133,9 @@ export class TavernView extends SgPage {
         this.params.audio.sfx('victory');
         const result = r.value as RecruitCandidateResult;
         if (result.kind === 'newHero') {
-            this.lastResult = `招募成功：${result.hero.heroId}。可前往编队或查看详情。`;
+            // 提示里给武将名，不给内部 id（U-09 / F-13）。
+            const heroName = this.params.config.heroes.find((h) => h.id === result.hero.heroId)?.name ?? '该武将';
+            this.lastResult = `招募成功：${heroName}。可前往编队或查看详情。`;
         } else {
             this.lastResult = `已拥有该武将，转化为精髓 +${result.gained}（余额 ${result.balance}），未创建新武将。`;
         }
@@ -148,10 +164,21 @@ export class TavernView extends SgPage {
         const sheet = make('candidate-sheet', modal, 690, sheetH, 0, -100);
         panel(sheet, 690, sheetH, 0, 0);
         roundRect(sheet, 80, 6, 3, Palette.goldDim, 0, sheetH / 2 - 16, 'sheet-handle');
-        const header = panel(sheet, 650, 82, 0, sheetH / 2 - 72, 'candidate-header');
-        accentBar(header, 650, 82, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0]);
-        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 600, 28, Palette.gold, -290, 14);
-        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, 600, 20, Palette.text, -290, -18);
+        const header = panel(sheet, 650, 92, 0, sheetH / 2 - 72, 'candidate-header');
+        accentBar(header, 650, 92, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0]);
+        // 候选详情首屏要有本人的图像位：优先卡面，其次头像，最后退阵营剪影。
+        const pHeroRow = this.params.config.heroes.find((h) => h.id === p.heroId);
+        const pArtId = pHeroRow?.artId;
+        const pArt = roundRect(header, 68, 72, Radius.avatar, Palette.silk, -288, 0, 'cand-detail-art');
+        if (pArtId) {
+            void new AssetRepo().roleCardFrame(pArtId, pHeroRow?.id).then((frame) => {
+                if (pArt.isValid && frame) attachSprite(pArt, frame, 62, 66, 'cand-detail-icon');
+            });
+        } else {
+            label(pArt, p.name.slice(0, 1), 28, Palette.text, 0, 0);
+        }
+        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 540, 28, Palette.gold, -240, 22);
+        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, 540, 20, Palette.text, -240, -12);
         let y = sheetH / 2 - 132;
 
         labelLeft(sheet, `初始  生命 ${p.base.hp}  攻击 ${p.base.atk}  防御 ${p.base.def}  速度 ${p.base.spd}`,

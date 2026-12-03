@@ -1,8 +1,10 @@
 import { EventTouch, Label, Node } from 'cc';
-import { SgPage } from './page';
-import { pageSize } from './kit';
+import { SgPage, PAGE_TOP } from './page';
+import { computePageLayout, pageInsets, pageSize } from './kit';
+import type { PageLayout } from './layout';
 import { button, clear, iconGlyph, label, labelLeft, labelRight, make, Palette, rect } from '../../ui/Ui';
 import { entryTile, heroPower, heroChip, statGrid, resourceBar } from './components';
+import { CONTENT_FRAME_HALF } from './layout';
 import { ScrollArea } from './scroll';
 
 /**
@@ -25,45 +27,94 @@ export class CityView extends SgPage {
 
     protected renderContent(): void {
         const { w, h } = pageSize(this.root);
+        // 主界面同样按真实可见高度排版：长屏上标题与资源条贴着安全区，
+        // 内容区铺到「领取产出」操作条，不再上下各空一条（真机「上面空这么多」）。
+        const layout = computePageLayout(h, pageInsets());
         if (!this.cityChrome) {
-            this.buildChrome(w, h);
+            this.buildChrome(w, layout);
             this.cityChrome = true;
         }
-        this.renderResources();
-        const content = this.contentArea(w, h);
+        this.renderResources(layout);
+        const content = this.contentArea(w, layout);
         clear(content);
-        this.result = label(content, '', 24, Palette.heal, 0, 545);
+        this.result = label(content, '', 24, Palette.heal, 0, PAGE_TOP + 75);
         this.renderMainAction(content);
         this.renderSquadCard(content);
-        this.renderEntries(content);
-        this.renderCollect(content);
+        this.renderEntries(content, this.entrySpacing(layout));
+        this.renderCollect(layout);
         this.scroll?.refresh();
     }
 
+    /**
+     * 入口网格行距：按内容区剩余空间摊开，长屏上不至于在网格与操作条之间留一截空档。
+     *
+     * <p>口径：内容区下沿往上留 60 给末行网格，5 行均分，夹在 100～150 之间。
+     */
+    private entrySpacing(layout: PageLayout): number {
+        const top = this.contentTop(layout);
+        const bottom = this.contentBottom(layout);
+        const frameBottom = bottom - CONTENT_FRAME_HALF;
+        const firstRow = PAGE_TOP - 430;
+        const lastRow = frameBottom + 60;
+        const spacing = (firstRow - lastRow) / 4;
+        return Math.max(100, Math.min(150, Math.round(spacing)));
+    }
+
+    /** 内容区上沿：资源条底沿。 */
+    private contentTop(layout: PageLayout): number {
+        return layout.titleY - 92;
+    }
+
+    /** 内容区下沿：「领取产出」操作条上沿。 */
+    private contentBottom(layout: PageLayout): number {
+        return layout.regionBottom + 72;
+    }
+
     /** 内容容器：包在带遮罩的滚动视窗里，超出一屏能拖。 */
-    private contentArea(w: number, h: number): Node {
+    private contentArea(w: number, layout: PageLayout): Node {
         if (!this.viewport) {
-            this.viewport = make('city-viewport', this.root, w, h - 200);
-            this.viewport.setPosition(0, -100);
-            const content = make('content', this.viewport, w, h - 200);
+            const top = this.contentTop(layout);
+            const bottom = this.contentBottom(layout);
+            const height = Math.max(240, top - bottom);
+            const centre = (top + bottom) / 2;
+            this.viewport = make('city-viewport', this.root, w, height);
+            this.viewport.setPosition(0, centre);
+            // 内容帧仍是中心锚点：首行恒在内容区上沿下方 97（与其它页同一口径）。
+            const content = make('content', this.viewport, w, height, 0, (top - CONTENT_FRAME_HALF) - centre);
             this.scroll = new ScrollArea(this.viewport, content);
             this.content = content;
         }
         return this.content!;
     }
 
-    /** 骨架：底色、背景图、标题、资源栏。只建一次。 */
-    private buildChrome(w: number, h: number): void {
+    /** 骨架：底色、背景图、标题、资源栏、固定操作条。只建一次。 */
+    private buildChrome(w: number, layout: PageLayout): void {
         // main 层没有 UIManager 托管的垫底（那是 full 层的），自己铺底；背景图叠在底色上
-        const bg = rect(this.root, w, h, Palette.bg, 0, 0, 'bg');
-        this.applySafeArea(96, 16);
+        const bg = rect(this.root, w, layout.height, Palette.bg, 0, 0, 'bg');
         // 求存期用暗色的野地/关隘底，城池主界面用城池全景
         this.skin.onto(bg, 'bg-city');
 
-        const title = make('title', this.root, 690, 64, 0, 605);
+        // 标题条与其它页同一套位置规则（避开状态栏与微信胶囊），不再写死 605。
+        const title = make('title', this.root, 690, 64, 0, layout.titleY);
         rect(title, 690, 64, Palette.panel);
         this.skin.onto(title, 'title-bar');
         label(title, '模拟城池大冒险', 38, Palette.gold, 0, 0);
+
+        // 「领取城池产出」是固定操作条：钉在内容区下沿上方，不随内容滚动，
+        // 也不会遮住列表末项（内容视窗到它上沿为止）。
+        const collect = button(this.root, '领取城池产出', 690, 64, 0, layout.regionBottom + 36, () => {
+            const r = this.params.session.collectProduction();
+            this.params.audio.sfx(r.ok ? 'material' : 'click');
+            if (r.ok && this.result) {
+                this.result.string = r.value.elapsedSeconds > 0
+                    ? `领取了 ${r.value.elapsedSeconds} 秒的产出`
+                    : '暂无新产出，稍后再来';
+            } else if (!r.ok) {
+                this.failToast(r, '领取');
+            }
+            this.render();
+        }, Palette.accent);
+        this.skin.onto(collect, 'btn-primary');
     }
 
     /**
@@ -116,7 +167,7 @@ export class CityView extends SgPage {
         this.skin.onto(card, 'panel-main');
         const deployed = squad.slots.filter((uid): uid is string => !!uid);
         labelLeft(card, `当前队伍 · ${squad.name}`, 360, 24, Palette.gold, -320, 102);
-        const switchBtn = button(card, '切换编队', 150, 42, 250, 102, () => {
+        const switchBtn = button(card, '切换编队', 150, 48, 250, 102, () => {
             this.params.audio.sfx('click');
             this.params.nav.openFormation();
         }, Palette.silkLight, 20);
@@ -150,7 +201,7 @@ export class CityView extends SgPage {
             { value: `${deployed.length}/${squad.slots.length}`, label: '上阵' },
         ], { y: -100, width: 400, columns: 4, cellHeight: 40 });
 
-        const marchBtn = button(card, '出征', 132, 42, 262, -100, () => {
+        const marchBtn = button(card, '出征', 132, 48, 262, -100, () => {
             this.params.audio.sfx('click');
             this.params.nav.openExpedition();
         }, Palette.vermilion, 22);
@@ -163,7 +214,7 @@ export class CityView extends SgPage {
      * <p>入口按「可执行且有收益」亮红点：可招募、有重伤、可锻造、可升级、塔已开放。
      * 红点旁边一定有文字状态，不靠颜色单独承载信息。
      */
-    private renderEntries(parent: Node): void {
+    private renderEntries(parent: Node, spacing: number): void {
         const { session, nav } = this.params;
         const state = session.state;
         const tower = session.getTowerView();
@@ -189,12 +240,12 @@ export class CityView extends SgPage {
                 status: this.woundedCount() > 0 ? '有伤兵' : undefined, open: () => nav.openRecover() },
             { name: '设置', tip: '音频与存档', icon: 'settings', open: () => nav.openSettings() },
         ];
-        const startY = 40;
+        const startY = PAGE_TOP - 430;
         entries.forEach((entry, i) => {
             const row = Math.floor(i / 2);
             const column = i % 2;
             const x = -170 + column * 340;
-            const y = startY - row * 100;
+            const y = startY - row * spacing;
             entryTile(parent, {
                 name: entry.name, tip: entry.tip, icon: entry.icon,
                 status: entry.status, dot: entry.dot, x, y,
@@ -206,28 +257,16 @@ export class CityView extends SgPage {
         });
     }
 
-    /** 领取城池产出：唯一留在主页的生产动作。 */
-    private renderCollect(parent: Node): void {
-        const collect = button(parent, '领取城池产出', 690, 64, 0, -470, () => {
-            const r = this.params.session.collectProduction();
-            this.params.audio.sfx(r.ok ? 'material' : 'click');
-            if (r.ok && this.result) {
-                this.result.string = r.value.elapsedSeconds > 0
-                    ? `领取了 ${r.value.elapsedSeconds} 秒的产出`
-                    : '暂无新产出，稍后再来';
-            } else if (!r.ok) {
-                this.failToast(r, '领取');
-            }
-            this.render();
-        }, Palette.accent);
-        this.skin.onto(collect, 'btn-primary');
+    /** 领取产出按钮建在骨架里（固定操作条），这里只做占位。 */
+    private renderCollect(_layout: PageLayout): void {
+        // 固定操作条在 buildChrome 里建好，这里不再往内容流里塞。
     }
 
-    /** 资源栏：五种资源横排。 */
-    private renderResources(): void {
+    /** 资源栏：五种资源横排，位置跟标题条走。 */
+    private renderResources(layout: PageLayout): void {
         let bar = this.root.getChildByName('res-bar');
         if (!bar) {
-            bar = make('res-bar', this.root, 690, 56, 0, 540);
+            bar = make('res-bar', this.root, 690, 56, 0, layout.titleY - 64);
             this.skin.onto(bar, 'hud-bar');
         }
         clear(bar);

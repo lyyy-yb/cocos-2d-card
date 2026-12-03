@@ -60,6 +60,8 @@ export function validateTermTable(raw: unknown, knownIds: Record<string, Iterabl
         }
     }
     return errors.length > 0
-        ? { ok: false, errors }
+        // 校验不通过也把已解析的表带出去：缺一个映射只让该项走内置兜底，
+        // 不能因为一条错映射就整张表作废、把全站文案打回内部键。
+        ? { ok: false, errors, table: { version: obj.version, categories } }
         : { ok: true, errors, table: { version: obj.version, categories } };
 }

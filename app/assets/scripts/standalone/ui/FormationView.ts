@@ -71,11 +71,11 @@ export class FormationView extends SgPage {
                 label(parent, heroName(hero.heroId), 25, Palette.gold, x, y + 30);
                 const classId = this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '';
                 label(parent, `Lv ${hero.level} · ${classNameOf(classId)}`, 19, Palette.text, x, y + 6);
-                const detailBtn = button(parent, '详情', 92, 42, x, y - 28, () => {
+                const detailBtn = button(parent, '详情', 92, 48, x, y - 28, () => {
                     this.params.nav.openHeroDetail({ heroUid: hero.uid });
                 }, Palette.panelLight, 21);
                 this.skinNode(detailBtn, 'btn-normal');
-                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 42, x + 62, y - 28, () => {
+                const replaceBtn = button(parent, this.swapFrom === slot ? '选交换位' : '换人', 92, 48, x + 62, y - 28, () => {
                     if (this.swapFrom !== null && this.swapFrom !== slot) {
                         const r = this.params.session.swapFormationSlots(squad.id, this.swapFrom, slot);
                         this.failToast(r, '交换');
@@ -93,7 +93,7 @@ export class FormationView extends SgPage {
                 this.skinNode(replaceBtn, 'btn-normal');
             } else {
                 label(parent, '空位', 24, Palette.dim, x, y + 12);
-                const pickBtn = button(parent, '上阵', 100, 42, x, y - 28, () => {
+                const pickBtn = button(parent, '上阵', 100, 48, x, y - 28, () => {
                     this.selectedSlot = slot;
                     this.swapFrom = null;
                     this.picking = true;

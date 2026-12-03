@@ -14,7 +14,16 @@ const manifest = {
 describe('资产路径解析（1b-4）', () => {
     it('manifest 路径剥掉 bundle 前缀与扩展名', () => {
         expect(toBundleLoadPath('role/10001/icon.png', 'role')).toBe('10001/icon');
+        expect(toBundleLoadPath('role/H126/icon.webp', 'role')).toBe('H126/icon');
         expect(toBundleLoadPath('skill/20001/effect.png', 'skill')).toBe('20001/effect');
+    });
+
+    it('马休优先使用包内的武将 ID 头像', () => {
+        const roleManifest = { roles: {
+            '126': { icon: 'role/126/icon.webp' },
+            H126: { icon: 'role/H126/icon.webp' },
+        } };
+        expect(roleAsset(roleManifest, 126, 'icon', 'H126').path).toBe('H126/icon');
     });
 
     it('清单条目优先生效并透出 placeholder 标记', () => {

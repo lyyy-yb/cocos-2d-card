@@ -263,6 +263,9 @@ export function createSession(deps: SessionDeps): GameSession {
         if (Object.values(current.heroes).some((h) => Object.values(h.equipment).indexOf(uid) >= 0)) return '装备穿戴中';
         if (item.locked) return '装备已锁定';
         if (item.equipmentId && current.ownedUniqueEquipment.indexOf(item.equipmentId) >= 0) return '唯一装备不可分解';
+        // 彩色与奇物都不进分解（《装备与专武配置总表》§5/§6）：彩色不可分解、不可作为材料。
+        const row = byId(config.equipment, item.blueprintId);
+        if (row && row.quality >= 6) return '彩色装备不可分解';
         for (const squad of current.squads) {
             for (const expected of Object.values(squad.expectedEquipment)) {
                 if (Object.values(expected).indexOf(uid) >= 0) return '编队期望装备引用中';
@@ -270,6 +273,66 @@ export function createSession(deps: SessionDeps): GameSession {
         }
 
         return null;
+    }
+
+    /**
+     * 彩色专属装备（品质 6）：绝世/封神的绑定武器与战马。
+     *
+     * <p>与奇物（品质 0）分两类：奇物固定来源、不可打造；彩色只能按条件打造，
+     * 但同款全局唯一，永久保护，不可分解、不可作为材料（《装备与专武配置总表》§6）。
+     */
+    function isColorGear(row: import('./config').DomainEquipment): boolean {
+        return row.quality >= 6;
+    }
+
+    /**
+     * 彩色专属打造（总表 §6.1）：条件满足即解锁该款打造蓝图并出成品；
+     * 同款全局唯一，重复打造在扣费前失败并指出已有那件。
+     */
+    function forgeColorGear(row: import('./config').DomainEquipment): Result<import('./types').ItemState> {
+        const equipId = row.equipmentId ?? row.id;
+        if (current.ownedUniqueEquipment.indexOf(equipId) >= 0) {
+            const existing = Object.values(current.items).find((i) => i.equipmentId === equipId);
+            return fail('UNIQUE_ITEM', `已拥有「${row.name}」，不会重复生成${existing ? `（${existing.uid}）` : ''}`);
+        }
+        const cond = row.unlockCondition ?? {};
+        const needWorkshop = cond.workshopLevel ?? 1;
+        if (current.buildings.workshop < needWorkshop) {
+            return fail('QUALITY_LOCKED', `需要工坊 ${needWorkshop} 级才能打造彩色专属装备`);
+        }
+        if (row.ownerHeroId) {
+            const owner = Object.values(current.heroes).find((h) => h.heroId === row.ownerHeroId);
+            const ownerName = config.heroes.find((h) => h.id === row.ownerHeroId)?.name ?? '该武将';
+            if (!owner) return fail('SOURCE_MAP_LOCKED', `需要先拥有${ownerName}才能打造其专属装备`);
+            const needRank = cond.professionRank ?? 1;
+            if ((owner.professionRank ?? 0) < needRank) {
+                return fail('QUALITY_LOCKED', `需要${ownerName}完成 ${needRank} 阶转职才能解锁`);
+            }
+            // 专属剧情条件：满足条件后由玩家显式记录解锁，永久写入 signatureUnlocks。
+            // 总表 §6.1 的「触发后永久记录 signatureUnlockId」在这里兑现；不隐式替玩家完成。
+            const storyId = cond.signatureUnlockId;
+            if (storyId && current.signatureUnlocks.indexOf(storyId) < 0) {
+                return fail('SOURCE_MAP_LOCKED', `需先完成专属剧情「${storyId.replace(/^story:/, '')}」以解锁蓝图`);
+            }
+        }
+        const short = insufficient(row.forgeCost);
+        if (short) return short;
+        const next = clone<GameState>(current);
+        spend(next.resources, row.forgeCost);
+        const uid = `item:${next.nextItemSeq++}`;
+        next.items[uid] = {
+            uid,
+            blueprintId: row.id,
+            enhanceLevel: 0,
+            affixes: rollAffixes(uid, row.slot),
+            equipmentId: equipId,
+            createdSeq: next.nextItemSeq - 1,
+        };
+        next.ownedUniqueEquipment.push(equipId);
+            addUnique(next.signatureUnlocks, [equipId]);
+            if (cond.signatureUnlockId) addUnique(next.signatureUnlocks, [cond.signatureUnlockId]);
+        log(next, 'resource', `打造彩色专属装备：${row.name}`, { key: row.id });
+        return committed(next, next.items[uid]);
     }
 
     /** 防具四槽；彩色与奇物不在其中。 */
@@ -1030,6 +1093,11 @@ export function createSession(deps: SessionDeps): GameSession {
             const owner = Object.values(current.heroes).find((h) => Object.values(h.equipment).indexOf(itemUid) >= 0);
             if (owner && owner.uid !== heroUid) return fail('EQUIPPED_BY_OTHER', '装备已由其他英雄使用');
             const row = byId(config.equipment, item.blueprintId)!;
+            // 彩色专属是绑定装备：只能给绑定的那名武将（总表 §6.2）。
+            if (row.ownerHeroId && row.ownerHeroId !== hero.heroId) {
+                const ownerName = config.heroes.find((h) => h.id === row.ownerHeroId)?.name ?? '指定武将';
+                return fail('INVALID_ARGUMENT', `「${row.name}」是${ownerName}的专属装备，只能装备给${ownerName}`);
+            }
             if (hero.equipment[row.slot] === itemUid) return ok(hero);
             const next = clone<GameState>(current);
             next.heroes[heroUid].equipment[row.slot] = itemUid;
@@ -1786,7 +1854,9 @@ export function createSession(deps: SessionDeps): GameSession {
         forge(blueprintId) {
             const row = byId(config.equipment, blueprintId);
             if (!row) return fail('UNKNOWN_ID', '蓝图不存在');
-            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可打造，只能按固定来源获得');
+            // 奇物（品质 0）固定来源、不可打造；彩色专属（品质 6）按解锁条件打造。
+            if (row.unique && !isColorGear(row)) return fail('UNIQUE_ITEM', '唯一奇物不可打造，只能按固定来源获得');
+            if (isColorGear(row)) return forgeColorGear(row);
             if (current.knownBlueprintIds.indexOf(blueprintId) < 0) return fail('BLUEPRINT_LOCKED', '蓝图尚未解锁');
             if (!current.maps[row.sourceMapId]?.firstCleared) return fail('SOURCE_MAP_LOCKED', '来源地图尚未首通');
             const workshop = config.buildings.find((b) => b.id === 'workshop')!;
@@ -1806,7 +1876,8 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!item) return fail('UNKNOWN_ID', '装备不存在');
             if (item.enhanceLevel >= config.balance.maxEnhanceLevel) return fail('MAX_LEVEL', '装备已满强化');
             const row = byId(config.equipment, item.blueprintId)!;
-            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可强化');
+            // 奇物没有品质与词条，强化不了；彩色专属可强化（强化只改基础属性，不放大固定特性）。
+            if (row.unique && !isColorGear(row)) return fail('UNIQUE_ITEM', '唯一奇物不可强化');
             const cost = multiplyBag(row.enhanceBaseCost, item.enhanceLevel + 1);
             const short = insufficient(cost);
             if (short) return short;
@@ -1822,7 +1893,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('ITEM_EQUIPPED', '请先卸下装备');
             }
             const row = byId(config.equipment, item.blueprintId)!;
-            if (row.unique) return fail('UNIQUE_ITEM', '唯一奇物不可分解');
+            if (row.unique) return fail('UNIQUE_ITEM', isColorGear(row) ? '彩色专属装备不可分解' : '唯一奇物不可分解');
             const next = clone<GameState>(current);
             delete next.items[itemUid];
             const gained = grant(next.resources, row.decomposeReward, resourceCapacities(next, config));
@@ -2058,6 +2129,18 @@ export function createSession(deps: SessionDeps): GameSession {
             return committed(next, next.guide);
         },
 
+        unlockSignature(storyId: string) {
+            const known = config.equipment
+                .filter((row) => row.quality >= 6)
+                .map((row) => row.unlockCondition?.signatureUnlockId)
+                .filter((id): id is string => !!id);
+            if (known.indexOf(storyId) < 0) return fail('UNKNOWN_ID', '专属剧情不存在');
+            if (current.signatureUnlocks.indexOf(storyId) >= 0) return ok(current.signatureUnlocks);
+            const next = clone<GameState>(current);
+            next.signatureUnlocks.push(storyId);
+            return committed(next, next.signatureUnlocks);
+        },
+
         /** 当前页要显示的引导步骤（没有则 null）。 */
         getGuideStep(route: string): GuideStep | null {
             return guideStepForRoute(current.guide, route, guideContextOf(current, config));
@@ -2211,6 +2294,7 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         getManorView(): ManorView {
+            // 容量清单用中文名：直接 JSON 甩给玩家看不懂（真机「显示资源 JSON」）。
             const level = current.buildings.manor || 1;
             const warehouseLevel = current.buildings.warehouse || 1;
             const levelRow = config.buildings.find((b) => b.id === 'manor')?.levels[level - 1];
@@ -2237,10 +2321,21 @@ export function createSession(deps: SessionDeps): GameSession {
             const warehouse = config.buildings.find((b) => b.id === 'warehouse');
             const currentCap = warehouse?.levels[warehouseLevel - 1]?.capacity ?? {};
             const nextCap = warehouse?.levels[warehouseLevel]?.capacity ?? {};
+            // 容量清单用中文名 + 数量：JSON 形式玩家看不懂。
+            const capacityText = (cap: Record<string, number | undefined>): string => {
+                const names: Record<string, string> = {
+                    silver: '银两', food: '食物', wood: '木材', iron: '精铁',
+                    blueprint: '图纸残页', herb: '草药',
+                };
+                const parts = Object.entries(cap)
+                    .filter(([, v]) => (v ?? 0) > 0)
+                    .map(([k, v]) => `${names[k] ?? k} ${v}`);
+                return parts.length > 0 ? parts.join(' · ') : '无';
+            };
             const upgradePreview = nextRow
                 ? `下一级：工人 ${maxWorkers} → ${Math.min(4, 2 + (level + 1 >= 3 ? 1 : 0) + (level + 1 >= 5 ? 1 : 0))}，`
                     + `产量 ${nextRow.productionPerHour.silver ?? 0} 银两/${nextRow.productionPerHour.food ?? 0} 食物每小时，`
-                    + `容量 ${JSON.stringify(nextCap)}（当前 ${JSON.stringify(currentCap)}）`
+                    + `容量 ${capacityText(nextCap)}（当前 ${capacityText(currentCap)}）`
                 : '庄园/仓库已达最高等级';
             return {
                 level,
@@ -2346,6 +2441,30 @@ export function createSession(deps: SessionDeps): GameSession {
                 const equipment = byId(config.equipment, id);
                 if (!equipment) return fail('UNKNOWN_ID', '蓝图不存在');
                 const missing = missingOf(current.resources, equipment.forgeCost);
+                // 彩色专属走自己的锁：工坊等级、绑定武将转职阶数、同款唯一；
+                // 不参与普通蓝图的「来源图首通 / 工坊品质上限 / 蓝图解锁」那套条件（总表 §1.1、§6.1）。
+                if (equipment.quality >= 6) {
+                    const cond = equipment.unlockCondition ?? {};
+                    const needWorkshop = cond.workshopLevel ?? 1;
+                    if (current.buildings.workshop < needWorkshop) {
+                        missing.workshopLevelLocked = needWorkshop - current.buildings.workshop;
+                    }
+                    if (equipment.ownerHeroId) {
+                        const owner = Object.values(current.heroes).find((h) => h.heroId === equipment.ownerHeroId);
+                        const needRank = cond.professionRank ?? 1;
+                        if (!owner) missing.ownerHeroLocked = 1;
+                        else if ((owner.professionRank ?? 0) < needRank) {
+                            missing.professionRankLocked = needRank - (owner.professionRank ?? 0);
+                        }
+                    }
+                    if (cond.signatureUnlockId && current.signatureUnlocks.indexOf(cond.signatureUnlockId) < 0) {
+                        missing.storyLocked = 1;
+                    }
+                    if (equipment.equipmentId && current.ownedUniqueEquipment.indexOf(equipment.equipmentId) >= 0) {
+                        missing.uniqueOwned = 1;
+                    }
+                    return ok({ cost: equipment.forgeCost, missing });
+                }
                 // 三把锁和钱一起返回，界面照它显示就不会说“材料够却不能锻”。
                 if (current.knownBlueprintIds.indexOf(id) < 0) missing.blueprintLocked = 1;
                 if (!current.maps[equipment.sourceMapId]?.firstCleared) missing.sourceMapLocked = 1;

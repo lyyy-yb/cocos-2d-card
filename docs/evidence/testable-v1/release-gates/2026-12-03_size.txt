@@ -1,0 +1,18 @@
+体积门禁实测（2026-12-03 18:57，微信构建产物 app/build/wechatgame）
+
+[体积][产物口径] 分包布局：主包 2.15MB（平台上限 4.00MB）；启动包 2.70MB / 预算 3.00MB；整包 11.87MB / 预算 20.00MB
+  audio            754.5KB    25 个文件
+  common             1.1KB     3 个文件
+  config            2.35MB    33 个文件
+  internal         163.7KB    16 个文件 启动必需
+  main             397.9KB     5 个文件 启动必需
+  preload            1.1KB     3 个文件
+  role             735.0KB   288 个文件
+  skill              4.2KB     8 个文件
+  spine-demo        4.50MB   216 个文件
+  stage              1.1KB     3 个文件
+  ui               875.6KB    50 个文件
+[体积][OK] 全部在预算内
+
+结论：R-02 关闭。启动包 2.70MB < 3.00MB，整包 11.87MB < 20MB。
+复跑命令：cd app && node ../tools/asset-pipeline/check-sgcity-size.cjs build/wechatgame

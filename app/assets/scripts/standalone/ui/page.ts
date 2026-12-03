@@ -7,6 +7,7 @@ import type { AudioService } from '../platform/audio';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, clear, label, Palette, rect } from '../../ui/Ui';
 import { buildFullPage, FullPage } from './kit';
+import type { PageLayout } from './layout';
 import { Skin } from './skin';
 import { AssetRepo } from '../../core/AssetRepo';
 import { guideBanner, GUIDE_BANNER_HEIGHT } from './guide';
@@ -187,6 +188,24 @@ export abstract class SgPage extends UIBase {
         this.page.titleLabel.active = true;
     }
 
+    /** 本页布局（标题位置、内容区上下沿、内容帧基点）。 */
+    protected get pageLayout(): PageLayout | null {
+        return this.page?.layout ?? null;
+    }
+
+    /**
+     * 内容帧原点在页面根坐标系里的 y。
+     *
+     * <p>长屏上内容帧整体上移（见 layout.contentBaseY），需要按屏幕定位的元素
+     * （探索页的地图窗口）必须换算到这个坐标，不能直接用内容帧里的常量。
+     */
+    protected get contentOriginY(): number {
+        if (!this.page || !this.content) {
+            return 0;
+        }
+        return this.page.viewport.position.y + this.content.position.y;
+    }
+
     /** 给一个刚建的色块节点叠素材（失败保留色块）。 */
     protected skinNode(node: Node | null, name: string): void {
         this.skin.onto(node, name);
@@ -212,18 +231,23 @@ export abstract class SgPage extends UIBase {
     }
 }
 
-/** 内容区第一行的 y（buildFullPage 的内容容器原点在页面中心下方 100px）。 */
-export const PAGE_TOP = 470;
+/**
+ * 内容区第一行的 y（内容帧中心往上 470）。
+ *
+ * <p>唯一来源是 layout.ts：内容帧是中心锚点、半高固定 567，首行恒在
+ * 内容区上沿下方 97（与 750×1334 参考屏一致，屏高变化不影响）。
+ */
+export { PAGE_TOP } from './layout';
 export const PAGE_STEP = 64;
 
 /**
  * 资源行：五种资源的「名称 数量」横排。
  * @param size 字号；默认 23
  * @param step 每项间距；默认 122
- * @param x0 第一项的 x；默认 -290
+ * @param x0 第一项的 x；默认 -345（整条居中，右端不出屏）
  */
 export function renderResources(
-    parent: Node, y: number, session: GameSession, size = 23, step = 122, x0 = -290,
+    parent: Node, y: number, session: GameSession, size = 23, step = 122, x0 = -345,
 ): void {
     // 统一走新资源条：图标 + 名称 + 右对齐数值 + 分隔线。旧参数兼容保留。
     const width = Math.max(690, (step * 5));

@@ -38,13 +38,44 @@ function loadTableFromConfigBundle(name: string): Promise<unknown> {
     });
 }
 
+/**
+ * 术语表实际用到的枚举集合：从已校验的配置推出，避免"配置里有、术语表里没有"的漏项
+ * （例如 quality 6 彩色、晋 阵营）。漏项会被 validateTermTable 当场报出来。
+ */
+function termKnownIds(config: DomainConfig): Record<string, Iterable<string | number>> {
+    const qualities = new Set<number>();
+    const slots = new Set<string>();
+    for (const row of config.equipment) {
+        qualities.add(row.quality);
+        slots.add(row.slot);
+    }
+    const camps = new Set<string>();
+    const aptitudes = new Set<number>();
+    for (const hero of config.heroes) {
+        if (hero.camp) camps.add(hero.camp);
+        if (hero.aptitudeTier !== undefined) aptitudes.add(hero.aptitudeTier);
+    }
+    return {
+        quality: qualities,
+        slot: slots,
+        camp: camps,
+        aptitude: aptitudes,
+        status: ['healthy', 'injured', 'owned', 'duplicate', 'locked', 'equipped'],
+    };
+}
+
 /** 术语表：只读显示映射；缺失或校验失败不阻塞游戏，UI 使用内置兜底中文名。 */
-export async function loadTermTable(): Promise<TermTable | null> {
+export async function loadTermTable(config?: DomainConfig): Promise<TermTable | null> {
     try {
         const raw = await loadTable('term');
-        const result = validateTermTable(raw);
-        return result.ok ? result.table ?? null : null;
-    } catch {
+        const result = validateTermTable(raw, config ? termKnownIds(config) : undefined);
+        if (!result.ok) {
+            // 术语表有漏项时照样用已解析的部分，缺的那项走内置兜底；同时把问题打到日志里。
+            console.error('[term] 术语表校验未通过：', JSON.stringify(result.errors));
+        }
+        return result.table ?? null;
+    } catch (e) {
+        console.error('[term] 术语表加载失败，UI 走内置兜底中文名：', e);
         return null;
     }
 }

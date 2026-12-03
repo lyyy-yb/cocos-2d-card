@@ -1905,7 +1905,8 @@
     "ownerHeroId": "H003",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白毦卫主"
     },
     "description": "陈到 绑定彩色战马（铁骑型）。"
   },
@@ -1936,7 +1937,8 @@
     "ownerHeroId": "H003",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白毦卫主"
     },
     "description": "陈到 绑定彩色武器。白毦精兵枪"
   },
@@ -1967,7 +1969,8 @@
     "ownerHeroId": "H009",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:子午谷奇谋"
     },
     "description": "魏延 绑定彩色战马（神行型）。"
   },
@@ -1998,7 +2001,8 @@
     "ownerHeroId": "H009",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:子午谷奇谋"
     },
     "description": "魏延 绑定彩色武器。子午断岳刀"
   },
@@ -2029,7 +2033,8 @@
     "ownerHeroId": "H020",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:落凤连环"
     },
     "description": "庞统 绑定彩色战马（谋略型）。"
   },
@@ -2060,7 +2065,8 @@
     "ownerHeroId": "H020",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:落凤连环"
     },
     "description": "庞统 绑定彩色武器。凤雏连环扇"
   },
@@ -2091,7 +2097,8 @@
     "ownerHeroId": "H026",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:继志北伐"
     },
     "description": "姜维 绑定彩色战马（突击型）。"
   },
@@ -2122,7 +2129,8 @@
     "ownerHeroId": "H026",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:继志北伐"
     },
     "description": "姜维 绑定彩色武器。麒麟天命枪"
   },
@@ -2153,7 +2161,8 @@
     "ownerHeroId": "H032",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:汉中奇策"
     },
     "description": "法正 绑定彩色战马（谋略型）。"
   },
@@ -2184,7 +2193,8 @@
     "ownerHeroId": "H032",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:汉中奇策"
     },
     "description": "法正 绑定彩色武器。孝直奇谋扇"
   },
@@ -2215,7 +2225,8 @@
     "ownerHeroId": "H033",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:机关巧城"
     },
     "description": "黄月英 绑定彩色战马（仁心型）。"
   },
@@ -2246,7 +2257,8 @@
     "ownerHeroId": "H033",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:机关巧城"
     },
     "description": "黄月英 绑定彩色武器。机巧玲珑杖"
   },
@@ -2277,7 +2289,8 @@
     "ownerHeroId": "H037",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:樊城固守"
     },
     "description": "曹仁 绑定彩色战马（铁骑型）。"
   },
@@ -2308,7 +2321,8 @@
     "ownerHeroId": "H037",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:樊城固守"
     },
     "description": "曹仁 绑定彩色武器。镇藩重剑"
   },
@@ -2339,7 +2353,8 @@
     "ownerHeroId": "H039",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:宛城死战"
     },
     "description": "典韦 绑定彩色战马（铁骑型）。"
   },
@@ -2370,7 +2385,8 @@
     "ownerHeroId": "H039",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:宛城死战"
     },
     "description": "典韦 绑定彩色武器。狂歌双铁戟"
   },
@@ -2401,7 +2417,8 @@
     "ownerHeroId": "H040",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:虎痴护主"
     },
     "description": "许褚 绑定彩色战马（突击型）。"
   },
@@ -2432,7 +2449,8 @@
     "ownerHeroId": "H040",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:虎痴护主"
     },
     "description": "许褚 绑定彩色武器。虎痴碎岳锤"
   },
@@ -2463,7 +2481,8 @@
     "ownerHeroId": "H045",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:抬棺决死"
     },
     "description": "庞德 绑定彩色战马（铁骑型）。"
   },
@@ -2494,7 +2513,8 @@
     "ownerHeroId": "H045",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:抬棺决死"
     },
     "description": "庞德 绑定彩色武器。抬棺决死刀"
   },
@@ -2525,7 +2545,8 @@
     "ownerHeroId": "H046",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:巧变破敌"
     },
     "description": "张郃 绑定彩色战马（突击型）。"
   },
@@ -2556,7 +2577,8 @@
     "ownerHeroId": "H046",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:巧变破敌"
     },
     "description": "张郃 绑定彩色武器。巧变长枪"
   },
@@ -2587,7 +2609,8 @@
     "ownerHeroId": "H049",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:疾行奔袭"
     },
     "description": "夏侯渊 绑定彩色战马（神行型）。"
   },
@@ -2618,7 +2641,8 @@
     "ownerHeroId": "H049",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:疾行奔袭"
     },
     "description": "夏侯渊 绑定彩色武器。疾电神弓"
   },
@@ -2649,7 +2673,8 @@
     "ownerHeroId": "H058",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:十胜十败"
     },
     "description": "郭嘉 绑定彩色战马（谋略型）。"
   },
@@ -2680,7 +2705,8 @@
     "ownerHeroId": "H058",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:十胜十败"
     },
     "description": "郭嘉 绑定彩色武器。鬼才天骄扇"
   },
@@ -2711,7 +2737,8 @@
     "ownerHeroId": "H060",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:乱武奇谋"
     },
     "description": "贾诩 绑定彩色战马（谋略型）。"
   },
@@ -2742,7 +2769,8 @@
     "ownerHeroId": "H060",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:乱武奇谋"
     },
     "description": "贾诩 绑定彩色武器。乱武鸦羽扇"
   },
@@ -2773,7 +2801,8 @@
     "ownerHeroId": "H067",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:洛神惊鸿"
     },
     "description": "甄姬 绑定彩色战马（仁心型）。"
   },
@@ -2804,7 +2833,8 @@
     "ownerHeroId": "H067",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:洛神惊鸿"
     },
     "description": "甄姬 绑定彩色武器。洛水惊鸿扇"
   },
@@ -2835,7 +2865,8 @@
     "ownerHeroId": "H073",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:苦肉焚舟"
     },
     "description": "黄盖 绑定彩色战马（铁骑型）。"
   },
@@ -2866,7 +2897,8 @@
     "ownerHeroId": "H073",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:苦肉焚舟"
     },
     "description": "黄盖 绑定彩色武器。苦肉烈焰鞭"
   },
@@ -2897,7 +2929,8 @@
     "ownerHeroId": "H074",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:濡须不屈"
     },
     "description": "周泰 绑定彩色战马（铁骑型）。"
   },
@@ -2928,7 +2961,8 @@
     "ownerHeroId": "H074",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:濡须不屈"
     },
     "description": "周泰 绑定彩色武器。不屈断浪刀"
   },
@@ -2959,7 +2993,8 @@
     "ownerHeroId": "H079",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:江东猛虎"
     },
     "description": "孙坚 绑定彩色战马（突击型）。"
   },
@@ -2990,7 +3025,8 @@
     "ownerHeroId": "H079",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:江东猛虎"
     },
     "description": "孙坚 绑定彩色武器。古锭刀"
   },
@@ -3021,7 +3057,8 @@
     "ownerHeroId": "H085",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:神亭酣战"
     },
     "description": "太史慈 绑定彩色战马（神行型）。"
   },
@@ -3052,7 +3089,8 @@
     "ownerHeroId": "H085",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:神亭酣战"
     },
     "description": "太史慈 绑定彩色武器。神亭震天弓"
   },
@@ -3083,7 +3121,8 @@
     "ownerHeroId": "H091",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:火烧赤壁"
     },
     "description": "周瑜 绑定彩色战马（谋略型）。"
   },
@@ -3114,7 +3153,8 @@
     "ownerHeroId": "H091",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:火烧赤壁"
     },
     "description": "周瑜 绑定彩色武器。赤焰火羽扇"
   },
@@ -3145,7 +3185,8 @@
     "ownerHeroId": "H092",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:火烧连营"
     },
     "description": "陆逊 绑定彩色战马（谋略型）。"
   },
@@ -3176,7 +3217,8 @@
     "ownerHeroId": "H092",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:火烧连营"
     },
     "description": "陆逊 绑定彩色武器。连营烈焰扇"
   },
@@ -3207,7 +3249,8 @@
     "ownerHeroId": "H093",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:榻上对策"
     },
     "description": "鲁肃 绑定彩色战马（谋略型）。"
   },
@@ -3238,7 +3281,8 @@
     "ownerHeroId": "H093",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:榻上对策"
     },
     "description": "鲁肃 绑定彩色武器。指囷相赠扇"
   },
@@ -3269,7 +3313,8 @@
     "ownerHeroId": "H094",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白衣渡江"
     },
     "description": "吕蒙 绑定彩色战马（神行型）。"
   },
@@ -3300,7 +3345,8 @@
     "ownerHeroId": "H094",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白衣渡江"
     },
     "description": "吕蒙 绑定彩色武器。吴下阿蒙扇"
   },
@@ -3331,7 +3377,8 @@
     "ownerHeroId": "H097",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:平定江东"
     },
     "description": "孙策 绑定彩色战马（突击型）。"
   },
@@ -3362,7 +3409,8 @@
     "ownerHeroId": "H097",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:平定江东"
     },
     "description": "孙策 绑定彩色武器。霸王破阵枪"
   },
@@ -3393,7 +3441,8 @@
     "ownerHeroId": "H098",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:国士烈战"
     },
     "description": "凌统 绑定彩色战马（突击型）。"
   },
@@ -3424,7 +3473,8 @@
     "ownerHeroId": "H098",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:国士烈战"
     },
     "description": "凌统 绑定彩色武器。国士双旋刀"
   },
@@ -3455,7 +3505,8 @@
     "ownerHeroId": "h10001",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:千里走单骑"
     },
     "description": "关羽 绑定彩色战马（突击型）。"
   },
@@ -3486,7 +3537,8 @@
     "ownerHeroId": "h10001",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:千里走单骑"
     },
     "description": "关羽 绑定彩色武器。青龙偃月刀"
   },
@@ -3517,7 +3569,8 @@
     "ownerHeroId": "h10002",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:据水断桥"
     },
     "description": "张飞 绑定彩色战马（铁骑型）。"
   },
@@ -3548,7 +3601,8 @@
     "ownerHeroId": "h10002",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:据水断桥"
     },
     "description": "张飞 绑定彩色武器。丈八蛇矛"
   },
@@ -3579,7 +3633,8 @@
     "ownerHeroId": "h10003",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:长坂救主"
     },
     "description": "赵云 绑定彩色战马（神行型）。"
   },
@@ -3610,7 +3665,8 @@
     "ownerHeroId": "h10003",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:长坂救主"
     },
     "description": "赵云 绑定彩色武器。龙胆亮银枪"
   },
@@ -3641,7 +3697,8 @@
     "ownerHeroId": "h10004",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:出师北伐"
     },
     "description": "诸葛亮 绑定彩色战马（谋略型）。"
   },
@@ -3672,7 +3729,8 @@
     "ownerHeroId": "h10004",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:出师北伐"
     },
     "description": "诸葛亮 绑定彩色武器。卧龙羽扇"
   },
@@ -3703,7 +3761,8 @@
     "ownerHeroId": "h10005",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:魏武挥鞭"
     },
     "description": "曹操 绑定彩色战马（谋略型）。"
   },
@@ -3734,7 +3793,8 @@
     "ownerHeroId": "h10005",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:魏武挥鞭"
     },
     "description": "曹操 绑定彩色武器。倚天剑"
   },
@@ -3765,7 +3825,8 @@
     "ownerHeroId": "h10006",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:拔矢啖睛"
     },
     "description": "夏侯惇 绑定彩色战马（铁骑型）。"
   },
@@ -3796,7 +3857,8 @@
     "ownerHeroId": "h10006",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:拔矢啖睛"
     },
     "description": "夏侯惇 绑定彩色武器。独目苍狼刀"
   },
@@ -3827,7 +3889,8 @@
     "ownerHeroId": "h10007",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:鹰视狼顾"
     },
     "description": "司马懿 绑定彩色战马（谋略型）。"
   },
@@ -3858,7 +3921,8 @@
     "ownerHeroId": "h10007",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:鹰视狼顾"
     },
     "description": "司马懿 绑定彩色武器。狼顾天命扇"
   },
@@ -3889,7 +3953,8 @@
     "ownerHeroId": "h10011",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:仁德入蜀"
     },
     "description": "刘备 绑定彩色战马（仁心型）。"
   },
@@ -3920,7 +3985,8 @@
     "ownerHeroId": "h10011",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:仁德入蜀"
     },
     "description": "刘备 绑定彩色武器。雌雄双股剑"
   },
@@ -3951,7 +4017,8 @@
     "ownerHeroId": "h10014",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:威震逍遥津"
     },
     "description": "张辽 绑定彩色战马（突击型）。"
   },
@@ -3982,7 +4049,8 @@
     "ownerHeroId": "h10014",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:威震逍遥津"
     },
     "description": "张辽 绑定彩色武器。逍遥津月牙戟"
   },
@@ -4013,7 +4081,8 @@
     "ownerHeroId": "h10022",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:定军扬威"
     },
     "description": "黄忠 绑定彩色战马（突击型）。"
   },
@@ -4044,7 +4113,8 @@
     "ownerHeroId": "h10022",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:定军扬威"
     },
     "description": "黄忠 绑定彩色武器。定军神弓"
   },
@@ -4075,7 +4145,8 @@
     "ownerHeroId": "h10027",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:百骑劫营"
     },
     "description": "甘宁 绑定彩色战马（神行型）。"
   },
@@ -4106,7 +4177,8 @@
     "ownerHeroId": "h10027",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:百骑劫营"
     },
     "description": "甘宁 绑定彩色武器。锦帆龙铃刀"
   },
@@ -4137,7 +4209,8 @@
     "ownerHeroId": "H106",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:安国宁家"
     },
     "description": "步练师 绑定彩色战马（仁心型）。"
   },
@@ -4168,7 +4241,8 @@
     "ownerHeroId": "H106",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:安国宁家"
     },
     "description": "步练师 绑定彩色武器。练师霓裳杖"
   },
@@ -4199,7 +4273,8 @@
     "ownerHeroId": "H109",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:陷阵之志"
     },
     "description": "高顺 绑定彩色战马（铁骑型）。"
   },
@@ -4230,7 +4305,8 @@
     "ownerHeroId": "H109",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:陷阵之志"
     },
     "description": "高顺 绑定彩色武器。陷阵营统御枪"
   },
@@ -4261,7 +4337,8 @@
     "ownerHeroId": "H110",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:洛阳暴主"
     },
     "description": "董卓 绑定彩色战马（铁骑型）。"
   },
@@ -4292,7 +4369,8 @@
     "ownerHeroId": "H110",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:洛阳暴主"
     },
     "description": "董卓 绑定彩色武器。西凉暴君刀"
   },
@@ -4323,7 +4401,8 @@
     "ownerHeroId": "H115",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:虎牢无双"
     },
     "description": "吕布 绑定彩色战马（突击型）。"
   },
@@ -4354,7 +4433,8 @@
     "ownerHeroId": "H115",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:虎牢无双"
     },
     "description": "吕布 绑定彩色武器。方天画戟"
   },
@@ -4385,7 +4465,8 @@
     "ownerHeroId": "H117",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白马斩将"
     },
     "description": "颜良 绑定彩色战马（突击型）。"
   },
@@ -4416,7 +4497,8 @@
     "ownerHeroId": "H117",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:白马斩将"
     },
     "description": "颜良 绑定彩色武器。白马震威刀"
   },
@@ -4447,7 +4529,8 @@
     "ownerHeroId": "H118",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:延津怒击"
     },
     "description": "文丑 绑定彩色战马（突击型）。"
   },
@@ -4478,7 +4561,8 @@
     "ownerHeroId": "H118",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:延津怒击"
     },
     "description": "文丑 绑定彩色武器。延津崩山刀"
   },
@@ -4509,7 +4593,8 @@
     "ownerHeroId": "H119",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:潼关神威"
     },
     "description": "马超 绑定彩色战马（突击型）。"
   },
@@ -4540,7 +4625,8 @@
     "ownerHeroId": "H119",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:潼关神威"
     },
     "description": "马超 绑定彩色武器。神威天将军枪"
   },
@@ -4571,7 +4657,8 @@
     "ownerHeroId": "H127",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:黄巾天公"
     },
     "description": "张角 绑定彩色战马（谋略型）。"
   },
@@ -4602,7 +4689,8 @@
     "ownerHeroId": "H127",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:黄巾天公"
     },
     "description": "张角 绑定彩色武器。太平天公杖"
   },
@@ -4633,7 +4721,8 @@
     "ownerHeroId": "H133",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:闭月离间"
     },
     "description": "貂蝉 绑定彩色战马（神行型）。"
   },
@@ -4664,7 +4753,8 @@
     "ownerHeroId": "H133",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:闭月离间"
     },
     "description": "貂蝉 绑定彩色武器。闭月流云扇"
   },
@@ -4695,7 +4785,8 @@
     "ownerHeroId": "H134",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:北地枪王"
     },
     "description": "张绣 绑定彩色战马（神行型）。"
   },
@@ -4726,7 +4817,8 @@
     "ownerHeroId": "H134",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:北地枪王"
     },
     "description": "张绣 绑定彩色武器。北地枪王枪"
   },
@@ -4757,7 +4849,8 @@
     "ownerHeroId": "H136",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:南蛮飞焰"
     },
     "description": "祝融 绑定彩色战马（神行型）。"
   },
@@ -4788,7 +4881,8 @@
     "ownerHeroId": "H136",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:南蛮飞焰"
     },
     "description": "祝融 绑定彩色武器。飞焰烈刃"
   },
@@ -4819,7 +4913,8 @@
     "ownerHeroId": "H139",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:青囊济世"
     },
     "description": "华佗 绑定彩色战马（仁心型）。"
   },
@@ -4850,7 +4945,8 @@
     "ownerHeroId": "H139",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:青囊济世"
     },
     "description": "华佗 绑定彩色武器。青囊银针"
   },
@@ -4881,7 +4977,8 @@
     "ownerHeroId": "H144",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:太平清领"
     },
     "description": "于吉 绑定彩色战马（仁心型）。"
   },
@@ -4912,7 +5009,8 @@
     "ownerHeroId": "H144",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:太平清领"
     },
     "description": "于吉 绑定彩色武器。太平清领杖"
   },
@@ -4943,7 +5041,8 @@
     "ownerHeroId": "H145",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:景王镇军"
     },
     "description": "司马师 绑定彩色战马（铁骑型）。"
   },
@@ -4974,7 +5073,8 @@
     "ownerHeroId": "H145",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:景王镇军"
     },
     "description": "司马师 绑定彩色武器。景帝镇岳剑"
   },
@@ -5005,7 +5105,8 @@
     "ownerHeroId": "H146",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:以德服人"
     },
     "description": "羊祜 绑定彩色战马（铁骑型）。"
   },
@@ -5036,7 +5137,8 @@
     "ownerHeroId": "H146",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:以德服人"
     },
     "description": "羊祜 绑定彩色武器。荆州仁镇剑"
   },
@@ -5067,7 +5169,8 @@
     "ownerHeroId": "H147",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:三陈平吴"
     },
     "description": "杜预 绑定彩色战马（突击型）。"
   },
@@ -5098,7 +5201,8 @@
     "ownerHeroId": "H147",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:三陈平吴"
     },
     "description": "杜预 绑定彩色武器。左传春秋剑"
   },
@@ -5129,7 +5233,8 @@
     "ownerHeroId": "H151",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:单骑退雄兵"
     },
     "description": "文鸯 绑定彩色战马（神行型）。"
   },
@@ -5160,7 +5265,8 @@
     "ownerHeroId": "H151",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:单骑退雄兵"
     },
     "description": "文鸯 绑定彩色武器。惊雷破军枪"
   },
@@ -5191,7 +5297,8 @@
     "ownerHeroId": "H152",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:偷渡阴平"
     },
     "description": "邓艾 绑定彩色战马（神行型）。"
   },
@@ -5222,7 +5329,8 @@
     "ownerHeroId": "H152",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:偷渡阴平"
     },
     "description": "邓艾 绑定彩色武器。阴平凿险枪"
   },
@@ -5253,7 +5361,8 @@
     "ownerHeroId": "H153",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:玄伯镇军"
     },
     "description": "陈泰 绑定彩色战马（铁骑型）。"
   },
@@ -5284,7 +5393,8 @@
     "ownerHeroId": "H153",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:玄伯镇军"
     },
     "description": "陈泰 绑定彩色武器。玄伯镇军刀"
   },
@@ -5315,7 +5425,8 @@
     "ownerHeroId": "H154",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:方策精坚"
     },
     "description": "郭淮 绑定彩色战马（突击型）。"
   },
@@ -5346,7 +5457,8 @@
     "ownerHeroId": "H154",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:方策精坚"
     },
     "description": "郭淮 绑定彩色武器。方策精坚枪"
   },
@@ -5377,7 +5489,8 @@
     "ownerHeroId": "H164",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:路人皆知"
     },
     "description": "司马昭 绑定彩色战马（谋略型）。"
   },
@@ -5408,7 +5521,8 @@
     "ownerHeroId": "H164",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:路人皆知"
     },
     "description": "司马昭 绑定彩色武器。晋公昭命杖"
   },
@@ -5439,7 +5553,8 @@
     "ownerHeroId": "H165",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:自立西南"
     },
     "description": "钟会 绑定彩色战马（谋略型）。"
   },
@@ -5470,7 +5585,8 @@
     "ownerHeroId": "H165",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:自立西南"
     },
     "description": "钟会 绑定彩色武器。士季野心扇"
   },
@@ -5501,7 +5617,8 @@
     "ownerHeroId": "H175",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:宣穆镇内"
     },
     "description": "张春华 绑定彩色战马（仁心型）。"
   },
@@ -5532,7 +5649,8 @@
     "ownerHeroId": "H175",
     "unlockCondition": {
       "professionRank": 2,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:宣穆镇内"
     },
     "description": "张春华 绑定彩色武器。宣穆懿德杖"
   },
@@ -5563,7 +5681,8 @@
     "ownerHeroId": "H176",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:文明辅政"
     },
     "description": "王元姬 绑定彩色战马（仁心型）。"
   },
@@ -5594,7 +5713,8 @@
     "ownerHeroId": "H176",
     "unlockCondition": {
       "professionRank": 3,
-      "workshopLevel": 5
+      "workshopLevel": 5,
+      "signatureUnlockId": "story:文明辅政"
     },
     "description": "王元姬 绑定彩色武器。文明皇太后杖"
   },

@@ -4,11 +4,13 @@ import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import type { ItemState } from '../domain';
 import {
     affixRow,
+    confirmOverlay,
     costRow,
     emptyState,
     equipmentCard,
     equipmentQualityColor,
     equipmentQualityName,
+    missingName,
     resourceGap,
     resourceName,
     setRow,
@@ -100,6 +102,68 @@ export class WorkshopView extends SgPage {
             this.skinNode(btn, locked ? 'btn-normal' : 'btn-primary');
             y -= 92;
         }
+        y = this.renderColorGear(parent, y);
+        return y;
+    }
+
+    /**
+     * 彩色专属区（总表 §6）：绝世/封神的绑定武器与战马，只能打造。
+     * 条件不满足也列出来，并把「还差什么」写清楚，玩家不用去查攻略。
+     */
+    private renderColorGear(parent: Node, y0: number): number {
+        const { session, config } = this.params;
+        const state = session.state;
+        const ownedHeroIds = new Set(Object.values(state.heroes).map((h) => h.heroId));
+        const colorGears = config.equipment.filter((e) => e.quality >= 6 && !!e.ownerHeroId && ownedHeroIds.has(e.ownerHeroId!));
+        if (colorGears.length === 0) return y0;
+        let y = y0;
+        labelLeft(parent, '彩色专属（绑定武将，只能打造）', 690, 21, Palette.gold, -345, y);
+        y -= 58;
+        const resourceIds = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb', 'essence'];
+        for (const gear of colorGears) {
+            const cond = gear.unlockCondition ?? {};
+            const needWorkshop = cond.workshopLevel ?? 1;
+            const needRank = cond.professionRank ?? 1;
+            const ownerName = config.heroes.find((h) => h.id === gear.ownerHeroId)?.name ?? '专属武将';
+            const owner = Object.values(state.heroes).find((h) => h.heroId === gear.ownerHeroId);
+            const view = session.costOf('forge', gear.id);
+            const missing = view.ok ? view.value.missing : {};
+            const lack = resourceIds.filter((k) => (missing[k] ?? 0) > 0);
+            const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
+            const storyId = gear.unlockCondition?.signatureUnlockId;
+            const storyDone = !storyId || state.signatureUnlocks.indexOf(storyId) >= 0;
+            const storyName = storyId?.replace(/^story:/, '') ?? '';
+            const workshopOk = state.buildings.workshop >= needWorkshop;
+            const rankOk = (owner?.professionRank ?? 0) >= needRank;
+            const canForge = !owned && storyDone && workshopOk && rankOk && lack.length === 0;
+            rect(parent, 690, 104, Palette.panel, 0, y);
+            label(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`,
+                23, equipmentQualityColor(gear.quality), -320, y + 30);
+            if (gear.description) {
+                labelLeft(parent, gear.description, 660, 18, Palette.dim, -330, y + 2);
+            }
+            let status: string;
+            let statusColor = Palette.dim;
+            if (owned) status = '已拥有：同款彩色专属不可重复打造';
+            else if (!storyDone) status = `专属剧情《${storyName}》尚未解锁：完成对应剧情后解锁蓝图`;
+            else if (!workshopOk) status = `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`;
+            else if (!rankOk) status = `还差：${ownerName} 完成 ${needRank} 阶转职（当前 ${owner?.professionRank ?? 0} 阶）`;
+            else if (lack.length > 0) status = `材料不足：${lack.map((k) => missingName(k)).join('、')}`;
+            else { status = '条件齐备，可以打造'; statusColor = Palette.heal; }
+            labelLeft(parent, status, 660, 19, statusColor, -330, y - 26);
+            const btn = button(parent, owned ? '已拥有' : (canForge ? '打造' : '未达成'), 110, 44, 250, y + 6, () => {
+                if (!canForge) {
+                    this.failToast({ ok: false, message: status }, '打造');
+                    return;
+                }
+                const r = session.forge(gear.id);
+                this.params.audio.sfx(r.ok ? 'material' : 'click');
+                if (!r.ok) this.failToast(r, '打造');
+                this.render();
+            }, canForge ? Palette.accent : Palette.panelLight, 21);
+            this.skinNode(btn, canForge ? 'btn-primary' : 'btn-disabled');
+            y -= 114;
+        }
         return y;
     }
 
@@ -150,16 +214,52 @@ export class WorkshopView extends SgPage {
         const count = this.checked.size;
         const confirm = button(parent, count > 0 ? `批量分解（${count} 件）` : '批量分解', 640, 52, 0, y - 6, () => {
             if (count === 0) return;
-            const r = session.decomposeItems(Array.from(this.checked));
-            if (r.ok) {
-                this.checked.clear();
-                const gained = Object.entries(r.value.gained).filter(([, v]) => (v ?? 0) > 0)
-                    .map(([k, v]) => `${resourceName(k)} +${v}`).join(' ');
-                label(parent, `分解所得：${gained || '无'}`, 22, Palette.heal, 0, y - 60);
-            } else {
-                this.failToast(r, '分解');
+            // F-11 分级确认：白/蓝 直接执行，紫/橙 一次汇总确认，红·彩 或 +1 以上二次确认。
+            const picked = Array.from(this.checked)
+                .map((uid) => {
+                    const item = session.state.items[uid];
+                    const row = item ? config.equipment.find((e) => e.id === item.blueprintId) : undefined;
+                    return item && row ? { item, row } : null;
+                })
+                .filter((x): x is { item: ItemState; row: NonNullable<typeof x>['row'] } => x !== null);
+            if (picked.length === 0) return;
+            const lines = picked.map((x) => `${x.row.name} · ${equipmentQualityName(x.row.quality)}${x.item.enhanceLevel ? ` +${x.item.enhanceLevel}` : ''}`);
+            const risky = picked.filter((x) => x.row.quality >= 5 || (x.item.enhanceLevel ?? 0) >= 1);
+            const summary = picked.filter((x) => x.row.quality === 3 || x.row.quality === 4);
+            const execute = (): void => {
+                const r = session.decomposeItems(picked.map((x) => x.item.uid));
+                if (r.ok) {
+                    this.checked.clear();
+                    const gained = Object.entries(r.value.gained).filter(([, v]) => (v ?? 0) > 0)
+                        .map(([k, v]) => `${resourceName(k)} +${v}`).join(' ');
+                    label(parent, `分解所得：${gained || '无'}`, 22, Palette.heal, 0, y - 60);
+                } else {
+                    this.failToast(r, '分解');
+                }
+                this.render();
+            };
+            if (risky.length > 0) {
+                confirmOverlay(this.root, {
+                    title: '确认分解高价值装备',
+                    message: `本次 ${picked.length} 件里有 ${risky.length} 件是红色/彩色或已强化，分解后不可撤销。`,
+                    detail: lines,
+                    confirmText: '仍然分解',
+                    danger: true,
+                    onConfirm: execute,
+                });
+                return;
             }
-            this.render();
+            if (summary.length > 0) {
+                confirmOverlay(this.root, {
+                    title: '确认批量分解',
+                    message: `本次分解 ${picked.length} 件，其中紫/橙 ${summary.length} 件；请核对清单。`,
+                    detail: lines,
+                    confirmText: '确认分解',
+                    onConfirm: execute,
+                });
+                return;
+            }
+            execute();
         }, Palette.accent, 22);
         this.skinNode(confirm, 'btn-primary');
         return y - 80;
@@ -216,11 +316,21 @@ export class WorkshopView extends SgPage {
             .map(([k, v]) => `${resourceName(k)} ${v}`).join(' ') : '费用未知';
         const canEnhance = item.enhanceLevel < config.balance.maxEnhanceLevel;
         const enh = button(parent, canEnhance ? `强化（${costText}）` : '已满强化', 300, 52, -160, y, () => {
-            if (session.state.settings.confirmNormalEnhance && !window.confirm(`确认强化 ${row.name}？消耗 ${costText}。`)) return;
-            const r = session.enhanceEquipment(item.uid);
-            this.params.audio.sfx(r.ok ? 'material' : 'click');
-            if (!r.ok) this.failToast(r, '强化');
-            this.render();
+            // 微信小游戏没有 window.confirm，确认一律走全屏模态框（U-12 / F-11）。
+            const doEnhance = (): void => {
+                const r = session.enhanceEquipment(item.uid);
+                this.params.audio.sfx(r.ok ? 'material' : 'click');
+                if (!r.ok) this.failToast(r, '强化');
+                this.render();
+            };
+            if (!session.state.settings.confirmNormalEnhance) { doEnhance(); return; }
+            confirmOverlay(this.root, {
+                title: '确认强化',
+                message: `强化「${row.name}」到 +${item.enhanceLevel + 1}，消耗 ${costText}。`,
+                detail: [`强化只提高基础属性，不影响词条与套装`],
+                confirmText: '强化',
+                onConfirm: doEnhance,
+            });
         }, canEnhance ? Palette.accent : Palette.dim, 20);
         this.skinNode(enh, canEnhance ? 'btn-primary' : 'btn-disabled');
 
@@ -263,7 +373,11 @@ export class WorkshopView extends SgPage {
             20, Palette.text, -320, y);
         y -= 100;
         const state = this.params.session.state;
-        label(parent, `已拥有唯一装备 ${state.ownedUniqueEquipment.length} 件 · 已解锁专属蓝图 ${state.signatureUnlocks.length} 件`,
+        const unlockedRecipes = this.params.config.equipment.filter((row) => {
+            const story = row.unlockCondition?.signatureUnlockId;
+            return row.quality === 6 && story && state.signatureUnlocks.includes(story);
+        }).length;
+        labelLeft(parent, `已拥有唯一装备 ${state.ownedUniqueEquipment.length} 件 · 已解锁专属蓝图 ${unlockedRecipes} 款`, 640,
             20, Palette.dim, -320, y);
         if (state.knownBlueprintIds.length === 0) {
             emptyState(parent, '还没有可打造的蓝图：探索首通与试炼塔首通会掉落图纸残页。', { y: y - 70 });
@@ -278,7 +392,7 @@ export class WorkshopView extends SgPage {
     }
 
     private itemDetailButton(parent: Node, itemUid: string, x: number, y: number): void {
-        const btn = button(parent, '详情', 100, 42, x, y, () => {
+        const btn = button(parent, '详情', 100, 48, x, y, () => {
             this.params.nav.openEquipmentDetail({ itemUid, from: 'workshop' });
         }, Palette.panelLight, 19);
         this.skinNode(btn, 'btn-normal');
@@ -299,6 +413,13 @@ export class WorkshopView extends SgPage {
         if (item.locked) return '已锁定';
         if (this.wearerOf(item.uid)) return '穿戴中';
         if (item.equipmentId && state.ownedUniqueEquipment.indexOf(item.equipmentId) >= 0) return '唯一装备';
+        const row = this.params.config.equipment.find((e) => e.id === item.blueprintId);
+        if (row && row.quality >= 6) return '彩色不可分解';
+        for (const squad of state.squads) {
+            for (const expected of Object.values(squad.expectedEquipment)) {
+                if (Object.values(expected).indexOf(item.uid) >= 0) return '编队期望装备';
+            }
+        }
         return null;
     }
 }

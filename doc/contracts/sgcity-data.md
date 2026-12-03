@@ -130,6 +130,21 @@
 
 实例 ID 由领域会话生成，同一实例不能同时由两名英雄装备。
 
+**彩色专属（品质 6）额外字段**（总表 §6）：`equipment.json` 里 120 行彩色专属装备在上述字段之外还带：
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `ownerHeroId` | ref(hero) | 绑定武将 id；彩色专属只能装备给这名武将 |
+| `unlockCondition.professionRank` | int | 绑定武将需达到的转职阶数（绝世 2 / 封神 3） |
+| `unlockCondition.workshopLevel` | int | 工坊等级门槛（5） |
+| `unlockCondition.signatureUnlockId` | string | 专属剧情锚点，形如 `story:<剧情名>`；60 名武将各一、全局唯一，满足条件后由玩家显式记录解锁 |
+| `unique` | true | 彩色专属全局唯一：同 `equipmentId` 只能存在一件 |
+| `description` | string | 固定特性说明（绑定武将与特性类型），界面直接显示 |
+
+彩色专属不参与随机掉落（探索 / Boss / 试炼塔 / 招募 / 随机箱都不直接产出成品），只能按解锁条件打造；品质 0 的奇物仍然走固定来源，不可打造。
+
+`signatureUnlockId` 从《装备与专武配置总表》§6.3～§6.7 的「专属剧情/固定条件」列生成，由 `tools/asset-pipeline/sgcity/gen-m8-equipment.cjs` 写入；生成器校验 60 个剧情锚点非空的唯一性。剧情条件本身目前是**显式确认解锁**（领域命令 `unlockSignature`，玩家完成对应剧情后确认，永久写入 `signatureUnlocks`），逐剧情的可玩关卡内容仍属内容线待办。
+
 ### 2.8 `enemy.json`
 
 | 字段 | 类型 | 约束 |

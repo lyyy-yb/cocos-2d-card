@@ -1,23 +1,17 @@
-import { Color, EventTouch, Graphics, Node } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
+import { pageInsets, pageSize } from './kit';
 import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
-import { buildGrid, cellKey } from '../domain/grid';
+import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
 
 /**
- * 视窗规格（地下城堡2式）：整张地图铺满内容区。
- * 9×12 图一次显示全部 9 列 12 行，单格 82 设计像素、触控区远大于 44 逻辑像素。
- * 视窗 744×990，内容区 750×1134，上下各留约 70px 给悬浮 HUD 与底部按钮条。
+ * 网格交互保持固定步进，根据可见高度和地图大小计算视窗。
  */
-const CELL = 76;
-const STEP = 82;
-const VIEW_COLS = 9;
-const VIEW_ROWS = 12;
-const VIEW_W = VIEW_COLS * STEP + 6;
-const VIEW_H = VIEW_ROWS * STEP + 6;
-/** 全屏模式视窗中心上移：上缘约 +535、下缘约 -455，顶部留 HUD、底部留悬浮按钮条。 */
-const WINDOW_Y = 40;
+const CELL = 68;
+const STEP = 72;
+const WINDOW_Y = 0;
 const LONG_PRESS_MS = 600;
 
 /**
@@ -30,6 +24,8 @@ const LONG_PRESS_MS = 600;
  */
 export class ExpeditionView extends SgPage {
     private notice = '';
+    private mapLayer: Node | null = null;
+    private overviewOpen = false;
     /** P6：true 时镜头不再抢回队伍位置，玩家拖动画面后进入自由查看。 */
     private freeCamera = false;
     /** P6：当前镜头中心格；每次渲染由队伍位置或自由查看状态决定。 */
@@ -41,11 +37,8 @@ export class ExpeditionView extends SgPage {
     /** 悬浮信息窗：携带 / 入仓 / 位置 / 机制等次要状态，避免常驻挤占地图。 */
     private infoOpen = false;
     private dragged = false;
-    private dragDx = 0;
-    private dragDy = 0;
     private dragStartX = 0;
     private dragStartY = 0;
-    private dragging = false;
     private objectiveOpen = false;
     private battleConfirm: { x: number; y: number; kind: 'battle' | 'elite' | 'boss' } | null = null;
     private retreatConfirm = false;
@@ -59,6 +52,8 @@ export class ExpeditionView extends SgPage {
     }
 
     protected renderContent(): void {
+        this.mapLayer?.destroy();
+        this.mapLayer = null;
         const content = this.beginRender('探索', 'bg-citygate');
         const { session } = this.params;
         const state = session.state;
@@ -68,7 +63,9 @@ export class ExpeditionView extends SgPage {
                 this.hideChrome();
                 // 网格模式铺满全屏、自己管镜头：遮罩会裁掉越界的悬浮 HUD，所以关掉列表滚动。
                 this.setScrollEnabled(false);
-                this.renderGrid(content);
+                const { w, h } = pageSize(this.root);
+                this.mapLayer = make('expedition-fullscreen', this.root, w, h);
+                this.renderGrid(this.mapLayer);
             } else {
                 this.showChrome();
                 this.setScrollEnabled(true);
@@ -85,10 +82,10 @@ export class ExpeditionView extends SgPage {
         this.previewTarget = null;
         this.campOpen = false;
         this.infoOpen = false;
+        this.overviewOpen = false;
         this.objectiveOpen = false;
         this.battleConfirm = null;
         this.retreatConfirm = false;
-        this.dragging = false;
         label(content, '选择地图', 28, Palette.dim, 0, PAGE_TOP);
         const tactics = button(content, '战前战术', 170, 52, 250, PAGE_TOP, () => {
             this.params.audio.sfx('click');
@@ -143,46 +140,44 @@ export class ExpeditionView extends SgPage {
         const centerX = Math.max(0, Math.min(map.grid!.width - 1, this.cameraPos.x));
         const centerY = Math.max(0, Math.min(map.grid!.height - 1, this.cameraPos.y));
 
-        // ---- 顶部悬浮 HUD：两行，压在地图上缘之上，不占地图主体 ----
-        const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
-        const hudY = WINDOW_Y + VIEW_H / 2 + 58; // 地图上缘之上，约 553
-        labelLeft(content, clip(`${this.freeCamera ? '自由查看 · ' : '跟随队伍 · '}${map.name} · ${rationText}`, 24), 330, 19,
-            view.rations === 0 ? Palette.hpEnemy : Palette.gold, -342, hudY + 30);
-        if (this.notice) labelLeft(content, clip(this.notice, 20), 350, FontSize.XS, Palette.hpEnemy, 0, hudY + 30);
-        const obj = view.objective;
-        if (obj) {
-            // 主目标与全探索合并成一行紧凑读数，点开看当前提示与机制详情。
-            this.skinNode(button(content, `双目标 · ${obj.main.done ? '✓主目标达成' : '主目标'} · 探索 ${obj.full.percent}%`,
-                690, 34, 0, hudY + 8, () => {
-                    this.objectiveOpen = !this.objectiveOpen;
-                    this.params.audio.sfx('click');
-                    this.render();
-                }, Palette.panelLight, 17), 'btn-normal');
-        }
-
-        // ---- P6 镜头视窗：默认跟随队伍；拖动进入自由查看，回队按钮恢复跟随 ----
-        const windowY = WINDOW_Y;
-        const viewport = rect(content, VIEW_W, VIEW_H, Palette.bg, 0, windowY, 'map-viewport');
-        this.skinNode(viewport, 'panel-main');
-        const cells = new Map(view.cellStates.map((c) => [`${c.x},${c.y}`, c]));
+        const { w, h } = pageSize(this.root);
+        const insets = pageInsets();
+        const top = h / 2 - Math.max(122, insets.top + 62);
+        const viewport = rect(content, w, h, new Color(12, 20, 20, 255), 0, 0, 'map-viewport');
+        const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
-        const startX = centerX - Math.floor((VIEW_COLS - 1) / 2);
-        const startY = centerY + Math.floor((VIEW_ROWS - 1) / 2);
+        const { width, height } = map.grid!;
+        const cols = Math.min(width, Math.floor(w / STEP));
+        const rows = Math.min(height, Math.max(1, Math.floor((h - 290 - insets.bottom) / STEP)));
+        const startX = Math.max(0, Math.min(width - cols, centerX - Math.floor(cols / 2)));
+        const startY = Math.min(height - 1, Math.max(rows - 1, centerY + Math.floor(rows / 2)));
 
-        for (let row = 0; row < VIEW_ROWS; row += 1) {
-            for (let col = 0; col < VIEW_COLS; col += 1) {
+        for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < cols; col += 1) {
                 const x = startX + col;
                 const y = startY - row;
                 if (x < 0 || y < 0 || x >= map.grid!.width || y >= map.grid!.height) continue;
-                const key = `${x},${y}`;
+                const key = cellKey(x, y);
                 const cell = cells.get(key);
-                const cx = -VIEW_W / 2 + STEP / 2 + col * STEP;
-                const cy = VIEW_H / 2 - STEP / 2 - row * STEP;
+                const cx = (col - (cols - 1) / 2) * STEP;
+                const cy = ((rows - 1) / 2 - row) * STEP - 42;
                 const state = cell?.state ?? 'unknown';
                 // 可翻开格先铺金色外框，再叠色块，玩家不必读说明就知道下一步点哪。
                 if (state === 'openable') rect(viewport, CELL + 6, CELL + 6, Palette.gold, cx, cy, `frame:${key}`);
                 const node = rect(viewport, CELL, CELL, cellColor(cell, state), cx, cy, `cell:${key}`);
-                if (state === 'current') drawPartyToken(viewport, cx, cy);
+                if (state === 'current') {
+                    const fire = make('party-torch', node, 48, 52);
+                    drawPartyToken(fire, 0, 0);
+                    this.skinGridIcon(fire, 'sgcity-item-torch');
+                    if (canAct) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                        if (this.dragged) return;
+                        e.propagationStopped = true;
+                        this.openCamp();
+                    });
+                    continue;
+                }
+                if (state === 'memory') rect(node, CELL, CELL, new Color(4, 6, 10, 80));
+
                 if (cell && state !== 'unknown') {
                     const icon = gridIconOf(cell.type, cell.taken, cell.cleared);
                     const art = make('icon', node, 26, 26, 0, 6);
@@ -197,10 +192,25 @@ export class ExpeditionView extends SgPage {
             }
         }
 
+        const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
+        const hudY = top - 28;
+        labelLeft(content, clip(`${this.freeCamera ? '自由查看 · ' : ''}${map.name}（${view.pos.x},${view.pos.y}）`, 22),
+            420, 22, Palette.gold, -342, hudY + 26);
+        labelLeft(content, `负重 ${view.load}/${view.capacity} · ${rationText}`,
+            420, 19, view.rations === 0 ? Palette.hpEnemy : Palette.text, -342, hudY - 2);
+        const obj = view.objective;
+        if (obj) {
+            labelLeft(content, clip(`目标：${obj.main.done ? '主目标达成' : obj.main.text}`, 26),
+                420, 19, obj.main.done ? Palette.heal : Palette.dim, -342, hudY - 30);
+        }
+        if (this.notice) labelLeft(content, clip(this.notice, 22), 420, 19, Palette.hpEnemy, -342, hudY - 58);
+
+        // ---- 右上角悬浮操作：扎营 / 回卷 / 撤退 / 信息 / 目标，竖向排列 ----
+        this.renderSideActions(content, canAct, top);
+
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
             this.dragged = false;
-            this.dragging = true;
             const p = e.getUILocation();
             this.dragStartX = p.x;
             this.dragStartY = p.y;
@@ -211,59 +221,93 @@ export class ExpeditionView extends SgPage {
             const dy = p.y - this.dragStartY;
             if (Math.abs(dx) + Math.abs(dy) < 24) return;
             this.dragged = true;
+            if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
+            this.longPressTimer = null;
             this.freeCamera = true;
             const stepX = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? -1 : 1) : 0;
             const stepY = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 1 : -1) : 0;
             this.dragStartX = p.x;
             this.dragStartY = p.y;
             this.cameraPos = {
-                x: Math.max(0, Math.min(map.grid!.width - 1, centerX + stepX)),
-                y: Math.max(0, Math.min(map.grid!.height - 1, centerY + stepY)),
+                x: Math.max(0, Math.min(map.grid!.width - 1, (this.cameraPos?.x ?? centerX) + stepX)),
+                y: Math.max(0, Math.min(map.grid!.height - 1, (this.cameraPos?.y ?? centerY) + stepY)),
             };
         });
         viewport.on(Node.EventType.TOUCH_END, () => {
-            this.dragging = false;
             if (this.dragged) this.render();
         });
         viewport.on(Node.EventType.TOUCH_CANCEL, () => {
-            this.dragging = false;
             if (this.dragged) this.render();
         });
-        if (this.freeCamera) {
-            const backToParty = button(content, '回到队伍', 150, 46, -300, windowY + VIEW_H / 2 - 28, () => {
-                this.freeCamera = false;
-                this.cameraPos = null;
-                this.notice = '';
-                this.render();
-            }, Palette.accent, 20);
-            this.skinNode(backToParty, 'btn-primary');
+        const pending = pendingBattle || pendingEvent;
+        if (this.overviewOpen || this.infoOpen || this.objectiveOpen || this.battleConfirm
+            || this.retreatConfirm || this.campOpen || this.previewResult || pending) {
+            const mask = rect(content, w, h, new Color(0, 0, 0, 160), 0, 0, 'explore-mask');
+            mask.addComponent(BlockInputEvents);
         }
-
-        // 右上角悬浮「信息」：携带/入仓/位置/机制，点开才显示，平时不占地图。
-        const info = button(content, this.infoOpen ? '信息✕' : '信息', 112, 44,
-            300, windowY + VIEW_H / 2 - 28, () => {
-                this.infoOpen = !this.infoOpen;
-                this.params.audio.sfx('click');
+        if (this.overviewOpen) {
+            const step = Math.floor(Math.min(620 / width, (h - 300) / height));
+            const sheet = rect(content, 680, height * step + 130, Palette.panel);
+            label(sheet, '已探索地图', 26, Palette.gold, 0, height * step / 2 + 34);
+            for (const cell of view.cellStates) {
+                if (cell.state === 'unknown') continue;
+                const x = (cell.x - (width - 1) / 2) * step;
+                const y = (cell.y - (height - 1) / 2) * step;
+                const tile = rect(sheet, step - 3, step - 3, cellColor(cell, cell.state), x, y);
+                label(tile, cell.state === 'current' ? '队' : cellGlyph(cell), 17, Palette.text);
+            }
+            button(sheet, '返回探索', 166, 48, 0, -height * step / 2 - 34, () => {
+                this.overviewOpen = false;
                 this.render();
-            }, Palette.panelLight, 21);
-        this.skinNode(info, 'btn-normal');
-        if (this.infoOpen) {
-            const sheet = rect(content, 500, 168, Palette.panelLight, -10, windowY + VIEW_H / 2 - 138, 'info-sheet');
-            this.skinNode(sheet, 'panel-dialog');
-            label(sheet, `位置 ${view.pos.x},${view.pos.y} · 负重 ${view.load}/${view.capacity} · 扎营 ${view.camps}/${view.maxCamps}`,
-                FontSize.S, Palette.text, 0, 56);
-            label(sheet, `携带 ${bagText(view.carried)}`, FontSize.S, Palette.gold, 0, 22);
-            label(sheet, `已入仓 ${bagText(view.secured)} · 草药 ${session.state.resources.herb ?? 0}`, FontSize.S, Palette.heal, 0, -10);
-            if (obj && obj.mechanic) label(sheet, clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 30), FontSize.XS, Palette.dim, 0, -44);
-        }
-
-        if (this.objectiveOpen && obj) this.renderObjective(content, obj);
-        if (this.battleConfirm && canAct) this.renderBattleConfirm(content);
-        if (this.retreatConfirm && !pendingBattle && !pendingEvent) this.renderRetreatConfirm(content, view);
-        this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
+            });
+        } else if (this.infoOpen) {
+            const sheet = rect(content, 640, 210, Palette.panelLight);
+            labelLeft(sheet, `携带 ${bagText(view.carried)}`, 592, 22, Palette.gold, -296, 55);
+            labelLeft(sheet, `已入仓 ${bagText(view.secured)}`, 592, 22, Palette.heal, -296, 12);
+            button(sheet, '关闭', 140, 48, 0, -55, () => { this.infoOpen = false; this.render(); });
+        } else if (this.objectiveOpen && obj) this.renderObjective(content, obj);
+        else if (this.battleConfirm && canAct) this.renderBattleConfirm(content);
+        else if (this.retreatConfirm && canAct) this.renderRetreatConfirm(content, view);
+        else this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
     }
 
-    /** 双目标详情：当前提示、探索进度与机制说明都收进二级面板。 */
+    private openCamp(): void {
+        this.campOpen = true;
+        this.previewTarget = null;
+        this.previewResult = null;
+        this.render();
+    }
+
+    private renderSideActions(content: Node, canAct: boolean, top: number): void {
+        const actions: Array<[string, () => void]> = [
+            ['全图', () => { this.overviewOpen = true; this.render(); }],
+            ['行囊', () => { this.infoOpen = true; this.render(); }],
+            ['目标', () => {
+                if (!this.params.session.gridView()?.objective) return;
+                this.objectiveOpen = true;
+                this.render();
+            }],
+        ];
+        if (canAct) actions.push(
+            ['扎营', () => this.openCamp()],
+            ['回城卷轴', () => {
+                const r = this.params.session.useScroll();
+                this.notice = r.ok ? '已使用回城卷轴' : r.message;
+                this.render();
+            }],
+            ['撤退回城', () => { this.retreatConfirm = true; this.render(); }],
+        );
+        if (this.freeCamera) actions.push(['回到队伍', () => {
+            this.freeCamera = false;
+            this.cameraPos = null;
+            this.render();
+        }]);
+        actions.forEach(([text, run], i) => {
+            const control = button(content, text, 120, 48, 295, top - i * 56, run, Palette.panelLight, 19);
+            this.skinNode(control, 'btn-normal');
+        });
+    }
+
     private renderObjective(content: Node, obj: ExpeditionObjective): void {
         const sheet = rect(content, 640, 250, Palette.panelLight, 0, WINDOW_Y, 'objective-sheet');
         this.skinNode(sheet, 'panel-dialog');
@@ -290,12 +334,14 @@ export class ExpeditionView extends SgPage {
         this.skinNode(button(sheet, '进入战斗', 220, 54, -130, -40, () => {
             const r = this.params.session.moveTo(target.x, target.y);
             this.battleConfirm = null;
+            this.previewTarget = null;
+            this.previewResult = null;
             if (!r.ok) this.notice = r.message;
             else if (r.ok && r.value.settlementKey) {
                 this.params.nav.openBattle({
                     settlementKey: r.value.settlementKey,
                     nodeLabel: `远征 ${target.x},${target.y}`,
-                    kind: target.kind,
+                    kind: battleKindFromPending(this.params.session),
                 });
                 return;
             }
@@ -346,12 +392,13 @@ export class ExpeditionView extends SgPage {
                 this.longPressed = true;
                 const preview = this.params.session.previewPath(x, y);
                 if (!preview) return;
+                if (this.confirmKnownThreat(preview, x, y)) return;
                 this.params.audio.sfx('click');
                 this.notice = `快捷寻路 ${preview.steps} 步，约耗粮草 ${preview.rationCost}`;
                 const r = this.params.session.moveTo(x, y);
                 if (!r.ok) this.notice = r.message;
                 else if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindAt(x, y, this.params.session) });
+                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindFromPending(this.params.session) });
                     return;
                 }
                 this.render();
@@ -380,7 +427,8 @@ export class ExpeditionView extends SgPage {
     private onCellTap(x: number, y: number, openable: boolean): void {
         const { session } = this.params;
         const kind = battleKindAt(x, y, session);
-        if (kind !== 'battle' && !openable) {
+        const cell = session.gridView()?.cellStates.find((row) => row.x === x && row.y === y);
+        if (kind !== 'battle' && cell && cell.state !== 'unknown' && !cell.cleared) {
             this.battleConfirm = { x, y, kind };
             this.previewTarget = null;
             this.previewResult = null;
@@ -419,15 +467,14 @@ export class ExpeditionView extends SgPage {
     }
 
     /**
-     * 底部悬浮层：预览/待战/事件/扎营面板浮在地图下缘（点格后才出现），
-     * 三种回城/扎营入口作为常驻小条贴在地图底部边角，不占地图主体。
+     * 预览、待战、事件和扎营面板在需要时浮在地图下缘。
      */
     private renderBottom(content: Node, canAct: boolean, view: NonNullable<ReturnType<GameSession['gridView']>>,
                          pendingBattle: boolean, pendingEvent: boolean): void {
         const { session, config } = this.params;
         const expedition = session.state.expedition!;
         // 悬浮面板：盖在地图下方约两行，离开后地图照常显示。
-        const sheetY = WINDOW_Y - VIEW_H / 2 + 148;
+        const sheetY = -pageSize(this.root).h / 2 + pageInsets().bottom + 143;
         const hasSheet = (this.previewTarget && this.previewResult && canAct) || (this.campOpen && canAct)
             || pendingBattle || pendingEvent;
         const eventOptionRows = pendingEvent
@@ -448,12 +495,13 @@ export class ExpeditionView extends SgPage {
                 if (p.stopReason) label(panel, p.stopReason, FontSize.S, Palette.dim, 0, -8);
                 this.skinNode(button(panel, '开始移动', 180, 52, -150, -54, () => {
                     const target = this.previewTarget!;
+                    if (this.confirmKnownThreat(p, target.x, target.y)) return;
                     const r = session.moveTo(target.x, target.y);
                     this.previewTarget = null;
                     this.previewResult = null;
                     if (!r.ok) this.notice = r.message;
                     else if (r.ok && r.value.settlementKey) {
-                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: '远征路径', kind: battleKindAt(target.x, target.y, session) });
+                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: '远征路径', kind: battleKindFromPending(session) });
                         return;
                     }
                     this.render();
@@ -505,27 +553,24 @@ export class ExpeditionView extends SgPage {
             }
         }
 
-        // 常驻悬浮按钮条：贴在地图下缘之外，半透明，不挡地图。
-        const barY = WINDOW_Y - VIEW_H / 2 + 10;
-        const bar = rect(content, 690, 62, new Color(10, 12, 18, 225), 0, barY, 'action-bar');
-        this.skinNode(bar, 'panel-main');
-        this.skinNode(button(bar, '扎营', 150, 46, -240, 0, () => {
-            this.campOpen = !this.campOpen;
+    }
+
+    private confirmKnownThreat(path: PathPreview, x: number, y: number): boolean {
+        const session = this.params.session;
+        const known = new Map(session.gridView()?.cellStates.map((cell) => [cellKey(cell.x, cell.y), cell]));
+        for (const key of [...path.path, cellKey(x, y)]) {
+            const pos = parseCellKey(key);
+            const cell = known.get(key);
+            if (!pos || !cell || cell.state === 'unknown' || cell.cleared) continue;
+            const kind = battleKindAt(pos.x, pos.y, session);
+            if (kind === 'battle') continue;
+            this.battleConfirm = { ...pos, kind };
             this.previewTarget = null;
+            this.previewResult = null;
             this.render();
-        }, Palette.panelLight, 21), 'btn-normal');
-        this.skinNode(button(bar, '回城卷轴', 170, 46, -60, 0, () => {
-            const r = session.useScroll();
-            this.params.audio.sfx(r.ok ? 'victory' : 'click');
-            if (!r.ok) this.notice = r.message;
-            this.render();
-        }, Palette.panelLight, 20), 'btn-normal');
-        this.skinNode(button(bar, '撤退回城', 170, 46, 140, 0, () => {
-            this.retreatConfirm = true;
-            this.campOpen = false;
-            this.previewTarget = null;
-            this.render();
-        }, Palette.accent, 20), 'btn-primary');
+            return true;
+        }
+        return false;
     }
 
     private doCamp(kind: 'cook' | 'rest' | 'prepare' | 'scout'): void {

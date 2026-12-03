@@ -122,20 +122,50 @@ export class AssetRepo {
         }));
     }
 
-    /** 武将头像（卡列表/招募/阵容用）。本地单机口径：只读包内资源，失败落 fallback。 */
-    roleIconFrame(artId: string | number): Promise<SpriteFrame | null> {
+    /**
+     * 武将头像（卡列表/招募/阵容用）。本地单机口径：只读包内资源，失败落 fallback。
+     *
+     * @param assetKey 武将 id（如 H126）：包内资源目录按 id 命名，必须带上才命中本人素材。
+     */
+    roleIconFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
         return this.loadManifest()
-            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon')));
+            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon', assetKey)));
     }
 
-    /** 武将卡面（酒馆/编队/详情页的大图）。 */
-    roleCardFrame(artId: string | number): Promise<SpriteFrame | null> {
-        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'card')));
+    /**
+     * 武将卡面（酒馆/编队/详情页的大图）。
+     *
+     * <p>包内多数武将有头像（role/H126/icon）但没有卡面：卡面取不到时退回本人头像，
+     * 再取不到才落通用剪影，避免详情页只看到一个灰色占位。
+     */
+    roleCardFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.loadManifest().then(async (m) => {
+            for (const slot of ['card', 'icon'] as const) {
+                const paths = [roleAsset(m, artId, slot, assetKey).path, roleAsset(m, artId, slot).path];
+                for (const path of new Set(paths)) {
+                    if (path.startsWith('_fallback/')) continue;
+                    const frame = await this.tryRoleFrame(path);
+                    if (frame) return frame;
+                }
+            }
+            return this.tryRoleFrame('_fallback/card');
+        });
+    }
+
+    private tryRoleFrame(path: string): Promise<SpriteFrame | null> {
+        const key = `role:exact:${path}`;
+        let pending = this.frames.get(key);
+        if (!pending) {
+            pending = this.loadFrame('role', path).catch(() => null);
+            this.frames.set(key, pending);
+        }
+        return pending;
     }
 
     /** 武将战斗图（没有骨架时的战斗单位底图）。 */
-    roleBattleFrame(artId: string | number): Promise<SpriteFrame | null> {
-        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'battle')));
+    roleBattleFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.loadManifest()
+            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'battle', assetKey)));
     }
 
     /**

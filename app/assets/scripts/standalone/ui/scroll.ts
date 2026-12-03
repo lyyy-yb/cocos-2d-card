@@ -59,12 +59,15 @@ export class ScrollArea {
     private enabled = true;
     /** 视窗上沿在父坐标系里的 y：改高度时上沿不动，只往下收。 */
     private readonly topEdge: number;
+    /** 内容帧相对视窗中心的基点：长屏上内容帧整体上移，滚动区间要跟着它算。 */
+    private baseY: number;
 
     constructor(viewport: Node, content: Node) {
         this.viewport = viewport;
         this.content = content;
         const height = viewport.getComponent(UITransform)?.height ?? 0;
         this.topEdge = viewport.position.y + height / 2;
+        this.baseY = content.position.y;
         // 遮罩会自己建一个 Graphics 并清空它，所以视窗节点上不能另有色块。
         this.mask = viewport.getComponent(Mask) ?? viewport.addComponent(Mask);
         this.mask.type = Mask.Type.GRAPHICS_RECT;
@@ -106,7 +109,7 @@ export class ScrollArea {
             return;
         }
         const extent = measureExtent(this.content.children.map(toPlainBox));
-        this.range = scrollRange(viewportHeight, extent);
+        this.range = scrollRange(viewportHeight, extent, this.baseY);
         this.setOffset(this.offset);
     }
 
@@ -124,8 +127,13 @@ export class ScrollArea {
         if (Math.abs(transform.height - height) < 0.5) {
             return;
         }
+        const oldCentre = this.viewport.position.y;
         transform.setContentSize(transform.width, height);
-        this.viewport.setPosition(this.viewport.position.x, this.topEdge - height / 2);
+        const newCentre = this.topEdge - height / 2;
+        this.viewport.setPosition(this.viewport.position.x, newCentre);
+        // 内容帧的世界位置不能跟着视窗中心跑：引导条出现/收起时视窗中心会移，
+        // 内容必须留在原处，否则整页内容会跳一截（真机表现：酒馆资源条被裁掉）。
+        this.baseY += oldCentre - newCentre;
         this.refresh();
     }
 
@@ -137,7 +145,7 @@ export class ScrollArea {
     /** 直接设定偏移（会夹到合法区间）。 */
     setOffset(offset: number): void {
         this.offset = clampOffset(offset, this.range);
-        this.content.setPosition(0, this.offset);
+        this.content.setPosition(0, this.baseY + this.offset);
     }
 
     private bindTouch(): void {

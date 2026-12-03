@@ -92,7 +92,7 @@ export class StandaloneApp {
         this.registerRoutes();
 
         this.config = await loadSgcityConfigFromBundle();
-        setTermTable(await loadTermTable());
+        setTermTable(await loadTermTable(this.config));
         this.audio = AudioService.create(this.root);
         // 音频不阻塞启动：预载放后台，没载完时播不出声而已
         void this.audio.preload();

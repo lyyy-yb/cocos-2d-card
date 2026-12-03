@@ -101,6 +101,17 @@ Boss 分数：`地图序号 × base + 剩余生命千分比 × hpWeight + 存活
 - `decomposeEquipment(itemUid)`：已装备实例必须先卸下；返还固定材料。
 - `promoteHero(heroUid)`：按 10/20 级顺序进阶；等级或资源不足返回失败与 missing，不吞材料。
 
+**彩色专属（品质 6）例外规则**（总表 §6）：彩色专属不适用上面那套「来源图首通 + 工坊品质上限 + 蓝图解锁」，走独立分支。
+
+- `forge(blueprintId)`（彩色）：校验顺序为「同款唯一 → 工坊等级 → 绑定武将与其转职阶数 → 材料」。条件满足即解锁该款打造蓝图并出成品，写入 `ownedUniqueEquipment` 与 `signatureUnlocks`。
+- 同款重复打造在**扣费前**失败（`UNIQUE_ITEM`），错误信息指出已有那件；导入、迁移、连点与后台恢复共用同一唯一索引校验。
+- 条件不足返回明确原因：工坊等级不足（`QUALITY_LOCKED`）、未拥有绑定武将（`SOURCE_MAP_LOCKED`）、转职阶数不足（`QUALITY_LOCKED`）。
+- `enhanceEquipment(itemUid)`：彩色专属**可以**强化（只改基础属性，不放大固定特性）；奇物（品质 0）不可强化。
+- `decomposeEquipment(itemUid)` / `decomposeItems(uids)`：彩色专属不可分解、不可作为材料，返还为空。
+- `equipItem(heroUid, itemUid)`：彩色专属是绑定装备，装备给非绑定武将返回 `INVALID_ARGUMENT`，并写明绑定武将是谁。
+- `costOf('forge', blueprintId)`：彩色专属只返回材料缺口与彩色专属自己的锁（工坊等级 / 绑定武将 / 转职阶数 / 同款已拥有），不返回普通蓝图的 `blueprintLocked` / `sourceMapLocked` / `qualityLocked`。
+- 专属剧情：`unlockSignature(storyId)` 校验该 id 确实是配置中 120 款彩装引用的 `signatureUnlockId` 之一，成功后永久写入 `signatureUnlocks`；重复调用幂等。`costOf` 用 `storyLocked` 表示剧情未完成。打造成功后同时记录 `equipmentId` 与对应 `signatureUnlockId`。
+
 ### 4.6 设置
 
 - `setSetting('bgm'|'sfx', boolean)`：只修改本地设置；相同值返回成功但不重复广播。

@@ -74,8 +74,11 @@ export class Boot extends Component {
         canvas.cameraComponent = cam;
 
         // Shell 承载启动状态（业务代码清空 root 也要存活）；业务界面都放 root。
-        const shell = make('Shell', canvasNode, DESIGN_W, DESIGN_H);
-        const root = make('Root', shell, DESIGN_W, DESIGN_H);
+        // 尺寸取真实可见高度（FIXED_WIDTH 下长屏可见高可达 1667+）：
+        // 写死 1334 会让整棵 UI 树比屏幕矮一截，顶部与底部各空出一条（真机「上面空这么多」）。
+        const visible = view.getVisibleSize();
+        const shell = make('Shell', canvasNode, visible.width, visible.height);
+        const root = make('Root', shell, visible.width, visible.height);
         const statusLabel = label(shell, '', 22, Palette.dim, 0, -650);
         return {
             root,

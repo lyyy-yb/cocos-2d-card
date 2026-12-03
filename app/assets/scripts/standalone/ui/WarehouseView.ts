@@ -78,7 +78,7 @@ export class WarehouseView extends SgPage {
                 locked: item.locked,
                 wearer: wearer ? this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
-            const btn = button(parent, '详情', 100, 42, 270, y, () => {
+            const btn = button(parent, '详情', 100, 48, 270, y, () => {
                 this.params.nav.openEquipmentDetail({ itemUid: item.uid, from: 'warehouse' });
             }, Palette.panelLight, 20);
             this.skinNode(btn, 'btn-normal');

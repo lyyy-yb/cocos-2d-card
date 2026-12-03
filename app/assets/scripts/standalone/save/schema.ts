@@ -1,7 +1,8 @@
 /**
  * 存档信封（引擎的私有格式）：
- *   { "saveVersion": 3, "state": { ... } }
+ *   { "saveVersion": 5, "state": { ... } }
  * 版本号放在信封里，不依赖状态内部有没有版本号；状态内部若带版本号，由迁移函数负责同步。
+ * 当前版本号以 domain/schema.ts 的 SAVE_VERSION 为准，这里只描述信封形状。
  *
  * 存档描述 {@link SaveSchema} 的定义在接缝文件 contract/persistence.ts（领域线只依赖 contract），
  * 这里原样转出，调用方仍然从 save/ 这一处拿全。

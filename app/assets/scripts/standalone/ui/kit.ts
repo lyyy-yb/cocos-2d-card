@@ -1,8 +1,10 @@
-import { EventTouch, Label, Node, UITransform, view } from 'cc';
+import { EventTouch, Label, Node, UITransform, sys, view } from 'cc';
 import { UIBase } from '../../ui/framework/UIBase';
 import { button, iconGlyph, label, make, Palette, rect, roundRect, Radius } from '../../ui/Ui';
 import { Color } from 'cc';
 import { ScrollArea } from './scroll';
+import { computePageLayout, TITLE_H } from './layout';
+import type { PageLayout } from './layout';
 
 /** 内容底：亮色素材（雪地、黄昏城）上的文字没有底就几乎读不清，压一层 75% 暗色。 */
 const CONTENT_SHADE = new Color(10, 12, 16, 210);
@@ -13,14 +15,16 @@ const CONTENT_SHADE = new Color(10, 12, 16, 210);
  * <p>页面渲染一律「clear 后重画」：页面小，重画一遍比局部刷新简单可靠。
  * 排版用简单的游标：`let y = PAGE_TOP; ... y -= 52;`，页面自己维护自己的游标。
  * 骨架只建一次（见 SgPage.beginRender），所以这里只管建，不管清。
+ *
+ * <p>布局不再写死坐标：标题栏与内容区都按**当前可见高度**算（见 {@link computePageLayout}），
+ * 长屏上标题贴着安全区下缘、内容铺到屏幕底部，参考屏（750×1334）上的位置与旧版一致。
  */
 
-/** 内容区第一行的 y（内容容器原点在页面中心下方 100px）。 */
-export const PAGE_TOP = 470;
-/** 标准行距。 */
-export const PAGE_STEP = 52;
-/** 标准整宽按钮高度。 */
-export const BTN_H = 60;
+/** 内容区第一行的 y（内容帧中心往上 470，见 layout.PAGE_TOP）。 */
+export { PAGE_TOP } from './layout';
+/** 布局计算：页面按真实可见高度排版，标题栏/内容区位置都由它给出。 */
+export { computePageLayout } from './layout';
+export type { PageInsets, PageLayout } from './layout';
 
 export interface FullPage {
     /** 内容容器（标题栏以下整宽）。重渲染时 clear(content) 再画。 */
@@ -41,6 +45,8 @@ export interface FullPage {
     titleLabel: Node;
     /** 内容区上沿在页面根坐标系里的 y（引导条与视窗高度都按它算）。 */
     contentTop: number;
+    /** 本页布局结果（标题位置、内容区上下沿、内容帧基点）。 */
+    layout: PageLayout;
 }
 
 /**
@@ -57,32 +63,52 @@ export function pageSize(root: Node): { w: number; h: number } {
     return { w: w > 0 ? w : 750, h: h > 0 ? h : 1334 };
 }
 
+/**
+ * 真机安全区（刘海 / 手势条）换算成设计单位。
+ *
+ * <p>sys.getSafeAreaRect() 以设计分辨率为单位（view.getVisibleSize()），
+ * 与 screen.windowSize 的物理像素不同；后者相减会把安全区算成整屏 inset。
+ */
+export function pageInsets(): { top: number; bottom: number } {
+    try {
+        const safe = sys.getSafeAreaRect();
+        const visible = view.getVisibleSize();
+        return {
+            top: Math.max(0, visible.height - (safe.y + safe.height)),
+            bottom: Math.max(0, safe.y),
+        };
+    } catch (e) {
+        return { top: 0, bottom: 0 };
+    }
+}
+
 export function buildFullPage(view: UIBase, title: string, onBack: () => void): FullPage {
     const size = pageSize(view.root);
     const w = size.w;
-    const h = size.h;
+    // 关键：根节点已铺满可视区（Boot 按 visibleSize 建 Root），布局按真实高度算。
+    const layout = computePageLayout(size.h, pageInsets());
 
-    // 安全区与微信胶囊：返回按钮固定左上、标题居中，都避开顶部安全区 + 胶囊高度
-    view.applySafeArea(96, 16);
     // 底 + 背景图挂点。full 层由 UIManager 托管一张不透明底，但页面自己这张是换肤用的
-    const background = rect(view.root, w, h, Palette.bg, 0, 0, 'page-bg');
-    // 内容底：背景素材只留一圈可见，正文一律压在这层上（否则雪地/黄昏底上白字读不清）
-    rect(view.root, w, h - 200, CONTENT_SHADE, 0, -100, 'page-shade');
+    const background = rect(view.root, w, layout.height, Palette.bg, 0, 0, 'page-bg');
+    // 内容底：背景素材只留标题栏以上可见，正文一律压在这层上（否则雪地/黄昏底上白字读不清）
+    rect(view.root, w, layout.regionHeight, CONTENT_SHADE,
+        0, layout.regionTop - layout.regionHeight / 2, 'page-shade');
     // 滚动视窗：矩形遮罩裁掉溢出部分，内容整体上下平移（基线 §3.5.3）。
     // 视窗节点不能挂自己的色块——遮罩会清空该节点上的 Graphics。
-    const viewport = make('viewport', view.root, w, h - 200);
-    viewport.setPosition(0, -100);
-    const content = make('content', viewport, w, h - 200);
+    const viewport = make('viewport', view.root, w, layout.regionHeight);
+    viewport.setPosition(0, layout.regionTop - layout.regionHeight / 2);
+    // 内容帧仍是中心锚点，只是整体按布局偏移（contentBaseY），页面里的 PAGE_TOP 坐标不用改。
+    const content = make('content', viewport, w, layout.regionHeight, 0, layout.contentBaseY);
     const scroll = new ScrollArea(viewport, content);
-    const titleBar = rect(view.root, 750, 56, Palette.ink, 0, 545, 'title-bg');
+    const titleBar = rect(view.root, w, TITLE_H, Palette.ink, 0, layout.titleY, 'title-bg');
     // 圆形图标返回键：不再压在标题栏九宫格框线上。
-    const backButton = roundRect(view.root, 76, 48, Radius.button, Palette.silkLight, -318, 545, 'btn:back');
+    const backButton = roundRect(view.root, 76, 48, Radius.button, Palette.silkLight, -318, layout.titleY, 'btn:back');
     iconGlyph(backButton, 'back', -10, 0, 28, Palette.gold);
     backButton.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;
         onBack();
     });
-    const titleLabel = make('page-title', view.root, 0, 0, 0, 545);
+    const titleLabel = make('page-title', view.root, 0, 0, 0, layout.titleY);
     const titleComp = titleLabel.addComponent(Label);
     titleComp.string = title;
     titleComp.fontSize = 34;
@@ -91,6 +117,7 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
     return {
         content, viewport, scroll, width: w - 60,
         background, titleBar, backButton, titleLabel,
-        contentTop: -100 + (h - 200) / 2,
+        contentTop: layout.regionTop,
+        layout,
     };
 }
