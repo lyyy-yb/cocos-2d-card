@@ -1,0 +1,537 @@
+import { Color, EventTouch, Label, Node } from 'cc';
+import {
+    AptitudeColor, button, chip, divider, iconGlyph, label, labelLeft, labelRight,
+    make, outline, Palette, panel, rect, roundRect, Radius,
+} from '../../ui/Ui';
+import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
+import type { GameState } from '../domain/types';
+
+/**
+ * 共享 UI 组件与统一视图模型（基线 §3.5.6 / M0-5）。
+ *
+ * <p>基线原文：「英雄卡、技能卡、装备卡、词条行、套装行、费用行、资源缺口、空态、
+ * 红点、Toast 全部共享组件和统一视图模型。」原先每个页面各画各的，同一条信息在
+ * 酒馆和详情页长得不一样，玩家要重新学一次；这一层把口径收在一处。
+ *
+ * <p>两条硬约束（§3.5.7）：
+ * 1. 文字不是唯一反馈，颜色不是唯一编码——资质、品质、状态都同时写文字；
+ * 2. 候选模式与已招募模式共用同一套视图模型（§8.1），候选不伪造装备与状态。
+ */
+
+/** 换肤回调：把占位色块换成素材。组件不直接依赖页面实例。 */
+export type SkinFn = (node: Node | null, name: string) => void;
+
+// ---------------------------------------------------------------- 统一视图模型
+
+/** 英雄卡的统一视图模型：候选与已招募共用同一份形状。 */
+export interface HeroCardModel {
+    uid: string;
+    heroId: string;
+    name: string;
+    classId: string;
+    level: number;
+    aptitudeTier: AptitudeTier;
+    aptitudeName: string;
+    /** 重伤层数；0 = 健康。候选恒为 0（不伪造状态）。 */
+    injured: number;
+    /** 是否已在编队里。 */
+    onField: boolean;
+    /** 战力读数。 */
+    power: number;
+    /** 是否已拥有（候选模式用）。 */
+    owned: boolean;
+}
+
+/** 装备卡的统一视图模型。 */
+export interface EquipmentCardModel {
+    itemUid: string;
+    name: string;
+    slot: string;
+    slotName: string;
+    /** 品质：0 奇物（无品质）、1 白、2 蓝、3 紫、4 橙、5 红。 */
+    quality: number;
+    qualityName: string;
+    enhanceLevel: number;
+    affixes: Array<{ stat: string; value: number; range?: string }>;
+    setId?: string;
+    setPieces?: number;
+    locked?: boolean;
+    /** 穿戴者名字；未穿戴为空。 */
+    wearer?: string;
+}
+
+/** 技能卡的统一视图模型。 */
+export interface SkillCardModel {
+    id: string;
+    name: string;
+    /** true = 手动技（玩家点），false = 自动技。 */
+    manual: boolean;
+    /** 目标类型：单体 / 群体 / 自身。 */
+    target?: string;
+    energyCost: number;
+    cooldownTicks: number;
+    /** 是否属于分支技（转职后才有）。 */
+    branch?: boolean;
+}
+
+// ---------------------------------------------------------------- 口径与读数
+
+/** 五档资质中文名。 */
+export function aptitudeName(tier: number): string {
+    return ({ 1: '三流', 2: '二流', 3: '一流', 4: '绝世', 5: '封神' } as Record<number, string>)[tier] ?? '未知';
+}
+
+/** 五档资质颜色（与 Ui.ts 的 AptitudeColor 同源）。 */
+export function aptitudeColor(tier: number): Color {
+    return AptitudeColor[Math.min(5, Math.max(1, tier)) - 1] ?? AptitudeColor[0];
+}
+
+/** 装备品质中文名。0 = 唯一奇物（无品质）。 */
+export function equipmentQualityName(quality: number): string {
+    return ({ 0: '唯一奇物', 1: '普通', 2: '精良', 3: '稀有', 4: '史诗', 5: '传说' } as Record<number, string>)[quality] ?? '普通';
+}
+
+/** 装备品质颜色：颜色只是辅助，名字始终写在卡面上。 */
+export function equipmentQualityColor(quality: number): Color {
+    return ({
+        0: Palette.gold,
+        1: Palette.text,
+        2: Palette.hp,
+        3: new Color(96, 148, 226, 255),
+        4: new Color(176, 104, 220, 255),
+        5: new Color(238, 140, 88, 255),
+    } as Record<number, Color>)[quality] ?? Palette.text;
+}
+
+/** 七槽 + 军印的中文名。 */
+export const SLOT_NAMES: Record<string, string> = {
+    weapon: '武器',
+    helmet: '头盔',
+    armor: '防具',
+    leggings: '绑腿',
+    boots: '战靴',
+    mount: '战马',
+    trinket: '奇物',
+    seal: '军印',
+};
+
+/** 槽位中文名。 */
+export function slotName(slot: string): string {
+    return SLOT_NAMES[slot] ?? slot;
+}
+
+/** 词条属性中文名。 */
+export function statName(stat: string): string {
+    return ({ hp: '生命', atk: '攻击', def: '防御', spd: '速度' } as Record<string, string>)[stat] ?? stat;
+}
+
+/** 战力读数：与编队页「按战力自动排布」用的是同一套算法。 */
+export function heroPower(config: DomainConfig, hero: HeroState): number {
+    const row = config.heroes.find((h) => h.id === hero.heroId);
+    if (!row) {
+        return 0;
+    }
+    return row.base.hp + row.base.atk * 10 + row.base.def * 8 + row.base.spd * 4 + hero.level * 100;
+}
+
+/** 候选摘要 / 已招募详情共用的英雄视图模型。 */
+export function heroCardModel(
+    config: DomainConfig,
+    hero: HeroState,
+    opts: { onField?: boolean; owned?: boolean } = {},
+): HeroCardModel {
+    const row = config.heroes.find((h) => h.id === hero.heroId);
+    const tier = (hero.aptitudeTier ?? row?.aptitudeTier ?? 1) as AptitudeTier;
+    return {
+        uid: hero.uid,
+        heroId: hero.heroId,
+        name: row?.name ?? hero.heroId,
+        classId: row?.classId ?? '',
+        level: hero.level,
+        aptitudeTier: tier,
+        aptitudeName: aptitudeName(tier),
+        injured: hero.injured ?? 0,
+        onField: opts.onField ?? false,
+        power: heroPower(config, hero),
+        owned: opts.owned ?? true,
+    };
+}
+
+// ---------------------------------------------------------------- 共享组件
+
+/**
+ * 英雄卡：姓名、等级、职业、五档资质、状态。
+ *
+ * <p>资质用「描边 + 文字」双编码；重伤、已上阵也写文字，不靠颜色说话。
+ */
+export function heroCard(
+    parent: Node,
+    model: HeroCardModel,
+    opts: { x?: number; y: number; width?: number; skin?: SkinFn; onTap?: () => void } = { y: 0 },
+): Node {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const y = opts.y;
+    const row = rect(parent, w, 104, Palette.panel, x, y, `hero:${model.uid}`);
+    opts.skin?.(row, 'panel-main');
+    outline(parent, w + 4, 108, aptitudeColor(model.aptitudeTier), 4, x, y, `tier:${model.aptitudeTier}`);
+    labelLeft(parent, model.name, w - 60, 32, Palette.gold, x - w / 2 + 16, y + 28);
+    const state: string[] = [];
+    if (model.injured > 0) {
+        state.push(`重伤 ${model.injured} 层`);
+    }
+    if (model.onField) {
+        state.push('已上阵');
+    }
+    if (!model.owned) {
+        state.push('未招募');
+    }
+    labelLeft(parent, `Lv ${model.level} · ${model.classId} · 资质·${model.aptitudeName}`,
+        w - 60, 21, aptitudeColor(model.aptitudeTier), x - w / 2 + 16, y - 2);
+    labelLeft(parent, `战力 ${model.power}${state.length > 0 ? ` · ${state.join(' · ')}` : ''}`,
+        w - 60, 20, model.injured > 0 ? Palette.hpEnemy : Palette.dim, x - w / 2 + 16, y - 30);
+    if (opts.onTap) {
+        row.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            opts.onTap!();
+        });
+    }
+    return row;
+}
+
+/**
+ * 装备卡：名称、品质、槽位、强化等级、两条词条、套装进度与占用状态。
+ */
+export function equipmentCard(
+    parent: Node,
+    model: EquipmentCardModel,
+    opts: { x?: number; y: number; width?: number; skin?: SkinFn; onTap?: () => void } = { y: 0 },
+): Node {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const y = opts.y;
+    const row = rect(parent, w, 116, Palette.panel, x, y, `equip:${model.itemUid}`);
+    opts.skin?.(row, 'panel-main');
+    outline(parent, w + 4, 120, equipmentQualityColor(model.quality), 3, x, y, `quality:${model.quality}`);
+    const title = `${model.name}${model.enhanceLevel > 0 ? ` +${model.enhanceLevel}` : ''}`;
+    labelLeft(parent, title, w - 60, 28, equipmentQualityColor(model.quality), x - w / 2 + 16, y + 34);
+    const flags: string[] = [model.qualityName, model.slotName];
+    if (model.locked) {
+        flags.push('已锁定');
+    }
+    if (model.wearer) {
+        flags.push(`佩戴中·${model.wearer}`);
+    }
+    labelLeft(parent, flags.join(' · '), w - 60, 19, Palette.dim, x - w / 2 + 16, y + 6);
+    if (model.affixes.length > 0) {
+        affixRow(parent, model.affixes[0], { x, y: y - 22, width: w, skin: opts.skin });
+    }
+    if (model.affixes.length > 1) {
+        affixRow(parent, model.affixes[1], { x, y: y - 48, width: w, skin: opts.skin });
+    }
+    if (model.setId) {
+        setRow(parent, model.setId, model.setPieces ?? 0, { x, y: y - 74, width: w });
+    }
+    if (opts.onTap) {
+        row.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            opts.onTap!();
+        });
+    }
+    return row;
+}
+
+/**
+ * 技能卡：名称、手动/自动、目标类型、消耗与冷却。
+ *
+ * <p>「手动还是自动」「打谁」是玩家最容易误会的两件事，所以都写成文字，不靠图标猜。
+ */
+export function skillCard(
+    parent: Node,
+    model: SkillCardModel,
+    opts: { x?: number; y: number; width?: number; skin?: SkinFn } = { y: 0 },
+): Node {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const row = rect(parent, w, 68, Palette.panel, x, opts.y, `skill:${model.id}`);
+    opts.skin?.(row, 'panel-main');
+    const kind = model.manual ? '手动技' : '自动技';
+    const target = model.target === 'self' ? '自身' : model.target === 'all' ? '群体' : '单体';
+    labelLeft(parent, `${model.name}${model.branch ? ' · 分支技' : ''}`, w - 60, 24,
+        model.manual ? Palette.gold : Palette.text, x - w / 2 + 16, opts.y + 16);
+    labelLeft(parent, `${kind} · 目标 ${target} · 消耗 ${model.energyCost}`
+        + (model.cooldownTicks > 0 ? ` · 冷却 ${model.cooldownTicks} tick` : ''),
+    w - 60, 19, Palette.dim, x - w / 2 + 16, opts.y - 14);
+    return row;
+}
+
+/** 词条行：属性名 + 实际值 + 取值范围。 */
+export function affixRow(
+    parent: Node,
+    affix: { stat: string; value: number; range?: string },
+    opts: { x?: number; y: number; width?: number; skin?: SkinFn } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const statName = ({ hp: '生命', atk: '攻击', def: '防御', spd: '速度' } as Record<string, string>)[affix.stat] ?? affix.stat;
+    const range = affix.range ? `（${affix.range}）` : '';
+    labelLeft(parent, `词条 · ${statName} +${affix.value}${range}`, w - 60, 20, Palette.text,
+        x - w / 2 + 30, opts.y);
+}
+
+/** 套装行：套装名 + 已集件数 + 2/4 件进度。 */
+export function setRow(
+    parent: Node,
+    setId: string,
+    pieces: number,
+    opts: { x?: number; y: number; width?: number } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const active2 = pieces >= 2;
+    const active4 = pieces >= 4;
+    const text = `套装 · ${setId} ${pieces}/4　二件套${active2 ? '已激活' : '未激活'}　四件套${active4 ? '已激活' : '未激活'}`;
+    labelLeft(parent, text, w - 60, 20, active2 ? Palette.gold : Palette.dim, x - w / 2 + 30, opts.y);
+}
+
+/** 费用行：资源名 + 数量。数量为 0 的费用不显示。 */
+export function costRow(
+    parent: Node,
+    cost: Record<string, number>,
+    opts: { x?: number; y: number; width?: number; affordable?: boolean } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const parts = Object.entries(cost)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `${resourceName(k)} ${v}`);
+    if (parts.length === 0) {
+        return;
+    }
+    const ok = opts.affordable ?? true;
+    labelLeft(parent, `费用 · ${parts.join('　')}`, w - 60, 21, ok ? Palette.text : Palette.hpEnemy,
+        x - w / 2 + 16, opts.y);
+}
+
+/**
+ * 资源缺口：写清缺什么、缺多少，而不是只说「材料不足」。
+ *
+ * <p>入参是领域层给的「缺口表」（资源 id → 还缺多少），这里翻译成中文名。
+ */
+export function resourceGap(
+    parent: Node,
+    missing: Record<string, number>,
+    opts: { x?: number; y: number; width?: number } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const parts = Object.entries(missing)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `缺 ${resourceName(k)} ${v}`);
+    if (parts.length === 0) {
+        return;
+    }
+    labelLeft(parent, parts.join('　'), w - 60, 20, Palette.hpEnemy, x - w / 2 + 16, opts.y);
+}
+
+/**
+ * 空态：没有内容时说清楚为什么空、下一步做什么。
+ * 描金虚线框 + 引导语 + 可选行动按钮，替掉原来的一行居中灰字。
+ */
+export function emptyState(
+    parent: Node,
+    text: string,
+    opts: { x?: number; y: number; width?: number; action?: string; onAction?: () => void } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const h = opts.action ? 168 : 120;
+    const box = panel(parent, w, h, x, opts.y, 'empty');
+    labelLeft(box, text, w - 48, 21, Palette.dim, -w / 2 + 24, opts.action ? 24 : 0);
+    if (opts.action && opts.onAction) {
+        const btn = button(box, opts.action, 220, 50, 0, -38, opts.onAction, Palette.vermilion, 22);
+        btn.name = 'empty-action';
+    }
+}
+
+/**
+ * 红点：只表示「现在可执行且有收益」。
+ *
+ * <p>§3.5.8：不可领取、仅未读说明不长期亮红点。调用方要自己判断该不该亮。
+ */
+export function redDot(parent: Node, opts: { x: number; y: number; size?: number; skin?: SkinFn }): Node {
+    const size = opts.size ?? 20;
+    const dot = rect(parent, size, size, Palette.accent, opts.x, opts.y, 'red-dot');
+    opts.skin?.(dot, 'red-dot');
+    return dot;
+}
+
+/** 小标签：状态、进度、提示都用它，保证全站同一种视觉。 */
+export function tag(
+    parent: Node,
+    text: string,
+    opts: { x: number; y: number; color?: Color; size?: number; width?: number } = { x: 0, y: 0 },
+): Node {
+    const w = opts.width ?? Math.max(60, text.length * (opts.size ?? 18) + 16);
+    const box = rect(parent, w, 32, Palette.panelLight, opts.x, opts.y, `tag:${text}`);
+    // 标签文字要在色块里居中，所以给一个确定宽度再居中对齐（label() 的自动宽度做不到）。
+    const textNode = make('tag-text', box, w - 12, 32, 0, 0);
+    const textLabel = textNode.addComponent(Label);
+    textLabel.string = text;
+    textLabel.fontSize = opts.size ?? 18;
+    textLabel.lineHeight = (opts.size ?? 18) + 6;
+    textLabel.color = opts.color ?? Palette.text;
+    textLabel.horizontalAlign = Label.HorizontalAlign.CENTER;
+    textLabel.verticalAlign = Label.VerticalAlign.CENTER;
+    textLabel.overflow = Label.Overflow.SHRINK;
+    return box;
+}
+
+/** 资源中文名。 */
+export function resourceName(id: string): string {
+    return ({
+        silver: '银两', food: '食物', wood: '木材', iron: '精铁',
+        blueprint: '图纸残页', herb: '草药', essence: '精髓',
+    } as Record<string, string>)[id] ?? id;
+}
+
+/** 某个武将是否已经在任何一套编队里。 */
+export function isOnField(session: GameSession, heroUid: string): boolean {
+    return session.state.squads.some((s) => s.slots.some((uid) => uid === heroUid));
+}
+
+// ---------------------------------------------------------------- 真机 UI 优化新增基元
+
+const RESOURCE_ICONS: Record<string, string> = {
+    silver: 'silver', food: 'food', wood: 'wood', iron: 'iron', blueprint: 'blueprint',
+};
+
+/**
+ * 资源条：图标 + 名称（XS）+ 数值（右对齐、H3、描金），项间暗金分隔线。
+ * 替代原来「银两 1200」五项等宽平铺的日志式排版。
+ */
+export function resourceBar(
+    parent: Node, session: GameSession, opts: { x?: number; y: number; width?: number } = { y: 0 },
+): void {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const y = opts.y;
+    const resources = session.state.resources;
+    const entries: Array<[keyof GameState['resources'], string]> = [
+        ['silver', '银两'], ['food', '食物'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
+    ];
+    const cellW = w / entries.length;
+    const bar = panel(parent, w, 56, x, y, 'resource-bar');
+    entries.forEach(([key, name], index) => {
+        const cx = -w / 2 + cellW * (index + 0.5);
+        iconGlyph(bar, RESOURCE_ICONS[key] ?? 'silver', cx - cellW / 2 + 22, 4, 26, Palette.goldDim);
+        labelLeft(bar, name, 46, 17, Palette.dim, cx - cellW / 2 + 40, 12);
+        labelRight(bar, String(resources[key]), cellW - 52, 22, Palette.gold, cx + cellW / 2 - 8, -8);
+        if (index > 0) {
+            divider(bar, 1, cx - cellW / 2, 0);
+        }
+    });
+}
+
+/** 区块标题：左侧描金方章 + 标题 + 可选右侧胶囊文字。 */
+export function sectionTitle(
+    parent: Node, text: string, opts: { x?: number; y: number; width?: number; right?: string } = { y: 0 },
+): Node {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const row = make(`section:${text}`, parent, w, 40, x, opts.y);
+    roundRect(row, 12, 12, 2, Palette.gold, -w / 2 + 10, 8, `seal:${text}`);
+    labelLeft(row, text, w - 60, 22, Palette.gold, -w / 2 + 30, 4);
+    if (opts.right) {
+        chip(row, opts.right, w / 2 - 60, 4, { color: Palette.silkLight, textColor: Palette.dim });
+    }
+    return row;
+}
+
+/** 数值网格：2×2 / 3×2 的「大数字 + 小说明」展示，用于战力 / 套装 / 重伤 / 上阵。 */
+export function statGrid(
+    parent: Node,
+    items: Array<{ value: string | number; label: string; color?: Color }>,
+    opts: { x?: number; y: number; width?: number; columns?: number; cellHeight?: number } = { y: 0 },
+): Node {
+    const w = opts.width ?? 690;
+    const x = opts.x ?? 0;
+    const columns = opts.columns ?? items.length;
+    const rows = Math.ceil(items.length / columns);
+    const cellW = w / columns;
+    const cellH = opts.cellHeight ?? 72;
+    const grid = make('stat-grid', parent, w, rows * cellH, x, opts.y);
+    items.forEach((item, index) => {
+        const col = index % columns;
+        const row = Math.floor(index / columns);
+        const cx = -w / 2 + cellW * (col + 0.5);
+        const cy = cellH / 2 - row * cellH - cellH / 2;
+        const color = item.color ?? Palette.gold;
+        const compact = cellH < 56;
+        label(grid, String(item.value), compact ? 22 : 28, color, cx, cy + (compact ? 9 : 12));
+        label(grid, item.label, compact ? 15 : 17, Palette.dim, cx, cy - (compact ? 11 : 16));
+        if (col > 0) divider(grid, 1, cx - cellW / 2, cy);
+    });
+    return grid;
+}
+
+/** 武将小格：头像占位（阵营色底 + 姓名首字）+ 等级 + 前后排角标。 */
+export function heroChip(
+    parent: Node,
+    opts: {
+        name: string; level?: number; camp?: string; role: string; index: number;
+        x: number; y: number; width?: number; height?: number; injured?: number;
+    },
+): Node {
+    const w = opts.width ?? 200;
+    const h = opts.height ?? 78;
+    const cell = roundRect(parent, w, h, Radius.avatar, Palette.silkLight, opts.x, opts.y, `hero-chip:${opts.name}`);
+    const campColors: Record<string, Color> = {
+        蜀: new Color(58, 96, 66, 255), 魏: new Color(56, 78, 104, 255),
+        吴: new Color(120, 66, 62, 255), 神: new Color(128, 110, 58, 255),
+    };
+    const avatarColor = campColors[opts.camp ?? ''] ?? Palette.goldDim;
+    const avatar = roundRect(cell, 48, 48, Radius.avatar, avatarColor, -w / 2 + 32, 0, 'avatar');
+    label(avatar, opts.name.slice(0, 1), 28, Palette.text);
+    labelLeft(cell, opts.name, w - 66, 22, Palette.text, -w / 2 + 62, 16);
+    labelLeft(cell, opts.level ? `Lv ${opts.level}` : '待上阵', w - 66, 17,
+        opts.injured ? Palette.hpEnemy : Palette.dim, -w / 2 + 62, -12);
+    chip(cell, opts.role, -w / 2 + 26, -h / 2 + 12, {
+        color: Palette.silk, textColor: Palette.goldDim, size: 15, width: 40,
+    });
+    return cell;
+}
+
+/** 功能入口格：图标 + 名称 + 状态胶囊 + 可选红点。 */
+export function entryTile(
+    parent: Node,
+    opts: {
+        name: string; tip: string; icon: string; status?: string; dot?: boolean;
+        x: number; y: number; width?: number; height?: number; onTap: () => void;
+    },
+): Node {
+    const w = opts.width ?? 330;
+    const h = opts.height ?? 104;
+    const tile = panel(parent, w, h, opts.x, opts.y, `entry:${opts.name}`);
+    iconGlyph(tile, opts.icon, -w / 2 + 42, 8, 40, Palette.gold);
+    labelLeft(tile, opts.name, 200, 24, Palette.gold, -w / 2 + 74, 16);
+    labelLeft(tile, opts.tip, 200, 17, Palette.dim, -w / 2 + 74, -6);
+    if (opts.status) {
+        chip(tile, opts.status, w / 2 - 62, -h / 2 + 22, {
+            color: Palette.silkLight, textColor: Palette.jade, size: 17, width: 108,
+        });
+    }
+    if (opts.dot) {
+        redDot(tile, { x: w / 2 - 18, y: h / 2 - 18, size: 16 });
+    }
+    tile.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+        e.propagationStopped = true;
+        opts.onTap();
+    });
+    return tile;
+}
+
+/** 供组件复用的空节点工具（带名字，便于调试）。 */
+export function section(parent: Node, name: string, y: number, width = 690): Node {
+    return make(name, parent, width, 40, 0, y);
+}

@@ -208,9 +208,10 @@ class UIManagerImpl {
             console.warn('[UI] toast 需要先 init：', msg);
             return;
         }
-        const n = rect(layer, 460, 88, new Color(20, 20, 24, 230), 0, -420, `toast:${msg}`);
+        // 放到安全区内偏上（y=+180），不再写死 y=-420 压住底部说明 / 引导条。
+        const n = rect(layer, 500, 84, new Color(25, 28, 34, 235), 0, 180, `toast:${msg}`);
         n.addComponent(BlockInputEvents);
-        label(n, msg, 26, Palette.text);
+        label(n, msg, 24, Palette.gold);
         setTimeout(() => {
             if (n.isValid) {
                 n.destroy();

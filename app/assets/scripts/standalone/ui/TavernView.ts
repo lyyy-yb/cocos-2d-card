@@ -1,7 +1,8 @@
-import { Color, Node } from 'cc';
+import { Color, EventTouch, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
-import { AptitudeColor, label, labelLeft, make, outline, Palette, rect, button } from '../../ui/Ui';
+import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect } from '../../ui/Ui';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
+import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 
 /**
  * 酒馆页（M1）：仅三个独立候选，点卡看摘要，招募按钮独立不入卡面；
@@ -12,15 +13,28 @@ export class TavernView extends SgPage {
     private previewId: string | null = null;
     /** 招募结果提示（新武将 / 转化所得），留在本页不跳走。 */
     private lastResult: string | null = null;
+    /** 当前预览弹层节点（挂在页面根节点，遮罩 100% 覆盖含标题栏）。 */
+    private previewNode: Node | null = null;
 
-    protected render(): void {
+    protected renderContent(): void {
         const { session } = this.params;
+        this.clearPreview();
         const content = this.beginRender('酒馆');
+        // 升级入口进建筑页（§4.1.2）。
+        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'tavern'), {
+            y: PAGE_TOP - 70,
+            skin: (n, name) => this.skinNode(n, name),
+            onUpgrade: () => {
+                const r = session.upgradeBuilding('tavern');
+                if (!r.ok) this.failToast(r, '升级');
+                this.render();
+            },
+        });
         renderResources(content, PAGE_TOP + 56, session, 22, 116, -300);
         label(content, `精髓 ${session.state.essence}   今日已刷新 ${session.state.tavern.manualRefreshCount} 次`,
             22, Palette.gold, 0, PAGE_TOP + 16);
 
-        let y = PAGE_TOP - 40;
+        let y = PAGE_TOP - 190;
         const candidates = session.state.tavern.candidates;
         if (candidates.length === 0) {
             label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Palette.dim, 0, y);
@@ -29,29 +43,30 @@ export class TavernView extends SgPage {
         for (const cand of candidates) {
             const preview = session.getCandidatePreview(cand.candidateId);
             if (!preview) continue;
-            const row = rect(content, 690, 132, Palette.panel, 0, y);
-            this.skinNode(row, 'panel-main');
-            // 资质只由描边颜色表达：三流灰→封神金，卡面不再堆资质文字。
-            outline(content, 694, 136, AptitudeColor[preview.aptitudeTier - 1] ?? AptitudeColor[0], 5, 0, y, `tier:${preview.aptitudeTier}`);
-            // 卡面只保留武将名字 + 招募费用（点卡看详情，文字介绍全部移到详情弹窗）。
-            // 文字区宽度算到按钮左缘之前，按钮右缘收在卡片内，避免真机上越界。
-            labelLeft(content, preview.name, 280, 42, Palette.gold, -330, y + 30);
-            labelLeft(content, `资质 · ${preview.aptitudeName}`, 280, 20, AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim, -330, y + 2);
+            // 卡片：左侧 6px 资质色条（替代整圈霓虹描边），资质用文字胶囊双编码。
+            const row = panel(content, 690, 128, 0, y, `candidate:${cand.candidateId}`);
+            accentBar(row, 690, 128, AptitudeColor[preview.aptitudeTier - 1] ?? AptitudeColor[0]);
+            iconGlyph(row, 'tavern', -290, 22, 44, AptitudeColor[preview.aptitudeTier - 1] ?? Palette.gold);
+            labelLeft(row, preview.name, 300, 28, Palette.gold, -252, 28);
+            chip(row, `资质 · ${preview.aptitudeName}`, -216, -8, {
+                color: Palette.silkLight, textColor: AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim, size: 17, width: 120,
+            });
             const costText = cand.duplicate
                 ? `重复 · 转化精髓 +${cand.essenceGain}`
                 : `招募：银两 ${cand.silverCost}${cand.essenceCost ? ` + 精髓 ${cand.essenceCost}` : ''}`;
-            labelLeft(content, costText, 280, 22, cand.duplicate ? Palette.gold : Palette.text, -330, y - 24);
+            labelLeft(row, costText, 460, 20, cand.duplicate ? Palette.gold : Palette.text, -252, -38);
 
-            const infoBtn = button(content, '详情', 116, 48, 150, y + 12, () => {
+            // 右侧竖排两个小按钮：详情 / 招募，不再横排挤占文字区。
+            const infoBtn = button(row, '详情', 122, 44, 246, 24, () => {
                 this.previewId = cand.candidateId;
                 this.render();
-            }, Palette.panelLight, 22);
+            }, Palette.silkLight, 20);
             this.skinNode(infoBtn, 'btn-normal');
-            const recruitBtn = button(content, cand.duplicate ? '转化' : '招募', 116, 48, 266, y + 12, () => {
+            const recruitBtn = button(row, cand.duplicate ? '转化' : '招募', 122, 44, 246, -28, () => {
                 this.doRecruit(cand.candidateId);
-            }, Palette.accent, 22);
+            }, Palette.vermilion, 20);
             this.skinNode(recruitBtn, 'btn-primary');
-            y -= 144;
+            y -= 148;
         }
 
         // 刷新按钮直接显示本次费用与余额缺口。
@@ -62,6 +77,8 @@ export class TavernView extends SgPage {
         const refreshBtn = button(content, refreshLabel, 640, 56, 0, y - 10, () => {
             const r = session.refreshTavern('manual');
             if (!r.ok) { this.failToast(r, '刷新'); return; }
+            // 新手引导「先看再招」：玩家已经看过候选并主动刷新，这一步算学会。
+            session.ackGuide('tavern');
             this.previewId = null;
             this.lastResult = null;
             this.render();
@@ -79,10 +96,25 @@ export class TavernView extends SgPage {
         if (this.previewId) this.renderPreview(content, this.previewId);
     }
 
+    /** 关掉弹层：render 前先摘掉上一次的整屏节点（挂在根节点，不在 content 里）。 */
+    private clearPreview(): void {
+        if (this.previewNode?.isValid) {
+            this.previewNode.destroy();
+        }
+        this.previewNode = null;
+    }
+
+    destroy(): void {
+        this.clearPreview();
+        super.destroy();
+    }
+
     /** 招募结果留在酒馆：新武将给“编队/详情”引导，重复只显示精髓所得。 */
     private doRecruit(candidateId: string): void {
         const r = this.params.session.recruitCandidate(candidateId);
         if (!r.ok) { this.failToast(r, '招募'); return; }
+        // 招募成功即视为完成「先看再招」。
+        this.params.session.ackGuide('tavern');
         this.params.audio.sfx('victory');
         const result = r.value as RecruitCandidateResult;
         if (result.kind === 'newHero') {
@@ -96,62 +128,68 @@ export class TavernView extends SgPage {
 
     /** 候选摘要：底部半屏，身份/属性/成长/技能/费用/对比/专属装备一次看清。 */
     private renderPreview(parent: Node, candidateId: string): void {
+        this.clearPreview();
         const preview = this.params.session.getCandidatePreview(candidateId);
         if (!preview) return;
-        // 半屏详情背后压一层遮罩：点空白关闭，避免误触后面的招募/刷新按钮。
-        const mask = rect(parent, 750, 1334, new Color(4, 6, 10, 190), 0, -100, 'candidate-mask');
-        mask.on(Node.EventType.TOUCH_END, (e) => {
+        // 遮罩挂页面根节点（不是 content），100% 覆盖含标题栏；点击空白关闭。
+        const modal = make('candidate-modal', this.root, 750, 1334, 0, 0);
+        this.previewNode = modal;
+        const mask = rect(modal, 750, 1334, new Color(4, 6, 10, 210), 0, 0, 'candidate-mask');
+        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.previewId = null;
             this.render();
         });
-        const sheet = make('candidate-sheet', parent, 690, 600, 0, -70);
-        const bg = rect(sheet, 690, 600, Palette.panelLight, 0, 0);
-        this.skinNode(bg, 'panel-dialog');
         const p: CandidatePreview = preview;
-        let y = 260;
-        outline(sheet, 650, 78, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0], 4, 0, y - 8, 'tier-detail');
-        labelLeft(sheet, `${p.name} · 资质·${p.aptitudeName}`, 620, 30, Palette.gold, -310, y + 8);
-        labelLeft(sheet, `${p.classId} · ${p.camp || '群'} · ${p.owned ? '已拥有' : '未拥有'}`, 620, 22, Palette.text, -310, y - 24);
-        y -= 100;
+        // 内容高度按实际行数算，不再写死 600；底部留按钮行与内边距。
+        const lines = 5 + (p.comparable ? 1 : 0) + (p.owned ? 1 : 1);
+        const sheetH = 160 + lines * 52;
+        const sheet = make('candidate-sheet', modal, 690, sheetH, 0, -100);
+        panel(sheet, 690, sheetH, 0, 0);
+        roundRect(sheet, 80, 6, 3, Palette.goldDim, 0, sheetH / 2 - 16, 'sheet-handle');
+        const header = panel(sheet, 650, 82, 0, sheetH / 2 - 72, 'candidate-header');
+        accentBar(header, 650, 82, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0]);
+        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 600, 28, Palette.gold, -290, 14);
+        labelLeft(header, `${p.classId} · ${p.camp || '群'} · ${p.owned ? '已拥有' : '未拥有'}`, 600, 20, Palette.text, -290, -18);
+        let y = sheetH / 2 - 132;
 
         labelLeft(sheet, `初始  生命 ${p.base.hp}  攻击 ${p.base.atk}  防御 ${p.base.def}  速度 ${p.base.spd}`,
             620, 21, Palette.text, -310, y);
-        y -= 44;
+        y -= 46;
         labelLeft(sheet, `成长  生命 +${p.growth.hp}  攻击 +${p.growth.atk}  防御 +${p.growth.def}  速度 +${p.growth.spd}`,
             620, 21, Palette.text, -310, y);
-        y -= 60;
+        y -= 58;
 
         labelLeft(sheet, `技能：${p.skillName}`, 620, 22, p.hasSignature ? Palette.gold : Palette.dim, -310, y);
-        y -= 44;
+        y -= 46;
         labelLeft(sheet, p.aptitudeTier >= 4
             ? '专属装备：彩色武器 + 战马（固定条件解锁，唯一）'
             : '彩色资格：无（一流及以下不可打造彩色）',
             620, 20, p.aptitudeTier >= 4 ? Palette.gold : Palette.dim, -310, y);
-        y -= 54;
+        y -= 52;
 
         if (p.comparable) {
             labelLeft(sheet, `同职业对比：${p.comparable.name} 战力 ${p.comparable.power}`, 620, 20, Palette.dim, -310, y);
-            y -= 44;
+            y -= 46;
         }
         if (p.owned) {
             labelLeft(sheet, `已有该武将；招募只转化精髓 +${p.essenceGain}，不改原武将培养。`,
                 620, 20, Palette.gold, -310, y);
-            y -= 44;
+            y -= 46;
         } else {
             labelLeft(sheet, `招募费用：银两 ${p.silverCost}${p.essenceCost ? ` + 精髓 ${p.essenceCost}` : ''}`,
                 620, 22, Palette.text, -310, y);
-            y -= 54;
+            y -= 52;
         }
 
-        const close = button(sheet, '关闭', 220, 50, -120, y - 10, () => {
+        const close = button(sheet, '关闭', 220, 50, -120, -sheetH / 2 + 44, () => {
             this.previewId = null;
             this.render();
-        }, Palette.panelLight, 22);
+        }, Palette.silkLight, 22);
         this.skinNode(close, 'btn-normal');
-        const recruit = button(sheet, p.owned ? '转化' : '招募', 220, 50, 120, y - 10, () => {
+        const recruit = button(sheet, p.owned ? '转化' : '招募', 220, 50, 120, -sheetH / 2 + 44, () => {
             this.doRecruit(candidateId);
-        }, Palette.accent, 22);
+        }, Palette.vermilion, 22);
         this.skinNode(recruit, 'btn-primary');
     }
 }
@@ -159,3 +197,4 @@ export class TavernView extends SgPage {
 export function campName(camp: string): string {
     return ({ 蜀: '蜀', 魏: '魏', 吴: '吴' } as Record<string, string>)[camp] ?? camp;
 }
+

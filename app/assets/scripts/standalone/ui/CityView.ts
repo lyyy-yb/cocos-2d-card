@@ -1,36 +1,58 @@
-import { Label, Node } from 'cc';
-import { PageParams, SgPage, renderResources } from './page';
+import { EventTouch, Label, Node } from 'cc';
+import { SgPage } from './page';
 import { pageSize } from './kit';
-import { button, clear, label, make, Palette, rect } from '../../ui/Ui';
+import { button, clear, iconGlyph, label, labelLeft, labelRight, make, Palette, rect } from '../../ui/Ui';
+import { entryTile, heroPower, heroChip, statGrid, resourceBar } from './components';
+import { ScrollArea } from './scroll';
 
 /**
- * 城池主页（main 层）：全景背景、资源栏、四建筑（等级、效果、升级）、领取产出、功能入口。
+ * 城池主页（main 层）。
  *
- * <p>结构分“骨架”和“内容”两层：背景、标题、资源栏、入口只建一次；建筑区与产出提示放在
- * 内容容器里，每次刷新只重画内容。换肤素材是异步到位的，骨架只建一次才不会叠多层背景。
+ * <p>基线 §4.1：接受文字驱动，但**不接受文字堆积**。所以主页只放四块：
+ * 唯一主行动、当前队伍卡、功能入口网格、领取产出。
+ * 建筑的生产率、容量、升级成本一律进各自页面（庄园/工坊/仓库/酒馆），
+ * 主页只留「名称 + 等级 + 状态红点」。
+ *
+ * <p>内容装在带遮罩的滚动视窗里：一屏放不下时能拖到底（§3.5.3）。
  */
 export class CityView extends SgPage {
     private result: Label | null = null;
     /** 城池页自己搭骨架（main 层没有标题栏/返回），与基类的 full 层骨架是两套，所以标志位分开命名。 */
     private cityChrome = false;
+    /** 主层没有 full 页的滚动区，城池自己建一个。 */
+    private scroll: ScrollArea | null = null;
+    private viewport: Node | null = null;
 
-    protected render(): void {
+    protected renderContent(): void {
         const { w, h } = pageSize(this.root);
         if (!this.cityChrome) {
             this.buildChrome(w, h);
             this.cityChrome = true;
         }
-        if (!this.content) {
-            this.content = make('content', this.root, w, h);
-        } else {
-            clear(this.content);
-        }
-        this.result = label(this.content, '', 24, Palette.heal, 0, 455);
-        this.renderBuildings(this.content);
         this.renderResources();
+        const content = this.contentArea(w, h);
+        clear(content);
+        this.result = label(content, '', 24, Palette.heal, 0, 545);
+        this.renderMainAction(content);
+        this.renderSquadCard(content);
+        this.renderEntries(content);
+        this.renderCollect(content);
+        this.scroll?.refresh();
     }
 
-    /** 骨架：底色、背景图、标题、功能区入口。只建一次。 */
+    /** 内容容器：包在带遮罩的滚动视窗里，超出一屏能拖。 */
+    private contentArea(w: number, h: number): Node {
+        if (!this.viewport) {
+            this.viewport = make('city-viewport', this.root, w, h - 200);
+            this.viewport.setPosition(0, -100);
+            const content = make('content', this.viewport, w, h - 200);
+            this.scroll = new ScrollArea(this.viewport, content);
+            this.content = content;
+        }
+        return this.content!;
+    }
+
+    /** 骨架：底色、背景图、标题、资源栏。只建一次。 */
     private buildChrome(w: number, h: number): void {
         // main 层没有 UIManager 托管的垫底（那是 full 层的），自己铺底；背景图叠在底色上
         const bg = rect(this.root, w, h, Palette.bg, 0, 0, 'bg');
@@ -42,115 +64,158 @@ export class CityView extends SgPage {
         rect(title, 690, 64, Palette.panel);
         this.skin.onto(title, 'title-bar');
         label(title, '模拟城池大冒险', 38, Palette.gold, 0, 0);
+    }
 
-        const nav = this.params.nav;
-        const entries: Array<[string, string, () => void]> = [
-            ['探索', '出兵征战', () => nav.openExpedition()],
-            ['试炼塔', '翻格挑战', () => nav.openTower()],
-            ['仓库', '资源与蓝图', () => nav.openWarehouse()],
-            ['庄园', '生产线与工人', () => nav.openManor()],
-            ['酒馆', '招募武将', () => nav.openTavern()],
-            ['编队', '上阵与装备', () => nav.openFormation()],
-            ['工坊', '锻造强化', () => nav.openWorkshop()],
-            ['任务', '目标与图鉴', () => nav.openQuests()],
-            ['恢复', '伤兵与草药', () => nav.openRecover()],
-            ['设置', '音频与存档', () => nav.openSettings()],
+    /**
+     * 首屏主任务（§4.1.1）：只给一个主行动，并且能直接点。
+     *
+     * <p>顺序按「先能打、再变强、最后挑战」：有伤兵先治，主线没通就出征，
+     * 主线通了指塔，塔通了继续推进。
+     */
+    private renderMainAction(parent: Node): void {
+        const { session } = this.params;
+        const state = session.state;
+        const firstMap = this.params.config.maps.slice().sort((a, b) => a.order - b.order)[0];
+        const tower = session.getTowerView();
+        const wounded = this.woundedCount();
+        let text = '继续推图或扫荡试炼塔，打造更强阵容';
+        let action: () => void = () => this.params.nav.openExpedition();
+        if (wounded > 0) {
+            text = `有 ${wounded} 名伤兵：先去恢复页用草药治疗`;
+            action = () => this.params.nav.openRecover();
+        } else if (!state.maps[firstMap?.id ?? '']?.firstCleared) {
+            text = `主线未通：编好队伍后出征「${firstMap?.name ?? '第一张图'}」`;
+            action = () => this.params.nav.openExpedition();
+        } else if (tower.unlocked && tower.maxCleared === 0) {
+            text = '主线已通：进入试炼塔挑战第 1 层';
+            action = () => this.params.nav.openTower();
+        } else if (!tower.unlocked) {
+            text = '主线已通：前往任务页领取目标奖励';
+            action = () => this.params.nav.openQuests();
+        }
+        const row = rect(parent, 690, 92, Palette.vermilion, 0, 470, 'main-action');
+        iconGlyph(row, 'explore', -300, 0, 40, Palette.text);
+        labelLeft(row, text, 580, 24, Palette.text, -265, 12);
+        labelLeft(row, '点击前往', 580, 17, Palette.gold, -265, -18);
+        row.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.params.audio.sfx('click');
+            action();
+        });
+    }
+
+    /**
+     * 当前队伍卡（§4.1.3）：编队名、六人头像、总战力、套装激活、重伤人数，
+     * 外加「切换编队」和「出征」两个动作。
+     */
+    private renderSquadCard(parent: Node): void {
+        const { session, config } = this.params;
+        const state = session.state;
+        const squad = state.squads.find((s) => s.id === state.activeSquadId) ?? state.squads[0];
+        const card = rect(parent, 690, 250, Palette.panel, 0, 250, 'squad-card');
+        this.skin.onto(card, 'panel-main');
+        const deployed = squad.slots.filter((uid): uid is string => !!uid);
+        labelLeft(card, `当前队伍 · ${squad.name}`, 360, 24, Palette.gold, -320, 102);
+        const switchBtn = button(card, '切换编队', 150, 42, 250, 102, () => {
+            this.params.audio.sfx('click');
+            this.params.nav.openFormation();
+        }, Palette.silkLight, 20);
+        this.skinNode(switchBtn, 'btn-normal');
+
+        // 六位置：前排 3 + 后排 3，用 heroChip 画头像格与角标。
+        const frontCount = Math.min(3, Math.ceil(squad.slots.length / 2));
+        squad.slots.forEach((uid, index) => {
+            const isFront = index < frontCount;
+            const column = isFront ? index : index - frontCount;
+            const x = -218 + column * 218;
+            const y = isFront ? 28 : -40;
+            const hero = uid ? state.heroes[uid] : null;
+            const heroName = hero ? config.heroes.find((h) => h.id === hero.heroId)?.name ?? hero.heroId : '空位';
+            const row = config.heroes.find((h) => h.id === hero?.heroId);
+            heroChip(card, {
+                name: heroName, level: hero?.level, camp: row?.camp, role: isFront ? '前' : '后',
+                index: column + 1, x, y, width: 206, height: 60, injured: hero?.injured,
+            });
+        });
+
+        // 总战力、套装激活、重伤人数：statGrid 大数字 + 小说明。
+        const power = deployed.reduce((sum, uid) => sum + heroPower(config, state.heroes[uid]), 0);
+        const activeSets = deployed.reduce(
+            (sum, uid) => sum + session.getSetBonus(uid).filter((b) => b.active >= 2).length, 0);
+        const injured = deployed.filter((uid) => (state.heroes[uid].injured ?? 0) > 0).length;
+        statGrid(card, [
+            { value: power, label: '总战力', color: Palette.gold },
+            { value: activeSets, label: '激活套装', color: Palette.jade },
+            { value: injured, label: '重伤人数', color: injured > 0 ? Palette.hpEnemy : Palette.dim },
+            { value: `${deployed.length}/${squad.slots.length}`, label: '上阵' },
+        ], { y: -100, width: 400, columns: 4, cellHeight: 40 });
+
+        const marchBtn = button(card, '出征', 132, 42, 262, -100, () => {
+            this.params.audio.sfx('click');
+            this.params.nav.openExpedition();
+        }, Palette.vermilion, 22);
+        this.skinNode(marchBtn, 'btn-primary');
+    }
+
+    /**
+     * 功能入口网格（§4.1.2 / §4.1.4）。
+     *
+     * <p>入口按「可执行且有收益」亮红点：可招募、有重伤、可锻造、可升级、塔已开放。
+     * 红点旁边一定有文字状态，不靠颜色单独承载信息。
+     */
+    private renderEntries(parent: Node): void {
+        const { session, nav } = this.params;
+        const state = session.state;
+        const tower = session.getTowerView();
+        const entries: Array<{
+            name: string; tip: string; icon: string; status?: string; dot?: boolean; open: () => void;
+        }> = [
+            { name: '探索', tip: '出兵征战', icon: 'explore', open: () => nav.openExpedition() },
+            { name: '试炼塔', tip: tower.unlocked ? '翻格挑战' : '通关主线解锁', icon: 'tower',
+                dot: tower.unlocked && tower.maxCleared < tower.maxUnlocked,
+                status: tower.unlocked ? '已开放' : '未解锁', open: () => nav.openTower() },
+            { name: '仓库', tip: '资源与蓝图', icon: 'warehouse', dot: this.overflowCount() > 0,
+                status: this.overflowCount() > 0 ? '可收' : undefined, open: () => nav.openWarehouse() },
+            { name: '庄园', tip: `Lv ${state.buildings.manor ?? 1}`, icon: 'manor',
+                dot: this.canUpgrade('manor'), status: this.canUpgrade('manor') ? '可升级' : undefined,
+                open: () => nav.openManor() },
+            { name: '酒馆', tip: '招募武将', icon: 'tavern', dot: state.tavern.candidates.length > 0,
+                status: state.tavern.candidates.length > 0 ? '可招募' : undefined, open: () => nav.openTavern() },
+            { name: '编队', tip: '上阵与装备', icon: 'formation', open: () => nav.openFormation() },
+            { name: '工坊', tip: '锻造强化', icon: 'workshop', dot: state.knownBlueprintIds.length > 0,
+                status: state.knownBlueprintIds.length > 0 ? '可锻造' : undefined, open: () => nav.openWorkshop() },
+            { name: '任务', tip: '目标与图鉴', icon: 'quest', open: () => nav.openQuests() },
+            { name: '恢复', tip: '伤兵与草药', icon: 'recover', dot: this.woundedCount() > 0,
+                status: this.woundedCount() > 0 ? '有伤兵' : undefined, open: () => nav.openRecover() },
+            { name: '设置', tip: '音频与存档', icon: 'settings', open: () => nav.openSettings() },
         ];
-        entries.forEach(([name, tip, open], i) => {
-            const row = Math.floor(i / 3);
-            const x = -230 + (i % 3) * 230;
-            const y = 385 - row * 85;
-            const cell = rect(this.root, 210, 80, Palette.panel, x, y, `nav:${name}`);
-            this.skin.onto(cell, 'panel-main');
-            label(cell, name, 28, Palette.text, 0, 14);
-            label(cell, tip, 18, Palette.dim, 0, -16);
-            if (name === '恢复' && this.woundedCount() > 0) {
-                // 有重伤就点一个红点：不点的话玩家想不到要进这一页
-                const dot = rect(cell, 22, 22, Palette.accent, 88, 26, 'red-dot');
-                this.skin.onto(dot, 'red-dot');
-            }
-            cell.on(Node.EventType.TOUCH_END, (e) => {
-                e.propagationStopped = true;
-                this.params.audio.sfx('click');
-                open();
+        const startY = 40;
+        entries.forEach((entry, i) => {
+            const row = Math.floor(i / 2);
+            const column = i % 2;
+            const x = -170 + column * 340;
+            const y = startY - row * 100;
+            entryTile(parent, {
+                name: entry.name, tip: entry.tip, icon: entry.icon,
+                status: entry.status, dot: entry.dot, x, y,
+                onTap: () => {
+                    this.params.audio.sfx('click');
+                    entry.open();
+                },
             });
         });
     }
 
-    /** 资源栏：五种资源横排。 */
-    private renderResources(): void {
-        let bar = this.root.getChildByName('res-bar');
-        if (!bar) {
-            bar = make('res-bar', this.root, 690, 56, 0, 540);
-            rect(bar, 690, 56, Palette.panel);
-            this.skin.onto(bar, 'hud-bar');
-        }
-        clear(bar);
-        // 这里原来还有一个「食物」小标签压在第一项「银两」上：资源行本身已经写了名称，去掉
-        renderResources(bar, -6, this.params.session, 22, 112, -290);
-    }
-
-    /** 建筑区 + 领取产出。 */
-    private renderBuildings(parent: Node): void {
-        const { session, config } = this.params;
-        const heroes = Object.values(session.state.heroes);
-        const firstMap = config.maps.slice().sort((a, b) => a.order - b.order)[0];
-        const step = !session.state.maps[firstMap?.id ?? '']?.firstCleared
-            ? '下一步：编队后出征，击败涿郡近郊·张角'
-            : !session.getTowerView().unlocked
-                ? '主线已通，前往任务页领取目标奖励'
-                : session.state.tower.maxCleared === 0
-                    ? '下一步：进入试炼塔，挑战第 1 层'
-                    : heroes.some((hero) => (hero.injured ?? 0) > 0)
-                        ? '有伤兵：先到恢复页用草药治疗'
-                        : '继续推图或扫荡试炼塔，打造更强阵容';
-        label(parent, step, 24, Palette.heal, 0, 245);
-        const names: Record<string, string> = { manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' };
-        let y = 195;
-        for (const b of config.buildings) {
-            const level = session.state.buildings[b.id];
-            const rowNode = make(`b:${b.id}`, parent, 690, 104, 0, y);
-            rect(rowNode, 690, 104, Palette.panel);
-            this.skin.onto(rowNode, 'panel-main');
-            label(rowNode, `${names[b.id] ?? b.id}`, 28, Palette.gold, -250, 26);
-            label(rowNode, `Lv ${level}`, 26, Palette.text, -250, -10);
-            const next = b.levels[level]; // levels[level] = 下一级（level 从 1 起，levels[0] 是 1 级的数值）
-            if (next) {
-                const cost = Object.entries(next.cost).map(([k, v]) => `${kName(k)} ${v}`).join('  ') || '免费';
-                label(rowNode, `升级：${cost}`, 22, Palette.dim, 30, 26);
-                const prod = Object.entries(next.productionPerHour).map(([k, v]) => `${kName(k)} +${v}/时`).join(' ');
-                const capEntries = Object.entries(next.capacity);
-                const cap = capEntries.length > 1
-                    ? `${kName(capEntries[0][0])} ${capEntries[0][1]} 等 ${capEntries.length} 项`
-                    : capEntries.map(([k, v]) => `${kName(k)} ${v}`).join(' ');
-                const effect = next.productionPerHour && Object.keys(next.productionPerHour).length > 0 ? prod
-                    : (Object.keys(next.capacity).length > 0 ? `容量 ${cap}` : `品质 ${next.forgeQuality} · 位 ${next.recruitSlots}`);
-                label(rowNode, effect, 22, Palette.dim, 30, -10);
-                const up = button(rowNode, '升级', 120, 48, 245, -24, () => {
-                    const r = this.params.session.upgradeBuilding(b.id);
-                    this.params.audio.sfx(r.ok ? 'material' : 'click');
-                    if (!r.ok) {
-                        this.failToast(r, '升级');
-                    }
-                    this.render();
-                }, Palette.accent, 26);
-                this.skin.onto(up, 'btn-primary');
-            } else {
-                label(rowNode, '已满级', 24, Palette.heal, 200, -10);
-            }
-            y -= 118;
-        }
-
-        const collect = button(parent, '领取城池产出', 640, 64, 0, y - 40, () => {
+    /** 领取城池产出：唯一留在主页的生产动作。 */
+    private renderCollect(parent: Node): void {
+        const collect = button(parent, '领取城池产出', 690, 64, 0, -470, () => {
             const r = this.params.session.collectProduction();
             this.params.audio.sfx(r.ok ? 'material' : 'click');
-            if (r.ok) {
-                if (this.result) {
-                    this.result.string = r.value.elapsedSeconds > 0
-                        ? `领取了 ${r.value.elapsedSeconds} 秒的产出`
-                        : '暂无新产出，稍后再来';
-                }
-            } else {
+            if (r.ok && this.result) {
+                this.result.string = r.value.elapsedSeconds > 0
+                    ? `领取了 ${r.value.elapsedSeconds} 秒的产出`
+                    : '暂无新产出，稍后再来';
+            } else if (!r.ok) {
                 this.failToast(r, '领取');
             }
             this.render();
@@ -158,13 +223,34 @@ export class CityView extends SgPage {
         this.skin.onto(collect, 'btn-primary');
     }
 
-    /** 重伤人数：城池入口红点用。 */
+    /** 资源栏：五种资源横排。 */
+    private renderResources(): void {
+        let bar = this.root.getChildByName('res-bar');
+        if (!bar) {
+            bar = make('res-bar', this.root, 690, 56, 0, 540);
+            this.skin.onto(bar, 'hud-bar');
+        }
+        clear(bar);
+        resourceBar(bar, this.params.session, { y: 0, width: 690 });
+    }
+
+    /** 重伤人数：入口红点用。 */
     private woundedCount(): number {
         return Object.values(this.params.session.state.heroes).filter((h) => (h.injured || 0) > 0).length;
     }
-}
 
-/** 资源 id 的中文名。 */
-function kName(id: string): string {
-    return ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', blueprint: '蓝图' } as Record<string, string>)[id] ?? id;
+    /** 建筑是否还有下一级可升。 */
+    private canUpgrade(buildingId: string): boolean {
+        const building = this.params.config.buildings.find((b) => b.id === buildingId);
+        if (!building) {
+            return false;
+        }
+        const level = this.params.session.state.buildings[buildingId] ?? 1;
+        return !!building.levels[level];
+    }
+
+    /** 超仓资源数量（可收取的提示）。 */
+    private overflowCount(): number {
+        return this.params.session.getWarehouseView().filter((r) => r.overflow > 0).length;
+    }
 }

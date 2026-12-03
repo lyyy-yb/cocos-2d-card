@@ -2,7 +2,6 @@ import { Color, Label, Node } from 'cc';
 import { ROUTE, PageNav } from '../contract/routes';
 import type { BattlePageParams } from '../contract/routes';
 import type { DomainConfig, GameSession } from '../domain';
-import type { GameState } from '../domain/types';
 import { UIBase } from '../../ui/framework/UIBase';
 import type { AudioService } from '../platform/audio';
 import { uiManager } from '../../ui/framework/UIManager';
@@ -10,6 +9,9 @@ import { button, clear, label, Palette, rect } from '../../ui/Ui';
 import { buildFullPage, FullPage } from './kit';
 import { Skin } from './skin';
 import { AssetRepo } from '../../core/AssetRepo';
+import { guideBanner, GUIDE_BANNER_HEIGHT } from './guide';
+import type { GuideStep } from '../domain';
+import { resourceBar } from './components';
 
 /** ROUTE 常量重导出，页面统一从这里拿。 */
 export { ROUTE };
@@ -35,10 +37,16 @@ export abstract class SgPage extends UIBase {
     protected params!: PageParams;
     /** 内容容器，页面在 render 里用 beginRender 创建。 */
     protected content: Node | null = null;
+    /** 路由名：引导按页取步骤（由编排器在建页时写入）。 */
+    routeName = '';
     /** 换肤助手：每个页面一个实例，销毁时停掉未完成的叠图。 */
     protected readonly skin = new Skin(new AssetRepo());
     private chromeBuilt = false;
     private page: FullPage | null = null;
+    /** 当前页的引导条节点（没有引导时为 null）。 */
+    private guideNode: Node | null = null;
+    /** 没有引导时内容区的原始高度，用来在引导出现/消失时复原。 */
+    private baseViewportHeight = 0;
 
     init(params: unknown): void {
         this.params = params as PageParams;
@@ -51,8 +59,95 @@ export abstract class SgPage extends UIBase {
         }
     }
 
-    /** 子类实现：整页重画。先 beginRender 拿内容容器（骨架只建一次），clear 后重画内容。 */
-    protected abstract render(): void;
+    /**
+     * 子类实现：整页重画内容。先 beginRender 拿内容容器（骨架只建一次），clear 后重画内容。
+     *
+     * <p>内容画完必须走 {@link render}（它会顺带同步滚动范围），
+     * 所以子类内部刷新一律调 {@link render}，不要直接调本方法。
+     */
+    protected abstract renderContent(): void;
+
+    /**
+     * 重画入口：画内容 + 同步滚动范围。
+     *
+     * <p>滚动范围必须在内容画完后重算——内容高度变了，能滚多远就变了。
+     * 偏移会被夹在合法区间内，所以重绘不会跳回顶部（基线 §3.5.3）。
+     */
+    protected render(): void {
+        this.renderContent();
+        this.applyGuide();
+        this.syncScroll();
+    }
+
+    /**
+     * 按当前页取引导步骤并挂出引导条（基线 §6）。
+     *
+     * <p>引导条占页面底部一条固定高度，内容区同步收矮——
+     * 这样引导不会盖住任何一行的内容，也不会制造点击穿透。
+     */
+    private applyGuide(): void {
+        const step = this.routeName ? this.params.session.getGuideStep(this.routeName) : null;
+        if (!step) {
+            this.removeGuide();
+            return;
+        }
+            this.mountGuide(step);
+    }
+
+    /** 挂出（或更新）引导条。 */
+    private mountGuide(step: GuideStep): void {
+        const scroll = this.page?.scroll;
+        if (!this.page) {
+            return;
+        }
+        if (!this.baseViewportHeight) {
+            this.baseViewportHeight = scroll?.viewportHeight ?? 0;
+        }
+        scroll?.setViewportHeight(this.baseViewportHeight - GUIDE_BANNER_HEIGHT);
+        if (this.guideNode && this.guideNode.isValid) {
+            this.guideNode.destroy();
+            this.guideNode = null;
+        }
+        const height = this.baseViewportHeight;
+        const y = this.page.contentTop - height + GUIDE_BANNER_HEIGHT / 2;
+        this.guideNode = guideBanner(this.root, step, {
+            skin: (node, name) => this.skinNode(node, name),
+            onDismiss: () => {
+                this.params.session.ackGuide(step.id);
+                this.guideNode?.destroy();
+                this.guideNode = null;
+                scroll?.setViewportHeight(this.baseViewportHeight);
+                this.render();
+            },
+        });
+        this.guideNode.setPosition(0, y);
+    }
+
+    /** 撤掉引导条并把内容区高度复原。 */
+    private removeGuide(): void {
+        if (this.guideNode && this.guideNode.isValid) {
+            this.guideNode.destroy();
+            this.guideNode = null;
+        }
+        if (this.baseViewportHeight) {
+            this.page?.scroll.setViewportHeight(this.baseViewportHeight);
+        }
+    }
+
+    /** 内容重画后重新量一次可滚动范围。 */
+    protected syncScroll(): void {
+        this.page?.scroll.refresh();
+    }
+
+    /**
+     * 开关本页滚动。
+     *
+     * <p>整页自己管镜头、不走列表滚动的页面（探索页的网格模式）要关掉：
+     * 遮罩会把越界的悬浮 HUD 裁掉，那种页面用整页坐标。
+     */
+    protected setScrollEnabled(enabled: boolean): void {
+        this.page?.scroll.setEnabled(enabled);
+    }
 
     /**
      * 页面骨架只建一次；之后每次调用只清空内容容器。
@@ -130,14 +225,9 @@ export const PAGE_STEP = 64;
 export function renderResources(
     parent: Node, y: number, session: GameSession, size = 23, step = 122, x0 = -290,
 ): void {
-    const names: Array<[keyof GameState['resources'], string]> = [
-        ['silver', '银两'], ['food', '食物'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
-    ];
-    let x = x0;
-    for (const [key, name] of names) {
-        label(parent, `${name} ${session.state.resources[key]}`, size, Palette.gold, x, y);
-        x += step;
-    }
+    // 统一走新资源条：图标 + 名称 + 右对齐数值 + 分隔线。旧参数兼容保留。
+    const width = Math.max(690, (step * 5));
+    resourceBar(parent, session, { y, width, x: x0 + width / 2 });
 }
 
 /** 列表行：背景条 + 若干列文字 + 可选右侧操作按钮。招募、蓝图、装备等列表共用。 */
