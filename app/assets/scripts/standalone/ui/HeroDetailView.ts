@@ -2,6 +2,17 @@ import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, Palette, rect } from '../../ui/Ui';
 import type { HeroDetailPageParams } from '../contract/routes';
+import {
+    aptitudeColor,
+    emptyState,
+    equipmentCard,
+    equipmentQualityName,
+    heroCardModel,
+    setRow,
+    skillCard,
+    slotName,
+    statName,
+} from './components';
 
 /**
  * 独立武将详情页（M0-4）。
@@ -17,7 +28,7 @@ export class HeroDetailView extends SgPage {
         super.init(params);
     }
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('武将详情');
         const detail = this.params.session.getHeroDetail(this.heroUid);
         if (!detail) {
@@ -28,11 +39,16 @@ export class HeroDetailView extends SgPage {
         const heroRow = config.heroes.find((h) => h.id === detail.heroId);
         let y = PAGE_TOP;
 
-        // 身份：等级与资质同时写文字，不只靠颜色。
+        // 身份：等级与资质同时写文字，不只靠颜色（§3.5.7）。
+        const card = heroCardModel(config, {
+            uid: detail.uid, heroId: detail.heroId, level: detail.level, exp: detail.exp, promotion: 0,
+            equipment: {}, aptitudeTier: detail.aptitudeTier, injured: detail.injured,
+        }, { onField: detail.squadUsage.length > 0 });
         rect(content, 690, 150, Palette.panelLight, 0, y);
         label(content, `${detail.name}`, 36, Palette.gold, -280, y + 40);
-        label(content, `Lv.${detail.level} · 资质·${detail.aptitudeName}`, 26, Palette.text, -280, y - 4);
-        label(content, `${detail.classId} · 经验 ${detail.exp}`, 22, Palette.dim, -280, y - 44);
+        label(content, `Lv.${detail.level} · 资质·${detail.aptitudeName}`, 26,
+            aptitudeColor(detail.aptitudeTier), -280, y - 4);
+        label(content, `${detail.classId} · 经验 ${detail.exp} · 战力 ${card.power}`, 22, Palette.dim, -280, y - 44);
         y -= 190;
 
         // 属性：完整四项战斗读数。
@@ -64,38 +80,75 @@ export class HeroDetailView extends SgPage {
             20, Palette.dim, -320, y - 20);
         y -= 130;
 
-        // 技能：一流及以上有个人专属技，三流/二流明确写出“无个人专属技”。
+        // 技能：一流及以上有个人专属技，三流/二流明确写出「无个人专属技」。
         label(content, '技能', 26, Palette.gold, -280, y);
         y -= 50;
-        rect(content, 690, 72, Palette.panel, 0, y);
         const basicName = config.skills.find((s) => s.id === heroRow?.basicSkillId)?.name ?? heroRow?.basicSkillId ?? '基础攻击';
-        label(content, `基础：${basicName}`, 23, Palette.text, -320, y);
-        y -= 86;
-        rect(content, 690, 72, Palette.panel, 0, y);
+        const basicSkill = config.skills.find((s) => s.id === heroRow?.basicSkillId);
+        skillCard(content, {
+            id: basicSkill?.id ?? 'basic',
+            name: `基础：${basicName}`,
+            manual: false,
+            target: basicSkill?.target ?? 'currentTarget',
+            energyCost: basicSkill?.energyCost ?? 0,
+            cooldownTicks: basicSkill?.cooldownTicks ?? 0,
+        }, { y, skin: (n, name) => this.skinNode(n, name) });
+        y -= 82;
         const manualName = config.skills.find((s) => s.id === heroRow?.manualSkillId)?.name ?? heroRow?.manualSkillId ?? '—';
         const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualName}` : '无个人专属技（30 级获得首个职业主动技）';
-        label(content, skillNote, 23, detail.aptitudeTier >= 3 ? Palette.gold : Palette.dim, -320, y);
+        const manualSkill = config.skills.find((s) => s.id === heroRow?.manualSkillId);
+        if (detail.aptitudeTier >= 3 && manualSkill) {
+            skillCard(content, {
+                id: manualSkill.id,
+                name: skillNote,
+                manual: manualSkill.manual,
+                target: manualSkill.target,
+                energyCost: manualSkill.energyCost,
+                cooldownTicks: manualSkill.cooldownTicks,
+            }, { y, skin: (n, name) => this.skinNode(n, name) });
+        } else {
+            rect(content, 690, 68, Palette.panel, 0, y);
+            label(content, skillNote, 23, Palette.dim, -320, y);
+        }
         y -= 110;
 
         // 装备：七槽来自 HeroState.equipment；未穿戴写空。
         label(content, '装备', 26, Palette.gold, -280, y);
         y -= 50;
-        const slotNames: Record<string, string> = {
-            weapon: '武器', helmet: '头盔', armor: '防具', leggings: '绑腿',
-            boots: '战靴', mount: '战马', trinket: '奇物', armorSlot: '铠甲', seal: '军印',
-        };
         for (const [slot, itemUid] of Object.entries(detail.equipment)) {
             if (!itemUid) continue;
             const item = this.params.session.state.items[itemUid];
             const bp = item && config.equipment.find((e) => e.id === item.blueprintId);
-            rect(content, 690, 58, Palette.panel, 0, y);
-            label(content, `${slotNames[slot] ?? slot}：${bp?.name ?? item?.blueprintId ?? itemUid}${item ? ` +${item.enhanceLevel}` : ''}`,
-                22, Palette.text, -320, y);
-            y -= 66;
+            // 装备卡走共享组件：品质、词条、套装进度一个口径（§3.5.6）。
+            equipmentCard(content, {
+                itemUid,
+                name: bp?.name ?? item?.blueprintId ?? itemUid,
+                slot,
+                slotName: slotName(slot),
+                quality: bp?.quality ?? 1,
+                qualityName: equipmentQualityName(bp?.quality ?? 1),
+                enhanceLevel: item?.enhanceLevel ?? 0,
+                affixes: (item?.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
+                setId: bp?.setId,
+                wearer: detail.name,
+            }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
+            y -= 128;
         }
         if (y > PAGE_TOP - 900) {
-            label(content, '尚未穿戴装备。', 22, Palette.dim, -320, y);
-            y -= 60;
+            emptyState(content, '尚未穿戴装备：去工坊打造，或在仓库点「详情」查看来源。', { y });
+            y -= 100;
+        }
+
+        // 套装：2/4 件进度与是否激活，全用文字写清楚。
+        const setBonuses = this.params.session.getSetBonus(detail.uid);
+        if (setBonuses.length > 0) {
+            label(content, '套装', 26, Palette.gold, -280, y);
+            y -= 46;
+            for (const bonus of setBonuses) {
+                setRow(content, bonus.name, bonus.pieces, { y });
+                y -= 34;
+            }
+            y -= 20;
         }
 
         // 战术与状态。

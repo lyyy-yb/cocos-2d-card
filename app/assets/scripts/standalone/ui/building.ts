@@ -1,0 +1,99 @@
+import { Node } from 'cc';
+import { button, labelLeft, Palette, rect } from '../../ui/Ui';
+import type { DomainConfig } from '../domain';
+import { resourceName, SkinFn } from './components';
+
+/** 建筑升级行的统一视图模型。 */
+export interface BuildingUpgradeModel {
+    id: string;
+    name: string;
+    /** 当前等级。 */
+    level: number;
+    /** 是否还有下一级（false = 已满级）。 */
+    hasNext: boolean;
+    /** 升级费用；没有下一级时为空。 */
+    cost: Record<string, number>;
+    /** 下一级的效果摘要（产量 / 容量 / 槽位）。 */
+    effect: string;
+}
+
+/** 建筑中文名。 */
+export const BUILDING_NAMES: Record<string, string> = {
+    manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库',
+};
+
+/** 从配置与存档算出某栋建筑的升级读模型。 */
+export function buildingUpgradeModel(
+    config: DomainConfig,
+    buildings: Record<string, number>,
+    buildingId: string,
+): BuildingUpgradeModel {
+    const building = config.buildings.find((b) => b.id === buildingId);
+    const level = buildings[buildingId] ?? 1;
+    const name = BUILDING_NAMES[buildingId] ?? buildingId;
+    if (!building) {
+        return { id: buildingId, name, level, hasNext: false, cost: {}, effect: '' };
+    }
+    // levels[level] 是下一级的数据（levels[0] 是 1 级）。
+    const next = building.levels[level];
+    if (!next) {
+        return { id: buildingId, name, level, hasNext: false, cost: {}, effect: '已满级' };
+    }
+    const production = Object.entries(next.productionPerHour ?? {})
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `${resourceName(k)} +${v}/时`);
+    const capacity = Object.entries(next.capacity ?? {})
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `${resourceName(k)} ${v}`);
+    const effects: string[] = [];
+    if (production.length > 0) {
+        effects.push(production.join(' '));
+    }
+    if (capacity.length > 0) {
+        effects.push(`容量 ${capacity.join(' ')}`);
+    }
+    if (next.forgeQuality !== undefined) {
+        effects.push(`品质 ${next.forgeQuality}`);
+    }
+    if (next.recruitSlots !== undefined) {
+        effects.push(`候选位 ${next.recruitSlots}`);
+    }
+    return {
+        id: buildingId,
+        name,
+        level,
+        hasNext: true,
+        cost: (next.cost ?? {}) as Record<string, number>,
+        effect: effects.join(' · ') || '下一级可用',
+    };
+}
+
+/**
+ * 建筑升级行：名称、当前等级、下一级效果、费用与升级按钮。
+ *
+ * <p>基线 §4.1.2 要求「成本、产量、容量进入各自详情，不在主页全部展开」，
+ * 所以这条只出现在对应建筑的页面里（庄园 / 酒馆 / 工坊 / 仓库）。
+ */
+export function buildingUpgradeRow(
+    parent: Node,
+    model: BuildingUpgradeModel,
+    opts: { y: number; width?: number; skin?: SkinFn; onUpgrade: () => void },
+): void {
+    const w = opts.width ?? 690;
+    const row = rect(parent, w, 96, Palette.panel, 0, opts.y, `building:${model.id}`);
+    opts.skin?.(row, 'panel-main');
+    labelLeft(parent, `${model.name} Lv ${model.level}`, w - 60, 24, Palette.gold, -w / 2 + 16, opts.y + 22);
+    labelLeft(parent, model.hasNext ? model.effect : '已满级', w - 60, 19,
+        model.hasNext ? Palette.dim : Palette.heal, -w / 2 + 16, opts.y - 10);
+    if (!model.hasNext) {
+        return;
+    }
+    const costText = Object.entries(model.cost)
+        .filter(([, v]) => v > 0)
+        .map(([k, v]) => `${resourceName(k)} ${v}`)
+        .join('　');
+    labelLeft(parent, costText ? `费用 · ${costText}` : '费用 · 免费', w - 60, 19, Palette.text,
+        -w / 2 + 16, opts.y - 36);
+    const btn = button(parent, '升级', 130, 48, 250, opts.y, opts.onUpgrade, Palette.accent, 22);
+    opts.skin?.(btn, 'btn-primary');
+}

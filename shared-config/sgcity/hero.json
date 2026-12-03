@@ -1,13 +1,43 @@
 [
   {
+    "id": "H001",
+    "name": "周仓",
+    "artId": "10008",
+    "camp": "蜀",
+    "classId": "guard",
+    "acquire": "initial",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 744,
+      "atk": 49,
+      "def": 27,
+      "spd": 55
+    },
+    "growth": {
+      "hp": 47,
+      "atk": 3,
+      "def": 2,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
     "id": "h10002",
     "name": "张飞",
     "artId": "10002",
     "camp": "蜀",
     "classId": "guard",
-    "acquire": "initial",
-    "requiredTavernLevel": 1,
-    "recruitCost": {},
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
     "base": {
       "hp": 1250,
       "atk": 82,
@@ -26,6 +56,118 @@
     "essenceCost": 24
   },
   {
+    "id": "H003",
+    "name": "陈到",
+    "artId": "10035",
+    "camp": "蜀",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1175,
+      "atk": 77,
+      "def": 43,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H003",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H004",
+    "name": "霍峻",
+    "artId": "4",
+    "camp": "蜀",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 791,
+      "atk": 52,
+      "def": 29,
+      "spd": 58
+    },
+    "growth": {
+      "hp": 47,
+      "atk": 3,
+      "def": 2,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H005",
+    "name": "罗宪",
+    "artId": "5",
+    "camp": "蜀",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 962,
+      "atk": 63,
+      "def": 35,
+      "spd": 71
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H006",
+    "name": "句扶",
+    "artId": "6",
+    "camp": "蜀",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 888,
+      "atk": 58,
+      "def": 33,
+      "spd": 65
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
     "id": "h10001",
     "name": "关羽",
     "artId": "10001",
@@ -33,7 +175,9 @@
     "classId": "warrior",
     "acquire": "initial",
     "requiredTavernLevel": 1,
-    "recruitCost": {},
+    "recruitCost": {
+      "silver": 760
+    },
     "base": {
       "hp": 1040,
       "atk": 128,
@@ -52,14 +196,156 @@
     "essenceCost": 24
   },
   {
+    "id": "H008",
+    "name": "廖化",
+    "artId": "10009",
+    "camp": "蜀",
+    "classId": "warrior",
+    "acquire": "initial",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 645,
+      "atk": 79,
+      "def": 20,
+      "spd": 64
+    },
+    "growth": {
+      "hp": 40,
+      "atk": 5,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H009",
+    "name": "魏延",
+    "artId": "10036",
+    "camp": "蜀",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 997,
+      "atk": 123,
+      "def": 31,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H009",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "h10091",
+    "name": "关平",
+    "artId": "10091",
+    "camp": "蜀",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 820,
+      "atk": 52,
+      "def": 34,
+      "spd": 70
+    },
+    "growth": {
+      "hp": 62,
+      "atk": 4,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-h10031-basic",
+    "manualSkillId": "skill-sig-h10091",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H011",
+    "name": "张苞",
+    "artId": "11",
+    "camp": "蜀",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 859,
+      "atk": 106,
+      "def": 26,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 66,
+      "atk": 8,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H011",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "h10092",
+    "name": "马岱",
+    "artId": "10092",
+    "camp": "蜀",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 900,
+      "atk": 60,
+      "def": 36,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 70,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-h10027-basic",
+    "manualSkillId": "skill-sig-h10092",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
     "id": "h10022",
     "name": "黄忠",
     "artId": "10022",
     "camp": "蜀",
     "classId": "archer",
-    "acquire": "initial",
-    "requiredTavernLevel": 1,
-    "recruitCost": {},
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
     "base": {
       "hp": 820,
       "atk": 122,
@@ -73,63 +359,149 @@
       "spd": 2
     },
     "basicSkillId": "skill-h10022-basic",
-    "manualSkillId": "skill-h10022-manual",
+    "manualSkillId": "skill-sig-h10022",
     "aptitudeTier": 4,
     "essenceCost": 12
   },
   {
-    "id": "h10011",
-    "name": "刘备",
-    "artId": "10011",
+    "id": "H014",
+    "name": "王平",
+    "artId": "10010",
     "camp": "蜀",
-    "classId": "healer",
+    "classId": "archer",
     "acquire": "initial",
     "requiredTavernLevel": 1,
-    "recruitCost": {},
+    "recruitCost": {
+      "silver": 120
+    },
     "base": {
-      "hp": 960,
-      "atk": 70,
-      "def": 28,
-      "spd": 102
+      "hp": 519,
+      "atk": 77,
+      "def": 14,
+      "spd": 71
     },
     "growth": {
-      "hp": 82,
-      "atk": 6,
-      "def": 3,
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
       "spd": 1
     },
-    "basicSkillId": "skill-h10011-basic",
-    "manualSkillId": "skill-h10011-manual",
-    "aptitudeTier": 4,
-    "essenceCost": 12
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
   },
   {
-    "id": "h10003",
-    "name": "赵云",
-    "artId": "10003",
+    "id": "H015",
+    "name": "马忠",
+    "artId": "15",
     "camp": "蜀",
-    "classId": "ranger",
+    "classId": "archer",
     "acquire": "tavern",
-    "requiredTavernLevel": 3,
+    "requiredTavernLevel": 2,
     "recruitCost": {
-      "silver": 300
+      "silver": 180
     },
     "base": {
-      "hp": 900,
-      "atk": 116,
-      "def": 26,
-      "spd": 126
+      "hp": 631,
+      "atk": 94,
+      "def": 17,
+      "spd": 86
     },
     "growth": {
-      "hp": 74,
-      "atk": 10,
-      "def": 2,
-      "spd": 2
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
     },
-    "basicSkillId": "skill-h10003-basic",
-    "manualSkillId": "skill-h10003-manual",
-    "aptitudeTier": 5,
-    "essenceCost": 24
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H016",
+    "name": "张嶷",
+    "artId": "16",
+    "camp": "蜀",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 488,
+      "atk": 73,
+      "def": 13,
+      "spd": 67
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H017",
+    "name": "高翔",
+    "artId": "17",
+    "camp": "蜀",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 595,
+      "atk": 88,
+      "def": 16,
+      "spd": 81
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H018",
+    "name": "吴班",
+    "artId": "18",
+    "camp": "蜀",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 607,
+      "atk": 90,
+      "def": 16,
+      "spd": 83
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
   },
   {
     "id": "h10004",
@@ -138,9 +510,9 @@
     "camp": "蜀",
     "classId": "strategist",
     "acquire": "tavern",
-    "requiredTavernLevel": 3,
+    "requiredTavernLevel": 5,
     "recruitCost": {
-      "silver": 360
+      "silver": 760
     },
     "base": {
       "hp": 790,
@@ -160,15 +532,519 @@
     "essenceCost": 24
   },
   {
+    "id": "H020",
+    "name": "庞统",
+    "artId": "10037",
+    "camp": "蜀",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 772,
+      "atk": 129,
+      "def": 20,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 11,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H020",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H021",
+    "name": "徐庶",
+    "artId": "21",
+    "camp": "蜀",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 652,
+      "atk": 109,
+      "def": 17,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H021",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H022",
+    "name": "马良",
+    "artId": "22",
+    "camp": "蜀",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 666,
+      "atk": 111,
+      "def": 17,
+      "spd": 89
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H022",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H023",
+    "name": "蒋琬",
+    "artId": "23",
+    "camp": "蜀",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 585,
+      "atk": 98,
+      "def": 15,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 38,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H024",
+    "name": "费祎",
+    "artId": "24",
+    "camp": "蜀",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 693,
+      "atk": 116,
+      "def": 18,
+      "spd": 93
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H024",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "h10003",
+    "name": "赵云",
+    "artId": "10003",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 900,
+      "atk": 116,
+      "def": 26,
+      "spd": 126
+    },
+    "growth": {
+      "hp": 74,
+      "atk": 10,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-h10003-basic",
+    "manualSkillId": "skill-h10003-manual",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H026",
+    "name": "姜维",
+    "artId": "10038",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 812,
+      "atk": 105,
+      "def": 23,
+      "spd": 114
+    },
+    "growth": {
+      "hp": 65,
+      "atk": 9,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H026",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H027",
+    "name": "关兴",
+    "artId": "27",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 759,
+      "atk": 98,
+      "def": 22,
+      "spd": 106
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H027",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H028",
+    "name": "张翼",
+    "artId": "28",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 666,
+      "atk": 86,
+      "def": 19,
+      "spd": 93
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H029",
+    "name": "吴懿",
+    "artId": "29",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 789,
+      "atk": 102,
+      "def": 23,
+      "spd": 111
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H029",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H030",
+    "name": "刘封",
+    "artId": "30",
+    "camp": "蜀",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 693,
+      "atk": 89,
+      "def": 20,
+      "spd": 97
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "h10011",
+    "name": "刘备",
+    "artId": "10011",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 960,
+      "atk": 70,
+      "def": 28,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-h10011-basic",
+    "manualSkillId": "skill-h10011-manual",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H032",
+    "name": "法正",
+    "artId": "10039",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 884,
+      "atk": 64,
+      "def": 26,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 72,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H032",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H033",
+    "name": "黄月英",
+    "artId": "10013",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 960,
+      "atk": 70,
+      "def": 28,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H033",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H034",
+    "name": "糜竺",
+    "artId": "34",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 725,
+      "atk": 53,
+      "def": 21,
+      "spd": 77
+    },
+    "growth": {
+      "hp": 49,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H035",
+    "name": "孙乾",
+    "artId": "35",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 619,
+      "atk": 45,
+      "def": 18,
+      "spd": 66
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H036",
+    "name": "简雍",
+    "artId": "36",
+    "camp": "蜀",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 571,
+      "atk": 42,
+      "def": 17,
+      "spd": 61
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H037",
+    "name": "曹仁",
+    "artId": "10040",
+    "camp": "魏",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1152,
+      "atk": 76,
+      "def": 42,
+      "spd": 85
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H037",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
     "id": "h10006",
     "name": "夏侯惇",
     "artId": "10006",
     "camp": "魏",
     "classId": "guard",
     "acquire": "tavern",
-    "requiredTavernLevel": 3,
+    "requiredTavernLevel": 5,
     "recruitCost": {
-      "silver": 520
+      "silver": 760
     },
     "base": {
       "hp": 1320,
@@ -188,15 +1064,127 @@
     "essenceCost": 24
   },
   {
+    "id": "H039",
+    "name": "典韦",
+    "artId": "10015",
+    "camp": "魏",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 1275,
+      "atk": 84,
+      "def": 47,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 105,
+      "atk": 7,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H039",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H040",
+    "name": "许褚",
+    "artId": "80001",
+    "camp": "魏",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1222,
+      "atk": 80,
+      "def": 45,
+      "spd": 90
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H040",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H041",
+    "name": "于禁",
+    "artId": "41",
+    "camp": "魏",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 1032,
+      "atk": 68,
+      "def": 38,
+      "spd": 76
+    },
+    "growth": {
+      "hp": 79,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H041",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H042",
+    "name": "李典",
+    "artId": "42",
+    "camp": "魏",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 907,
+      "atk": 59,
+      "def": 33,
+      "spd": 67
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
     "id": "h10014",
     "name": "张辽",
     "artId": "10014",
     "camp": "魏",
     "classId": "warrior",
     "acquire": "tavern",
-    "requiredTavernLevel": 2,
+    "requiredTavernLevel": 4,
     "recruitCost": {
-      "silver": 560
+      "silver": 540
     },
     "base": {
       "hp": 980,
@@ -216,15 +1204,323 @@
     "essenceCost": 12
   },
   {
+    "id": "H044",
+    "name": "徐晃",
+    "artId": "44",
+    "camp": "魏",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 912,
+      "atk": 112,
+      "def": 28,
+      "spd": 91
+    },
+    "growth": {
+      "hp": 66,
+      "atk": 8,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H044",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H045",
+    "name": "庞德",
+    "artId": "80002",
+    "camp": "魏",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1017,
+      "atk": 125,
+      "def": 31,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H045",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H046",
+    "name": "张郃",
+    "artId": "80003",
+    "camp": "魏",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 938,
+      "atk": 116,
+      "def": 29,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H046",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H047",
+    "name": "乐进",
+    "artId": "47",
+    "camp": "魏",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 754,
+      "atk": 93,
+      "def": 23,
+      "spd": 75
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H048",
+    "name": "臧霸",
+    "artId": "48",
+    "camp": "魏",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 770,
+      "atk": 95,
+      "def": 24,
+      "spd": 77
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H049",
+    "name": "夏侯渊",
+    "artId": "80004",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 786,
+      "atk": 117,
+      "def": 21,
+      "spd": 107
+    },
+    "growth": {
+      "hp": 60,
+      "atk": 10,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H049",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H050",
+    "name": "曹休",
+    "artId": "50",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 733,
+      "atk": 109,
+      "def": 20,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H050",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H051",
+    "name": "曹真",
+    "artId": "51",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 677,
+      "atk": 101,
+      "def": 18,
+      "spd": 92
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H051",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H052",
+    "name": "文聘",
+    "artId": "52",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 595,
+      "atk": 88,
+      "def": 16,
+      "spd": 81
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H053",
+    "name": "朱灵",
+    "artId": "53",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 508,
+      "atk": 76,
+      "def": 14,
+      "spd": 69
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H054",
+    "name": "牛金",
+    "artId": "54",
+    "camp": "魏",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 519,
+      "atk": 77,
+      "def": 14,
+      "spd": 71
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
     "id": "h10005",
     "name": "曹操",
     "artId": "10005",
     "camp": "魏",
     "classId": "strategist",
     "acquire": "tavern",
-    "requiredTavernLevel": 3,
+    "requiredTavernLevel": 5,
     "recruitCost": {
-      "silver": 600
+      "silver": 760
     },
     "base": {
       "hp": 940,
@@ -244,13 +1540,3009 @@
     "essenceCost": 24
   },
   {
-    "id": "h10007",
-    "name": "司马懿",
-    "artId": "10007",
+    "id": "H056",
+    "name": "荀彧",
+    "artId": "56",
     "camp": "魏",
     "classId": "strategist",
     "acquire": "tavern",
     "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 652,
+      "atk": 109,
+      "def": 17,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H056",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H057",
+    "name": "荀攸",
+    "artId": "57",
+    "camp": "魏",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 666,
+      "atk": 111,
+      "def": 17,
+      "spd": 89
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H057",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H058",
+    "name": "郭嘉",
+    "artId": "10016",
+    "camp": "魏",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 790,
+      "atk": 132,
+      "def": 20,
+      "spd": 106
+    },
+    "growth": {
+      "hp": 64,
+      "atk": 12,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H058",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H059",
+    "name": "程昱",
+    "artId": "59",
+    "camp": "魏",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 693,
+      "atk": 116,
+      "def": 18,
+      "spd": 93
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H059",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H060",
+    "name": "贾诩",
+    "artId": "80005",
+    "camp": "魏",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 772,
+      "atk": 129,
+      "def": 20,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 11,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H060",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H061",
+    "name": "曹彰",
+    "artId": "61",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 639,
+      "atk": 82,
+      "def": 18,
+      "spd": 90
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H062",
+    "name": "曹洪",
+    "artId": "62",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 653,
+      "atk": 84,
+      "def": 19,
+      "spd": 91
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H063",
+    "name": "李通",
+    "artId": "63",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 558,
+      "atk": 72,
+      "def": 16,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H064",
+    "name": "孙礼",
+    "artId": "64",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 679,
+      "atk": 88,
+      "def": 20,
+      "spd": 95
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H065",
+    "name": "郝昭",
+    "artId": "65",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 805,
+      "atk": 104,
+      "def": 23,
+      "spd": 113
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H065",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H066",
+    "name": "王双",
+    "artId": "66",
+    "camp": "魏",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 639,
+      "atk": 82,
+      "def": 18,
+      "spd": 90
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H067",
+    "name": "甄姬",
+    "artId": "10017",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 941,
+      "atk": 69,
+      "def": 27,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H067",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H068",
+    "name": "卞夫人",
+    "artId": "68",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 710,
+      "atk": 52,
+      "def": 21,
+      "spd": 75
+    },
+    "growth": {
+      "hp": 49,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H069",
+    "name": "郭女王",
+    "artId": "69",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 607,
+      "atk": 44,
+      "def": 18,
+      "spd": 65
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H070",
+    "name": "曹节",
+    "artId": "70",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 619,
+      "atk": 45,
+      "def": 18,
+      "spd": 66
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H071",
+    "name": "曹宪",
+    "artId": "71",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 571,
+      "atk": 42,
+      "def": 17,
+      "spd": 61
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H072",
+    "name": "曹华",
+    "artId": "72",
+    "camp": "魏",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 583,
+      "atk": 43,
+      "def": 17,
+      "spd": 62
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H073",
+    "name": "黄盖",
+    "artId": "80006",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1175,
+      "atk": 77,
+      "def": 43,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H073",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H074",
+    "name": "周泰",
+    "artId": "80007",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1199,
+      "atk": 79,
+      "def": 44,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H074",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H075",
+    "name": "程普",
+    "artId": "75",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 1118,
+      "atk": 73,
+      "def": 41,
+      "spd": 82
+    },
+    "growth": {
+      "hp": 79,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H075",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H076",
+    "name": "朱然",
+    "artId": "76",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 1032,
+      "atk": 68,
+      "def": 38,
+      "spd": 76
+    },
+    "growth": {
+      "hp": 79,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H076",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H077",
+    "name": "朱桓",
+    "artId": "77",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 907,
+      "atk": 59,
+      "def": 33,
+      "spd": 67
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H078",
+    "name": "丁奉",
+    "artId": "78",
+    "camp": "吴",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 1075,
+      "atk": 71,
+      "def": 40,
+      "spd": 79
+    },
+    "growth": {
+      "hp": 79,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H078",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H079",
+    "name": "孙坚",
+    "artId": "10018",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 1061,
+      "atk": 131,
+      "def": 33,
+      "spd": 106
+    },
+    "growth": {
+      "hp": 88,
+      "atk": 11,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H079",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "h10027",
+    "name": "甘宁",
+    "artId": "10027",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 920,
+      "atk": 142,
+      "def": 26,
+      "spd": 118
+    },
+    "growth": {
+      "hp": 76,
+      "atk": 13,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-h10027-basic",
+    "manualSkillId": "skill-sig-h10027",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H081",
+    "name": "凌操",
+    "artId": "81",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 739,
+      "atk": 91,
+      "def": 23,
+      "spd": 74
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H082",
+    "name": "潘璋",
+    "artId": "82",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 877,
+      "atk": 108,
+      "def": 27,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 66,
+      "atk": 8,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H082",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H083",
+    "name": "徐盛",
+    "artId": "83",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 894,
+      "atk": 110,
+      "def": 28,
+      "spd": 89
+    },
+    "growth": {
+      "hp": 66,
+      "atk": 8,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H083",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H084",
+    "name": "陈武",
+    "artId": "84",
+    "camp": "吴",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 785,
+      "atk": 97,
+      "def": 24,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H085",
+    "name": "太史慈",
+    "artId": "80008",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 802,
+      "atk": 119,
+      "def": 22,
+      "spd": 109
+    },
+    "growth": {
+      "hp": 60,
+      "atk": 10,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H085",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "h10093",
+    "name": "韩当",
+    "artId": "10093",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 760,
+      "atk": 66,
+      "def": 30,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 58,
+      "atk": 6,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-h10022-basic",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H087",
+    "name": "蒋钦",
+    "artId": "87",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 691,
+      "atk": 103,
+      "def": 19,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H087",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H088",
+    "name": "贺齐",
+    "artId": "88",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 607,
+      "atk": 90,
+      "def": 16,
+      "spd": 83
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H089",
+    "name": "全琮",
+    "artId": "89",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 619,
+      "atk": 92,
+      "def": 17,
+      "spd": 85
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H090",
+    "name": "步骘",
+    "artId": "90",
+    "camp": "吴",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 631,
+      "atk": 94,
+      "def": 17,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H091",
+    "name": "周瑜",
+    "artId": "10019",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 758,
+      "atk": 127,
+      "def": 19,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 64,
+      "atk": 12,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H091",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H092",
+    "name": "陆逊",
+    "artId": "10020",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 774,
+      "atk": 129,
+      "def": 20,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 64,
+      "atk": 12,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H092",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H093",
+    "name": "鲁肃",
+    "artId": "80009",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 743,
+      "atk": 124,
+      "def": 19,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 11,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H093",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H094",
+    "name": "吕蒙",
+    "artId": "80010",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 757,
+      "atk": 127,
+      "def": 19,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 11,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H094",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H095",
+    "name": "张昭",
+    "artId": "95",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 707,
+      "atk": 118,
+      "def": 18,
+      "spd": 95
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H095",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H096",
+    "name": "诸葛瑾",
+    "artId": "96",
+    "camp": "吴",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 561,
+      "atk": 94,
+      "def": 14,
+      "spd": 75
+    },
+    "growth": {
+      "hp": 38,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H097",
+    "name": "孙策",
+    "artId": "10021",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 882,
+      "atk": 114,
+      "def": 25,
+      "spd": 123
+    },
+    "growth": {
+      "hp": 74,
+      "atk": 10,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H097",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H098",
+    "name": "凌统",
+    "artId": "80011",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 846,
+      "atk": 109,
+      "def": 24,
+      "spd": 118
+    },
+    "growth": {
+      "hp": 65,
+      "atk": 9,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H098",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H099",
+    "name": "吕岱",
+    "artId": "99",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 569,
+      "atk": 73,
+      "def": 16,
+      "spd": 80
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H100",
+    "name": "孙翊",
+    "artId": "100",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 580,
+      "atk": 75,
+      "def": 17,
+      "spd": 81
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H101",
+    "name": "孙桓",
+    "artId": "101",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 536,
+      "atk": 69,
+      "def": 15,
+      "spd": 75
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H102",
+    "name": "朱异",
+    "artId": "102",
+    "camp": "吴",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 547,
+      "atk": 70,
+      "def": 16,
+      "spd": 77
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "h10031",
+    "name": "大乔",
+    "artId": "10031",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 850,
+      "atk": 82,
+      "def": 22,
+      "spd": 110
+    },
+    "growth": {
+      "hp": 72,
+      "atk": 7,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-h10031-basic",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H104",
+    "name": "小乔",
+    "artId": "104",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 607,
+      "atk": 44,
+      "def": 18,
+      "spd": 65
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H105",
+    "name": "吴国太",
+    "artId": "105",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 619,
+      "atk": 45,
+      "def": 18,
+      "spd": 66
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H106",
+    "name": "步练师",
+    "artId": "10023",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 922,
+      "atk": 67,
+      "def": 27,
+      "spd": 98
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H106",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H107",
+    "name": "孙尚香",
+    "artId": "107",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 809,
+      "atk": 59,
+      "def": 24,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 62,
+      "atk": 5,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H107",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H108",
+    "name": "虞翻",
+    "artId": "108",
+    "camp": "吴",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 595,
+      "atk": 43,
+      "def": 17,
+      "spd": 63
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H109",
+    "name": "高顺",
+    "artId": "80012",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1199,
+      "atk": 79,
+      "def": 44,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H109",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H110",
+    "name": "董卓",
+    "artId": "80013",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1222,
+      "atk": 80,
+      "def": 45,
+      "spd": 90
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H110",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H111",
+    "name": "纪灵",
+    "artId": "111",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 888,
+      "atk": 58,
+      "def": 33,
+      "spd": 65
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H112",
+    "name": "公孙瓒",
+    "artId": "112",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 907,
+      "atk": 59,
+      "def": 33,
+      "spd": 67
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H113",
+    "name": "马腾",
+    "artId": "113",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 925,
+      "atk": 61,
+      "def": 34,
+      "spd": 68
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H114",
+    "name": "韩遂",
+    "artId": "114",
+    "camp": "群",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 944,
+      "atk": 62,
+      "def": 35,
+      "spd": 69
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H115",
+    "name": "吕布",
+    "artId": "10024",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 1082,
+      "atk": 133,
+      "def": 33,
+      "spd": 108
+    },
+    "growth": {
+      "hp": 88,
+      "atk": 11,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H115",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H116",
+    "name": "华雄",
+    "artId": "116",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 859,
+      "atk": 106,
+      "def": 26,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 66,
+      "atk": 8,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H116",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H117",
+    "name": "颜良",
+    "artId": "80014",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 958,
+      "atk": 118,
+      "def": 29,
+      "spd": 96
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H117",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H118",
+    "name": "文丑",
+    "artId": "80015",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 978,
+      "atk": 120,
+      "def": 30,
+      "spd": 98
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H118",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H119",
+    "name": "马超",
+    "artId": "10025",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 1061,
+      "atk": 131,
+      "def": 33,
+      "spd": 106
+    },
+    "growth": {
+      "hp": 88,
+      "atk": 11,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H119",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H120",
+    "name": "管亥",
+    "artId": "120",
+    "camp": "群",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 800,
+      "atk": 99,
+      "def": 25,
+      "spd": 80
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H121",
+    "name": "张任",
+    "artId": "121",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 677,
+      "atk": 101,
+      "def": 18,
+      "spd": 92
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H121",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H122",
+    "name": "曹性",
+    "artId": "122",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 595,
+      "atk": 88,
+      "def": 16,
+      "spd": 81
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H123",
+    "name": "麴义",
+    "artId": "123",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 705,
+      "atk": 105,
+      "def": 19,
+      "spd": 96
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H123",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H124",
+    "name": "张燕",
+    "artId": "124",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 619,
+      "atk": 92,
+      "def": 17,
+      "spd": 85
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H125",
+    "name": "公孙越",
+    "artId": "125",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 529,
+      "atk": 79,
+      "def": 14,
+      "spd": 72
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H126",
+    "name": "马休",
+    "artId": "126",
+    "camp": "群",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 488,
+      "atk": 73,
+      "def": 13,
+      "spd": 67
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H127",
+    "name": "张角",
+    "artId": "10026",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 774,
+      "atk": 129,
+      "def": 20,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 64,
+      "atk": 12,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H127",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H128",
+    "name": "陈宫",
+    "artId": "128",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 679,
+      "atk": 114,
+      "def": 17,
+      "spd": 91
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H128",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H129",
+    "name": "李儒",
+    "artId": "129",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 693,
+      "atk": 116,
+      "def": 18,
+      "spd": 93
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H129",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H130",
+    "name": "田丰",
+    "artId": "130",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 707,
+      "atk": 118,
+      "def": 18,
+      "spd": 95
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H130",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H131",
+    "name": "沮授",
+    "artId": "131",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 652,
+      "atk": 109,
+      "def": 17,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H131",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H132",
+    "name": "审配",
+    "artId": "132",
+    "camp": "群",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 573,
+      "atk": 96,
+      "def": 15,
+      "spd": 77
+    },
+    "growth": {
+      "hp": 38,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H133",
+    "name": "貂蝉",
+    "artId": "80016",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 846,
+      "atk": 109,
+      "def": 24,
+      "spd": 118
+    },
+    "growth": {
+      "hp": 65,
+      "atk": 9,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H133",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H134",
+    "name": "张绣",
+    "artId": "80017",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 863,
+      "atk": 111,
+      "def": 25,
+      "spd": 121
+    },
+    "growth": {
+      "hp": 65,
+      "atk": 9,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H134",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H135",
+    "name": "孟获",
+    "artId": "135",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 693,
+      "atk": 89,
+      "def": 20,
+      "spd": 97
+    },
+    "growth": {
+      "hp": 44,
+      "atk": 6,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H136",
+    "name": "祝融",
+    "artId": "80018",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 812,
+      "atk": 105,
+      "def": 23,
+      "spd": 114
+    },
+    "growth": {
+      "hp": 65,
+      "atk": 9,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H136",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H137",
+    "name": "兀突骨",
+    "artId": "137",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 547,
+      "atk": 70,
+      "def": 16,
+      "spd": 77
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H138",
+    "name": "沙摩柯",
+    "artId": "138",
+    "camp": "群",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 558,
+      "atk": 72,
+      "def": 16,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H139",
+    "name": "华佗",
+    "artId": "10028",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 979,
+      "atk": 71,
+      "def": 29,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H139",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H140",
+    "name": "吴普",
+    "artId": "10012",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "initial",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 619,
+      "atk": 45,
+      "def": 18,
+      "spd": 66
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H141",
+    "name": "樊阿",
+    "artId": "141",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 571,
+      "atk": 42,
+      "def": 17,
+      "spd": 61
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H142",
+    "name": "张机",
+    "artId": "142",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 809,
+      "atk": 59,
+      "def": 24,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 62,
+      "atk": 5,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H142",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H143",
+    "name": "吉平",
+    "artId": "143",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 595,
+      "atk": 43,
+      "def": 17,
+      "spd": 63
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H144",
+    "name": "于吉",
+    "artId": "10029",
+    "camp": "群",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 979,
+      "atk": 71,
+      "def": 29,
+      "spd": 104
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H144",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H145",
+    "name": "司马师",
+    "artId": "90001",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1222,
+      "atk": 80,
+      "def": 45,
+      "spd": 90
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H145",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H146",
+    "name": "羊祜",
+    "artId": "90002",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1128,
+      "atk": 74,
+      "def": 42,
+      "spd": 83
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H146",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H147",
+    "name": "杜预",
+    "artId": "90003",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 1152,
+      "atk": 76,
+      "def": 42,
+      "spd": 85
+    },
+    "growth": {
+      "hp": 92,
+      "atk": 6,
+      "def": 4,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": "skill-sig-H147",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H148",
+    "name": "王濬",
+    "artId": "148",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 925,
+      "atk": 61,
+      "def": 34,
+      "spd": 68
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H149",
+    "name": "胡奋",
+    "artId": "149",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 944,
+      "atk": 62,
+      "def": 35,
+      "spd": 69
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H150",
+    "name": "文虎",
+    "artId": "150",
+    "camp": "晋",
+    "classId": "guard",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 962,
+      "atk": 63,
+      "def": 35,
+      "spd": 71
+    },
+    "growth": {
+      "hp": 63,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-guard",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H151",
+    "name": "文鸯",
+    "artId": "10030",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 998,
+      "atk": 123,
+      "def": 31,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 88,
+      "atk": 11,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H151",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H152",
+    "name": "邓艾",
+    "artId": "10032",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 1019,
+      "atk": 125,
+      "def": 31,
+      "spd": 102
+    },
+    "growth": {
+      "hp": 88,
+      "atk": 11,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H152",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H153",
+    "name": "陈泰",
+    "artId": "90004",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 978,
+      "atk": 120,
+      "def": 30,
+      "spd": 98
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H153",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H154",
+    "name": "郭淮",
+    "artId": "154",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 997,
+      "atk": 123,
+      "def": 31,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 77,
+      "atk": 10,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": "skill-sig-H154",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H155",
+    "name": "胡烈",
+    "artId": "155",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 800,
+      "atk": 99,
+      "def": 25,
+      "spd": 80
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H156",
+    "name": "牵招",
+    "artId": "156",
+    "camp": "晋",
+    "classId": "warrior",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 739,
+      "atk": 91,
+      "def": 23,
+      "spd": 74
+    },
+    "growth": {
+      "hp": 53,
+      "atk": 7,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-warrior",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H157",
+    "name": "王基",
+    "artId": "157",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 691,
+      "atk": 103,
+      "def": 19,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H157",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H158",
+    "name": "州泰",
+    "artId": "158",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 607,
+      "atk": 90,
+      "def": 16,
+      "spd": 83
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H159",
+    "name": "石苞",
+    "artId": "159",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 519,
+      "atk": 77,
+      "def": 14,
+      "spd": 71
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H160",
+    "name": "胡遵",
+    "artId": "160",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 529,
+      "atk": 79,
+      "def": 14,
+      "spd": 72
+    },
+    "growth": {
+      "hp": 31,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H161",
+    "name": "邓忠",
+    "artId": "161",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 583,
+      "atk": 87,
+      "def": 16,
+      "spd": 80
+    },
+    "growth": {
+      "hp": 41,
+      "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H162",
+    "name": "夏侯霸",
+    "artId": "162",
+    "camp": "晋",
+    "classId": "archer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 691,
+      "atk": 103,
+      "def": 19,
+      "spd": 94
+    },
+    "growth": {
+      "hp": 51,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-archer",
+    "manualSkillId": "skill-sig-H162",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "h10007",
+    "name": "司马懿",
+    "artId": "10007",
+    "camp": "晋",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
     "recruitCost": {
       "silver": 760
     },
@@ -272,140 +4564,479 @@
     "essenceCost": 24
   },
   {
-    "id": "h10027",
-    "name": "甘宁",
-    "artId": "10027",
-    "camp": "吴",
-    "classId": "warrior",
+    "id": "H164",
+    "name": "司马昭",
+    "artId": "164",
+    "camp": "晋",
+    "classId": "strategist",
     "acquire": "tavern",
-    "requiredTavernLevel": 2,
+    "requiredTavernLevel": 4,
     "recruitCost": {
       "silver": 540
     },
     "base": {
-      "hp": 920,
-      "atk": 142,
-      "def": 26,
-      "spd": 118
+      "hp": 757,
+      "atk": 127,
+      "def": 19,
+      "spd": 102
     },
     "growth": {
-      "hp": 76,
-      "atk": 13,
+      "hp": 56,
+      "atk": 11,
       "def": 2,
-      "spd": 2
+      "spd": 1
     },
-    "basicSkillId": "skill-h10027-basic",
-    "manualSkillId": "skill-h10027-manual",
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H164",
     "aptitudeTier": 4,
     "essenceCost": 12
   },
   {
-    "id": "h10031",
-    "name": "大乔",
-    "artId": "10031",
-    "camp": "吴",
-    "classId": "healer",
+    "id": "H165",
+    "name": "钟会",
+    "artId": "10033",
+    "camp": "晋",
+    "classId": "strategist",
     "acquire": "tavern",
-    "requiredTavernLevel": 2,
+    "requiredTavernLevel": 5,
     "recruitCost": {
-      "silver": 500
+      "silver": 760
     },
     "base": {
-      "hp": 850,
-      "atk": 82,
-      "def": 22,
+      "hp": 822,
+      "atk": 137,
+      "def": 21,
       "spd": 110
     },
     "growth": {
-      "hp": 72,
+      "hp": 64,
+      "atk": 12,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H165",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H166",
+    "name": "贾充",
+    "artId": "166",
+    "camp": "晋",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 652,
+      "atk": 109,
+      "def": 17,
+      "spd": 88
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H166",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H167",
+    "name": "卫瓘",
+    "artId": "167",
+    "camp": "晋",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 666,
+      "atk": 111,
+      "def": 17,
+      "spd": 89
+    },
+    "growth": {
+      "hp": 48,
+      "atk": 9,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": "skill-sig-H167",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H168",
+    "name": "裴秀",
+    "artId": "168",
+    "camp": "晋",
+    "classId": "strategist",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 585,
+      "atk": 98,
+      "def": 15,
+      "spd": 78
+    },
+    "growth": {
+      "hp": 38,
       "atk": 7,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-strategist",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H169",
+    "name": "王浑",
+    "artId": "169",
+    "camp": "晋",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 789,
+      "atk": 102,
+      "def": 23,
+      "spd": 111
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 8,
       "def": 2,
       "spd": 2
     },
-    "basicSkillId": "skill-h10031-basic",
-    "manualSkillId": "skill-h10031-manual",
-    "aptitudeTier": 2,
-    "essenceCost": 12
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H169",
+    "aptitudeTier": 3,
+    "essenceCost": 0
   },
   {
-    "id": "h10091",
-    "name": "关平",
-    "artId": "10091",
-    "camp": "蜀",
-    "classId": "guard",
+    "id": "H170",
+    "name": "周处",
+    "artId": "170",
+    "camp": "晋",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 805,
+      "atk": 104,
+      "def": 23,
+      "spd": 113
+    },
+    "growth": {
+      "hp": 56,
+      "atk": 8,
+      "def": 2,
+      "spd": 2
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H170",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H171",
+    "name": "王戎",
+    "artId": "171",
+    "camp": "晋",
+    "classId": "ranger",
     "acquire": "tavern",
     "requiredTavernLevel": 1,
     "recruitCost": {
       "silver": 120
     },
     "base": {
-      "hp": 820,
-      "atk": 52,
-      "def": 34,
-      "spd": 70
+      "hp": 536,
+      "atk": 69,
+      "def": 15,
+      "spd": 75
     },
     "growth": {
-      "hp": 62,
-      "atk": 4,
-      "def": 3,
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
       "spd": 1
     },
-    "basicSkillId": "skill-h10031-basic",
-    "manualSkillId": "skill-h10031-manual",
-    "aptitudeTier": 1
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
   },
   {
-    "id": "h10092",
-    "name": "马岱",
-    "artId": "10092",
-    "camp": "蜀",
-    "classId": "warrior",
+    "id": "H172",
+    "name": "唐彬",
+    "artId": "172",
+    "camp": "晋",
+    "classId": "ranger",
     "acquire": "tavern",
     "requiredTavernLevel": 1,
     "recruitCost": {
-      "silver": 180
+      "silver": 120
     },
     "base": {
-      "hp": 900,
-      "atk": 60,
-      "def": 36,
-      "spd": 78
+      "hp": 547,
+      "atk": 70,
+      "def": 16,
+      "spd": 77
     },
     "growth": {
-      "hp": 70,
+      "hp": 33,
       "atk": 5,
-      "def": 3,
+      "def": 1,
       "spd": 1
     },
-    "basicSkillId": "skill-h10027-basic",
-    "manualSkillId": "skill-h10027-manual",
-    "aptitudeTier": 2
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
   },
   {
-    "id": "h10093",
-    "name": "韩当",
-    "artId": "10093",
-    "camp": "吴",
-    "classId": "archer",
+    "id": "H173",
+    "name": "马隆",
+    "artId": "173",
+    "camp": "晋",
+    "classId": "ranger",
     "acquire": "tavern",
-    "requiredTavernLevel": 1,
+    "requiredTavernLevel": 3,
     "recruitCost": {
       "silver": 240
     },
     "base": {
-      "hp": 760,
-      "atk": 66,
-      "def": 30,
-      "spd": 86
+      "hp": 774,
+      "atk": 100,
+      "def": 22,
+      "spd": 108
     },
     "growth": {
-      "hp": 58,
-      "atk": 6,
+      "hp": 56,
+      "atk": 8,
       "def": 2,
       "spd": 2
     },
-    "basicSkillId": "skill-h10022-basic",
-    "manualSkillId": "skill-h10022-manual",
-    "aptitudeTier": 3
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": "skill-sig-H173",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H174",
+    "name": "孟观",
+    "artId": "174",
+    "camp": "晋",
+    "classId": "ranger",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 569,
+      "atk": 73,
+      "def": 16,
+      "spd": 80
+    },
+    "growth": {
+      "hp": 33,
+      "atk": 5,
+      "def": 1,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-ranger",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H175",
+    "name": "张春华",
+    "artId": "175",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 4,
+    "recruitCost": {
+      "silver": 540
+    },
+    "base": {
+      "hp": 938,
+      "atk": 68,
+      "def": 27,
+      "spd": 100
+    },
+    "growth": {
+      "hp": 72,
+      "atk": 5,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H175",
+    "aptitudeTier": 4,
+    "essenceCost": 12
+  },
+  {
+    "id": "H176",
+    "name": "王元姬",
+    "artId": "10034",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 5,
+    "recruitCost": {
+      "silver": 760
+    },
+    "base": {
+      "hp": 922,
+      "atk": 67,
+      "def": 27,
+      "spd": 98
+    },
+    "growth": {
+      "hp": 82,
+      "atk": 6,
+      "def": 3,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H176",
+    "aptitudeTier": 5,
+    "essenceCost": 24
+  },
+  {
+    "id": "H177",
+    "name": "羊徽瑜",
+    "artId": "177",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 3,
+    "recruitCost": {
+      "silver": 240
+    },
+    "base": {
+      "hp": 809,
+      "atk": 59,
+      "def": 24,
+      "spd": 86
+    },
+    "growth": {
+      "hp": 62,
+      "atk": 5,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": "skill-sig-H177",
+    "aptitudeTier": 3,
+    "essenceCost": 0
+  },
+  {
+    "id": "H178",
+    "name": "辛宪英",
+    "artId": "178",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 2,
+    "recruitCost": {
+      "silver": 180
+    },
+    "base": {
+      "hp": 710,
+      "atk": 52,
+      "def": 21,
+      "spd": 75
+    },
+    "growth": {
+      "hp": 49,
+      "atk": 4,
+      "def": 2,
+      "spd": 1
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 2,
+    "essenceCost": 0
+  },
+  {
+    "id": "H179",
+    "name": "阮籍",
+    "artId": "179",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 607,
+      "atk": 44,
+      "def": 18,
+      "spd": 65
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
+  },
+  {
+    "id": "H180",
+    "name": "嵇康",
+    "artId": "180",
+    "camp": "晋",
+    "classId": "healer",
+    "acquire": "tavern",
+    "requiredTavernLevel": 1,
+    "recruitCost": {
+      "silver": 120
+    },
+    "base": {
+      "hp": 619,
+      "atk": 45,
+      "def": 18,
+      "spd": 66
+    },
+    "growth": {
+      "hp": 37,
+      "atk": 3,
+      "def": 1,
+      "spd": 0
+    },
+    "basicSkillId": "skill-basic-healer",
+    "manualSkillId": null,
+    "aptitudeTier": 1,
+    "essenceCost": 0
   }
 ]

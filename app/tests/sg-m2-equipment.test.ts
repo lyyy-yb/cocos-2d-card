@@ -112,20 +112,33 @@ describe('M2 · 装备、词条与套装', () => {
         const w = richState();
         const raw = w.raw();
         const heroUid = Object.keys(raw.heroes)[0];
-        raw.heroes[heroUid].equipment = { armor: 'item:2', helmet: 'item:3' };
+        // 用总表里的 15 套防具蓝图构造两件套/四件套，避免依赖旧 set-tianxia 口径。
+        const set = config.equipment.find((e) => e.setId === 'SET-YIYONG' && e.slot === 'armor')!;
+        const helmet = config.equipment.find((e) => e.setId === 'SET-YIYONG' && e.slot === 'helmet')!;
+        const legs = config.equipment.find((e) => e.setId === 'SET-YIYONG' && e.slot === 'leggings')!;
+        const boots = config.equipment.find((e) => e.setId === 'SET-YIYONG' && e.slot === 'boots')!;
+        raw.items['item:set-armor'] = { uid: 'item:set-armor', blueprintId: set.id, enhanceLevel: 0, affixes: [] };
+        raw.items['item:set-helmet'] = { uid: 'item:set-helmet', blueprintId: helmet.id, enhanceLevel: 0, affixes: [] };
+        raw.items['item:set-legs'] = { uid: 'item:set-legs', blueprintId: legs.id, enhanceLevel: 0, affixes: [] };
+        raw.items['item:set-boots'] = { uid: 'item:set-boots', blueprintId: boots.id, enhanceLevel: 0, affixes: [] };
+        raw.heroes[heroUid].equipment = { armor: 'item:set-armor', helmet: 'item:set-helmet' };
         w.setRaw(raw);
         let bonus = w.session.getSetBonus(heroUid);
         expect(bonus.some((b) => b.active === 2 && b.pieces === 2)).toBe(true);
 
         const raw2 = w.raw();
-        raw2.heroes[heroUid].equipment = { armor: 'item:2', helmet: 'item:3', leggings: 'item:4', boots: 'item:5' };
+        raw2.heroes[heroUid].equipment = {
+            armor: 'item:set-armor', helmet: 'item:set-helmet', leggings: 'item:set-legs', boots: 'item:set-boots',
+        };
         w.setRaw(raw2);
         bonus = w.session.getSetBonus(heroUid);
         expect(bonus.some((b) => b.active === 4 && b.pieces === 4)).toBe(true);
 
         // 彩色武器与军印不参与套装计数。
         const raw3 = w.raw();
-        raw3.heroes[heroUid].equipment = { armor: 'item:2', helmet: 'item:3', weapon: 'item:1', seal: 'item:6' };
+        raw3.heroes[heroUid].equipment = {
+            armor: 'item:set-armor', helmet: 'item:set-helmet', weapon: 'item:1', seal: 'item:6',
+        };
         w.setRaw(raw3);
         bonus = w.session.getSetBonus(heroUid);
         expect(bonus[0].pieces).toBe(2);

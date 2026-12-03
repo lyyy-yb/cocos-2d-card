@@ -106,6 +106,13 @@ export interface DomainGrid {
     width: number;
     height: number;
     cells: DomainGridCell[];
+    /**
+     * 不可通行格（墙、水面）。
+     *
+     * <p>墙不进 cells：运行时网格里没有这一格，`passable` 判 false，
+     * 探索与可达性检查都按「墙」处理。场景底图来自《探索与试炼塔玩法总表》的 ASCII 示意图。
+     */
+    walls?: Array<{ x: number; y: number }>;
     shufflePool: Partial<Record<GridCellType, number>>;
     eventPool: string[];
     /**

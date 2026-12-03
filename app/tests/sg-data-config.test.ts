@@ -86,13 +86,15 @@ describe('sg1c-1 负向诊断', () => {
 
     it('非法枚举会指出位置', () => {
         const bad = copy();
-        (bad.hero[0] as { camp: string }).camp = '群';
+        // 合法阵营是蜀/魏/吴/群/晋（武将总表 §1.1），用一个不存在的阵营触发枚举检查。
+        (bad.hero[0] as { camp: string }).camp = '中立';
         expectLocated(validateSgcityConfig(bad), 'hero', bad.hero[0].id, 'camp');
     });
 
     it('加载失败时错误文本保留定位信息', () => {
         const bad = copy();
-        bad.equipment[0].sourceMapId = 'missing-map';
+        const target = bad.equipment.find((e) => e.id === 'eq-01-wp')!;
+        target.sourceMapId = 'missing-map';
         expect(() => loadSgcityConfig(bad)).toThrow(/equipment:eq-01-wp\.sourceMapId/);
     });
 });

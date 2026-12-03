@@ -1,7 +1,7 @@
 import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
-import type { GridCellView, PathPreview } from '../domain/types';
+import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
 
@@ -58,7 +58,7 @@ export class ExpeditionView extends SgPage {
         super.destroy();
     }
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('探索', 'bg-citygate');
         const { session } = this.params;
         const state = session.state;
@@ -66,15 +66,19 @@ export class ExpeditionView extends SgPage {
         if (state.expedition) {
             if (state.expedition.mode === 'grid') {
                 this.hideChrome();
+                // 网格模式铺满全屏、自己管镜头：遮罩会裁掉越界的悬浮 HUD，所以关掉列表滚动。
+                this.setScrollEnabled(false);
                 this.renderGrid(content);
             } else {
                 this.showChrome();
+                this.setScrollEnabled(true);
                 this.renderLinearRun(content, state.expedition.mapId);
             }
             return;
         }
 
         this.showChrome();
+        this.setScrollEnabled(true);
         this.notice = '';
         this.freeCamera = false;
         this.cameraPos = null;
@@ -256,11 +260,11 @@ export class ExpeditionView extends SgPage {
         if (this.objectiveOpen && obj) this.renderObjective(content, obj);
         if (this.battleConfirm && canAct) this.renderBattleConfirm(content);
         if (this.retreatConfirm && !pendingBattle && !pendingEvent) this.renderRetreatConfirm(content, view);
-        this.renderBottom(content, canAct, view.carried, pendingBattle, pendingEvent);
+        this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
     }
 
     /** 双目标详情：当前提示、探索进度与机制说明都收进二级面板。 */
-    private renderObjective(content: Node, obj: NonNullable<ReturnType<GameSession['gridView']>['objective']>): void {
+    private renderObjective(content: Node, obj: ExpeditionObjective): void {
         const sheet = rect(content, 640, 250, Palette.panelLight, 0, WINDOW_Y, 'objective-sheet');
         this.skinNode(sheet, 'panel-dialog');
         label(sheet, `主目标：${obj.main.text}`, 24, obj.main.done ? Palette.heal : Palette.gold, 0, 90);
@@ -341,7 +345,7 @@ export class ExpeditionView extends SgPage {
                 const r = this.params.session.moveTo(x, y);
                 if (!r.ok) this.notice = r.message;
                 else if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindAt(x, y, session) });
+                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindAt(x, y, this.params.session) });
                     return;
                 }
                 this.render();
@@ -384,6 +388,8 @@ export class ExpeditionView extends SgPage {
             if (!r.ok) this.notice = r.message;
             else {
                 this.notice = '';
+                // 新手引导：真的走了一格，才算学会「点可翻开格」。
+                session.ackGuide('explore');
                 if (r.ok && r.value.settlementKey) {
                     this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind });
                     return;
@@ -401,6 +407,8 @@ export class ExpeditionView extends SgPage {
         this.previewTarget = { x, y };
         this.previewResult = preview;
         this.campOpen = false;
+        // 新手引导「远格先看路径」：真的打开过预览才算学会。
+        session.ackGuide('pathPreview');
         this.render();
     }
 
@@ -408,7 +416,7 @@ export class ExpeditionView extends SgPage {
      * 底部悬浮层：预览/待战/事件/扎营面板浮在地图下缘（点格后才出现），
      * 三种回城/扎营入口作为常驻小条贴在地图底部边角，不占地图主体。
      */
-    private renderBottom(content: Node, canAct: boolean, carried: Record<string, number | undefined>,
+    private renderBottom(content: Node, canAct: boolean, view: NonNullable<ReturnType<GameSession['gridView']>>,
                          pendingBattle: boolean, pendingEvent: boolean): void {
         const { session, config } = this.params;
         const expedition = session.state.expedition!;
@@ -565,7 +573,7 @@ export class ExpeditionView extends SgPage {
                     const r = session.advanceNode();
                     this.params.audio.sfx('click');
                     if (r.ok && r.value.settlementKey) {
-                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: map.name, kind: battleKindAt(r.value.x, r.value.y, session) });
+                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: map.name, kind: battleKindFromPending(session) });
                         return;
                     }
                     this.failToast(r, '前进');

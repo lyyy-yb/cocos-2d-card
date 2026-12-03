@@ -63,6 +63,8 @@ export function buildGrid(map: DomainMap, seed: number): Map<string, DomainGridC
     const grid = map.grid;
     if (!grid) return new Map();
     const out = new Map<string, DomainGridCell>();
+    // 墙不进运行时网格：缺席即不可通行（探索与可达性检查都按墙处理）。
+    const wallKeys = new Set((grid.walls ?? []).map((w) => cellKey(w.x, w.y)));
     for (const cell of grid.cells) {
         if (cell.x < 0 || cell.y < 0 || cell.x >= grid.width || cell.y >= grid.height) continue;
         out.set(cellKey(cell.x, cell.y), cell);
@@ -77,6 +79,7 @@ export function buildGrid(map: DomainMap, seed: number): Map<string, DomainGridC
         for (let x = 0; x < grid.width; x += 1) {
             const key = cellKey(x, y);
             if (out.has(key)) continue;
+            if (wallKeys.has(key)) continue;
             const type = shuffleType(grid, map.id, seed, x, y);
             const cell: DomainGridCell = { x, y, type, reward: {}, blueprintIds: [], exp: 0 };
             const r = hash32(`${seed}:${map.id}:${x}:${y}:content`);

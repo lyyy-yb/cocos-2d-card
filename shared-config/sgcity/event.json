@@ -539,183 +539,1270 @@
   {
     "id": "event-01-cache",
     "mapId": "map-01",
-    "template": "supplies",
-    "title": "荒村粮窖",
-    "text": "荒村里藏着一口粮窖，打开前先看看四周。",
+    "template": "cache",
+    "title": "涿郡近郊·废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
     "options": [
       {
         "id": "open",
-        "label": "撬开粮窖",
+        "label": "打开看看",
         "cost": {},
         "reward": {
-          "wood": 35,
+          "wood": 20,
           "iron": 8
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 20
       },
       {
-        "id": "leave",
-        "label": "不必冒险",
-        "cost": {
-          "food": 4
-        },
-        "reward": {
-          "blueprint": 1
-        },
-        "blueprintIds": [
-          "eq-01-wp"
-        ],
-        "exp": 0
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 20
       }
     ]
   },
   {
     "id": "event-01-scout",
     "mapId": "map-01",
-    "template": "intel",
-    "title": "岗哨残卷",
-    "text": "岗哨旁的残卷记着一条小路。",
+    "template": "scout",
+    "title": "涿郡近郊·山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
     "options": [
       {
-        "id": "study",
-        "label": "细读军情",
+        "id": "safe",
+        "label": "绕远路",
         "cost": {},
         "reward": {},
         "blueprintIds": [],
-        "exp": 45
+        "exp": 30
       },
       {
-        "id": "sell",
-        "label": "卖给行商",
+        "id": "risk",
+        "label": "走险路",
         "cost": {},
         "reward": {
-          "silver": 45
+          "silver": 60
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 90
       }
     ]
   },
   {
     "id": "event-02-cache",
     "mapId": "map-02",
-    "template": "supplies",
-    "title": "驿道粮仓",
-    "text": "驿道旁的粮仓尚未上锁，需要先探明守卫。",
+    "template": "cache",
+    "title": "虎牢古道·废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
     "options": [
       {
         "id": "open",
-        "label": "清点粮仓",
+        "label": "打开看看",
         "cost": {},
         "reward": {
-          "wood": 70,
-          "iron": 16
+          "wood": 20,
+          "iron": 8
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 20
       },
       {
-        "id": "leave",
-        "label": "不必冒险",
-        "cost": {
-          "food": 8
-        },
-        "reward": {
-          "blueprint": 2
-        },
-        "blueprintIds": [
-          "eq-01-wp"
-        ],
-        "exp": 0
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 20
       }
     ]
   },
   {
     "id": "event-02-scout",
     "mapId": "map-02",
-    "template": "intel",
-    "title": "斥候密报",
-    "text": "斥候留下的密报标出了敌营哨位。",
+    "template": "scout",
+    "title": "虎牢古道·山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
     "options": [
       {
-        "id": "study",
-        "label": "细读军情",
+        "id": "safe",
+        "label": "绕远路",
         "cost": {},
         "reward": {},
         "blueprintIds": [],
-        "exp": 90
+        "exp": 30
       },
       {
-        "id": "sell",
-        "label": "卖给行商",
+        "id": "risk",
+        "label": "走险路",
         "cost": {},
         "reward": {
-          "silver": 90
+          "silver": 60
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 90
       }
     ]
   },
   {
     "id": "event-03-cache",
     "mapId": "map-03",
-    "template": "supplies",
-    "title": "官渡粮仓",
-    "text": "官渡旧粮仓堆着军资，入口处留着巡兵脚印。",
+    "template": "cache",
+    "title": "赤壁水寨·废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
     "options": [
       {
         "id": "open",
-        "label": "清点粮仓",
+        "label": "打开看看",
         "cost": {},
         "reward": {
-          "wood": 105,
-          "iron": 24
+          "wood": 20,
+          "iron": 8
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 20
       },
       {
-        "id": "leave",
-        "label": "不必冒险",
-        "cost": {
-          "food": 12
-        },
-        "reward": {
-          "blueprint": 3
-        },
-        "blueprintIds": [
-          "eq-01-wp"
-        ],
-        "exp": 0
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 20
       }
     ]
   },
   {
     "id": "event-03-scout",
     "mapId": "map-03",
-    "template": "intel",
-    "title": "军情竹简",
-    "text": "竹简上写满敌军调动的时辰。",
+    "template": "scout",
+    "title": "赤壁水寨·山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
     "options": [
       {
-        "id": "study",
-        "label": "细读军情",
+        "id": "safe",
+        "label": "绕远路",
         "cost": {},
         "reward": {},
         "blueprintIds": [],
-        "exp": 135
+        "exp": 30
       },
       {
-        "id": "sell",
-        "label": "卖给行商",
+        "id": "risk",
+        "label": "走险路",
         "cost": {},
         "reward": {
-          "silver": 135
+          "silver": 60
         },
         "blueprintIds": [],
-        "exp": 0
+        "exp": 90
+      }
+    ]
+  },
+  {
+    "id": "event-04-refugees",
+    "mapId": "map-04",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "城外的人守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 64
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-caravan",
+    "mapId": "map-04",
+    "template": "caravan",
+    "title": "商队求路",
+    "text": "一支商队愿意用盘缠换一条安全路线。",
+    "options": [
+      {
+        "id": "escort",
+        "label": "护送一段",
+        "cost": {},
+        "reward": {
+          "silver": 140,
+          "food": 2
+        },
+        "blueprintIds": [],
+        "exp": 64
+      },
+      {
+        "id": "pass",
+        "label": "指个方向",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-supplies",
+    "mapId": "map-04",
+    "template": "supplies",
+    "title": "遗弃的辎重",
+    "text": "路边散落着还能用的粮袋与木料。",
+    "options": [
+      {
+        "id": "take",
+        "label": "收拾带走",
+        "cost": {},
+        "reward": {
+          "food": 4,
+          "wood": 12
+        },
+        "blueprintIds": [],
+        "exp": 64
+      },
+      {
+        "id": "leave",
+        "label": "不动",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-ambush",
+    "mapId": "map-04",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "灌木后有动静，可能是哨兵，也可能是劫路的。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "迎战",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 60
+      },
+      {
+        "id": "detour",
+        "label": "绕路",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-artisan",
+    "mapId": "map-04",
+    "template": "artisan",
+    "title": "游方工匠",
+    "text": "工匠能修补装备，但要收钱。",
+    "options": [
+      {
+        "id": "fix",
+        "label": "请他修补",
+        "cost": {
+          "silver": 80
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 40
+      },
+      {
+        "id": "decline",
+        "label": "不必",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-intel",
+    "mapId": "map-04",
+    "template": "intel",
+    "title": "斥候回报",
+    "text": "斥候带回一段前方情报。",
+    "options": [
+      {
+        "id": "pay",
+        "label": "赏钱问路",
+        "cost": {
+          "silver": 60
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 80
+      },
+      {
+        "id": "free",
+        "label": "听他说完",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 100
+      }
+    ]
+  },
+  {
+    "id": "event-04-cache",
+    "mapId": "map-04",
+    "template": "cache",
+    "title": "废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
+    "options": [
+      {
+        "id": "open",
+        "label": "打开看看",
+        "cost": {},
+        "reward": {
+          "wood": 20,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 64
+      },
+      {
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 64
+      }
+    ]
+  },
+  {
+    "id": "event-04-scout",
+    "mapId": "map-04",
+    "template": "scout",
+    "title": "山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
+    "options": [
+      {
+        "id": "safe",
+        "label": "绕远路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 30
+      },
+      {
+        "id": "risk",
+        "label": "走险路",
+        "cost": {},
+        "reward": {
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 90
+      }
+    ]
+  },
+  {
+    "id": "event-05-refugees",
+    "mapId": "map-05",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "城外的人守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 96
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-caravan",
+    "mapId": "map-05",
+    "template": "caravan",
+    "title": "商队求路",
+    "text": "一支商队愿意用盘缠换一条安全路线。",
+    "options": [
+      {
+        "id": "escort",
+        "label": "护送一段",
+        "cost": {},
+        "reward": {
+          "silver": 140,
+          "food": 2
+        },
+        "blueprintIds": [],
+        "exp": 96
+      },
+      {
+        "id": "pass",
+        "label": "指个方向",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-supplies",
+    "mapId": "map-05",
+    "template": "supplies",
+    "title": "遗弃的辎重",
+    "text": "路边散落着还能用的粮袋与木料。",
+    "options": [
+      {
+        "id": "take",
+        "label": "收拾带走",
+        "cost": {},
+        "reward": {
+          "food": 4,
+          "wood": 12
+        },
+        "blueprintIds": [],
+        "exp": 96
+      },
+      {
+        "id": "leave",
+        "label": "不动",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-ambush",
+    "mapId": "map-05",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "灌木后有动静，可能是哨兵，也可能是劫路的。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "迎战",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 60
+      },
+      {
+        "id": "detour",
+        "label": "绕路",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-artisan",
+    "mapId": "map-05",
+    "template": "artisan",
+    "title": "游方工匠",
+    "text": "工匠能修补装备，但要收钱。",
+    "options": [
+      {
+        "id": "fix",
+        "label": "请他修补",
+        "cost": {
+          "silver": 80
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 40
+      },
+      {
+        "id": "decline",
+        "label": "不必",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-intel",
+    "mapId": "map-05",
+    "template": "intel",
+    "title": "斥候回报",
+    "text": "斥候带回一段前方情报。",
+    "options": [
+      {
+        "id": "pay",
+        "label": "赏钱问路",
+        "cost": {
+          "silver": 60
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 80
+      },
+      {
+        "id": "free",
+        "label": "听他说完",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 100
+      }
+    ]
+  },
+  {
+    "id": "event-05-cache",
+    "mapId": "map-05",
+    "template": "cache",
+    "title": "废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
+    "options": [
+      {
+        "id": "open",
+        "label": "打开看看",
+        "cost": {},
+        "reward": {
+          "wood": 20,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 96
+      },
+      {
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 96
+      }
+    ]
+  },
+  {
+    "id": "event-05-scout",
+    "mapId": "map-05",
+    "template": "scout",
+    "title": "山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
+    "options": [
+      {
+        "id": "safe",
+        "label": "绕远路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 30
+      },
+      {
+        "id": "risk",
+        "label": "走险路",
+        "cost": {},
+        "reward": {
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 90
+      }
+    ]
+  },
+  {
+    "id": "event-06-refugees",
+    "mapId": "map-06",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "城外的人守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 136
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-caravan",
+    "mapId": "map-06",
+    "template": "caravan",
+    "title": "商队求路",
+    "text": "一支商队愿意用盘缠换一条安全路线。",
+    "options": [
+      {
+        "id": "escort",
+        "label": "护送一段",
+        "cost": {},
+        "reward": {
+          "silver": 140,
+          "food": 2
+        },
+        "blueprintIds": [],
+        "exp": 136
+      },
+      {
+        "id": "pass",
+        "label": "指个方向",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-supplies",
+    "mapId": "map-06",
+    "template": "supplies",
+    "title": "遗弃的辎重",
+    "text": "路边散落着还能用的粮袋与木料。",
+    "options": [
+      {
+        "id": "take",
+        "label": "收拾带走",
+        "cost": {},
+        "reward": {
+          "food": 4,
+          "wood": 12
+        },
+        "blueprintIds": [],
+        "exp": 136
+      },
+      {
+        "id": "leave",
+        "label": "不动",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-ambush",
+    "mapId": "map-06",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "灌木后有动静，可能是哨兵，也可能是劫路的。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "迎战",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 60
+      },
+      {
+        "id": "detour",
+        "label": "绕路",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-artisan",
+    "mapId": "map-06",
+    "template": "artisan",
+    "title": "游方工匠",
+    "text": "工匠能修补装备，但要收钱。",
+    "options": [
+      {
+        "id": "fix",
+        "label": "请他修补",
+        "cost": {
+          "silver": 80
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 40
+      },
+      {
+        "id": "decline",
+        "label": "不必",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-intel",
+    "mapId": "map-06",
+    "template": "intel",
+    "title": "斥候回报",
+    "text": "斥候带回一段前方情报。",
+    "options": [
+      {
+        "id": "pay",
+        "label": "赏钱问路",
+        "cost": {
+          "silver": 60
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 80
+      },
+      {
+        "id": "free",
+        "label": "听他说完",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 100
+      }
+    ]
+  },
+  {
+    "id": "event-06-cache",
+    "mapId": "map-06",
+    "template": "cache",
+    "title": "废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
+    "options": [
+      {
+        "id": "open",
+        "label": "打开看看",
+        "cost": {},
+        "reward": {
+          "wood": 20,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 136
+      },
+      {
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 136
+      }
+    ]
+  },
+  {
+    "id": "event-06-scout",
+    "mapId": "map-06",
+    "template": "scout",
+    "title": "山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
+    "options": [
+      {
+        "id": "safe",
+        "label": "绕远路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 30
+      },
+      {
+        "id": "risk",
+        "label": "走险路",
+        "cost": {},
+        "reward": {
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 90
+      }
+    ]
+  },
+  {
+    "id": "event-07-refugees",
+    "mapId": "map-07",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "城外的人守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 232
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-caravan",
+    "mapId": "map-07",
+    "template": "caravan",
+    "title": "商队求路",
+    "text": "一支商队愿意用盘缠换一条安全路线。",
+    "options": [
+      {
+        "id": "escort",
+        "label": "护送一段",
+        "cost": {},
+        "reward": {
+          "silver": 140,
+          "food": 2
+        },
+        "blueprintIds": [],
+        "exp": 232
+      },
+      {
+        "id": "pass",
+        "label": "指个方向",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-supplies",
+    "mapId": "map-07",
+    "template": "supplies",
+    "title": "遗弃的辎重",
+    "text": "路边散落着还能用的粮袋与木料。",
+    "options": [
+      {
+        "id": "take",
+        "label": "收拾带走",
+        "cost": {},
+        "reward": {
+          "food": 4,
+          "wood": 12
+        },
+        "blueprintIds": [],
+        "exp": 232
+      },
+      {
+        "id": "leave",
+        "label": "不动",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-ambush",
+    "mapId": "map-07",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "灌木后有动静，可能是哨兵，也可能是劫路的。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "迎战",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 60
+      },
+      {
+        "id": "detour",
+        "label": "绕路",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-artisan",
+    "mapId": "map-07",
+    "template": "artisan",
+    "title": "游方工匠",
+    "text": "工匠能修补装备，但要收钱。",
+    "options": [
+      {
+        "id": "fix",
+        "label": "请他修补",
+        "cost": {
+          "silver": 80
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 40
+      },
+      {
+        "id": "decline",
+        "label": "不必",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-intel",
+    "mapId": "map-07",
+    "template": "intel",
+    "title": "斥候回报",
+    "text": "斥候带回一段前方情报。",
+    "options": [
+      {
+        "id": "pay",
+        "label": "赏钱问路",
+        "cost": {
+          "silver": 60
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 80
+      },
+      {
+        "id": "free",
+        "label": "听他说完",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 100
+      }
+    ]
+  },
+  {
+    "id": "event-07-cache",
+    "mapId": "map-07",
+    "template": "cache",
+    "title": "废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
+    "options": [
+      {
+        "id": "open",
+        "label": "打开看看",
+        "cost": {},
+        "reward": {
+          "wood": 20,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 232
+      },
+      {
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 232
+      }
+    ]
+  },
+  {
+    "id": "event-07-scout",
+    "mapId": "map-07",
+    "template": "scout",
+    "title": "山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
+    "options": [
+      {
+        "id": "safe",
+        "label": "绕远路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 30
+      },
+      {
+        "id": "risk",
+        "label": "走险路",
+        "cost": {},
+        "reward": {
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 90
+      }
+    ]
+  },
+  {
+    "id": "event-08-refugees",
+    "mapId": "map-08",
+    "template": "refugees",
+    "title": "流民求粮",
+    "text": "城外的人守着空锅，等候城中援手。",
+    "options": [
+      {
+        "id": "aid",
+        "label": "交付粮草",
+        "cost": {
+          "food": 6
+        },
+        "reward": {
+          "silver": 100
+        },
+        "blueprintIds": [],
+        "exp": 288
+      },
+      {
+        "id": "leave",
+        "label": "安抚后离开",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-caravan",
+    "mapId": "map-08",
+    "template": "caravan",
+    "title": "商队求路",
+    "text": "一支商队愿意用盘缠换一条安全路线。",
+    "options": [
+      {
+        "id": "escort",
+        "label": "护送一段",
+        "cost": {},
+        "reward": {
+          "silver": 140,
+          "food": 2
+        },
+        "blueprintIds": [],
+        "exp": 288
+      },
+      {
+        "id": "pass",
+        "label": "指个方向",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-supplies",
+    "mapId": "map-08",
+    "template": "supplies",
+    "title": "遗弃的辎重",
+    "text": "路边散落着还能用的粮袋与木料。",
+    "options": [
+      {
+        "id": "take",
+        "label": "收拾带走",
+        "cost": {},
+        "reward": {
+          "food": 4,
+          "wood": 12
+        },
+        "blueprintIds": [],
+        "exp": 288
+      },
+      {
+        "id": "leave",
+        "label": "不动",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-ambush",
+    "mapId": "map-08",
+    "template": "ambush",
+    "title": "林间伏兵",
+    "text": "灌木后有动静，可能是哨兵，也可能是劫路的。",
+    "options": [
+      {
+        "id": "fight",
+        "label": "迎战",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 60
+      },
+      {
+        "id": "detour",
+        "label": "绕路",
+        "cost": {
+          "food": 4
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-artisan",
+    "mapId": "map-08",
+    "template": "artisan",
+    "title": "游方工匠",
+    "text": "工匠能修补装备，但要收钱。",
+    "options": [
+      {
+        "id": "fix",
+        "label": "请他修补",
+        "cost": {
+          "silver": 80
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 40
+      },
+      {
+        "id": "decline",
+        "label": "不必",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-intel",
+    "mapId": "map-08",
+    "template": "intel",
+    "title": "斥候回报",
+    "text": "斥候带回一段前方情报。",
+    "options": [
+      {
+        "id": "pay",
+        "label": "赏钱问路",
+        "cost": {
+          "silver": 60
+        },
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 80
+      },
+      {
+        "id": "free",
+        "label": "听他说完",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 100
+      }
+    ]
+  },
+  {
+    "id": "event-08-cache",
+    "mapId": "map-08",
+    "template": "cache",
+    "title": "废弃仓库",
+    "text": "仓库里还剩着一些能用的东西。",
+    "options": [
+      {
+        "id": "open",
+        "label": "打开看看",
+        "cost": {},
+        "reward": {
+          "wood": 20,
+          "iron": 8
+        },
+        "blueprintIds": [],
+        "exp": 288
+      },
+      {
+        "id": "skip",
+        "label": "不动它",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 288
+      }
+    ]
+  },
+  {
+    "id": "event-08-scout",
+    "mapId": "map-08",
+    "template": "scout",
+    "title": "山路岔口",
+    "text": "前有两条山路，一条远，一条险。",
+    "options": [
+      {
+        "id": "safe",
+        "label": "绕远路",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 30
+      },
+      {
+        "id": "risk",
+        "label": "走险路",
+        "cost": {},
+        "reward": {
+          "silver": 60
+        },
+        "blueprintIds": [],
+        "exp": 90
       }
     ]
   }

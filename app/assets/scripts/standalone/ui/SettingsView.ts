@@ -2,10 +2,10 @@ import { PageParams, SgPage, PAGE_TOP } from './page';
 import { button, label, Palette, rect } from '../../ui/Ui';
 import { copyExportText, writeExportFile } from '../platform/export';
 
-type Section = 'audio' | 'control' | 'access' | 'save' | 'about';
+type Section = 'audio' | 'control' | 'display' | 'access' | 'guide' | 'save' | 'about';
 
 /**
- * 设置页（M3）：音频 / 操作 / 辅助 / 存档 / 关于分区，诊断默认折叠。
+ * 设置页（M3）：音频 / 操作 / 表现 / 辅助 / 引导 / 存档 / 关于分区，诊断默认折叠。
  * 所有改动立即落档；存档导出只读，诊断与玩家功能分离。
  */
 export class SettingsView extends SgPage {
@@ -13,24 +13,27 @@ export class SettingsView extends SgPage {
     private exportNotice = '';
     private showDiagnostics = false;
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('设置');
         const sections: Array<[Section, string]> = [
-            ['audio', '音频'], ['control', '操作'], ['access', '辅助'], ['save', '存档'], ['about', '关于'],
+            ['audio', '音频'], ['control', '操作'], ['display', '表现'], ['access', '辅助'],
+            ['guide', '引导'], ['save', '存档'], ['about', '关于'],
         ];
-        let x = -330;
+        let x = -318;
         for (const [key, text] of sections) {
-            const btn = button(content, text, 124, 48, x, PAGE_TOP + 40, () => {
+            const btn = button(content, text, 98, 48, x, PAGE_TOP + 40, () => {
                 this.section = key;
                 this.render();
-            }, this.section === key ? Palette.accent : Palette.panelLight, 21);
+            }, this.section === key ? Palette.accent : Palette.panelLight, 19);
             this.skinNode(btn, this.section === key ? 'btn-primary' : 'btn-normal');
-            x += 134;
+            x += 106;
         }
         let y = PAGE_TOP - 40;
         if (this.section === 'audio') y = this.renderAudio(content, y);
         else if (this.section === 'control') y = this.renderControl(content, y);
+        else if (this.section === 'display') y = this.renderDisplay(content, y);
         else if (this.section === 'access') y = this.renderAccess(content, y);
+        else if (this.section === 'guide') y = this.renderGuide(content, y);
         else if (this.section === 'save') y = this.renderSave(content, y);
         else y = this.renderAbout(content, y);
     }
@@ -107,6 +110,27 @@ export class SettingsView extends SgPage {
     private renderAccess(parent: import('./page').Node, y0: number): number {
         const s = this.params.session.state.settings;
         let y = y0;
+        this.toggle(parent, y, '大字体', s.largeFont, () => {
+            const r = this.params.session.setSetting('largeFont', !s.largeFont);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        this.toggle(parent, y, '颜色辅助（形状/文字标识）', s.colorAssist, () => {
+            const r = this.params.session.setSetting('colorAssist', !s.colorAssist);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 100;
+        label(parent, '资质与套装始终以文字显示，颜色不是唯一反馈。',
+            20, Palette.dim, 0, y);
+        return y - 60;
+    }
+
+    /** 表现分区（M3-5）：战斗与界面的显示偏好。 */
+    private renderDisplay(parent: import('./page').Node, y0: number): number {
+        const s = this.params.session.state.settings;
+        let y = y0;
         this.toggle(parent, y, '伤害飘字', s.damageNumbers, () => {
             const r = this.params.session.setSetting('damageNumbers', !s.damageNumbers);
             if (!r.ok) this.failToast(r, '设置');
@@ -124,21 +148,42 @@ export class SettingsView extends SgPage {
             if (!r.ok) this.failToast(r, '设置');
             this.render();
         });
-        y -= 86;
-        this.toggle(parent, y, '大字体', s.largeFont, () => {
-            const r = this.params.session.setSetting('largeFont', !s.largeFont);
-            if (!r.ok) this.failToast(r, '设置');
-            this.render();
-        });
-        y -= 86;
-        this.toggle(parent, y, '颜色辅助（形状/文字标识）', s.colorAssist, () => {
-            const r = this.params.session.setSetting('colorAssist', !s.colorAssist);
-            if (!r.ok) this.failToast(r, '设置');
-            this.render();
-        });
         y -= 100;
-        label(parent, '设备不支持震动时该项置灰；资质与套装始终以文字显示，颜色不是唯一反馈。',
+        label(parent, '设备不支持震动时该项置灰；减少动态效果会关掉飘字位移与镜头跟随动画。',
             20, Palette.dim, 0, y);
+        return y - 60;
+    }
+
+    /** 引导分区（M3-5 + §6）：查看引导进度，可重新开始。 */
+    private renderGuide(parent: import('./page').Node, y0: number): number {
+        const { session } = this.params;
+        const s = session.state.settings;
+        let y = y0;
+        this.toggle(parent, y, '允许重看新手引导', s.resettableGuide, () => {
+            const r = session.setSetting('resettableGuide', !s.resettableGuide);
+            if (!r.ok) this.failToast(r, '设置');
+            this.render();
+        });
+        y -= 86;
+        const progress = session.getGuideProgress();
+        rect(parent, 690, 84, Palette.panel, 0, y);
+        label(parent, `引导进度 ${progress.done}/${progress.total} 步`, 24, Palette.gold, -320, y + 18);
+        label(parent, progress.pending.length > 0
+            ? `还没触发：${progress.pending.join('、')}`
+            : '全部步骤都已触发。', 20, Palette.dim, -320, y - 18);
+        y -= 110;
+        const resetBtn = button(parent, '重新开始新手引导', 320, 52, 0, y, () => {
+            if (!s.resettableGuide) {
+                this.failToast({ ok: false, message: '「允许重看新手引导」已关闭' }, '重置引导');
+                return;
+            }
+            const r = session.resetGuide();
+            this.exportNotice = r.ok ? '已重置新手引导：下次进入对应页面会重新提示。' : `重置失败：${r.message}`;
+            this.render();
+        }, s.resettableGuide ? Palette.accent : Palette.dim, 22);
+        this.skinNode(resetBtn, s.resettableGuide ? 'btn-primary' : 'btn-normal');
+        y -= 76;
+        label(parent, '重置只清引导进度，不影响武将、装备、地图与试炼进度。', 20, Palette.dim, 0, y);
         return y - 60;
     }
 

@@ -14,7 +14,7 @@ import type { HeroState } from '../domain';
  * 没有这个按钮，玩家会在「治不起 → 不能出征 → 打不到草药」上死循环。
  */
 export class RecoverView extends SgPage {
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('伤兵恢复');
         const { session, config } = this.params;
         const state = session.state;
@@ -68,6 +68,10 @@ export class RecoverView extends SgPage {
         const affordable = herb >= injured;
         const heal = button(row, affordable ? '恢复' : '草药不足', 150, 50, 250, 0, () => {
             const r = this.params.session.recoverHero(hero.uid);
+            if (r.ok) {
+                // 新手引导「回城先治伤」：真的治好了才算学会。
+                this.params.session.ackGuide('recover');
+            }
             this.params.audio.sfx(r.ok ? 'heal' : 'click');
             if (!r.ok) { this.failToast(r, '恢复'); }
             this.render();

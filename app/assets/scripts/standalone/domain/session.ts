@@ -1,5 +1,5 @@
 import type { BattleSummary } from '../contract/battle';
-import type { CarriedBag, ResourceBag } from './config';
+import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle } from './battle-adapter';
 import { appendLog, serializeGridLog, serializeGridLogReport } from './gridlog';
@@ -25,6 +25,16 @@ import {
     validateStateReferences,
 } from './state';
 import { SaveUnrecoverableError, SaveWriteError } from './errors';
+import {
+    createGuideState,
+    GUIDE_STEPS,
+    guideStepForRoute,
+    isGuideDone,
+    markGuideDone,
+    pendingGuideSteps,
+} from './guide';
+import type { GuideState, GuideStep, GuideStepId } from './guide';
+import type { GuideContext } from './guide';
 import {
     buildProfessionPreview,
     professionIdOf,
@@ -98,6 +108,38 @@ function ok<T>(value: T): Result<T> {
 
 function fail<T>(code: string, message: string, missing?: Record<string, number>): Result<T> {
     return missing ? { ok: false, code, message, missing } : { ok: false, code, message };
+}
+
+/**
+ * 引导触发上下文（基线 §6）。
+ *
+ * <p>有些引导只在特定局面下才该出现：试炼塔提示要等主线通关，
+ * 超仓提示要等仓库真的满了，套装提示要等真的集到 3 件。
+ */
+function guideContextOf(state: GameState, config: DomainConfig): GuideContext {
+    const firstMap = config.maps.slice().sort((a, b) => a.order - b.order)[0];
+    const mainCleared = !!firstMap && !!state.maps[firstMap.id]?.firstCleared;
+    const towerUnlocked = isTowerUnlocked(state, config);
+    const capacities = resourceCapacities(state, config);
+    const warehouseOverflow = (Object.keys(capacities) as ResourceId[]).some(
+        (key) => (state.resources[key] ?? 0) > capacities[key]);
+    const armorSlots: import('./config').EquipmentSlot[] = ['armor', 'helmet', 'leggings', 'boots'];
+    let setPieces3 = false;
+    for (const hero of Object.values(state.heroes)) {
+        const counts: Record<string, number> = {};
+        for (const slot of armorSlots) {
+            const uid = hero.equipment[slot];
+            if (!uid) continue;
+            const item = state.items[uid];
+            if (!item) continue;
+            const row = config.equipment.find((e) => e.id === item.blueprintId);
+            if (!row?.setId) continue;
+            counts[row.setId] = (counts[row.setId] ?? 0) + 1;
+            if (counts[row.setId] >= 3) setPieces3 = true;
+        }
+        if (setPieces3) break;
+    }
+    return { mainCleared, towerUnlocked, warehouseOverflow, setPieces3 };
 }
 
 export function createSession(deps: SessionDeps): GameSession {
@@ -225,6 +267,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (Object.values(expected).indexOf(uid) >= 0) return '编队期望装备引用中';
             }
         }
+
         return null;
     }
 
@@ -1548,7 +1591,9 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
             const heroRow = config.heroes.find((h) => h.id === hero.heroId);
             // 合法技能 = 普攻 + 个人专属技 + 已解锁的职业分支主动技。
-            const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId, heroRow.manualSkillId] : []);
+            const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId] : []);
+            // 低起点开局的四个人没有专属技（总表 §1.4），不能把 null 当成合法技能 id。
+            if (heroRow && heroRow.manualSkillId) validSkillIds.add(heroRow.manualSkillId);
             for (const id of professionSkillIds(config, hero)) validSkillIds.add(id);
             for (const [skillId, tactic] of Object.entries(rules)) {
                 if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
@@ -1930,7 +1975,7 @@ export function createSession(deps: SessionDeps): GameSession {
         },
         setSetting(key, value) {
             const booleanKeys = ['bgm', 'sfx', 'damageNumbers', 'shake', 'reduceMotion', 'largeFont',
-                'colorAssist', 'pauseOnTarget', 'confirmNormalEnhance'];
+                'colorAssist', 'pauseOnTarget', 'confirmNormalEnhance', 'resettableGuide'];
             if (booleanKeys.indexOf(key) < 0 || typeof value !== 'boolean') return fail('INVALID_ARGUMENT', '设置项非法');
             if ((current.settings as unknown as Record<string, unknown>)[key] === value) return ok(value);
             const next = clone<GameState>(current);
@@ -1952,6 +1997,52 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             (next.settings as unknown as Record<string, unknown>)[key] = value;
             return committed(next, value);
+        },
+
+        /**
+         * 标记一条新手引导已完成（基线 §6）。
+         *
+         * <p>引导状态落档：玩家做过的事不会因为换设备又教一遍。
+         * 重复标记是幂等的，不重复落盘。
+         */
+        ackGuide(stepId: string) {
+            if (typeof stepId !== 'string' || !(stepId in GUIDE_STEPS)) {
+                return fail('INVALID_ARGUMENT', '引导步骤不存在');
+            }
+            const guide = current.guide ?? createGuideState();
+            if (isGuideDone(guide, stepId as GuideStepId)) {
+                return ok(guide);
+            }
+            const next = clone<GameState>(current);
+            next.guide = clone(guide);
+            markGuideDone(next.guide, stepId as GuideStepId);
+            return committed(next, next.guide);
+        },
+
+        /** 当前页要显示的引导步骤（没有则 null）。 */
+        getGuideStep(route: string): GuideStep | null {
+            return guideStepForRoute(current.guide, route, guideContextOf(current, config));
+        },
+
+        /**
+         * 重新开始新手引导（基线 §6）。
+         *
+         * <p>只清引导进度，不动任何养成内容；玩家在设置页「引导」分区主动触发。
+         */
+        resetGuide(): Result<GuideState> {
+            const next = clone<GameState>(current);
+            next.guide = createGuideState();
+            return committed(next, next.guide);
+        },
+
+        /** 引导进度：已完成步数、总数与还没做的步骤标题。 */
+        getGuideProgress(): { done: number; total: number; pending: string[] } {
+            const pending = pendingGuideSteps(current.guide);
+            return {
+                done: Object.keys(GUIDE_STEPS).length - pending.length,
+                total: Object.keys(GUIDE_STEPS).length,
+                pending: pending.map((id) => GUIDE_STEPS[id].title),
+            };
         },
 
         assignManorWorkers(allocations) {

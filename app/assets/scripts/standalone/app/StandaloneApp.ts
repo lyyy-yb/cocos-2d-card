@@ -132,6 +132,8 @@ export class StandaloneApp {
                 cache: route === ROUTE.expedition || route === ROUTE.city ? 'visible' : 'none',
                 build: (root) => {
                     const v = new cls();
+                    // 路由名写进页面：新手引导按页取步骤（基线 §6）。
+                    (v as unknown as { routeName: string }).routeName = route;
                     v.attachRoot(root);
                     return v;
                 },

@@ -1,82 +1,4147 @@
 [
-  {"id":"skill-h10002-basic","name":"蛇矛横扫","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-h10002-manual","name":"铁壁盾阵","manual":true,"energyCost":480,"cooldownTicks":360,"effects":[{"type":"shield","power":220,"durationTicks":180,"target":"allAllies"}]},
-  {"id":"skill-h10001-basic","name":"青龙偃月","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-h10001-manual","name":"拖刀斩·断阵","manual":true,"energyCost":600,"cooldownTicks":420,"effects":[{"type":"damage","power":1450,"target":"currentTarget"},{"type":"interruptCharge","bossOnly":true,"target":"currentTarget"}]},
-  {"id":"skill-h10022-basic","name":"穿云箭","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"lowestHpEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-h10022-manual","name":"定远连环射","manual":true,"energyCost":550,"cooldownTicks":360,"effects":[{"type":"damage","power":1800,"target":"backEnemy"}]},
-  {"id":"skill-h10011-basic","name":"仁德杖击","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":36,"effects":[{"type":"damage","power":650}]},
-  {"id":"skill-h10011-manual","name":"仁德普济","manual":true,"energyCost":500,"cooldownTicks":330,"effects":[{"type":"heal","power":1500,"target":"lowestHpAlly"},{"type":"heal","power":450,"target":"allAllies"}]},
-  {"id":"skill-h10003-basic","name":"龙胆枪","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"lowestHpEnemy","intervalTicks":26,"effects":[{"type":"damage","power":900}]},
-  {"id":"skill-h10003-manual","name":"七进七出","manual":true,"energyCost":520,"cooldownTicks":330,"effects":[{"type":"multiHit","power":600,"hits":3,"target":"lowestHpEnemy"},{"type":"energyRefund","value":220,"onKillOnly":true,"target":"self"}]},
-  {"id":"skill-h10004-basic","name":"羽扇轻击","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":30,"effects":[{"type":"damage","power":850}]},
-  {"id":"skill-h10004-manual","name":"八阵图","manual":true,"energyCost":620,"cooldownTicks":420,"effects":[{"type":"aoeDamage","power":900,"target":"allEnemies"},{"type":"defDown","value":120,"durationTicks":180,"target":"allEnemies"}]},
-  {"id":"skill-h10006-basic","name":"独目衔刀","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-h10006-manual","name":"拔矢啖睛","manual":true,"energyCost":500,"cooldownTicks":360,"effects":[{"type":"reflect","value":380,"durationTicks":180,"target":"self"},{"type":"shield","power":280,"durationTicks":180,"target":"self"}]},
-  {"id":"skill-h10014-basic","name":"长戟突刺","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":28,"effects":[{"type":"damage","power":1050}]},
-  {"id":"skill-h10014-manual","name":"威震逍遥津","manual":true,"energyCost":560,"cooldownTicks":360,"effects":[{"type":"damage","power":2000,"target":"currentTarget","when":{"kind":"targetHpAtLeast","permille":1000}},{"type":"damage","power":1200,"target":"currentTarget"}]},
-  {"id":"skill-h10005-basic","name":"倚天剑指","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":30,"effects":[{"type":"damage","power":900}]},
-  {"id":"skill-h10005-manual","name":"奉天子令","manual":true,"energyCost":560,"cooldownTicks":420,"effects":[{"type":"buff","stat":"atk","value":180,"durationTicks":240,"target":"allAllies"},{"type":"defDown","value":100,"durationTicks":180,"target":"frontEnemy"}]},
-  {"id":"skill-h10007-basic","name":"黑羽扇击","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":32,"effects":[{"type":"damage","power":850}]},
-  {"id":"skill-h10007-manual","name":"鹰视狼顾","manual":true,"energyCost":600,"cooldownTicks":420,"effects":[{"type":"delayDamage","power":1600,"delayTicks":45,"vsChargingBonus":500,"target":"currentTarget"}]},
-  {"id":"skill-h10027-basic","name":"双戟快斩","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":28,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-h10027-manual","name":"锦帆袭营","manual":true,"energyCost":520,"cooldownTicks":330,"effects":[{"type":"damage","power":1500,"target":"currentTarget"},{"type":"damage","power":1200,"target":"currentTarget","when":{"kind":"casterHpBelow","permille":500}}]},
-  {"id":"skill-h10031-basic","name":"琼花轻击","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"currentTarget","intervalTicks":36,"effects":[{"type":"damage","power":650}]},
-  {"id":"skill-h10031-manual","name":"江东水润","manual":true,"energyCost":500,"cooldownTicks":360,"effects":[{"type":"dispel","count":2,"target":"lowestHpAlly"},{"type":"hot","power":500,"durationTicks":240,"intervalTicks":60,"target":"allAllies"}]},
-  {"id":"skill-e0101-basic","name":"黄巾刀劈","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0102-basic","name":"黄巾短弓","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"lowestHpAlly","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0103-basic","name":"力士重锤","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":36,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0103-heavy","name":"开碑裂石","manual":false,"energyCost":0,"cooldownTicks":300,"auto":"autoCast","target":"frontEnemy","autoEnergyThreshold":400,"priority":10,"effects":[{"type":"damage","power":1750}]},
-  {"id":"skill-e0190-basic","name":"符水杖击","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}],"phaseTable":[{"index":1,"hpPermille":1000},{"index":2,"hpPermille":450,"label":"天公怒雷"}]},
-  {"id":"skill-e0190-charge","name":"太平道·呼风","manual":false,"energyCost":0,"cooldownTicks":420,"auto":"autoCast","target":"allEnemies","autoEnergyThreshold":500,"priority":20,"charge":{"ticks":60},"effects":[{"type":"aoeDamage","power":420,"target":"allEnemies"}]},
-  {"id":"skill-e0201-basic","name":"西凉弯刀","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0202-basic","name":"骑射急袭","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"lowestHpAlly","intervalTicks":26,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0203-basic","name":"铁甲枪刺","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":34,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0203-guard","name":"列阵固守","manual":false,"energyCost":0,"cooldownTicks":360,"auto":"autoCast","target":"self","autoEnergyThreshold":400,"priority":10,"effects":[{"type":"buff","stat":"def","value":120,"durationTicks":180,"target":"self"}]},
-  {"id":"skill-e0290-basic","name":"虎牢重斩","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":28,"effects":[{"type":"damage","power":1000}],"phaseTable":[{"index":1,"hpPermille":1000},{"index":2,"hpPermille":500,"label":"关外凶虎"}]},
-  {"id":"skill-e0290-mark","name":"点名·追魂斩","manual":false,"energyCost":0,"cooldownTicks":330,"auto":"autoCast","target":"lowestHpAlly","autoEnergyThreshold":500,"priority":20,"effects":[{"type":"delayDamage","power":1000,"delayTicks":60,"target":"lowestHpAlly"}]},
-  {"id":"skill-e0290-execute","name":"摧锋·处刑","manual":false,"energyCost":0,"cooldownTicks":360,"auto":"autoCast","target":"lowestHpAlly","autoEnergyThreshold":400,"priority":15,"phase":2,"effects":[{"type":"damage","power":1300,"target":"lowestHpAlly","when":{"kind":"targetHpBelow","permille":400}}]},
-  {"id":"skill-e0301-basic","name":"水寨刀盾","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":30,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0302-basic","name":"赤壁连弩","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"lowestHpAlly","intervalTicks":28,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0303-basic","name":"火油掷罐","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":32,"effects":[{"type":"damage","power":1000}]},
-  {"id":"skill-e0303-burn","name":"舟师纵火","manual":false,"energyCost":0,"cooldownTicks":360,"auto":"autoCast","target":"frontEnemy","autoEnergyThreshold":450,"priority":10,"effects":[{"type":"dot","power":400,"durationTicks":180,"intervalTicks":60,"target":"frontEnemy"}]},
-  {"id":"skill-e0390-basic","name":"都督剑指","manual":false,"energyCost":0,"cooldownTicks":0,"auto":"basicAttack","target":"frontEnemy","intervalTicks":28,"effects":[{"type":"damage","power":1000}],"phaseTable":[{"index":1,"hpPermille":1000},{"index":2,"hpPermille":700,"label":"连环火起"},{"index":3,"hpPermille":300,"label":"焚舟决胜"}]},
-  {"id":"skill-e0390-phase","name":"火烧连环·预警","manual":false,"energyCost":0,"cooldownTicks":360,"auto":"autoCast","target":"allEnemies","autoEnergyThreshold":500,"priority":20,"phase":2,"charge":{"ticks":30},"effects":[{"type":"aoeDamage","power":800,"target":"allEnemies"}]},
-  {"id":"skill-e0390-fire","name":"焚舟·烈焰","manual":false,"energyCost":0,"cooldownTicks":300,"auto":"autoCast","target":"allEnemies","autoEnergyThreshold":450,"priority":25,"phase":3,"charge":{"ticks":45},"effects":[{"type":"aoeDamage","power":2200,"target":"allEnemies"}]},
-  {"id":"skill-prof-hunter-1","name":"穿杨狙击","manual":true,"energyCost":600,"cooldownTicks":360,"target":"currentTarget","effects":[{"type":"damage","power":1800},{"type":"interruptCharge","bossOnly":true},{"type":"mark","durationTicks":300}]},
-  {"id":"skill-prof-hunter-2","name":"弱点洞察","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"focus","valuePerStack":45,"maxStacks":5,"durationTicks":240}]},
-  {"id":"skill-prof-hunter-3","name":"落日贯星","manual":true,"energyCost":820,"cooldownTicks":480,"target":"lowestHpEnemy","effects":[{"type":"damage","power":1600},{"type":"damage","power":900,"when":{"kind":"targetHpBelow","permille":300}},{"type":"energyRefund","value":300,"onKillOnly":true},{"type":"mark","durationTicks":300}]},
-  {"id":"skill-prof-crossbow-1","name":"弩箭齐发","manual":true,"energyCost":560,"cooldownTicks":330,"target":"allEnemies","effects":[{"type":"aoeDamage","power":700},{"type":"defDown","value":60,"durationTicks":180,"target":"allEnemies"}]},
-  {"id":"skill-prof-crossbow-2","name":"机括连射","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"damage","power":320,"chance":250}]},
-  {"id":"skill-prof-crossbow-3","name":"万箭归潮","manual":true,"energyCost":880,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"multiHit","power":420,"hits":3,"target":"allEnemies"},{"type":"defDown","value":100,"durationTicks":240,"target":"allEnemies"}]},
-  {"id":"skill-prof-ironwall-1","name":"铁壁援护","manual":true,"energyCost":540,"cooldownTicks":330,"target":"allAllies","effects":[{"type":"shield","power":180,"durationTicks":240,"target":"allAllies"},{"type":"heal","power":300,"target":"lowestHpAlly"},{"type":"taunt","durationTicks":180,"target":"self"}]},
-  {"id":"skill-prof-ironwall-2","name":"玄甲固守","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"buff","stat":"def","value":120,"durationTicks":600,"target":"self"}]},
-  {"id":"skill-prof-ironwall-3","name":"御林不动","manual":true,"energyCost":820,"cooldownTicks":480,"target":"allAllies","effects":[{"type":"shield","power":300,"durationTicks":240,"target":"allAllies"},{"type":"buff","stat":"def","value":150,"durationTicks":240,"target":"allAllies"},{"type":"buff","stat":"atk","value":80,"durationTicks":240,"target":"allAllies"}]},
-  {"id":"skill-prof-warrior-1","name":"反击挑衅","manual":true,"energyCost":500,"cooldownTicks":300,"target":"self","effects":[{"type":"taunt","durationTicks":240,"target":"self"},{"type":"reflect","value":300,"durationTicks":240,"target":"self"}]},
-  {"id":"skill-prof-warrior-2","name":"以守为攻","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"reflect","value":150,"durationTicks":600,"target":"self","powerFromDef":600}]},
-  {"id":"skill-prof-warrior-3","name":"陷阵崩岳","manual":true,"energyCost":840,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"aoeDamage","power":900},{"type":"defDown","value":120,"durationTicks":240,"target":"allEnemies"},{"type":"taunt","durationTicks":180,"target":"self"}]},
-  {"id":"skill-prof-medic-1","name":"春风化雨","manual":true,"energyCost":540,"cooldownTicks":330,"target":"allAllies","effects":[{"type":"heal","power":700,"target":"allAllies"},{"type":"hot","power":220,"durationTicks":240}]},
-  {"id":"skill-prof-medic-2","name":"仁心净化","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"heal","power":180,"target":"lowestHpAlly"},{"type":"dispel","count":1,"target":"lowestHpAlly"}]},
-  {"id":"skill-prof-medic-3","name":"济世回春","manual":true,"energyCost":860,"cooldownTicks":480,"target":"allAllies","effects":[{"type":"heal","power":1100,"target":"allAllies"},{"type":"shield","power":120,"durationTicks":240,"target":"allAllies"}]},
-  {"id":"skill-prof-taoshi-1","name":"蚀骨丹毒","manual":true,"energyCost":560,"cooldownTicks":330,"target":"allEnemies","effects":[{"type":"ailment","ailment":"poison","power":180,"durationTicks":240,"target":"allEnemies"},{"type":"ailment","ailment":"plague","value":200,"durationTicks":240,"target":"allEnemies"},{"type":"heal","power":320,"target":"lowestHpAlly"}]},
-  {"id":"skill-prof-taoshi-2","name":"丹毒蔓延","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"ailment","ailment":"poison","power":160,"durationTicks":180,"stack":"stack","when":{"kind":"targetHasAilment","ailment":"poison"}}]},
-  {"id":"skill-prof-taoshi-3","name":"地解丹劫","manual":true,"energyCost":900,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"detonate","ailment":"poison","powerPerStack":260,"target":"allEnemies"},{"type":"defDown","value":120,"durationTicks":240,"target":"allEnemies"},{"type":"ailment","ailment":"plague","value":250,"durationTicks":240,"target":"allEnemies"},{"type":"heal","power":450,"target":"lowestHpAlly"}]},
-  {"id":"skill-prof-spear-1","name":"破阵突刺","manual":true,"energyCost":540,"cooldownTicks":300,"target":"currentTarget","effects":[{"type":"damage","power":1500},{"type":"defDown","value":120,"durationTicks":240,"target":"currentTarget"},{"type":"interruptCharge","bossOnly":true}]},
-  {"id":"skill-prof-spear-2","name":"愈战愈勇","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"focus","valuePerStack":60,"maxStacks":5,"durationTicks":240}]},
-  {"id":"skill-prof-spear-3","name":"无双绝刺","manual":true,"energyCost":840,"cooldownTicks":480,"target":"currentTarget","effects":[{"type":"multiHit","power":700,"hits":4},{"type":"damage","power":600,"when":{"kind":"targetHpBelow","permille":250}}]},
-  {"id":"skill-prof-firespear-1","name":"横扫千军","manual":true,"energyCost":560,"cooldownTicks":300,"target":"frontEnemy","effects":[{"type":"damage","power":1100,"target":"frontEnemy"},{"type":"aoeDamage","power":450}]},
-  {"id":"skill-prof-firespear-2","name":"血战","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"buff","stat":"atk","value":200,"durationTicks":600,"target":"self","when":{"kind":"casterHpBelow","permille":500}},{"type":"lifesteal","value":250}]},
-  {"id":"skill-prof-firespear-3","name":"裂地崩击","manual":true,"energyCost":900,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"aoeDamage","power":1200},{"type":"delayAction","ticks":30,"target":"allEnemies"}]},
-  {"id":"skill-prof-junshi-1","name":"锦囊妙计","manual":true,"energyCost":560,"cooldownTicks":300,"target":"allAllies","effects":[{"type":"buff","stat":"atk","value":150,"durationTicks":300,"target":"allAllies"},{"type":"buff","stat":"spd","value":150,"durationTicks":300,"target":"allAllies"},{"type":"energyRefund","value":200,"target":"lowestHpAlly"}]},
-  {"id":"skill-prof-junshi-2","name":"神机算尽","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"cooldownReduce","value":30,"target":"self"}]},
-  {"id":"skill-prof-junshi-3","name":"八阵天锁","manual":true,"energyCost":900,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"aoeDamage","power":1000},{"type":"delayAction","ticks":30,"target":"allEnemies"}]},
-  {"id":"skill-prof-talisman-1","name":"烈焰符阵","manual":true,"energyCost":560,"cooldownTicks":330,"target":"allEnemies","effects":[{"type":"aoeDamage","power":650},{"type":"ailment","ailment":"burn","power":200,"durationTicks":240,"target":"allEnemies"}]},
-  {"id":"skill-prof-talisman-2","name":"火上添油","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"ailmentAmp","ailment":"burn","value":300,"durationTicks":300,"target":"allEnemies"}]},
-  {"id":"skill-prof-talisman-3","name":"焚天煮海","manual":true,"energyCost":900,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"aoeDamage","power":1100},{"type":"detonate","ailment":"burn","powerPerStack":300,"target":"allEnemies"}]},
-  {"id":"skill-prof-lightcav-1","name":"追风连刺","manual":true,"energyCost":540,"cooldownTicks":300,"target":"lowestHpEnemy","effects":[{"type":"multiHit","power":600,"hits":3},{"type":"damage","power":700,"target":"lowestHpEnemy","when":{"kind":"targetHpBelow","permille":350}}]},
-  {"id":"skill-prof-lightcav-2","name":"杀意回流","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"energyRefund","value":250,"onKillOnly":true},{"type":"cooldownReduce","value":30,"target":"self"}]},
-  {"id":"skill-prof-lightcav-3","name":"瞬影绝杀","manual":true,"energyCost":880,"cooldownTicks":540,"target":"currentTarget","effects":[{"type":"multiHit","power":650,"hits":4},{"type":"damage","power":800,"when":{"kind":"targetHpBelow","permille":250}},{"type":"energyRefund","value":250,"onKillOnly":true}]},
-  {"id":"skill-prof-heavycav-1","name":"骑袭群锋","manual":true,"energyCost":560,"cooldownTicks":330,"target":"randomEnemy","effects":[{"type":"multiHit","power":450,"hits":4}]},
-  {"id":"skill-prof-heavycav-2","name":"骑影迂回","manual":false,"energyCost":0,"cooldownTicks":0,"passive":true,"effects":[{"type":"buff","stat":"dodge","value":150,"durationTicks":600,"target":"self"}]},
-  {"id":"skill-prof-heavycav-3","name":"千骑踏阵","manual":true,"energyCost":900,"cooldownTicks":540,"target":"allEnemies","effects":[{"type":"multiHit","power":400,"hits":4,"target":"allEnemies"},{"type":"buff","stat":"dodge","value":200,"durationTicks":240,"target":"self"}]}
+  {
+    "id": "skill-h10002-basic",
+    "name": "蛇矛横扫",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-h10002-manual",
+    "name": "铁壁盾阵",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 360,
+    "effects": [
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10001-basic",
+    "name": "青龙偃月",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-h10001-manual",
+    "name": "拖刀斩·断阵",
+    "manual": true,
+    "energyCost": 600,
+    "cooldownTicks": 420,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1450,
+        "target": "currentTarget"
+      },
+      {
+        "type": "interruptCharge",
+        "bossOnly": true,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10022-basic",
+    "name": "穿云箭",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-h10022-manual",
+    "name": "定远连环射",
+    "manual": true,
+    "energyCost": 550,
+    "cooldownTicks": 360,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1800,
+        "target": "backEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10011-basic",
+    "name": "仁德杖击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 36,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 650
+      }
+    ]
+  },
+  {
+    "id": "skill-h10011-manual",
+    "name": "仁德普济",
+    "manual": true,
+    "energyCost": 500,
+    "cooldownTicks": 330,
+    "effects": [
+      {
+        "type": "heal",
+        "power": 1500,
+        "target": "lowestHpAlly"
+      },
+      {
+        "type": "heal",
+        "power": 450,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10003-basic",
+    "name": "龙胆枪",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpEnemy",
+    "intervalTicks": 26,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 900
+      }
+    ]
+  },
+  {
+    "id": "skill-h10003-manual",
+    "name": "七进七出",
+    "manual": true,
+    "energyCost": 520,
+    "cooldownTicks": 330,
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 600,
+        "hits": 3,
+        "target": "lowestHpEnemy"
+      },
+      {
+        "type": "energyRefund",
+        "value": 220,
+        "onKillOnly": true,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10004-basic",
+    "name": "羽扇轻击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 850
+      }
+    ]
+  },
+  {
+    "id": "skill-h10004-manual",
+    "name": "八阵图",
+    "manual": true,
+    "energyCost": 620,
+    "cooldownTicks": 420,
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 900,
+        "target": "allEnemies"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10006-basic",
+    "name": "独目衔刀",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-h10006-manual",
+    "name": "拔矢啖睛",
+    "manual": true,
+    "energyCost": 500,
+    "cooldownTicks": 360,
+    "effects": [
+      {
+        "type": "reflect",
+        "value": 380,
+        "durationTicks": 180,
+        "target": "self"
+      },
+      {
+        "type": "shield",
+        "power": 280,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10014-basic",
+    "name": "长戟突刺",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 28,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1050
+      }
+    ]
+  },
+  {
+    "id": "skill-h10014-manual",
+    "name": "威震逍遥津",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 360,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 2000,
+        "target": "currentTarget",
+        "when": {
+          "kind": "targetHpAtLeast",
+          "permille": 1000
+        }
+      },
+      {
+        "type": "damage",
+        "power": 1200,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10005-basic",
+    "name": "倚天剑指",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 900
+      }
+    ]
+  },
+  {
+    "id": "skill-h10005-manual",
+    "name": "奉天子令",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 420,
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 240,
+        "target": "allAllies"
+      },
+      {
+        "type": "defDown",
+        "value": 100,
+        "durationTicks": 180,
+        "target": "frontEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10007-basic",
+    "name": "黑羽扇击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 32,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 850
+      }
+    ]
+  },
+  {
+    "id": "skill-h10007-manual",
+    "name": "鹰视狼顾",
+    "manual": true,
+    "energyCost": 600,
+    "cooldownTicks": 420,
+    "effects": [
+      {
+        "type": "delayDamage",
+        "power": 1600,
+        "delayTicks": 45,
+        "vsChargingBonus": 500,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-h10027-basic",
+    "name": "双戟快斩",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 28,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-h10027-manual",
+    "name": "锦帆袭营",
+    "manual": true,
+    "energyCost": 520,
+    "cooldownTicks": 330,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "damage",
+        "power": 1200,
+        "target": "currentTarget",
+        "when": {
+          "kind": "casterHpBelow",
+          "permille": 500
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill-h10031-basic",
+    "name": "琼花轻击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 36,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 650
+      }
+    ]
+  },
+  {
+    "id": "skill-h10031-manual",
+    "name": "江东水润",
+    "manual": true,
+    "energyCost": 500,
+    "cooldownTicks": 360,
+    "effects": [
+      {
+        "type": "dispel",
+        "count": 2,
+        "target": "lowestHpAlly"
+      },
+      {
+        "type": "hot",
+        "power": 500,
+        "durationTicks": 240,
+        "intervalTicks": 60,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0101-basic",
+    "name": "黄巾刀劈",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0102-basic",
+    "name": "黄巾短弓",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpAlly",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0103-basic",
+    "name": "力士重锤",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 36,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0103-heavy",
+    "name": "开碑裂石",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 300,
+    "auto": "autoCast",
+    "target": "frontEnemy",
+    "autoEnergyThreshold": 400,
+    "priority": 10,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1750
+      }
+    ]
+  },
+  {
+    "id": "skill-e0190-basic",
+    "name": "符水杖击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 450,
+        "label": "天公怒雷"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0190-charge",
+    "name": "太平道·呼风",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0201-basic",
+    "name": "西凉弯刀",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0202-basic",
+    "name": "骑射急袭",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpAlly",
+    "intervalTicks": 26,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0203-basic",
+    "name": "铁甲枪刺",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 34,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0203-guard",
+    "name": "列阵固守",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "self",
+    "autoEnergyThreshold": 400,
+    "priority": 10,
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0290-basic",
+    "name": "虎牢重斩",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 28,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 500,
+        "label": "关外凶虎"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0290-mark",
+    "name": "点名·追魂斩",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 330,
+    "auto": "autoCast",
+    "target": "lowestHpAlly",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "effects": [
+      {
+        "type": "delayDamage",
+        "power": 1000,
+        "delayTicks": 60,
+        "target": "lowestHpAlly"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0290-execute",
+    "name": "摧锋·处刑",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "lowestHpAlly",
+    "autoEnergyThreshold": 400,
+    "priority": 15,
+    "phase": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1300,
+        "target": "lowestHpAlly",
+        "when": {
+          "kind": "targetHpBelow",
+          "permille": 400
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill-e0301-basic",
+    "name": "水寨刀盾",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0302-basic",
+    "name": "赤壁连弩",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpAlly",
+    "intervalTicks": 28,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0303-basic",
+    "name": "火油掷罐",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 32,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0303-burn",
+    "name": "舟师纵火",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "frontEnemy",
+    "autoEnergyThreshold": 450,
+    "priority": 10,
+    "effects": [
+      {
+        "type": "dot",
+        "power": 400,
+        "durationTicks": 180,
+        "intervalTicks": 60,
+        "target": "frontEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0390-basic",
+    "name": "都督剑指",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 28,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 700,
+        "label": "连环火起"
+      },
+      {
+        "index": 3,
+        "hpPermille": 300,
+        "label": "焚舟决胜"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0390-phase",
+    "name": "火烧连环·预警",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0390-fire",
+    "name": "焚舟·烈焰",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 300,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 450,
+    "priority": 25,
+    "phase": 3,
+    "charge": {
+      "ticks": 45
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 2200,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-hunter-1",
+    "name": "穿杨狙击",
+    "manual": true,
+    "energyCost": 600,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1800
+      },
+      {
+        "type": "interruptCharge",
+        "bossOnly": true
+      },
+      {
+        "type": "mark",
+        "durationTicks": 300
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-hunter-2",
+    "name": "弱点洞察",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "focus",
+        "valuePerStack": 45,
+        "maxStacks": 5,
+        "durationTicks": 240
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-hunter-3",
+    "name": "落日贯星",
+    "manual": true,
+    "energyCost": 820,
+    "cooldownTicks": 480,
+    "target": "lowestHpEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1600
+      },
+      {
+        "type": "damage",
+        "power": 900,
+        "when": {
+          "kind": "targetHpBelow",
+          "permille": 300
+        }
+      },
+      {
+        "type": "energyRefund",
+        "value": 300,
+        "onKillOnly": true
+      },
+      {
+        "type": "mark",
+        "durationTicks": 300
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-crossbow-1",
+    "name": "弩箭齐发",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 330,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 700
+      },
+      {
+        "type": "defDown",
+        "value": 60,
+        "durationTicks": 180,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-crossbow-2",
+    "name": "机括连射",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 320,
+        "chance": 250
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-crossbow-3",
+    "name": "万箭归潮",
+    "manual": true,
+    "energyCost": 880,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 420,
+        "hits": 3,
+        "target": "allEnemies"
+      },
+      {
+        "type": "defDown",
+        "value": 100,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-ironwall-1",
+    "name": "铁壁援护",
+    "manual": true,
+    "energyCost": 540,
+    "cooldownTicks": 330,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 180,
+        "durationTicks": 240,
+        "target": "allAllies"
+      },
+      {
+        "type": "heal",
+        "power": 300,
+        "target": "lowestHpAlly"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-ironwall-2",
+    "name": "玄甲固守",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 120,
+        "durationTicks": 600,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-ironwall-3",
+    "name": "御林不动",
+    "manual": true,
+    "energyCost": 820,
+    "cooldownTicks": 480,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 300,
+        "durationTicks": 240,
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 150,
+        "durationTicks": 240,
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 80,
+        "durationTicks": 240,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-warrior-1",
+    "name": "反击挑衅",
+    "manual": true,
+    "energyCost": 500,
+    "cooldownTicks": 300,
+    "target": "self",
+    "effects": [
+      {
+        "type": "taunt",
+        "durationTicks": 240,
+        "target": "self"
+      },
+      {
+        "type": "reflect",
+        "value": 300,
+        "durationTicks": 240,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-warrior-2",
+    "name": "以守为攻",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "reflect",
+        "value": 150,
+        "durationTicks": 600,
+        "target": "self",
+        "powerFromDef": 600
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-warrior-3",
+    "name": "陷阵崩岳",
+    "manual": true,
+    "energyCost": 840,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 900
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-medic-1",
+    "name": "春风化雨",
+    "manual": true,
+    "energyCost": 540,
+    "cooldownTicks": 330,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 700,
+        "target": "allAllies"
+      },
+      {
+        "type": "hot",
+        "power": 220,
+        "durationTicks": 240
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-medic-2",
+    "name": "仁心净化",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "heal",
+        "power": 180,
+        "target": "lowestHpAlly"
+      },
+      {
+        "type": "dispel",
+        "count": 1,
+        "target": "lowestHpAlly"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-medic-3",
+    "name": "济世回春",
+    "manual": true,
+    "energyCost": 860,
+    "cooldownTicks": 480,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 1100,
+        "target": "allAllies"
+      },
+      {
+        "type": "shield",
+        "power": 120,
+        "durationTicks": 240,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-taoshi-1",
+    "name": "蚀骨丹毒",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 330,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "ailment",
+        "ailment": "poison",
+        "power": 180,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      },
+      {
+        "type": "ailment",
+        "ailment": "plague",
+        "value": 200,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      },
+      {
+        "type": "heal",
+        "power": 320,
+        "target": "lowestHpAlly"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-taoshi-2",
+    "name": "丹毒蔓延",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "ailment",
+        "ailment": "poison",
+        "power": 160,
+        "durationTicks": 180,
+        "stack": "stack",
+        "when": {
+          "kind": "targetHasAilment",
+          "ailment": "poison"
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-taoshi-3",
+    "name": "地解丹劫",
+    "manual": true,
+    "energyCost": 900,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "detonate",
+        "ailment": "poison",
+        "powerPerStack": 260,
+        "target": "allEnemies"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      },
+      {
+        "type": "ailment",
+        "ailment": "plague",
+        "value": 250,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      },
+      {
+        "type": "heal",
+        "power": 450,
+        "target": "lowestHpAlly"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-spear-1",
+    "name": "破阵突刺",
+    "manual": true,
+    "energyCost": 540,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 240,
+        "target": "currentTarget"
+      },
+      {
+        "type": "interruptCharge",
+        "bossOnly": true
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-spear-2",
+    "name": "愈战愈勇",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "focus",
+        "valuePerStack": 60,
+        "maxStacks": 5,
+        "durationTicks": 240
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-spear-3",
+    "name": "无双绝刺",
+    "manual": true,
+    "energyCost": 840,
+    "cooldownTicks": 480,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 700,
+        "hits": 4
+      },
+      {
+        "type": "damage",
+        "power": 600,
+        "when": {
+          "kind": "targetHpBelow",
+          "permille": 250
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-firespear-1",
+    "name": "横扫千军",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 300,
+    "target": "frontEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1100,
+        "target": "frontEnemy"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 450
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-firespear-2",
+    "name": "血战",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 200,
+        "durationTicks": 600,
+        "target": "self",
+        "when": {
+          "kind": "casterHpBelow",
+          "permille": 500
+        }
+      },
+      {
+        "type": "lifesteal",
+        "value": 250
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-firespear-3",
+    "name": "裂地崩击",
+    "manual": true,
+    "energyCost": 900,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1200
+      },
+      {
+        "type": "delayAction",
+        "ticks": 30,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-junshi-1",
+    "name": "锦囊妙计",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 150,
+        "durationTicks": 300,
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "spd",
+        "value": 150,
+        "durationTicks": 300,
+        "target": "allAllies"
+      },
+      {
+        "type": "energyRefund",
+        "value": 200,
+        "target": "lowestHpAlly"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-junshi-2",
+    "name": "神机算尽",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "cooldownReduce",
+        "value": 30,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-junshi-3",
+    "name": "八阵天锁",
+    "manual": true,
+    "energyCost": 900,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1000
+      },
+      {
+        "type": "delayAction",
+        "ticks": 30,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-talisman-1",
+    "name": "烈焰符阵",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 330,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 650
+      },
+      {
+        "type": "ailment",
+        "ailment": "burn",
+        "power": 200,
+        "durationTicks": 240,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-talisman-2",
+    "name": "火上添油",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "ailmentAmp",
+        "ailment": "burn",
+        "value": 300,
+        "durationTicks": 300,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-talisman-3",
+    "name": "焚天煮海",
+    "manual": true,
+    "energyCost": 900,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1100
+      },
+      {
+        "type": "detonate",
+        "ailment": "burn",
+        "powerPerStack": 300,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-lightcav-1",
+    "name": "追风连刺",
+    "manual": true,
+    "energyCost": 540,
+    "cooldownTicks": 300,
+    "target": "lowestHpEnemy",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 600,
+        "hits": 3
+      },
+      {
+        "type": "damage",
+        "power": 700,
+        "target": "lowestHpEnemy",
+        "when": {
+          "kind": "targetHpBelow",
+          "permille": 350
+        }
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-lightcav-2",
+    "name": "杀意回流",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "energyRefund",
+        "value": 250,
+        "onKillOnly": true
+      },
+      {
+        "type": "cooldownReduce",
+        "value": 30,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-lightcav-3",
+    "name": "瞬影绝杀",
+    "manual": true,
+    "energyCost": 880,
+    "cooldownTicks": 540,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 650,
+        "hits": 4
+      },
+      {
+        "type": "damage",
+        "power": 800,
+        "when": {
+          "kind": "targetHpBelow",
+          "permille": 250
+        }
+      },
+      {
+        "type": "energyRefund",
+        "value": 250,
+        "onKillOnly": true
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-heavycav-1",
+    "name": "骑袭群锋",
+    "manual": true,
+    "energyCost": 560,
+    "cooldownTicks": 330,
+    "target": "randomEnemy",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 450,
+        "hits": 4
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-heavycav-2",
+    "name": "骑影迂回",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "passive": true,
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 600,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-prof-heavycav-3",
+    "name": "千骑踏阵",
+    "manual": true,
+    "energyCost": 900,
+    "cooldownTicks": 540,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 400,
+        "hits": 4,
+        "target": "allEnemies"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 200,
+        "durationTicks": 240,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0401-basic",
+    "name": "洛阳守军·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0402-basic",
+    "name": "洛阳弓手·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0403-basic",
+    "name": "西凉铁骑·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0490-basic",
+    "name": "董卓·本色",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 600
+      },
+      {
+        "index": 3,
+        "hpPermille": 300
+      }
+    ]
+  },
+  {
+    "id": "skill-e0490-charge",
+    "name": "董卓·蓄势",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0490-phase",
+    "name": "董卓·变阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0501-basic",
+    "name": "袁军步卒·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0502-basic",
+    "name": "袁军弩手·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0503-basic",
+    "name": "粮道护卫·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0590-basic",
+    "name": "袁绍·本色",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 400
+      }
+    ]
+  },
+  {
+    "id": "skill-e0590-charge",
+    "name": "袁绍·蓄势",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0590-phase",
+    "name": "袁绍·变阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0601-basic",
+    "name": "荆州守军·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0602-basic",
+    "name": "八阵步卒·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0603-basic",
+    "name": "幻术师·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0690-basic",
+    "name": "诸葛亮·本色",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 500
+      }
+    ]
+  },
+  {
+    "id": "skill-e0690-phase",
+    "name": "诸葛亮·变阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0701-basic",
+    "name": "南中蛮兵·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0702-basic",
+    "name": "毒瘴猎手·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0703-basic",
+    "name": "蛮王护卫·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0790-basic",
+    "name": "孟获·本色",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 500
+      }
+    ]
+  },
+  {
+    "id": "skill-e0790-phase",
+    "name": "孟获·变阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0801-basic",
+    "name": "魏军锐士·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0802-basic",
+    "name": "星台术士·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0803-basic",
+    "name": "五丈原亲卫·突进",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-basic",
+    "name": "司马懿·本色",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 600
+      },
+      {
+        "index": 3,
+        "hpPermille": 300
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-charge",
+    "name": "司马懿·蓄势",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-phase",
+    "name": "司马懿·变阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 800,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-guard",
+    "name": "固守反击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 900
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H003",
+    "name": "白毦卫主",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-warrior",
+    "name": "长驱突刺",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H009",
+    "name": "子午奇袭",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "spd",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-h10091",
+    "name": "忠义斩",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 160,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H011",
+    "name": "小将破军",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1008,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 441,
+        "target": "allEnemies"
+      },
+      {
+        "type": "interruptCharge",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-h10092",
+    "name": "西凉突击",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-h10022",
+    "name": "百步穿杨",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "interruptCharge",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-archer",
+    "name": "穿云一箭",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 950
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-strategist",
+    "name": "策算一击",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "currentTarget",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 920
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H020",
+    "name": "连环计",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1104,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 483,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H021",
+    "name": "走马荐贤",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H022",
+    "name": "白眉良策",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H024",
+    "name": "文衡安民",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-ranger",
+    "name": "疾驰连斩",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "lowestHpEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 880
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H026",
+    "name": "继志北伐",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 759,
+        "hits": 3,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 260,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H027",
+    "name": "承志连袭",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 693,
+        "hits": 3,
+        "target": "currentTarget"
+      },
+      {
+        "type": "energyRefund",
+        "value": 200,
+        "onKillOnly": true,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H029",
+    "name": "镇远破袭",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-basic-healer",
+    "name": "符水拂拭",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 700
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H032",
+    "name": "睚眦必报",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H033",
+    "name": "机关援护",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      },
+      {
+        "type": "hot",
+        "power": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H037",
+    "name": "固若金汤",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H039",
+    "name": "古之恶来",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H040",
+    "name": "裸衣酣战",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H041",
+    "name": "毅重严整",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H044",
+    "name": "长驱直入",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1008,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 441,
+        "target": "allEnemies"
+      },
+      {
+        "type": "interruptCharge",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H045",
+    "name": "抬棺决死",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H046",
+    "name": "巧变破军",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1104,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 483,
+        "target": "allEnemies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 260,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H049",
+    "name": "疾行奔袭",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H050",
+    "name": "千里突袭",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H051",
+    "name": "督军箭令",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H056",
+    "name": "王佐之才",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H057",
+    "name": "谋主奇策",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H058",
+    "name": "十胜十败",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "mark",
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H059",
+    "name": "泰山伏击",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 882,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H060",
+    "name": "乱武",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 966,
+        "target": "allEnemies"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H065",
+    "name": "陈仓坚守",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H067",
+    "name": "洛神赋",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      },
+      {
+        "type": "hot",
+        "power": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H073",
+    "name": "苦肉焚舟",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H074",
+    "name": "不屈战躯",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H075",
+    "name": "江夏镇军",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H076",
+    "name": "胆守丹阳",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 160,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H078",
+    "name": "雪中奋短兵",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H079",
+    "name": "江东猛虎",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1200,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 525,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-h10027",
+    "name": "锦帆袭营",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H082",
+    "name": "擒龙锁击",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H083",
+    "name": "疑城拒敌",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H085",
+    "name": "神亭酣战",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1104,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 483,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H087",
+    "name": "九江连射",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H091",
+    "name": "火烧赤壁",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H092",
+    "name": "火烧连营",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H093",
+    "name": "榻上对策",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H094",
+    "name": "白衣渡江",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H095",
+    "name": "直谏定策",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H097",
+    "name": "小霸王",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "self",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 825,
+        "hits": 3,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H098",
+    "name": "国士烈战",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 759,
+        "hits": 3,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H106",
+    "name": "安国宁家",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H107",
+    "name": "弓腰驰援",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 520,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H109",
+    "name": "陷阵之志",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H110",
+    "name": "酒池肉林",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H115",
+    "name": "天下无双",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H116",
+    "name": "汜水扬威",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1008,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 441,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H117",
+    "name": "白马斩将",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H118",
+    "name": "延津怒击",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1104,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 483,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H119",
+    "name": "西凉铁骑",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H121",
+    "name": "落凤伏射",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "interruptCharge",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H123",
+    "name": "先登破弩",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H127",
+    "name": "雷公助我",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      },
+      {
+        "type": "interruptCharge",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H128",
+    "name": "智迟",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H129",
+    "name": "鸩杀",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 520,
+        "target": "self"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H130",
+    "name": "刚直谋略",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H131",
+    "name": "监军固守",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H133",
+    "name": "闭月离间",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H134",
+    "name": "北地枪王",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H136",
+    "name": "飞刀烈焰",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H139",
+    "name": "青囊济世",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      },
+      {
+        "type": "hot",
+        "power": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H142",
+    "name": "伤寒杂病论",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 520,
+        "target": "self"
+      },
+      {
+        "type": "hot",
+        "power": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H144",
+    "name": "太平清领",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      },
+      {
+        "type": "heal",
+        "power": 520,
+        "target": "self"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H145",
+    "name": "景王镇军",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H146",
+    "name": "以德服人",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H147",
+    "name": "三陈平吴",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "self",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H151",
+    "name": "单骑退雄兵",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "self",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 825,
+        "hits": 3,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "dodge",
+        "value": 150,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H152",
+    "name": "偷渡阴平",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H153",
+    "name": "玄伯镇军",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1104,
+        "target": "currentTarget"
+      },
+      {
+        "type": "aoeDamage",
+        "power": 483,
+        "target": "allEnemies"
+      },
+      {
+        "type": "shield",
+        "power": 220,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H154",
+    "name": "方策精坚",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H157",
+    "name": "东武锐射",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H162",
+    "name": "仲权归汉",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "backEnemy",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "defDown",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H164",
+    "name": "路人皆知",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1380,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H165",
+    "name": "自立西南",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1050,
+        "target": "allEnemies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 260,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H166",
+    "name": "鲁公刑令",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 882,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H167",
+    "name": "觐武奇策",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H169",
+    "name": "京陵游龙",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 693,
+        "hits": 3,
+        "target": "currentTarget"
+      },
+      {
+        "type": "energyRefund",
+        "value": 200,
+        "onKillOnly": true,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H170",
+    "name": "除三害",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 693,
+        "hits": 3,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H173",
+    "name": "平凉磁阵",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 882,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H175",
+    "name": "宣穆镇内",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allEnemies",
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 966,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 260,
+        "durationTicks": 180,
+        "target": "currentTarget"
+      },
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H176",
+    "name": "文明辅政",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1500,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 180,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-sig-H177",
+    "name": "景献慈训",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1260,
+        "target": "currentTarget"
+      },
+      {
+        "type": "heal",
+        "power": 420,
+        "target": "allAllies"
+      }
+    ]
+  }
 ]

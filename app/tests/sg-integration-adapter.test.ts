@@ -11,31 +11,34 @@ import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { createSession } from '../assets/scripts/standalone/domain/session';
 import type { DomainConfig } from '../assets/scripts/standalone/domain/config';
 import type { StatePersistence } from '../assets/scripts/standalone/contract/persistence';
-import { asLinearExpedition, config, expectOk, newWorld, playBattle } from './sg-testkit';
+import { asLinearExpedition, config, expectOk, newWorld, playBattle, reopen } from './sg-testkit';
 
-/** 把远征推进到指定节点，返回开战输入（前面的节点照常打完、事件选免费选项）。 */
+/**
+ * 把远征直接放到指定节点并返回开战输入。
+ *
+ * <p>开局是低起点四人（总表 §1.4：周仓/廖化/王平/吴普，全三流、无专属技）。
+ * 本文件要验证的是技能装配（阶段表、蓄力、深拷贝），不是成长节奏；
+ * 直接跳节点可以避免前置战斗的胜率影响结论。
+ */
 function battleAt(mapId: string, nodeId: string) {
     const world = newWorld({ unlockAllMaps: true });
     expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
     asLinearExpedition(world);
-    for (let guard = 0; guard < 10; guard += 1) {
-        const adv = expectOk(world.session.advanceNode(), `推进 ${mapId}`);
-        if (adv.settlementKey) {
-            const init = world.session.nodeBattle()!;
-            if (adv.nodeId === nodeId) return init;
-            const played = playBattle(init, 'manual');
-            expectOk(world.session.settleBattle(adv.settlementKey, played.summary, played.timeline), '结算');
-            continue;
-        }
-        if (adv.eventId) {
-            const event = config.events.find((e) => e.id === adv.eventId)!;
-            const option = event.options.find((o) => Object.keys(o.cost).length === 0) ?? event.options[0];
-            expectOk(world.session.chooseEventOption(option.id), '事件');
-        } else if (adv.completed) {
-            continue;
-        } else break;
+    const map = config.maps.find((m) => m.id === mapId)!;
+    const index = map.nodes.findIndex((n) => n.id === nodeId);
+    if (index < 0) {
+        throw new Error(`${mapId} 没有节点 ${nodeId}`);
     }
-    throw new Error(`没走到 ${mapId}/${nodeId}`);
+    const key = 'sgcity.save.main';
+    const envelope = JSON.parse(world.storage.get(key)!);
+    envelope.state.expedition.nextNodeIndex = index;
+    world.storage.set(key, JSON.stringify(envelope));
+    world.session = reopen(world);
+    const adv = expectOk(world.session.advanceNode(), `推进 ${mapId}`);
+    if (!adv.settlementKey) {
+        throw new Error(`${nodeId} 不是战斗节点`);
+    }
+    return world.session.nodeBattle()!;
 }
 
 describe('集成 · 技能装配把整份技能交给引擎', () => {
@@ -57,12 +60,17 @@ describe('集成 · 技能装配把整份技能交给引擎', () => {
 
     it('六条职业线的普攻目标规则按表生效', () => {
         const init = battleAt('map-01', 'n01');
-        const byName = new Map(init.allies.map((u) => [u.name, u]));
-        // 表里：护卫 frontEnemy、猛将 currentTarget、弓手 lowestHpEnemy、医者 currentTarget
-        expect(byName.get('张飞')!.skills[0].target).toBe('frontEnemy');
-        expect(byName.get('关羽')!.skills[0].target).toBe('currentTarget');
-        expect(byName.get('黄忠')!.skills[0].target).toBe('lowestHpEnemy');
-        expect(byName.get('刘备')!.skills[0].target).toBe('currentTarget');
+        const byId = new Map(init.allies.map((u) => [u.uid, u]));
+        // 低起点开局四人：从配置行取普攻目标，装配必须整份照抄，不在这里复述规则。
+        for (const id of config.balance.initialHeroIds) {
+            const hero = config.heroes.find((h) => h.id === id)!;
+            const unit = byId.get(`hero:${id}`);
+            if (!unit) {
+                continue;
+            }
+            const row = config.skills.find((s) => s.id === hero.basicSkillId)!;
+            expect(unit.skills[0].target, `${hero.name} 的普攻目标`).toBe(row.target);
+        }
         for (const unit of init.allies) expect(unit.skills[0].auto).toBe('basicAttack');
     });
 

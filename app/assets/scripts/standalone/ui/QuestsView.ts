@@ -11,7 +11,7 @@ export class QuestsView extends SgPage {
     private category: (typeof CATEGORIES)[number] = 'hero';
     private notice = '';
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('任务与图鉴');
         const quest = button(content, '任务', 200, 50, -110, PAGE_TOP + 10, () => {
             this.group = 'quest'; this.render();

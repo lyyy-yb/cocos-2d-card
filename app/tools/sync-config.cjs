@@ -15,6 +15,14 @@ if (!fs.existsSync(src)) {
 fs.mkdirSync(dst, { recursive: true });
 const files = fs.readdirSync(src).filter((f) => f.endsWith('.json')).sort();
 for (const f of files) {
+    if (f === 'towerFloor.json') {
+        // 1500 层塔数据较大，进 config 分包而不是主包 resources。
+        continue;
+    }
     fs.copyFileSync(path.join(src, f), path.join(dst, f));
 }
-console.log(`已同步 ${files.length} 个 sgcity 配置文件到 ${dst}`);
+
+const bundleDst = path.resolve(__dirname, '../assets/bundles/config/sgcity');
+fs.mkdirSync(bundleDst, { recursive: true });
+fs.copyFileSync(path.join(src, 'towerFloor.json'), path.join(bundleDst, 'towerFloor.json'));
+console.log(`已同步 ${files.length - 1} 个小配置文件到 ${dst}，towerFloor.json 到 config 分包`);

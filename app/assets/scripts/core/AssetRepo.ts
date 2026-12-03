@@ -31,6 +31,8 @@ export class AssetRepo {
     private frames = new Map<string, Promise<SpriteFrame | null>>();
     private manifest: AssetManifest | null = null;
     private manifestPromise: Promise<AssetManifest | null> | null = null;
+    /** 远程图床根地址：只放图片，缩小微信包；失败一律回落本地资源。 */
+    private static readonly REMOTE_ASSET_ROOT = 'http://8.145.55.171';
 
     /** config bundle 的 `asset-manifest` JsonAsset 可选加载；没有就按约定路径。 */
     async loadManifest(): Promise<AssetManifest | null> {
@@ -55,13 +57,20 @@ export class AssetRepo {
         return this.manifest;
     }
 
-    private bundle(name: AssetBundleName): Promise<AssetManager.Bundle> {
+    /**
+     * 取 bundle。
+     *
+     * <p>名字用 string 而不是引擎的 AssetBundleName 联合：项目自己的 bundle
+     * （config / role / skill / ui…）是编辑器按 assets/bundles 生成的，
+     * 引擎声明里的联合只认内置 bundle，写死会编译不过。
+     */
+    private bundle(name: string): Promise<AssetManager.Bundle> {
         const found = this.bundles.get(name);
         if (found) {
             return Promise.resolve(found);
         }
         return new Promise((resolve, reject) => {
-            assetManager.loadBundle(name, (err, b) => {
+            assetManager.loadBundle(name as AssetBundleName, (err, b) => {
                 if (err || !b) {
                     reject(err ?? new Error(`bundle ${name} 缺失`));
                 } else {
@@ -73,7 +82,7 @@ export class AssetRepo {
     }
 
     /** 主路径失败自动落 fallback；两层都失败给 null。 */
-    private resolveFrame(bundleName: AssetBundleName, res: ResolvedAsset): Promise<SpriteFrame | null> {
+    private resolveFrame(bundleName: string, res: ResolvedAsset): Promise<SpriteFrame | null> {
         const key = `${bundleName}:${res.path}`;
         const cached = this.frames.get(key);
         if (cached) {
@@ -92,7 +101,7 @@ export class AssetRepo {
         return p;
     }
 
-    private loadFrame(bundleName: AssetBundleName, path: string): Promise<SpriteFrame> {
+    private loadFrame(bundleName: string, path: string): Promise<SpriteFrame> {
         console.log('[AssetRepo] loadFrame 开始', bundleName, path);
         return this.bundle(bundleName).then((b) => new Promise<SpriteFrame>((resolve, reject) => {
             console.log('[AssetRepo] bundle 就绪，调用 load', bundleName, path);
@@ -118,7 +127,27 @@ export class AssetRepo {
 
     /** 武将头像（卡列表/招募/阵容用）。怪物没有卡面头像，会落到 fallback 图。 */
     roleIconFrame(artId: string | number): Promise<SpriteFrame | null> {
-        return this.loadManifest().then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon')));
+        const key = `remote-role:${artId}:icon`;
+        const cached = this.frames.get(key);
+        if (cached) {
+            return cached;
+        }
+        const url = `${AssetRepo.REMOTE_ASSET_ROOT}/${artId}/icon.webp`;
+        const remote = new Promise<SpriteFrame | null>((resolve) => {
+            assetManager.loadRemote<Texture2D>(url, { ext: '.webp' }, (err, tex) => {
+                if (err || !tex) {
+                    resolve(null);
+                    return;
+                }
+                const sf = new SpriteFrame();
+                sf.texture = tex;
+                resolve(sf);
+            });
+        });
+        const p = remote.then((frame) => frame ?? this.loadManifest()
+            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon'))));
+        this.frames.set(key, p);
+        return p;
     }
 
     /** 武将卡面（酒馆/编队/详情页的大图）。 */

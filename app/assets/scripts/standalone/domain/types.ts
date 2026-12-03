@@ -1,6 +1,7 @@
 import type { BattleInit, BattleSummary, BattleEngine, TimedCommand } from '../contract/battle';
 import type { StatePersistence } from '../contract/persistence';
 import type { CarriedBag, DomainConfig, EquipmentSlot, ResourceBag, ResourceId } from './config';
+import type { GuideState } from './guide';
 
 export type Result<T> = { ok: true; value: T } | {
     ok: false;
@@ -296,6 +297,8 @@ export interface GameState {
     /** 本地验收记录（sg4c-7），封顶 maxGridLog 条；只存本地，不接外部服务。 */
     gridLog?: GridLogEntry[];
     settings: SettingsState;
+    /** 新手引导进度（基线 §6）。旧档缺失时由对账补齐，不影响已有进度。 */
+    guide?: GuideState;
 
     // ---- v4 新增（迁移与初始状态都会补齐） ----
     /** 三套编队方案，id 固定为 squad-1 / squad-2 / squad-3。 */
@@ -686,8 +689,16 @@ export interface GameSession {
     /** 套装：四件防具槽组成，按实际穿戴累计 2/4 件；彩色与奇物不参与。 */
     getSetBonus(heroUid: string): Array<{ setId: string; name: string; pieces: number; active: number; bonus: string }>;
     promoteHero(heroUid: string): Result<HeroState>;
-    setSetting(key: 'bgm' | 'sfx' | 'damageNumbers' | 'shake' | 'reduceMotion' | 'largeFont' | 'colorAssist' | 'pauseOnTarget' | 'confirmNormalEnhance', value: boolean): Result<boolean>;
+    setSetting(key: 'bgm' | 'sfx' | 'damageNumbers' | 'shake' | 'reduceMotion' | 'largeFont' | 'colorAssist' | 'pauseOnTarget' | 'confirmNormalEnhance' | 'resettableGuide', value: boolean): Result<boolean>;
     setNumericSetting(key: 'bgmVolume' | 'sfxVolume' | 'mapSpeed' | 'defaultBattleSpeed', value: number): Result<number>;
+    /** 新手引导：标记一步已完成（落档，幂等）。 */
+    ackGuide(stepId: string): Result<import('./guide').GuideState>;
+    /** 当前页要显示的引导步骤；没有则 null。 */
+    getGuideStep(route: string): import('./guide').GuideStep | null;
+    /** 重新开始新手引导：只清引导进度，不动养成内容。 */
+    resetGuide(): Result<import('./guide').GuideState>;
+    /** 引导进度读模型。 */
+    getGuideProgress(): { done: number; total: number; pending: string[] };
     /** 庄园工人分配：四条普通线 + 草药保障线，变更先结算旧分配。 */
     assignManorWorkers(allocations: Record<string, number>): Result<{ workers: Record<string, number>; gained: import('./config').ResourceBag }>;
     /** 任务与图鉴：一次性完成/领取，稳定 ID 索引，可补领。 */

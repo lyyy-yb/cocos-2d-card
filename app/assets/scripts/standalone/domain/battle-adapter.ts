@@ -23,6 +23,19 @@ function skill(config: DomainConfig, id: string): BattleSkillSpec {
 }
 
 /**
+ * 可选的专属技。
+ *
+ * <p>三流/二流没有专属技（武将总表 §6.1：这里必须是 null，不是空壳技能），
+ * 所以装配时要能跳过，而不是硬取一张表里不存在的行。
+ */
+function optionalSkill(config: DomainConfig, id: string | null | undefined): BattleSkillSpec | null {
+    if (!id) {
+        return null;
+    }
+    return skill(config, id);
+}
+
+/**
  * 把领域层落的战术配置转成战斗契约的 BattleTactics。
  *
  * 领域层按「技能 id → 规则」存（玩家在面板上逐技能点），契约里目标偏好是单位级的一个字段，
@@ -116,7 +129,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
                 const prof = professionSkills(config, hero);
                 const basic = skill(config, row.basicSkillId);
                 if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
-                return { skills: [basic, skill(config, row.manualSkillId), ...prof.active] };
+                const manual = optionalSkill(config, row.manualSkillId);
+                return { skills: [basic, ...(manual ? [manual] : []), ...prof.active] };
             })(),
             // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
@@ -184,10 +198,11 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         const prof = professionSkills(config, hero);
         const basic = skill(config, row.basicSkillId);
         if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
+        const manual = optionalSkill(config, row.manualSkillId);
         allies.push({
             uid, side: 'ally', slot, name: row.name, art: row.artId,
             stats: heroStats(state, config, hero),
-            skills: [basic, skill(config, row.manualSkillId), ...prof.active],
+            skills: [basic, ...(manual ? [manual] : []), ...prof.active],
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
             ...(tactics !== undefined ? { tactics } : {}),

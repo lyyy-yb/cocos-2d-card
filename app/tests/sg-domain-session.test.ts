@@ -270,7 +270,9 @@ describe('sg1c-3 恢复路径与长序列', () => {
 
     it('战斗替身下可从新档完成三图并满足工坊解锁条件', () => {
         const { session, setNow } = fixture(undefined, 100000, true);
-        for (let step = 0; step < 800 && !config.maps.every((m) => session.state.maps[m.id].firstCleared); step += 1) {
+        // 核心切片三图门禁；M8 的后续场景不在这条断言范围内。
+        for (let step = 0; step < 800 && !config.maps.filter((m) => m.order <= 3)
+            .every((m) => session.state.maps[m.id].firstCleared); step += 1) {
             if (!session.state.expedition) {
                 const target = config.maps.find((m) => session.state.maps[m.id].unlocked && !session.state.maps[m.id].firstCleared);
                 if (!target) {
@@ -316,7 +318,7 @@ describe('sg1c-3 恢复路径与长序列', () => {
                 }
             }
         }
-        expect(config.maps.every((m) => session.state.maps[m.id].firstCleared)).toBe(true);
+        expect(config.maps.filter((m) => m.order <= 3).every((m) => session.state.maps[m.id].firstCleared)).toBe(true);
         expect(session.state.buildings.workshop).toBeGreaterThanOrEqual(2);
         expect(sgcitySaveSchema.saveVersion).toBe(4);
         // 迁移表只能追加，不能删改已有步长：v1→v2 补零头，v2→v3 补草药与重伤，v3→v4 补三编队与全量契约。

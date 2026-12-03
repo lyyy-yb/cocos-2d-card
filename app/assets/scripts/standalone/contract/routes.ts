@@ -80,7 +80,8 @@ export interface PageNav {
     openWarehouse(): void;
     openManor(): void;
     openQuests(): void;
-    openTower?(): void;
+    /** 试炼塔：城池常驻入口，首图 Boss 通关后开放第 1 层。 */
+    openTower(): void;
     /** 关闭最上层功能页（页内返回按钮）。 */
     back(): void;
 }

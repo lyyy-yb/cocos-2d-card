@@ -62,6 +62,10 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     const text = (table: string, row: { id: string }, field: string, value: unknown): void => {
         if (typeof value !== 'string' || value.length === 0) fail(table, row.id, field, '必须是非空字符串');
     };
+    /** 允许空串的文本：用于「这一项可选、留空表示没有素材」的场景（武将立绘）。 */
+    const optionalText = (table: string, rowId: string, field: string, value: unknown): void => {
+        if (typeof value !== 'string') fail(table, rowId, field, '必须是字符串');
+    };
     const int = (table: string, rowId: string, field: string, value: unknown, min = 0): void => {
         if (!Number.isInteger(value) || (value as number) < min) {
             fail(table, rowId, field, `必须是大于等于 ${min} 的整数`);
@@ -95,6 +99,11 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     };
     const ref = (table: string, rowId: string, field: string, value: unknown, ids: Set<string>): void => {
         if (typeof value !== 'string' || !ids.has(value)) fail(table, rowId, field, `悬空引用：${String(value)}`);
+    };
+    /** 允许为空的引用：用于「三流/二流没有专属技」这种明确的空值语义（总表 §6.1）。 */
+    const optionalRef = (table: string, rowId: string, field: string, value: unknown, ids: Set<string>): void => {
+        if (value === null || value === undefined) return;
+        ref(table, rowId, field, value, ids);
     };
     const permille = (table: string, rowId: string, field: string, value: unknown): void => {
         int(table, rowId, field, value);
@@ -143,8 +152,9 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     }
     for (const r of heroes) {
         text('hero', r, 'name', r.name);
-        text('hero', r, 'artId', r.artId);
-        oneOf('hero', r.id, 'camp', r.camp, ['蜀', '魏', '吴']);
+        // 立绘可以缺：素材未做的武将走占位图（总表 §6.2.10「资源失败均有占位与重试」）。
+        optionalText('hero', r.id, 'artId', r.artId);
+        oneOf('hero', r.id, 'camp', r.camp, ['蜀', '魏', '吴', '群', '晋']);
         oneOf('hero', r.id, 'acquire', r.acquire, ['initial', 'tavern']);
         ref('hero', r.id, 'classId', r.classId, classIds);
         int('hero', r.id, 'requiredTavernLevel', r.requiredTavernLevel, 1);
@@ -155,7 +165,59 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         if (r.energyGainPermille !== undefined) int('hero', r.id, 'energyGainPermille', r.energyGainPermille, 1);
         if (skills.length > 0) {
             ref('hero', r.id, 'basicSkillId', r.basicSkillId, skillIds);
-            ref('hero', r.id, 'manualSkillId', r.manualSkillId, skillIds);
+            // 三流/二流没有专属技，总表 §6.1 要求这里是 null 而不是空壳技能。
+            optionalRef('hero', r.id, 'manualSkillId', r.manualSkillId, skillIds);
+        }
+    }
+    // 武将总表 §6.2 的硬指标：总数、五阵营各 36、五档人数、专属技数量。
+    // 这些是内容契约，不是「风格建议」——破了就说明表或生成器跑偏了。
+    if (heroes.length !== 180) {
+        fail('hero', 'total', 'count', `武将总数 ${heroes.length} ≠ 180`);
+    }
+    const campCount: Record<string, number> = {};
+    const tierCount: Record<string, number> = {};
+    for (const r of heroes) {
+        campCount[r.camp] = (campCount[r.camp] || 0) + 1;
+        const tier = String(r.aptitudeTier);
+        tierCount[tier] = (tierCount[tier] || 0) + 1;
+    }
+    for (const camp of ['蜀', '魏', '吴', '群', '晋']) {
+        if ((campCount[camp] || 0) !== 36) {
+            fail('hero', camp, 'camp', `${camp} 阵营 ${campCount[camp] || 0} 人 ≠ 36`);
+        }
+    }
+    for (const [tier, expected] of [['1', 35], ['2', 45], ['3', 40], ['4', 35], ['5', 25]]) {
+        if ((tierCount[tier] || 0) !== expected) {
+            fail('hero', `tier${tier}`, 'aptitudeTier', `${tier} 档 ${tierCount[tier] || 0} 人 ≠ ${expected}`);
+        }
+    }
+    const withSignature = heroes.filter((r) => r.manualSkillId);
+    if (withSignature.length !== 100) {
+        fail('hero', 'signature', 'manualSkillId', `有专属技的 ${withSignature.length} 人 ≠ 100`);
+    }
+    for (const r of heroes) {
+        const tier = r.aptitudeTier ?? 1;
+        if (tier >= 3 && !r.manualSkillId) {
+            fail('hero', r.id, 'manualSkillId', '一流及以上必须有专属技');
+        }
+        if (tier < 3 && r.manualSkillId) {
+            fail('hero', r.id, 'manualSkillId', '三流/二流不得有专属技');
+        }
+    }
+    // 初始阵容：四名三流打底 + 唯一一名封神/绝世。
+    // 用户后续拍板允许赠送一名高档武将负责首个 Boss 的打断教学；
+    // 其余仍按总表 §1.4 保持低起点。
+    const initial = heroes.filter((r) => r.acquire === 'initial');
+    if (initial.length !== 5) {
+        fail('hero', 'initial', 'acquire', `初始武将 ${initial.length} 人 ≠ 5`);
+    }
+    const highInitial = initial.filter((r) => (r.aptitudeTier ?? 1) >= 4);
+    if (highInitial.length !== 1) {
+        fail('hero', 'initial', 'aptitudeTier', `高档初始武将 ${highInitial.length} 人 ≠ 1`);
+    }
+    for (const r of initial) {
+        if ((r.aptitudeTier ?? 1) >= 3 && !r.manualSkillId) {
+            fail('hero', r.id, 'manualSkillId', '高档初始武将有专属技');
         }
     }
     for (const r of buildings) {
@@ -208,8 +270,10 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             if (r.unlock.buildingId !== undefined) ref('map', r.id, 'unlock.buildingId', r.unlock.buildingId, buildingIds);
             if (r.unlock.buildingLevel !== undefined) int('map', r.id, 'unlock.buildingLevel', r.unlock.buildingLevel, 1);
         }
-        if (!Array.isArray(r.nodes) || r.nodes.length !== 7) {
-            fail('map', r.id, 'nodes', '每图必须为 6 个探索节点加 1 个 Boss 节点');
+        // 节点数允许随场景规模变化（M8 八场景：每张图的路径长度不同），
+        // 但至少要有一个普通节点与一个 Boss，且 Boss 必须是最后一个。
+        if (!Array.isArray(r.nodes) || r.nodes.length < 2) {
+            fail('map', r.id, 'nodes', '每图至少要有 1 个探索节点加 1 个 Boss 节点');
             continue;
         }
         const nodeIds = new Set<string>();
@@ -241,7 +305,8 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     }
     for (const r of events) {
         ref('event', r.id, 'mapId', r.mapId, mapIds);
-        oneOf('event', r.id, 'template', r.template, ['refugees', 'caravan', 'supplies', 'ambush', 'artisan', 'intel']);
+        oneOf('event', r.id, 'template', r.template,
+            ['refugees', 'caravan', 'supplies', 'ambush', 'artisan', 'intel', 'cache', 'scout']);
         text('event', r, 'title', r.title);
         text('event', r, 'text', r.text);
         if (!Array.isArray(r.options) || r.options.length === 0) {
@@ -276,7 +341,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         }
         stats('equipment', r.id, 'stats', r.stats);
         // 奇物来源图尚未实装时 sourceMapId 允许为空串；固定来源由格子/事件配置说明。
-        if (r.sourceMapId && r.sourceMapId.indexOf('tower-') !== 0) {
+        if (r.sourceMapId && r.sourceMapId.indexOf('tower-') !== 0 && r.sourceMapId.indexOf('hero:') !== 0) {
             ref('equipment', r.id, 'sourceMapId', r.sourceMapId, mapIds);
         } else if (r.sourceMapId && r.sourceMapId.indexOf('tower-') === 0) {
             const floor = Number(r.sourceMapId.slice(6));
@@ -734,7 +799,8 @@ export function loadSgcityConfig(tables: SgcityTables): LoadedSgcityConfig {
     const errors = validateSgcityConfig(tables);
     if (errors.length > 0) {
         const detail = errors.map((e) => `[${e.table}:${e.rowId}.${e.field}] ${e.message}`).join('\n');
-        throw new Error(`《三国模拟城池》配置校验失败：\n${detail}`);
+        // 对外产品名统一为《模拟城池大冒险》（基线 §3.5.11）；内部项目名不外露。
+        throw new Error(`《模拟城池大冒险》配置校验失败：\n${detail}`);
     }
     return {
         classes: tables.class,

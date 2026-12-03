@@ -7,7 +7,7 @@ export class TowerView extends SgPage {
     private inFloor = false;
     private overlay: Node | null = null;
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('试炼塔');
         if (this.inFloor && this.params.session.getTowerFloorView()) {
             this.renderFloor(content);
@@ -159,7 +159,8 @@ export class TowerView extends SgPage {
                         nodeLabel: `${view.floor} 层 · 守关战`,
                         source: 'tower',
                         floor: view.floor,
-                        kind: view.kind,
+                        // 战斗页的 kind 没有 'normal'，塔里的普通层按普通战处理。
+                        kind: view.kind === 'normal' ? 'battle' : view.kind,
                     });
                     return;
                 }

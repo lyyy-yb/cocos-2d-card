@@ -91,8 +91,13 @@ export abstract class UIBase {
         this.onCleanup(off);
     }
 
-    /** 刘海/挖孔安全区：给根节点加 Widget 并按安全区收上下边（页面根必须铺满父层）。 */
-    protected applySafeArea(topMargin = 0, bottomMargin = 0): void {
+    /**
+     * 刘海/挖孔安全区：给根节点加 Widget 并按安全区收上下边（页面根必须铺满父层）。
+     *
+     * <p>公开是因为页面骨架（{@code buildFullPage}）由框架函数代建，不在 UIBase 子类里，
+     * 也要用同一套安全区口径。
+     */
+    applySafeArea(topMargin = 0, bottomMargin = 0): void {
         const w = this.root.addComponent(Widget);
         w.isAlignTop = true;
         w.isAlignBottom = true;

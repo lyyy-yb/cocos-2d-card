@@ -1317,5 +1317,2812 @@
         "text": "风向改变火船连锁路径，未处理时周瑜全体灼烧更强"
       }
     }
+  },
+  {
+    "id": "map-04",
+    "name": "洛阳火城",
+    "order": 4,
+    "recommendedLevel": 16,
+    "recommendedPower": 21623,
+    "foodCost": 4,
+    "unlock": {
+      "bossMapId": "map-03"
+    },
+    "bossEnemyId": "e0490",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0401",
+          "e0402"
+        ],
+        "reward": {
+          "silver": 263,
+          "food": 4,
+          "wood": 70,
+          "iron": 23
+        },
+        "blueprintIds": [],
+        "exp": 321
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "elite",
+        "enemyIds": [
+          "e0403",
+          "e0401"
+        ],
+        "reward": {
+          "silver": 438,
+          "food": 6,
+          "wood": 105,
+          "iron": 47
+        },
+        "blueprintIds": [],
+        "exp": 496
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 234,
+          "wood": 102,
+          "iron": 70,
+          "blueprint": 1
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "boss",
+        "enemyIds": [
+          "e0490"
+        ],
+        "reward": {
+          "silver": 876,
+          "food": 12,
+          "wood": 204,
+          "iron": 102,
+          "blueprint": 2
+        },
+        "blueprintIds": [],
+        "exp": 876
+      }
+    ],
+    "objective": {
+      "main": {
+        "text": "击败董卓，完成洛阳火城主线",
+        "hint": "火势蔓延与水渠",
+        "kind": "boss",
+        "target": "e0490"
+      },
+      "full": {
+        "text": "走遍洛阳火城，取得全部固定奖励"
+      },
+      "mechanic": {
+        "name": "火势蔓延与水渠",
+        "text": "开通两条水渠，压低火城阶段"
+      }
+    },
+    "grid": {
+      "width": 12,
+      "height": 10,
+      "cells": [
+        {
+          "x": 10,
+          "y": 1,
+          "type": "boss",
+          "reward": {
+            "silver": 876,
+            "food": 12,
+            "wood": 204,
+            "iron": 102,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 876,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0490"
+          ],
+          "uniqueItemId": "uq-qingnang-book"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 438,
+            "food": 6,
+            "wood": 105,
+            "iron": 47
+          },
+          "blueprintIds": [],
+          "exp": 496,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0403",
+            "e0401"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "elite",
+          "reward": {
+            "silver": 438,
+            "food": 6,
+            "wood": 105,
+            "iron": 47
+          },
+          "blueprintIds": [],
+          "exp": 496,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0403",
+            "e0401"
+          ]
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "chest",
+          "reward": {
+            "silver": 234,
+            "wood": 102,
+            "iron": 70,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n04",
+          "uniqueItemId": "uq-imperial-seal"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-04-refugees"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 263,
+            "food": 4,
+            "wood": 70,
+            "iron": 23
+          },
+          "blueprintIds": [],
+          "exp": 321,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0401",
+            "e0402"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "type": "forage",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 8,
+          "y": 4
+        },
+        {
+          "x": 11,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 8,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 11,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-04-refugees",
+        "event-04-caravan",
+        "event-04-supplies",
+        "event-04-ambush",
+        "event-04-artisan",
+        "event-04-intel",
+        "event-04-cache",
+        "event-04-scout"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 88,
+              "food": 1,
+              "wood": 18,
+              "iron": 9
+            },
+            "exp": 117
+          }
+        ],
+        "elite": [
+          {
+            "reward": {
+              "silver": 175,
+              "food": 2,
+              "wood": 35,
+              "iron": 18
+            },
+            "exp": 234
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 58,
+              "wood": 23,
+              "iron": 12
+            },
+            "exp": 0
+          }
+        ],
+        "mine": [
+          {
+            "reward": {
+              "wood": 18,
+              "iron": 9
+            },
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "forage": [
+          {
+            "reward": {
+              "ingredient": 2
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "map-05",
+    "name": "官渡古战场",
+    "order": 5,
+    "recommendedLevel": 24,
+    "recommendedPower": 33515,
+    "foodCost": 5,
+    "unlock": {
+      "bossMapId": "map-04"
+    },
+    "bossEnemyId": "e0590",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0501",
+          "e0502"
+        ],
+        "reward": {
+          "silver": 349,
+          "food": 4,
+          "wood": 93,
+          "iron": 31
+        },
+        "blueprintIds": [],
+        "exp": 427
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "elite",
+        "enemyIds": [
+          "e0503",
+          "e0501"
+        ],
+        "reward": {
+          "silver": 582,
+          "food": 6,
+          "wood": 140,
+          "iron": 62
+        },
+        "blueprintIds": [],
+        "exp": 660
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 310,
+          "wood": 136,
+          "iron": 93,
+          "blueprint": 1
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "boss",
+        "enemyIds": [
+          "e0590"
+        ],
+        "reward": {
+          "silver": 1164,
+          "food": 12,
+          "wood": 272,
+          "iron": 136,
+          "blueprint": 2
+        },
+        "blueprintIds": [],
+        "exp": 1164
+      }
+    ],
+    "objective": {
+      "main": {
+        "text": "击败袁绍，完成官渡古战场主线",
+        "hint": "粮道、辎重与援军",
+        "kind": "boss",
+        "target": "e0590"
+      },
+      "full": {
+        "text": "走遍官渡古战场，取得全部固定奖励"
+      },
+      "mechanic": {
+        "name": "粮道、辎重与援军",
+        "text": "破坏两处粮营，削弱护盾与援军"
+      }
+    },
+    "grid": {
+      "width": 12,
+      "height": 10,
+      "cells": [
+        {
+          "x": 10,
+          "y": 1,
+          "type": "boss",
+          "reward": {
+            "silver": 1164,
+            "food": 12,
+            "wood": 272,
+            "iron": 136,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 1164,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0590"
+          ],
+          "uniqueItemId": "uq-mengde-book"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 582,
+            "food": 6,
+            "wood": 140,
+            "iron": 62
+          },
+          "blueprintIds": [],
+          "exp": 660,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0503",
+            "e0501"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "type": "battle",
+          "reward": {
+            "silver": 349,
+            "food": 4,
+            "wood": 93,
+            "iron": 31
+          },
+          "blueprintIds": [],
+          "exp": 427,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0501",
+            "e0502"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "chest",
+          "reward": {
+            "silver": 310,
+            "wood": 136,
+            "iron": 93,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n04",
+          "uniqueItemId": "uq-sunzi-art"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-05-refugees"
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 349,
+            "food": 4,
+            "wood": 93,
+            "iron": 31
+          },
+          "blueprintIds": [],
+          "exp": 427,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0501",
+            "e0502"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "type": "forage",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 2
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 11,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 8,
+          "y": 6
+        },
+        {
+          "x": 11,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-05-refugees",
+        "event-05-caravan",
+        "event-05-supplies",
+        "event-05-ambush",
+        "event-05-artisan",
+        "event-05-intel",
+        "event-05-cache",
+        "event-05-scout"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 116,
+              "food": 1,
+              "wood": 23,
+              "iron": 12
+            },
+            "exp": 155
+          }
+        ],
+        "elite": [
+          {
+            "reward": {
+              "silver": 233,
+              "food": 2,
+              "wood": 47,
+              "iron": 23
+            },
+            "exp": 310
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 78,
+              "wood": 31,
+              "iron": 16
+            },
+            "exp": 0
+          }
+        ],
+        "mine": [
+          {
+            "reward": {
+              "wood": 23,
+              "iron": 12
+            },
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "forage": [
+          {
+            "reward": {
+              "ingredient": 2
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "map-06",
+    "name": "荆州迷阵",
+    "order": 6,
+    "recommendedLevel": 34,
+    "recommendedPower": 57963,
+    "foodCost": 6,
+    "unlock": {
+      "bossMapId": "map-05"
+    },
+    "bossEnemyId": "e0690",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0601",
+          "e0602"
+        ],
+        "reward": {
+          "silver": 457,
+          "food": 4,
+          "wood": 122,
+          "iron": 41
+        },
+        "blueprintIds": [],
+        "exp": 559
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "elite",
+        "enemyIds": [
+          "e0603",
+          "e0601"
+        ],
+        "reward": {
+          "silver": 762,
+          "food": 6,
+          "wood": 183,
+          "iron": 81
+        },
+        "blueprintIds": [],
+        "exp": 864
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 406,
+          "wood": 178,
+          "iron": 122,
+          "blueprint": 1
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "boss",
+        "enemyIds": [
+          "e0690"
+        ],
+        "reward": {
+          "silver": 1524,
+          "food": 12,
+          "wood": 356,
+          "iron": 178,
+          "blueprint": 2
+        },
+        "blueprintIds": [],
+        "exp": 1524
+      }
+    ],
+    "objective": {
+      "main": {
+        "text": "击败诸葛亮，完成荆州迷阵主线",
+        "hint": "八阵门户与机关顺序",
+        "kind": "boss",
+        "target": "e0690"
+      },
+      "full": {
+        "text": "走遍荆州迷阵，取得全部固定奖励"
+      },
+      "mechanic": {
+        "name": "八阵门户与机关顺序",
+        "text": "记录符文顺序，避免错误传送与增伤"
+      }
+    },
+    "grid": {
+      "width": 12,
+      "height": 10,
+      "cells": [
+        {
+          "x": 3,
+          "y": 1,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 10,
+          "y": 1,
+          "type": "boss",
+          "reward": {
+            "silver": 1524,
+            "food": 12,
+            "wood": 356,
+            "iron": 178,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 1524,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0690"
+          ],
+          "uniqueItemId": "uq-taiping-dao"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 762,
+            "food": 6,
+            "wood": 183,
+            "iron": 81
+          },
+          "blueprintIds": [],
+          "exp": 864,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0603",
+            "e0601"
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 762,
+            "food": 6,
+            "wood": 183,
+            "iron": 81
+          },
+          "blueprintIds": [],
+          "exp": 864,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0603",
+            "e0601"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-06-refugees"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "chest",
+          "reward": {
+            "silver": 406,
+            "wood": 178,
+            "iron": 122,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n04",
+          "uniqueItemId": "uq-24strategems"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-06-refugees"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 457,
+            "food": 4,
+            "wood": 122,
+            "iron": 41
+          },
+          "blueprintIds": [],
+          "exp": 559,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0601",
+            "e0602"
+          ]
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 457,
+            "food": 4,
+            "wood": 122,
+            "iron": 41
+          },
+          "blueprintIds": [],
+          "exp": 559,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0601",
+            "e0602"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "type": "forage",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 11,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 11,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-06-refugees",
+        "event-06-caravan",
+        "event-06-supplies",
+        "event-06-ambush",
+        "event-06-artisan",
+        "event-06-intel",
+        "event-06-cache",
+        "event-06-scout"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 152,
+              "food": 1,
+              "wood": 30,
+              "iron": 15
+            },
+            "exp": 203
+          }
+        ],
+        "elite": [
+          {
+            "reward": {
+              "silver": 305,
+              "food": 2,
+              "wood": 61,
+              "iron": 30
+            },
+            "exp": 406
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 102,
+              "wood": 41,
+              "iron": 20
+            },
+            "exp": 0
+          }
+        ],
+        "mine": [
+          {
+            "reward": {
+              "wood": 30,
+              "iron": 15
+            },
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "forage": [
+          {
+            "reward": {
+              "ingredient": 2
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "map-07",
+    "name": "南中毒林",
+    "order": 7,
+    "recommendedLevel": 58,
+    "recommendedPower": 215848,
+    "foodCost": 9,
+    "unlock": {
+      "bossMapId": "map-06"
+    },
+    "bossEnemyId": "e0790",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0701",
+          "e0702"
+        ],
+        "reward": {
+          "silver": 716,
+          "food": 4,
+          "wood": 191,
+          "iron": 64
+        },
+        "blueprintIds": [],
+        "exp": 876
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "elite",
+        "enemyIds": [
+          "e0703",
+          "e0701"
+        ],
+        "reward": {
+          "silver": 1194,
+          "food": 6,
+          "wood": 287,
+          "iron": 127
+        },
+        "blueprintIds": [],
+        "exp": 1353
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 637,
+          "wood": 279,
+          "iron": 191,
+          "blueprint": 1
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "boss",
+        "enemyIds": [
+          "e0790"
+        ],
+        "reward": {
+          "silver": 2388,
+          "food": 12,
+          "wood": 557,
+          "iron": 279,
+          "blueprint": 2
+        },
+        "blueprintIds": [],
+        "exp": 2388
+      }
+    ],
+    "objective": {
+      "main": {
+        "text": "击败孟获、祝融双 Boss，完成南中毒林主线",
+        "hint": "毒瘴、解毒泉与野兽迁徙",
+        "kind": "boss",
+        "target": "e0790"
+      },
+      "full": {
+        "text": "走遍南中毒林，取得全部固定奖励"
+      },
+      "mechanic": {
+        "name": "毒瘴、解毒泉与野兽迁徙",
+        "text": "开通解毒泉，分阶段处理减疗与召唤"
+      }
+    },
+    "grid": {
+      "width": 12,
+      "height": 10,
+      "cells": [
+        {
+          "x": 10,
+          "y": 1,
+          "type": "boss",
+          "reward": {
+            "silver": 2388,
+            "food": 12,
+            "wood": 557,
+            "iron": 279,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 2388,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0790"
+          ],
+          "uniqueItemId": "uq-white-tiger-jade"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 1194,
+            "food": 6,
+            "wood": 287,
+            "iron": 127
+          },
+          "blueprintIds": [],
+          "exp": 1353,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0703",
+            "e0701"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 1194,
+            "food": 6,
+            "wood": 287,
+            "iron": 127
+          },
+          "blueprintIds": [],
+          "exp": 1353,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0703",
+            "e0701"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-07-refugees"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "chest",
+          "reward": {
+            "silver": 637,
+            "wood": 279,
+            "iron": 191,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n04"
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-07-refugees"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 716,
+            "food": 4,
+            "wood": 191,
+            "iron": 64
+          },
+          "blueprintIds": [],
+          "exp": 876,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0701",
+            "e0702"
+          ]
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 716,
+            "food": 4,
+            "wood": 191,
+            "iron": 64
+          },
+          "blueprintIds": [],
+          "exp": 876,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0701",
+            "e0702"
+          ]
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "type": "forage",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 2
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 11,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 8,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 8,
+          "y": 6
+        },
+        {
+          "x": 11,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-07-refugees",
+        "event-07-caravan",
+        "event-07-supplies",
+        "event-07-ambush",
+        "event-07-artisan",
+        "event-07-intel",
+        "event-07-cache",
+        "event-07-scout"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 239,
+              "food": 1,
+              "wood": 48,
+              "iron": 24
+            },
+            "exp": 318
+          }
+        ],
+        "elite": [
+          {
+            "reward": {
+              "silver": 478,
+              "food": 2,
+              "wood": 96,
+              "iron": 48
+            },
+            "exp": 637
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 159,
+              "wood": 64,
+              "iron": 32
+            },
+            "exp": 0
+          }
+        ],
+        "mine": [
+          {
+            "reward": {
+              "wood": 48,
+              "iron": 24
+            },
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "forage": [
+          {
+            "reward": {
+              "ingredient": 2
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "map-08",
+    "name": "五丈原星台",
+    "order": 8,
+    "recommendedLevel": 72,
+    "recommendedPower": 464759,
+    "foodCost": 11,
+    "unlock": {
+      "bossMapId": "map-07"
+    },
+    "bossEnemyId": "e0890",
+    "nodes": [
+      {
+        "id": "n01",
+        "kind": "battle",
+        "enemyIds": [
+          "e0801",
+          "e0802"
+        ],
+        "reward": {
+          "silver": 868,
+          "food": 4,
+          "wood": 231,
+          "iron": 77
+        },
+        "blueprintIds": [],
+        "exp": 1060
+      },
+      {
+        "id": "n02",
+        "kind": "event",
+        "enemyIds": [],
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n03",
+        "kind": "elite",
+        "enemyIds": [
+          "e0803",
+          "e0801"
+        ],
+        "reward": {
+          "silver": 1446,
+          "food": 6,
+          "wood": 347,
+          "iron": 154
+        },
+        "blueprintIds": [],
+        "exp": 1639
+      },
+      {
+        "id": "n04",
+        "kind": "chest",
+        "enemyIds": [],
+        "reward": {
+          "silver": 771,
+          "wood": 337,
+          "iron": 231,
+          "blueprint": 1
+        },
+        "blueprintIds": [],
+        "exp": 0
+      },
+      {
+        "id": "n05",
+        "kind": "boss",
+        "enemyIds": [
+          "e0890"
+        ],
+        "reward": {
+          "silver": 2892,
+          "food": 12,
+          "wood": 675,
+          "iron": 337,
+          "blueprint": 2
+        },
+        "blueprintIds": [],
+        "exp": 2892
+      }
+    ],
+    "objective": {
+      "main": {
+        "text": "击败司马懿，完成五丈原星台主线",
+        "hint": "星位、延迟伤害与多阶段蓄力",
+        "kind": "boss",
+        "target": "e0890"
+      },
+      "full": {
+        "text": "走遍五丈原星台，取得全部固定奖励"
+      },
+      "mechanic": {
+        "name": "星位、延迟伤害与多阶段蓄力",
+        "text": "启动四座星台，处理终局复合蓄力"
+      }
+    },
+    "grid": {
+      "width": 12,
+      "height": 10,
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 10,
+          "y": 1,
+          "type": "boss",
+          "reward": {
+            "silver": 2892,
+            "food": 12,
+            "wood": 675,
+            "iron": 337,
+            "blueprint": 2
+          },
+          "blueprintIds": [],
+          "exp": 2892,
+          "nodeId": "n05",
+          "enemyIds": [
+            "e0890"
+          ],
+          "uniqueItemId": "uq-liutao"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 1446,
+            "food": 6,
+            "wood": 347,
+            "iron": 154
+          },
+          "blueprintIds": [],
+          "exp": 1639,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0803",
+            "e0801"
+          ]
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "type": "elite",
+          "reward": {
+            "silver": 1446,
+            "food": 6,
+            "wood": 347,
+            "iron": 154
+          },
+          "blueprintIds": [],
+          "exp": 1639,
+          "nodeId": "n03",
+          "enemyIds": [
+            "e0803",
+            "e0801"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-08-refugees"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "chest",
+          "reward": {
+            "silver": 771,
+            "wood": 337,
+            "iron": 231,
+            "blueprint": 1
+          },
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n04"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "type": "gate",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "type": "event",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0,
+          "nodeId": "n02",
+          "eventId": "event-08-refugees"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 868,
+            "food": 4,
+            "wood": 231,
+            "iron": 77
+          },
+          "blueprintIds": [],
+          "exp": 1060,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0801",
+            "e0802"
+          ]
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "type": "hidden",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "type": "battle",
+          "reward": {
+            "silver": 868,
+            "food": 4,
+            "wood": 231,
+            "iron": 77
+          },
+          "blueprintIds": [],
+          "exp": 1060,
+          "nodeId": "n01",
+          "enemyIds": [
+            "e0801",
+            "e0802"
+          ]
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "type": "forage",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "type": "entry",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        }
+      ],
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 1
+        },
+        {
+          "x": 11,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 11,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 11,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 11,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 6
+        },
+        {
+          "x": 11,
+          "y": 6
+        },
+        {
+          "x": 0,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 11,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 9
+        },
+        {
+          "x": 4,
+          "y": 9
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 7,
+          "y": 9
+        },
+        {
+          "x": 8,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        }
+      ],
+      "shufflePool": {
+        "empty": 700,
+        "battle": 120,
+        "event": 80,
+        "herb": 40,
+        "forage": 40,
+        "chest": 20
+      },
+      "eventPool": [
+        "event-08-refugees",
+        "event-08-caravan",
+        "event-08-supplies",
+        "event-08-ambush",
+        "event-08-artisan",
+        "event-08-intel",
+        "event-08-cache",
+        "event-08-scout"
+      ],
+      "loot": {
+        "battle": [
+          {
+            "reward": {
+              "silver": 289,
+              "food": 1,
+              "wood": 58,
+              "iron": 29
+            },
+            "exp": 386
+          }
+        ],
+        "elite": [
+          {
+            "reward": {
+              "silver": 578,
+              "food": 2,
+              "wood": 116,
+              "iron": 58
+            },
+            "exp": 771
+          }
+        ],
+        "chest": [
+          {
+            "reward": {
+              "silver": 193,
+              "wood": 77,
+              "iron": 39
+            },
+            "exp": 0
+          }
+        ],
+        "mine": [
+          {
+            "reward": {
+              "wood": 58,
+              "iron": 29
+            },
+            "exp": 0
+          }
+        ],
+        "herb": [
+          {
+            "reward": {
+              "herb": 1
+            },
+            "exp": 0
+          }
+        ],
+        "forage": [
+          {
+            "reward": {
+              "ingredient": 2
+            },
+            "exp": 0
+          }
+        ]
+      }
+    }
   }
 ]

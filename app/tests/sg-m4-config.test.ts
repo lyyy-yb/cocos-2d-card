@@ -33,12 +33,12 @@ function makeWorld() {
 
 describe('M4 · 地图目标与奇物配置契约', () => {
     it('13 款奇物无品质、全档唯一，且都有固定装备 id', () => {
-        const unique = config.equipment.filter((e) => e.unique);
-        expect(unique).toHaveLength(13);
-        expect(unique.every((e) => e.quality === 0)).toBe(true);
-        expect(unique.every((e) => e.slot === 'trinket')).toBe(true);
-        expect(unique.every((e) => !!e.equipmentId)).toBe(true);
-        expect(new Set(unique.map((e) => e.equipmentId)).size).toBe(13);
+        const curios = config.equipment.filter((e) => e.quality === 0);
+        expect(curios).toHaveLength(13);
+        expect(curios.every((e) => e.unique)).toBe(true);
+        expect(curios.every((e) => e.slot === 'trinket')).toBe(true);
+        expect(curios.every((e) => !!e.equipmentId)).toBe(true);
+        expect(new Set(curios.map((e) => e.equipmentId)).size).toBe(13);
     });
 
     it('每张已实装图都有主目标、全探索与机制文案', () => {

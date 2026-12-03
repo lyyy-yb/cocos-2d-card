@@ -64,6 +64,8 @@ export class BattleView extends UIBase {
     private manualPaused = false;
     private autoTaught = false;
     private firstChargeSeen = false;
+    /** P7：是否已经提示过「点敌人集火」；引导状态本身落档，这里只管本次战斗。 */
+    private focusTaught = false;
     /** 当前集火目标：敌人框描边、技能按钮默认目标共用这份 UI 状态。 */
 
     init(params: unknown): void {
@@ -83,6 +85,7 @@ export class BattleView extends UIBase {
         this.manualPaused = false;
         this.autoTaught = false;
         this.firstChargeSeen = false;
+        this.focusTaught = false;
         this.manualCost.clear();
         this.cooldownReadyAt.clear();
         this.autoLabels.clear();
@@ -158,7 +161,10 @@ export class BattleView extends UIBase {
         });
         void preloadSpineBundle().then(() => {
             for (const spec of [...init.enemies, ...init.allies]) {
-                this.unitBoxes.get(spec.uid)?.mountArt(spec.art, assets);
+                // art 允许缺省（没有立绘素材的单位保留色块）。
+                if (spec.art !== undefined) {
+                    this.unitBoxes.get(spec.uid)?.mountArt(spec.art, assets);
+                }
             }
         });
 
@@ -284,6 +290,12 @@ export class BattleView extends UIBase {
             this.cast(caster, skillId, [uid]);
             return;
         }
+        // 新手引导「集火与关键技」：第一次点敌人时提示一次，用过就算学会。
+        if (!this.focusTaught) {
+            this.focusTaught = true;
+            this.sessionFacade?.ackGuide('battleFocus');
+            uiManager.toast('点敌人头像可以集火；技能要先选技能再选目标');
+        }
         this.audio?.sfx('click');
     }
 
@@ -336,7 +348,6 @@ export class BattleView extends UIBase {
                 if (data?.target) this.eventTypes.set(data.target, e.type);
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
-                else if (e.type === 'heal') this.audio?.sfx('heal');
                 else if (e.type === 'shield') this.audio?.sfx('shield');
                 else if (e.type === 'chargeStart') {
                     this.firstChargeSeen = true;
@@ -348,7 +359,10 @@ export class BattleView extends UIBase {
                         uiManager.toast('Boss 开始蓄力！手动技可打断');
                     }
                 }
-                else if (e.type === 'damage' || e.type === 'heal') {
+                // 飘字与音效分开处理：原先飘字挂在音效的 else-if 链尾，
+                // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
+                if (e.type === 'heal') this.audio?.sfx('heal');
+                if (e.type === 'damage' || e.type === 'heal') {
                     // 飘字：打敌人金黄、我方挨打红、治疗绿。事件 data 的结构见契约 §8
                     const d = e.data as { target: string; amount: number };
                     const box = this.unitBoxes.get(d.target);
@@ -403,6 +417,10 @@ export class BattleView extends UIBase {
             ? session.command({ ...cmd, immediate: true })
             : session.command(cmd);
         if (result.ok) {
+            if (skill && hasInterrupt(skill) && inChargeWindow) {
+                // 真的打断了 Boss 蓄力，「蓄力可打断」这一步才算学会。
+                this.sessionFacade?.ackGuide('battleCharge');
+            }
             this.audio?.sfx('click');
             this.timeline.push({ ...cmd, tick: session.tick });
             // 客户端自行倒计时：手动技释放后按冷却 tick 数记就绪时间点（不依赖引擎状态）
@@ -475,7 +493,9 @@ export class BattleView extends UIBase {
         // 位移走节点补间；淡出走 UIOpacity 自己的补间，两条并行，结束后统一销毁
         tween(node).by(650, { position: new Vec3(0, 56, 0) }).start();
         tween(opacity)
-            .to(180, { opacity: 0 }, { delay: 470 })
+            // Cocos 3.x 的补间没有 to(..., { delay }) 这个选项，延迟要用 delay() 单独排。
+            .delay(470)
+            .to(180, { opacity: 0 })
             .call(() => {
                 this.activeFloats -= 1;
                 node.destroy();
@@ -494,6 +514,7 @@ export class BattleView extends UIBase {
         const settledTower = this.battleSource === 'tower'
             ? this.sessionFacade!.settleTowerBattle(this.settlementKey, summary, this.timeline)
             : null;
+        const win = summary.outcome === 'win';
         const mainObjectiveDone = win && settled.ok && settled.value.objectiveDone === true;
         const score = settled.ok ? settled.value.score : undefined;
         if (settledTower && !settledTower.ok) {
@@ -505,7 +526,6 @@ export class BattleView extends UIBase {
         rect(node, 700, 420, Palette.panel);
         this.skin.onto(node, 'panel-dialog');
         const initNames = (): Array<[string, string]> => [...this.unitBoxes.values()].map((box) => [box.uid, box.unitName]);
-        const win = summary.outcome === 'win';
         label(node, win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
         label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 存活 ${summary.allyAlive} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
         if (score !== undefined) {

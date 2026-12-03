@@ -158,7 +158,8 @@ describe('sg2c-1 · 领域与数据修复', () => {
         const envelope = saved(world);
         // 酒馆 3 级共 6 个招募位；注入 6 个已拥有英雄，留一个可招的作为探针。
         envelope.state.buildings.tavern = 3;
-        const tavernHeroes = config.heroes.filter((h) => h.acquire === 'tavern');
+        // 只取当前酒馆等级已经开放的候选人：最低酒馆等级决定谁能进池子。
+        const tavernHeroes = config.heroes.filter((h) => h.acquire === 'tavern' && h.requiredTavernLevel <= 3);
         for (const hero of tavernHeroes.slice(0, 6)) {
             envelope.state.heroes[`hero:${hero.id}`] = {
                 uid: `hero:${hero.id}`, heroId: hero.id, level: 1, exp: 0, promotion: 0, equipment: {},

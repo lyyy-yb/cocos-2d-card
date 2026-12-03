@@ -95,11 +95,20 @@ if (!resourcesDir) {
     fail('仓库里没有 shared-config/sgcity 配置表，无从核对');
 } else {
     const pathToUuid = readBundlePaths(resourcesDir);
+    const configDir = bundleDir('config');
+    const configPathToUuid = configDir ? readBundlePaths(configDir) : {};
     for (const table of tables) {
-        const rel = `config/sgcity/${table.replace(/\.json$/, '')}`;
-        const uuid = pathToUuid[rel];
+        const name = table.replace(/\.json$/, '');
+        const rel = `config/sgcity/${name}`;
+        // 塔层表太大，按分包方案放 config；其余表仍在 resources。
+        const inConfig = table === 'towerFloor.json';
+        const uuid = (inConfig ? configPathToUuid[`sgcity/${name}`] : undefined) || pathToUuid[rel];
         if (!uuid) {
-            fail(`配置表 ${table} 不在包里（resources 路径 ${rel}）`);
+            fail(`配置表 ${table} 不在包里（${inConfig ? 'config 分包' : 'resources'} 路径 ${rel}）`);
+        } else if (inConfig) {
+            if (!configDir || !fs.existsSync(importFileOf(configDir, uuid))) {
+                fail(`配置表 ${table} 的导入文件不存在：${path.relative(target, importFileOf(configDir || resourcesDir, uuid))}`);
+            }
         } else if (!fs.existsSync(importFileOf(resourcesDir, uuid))) {
             fail(`配置表 ${table} 的导入文件不存在：${path.relative(target, importFileOf(resourcesDir, uuid))}`);
         }

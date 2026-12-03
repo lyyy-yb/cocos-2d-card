@@ -1,6 +1,8 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, Palette, rect } from '../../ui/Ui';
+import { emptyState, equipmentCard, equipmentQualityName, slotName } from './components';
+import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 
 type Tab = 'resource' | 'equipment' | 'blueprint' | 'items';
 
@@ -8,7 +10,7 @@ type Tab = 'resource' | 'equipment' | 'blueprint' | 'items';
 export class WarehouseView extends SgPage {
     private tab: Tab = 'resource';
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('仓库');
         const tabs: Array<[Tab, string]> = [['resource', '资源'], ['equipment', '装备'], ['blueprint', '蓝图'], ['items', '道具']];
         let x = -330;
@@ -21,6 +23,16 @@ export class WarehouseView extends SgPage {
             x += 166;
         }
         const y0 = PAGE_TOP - 60;
+        // 升级入口进建筑页（§4.1.2）。
+        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'warehouse'), {
+            y: PAGE_TOP - 130,
+            skin: (n, name) => this.skinNode(n, name),
+            onUpgrade: () => {
+                const r = this.params.session.upgradeBuilding('warehouse');
+                if (!r.ok) this.failToast(r, '升级');
+                this.render();
+            },
+        });
         if (this.tab === 'resource') this.renderResources(content, y0);
         else if (this.tab === 'equipment') this.renderEquipment(content, y0);
         else if (this.tab === 'blueprint') this.renderBlueprints(content, y0);
@@ -46,22 +58,31 @@ export class WarehouseView extends SgPage {
         const items = Object.values(session.state.items);
         let y = y0;
         if (items.length === 0) {
-            label(parent, '仓库里还没有装备，去工坊打造。', 23, Palette.dim, -320, y);
+            emptyState(parent, '仓库里还没有装备：去工坊用图纸残页打造一件。', { y });
             return;
         }
         for (const item of items.slice(0, 9)) {
             const row = this.params.config.equipment.find((e) => e.id === item.blueprintId);
             const wearer = Object.values(session.state.heroes).find((h) => Object.values(h.equipment).indexOf(item.uid) >= 0);
-            rect(parent, 690, 76, Palette.panel, 0, y);
-            label(parent, `${row?.name ?? item.blueprintId} +${item.enhanceLevel}${item.locked ? ' · 已锁' : ''}`,
-                22, Palette.gold, -320, y + 18);
-            label(parent, wearer ? `穿戴：${this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid}` : '未穿戴',
-                19, Palette.dim, -320, y - 14);
+            // 装备卡走共享组件：品质、词条、锁定、穿戴状态全站一个口径（§3.5.6）。
+            equipmentCard(parent, {
+                itemUid: item.uid,
+                name: row?.name ?? item.blueprintId,
+                slot: row?.slot ?? '',
+                slotName: slotName(row?.slot ?? ''),
+                quality: row?.quality ?? 1,
+                qualityName: equipmentQualityName(row?.quality ?? 1),
+                enhanceLevel: item.enhanceLevel,
+                affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
+                setId: row?.setId,
+                locked: item.locked,
+                wearer: wearer ? this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
+            }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
             const btn = button(parent, '详情', 100, 42, 270, y, () => {
                 this.params.nav.openEquipmentDetail({ itemUid: item.uid, from: 'warehouse' });
             }, Palette.panelLight, 20);
             this.skinNode(btn, 'btn-normal');
-            y -= 86;
+            y -= 128;
         }
     }
 
@@ -86,7 +107,7 @@ export class WarehouseView extends SgPage {
             y -= 82;
         }
         if (this.params.session.state.knownBlueprintIds.length === 0) {
-            label(parent, '尚未发现装备蓝图；探索首通可获得。', 22, Palette.dim, -320, y);
+            emptyState(parent, '尚未发现装备蓝图：探索首通与试炼塔首通会掉落图纸残页。', { y });
         }
     }
 

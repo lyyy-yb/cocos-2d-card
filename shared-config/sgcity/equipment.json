@@ -1,29 +1,5 @@
 [
   {
-    "id": "eq-01-wp",
-    "name": "环首刀",
-    "slot": "weapon",
-    "quality": 1,
-    "stats": {
-      "hp": 0,
-      "atk": 28,
-      "def": 0,
-      "spd": 0
-    },
-    "sourceMapId": "map-01",
-    "forgeCost": {
-      "silver": 100,
-      "iron": 18
-    },
-    "enhanceBaseCost": {
-      "silver": 35,
-      "iron": 5
-    },
-    "decomposeReward": {
-      "iron": 6
-    }
-  },
-  {
     "id": "eq-01-ar",
     "name": "皮甲",
     "slot": "armor",
@@ -45,8 +21,103 @@
     },
     "decomposeReward": {
       "iron": 6
+    }
+  },
+  {
+    "id": "eq-01-bt",
+    "name": "踏云战靴",
+    "slot": "boots",
+    "quality": 1,
+    "stats": {
+      "hp": 60,
+      "atk": 0,
+      "def": 3,
+      "spd": 6
     },
-    "setId": "set-tianxia"
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "eq-01-he",
+    "name": "玄铁兜鍪",
+    "slot": "helmet",
+    "quality": 1,
+    "stats": {
+      "hp": 90,
+      "atk": 0,
+      "def": 6,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "eq-01-lg",
+    "name": "皮扎护腿",
+    "slot": "leggings",
+    "quality": 1,
+    "stats": {
+      "hp": 110,
+      "atk": 0,
+      "def": 5,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 16
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "eq-01-mt",
+    "name": "乌骓马",
+    "slot": "mount",
+    "quality": 1,
+    "stats": {
+      "hp": 40,
+      "atk": 6,
+      "def": 0,
+      "spd": 10
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 140,
+      "iron": 20
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
   },
   {
     "id": "eq-01-se",
@@ -71,6 +142,80 @@
     },
     "decomposeReward": {
       "iron": 5
+    }
+  },
+  {
+    "id": "eq-01-wp",
+    "name": "环首刀",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    }
+  },
+  {
+    "id": "eq-02-ar",
+    "name": "玄铁札甲",
+    "slot": "armor",
+    "quality": 2,
+    "stats": {
+      "hp": 340,
+      "atk": 0,
+      "def": 22,
+      "spd": 0
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    }
+  },
+  {
+    "id": "eq-02-se",
+    "name": "破阵军印",
+    "slot": "seal",
+    "quality": 2,
+    "stats": {
+      "hp": 100,
+      "atk": 12,
+      "def": 0,
+      "spd": 14
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 260,
+      "iron": 36,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 75,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 13
     }
   },
   {
@@ -99,54 +244,53 @@
     }
   },
   {
-    "id": "eq-02-ar",
-    "name": "玄铁札甲",
+    "id": "eq-03-ar",
+    "name": "赤壁明光铠",
     "slot": "armor",
-    "quality": 2,
+    "quality": 3,
     "stats": {
-      "hp": 340,
+      "hp": 560,
       "atk": 0,
-      "def": 22,
+      "def": 38,
       "spd": 0
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
-      "silver": 240,
-      "iron": 42,
-      "blueprint": 1
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 2
     },
     "enhanceBaseCost": {
-      "silver": 70,
-      "iron": 10
+      "silver": 130,
+      "iron": 18
     },
     "decomposeReward": {
-      "iron": 15
-    },
-    "setId": "set-tianxia"
+      "iron": 28
+    }
   },
   {
-    "id": "eq-02-se",
-    "name": "破阵军印",
+    "id": "eq-03-se",
+    "name": "江东都督印",
     "slot": "seal",
-    "quality": 2,
+    "quality": 3,
     "stats": {
-      "hp": 100,
-      "atk": 12,
-      "def": 0,
-      "spd": 14
+      "hp": 180,
+      "atk": 24,
+      "def": 8,
+      "spd": 20
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
-      "silver": 260,
-      "iron": 36,
-      "blueprint": 1
+      "silver": 520,
+      "iron": 72,
+      "blueprint": 2
     },
     "enhanceBaseCost": {
-      "silver": 75,
-      "iron": 10
+      "silver": 140,
+      "iron": 18
     },
     "decomposeReward": {
-      "iron": 13
+      "iron": 26
     }
   },
   {
@@ -175,71 +319,749 @@
     }
   },
   {
-    "id": "eq-03-ar",
+    "id": "m8-bumie-armor",
+    "name": "不灭战铠",
+    "slot": "armor",
+    "quality": 4,
+    "stats": {
+      "hp": 576,
+      "atk": 13,
+      "def": 134,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-BUMIE"
+  },
+  {
+    "id": "m8-bumie-boots",
+    "name": "长生靴",
+    "slot": "boots",
+    "quality": 4,
+    "stats": {
+      "hp": 224,
+      "atk": 26,
+      "def": 45,
+      "spd": 38
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-BUMIE"
+  },
+  {
+    "id": "m8-bumie-helmet",
+    "name": "不灭盔",
+    "slot": "helmet",
+    "quality": 4,
+    "stats": {
+      "hp": 288,
+      "atk": 19,
+      "def": 96,
+      "spd": 6
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-BUMIE"
+  },
+  {
+    "id": "m8-bumie-leggings",
+    "name": "不灭绑腿",
+    "slot": "leggings",
+    "quality": 4,
+    "stats": {
+      "hp": 352,
+      "atk": 16,
+      "def": 77,
+      "spd": 13
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-BUMIE"
+  },
+  {
+    "id": "m8-chibi-armor",
     "name": "赤壁明光铠",
     "slot": "armor",
     "quality": 3,
     "stats": {
-      "hp": 560,
-      "atk": 0,
-      "def": 38,
-      "spd": 0
+      "hp": 396,
+      "atk": 9,
+      "def": 92,
+      "spd": 2
     },
-    "sourceMapId": "map-03",
+    "sourceMapId": "map-02",
     "forgeCost": {
-      "silver": 480,
-      "iron": 80,
-      "blueprint": 2
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
-      "silver": 130,
-      "iron": 18
+      "silver": 77,
+      "iron": 11
     },
     "decomposeReward": {
-      "iron": 28
+      "iron": 13
     },
-    "setId": "set-tianxia"
+    "setId": "SET-CHIBI"
   },
   {
-    "id": "eq-03-se",
-    "name": "江东都督印",
-    "slot": "seal",
+    "id": "m8-chibi-boots",
+    "name": "江东战靴",
+    "slot": "boots",
     "quality": 3,
     "stats": {
-      "hp": 180,
-      "atk": 24,
-      "def": 8,
-      "spd": 20
+      "hp": 154,
+      "atk": 18,
+      "def": 31,
+      "spd": 26
     },
-    "sourceMapId": "map-03",
+    "sourceMapId": "map-02",
     "forgeCost": {
-      "silver": 520,
-      "iron": 72,
-      "blueprint": 2
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
-      "silver": 140,
-      "iron": 18
+      "silver": 77,
+      "iron": 11
     },
     "decomposeReward": {
-      "iron": 26
-    }
+      "iron": 13
+    },
+    "setId": "SET-CHIBI"
   },
   {
-    "id": "eq-01-he",
-    "name": "玄铁兜鍪",
+    "id": "m8-chibi-helmet",
+    "name": "赤壁盔",
     "slot": "helmet",
+    "quality": 3,
+    "stats": {
+      "hp": 198,
+      "atk": 13,
+      "def": 66,
+      "spd": 4
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-CHIBI"
+  },
+  {
+    "id": "m8-chibi-leggings",
+    "name": "赤壁绑腿",
+    "slot": "leggings",
+    "quality": 3,
+    "stats": {
+      "hp": 242,
+      "atk": 11,
+      "def": 53,
+      "spd": 9
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-CHIBI"
+  },
+  {
+    "id": "m8-duchao-armor",
+    "name": "辟毒法衣",
+    "slot": "armor",
+    "quality": 3,
+    "stats": {
+      "hp": 396,
+      "atk": 9,
+      "def": 92,
+      "spd": 2
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-DUCHAO"
+  },
+  {
+    "id": "m8-duchao-boots",
+    "name": "万蛊履",
+    "slot": "boots",
+    "quality": 3,
+    "stats": {
+      "hp": 154,
+      "atk": 18,
+      "def": 31,
+      "spd": 26
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-DUCHAO"
+  },
+  {
+    "id": "m8-duchao-helmet",
+    "name": "辟毒盔",
+    "slot": "helmet",
+    "quality": 3,
+    "stats": {
+      "hp": 198,
+      "atk": 13,
+      "def": 66,
+      "spd": 4
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-DUCHAO"
+  },
+  {
+    "id": "m8-duchao-leggings",
+    "name": "蛊行绑腿",
+    "slot": "leggings",
+    "quality": 3,
+    "stats": {
+      "hp": 242,
+      "atk": 11,
+      "def": 53,
+      "spd": 9
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-DUCHAO"
+  },
+  {
+    "id": "m8-huanying-armor",
+    "name": "无影紧身衣",
+    "slot": "armor",
+    "quality": 4,
+    "stats": {
+      "hp": 576,
+      "atk": 13,
+      "def": 134,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-HUANYING"
+  },
+  {
+    "id": "m8-huanying-boots",
+    "name": "千面履",
+    "slot": "boots",
+    "quality": 4,
+    "stats": {
+      "hp": 224,
+      "atk": 26,
+      "def": 45,
+      "spd": 38
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-HUANYING"
+  },
+  {
+    "id": "m8-huanying-helmet",
+    "name": "幻影盔",
+    "slot": "helmet",
+    "quality": 4,
+    "stats": {
+      "hp": 288,
+      "atk": 19,
+      "def": 96,
+      "spd": 6
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-HUANYING"
+  },
+  {
+    "id": "m8-huanying-leggings",
+    "name": "幻影绑腿",
+    "slot": "leggings",
+    "quality": 4,
+    "stats": {
+      "hp": 352,
+      "atk": 16,
+      "def": 77,
+      "spd": 13
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-HUANYING"
+  },
+  {
+    "id": "m8-jianshou-armor",
+    "name": "连环铠",
+    "slot": "armor",
+    "quality": 2,
+    "stats": {
+      "hp": 270,
+      "atk": 6,
+      "def": 63,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIANSHOU"
+  },
+  {
+    "id": "m8-jianshou-boots",
+    "name": "护营靴",
+    "slot": "boots",
+    "quality": 2,
+    "stats": {
+      "hp": 105,
+      "atk": 12,
+      "def": 21,
+      "spd": 18
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIANSHOU"
+  },
+  {
+    "id": "m8-jianshou-helmet",
+    "name": "铁壁盔",
+    "slot": "helmet",
+    "quality": 2,
+    "stats": {
+      "hp": 135,
+      "atk": 9,
+      "def": 45,
+      "spd": 3
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIANSHOU"
+  },
+  {
+    "id": "m8-jianshou-leggings",
+    "name": "坚守绑腿",
+    "slot": "leggings",
+    "quality": 2,
+    "stats": {
+      "hp": 165,
+      "atk": 8,
+      "def": 36,
+      "spd": 6
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIANSHOU"
+  },
+  {
+    "id": "m8-jifeng-armor",
+    "name": "疾行软甲",
+    "slot": "armor",
+    "quality": 2,
+    "stats": {
+      "hp": 270,
+      "atk": 6,
+      "def": 63,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIFENG"
+  },
+  {
+    "id": "m8-jifeng-boots",
+    "name": "风驰靴",
+    "slot": "boots",
+    "quality": 2,
+    "stats": {
+      "hp": 105,
+      "atk": 12,
+      "def": 21,
+      "spd": 18
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIFENG"
+  },
+  {
+    "id": "m8-jifeng-helmet",
+    "name": "疾风盔",
+    "slot": "helmet",
+    "quality": 2,
+    "stats": {
+      "hp": 135,
+      "atk": 9,
+      "def": 45,
+      "spd": 3
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIFENG"
+  },
+  {
+    "id": "m8-jifeng-leggings",
+    "name": "疾风绑腿",
+    "slot": "leggings",
+    "quality": 2,
+    "stats": {
+      "hp": 165,
+      "atk": 8,
+      "def": 36,
+      "spd": 6
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-JIFENG"
+  },
+  {
+    "id": "m8-pozhen-armor",
+    "name": "玄铁札甲",
+    "slot": "armor",
+    "quality": 2,
+    "stats": {
+      "hp": 270,
+      "atk": 6,
+      "def": 63,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-POZHEN"
+  },
+  {
+    "id": "m8-pozhen-boots",
+    "name": "破阵战靴",
+    "slot": "boots",
+    "quality": 2,
+    "stats": {
+      "hp": 105,
+      "atk": 12,
+      "def": 21,
+      "spd": 18
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-POZHEN"
+  },
+  {
+    "id": "m8-pozhen-helmet",
+    "name": "破阵盔",
+    "slot": "helmet",
+    "quality": 2,
+    "stats": {
+      "hp": 135,
+      "atk": 9,
+      "def": 45,
+      "spd": 3
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-POZHEN"
+  },
+  {
+    "id": "m8-pozhen-leggings",
+    "name": "破阵绑腿",
+    "slot": "leggings",
+    "quality": 2,
+    "stats": {
+      "hp": 165,
+      "atk": 8,
+      "def": 36,
+      "spd": 6
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 150,
+      "iron": 27,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 53,
+      "iron": 8
+    },
+    "decomposeReward": {
+      "iron": 9
+    },
+    "setId": "SET-POZHEN"
+  },
+  {
+    "id": "m8-renxin-armor",
+    "name": "粗布长袍",
+    "slot": "armor",
     "quality": 1,
     "stats": {
-      "hp": 90,
-      "atk": 0,
-      "def": 6,
-      "spd": 0
+      "hp": 180,
+      "atk": 4,
+      "def": 42,
+      "spd": 1
     },
     "sourceMapId": "map-01",
     "forgeCost": {
       "silver": 100,
-      "iron": 16
+      "iron": 18,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 35,
@@ -248,23 +1070,50 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "set-tianxia"
+    "setId": "SET-RENXIN"
   },
   {
-    "id": "eq-01-lg",
-    "name": "皮扎护腿",
-    "slot": "leggings",
+    "id": "m8-renxin-boots",
+    "name": "济世履",
+    "slot": "boots",
     "quality": 1,
     "stats": {
-      "hp": 110,
-      "atk": 0,
-      "def": 5,
+      "hp": 70,
+      "atk": 8,
+      "def": 14,
+      "spd": 12
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-RENXIN"
+  },
+  {
+    "id": "m8-renxin-helmet",
+    "name": "仁心冠",
+    "slot": "helmet",
+    "quality": 1,
+    "stats": {
+      "hp": 90,
+      "atk": 6,
+      "def": 30,
       "spd": 2
     },
     "sourceMapId": "map-01",
     "forgeCost": {
       "silver": 100,
-      "iron": 16
+      "iron": 18,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 35,
@@ -273,23 +1122,24 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "set-tianxia"
+    "setId": "SET-RENXIN"
   },
   {
-    "id": "eq-01-bt",
-    "name": "踏云战靴",
-    "slot": "boots",
+    "id": "m8-renxin-leggings",
+    "name": "行医绑腿",
+    "slot": "leggings",
     "quality": 1,
     "stats": {
-      "hp": 60,
-      "atk": 0,
-      "def": 3,
-      "spd": 6
+      "hp": 110,
+      "atk": 5,
+      "def": 24,
+      "spd": 4
     },
     "sourceMapId": "map-01",
     "forgeCost": {
       "silver": 100,
-      "iron": 16
+      "iron": 18,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 35,
@@ -298,23 +1148,232 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "set-tianxia"
+    "setId": "SET-RENXIN"
   },
   {
-    "id": "eq-01-mt",
-    "name": "乌骓马",
-    "slot": "mount",
+    "id": "m8-tiance-armor",
+    "name": "军师鹤氅",
+    "slot": "armor",
+    "quality": 3,
+    "stats": {
+      "hp": 396,
+      "atk": 9,
+      "def": 92,
+      "spd": 2
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-TIANCE"
+  },
+  {
+    "id": "m8-tiance-boots",
+    "name": "神算履",
+    "slot": "boots",
+    "quality": 3,
+    "stats": {
+      "hp": 154,
+      "atk": 18,
+      "def": 31,
+      "spd": 26
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-TIANCE"
+  },
+  {
+    "id": "m8-tiance-helmet",
+    "name": "天策冠",
+    "slot": "helmet",
+    "quality": 3,
+    "stats": {
+      "hp": 198,
+      "atk": 13,
+      "def": 66,
+      "spd": 4
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-TIANCE"
+  },
+  {
+    "id": "m8-tiance-leggings",
+    "name": "天策绑腿",
+    "slot": "leggings",
+    "quality": 3,
+    "stats": {
+      "hp": 242,
+      "atk": 11,
+      "def": 53,
+      "spd": 9
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 220,
+      "iron": 40,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 77,
+      "iron": 11
+    },
+    "decomposeReward": {
+      "iron": 13
+    },
+    "setId": "SET-TIANCE"
+  },
+  {
+    "id": "m8-wushuang-armor",
+    "name": "霸王重铠",
+    "slot": "armor",
+    "quality": 4,
+    "stats": {
+      "hp": 576,
+      "atk": 13,
+      "def": 134,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-WUSHUANG"
+  },
+  {
+    "id": "m8-wushuang-boots",
+    "name": "无双战靴",
+    "slot": "boots",
+    "quality": 4,
+    "stats": {
+      "hp": 224,
+      "atk": 26,
+      "def": 45,
+      "spd": 38
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-WUSHUANG"
+  },
+  {
+    "id": "m8-wushuang-helmet",
+    "name": "霸王盔",
+    "slot": "helmet",
+    "quality": 4,
+    "stats": {
+      "hp": 288,
+      "atk": 19,
+      "def": 96,
+      "spd": 6
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-WUSHUANG"
+  },
+  {
+    "id": "m8-wushuang-leggings",
+    "name": "无双绑腿",
+    "slot": "leggings",
+    "quality": 4,
+    "stats": {
+      "hp": 352,
+      "atk": 16,
+      "def": 77,
+      "spd": 13
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 320,
+      "iron": 58,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 112,
+      "iron": 16
+    },
+    "decomposeReward": {
+      "iron": 19
+    },
+    "setId": "SET-WUSHUANG"
+  },
+  {
+    "id": "m8-yiyong-armor",
+    "name": "皮甲",
+    "slot": "armor",
     "quality": 1,
     "stats": {
-      "hp": 40,
-      "atk": 6,
-      "def": 0,
-      "spd": 10
+      "hp": 180,
+      "atk": 4,
+      "def": 42,
+      "spd": 1
     },
     "sourceMapId": "map-01",
     "forgeCost": {
-      "silver": 140,
-      "iron": 20
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 35,
@@ -322,11 +1381,4226 @@
     },
     "decomposeReward": {
       "iron": 6
-    }
+    },
+    "setId": "SET-YIYONG"
   },
   {
-    "id": "uq-march-bag",
-    "name": "行军囊",
+    "id": "m8-yiyong-boots",
+    "name": "行军靴",
+    "slot": "boots",
+    "quality": 1,
+    "stats": {
+      "hp": 70,
+      "atk": 8,
+      "def": 14,
+      "spd": 12
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YIYONG"
+  },
+  {
+    "id": "m8-yiyong-helmet",
+    "name": "义勇头盔",
+    "slot": "helmet",
+    "quality": 1,
+    "stats": {
+      "hp": 90,
+      "atk": 6,
+      "def": 30,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YIYONG"
+  },
+  {
+    "id": "m8-yiyong-leggings",
+    "name": "行军绑腿",
+    "slot": "leggings",
+    "quality": 1,
+    "stats": {
+      "hp": 110,
+      "atk": 5,
+      "def": 24,
+      "spd": 4
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YIYONG"
+  },
+  {
+    "id": "m8-youlie-armor",
+    "name": "猎装皮衣",
+    "slot": "armor",
+    "quality": 1,
+    "stats": {
+      "hp": 180,
+      "atk": 4,
+      "def": 42,
+      "spd": 1
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YOULIE"
+  },
+  {
+    "id": "m8-youlie-boots",
+    "name": "轻行靴",
+    "slot": "boots",
+    "quality": 1,
+    "stats": {
+      "hp": 70,
+      "atk": 8,
+      "def": 14,
+      "spd": 12
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YOULIE"
+  },
+  {
+    "id": "m8-youlie-helmet",
+    "name": "猎户盔",
+    "slot": "helmet",
+    "quality": 1,
+    "stats": {
+      "hp": 90,
+      "atk": 6,
+      "def": 30,
+      "spd": 2
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YOULIE"
+  },
+  {
+    "id": "m8-youlie-leggings",
+    "name": "猎手绑腿",
+    "slot": "leggings",
+    "quality": 1,
+    "stats": {
+      "hp": 110,
+      "atk": 5,
+      "def": 24,
+      "spd": 4
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "setId": "SET-YOULIE"
+  },
+  {
+    "id": "set-fentian-armor",
+    "name": "离火道袍",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 810,
+      "atk": 18,
+      "def": 189,
+      "spd": 5
+    },
+    "sourceMapId": "tower-200",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-boots",
+    "name": "朱雀履",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 315,
+      "atk": 36,
+      "def": 63,
+      "spd": 54
+    },
+    "sourceMapId": "tower-300",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-helm",
+    "name": "离火盔",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 405,
+      "atk": 27,
+      "def": 135,
+      "spd": 9
+    },
+    "sourceMapId": "tower-150",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-fentian-legs",
+    "name": "焚天绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 495,
+      "atk": 23,
+      "def": 108,
+      "spd": 18
+    },
+    "sourceMapId": "tower-250",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-FENTIAN"
+  },
+  {
+    "id": "set-shenji-armor",
+    "name": "八阵法袍",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 810,
+      "atk": 18,
+      "def": 189,
+      "spd": 5
+    },
+    "sourceMapId": "tower-700",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-boots",
+    "name": "天机履",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 315,
+      "atk": 36,
+      "def": 63,
+      "spd": 54
+    },
+    "sourceMapId": "tower-800",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-helm",
+    "name": "神机冠",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 405,
+      "atk": 27,
+      "def": 135,
+      "spd": 9
+    },
+    "sourceMapId": "tower-650",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-shenji-legs",
+    "name": "神机绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 495,
+      "atk": 23,
+      "def": 108,
+      "spd": 18
+    },
+    "sourceMapId": "tower-750",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-SHENJI"
+  },
+  {
+    "id": "set-zhenguo-armor",
+    "name": "山河社稷铠",
+    "slot": "armor",
+    "quality": 5,
+    "stats": {
+      "hp": 810,
+      "atk": 18,
+      "def": 189,
+      "spd": 5
+    },
+    "sourceMapId": "tower-1200",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-boots",
+    "name": "社稷靴",
+    "slot": "boots",
+    "quality": 5,
+    "stats": {
+      "hp": 315,
+      "atk": 36,
+      "def": 63,
+      "spd": 54
+    },
+    "sourceMapId": "tower-1300",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-helm",
+    "name": "镇国盔",
+    "slot": "helmet",
+    "quality": 5,
+    "stats": {
+      "hp": 405,
+      "atk": 27,
+      "def": 135,
+      "spd": 9
+    },
+    "sourceMapId": "tower-1150",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "set-zhenguo-legs",
+    "name": "镇国绑腿",
+    "slot": "leggings",
+    "quality": 5,
+    "stats": {
+      "hp": 495,
+      "atk": 23,
+      "def": 108,
+      "spd": 18
+    },
+    "sourceMapId": "tower-1250",
+    "forgeCost": {
+      "silver": 450,
+      "iron": 81,
+      "blueprint": 1
+    },
+    "enhanceBaseCost": {
+      "silver": 158,
+      "iron": 23
+    },
+    "decomposeReward": {
+      "iron": 27
+    },
+    "setId": "SET-ZHENGUO"
+  },
+  {
+    "id": "sig-H003-mount",
+    "name": "白毦骏",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H003",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H003-mount",
+    "unique": true,
+    "ownerHeroId": "H003",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "陈到 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H003-weapon",
+    "name": "白毦精兵枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H003",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H003-weapon",
+    "unique": true,
+    "ownerHeroId": "H003",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "陈到 绑定彩色武器。白毦精兵枪"
+  },
+  {
+    "id": "sig-H009-mount",
+    "name": "子午黑鬃",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H009",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H009-mount",
+    "unique": true,
+    "ownerHeroId": "H009",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "魏延 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H009-weapon",
+    "name": "子午断岳刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H009",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H009-weapon",
+    "unique": true,
+    "ownerHeroId": "H009",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "魏延 绑定彩色武器。子午断岳刀"
+  },
+  {
+    "id": "sig-H020-mount",
+    "name": "凤雏白骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H020",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H020-mount",
+    "unique": true,
+    "ownerHeroId": "H020",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "庞统 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H020-weapon",
+    "name": "凤雏连环扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H020",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H020-weapon",
+    "unique": true,
+    "ownerHeroId": "H020",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "庞统 绑定彩色武器。凤雏连环扇"
+  },
+  {
+    "id": "sig-H026-mount",
+    "name": "麒麟驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H026",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H026-mount",
+    "unique": true,
+    "ownerHeroId": "H026",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "姜维 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H026-weapon",
+    "name": "麒麟天命枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H026",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H026-weapon",
+    "unique": true,
+    "ownerHeroId": "H026",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "姜维 绑定彩色武器。麒麟天命枪"
+  },
+  {
+    "id": "sig-H032-mount",
+    "name": "西蜀青骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H032",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H032-mount",
+    "unique": true,
+    "ownerHeroId": "H032",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "法正 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H032-weapon",
+    "name": "孝直奇谋扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H032",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H032-weapon",
+    "unique": true,
+    "ownerHeroId": "H032",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "法正 绑定彩色武器。孝直奇谋扇"
+  },
+  {
+    "id": "sig-H033-mount",
+    "name": "玲珑白驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H033",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H033-mount",
+    "unique": true,
+    "ownerHeroId": "H033",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "黄月英 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H033-weapon",
+    "name": "机巧玲珑杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H033",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H033-weapon",
+    "unique": true,
+    "ownerHeroId": "H033",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "黄月英 绑定彩色武器。机巧玲珑杖"
+  },
+  {
+    "id": "sig-H037-mount",
+    "name": "镇藩重骑",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H037",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H037-mount",
+    "unique": true,
+    "ownerHeroId": "H037",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "曹仁 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H037-weapon",
+    "name": "镇藩重剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H037",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H037-weapon",
+    "unique": true,
+    "ownerHeroId": "H037",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "曹仁 绑定彩色武器。镇藩重剑"
+  },
+  {
+    "id": "sig-H039-mount",
+    "name": "恶来乌骓",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H039",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H039-mount",
+    "unique": true,
+    "ownerHeroId": "H039",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "典韦 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H039-weapon",
+    "name": "狂歌双铁戟",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H039",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H039-weapon",
+    "unique": true,
+    "ownerHeroId": "H039",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "典韦 绑定彩色武器。狂歌双铁戟"
+  },
+  {
+    "id": "sig-H040-mount",
+    "name": "虎痴骅骝",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H040",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H040-mount",
+    "unique": true,
+    "ownerHeroId": "H040",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "许褚 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H040-weapon",
+    "name": "虎痴碎岳锤",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H040",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H040-weapon",
+    "unique": true,
+    "ownerHeroId": "H040",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "许褚 绑定彩色武器。虎痴碎岳锤"
+  },
+  {
+    "id": "sig-H045-mount",
+    "name": "决死白马",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H045",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H045-mount",
+    "unique": true,
+    "ownerHeroId": "H045",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "庞德 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H045-weapon",
+    "name": "抬棺决死刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H045",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H045-weapon",
+    "unique": true,
+    "ownerHeroId": "H045",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "庞德 绑定彩色武器。抬棺决死刀"
+  },
+  {
+    "id": "sig-H046-mount",
+    "name": "巧变青骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H046",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H046-mount",
+    "unique": true,
+    "ownerHeroId": "H046",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张郃 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H046-weapon",
+    "name": "巧变长枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H046",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H046-weapon",
+    "unique": true,
+    "ownerHeroId": "H046",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张郃 绑定彩色武器。巧变长枪"
+  },
+  {
+    "id": "sig-H049-mount",
+    "name": "疾电追风",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H049",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H049-mount",
+    "unique": true,
+    "ownerHeroId": "H049",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "夏侯渊 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H049-weapon",
+    "name": "疾电神弓",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H049",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H049-weapon",
+    "unique": true,
+    "ownerHeroId": "H049",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "夏侯渊 绑定彩色武器。疾电神弓"
+  },
+  {
+    "id": "sig-H058-mount",
+    "name": "天骄白驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H058",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H058-mount",
+    "unique": true,
+    "ownerHeroId": "H058",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "郭嘉 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H058-weapon",
+    "name": "鬼才天骄扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H058",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H058-weapon",
+    "unique": true,
+    "ownerHeroId": "H058",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "郭嘉 绑定彩色武器。鬼才天骄扇"
+  },
+  {
+    "id": "sig-H060-mount",
+    "name": "乱武墨驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H060",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H060-mount",
+    "unique": true,
+    "ownerHeroId": "H060",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "贾诩 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H060-weapon",
+    "name": "乱武鸦羽扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H060",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H060-weapon",
+    "unique": true,
+    "ownerHeroId": "H060",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "贾诩 绑定彩色武器。乱武鸦羽扇"
+  },
+  {
+    "id": "sig-H067-mount",
+    "name": "洛水白雪",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H067",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H067-mount",
+    "unique": true,
+    "ownerHeroId": "H067",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "甄姬 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H067-weapon",
+    "name": "洛水惊鸿扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H067",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H067-weapon",
+    "unique": true,
+    "ownerHeroId": "H067",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "甄姬 绑定彩色武器。洛水惊鸿扇"
+  },
+  {
+    "id": "sig-H073-mount",
+    "name": "苦肉火鬃",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H073",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H073-mount",
+    "unique": true,
+    "ownerHeroId": "H073",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "黄盖 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H073-weapon",
+    "name": "苦肉烈焰鞭",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H073",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H073-weapon",
+    "unique": true,
+    "ownerHeroId": "H073",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "黄盖 绑定彩色武器。苦肉烈焰鞭"
+  },
+  {
+    "id": "sig-H074-mount",
+    "name": "不屈断浪驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H074",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H074-mount",
+    "unique": true,
+    "ownerHeroId": "H074",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "周泰 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H074-weapon",
+    "name": "不屈断浪刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H074",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H074-weapon",
+    "unique": true,
+    "ownerHeroId": "H074",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "周泰 绑定彩色武器。不屈断浪刀"
+  },
+  {
+    "id": "sig-H079-mount",
+    "name": "江东猛虎驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H079",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H079-mount",
+    "unique": true,
+    "ownerHeroId": "H079",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "孙坚 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H079-weapon",
+    "name": "古锭刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H079",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H079-weapon",
+    "unique": true,
+    "ownerHeroId": "H079",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "孙坚 绑定彩色武器。古锭刀"
+  },
+  {
+    "id": "sig-H085-mount",
+    "name": "神亭骅骝",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H085",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H085-mount",
+    "unique": true,
+    "ownerHeroId": "H085",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "太史慈 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H085-weapon",
+    "name": "神亭震天弓",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H085",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H085-weapon",
+    "unique": true,
+    "ownerHeroId": "H085",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "太史慈 绑定彩色武器。神亭震天弓"
+  },
+  {
+    "id": "sig-H091-mount",
+    "name": "赤壁赤骥",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H091",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H091-mount",
+    "unique": true,
+    "ownerHeroId": "H091",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "周瑜 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H091-weapon",
+    "name": "赤焰火羽扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H091",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H091-weapon",
+    "unique": true,
+    "ownerHeroId": "H091",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "周瑜 绑定彩色武器。赤焰火羽扇"
+  },
+  {
+    "id": "sig-H092-mount",
+    "name": "连营赤影",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H092",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H092-mount",
+    "unique": true,
+    "ownerHeroId": "H092",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "陆逊 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H092-weapon",
+    "name": "连营烈焰扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H092",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H092-weapon",
+    "unique": true,
+    "ownerHeroId": "H092",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "陆逊 绑定彩色武器。连营烈焰扇"
+  },
+  {
+    "id": "sig-H093-mount",
+    "name": "江东稳骥",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H093",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H093-mount",
+    "unique": true,
+    "ownerHeroId": "H093",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "鲁肃 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H093-weapon",
+    "name": "指囷相赠扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H093",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H093-weapon",
+    "unique": true,
+    "ownerHeroId": "H093",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "鲁肃 绑定彩色武器。指囷相赠扇"
+  },
+  {
+    "id": "sig-H094-mount",
+    "name": "白衣渡江驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H094",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H094-mount",
+    "unique": true,
+    "ownerHeroId": "H094",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "吕蒙 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H094-weapon",
+    "name": "吴下阿蒙扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H094",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H094-weapon",
+    "unique": true,
+    "ownerHeroId": "H094",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "吕蒙 绑定彩色武器。吴下阿蒙扇"
+  },
+  {
+    "id": "sig-H097-mount",
+    "name": "霸王惊帆",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H097",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H097-mount",
+    "unique": true,
+    "ownerHeroId": "H097",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "孙策 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H097-weapon",
+    "name": "霸王破阵枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H097",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H097-weapon",
+    "unique": true,
+    "ownerHeroId": "H097",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "孙策 绑定彩色武器。霸王破阵枪"
+  },
+  {
+    "id": "sig-H098-mount",
+    "name": "国士旋风",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H098",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H098-mount",
+    "unique": true,
+    "ownerHeroId": "H098",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "凌统 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H098-weapon",
+    "name": "国士双旋刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H098",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H098-weapon",
+    "unique": true,
+    "ownerHeroId": "H098",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "凌统 绑定彩色武器。国士双旋刀"
+  },
+  {
+    "id": "sig-h10001-mount",
+    "name": "青龙追风",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10001",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10001-mount",
+    "unique": true,
+    "ownerHeroId": "h10001",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "关羽 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-h10001-weapon",
+    "name": "青龙偃月刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10001",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10001-weapon",
+    "unique": true,
+    "ownerHeroId": "h10001",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "关羽 绑定彩色武器。青龙偃月刀"
+  },
+  {
+    "id": "sig-h10002-mount",
+    "name": "乌骓",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10002",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10002-mount",
+    "unique": true,
+    "ownerHeroId": "h10002",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "张飞 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-h10002-weapon",
+    "name": "丈八蛇矛",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10002",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10002-weapon",
+    "unique": true,
+    "ownerHeroId": "h10002",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "张飞 绑定彩色武器。丈八蛇矛"
+  },
+  {
+    "id": "sig-h10003-mount",
+    "name": "照夜玉狮子",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10003",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10003-mount",
+    "unique": true,
+    "ownerHeroId": "h10003",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "赵云 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-h10003-weapon",
+    "name": "龙胆亮银枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10003",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10003-weapon",
+    "unique": true,
+    "ownerHeroId": "h10003",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "赵云 绑定彩色武器。龙胆亮银枪"
+  },
+  {
+    "id": "sig-h10004-mount",
+    "name": "卧龙白骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10004",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10004-mount",
+    "unique": true,
+    "ownerHeroId": "h10004",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "诸葛亮 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-h10004-weapon",
+    "name": "卧龙羽扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10004",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10004-weapon",
+    "unique": true,
+    "ownerHeroId": "h10004",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "诸葛亮 绑定彩色武器。卧龙羽扇"
+  },
+  {
+    "id": "sig-h10005-mount",
+    "name": "爪黄飞电",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10005",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10005-mount",
+    "unique": true,
+    "ownerHeroId": "h10005",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "曹操 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-h10005-weapon",
+    "name": "倚天剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10005",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10005-weapon",
+    "unique": true,
+    "ownerHeroId": "h10005",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "曹操 绑定彩色武器。倚天剑"
+  },
+  {
+    "id": "sig-h10006-mount",
+    "name": "苍狼铁骑",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10006",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10006-mount",
+    "unique": true,
+    "ownerHeroId": "h10006",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "夏侯惇 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-h10006-weapon",
+    "name": "独目苍狼刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10006",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10006-weapon",
+    "unique": true,
+    "ownerHeroId": "h10006",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "夏侯惇 绑定彩色武器。独目苍狼刀"
+  },
+  {
+    "id": "sig-h10007-mount",
+    "name": "狼顾墨骐",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10007",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10007-mount",
+    "unique": true,
+    "ownerHeroId": "h10007",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "司马懿 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-h10007-weapon",
+    "name": "狼顾天命扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10007",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10007-weapon",
+    "unique": true,
+    "ownerHeroId": "h10007",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "司马懿 绑定彩色武器。狼顾天命扇"
+  },
+  {
+    "id": "sig-h10011-mount",
+    "name": "的卢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10011",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10011-mount",
+    "unique": true,
+    "ownerHeroId": "h10011",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "刘备 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-h10011-weapon",
+    "name": "雌雄双股剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10011",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10011-weapon",
+    "unique": true,
+    "ownerHeroId": "h10011",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "刘备 绑定彩色武器。雌雄双股剑"
+  },
+  {
+    "id": "sig-h10014-mount",
+    "name": "逍遥灰影",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10014",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10014-mount",
+    "unique": true,
+    "ownerHeroId": "h10014",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张辽 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-h10014-weapon",
+    "name": "逍遥津月牙戟",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10014",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10014-weapon",
+    "unique": true,
+    "ownerHeroId": "h10014",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张辽 绑定彩色武器。逍遥津月牙戟"
+  },
+  {
+    "id": "sig-h10022-mount",
+    "name": "定军黄骠",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10022",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10022-mount",
+    "unique": true,
+    "ownerHeroId": "h10022",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "黄忠 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-h10022-weapon",
+    "name": "定军神弓",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10022",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10022-weapon",
+    "unique": true,
+    "ownerHeroId": "h10022",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "黄忠 绑定彩色武器。定军神弓"
+  },
+  {
+    "id": "sig-h10027-mount",
+    "name": "锦帆踏浪",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:h10027",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10027-mount",
+    "unique": true,
+    "ownerHeroId": "h10027",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "甘宁 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-h10027-weapon",
+    "name": "锦帆龙铃刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:h10027",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-h10027-weapon",
+    "unique": true,
+    "ownerHeroId": "h10027",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "甘宁 绑定彩色武器。锦帆龙铃刀"
+  },
+  {
+    "id": "sig-H106-mount",
+    "name": "霓裳白驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H106",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H106-mount",
+    "unique": true,
+    "ownerHeroId": "H106",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "步练师 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H106-weapon",
+    "name": "练师霓裳杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H106",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H106-weapon",
+    "unique": true,
+    "ownerHeroId": "H106",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "步练师 绑定彩色武器。练师霓裳杖"
+  },
+  {
+    "id": "sig-H109-mount",
+    "name": "陷阵铁骑",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H109",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H109-mount",
+    "unique": true,
+    "ownerHeroId": "H109",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "高顺 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H109-weapon",
+    "name": "陷阵营统御枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H109",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H109-weapon",
+    "unique": true,
+    "ownerHeroId": "H109",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "高顺 绑定彩色武器。陷阵营统御枪"
+  },
+  {
+    "id": "sig-H110-mount",
+    "name": "西凉狂驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H110",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H110-mount",
+    "unique": true,
+    "ownerHeroId": "H110",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "董卓 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H110-weapon",
+    "name": "西凉暴君刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H110",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H110-weapon",
+    "unique": true,
+    "ownerHeroId": "H110",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "董卓 绑定彩色武器。西凉暴君刀"
+  },
+  {
+    "id": "sig-H115-mount",
+    "name": "赤兔",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H115",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H115-mount",
+    "unique": true,
+    "ownerHeroId": "H115",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "吕布 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H115-weapon",
+    "name": "方天画戟",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H115",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H115-weapon",
+    "unique": true,
+    "ownerHeroId": "H115",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "吕布 绑定彩色武器。方天画戟"
+  },
+  {
+    "id": "sig-H117-mount",
+    "name": "白马震威",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H117",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H117-mount",
+    "unique": true,
+    "ownerHeroId": "H117",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "颜良 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H117-weapon",
+    "name": "白马震威刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H117",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H117-weapon",
+    "unique": true,
+    "ownerHeroId": "H117",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "颜良 绑定彩色武器。白马震威刀"
+  },
+  {
+    "id": "sig-H118-mount",
+    "name": "延津乌骓",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H118",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H118-mount",
+    "unique": true,
+    "ownerHeroId": "H118",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "文丑 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H118-weapon",
+    "name": "延津崩山刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H118",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H118-weapon",
+    "unique": true,
+    "ownerHeroId": "H118",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "文丑 绑定彩色武器。延津崩山刀"
+  },
+  {
+    "id": "sig-H119-mount",
+    "name": "神威飞电",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H119",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H119-mount",
+    "unique": true,
+    "ownerHeroId": "H119",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "马超 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H119-weapon",
+    "name": "神威天将军枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H119",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H119-weapon",
+    "unique": true,
+    "ownerHeroId": "H119",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "马超 绑定彩色武器。神威天将军枪"
+  },
+  {
+    "id": "sig-H127-mount",
+    "name": "太平黄骠",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H127",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H127-mount",
+    "unique": true,
+    "ownerHeroId": "H127",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "张角 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H127-weapon",
+    "name": "太平天公杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H127",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H127-weapon",
+    "unique": true,
+    "ownerHeroId": "H127",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "张角 绑定彩色武器。太平天公杖"
+  },
+  {
+    "id": "sig-H133-mount",
+    "name": "闭月胭脂",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H133",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H133-mount",
+    "unique": true,
+    "ownerHeroId": "H133",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "貂蝉 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H133-weapon",
+    "name": "闭月流云扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H133",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H133-weapon",
+    "unique": true,
+    "ownerHeroId": "H133",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "貂蝉 绑定彩色武器。闭月流云扇"
+  },
+  {
+    "id": "sig-H134-mount",
+    "name": "北地枪王驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H134",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H134-mount",
+    "unique": true,
+    "ownerHeroId": "H134",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张绣 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H134-weapon",
+    "name": "北地枪王枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H134",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H134-weapon",
+    "unique": true,
+    "ownerHeroId": "H134",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张绣 绑定彩色武器。北地枪王枪"
+  },
+  {
+    "id": "sig-H136-mount",
+    "name": "南蛮火鬃",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H136",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H136-mount",
+    "unique": true,
+    "ownerHeroId": "H136",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "祝融 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H136-weapon",
+    "name": "飞焰烈刃",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H136",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H136-weapon",
+    "unique": true,
+    "ownerHeroId": "H136",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "祝融 绑定彩色武器。飞焰烈刃"
+  },
+  {
+    "id": "sig-H139-mount",
+    "name": "青囊白驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H139",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H139-mount",
+    "unique": true,
+    "ownerHeroId": "H139",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "华佗 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H139-weapon",
+    "name": "青囊银针",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H139",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H139-weapon",
+    "unique": true,
+    "ownerHeroId": "H139",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "华佗 绑定彩色武器。青囊银针"
+  },
+  {
+    "id": "sig-H144-mount",
+    "name": "太平仙驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H144",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H144-mount",
+    "unique": true,
+    "ownerHeroId": "H144",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "于吉 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H144-weapon",
+    "name": "太平清领杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H144",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H144-weapon",
+    "unique": true,
+    "ownerHeroId": "H144",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "于吉 绑定彩色武器。太平清领杖"
+  },
+  {
+    "id": "sig-H145-mount",
+    "name": "景王镇军骑",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H145",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H145-mount",
+    "unique": true,
+    "ownerHeroId": "H145",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "司马师 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H145-weapon",
+    "name": "景帝镇岳剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H145",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H145-weapon",
+    "unique": true,
+    "ownerHeroId": "H145",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "司马师 绑定彩色武器。景帝镇岳剑"
+  },
+  {
+    "id": "sig-H146-mount",
+    "name": "荆州仁骥",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H146",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H146-mount",
+    "unique": true,
+    "ownerHeroId": "H146",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "羊祜 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H146-weapon",
+    "name": "荆州仁镇剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H146",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H146-weapon",
+    "unique": true,
+    "ownerHeroId": "H146",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "羊祜 绑定彩色武器。荆州仁镇剑"
+  },
+  {
+    "id": "sig-H147-mount",
+    "name": "平吴征骥",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H147",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H147-mount",
+    "unique": true,
+    "ownerHeroId": "H147",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "杜预 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H147-weapon",
+    "name": "左传春秋剑",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H147",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H147-weapon",
+    "unique": true,
+    "ownerHeroId": "H147",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "杜预 绑定彩色武器。左传春秋剑"
+  },
+  {
+    "id": "sig-H151-mount",
+    "name": "惊雷白驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H151",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H151-mount",
+    "unique": true,
+    "ownerHeroId": "H151",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "文鸯 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H151-weapon",
+    "name": "惊雷破军枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H151",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H151-weapon",
+    "unique": true,
+    "ownerHeroId": "H151",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "文鸯 绑定彩色武器。惊雷破军枪"
+  },
+  {
+    "id": "sig-H152-mount",
+    "name": "阴平逾险",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H152",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H152-mount",
+    "unique": true,
+    "ownerHeroId": "H152",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "邓艾 绑定彩色战马（神行型）。"
+  },
+  {
+    "id": "sig-H152-weapon",
+    "name": "阴平凿险枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H152",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H152-weapon",
+    "unique": true,
+    "ownerHeroId": "H152",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "邓艾 绑定彩色武器。阴平凿险枪"
+  },
+  {
+    "id": "sig-H153-mount",
+    "name": "玄伯镇军驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H153",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H153-mount",
+    "unique": true,
+    "ownerHeroId": "H153",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "陈泰 绑定彩色战马（铁骑型）。"
+  },
+  {
+    "id": "sig-H153-weapon",
+    "name": "玄伯镇军刀",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H153",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H153-weapon",
+    "unique": true,
+    "ownerHeroId": "H153",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "陈泰 绑定彩色武器。玄伯镇军刀"
+  },
+  {
+    "id": "sig-H154-mount",
+    "name": "方策精坚骑",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H154",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H154-mount",
+    "unique": true,
+    "ownerHeroId": "H154",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "郭淮 绑定彩色战马（突击型）。"
+  },
+  {
+    "id": "sig-H154-weapon",
+    "name": "方策精坚枪",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H154",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H154-weapon",
+    "unique": true,
+    "ownerHeroId": "H154",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "郭淮 绑定彩色武器。方策精坚枪"
+  },
+  {
+    "id": "sig-H164-mount",
+    "name": "晋公昭命驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H164",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H164-mount",
+    "unique": true,
+    "ownerHeroId": "H164",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "司马昭 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H164-weapon",
+    "name": "晋公昭命杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H164",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H164-weapon",
+    "unique": true,
+    "ownerHeroId": "H164",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "司马昭 绑定彩色武器。晋公昭命杖"
+  },
+  {
+    "id": "sig-H165-mount",
+    "name": "自立青骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H165",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H165-mount",
+    "unique": true,
+    "ownerHeroId": "H165",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "钟会 绑定彩色战马（谋略型）。"
+  },
+  {
+    "id": "sig-H165-weapon",
+    "name": "士季野心扇",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H165",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H165-weapon",
+    "unique": true,
+    "ownerHeroId": "H165",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "钟会 绑定彩色武器。士季野心扇"
+  },
+  {
+    "id": "sig-H175-mount",
+    "name": "宣穆墨驹",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H175",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H175-mount",
+    "unique": true,
+    "ownerHeroId": "H175",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张春华 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H175-weapon",
+    "name": "宣穆懿德杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H175",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H175-weapon",
+    "unique": true,
+    "ownerHeroId": "H175",
+    "unlockCondition": {
+      "professionRank": 2,
+      "workshopLevel": 5
+    },
+    "description": "张春华 绑定彩色武器。宣穆懿德杖"
+  },
+  {
+    "id": "sig-H176-mount",
+    "name": "文明玉骢",
+    "slot": "mount",
+    "quality": 6,
+    "stats": {
+      "hp": 624,
+      "atk": 52,
+      "def": 62,
+      "spd": 94
+    },
+    "sourceMapId": "hero:H176",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H176-mount",
+    "unique": true,
+    "ownerHeroId": "H176",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "王元姬 绑定彩色战马（仁心型）。"
+  },
+  {
+    "id": "sig-H176-weapon",
+    "name": "文明皇太后杖",
+    "slot": "weapon",
+    "quality": 6,
+    "stats": {
+      "hp": 0,
+      "atk": 166,
+      "def": 0,
+      "spd": 21
+    },
+    "sourceMapId": "hero:H176",
+    "forgeCost": {
+      "silver": 1800,
+      "iron": 220,
+      "blueprint": 2
+    },
+    "enhanceBaseCost": {
+      "silver": 182,
+      "iron": 26
+    },
+    "decomposeReward": {},
+    "equipmentId": "sig-H176-weapon",
+    "unique": true,
+    "ownerHeroId": "H176",
+    "unlockCondition": {
+      "professionRank": 3,
+      "workshopLevel": 5
+    },
+    "description": "王元姬 绑定彩色武器。文明皇太后杖"
+  },
+  {
+    "id": "uq-24strategems",
+    "name": "兵法二十四篇",
     "slot": "trinket",
     "quality": 0,
     "stats": {
@@ -335,32 +5609,13 @@
       "def": 0,
       "spd": 0
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "",
     "forgeCost": {},
     "enhanceBaseCost": {},
     "decomposeReward": {},
     "unique": true,
-    "equipmentId": "uq-march-bag",
-    "description": "行军粮袋，远征时携带的粮草不易洒失。"
-  },
-  {
-    "id": "uq-taiping-scroll",
-    "name": "太平要术",
-    "slot": "trinket",
-    "quality": 0,
-    "stats": {
-      "hp": 0,
-      "atk": 0,
-      "def": 0,
-      "spd": 0
-    },
-    "sourceMapId": "map-01",
-    "forgeCost": {},
-    "enhanceBaseCost": {},
-    "decomposeReward": {},
-    "unique": true,
-    "equipmentId": "uq-taiping-scroll",
-    "description": "张角传承的符箓，记载雷击蓄力的破法。"
+    "equipmentId": "uq-24strategems",
+    "description": "孔明所遗，八阵图的总纲。"
   },
   {
     "id": "uq-army-token",
@@ -382,8 +5637,8 @@
     "description": "虎牢关令，可调遣关口守军。"
   },
   {
-    "id": "uq-qingnang-book",
-    "name": "青囊书",
+    "id": "uq-dunjia-book",
+    "name": "遁甲天书",
     "slot": "trinket",
     "quality": 0,
     "stats": {
@@ -397,8 +5652,8 @@
     "enhanceBaseCost": {},
     "decomposeReward": {},
     "unique": true,
-    "equipmentId": "uq-qingnang-book",
-    "description": "医者秘卷，扎营休整额外恢复一层重伤。"
+    "equipmentId": "uq-dunjia-book",
+    "description": "奇门遁甲之书，记载星位与传送规律。"
   },
   {
     "id": "uq-imperial-seal",
@@ -420,6 +5675,44 @@
     "description": "洛阳密室所藏，王朝气运的象征。"
   },
   {
+    "id": "uq-liutao",
+    "name": "六韬三略",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-liutao",
+    "description": "五丈原星台终局所藏的兵家至典。"
+  },
+  {
+    "id": "uq-march-bag",
+    "name": "行军囊",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-march-bag",
+    "description": "行军粮袋，远征时携带的粮草不易洒失。"
+  },
+  {
     "id": "uq-mengde-book",
     "name": "孟德新书",
     "slot": "trinket",
@@ -437,6 +5730,25 @@
     "unique": true,
     "equipmentId": "uq-mengde-book",
     "description": "曹操亲撰兵书，增益全军谋略。"
+  },
+  {
+    "id": "uq-qingnang-book",
+    "name": "青囊书",
+    "slot": "trinket",
+    "quality": 0,
+    "stats": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "",
+    "forgeCost": {},
+    "enhanceBaseCost": {},
+    "decomposeReward": {},
+    "unique": true,
+    "equipmentId": "uq-qingnang-book",
+    "description": "医者秘卷，扎营休整额外恢复一层重伤。"
   },
   {
     "id": "uq-sunzi-art",
@@ -477,8 +5789,8 @@
     "description": "荆州阵门隐藏道藏。"
   },
   {
-    "id": "uq-24strategems",
-    "name": "兵法二十四篇",
+    "id": "uq-taiping-scroll",
+    "name": "太平要术",
     "slot": "trinket",
     "quality": 0,
     "stats": {
@@ -487,32 +5799,13 @@
       "def": 0,
       "spd": 0
     },
-    "sourceMapId": "",
+    "sourceMapId": "map-01",
     "forgeCost": {},
     "enhanceBaseCost": {},
     "decomposeReward": {},
     "unique": true,
-    "equipmentId": "uq-24strategems",
-    "description": "孔明所遗，八阵图的总纲。"
-  },
-  {
-    "id": "uq-dunjia-book",
-    "name": "遁甲天书",
-    "slot": "trinket",
-    "quality": 0,
-    "stats": {
-      "hp": 0,
-      "atk": 0,
-      "def": 0,
-      "spd": 0
-    },
-    "sourceMapId": "",
-    "forgeCost": {},
-    "enhanceBaseCost": {},
-    "decomposeReward": {},
-    "unique": true,
-    "equipmentId": "uq-dunjia-book",
-    "description": "奇门遁甲之书，记载星位与传送规律。"
+    "equipmentId": "uq-taiping-scroll",
+    "description": "张角传承的符箓，记载雷击蓄力的破法。"
   },
   {
     "id": "uq-vermilion-jade",
@@ -551,336 +5844,5 @@
     "unique": true,
     "equipmentId": "uq-white-tiger-jade",
     "description": "南中毒林解泉全开后取得的西方灵玉。"
-  },
-  {
-    "id": "uq-liutao",
-    "name": "六韬三略",
-    "slot": "trinket",
-    "quality": 0,
-    "stats": {
-      "hp": 0,
-      "atk": 0,
-      "def": 0,
-      "spd": 0
-    },
-    "sourceMapId": "",
-    "forgeCost": {},
-    "enhanceBaseCost": {},
-    "decomposeReward": {},
-    "unique": true,
-    "equipmentId": "uq-liutao",
-    "description": "五丈原星台终局所藏的兵家至典。"
-  },
-  {
-    "id": "set-fentian-helm",
-    "name": "离火盔",
-    "slot": "helmet",
-    "quality": 5,
-    "stats": {
-      "hp": 180,
-      "atk": 12,
-      "def": 90,
-      "spd": 4
-    },
-    "sourceMapId": "tower-150",
-    "forgeCost": {
-      "silver": 1200,
-      "iron": 160,
-      "blueprint": 2
-    },
-    "enhanceBaseCost": {
-      "silver": 240,
-      "iron": 32
-    },
-    "decomposeReward": {
-      "iron": 120
-    },
-    "setId": "SET-FENTIAN"
-  },
-  {
-    "id": "set-fentian-armor",
-    "name": "离火道袍",
-    "slot": "armor",
-    "quality": 5,
-    "stats": {
-      "hp": 320,
-      "atk": 10,
-      "def": 130,
-      "spd": 2
-    },
-    "sourceMapId": "tower-200",
-    "forgeCost": {
-      "silver": 1400,
-      "iron": 180,
-      "blueprint": 2
-    },
-    "enhanceBaseCost": {
-      "silver": 260,
-      "iron": 36
-    },
-    "decomposeReward": {
-      "iron": 140
-    },
-    "setId": "SET-FENTIAN"
-  },
-  {
-    "id": "set-fentian-legs",
-    "name": "焚天绑腿",
-    "slot": "leggings",
-    "quality": 5,
-    "stats": {
-      "hp": 260,
-      "atk": 14,
-      "def": 110,
-      "spd": 10
-    },
-    "sourceMapId": "tower-250",
-    "forgeCost": {
-      "silver": 1400,
-      "iron": 180,
-      "blueprint": 2
-    },
-    "enhanceBaseCost": {
-      "silver": 260,
-      "iron": 36
-    },
-    "decomposeReward": {
-      "iron": 140
-    },
-    "setId": "SET-FENTIAN"
-  },
-  {
-    "id": "set-fentian-boots",
-    "name": "朱雀履",
-    "slot": "boots",
-    "quality": 5,
-    "stats": {
-      "hp": 220,
-      "atk": 12,
-      "def": 100,
-      "spd": 24
-    },
-    "sourceMapId": "tower-300",
-    "forgeCost": {
-      "silver": 1600,
-      "iron": 200,
-      "blueprint": 3
-    },
-    "enhanceBaseCost": {
-      "silver": 280,
-      "iron": 40
-    },
-    "decomposeReward": {
-      "iron": 160
-    },
-    "setId": "SET-FENTIAN"
-  },
-  {
-    "id": "set-shenji-helm",
-    "name": "神机冠",
-    "slot": "helmet",
-    "quality": 5,
-    "stats": {
-      "hp": 1260,
-      "atk": 84,
-      "def": 630,
-      "spd": 28
-    },
-    "sourceMapId": "tower-650",
-    "forgeCost": {
-      "silver": 8400,
-      "iron": 1120,
-      "blueprint": 14
-    },
-    "enhanceBaseCost": {
-      "silver": 1680,
-      "iron": 224
-    },
-    "decomposeReward": {
-      "iron": 840
-    },
-    "setId": "SET-SHENJI"
-  },
-  {
-    "id": "set-shenji-armor",
-    "name": "八阵法袍",
-    "slot": "armor",
-    "quality": 5,
-    "stats": {
-      "hp": 2240,
-      "atk": 70,
-      "def": 910,
-      "spd": 14
-    },
-    "sourceMapId": "tower-700",
-    "forgeCost": {
-      "silver": 9800,
-      "iron": 1260,
-      "blueprint": 14
-    },
-    "enhanceBaseCost": {
-      "silver": 1820,
-      "iron": 252
-    },
-    "decomposeReward": {
-      "iron": 980
-    },
-    "setId": "SET-SHENJI"
-  },
-  {
-    "id": "set-shenji-legs",
-    "name": "神机绑腿",
-    "slot": "leggings",
-    "quality": 5,
-    "stats": {
-      "hp": 1820,
-      "atk": 98,
-      "def": 770,
-      "spd": 70
-    },
-    "sourceMapId": "tower-750",
-    "forgeCost": {
-      "silver": 9800,
-      "iron": 1260,
-      "blueprint": 14
-    },
-    "enhanceBaseCost": {
-      "silver": 1820,
-      "iron": 252
-    },
-    "decomposeReward": {
-      "iron": 980
-    },
-    "setId": "SET-SHENJI"
-  },
-  {
-    "id": "set-shenji-boots",
-    "name": "天机履",
-    "slot": "boots",
-    "quality": 5,
-    "stats": {
-      "hp": 1540,
-      "atk": 84,
-      "def": 700,
-      "spd": 168
-    },
-    "sourceMapId": "tower-800",
-    "forgeCost": {
-      "silver": 11200,
-      "iron": 1400,
-      "blueprint": 21
-    },
-    "enhanceBaseCost": {
-      "silver": 1960,
-      "iron": 280
-    },
-    "decomposeReward": {
-      "iron": 1120
-    },
-    "setId": "SET-SHENJI"
-  },
-  {
-    "id": "set-zhenguo-helm",
-    "name": "镇国盔",
-    "slot": "helmet",
-    "quality": 5,
-    "stats": {
-      "hp": 1800,
-      "atk": 120,
-      "def": 900,
-      "spd": 40
-    },
-    "sourceMapId": "tower-1150",
-    "forgeCost": {
-      "silver": 12000,
-      "iron": 1600,
-      "blueprint": 20
-    },
-    "enhanceBaseCost": {
-      "silver": 2400,
-      "iron": 320
-    },
-    "decomposeReward": {
-      "iron": 1200
-    },
-    "setId": "SET-ZHENGUO"
-  },
-  {
-    "id": "set-zhenguo-armor",
-    "name": "山河社稷铠",
-    "slot": "armor",
-    "quality": 5,
-    "stats": {
-      "hp": 3200,
-      "atk": 100,
-      "def": 1300,
-      "spd": 20
-    },
-    "sourceMapId": "tower-1200",
-    "forgeCost": {
-      "silver": 14000,
-      "iron": 1800,
-      "blueprint": 20
-    },
-    "enhanceBaseCost": {
-      "silver": 2600,
-      "iron": 360
-    },
-    "decomposeReward": {
-      "iron": 1400
-    },
-    "setId": "SET-ZHENGUO"
-  },
-  {
-    "id": "set-zhenguo-legs",
-    "name": "镇国绑腿",
-    "slot": "leggings",
-    "quality": 5,
-    "stats": {
-      "hp": 2600,
-      "atk": 140,
-      "def": 1100,
-      "spd": 100
-    },
-    "sourceMapId": "tower-1250",
-    "forgeCost": {
-      "silver": 14000,
-      "iron": 1800,
-      "blueprint": 20
-    },
-    "enhanceBaseCost": {
-      "silver": 2600,
-      "iron": 360
-    },
-    "decomposeReward": {
-      "iron": 1400
-    },
-    "setId": "SET-ZHENGUO"
-  },
-  {
-    "id": "set-zhenguo-boots",
-    "name": "社稷靴",
-    "slot": "boots",
-    "quality": 5,
-    "stats": {
-      "hp": 2200,
-      "atk": 120,
-      "def": 1000,
-      "spd": 240
-    },
-    "sourceMapId": "tower-1300",
-    "forgeCost": {
-      "silver": 16000,
-      "iron": 2000,
-      "blueprint": 30
-    },
-    "enhanceBaseCost": {
-      "silver": 2800,
-      "iron": 400
-    },
-    "decomposeReward": {
-      "iron": 1600
-    },
-    "setId": "SET-ZHENGUO"
   }
 ]

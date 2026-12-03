@@ -5,6 +5,7 @@ import type {
 } from './types';
 import { RESOURCE_KEYS } from './utils';
 import { professionStatBonus } from './profession';
+import { createGuideState, isGuideState } from './guide';
 
 export const SAVE_VERSION = 4;
 export const SQUAD_IDS = ['squad-1', 'squad-2', 'squad-3'] as const;
@@ -162,6 +163,8 @@ export function validateGameState(value: unknown): value is GameState {
             if (['move', 'resource', 'return', 'config', 'battle'].indexOf(entry.kind as string) < 0) return false;
         }
     }
+    // 引导进度（可选字段）：存在时形状要对，未知步骤 id 视为坏档。
+    if (value.guide !== undefined && !isGuideState(value.guide)) return false;
     if (value.expedition !== null) {
         if (!record(value.expedition)) return false;
         const e = value.expedition;
@@ -274,6 +277,7 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         nextItemSeq: 1,
         nextExpeditionSeq: 1,
         settings: { ...DEFAULT_SETTINGS },
+        guide: createGuideState(),
 
         squads: emptySquads(config, formation.filter((u): u is string => u !== null)),
         activeSquadId: SQUAD_IDS[0],
@@ -475,7 +479,11 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         changed = true;
     }
     for (const hero of Object.values(state.heroes)) {
-        if (hero.aptitudeTier === undefined) { hero.aptitudeTier = aptitudeOf(config, hero.heroId); changed = true; }
+        // 资质是人物的固定属性（总表 §1.2），不是玩家能改的养成值：
+        // 配置改了（比如总表把某个武将的档位定死），旧档要跟着对齐，
+        // 否则同一张档里会出现「关平是一流」和「关平是三流」两种口径。
+        const fixedTier = aptitudeOf(config, hero.heroId);
+        if (hero.aptitudeTier !== fixedTier) { hero.aptitudeTier = fixedTier; changed = true; }
         if (hero.professionRank === undefined) { hero.professionRank = 0; changed = true; }
         if (hero.professionId === undefined) {
             hero.professionId = config.heroes.find((h) => h.id === hero.heroId)?.classId;
@@ -504,6 +512,8 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     if (!record(state.collection)) { state.collection = { discovered: [], claimed: [] }; changed = true; }
     if (!Array.isArray(state.ownedUniqueEquipment)) { state.ownedUniqueEquipment = []; changed = true; }
     if (!Array.isArray(state.signatureUnlocks)) { state.signatureUnlocks = []; changed = true; }
+    // 引导状态：旧档缺失时补一个空进度，不影响已有内容（§6）。
+    if (!isGuideState(state.guide)) { state.guide = createGuideState(); changed = true; }
     // 设置补齐 v4 默认值，旧音频开关原样保留。
     const settingsBag = state.settings as unknown as Record<string, unknown>;
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {

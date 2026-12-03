@@ -1,16 +1,28 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, Palette, rect } from '../../ui/Ui';
+import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 
 /** 庄园页（P3-4）：生产线、工人分配与离线结算口径。 */
 export class ManorView extends SgPage {
     private notice = '';
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('庄园');
         const { session } = this.params;
         const view = session.getManorView();
         let y = PAGE_TOP;
+        // 升级入口进建筑页（§4.1.2：成本与产量不在主页面铺开）。
+        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'manor'), {
+            y,
+            skin: (n, name) => this.skinNode(n, name),
+            onUpgrade: () => {
+                const r = session.upgradeBuilding('manor');
+                if (!r.ok) this.failToast(r, '升级');
+                this.render();
+            },
+        });
+        y -= 126;
         rect(content, 690, 92, Palette.panelLight, 0, y);
         label(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 30, Palette.gold, -300, y + 22);
         label(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 20,

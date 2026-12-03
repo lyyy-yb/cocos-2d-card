@@ -8,7 +8,9 @@
         "cost": {},
         "productionPerHour": {
           "silver": 50,
-          "food": 36
+          "food": 36,
+          "wood": 14,
+          "iron": 8
         },
         "capacity": {},
         "recruitSlots": 0,
@@ -22,7 +24,9 @@
         },
         "productionPerHour": {
           "silver": 80,
-          "food": 54
+          "food": 54,
+          "wood": 18,
+          "iron": 11
         },
         "capacity": {},
         "recruitSlots": 0,
@@ -36,7 +40,9 @@
         },
         "productionPerHour": {
           "silver": 120,
-          "food": 78
+          "food": 78,
+          "wood": 22,
+          "iron": 14
         },
         "capacity": {},
         "recruitSlots": 0,
@@ -50,7 +56,9 @@
         },
         "productionPerHour": {
           "silver": 170,
-          "food": 108
+          "food": 108,
+          "wood": 26,
+          "iron": 17
         },
         "capacity": {},
         "recruitSlots": 0,
@@ -64,7 +72,9 @@
         },
         "productionPerHour": {
           "silver": 230,
-          "food": 144
+          "food": 144,
+          "wood": 30,
+          "iron": 20
         },
         "capacity": {},
         "recruitSlots": 0,

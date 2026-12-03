@@ -32,10 +32,11 @@ export function hasSpine(artId: string | number): boolean {
     if (!known) { return false; }
     const bundle = assetManager.getBundle(BUNDLE);
     if (!bundle) { return false; }
-    const config = bundle.config as unknown as {
+    // Cocos 3.8 的 Bundle 没有公开 config 字段，运行时从实例上取（与引擎内部一致）。
+    const config = (bundle as unknown as { config?: {
         paths?: { _map?: Record<string, unknown[]> };
-    };
-    return ((config.paths?._map?.[`${artId}/skeleton`]) ?? []).length > 0;
+    } }).config;
+    return ((config?.paths?._map?.[`${artId}/skeleton`]) ?? []).length > 0;
 }
 
 /** 取 SkeletonData（缓存）；失败 null。英雄与怪物同一个入口，按 artId 取。 */
@@ -52,10 +53,10 @@ export function spineDataOf(artId: string | number): Promise<sp.SkeletonData | n
                 return;
             }
             const path = `${roleId}/skeleton`;
-            const config = bundle.config as unknown as {
+            const config = (bundle as unknown as { config?: {
                 paths?: { _map?: Record<string, Array<{ uuid: string; ctor?: unknown }>> };
-            };
-            const entries = config.paths?._map?.[path] ?? [];
+            } }).config;
+            const entries = config?.paths?._map?.[path] ?? [];
             const hit = entries.find((e) => e.ctor === sp.SkeletonData);
             if (!hit) {
                 resolve(null);

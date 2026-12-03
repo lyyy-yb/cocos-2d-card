@@ -16,7 +16,7 @@ export class TacticsView extends SgPage {
     private selected: string | null = null;
     private notice = '';
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('战术', 'bg-field');
         const { session, config } = this.params;
         const formed = session.state.formation.filter((uid): uid is string => !!uid);

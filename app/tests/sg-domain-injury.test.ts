@@ -111,10 +111,11 @@ describe('sg4c-3 · 战术配置落档', () => {
         const session = sessionWithState(state);
         const uid = Object.keys(state.heroes)[0];
         const hero = config.heroes.find((h) => h.id === state.heroes[uid].heroId)!;
-        const rules = { [hero.manualSkillId]: { mode: 'always' as const, target: 'lowestHp' as const } };
+        // 初始四人没有专属技（低起点开局），战术面板仍然能配置他们的普攻目标偏好。
+        const rules = { [hero.basicSkillId]: { target: 'lowestHp' as const } };
         ok(session.setTactics(uid, rules));
         expect(session.state.heroes[uid].tactics).toEqual(rules);
-        const bad = { [hero.manualSkillId]: { mode: '偶尔' as never } };
+        const bad = { [hero.basicSkillId]: { mode: '偶尔' as never } };
         const result = session.setTactics(uid, bad);
         expect(result.ok).toBe(false);
         expect(session.state.heroes[uid].tactics).toEqual(rules);

@@ -53,8 +53,14 @@ describe('sg1c-4 技能真表', () => {
         }
         for (const hero of tables.hero) {
             const manual = (tables.skill || []).find((s) => s.id === hero.manualSkillId);
-            expect(manual?.manual, hero.id).toBe(true);
-            expect(manual?.effects.length, hero.id).toBeGreaterThan(0);
+            // 武将总表 §6.1：一流及以上有专属技；三流/二流必须是 null，
+            // 不能配一个空壳技能骗过「每个英雄都有主动技」的检查。
+            if ((hero.aptitudeTier ?? 1) >= 3) {
+                expect(manual?.manual, hero.id).toBe(true);
+                expect(manual?.effects.length, hero.id).toBeGreaterThan(0);
+            } else {
+                expect(hero.manualSkillId, hero.id).toBeNull();
+            }
         }
     });
 

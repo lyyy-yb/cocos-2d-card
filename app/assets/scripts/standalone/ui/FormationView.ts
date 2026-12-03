@@ -20,7 +20,7 @@ export class FormationView extends SgPage {
     /** 交换源位置；再次点另一有人的位置即交换。 */
     private swapFrom: number | null = null;
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('编队');
         const state = this.params.session.state;
         if (!state.squads.some((s) => s.id === this.squadId)) this.squadId = state.activeSquadId;
@@ -75,6 +75,7 @@ export class FormationView extends SgPage {
                     if (this.swapFrom !== null && this.swapFrom !== slot) {
                         const r = this.params.session.swapFormationSlots(squad.id, this.swapFrom, slot);
                         this.failToast(r, '交换');
+                        this.params.session.ackGuide('formation');
                         this.swapFrom = null;
                         this.selectedSlot = null;
                         this.picking = false;
@@ -132,6 +133,9 @@ export class FormationView extends SgPage {
             const btn = button(panel, '替换到此位', 140, 44, 250, rowY, () => {
                 const r = this.params.session.replaceFormationSlot(squad.id, slotIndex, hero.uid);
                 this.failToast(r, '上阵');
+                if (r.ok) {
+                    this.params.session.ackGuide('formation');
+                }
                 this.picking = false;
                 this.selectedSlot = null;
                 this.swapFrom = null;
@@ -156,6 +160,10 @@ export class FormationView extends SgPage {
             if (isActive) return;
             const r = this.params.session.applySquad(squad.id);
             this.failToast(r, '切换编队');
+            if (r.ok && squad.id !== state.squads[0].id) {
+                // 换到第二套编队后，「第二套编队」这一步才算真的用过。
+                this.params.session.ackGuide('secondSquad');
+            }
             this.render();
         }, isActive ? Palette.panelLight : Palette.accent, 24);
         this.skinNode(applyBtn, isActive ? 'btn-normal' : 'btn-primary');

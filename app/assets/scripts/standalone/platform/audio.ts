@@ -88,7 +88,7 @@ export class AudioService {
         this.sfxEnabled = sfx;
         if (!bgm) {
             this.stopBgm();
-        } else if (this.current && this.bgmSource && this.bgmSource.clip && !this.bgmSource.isPlaying) {
+        } else if (this.current && this.bgmSource && this.bgmSource.clip && !this.bgmSource.playing) {
             this.bgmSource.play();
         }
     }
@@ -129,13 +129,13 @@ export class AudioService {
 
     /** 切后台暂停 BGM，回前台续播。 */
     pause(): void {
-        if (this.bgmSource && this.bgmSource.isPlaying) {
+        if (this.bgmSource && this.bgmSource.playing) {
             this.bgmSource.pause();
         }
     }
 
     resume(): void {
-        if (this.bgmSource && this.current && this.bgmEnabled && !this.bgmSource.isPlaying) {
+        if (this.bgmSource && this.current && this.bgmEnabled && !this.bgmSource.playing) {
             this.bgmSource.play();
         }
     }

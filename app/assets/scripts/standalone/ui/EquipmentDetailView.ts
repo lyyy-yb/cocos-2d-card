@@ -12,7 +12,7 @@ export class EquipmentDetailView extends SgPage {
         super.init(params);
     }
 
-    protected render(): void {
+    protected renderContent(): void {
         const content = this.beginRender('装备详情');
         const view = this.params.session.getEquipmentDetail(this.itemUid);
         if (!view) {

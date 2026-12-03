@@ -1,4 +1,4 @@
-import { JsonAsset, resources } from 'cc';
+import { JsonAsset, assetManager, resources } from 'cc';
 import { loadSgcityConfig } from '../data';
 import type { SgcityTables } from '../data';
 import type { DomainConfig } from '../domain/config';
@@ -19,13 +19,38 @@ function loadTable(name: string): Promise<unknown> {
     });
 }
 
+/** config 分包里的表优先；主包 resources 只保留启动必需的小表。 */
+function loadTableFromConfigBundle(name: string): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+        assetManager.loadBundle('config', (bundleErr, bundle) => {
+            if (bundleErr || !bundle) {
+                reject(bundleErr ?? new Error('config 分包不存在'));
+                return;
+            }
+            bundle.load(`sgcity/${name}`, JsonAsset, (err, asset) => {
+                if (err || !asset) {
+                    reject(err ?? new Error(`config 分包缺少 ${name}`));
+                    return;
+                }
+                resolve(asset.json);
+            });
+        });
+    });
+}
+
 /**
  * 从资源包读 sgcity 配置并校验。
  * 单机版没有服务端兜底：任何一张表缺失或不合法都在这里失败，坏配置不能进游戏。
  * 放在编排层而不是 platform/：platform/ 只许依赖 contract，而这里要用 data/ 的校验器。
  */
 export async function loadSgcityConfigFromBundle(): Promise<DomainConfig> {
-    const entries = await Promise.all(TABLE_NAMES.map(async (name) => [name, await loadTable(name)] as const));
+    const entries = await Promise.all(TABLE_NAMES.map(async (name) => {
+        // 塔层全量数据 4.8MB，放 config 分包；其余表留在 resources 供启动读取。
+        const value = name === 'towerFloor'
+            ? await loadTableFromConfigBundle(name)
+            : await loadTable(name);
+        return [name, value] as const;
+    }));
     const tables = Object.fromEntries(entries) as unknown as SgcityTables;
     return loadSgcityConfig(tables);
 }

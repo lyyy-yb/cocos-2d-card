@@ -192,5 +192,318 @@
       "skill-e0390-phase",
       "skill-e0390-fire"
     ]
+  },
+  {
+    "id": "e0401",
+    "name": "洛阳守军",
+    "mapId": "map-04",
+    "artId": "sgc0401",
+    "kind": "normal",
+    "stats": {
+      "hp": 7800,
+      "atk": 106,
+      "def": 23,
+      "spd": 88
+    },
+    "basicSkillId": "skill-e0401-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0402",
+    "name": "洛阳弓手",
+    "mapId": "map-04",
+    "artId": "sgc0402",
+    "kind": "normal",
+    "stats": {
+      "hp": 8100,
+      "atk": 112,
+      "def": 27,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0402-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0403",
+    "name": "西凉铁骑",
+    "mapId": "map-04",
+    "artId": "sgc0403",
+    "kind": "elite",
+    "stats": {
+      "hp": 18500,
+      "atk": 146,
+      "def": 34,
+      "spd": 82
+    },
+    "basicSkillId": "skill-e0403-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0490",
+    "name": "董卓",
+    "mapId": "map-04",
+    "artId": "sgc0490",
+    "kind": "boss",
+    "stats": {
+      "hp": 41200,
+      "atk": 160,
+      "def": 44,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0490-basic",
+    "skillIds": [
+      "skill-e0490-charge",
+      "skill-e0490-phase"
+    ]
+  },
+  {
+    "id": "e0501",
+    "name": "袁军步卒",
+    "mapId": "map-05",
+    "artId": "sgc0501",
+    "kind": "normal",
+    "stats": {
+      "hp": 9800,
+      "atk": 130,
+      "def": 29,
+      "spd": 88
+    },
+    "basicSkillId": "skill-e0501-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0502",
+    "name": "袁军弩手",
+    "mapId": "map-05",
+    "artId": "sgc0502",
+    "kind": "normal",
+    "stats": {
+      "hp": 10100,
+      "atk": 136,
+      "def": 33,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0502-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0503",
+    "name": "粮道护卫",
+    "mapId": "map-05",
+    "artId": "sgc0503",
+    "kind": "elite",
+    "stats": {
+      "hp": 22500,
+      "atk": 178,
+      "def": 42,
+      "spd": 82
+    },
+    "basicSkillId": "skill-e0503-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0590",
+    "name": "袁绍",
+    "mapId": "map-05",
+    "artId": "sgc0590",
+    "kind": "boss",
+    "stats": {
+      "hp": 50800,
+      "atk": 200,
+      "def": 56,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0590-basic",
+    "skillIds": [
+      "skill-e0590-charge",
+      "skill-e0590-phase"
+    ]
+  },
+  {
+    "id": "e0601",
+    "name": "荆州守军",
+    "mapId": "map-06",
+    "artId": "sgc0601",
+    "kind": "normal",
+    "stats": {
+      "hp": 12300,
+      "atk": 160,
+      "def": 37,
+      "spd": 88
+    },
+    "basicSkillId": "skill-e0601-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0602",
+    "name": "八阵步卒",
+    "mapId": "map-06",
+    "artId": "sgc0602",
+    "kind": "normal",
+    "stats": {
+      "hp": 12600,
+      "atk": 166,
+      "def": 41,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0602-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0603",
+    "name": "幻术师",
+    "mapId": "map-06",
+    "artId": "sgc0603",
+    "kind": "elite",
+    "stats": {
+      "hp": 27500,
+      "atk": 218,
+      "def": 52,
+      "spd": 82
+    },
+    "basicSkillId": "skill-e0603-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0690",
+    "name": "诸葛亮",
+    "mapId": "map-06",
+    "artId": "sgc0690",
+    "kind": "boss",
+    "stats": {
+      "hp": 62800,
+      "atk": 250,
+      "def": 71,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0690-basic",
+    "skillIds": [
+      "skill-e0690-phase"
+    ]
+  },
+  {
+    "id": "e0701",
+    "name": "南中蛮兵",
+    "mapId": "map-07",
+    "artId": "sgc0701",
+    "kind": "normal",
+    "stats": {
+      "hp": 18300,
+      "atk": 232,
+      "def": 56,
+      "spd": 88
+    },
+    "basicSkillId": "skill-e0701-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0702",
+    "name": "毒瘴猎手",
+    "mapId": "map-07",
+    "artId": "sgc0702",
+    "kind": "normal",
+    "stats": {
+      "hp": 18600,
+      "atk": 238,
+      "def": 60,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0702-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0703",
+    "name": "蛮王护卫",
+    "mapId": "map-07",
+    "artId": "sgc0703",
+    "kind": "elite",
+    "stats": {
+      "hp": 39500,
+      "atk": 314,
+      "def": 76,
+      "spd": 82
+    },
+    "basicSkillId": "skill-e0703-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0790",
+    "name": "孟获",
+    "mapId": "map-07",
+    "artId": "sgc0790",
+    "kind": "boss",
+    "stats": {
+      "hp": 91600,
+      "atk": 370,
+      "def": 107,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0790-basic",
+    "skillIds": [
+      "skill-e0790-phase"
+    ]
+  },
+  {
+    "id": "e0801",
+    "name": "魏军锐士",
+    "mapId": "map-08",
+    "artId": "sgc0801",
+    "kind": "normal",
+    "stats": {
+      "hp": 21800,
+      "atk": 274,
+      "def": 68,
+      "spd": 88
+    },
+    "basicSkillId": "skill-e0801-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0802",
+    "name": "星台术士",
+    "mapId": "map-08",
+    "artId": "sgc0802",
+    "kind": "normal",
+    "stats": {
+      "hp": 22100,
+      "atk": 280,
+      "def": 72,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0802-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0803",
+    "name": "五丈原亲卫",
+    "mapId": "map-08",
+    "artId": "sgc0803",
+    "kind": "elite",
+    "stats": {
+      "hp": 46500,
+      "atk": 370,
+      "def": 90,
+      "spd": 82
+    },
+    "basicSkillId": "skill-e0803-basic",
+    "skillIds": []
+  },
+  {
+    "id": "e0890",
+    "name": "司马懿",
+    "mapId": "map-08",
+    "artId": "sgc0890",
+    "kind": "boss",
+    "stats": {
+      "hp": 108400,
+      "atk": 440,
+      "def": 128,
+      "spd": 96
+    },
+    "basicSkillId": "skill-e0890-basic",
+    "skillIds": [
+      "skill-e0890-charge",
+      "skill-e0890-phase"
+    ]
   }
 ]

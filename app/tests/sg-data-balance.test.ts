@@ -31,7 +31,13 @@ function put(world: World, value: Saved): World {
     return world;
 }
 
-/** 把初始阵容整体设到推荐等级；装备按需加第一轮锻造件。 */
+/**
+ * 把队伍设到推荐状态。
+ *
+ * <p>开局四人按总表 §1.4 是低起点三流（周仓/廖化/王平/吴普），
+ * 数值测量不该再用这四个人裸打推荐关卡。这里模拟玩家已经完成首轮招募：
+ * 队伍里加入可招募的高档武将，再把全员设到推荐等级。
+ */
 function withProgress(mapId: string, options: { level?: number; forged?: boolean } = {}): World {
     const world = newWorld({ unlockAllMaps: true });
     const envelope = saved(world);
@@ -40,6 +46,28 @@ function withProgress(mapId: string, options: { level?: number; forged?: boolean
     for (const id of Object.keys(envelope.state.maps)) envelope.state.maps[id].firstCleared = true;
     envelope.state.buildings.workshop = 2;
     const map = config.maps.find((m) => m.id === mapId)!;
+    // 测量脚本用满级酒馆抽样：开局低、高档武将需要升级酒馆才能进池。
+    envelope.state.buildings.tavern = 5;
+    // 模拟首轮招募后的六人队：保留赠送的封神关羽（首图打断教学），
+    // 其余位置用满级酒馆可招到的高档武将填满。
+    const initial = config.balance.initialHeroIds
+        .map((id) => config.heroes.find((h) => h.id === id))
+        .filter((h) => h && (h.aptitudeTier ?? 1) >= 4)
+        .map((h) => `hero:${h!.id}`);
+    const recruits = config.heroes
+        .filter((h) => h.acquire === 'tavern')
+        .filter((h) => (h.requiredTavernLevel ?? 1) <= (envelope.state.buildings.tavern ?? 1))
+        .sort((a, b) => (b.aptitudeTier ?? 1) - (a.aptitudeTier ?? 1))
+        .slice(0, config.balance.maxFormation - initial.length);
+    for (const hero of recruits) {
+        const uid = `hero:${hero.id}`;
+        envelope.state.heroes[uid] = {
+            uid, heroId: hero.id, level: options.level ?? 1, exp: 0, promotion: 0, equipment: {}, injured: 0,
+        };
+    }
+    envelope.state.formation = [...initial, ...recruits.map((h) => `hero:${h.id}`)].slice(0, config.balance.maxFormation);
+    // 领域层用 formation 镜像活动方案；只改 formation 不改 squads，读档会被对账覆盖回开局四人。
+    envelope.state.squads[0].slots = envelope.state.formation.slice();
     if (options.level !== undefined) {
         for (const hero of Object.values(envelope.state.heroes)) {
             hero.level = options.level;

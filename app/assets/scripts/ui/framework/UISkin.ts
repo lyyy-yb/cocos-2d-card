@@ -44,12 +44,19 @@ function frameOf(name: string, border?: [number, number, number, number]): Sprit
     const sf = atlas.get(name);
     if (!sf) return null;
     const b = border ?? BORDER[name];
-    if (b) { sf.border = { left: b[0], right: b[1], top: b[2], bottom: b[3] }; } // 2x border
+    if (b) {
+        // Cocos 3.x 的九宫格边距是 insetLeft/Right/Top/Bottom；
+        // 旧写法 sf.border = {...} 在 3.8 上是静默失效（属性根本不存在）。
+        sf.insetLeft = b[0];
+        sf.insetRight = b[1];
+        sf.insetTop = b[2];
+        sf.insetBottom = b[3];
+    }
     return sf;
 }
 
 /** 已存在的节点（原为色块）替换视觉为素材 Sprite（sliced）。保留子节点。 */
-export function skinNode(node: Node, name: string): Node | null {
+export function skinNode(node: Node | null, name: string): Node | null {
     const sf = frameOf(name);
     if (!node || !sf) { console.warn('[UISkin] skinNode 缺素材或节点', name); return null; }
     // rect() 节点自带 Graphics；removeComponent 是延迟销毁，同帧 add Sprite 会撞"已有 renderable"。
