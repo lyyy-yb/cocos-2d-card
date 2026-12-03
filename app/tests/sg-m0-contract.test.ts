@@ -39,7 +39,7 @@ describe('M0 · v4 全量契约与三套编队', () => {
     it('新档一次生成 v4 结构：三编队、精髓、酒馆、工坊、庄园、塔、任务与默认设置', () => {
         const { session } = makeWorld();
         const s = session.state;
-        expect(s.saveVersion).toBe(4);
+        expect(s.saveVersion).toBe(5);
         expect(s.squads.map((q) => q.id)).toEqual(['squad-1', 'squad-2', 'squad-3']);
         expect(s.activeSquadId).toBe('squad-1');
         expect(s.formation).toEqual(s.squads[0].slots);
@@ -169,7 +169,7 @@ describe('M0 · v3 → v4 一次正式迁移', () => {
         expect((migrated.heroes as Record<string, { injured: number }>)['hero:h1'].injured).toBe(2);
 
         // v4 校验器接受迁移结果补齐后的形态。
-        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual(['1', '2', '3']);
+        expect(Object.keys(sgcitySaveSchema.migrate)).toEqual(['1', '2', '3', '4']);
         expect(typeof backend).toBe('object');
     });
 });

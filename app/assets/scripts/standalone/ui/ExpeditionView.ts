@@ -1,6 +1,6 @@
 import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
+import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
@@ -148,7 +148,7 @@ export class ExpeditionView extends SgPage {
         const hudY = WINDOW_Y + VIEW_H / 2 + 58; // 地图上缘之上，约 553
         labelLeft(content, clip(`${this.freeCamera ? '自由查看 · ' : '跟随队伍 · '}${map.name} · ${rationText}`, 24), 330, 19,
             view.rations === 0 ? Palette.hpEnemy : Palette.gold, -342, hudY + 30);
-        if (this.notice) labelLeft(content, clip(this.notice, 20), 350, 17, Palette.hpEnemy, 0, hudY + 30);
+        if (this.notice) labelLeft(content, clip(this.notice, 20), 350, FontSize.XS, Palette.hpEnemy, 0, hudY + 30);
         const obj = view.objective;
         if (obj) {
             // 主目标与全探索合并成一行紧凑读数，点开看当前提示与机制详情。
@@ -189,7 +189,7 @@ export class ExpeditionView extends SgPage {
                     this.skinGridIcon(art, icon);
                     label(node, cellGlyph(cell), 19, state === 'memory' ? Palette.dim : Palette.text, 0, -10);
                     if (cell.gate && cell.gate.current < cell.gate.required) {
-                        label(node, `缺${cell.gate.required - cell.gate.current}`, 15, Palette.hpEnemy, 0, -28);
+                        label(node, `缺${cell.gate.required - cell.gate.current}`, FontSize.XS, Palette.hpEnemy, 0, -28);
                     }
                 }
                 if (!canAct || state === 'unknown') continue;
@@ -251,10 +251,10 @@ export class ExpeditionView extends SgPage {
             const sheet = rect(content, 500, 168, Palette.panelLight, -10, windowY + VIEW_H / 2 - 138, 'info-sheet');
             this.skinNode(sheet, 'panel-dialog');
             label(sheet, `位置 ${view.pos.x},${view.pos.y} · 负重 ${view.load}/${view.capacity} · 扎营 ${view.camps}/${view.maxCamps}`,
-                18, Palette.text, 0, 56);
-            label(sheet, `携带 ${bagText(view.carried)}`, 18, Palette.gold, 0, 22);
-            label(sheet, `已入仓 ${bagText(view.secured)} · 草药 ${session.state.resources.herb ?? 0}`, 18, Palette.heal, 0, -10);
-            if (obj && obj.mechanic) label(sheet, clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 30), 16, Palette.dim, 0, -44);
+                FontSize.S, Palette.text, 0, 56);
+            label(sheet, `携带 ${bagText(view.carried)}`, FontSize.S, Palette.gold, 0, 22);
+            label(sheet, `已入仓 ${bagText(view.secured)} · 草药 ${session.state.resources.herb ?? 0}`, FontSize.S, Palette.heal, 0, -10);
+            if (obj && obj.mechanic) label(sheet, clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 30), FontSize.XS, Palette.dim, 0, -44);
         }
 
         if (this.objectiveOpen && obj) this.renderObjective(content, obj);
@@ -268,11 +268,11 @@ export class ExpeditionView extends SgPage {
         const sheet = rect(content, 640, 250, Palette.panelLight, 0, WINDOW_Y, 'objective-sheet');
         this.skinNode(sheet, 'panel-dialog');
         label(sheet, `主目标：${obj.main.text}`, 24, obj.main.done ? Palette.heal : Palette.gold, 0, 90);
-        label(sheet, clip(obj.main.hint, 32), 18, Palette.text, 0, 50);
+        label(sheet, clip(obj.main.hint, 32), FontSize.S, Palette.text, 0, 50);
         label(sheet, `全探索：${obj.full.text} · ${obj.full.revealed}/${obj.full.total}（${obj.full.percent}%）`,
             19, Palette.text, 0, 12);
         label(sheet, obj.mechanic ? clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 32) : '暂无额外机制提示',
-            17, Palette.dim, 0, -26);
+            FontSize.XS, Palette.dim, 0, -26);
         this.skinNode(button(sheet, '关闭', 140, 44, 0, -84, () => {
             this.objectiveOpen = false;
             this.render();
@@ -286,7 +286,7 @@ export class ExpeditionView extends SgPage {
         this.skinNode(sheet, 'panel-dialog');
         const title = target.kind === 'boss' ? '强敌守关' : '精英伏兵';
         label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, 76);
-        label(sheet, '进入后将锁定当前格，打赢才能继续前进；可先取消并整备。', 18, Palette.text, 0, 34);
+        label(sheet, '进入后将锁定当前格，打赢才能继续前进；可先取消并整备。', FontSize.S, Palette.text, 0, 34);
         this.skinNode(button(sheet, '进入战斗', 220, 54, -130, -40, () => {
             const r = this.params.session.moveTo(target.x, target.y);
             this.battleConfirm = null;
@@ -314,7 +314,7 @@ export class ExpeditionView extends SgPage {
         const atEntry = view.pos.x === this.params.session.state.expedition?.entry?.x
             && view.pos.y === this.params.session.state.expedition?.entry?.y;
         label(sheet, '确认撤退回城？', 26, Palette.gold, 0, 76);
-        label(sheet, `已入仓：${bagText(view.secured)}`, 18, Palette.heal, 0, 36);
+        label(sheet, `已入仓：${bagText(view.secured)}`, FontSize.S, Palette.heal, 0, 36);
         label(sheet, atEntry ? '当前在入口：撤退保留全部携带。' : `未入仓：${bagText(view.carried)} · 非入口撤退将丢失。`,
             18, atEntry ? Palette.heal : Palette.hpEnemy, 0, 4);
         this.skinNode(button(sheet, '确认撤退', 220, 54, -130, -48, () => {
@@ -327,6 +327,12 @@ export class ExpeditionView extends SgPage {
             this.retreatConfirm = false;
             this.render();
         }, Palette.panelLight, 22), 'btn-normal');
+    }
+
+    /** 地图移动速度设置：×1/×2/×3/×4 对应 600/300/200/150ms 的长按触发门槛。 */
+    private longPressDelay(): number {
+        const speed = this.params.session.state.settings.mapSpeed;
+        return Math.round(LONG_PRESS_MS / Math.max(1, Math.min(4, speed)));
     }
 
     /** 格子点击：相邻可翻开格直接走；远格先预览；长按远格带提示快捷寻路。 */
@@ -349,7 +355,7 @@ export class ExpeditionView extends SgPage {
                     return;
                 }
                 this.render();
-            }, LONG_PRESS_MS);
+            }, this.longPressDelay());
         });
         node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             if (this.longPressTimer !== null) {
@@ -424,8 +430,12 @@ export class ExpeditionView extends SgPage {
         const sheetY = WINDOW_Y - VIEW_H / 2 + 148;
         const hasSheet = (this.previewTarget && this.previewResult && canAct) || (this.campOpen && canAct)
             || pendingBattle || pendingEvent;
+        const eventOptionRows = pendingEvent
+            ? Math.ceil((config.events.find((e) => e.id === expedition.pendingEventId)?.options.length ?? 0) / 2)
+            : 0;
+        const sheetH = Math.max(210, 160 + eventOptionRows * 64);
         if (hasSheet) {
-            const panel = rect(content, 690, 210, new Color(10, 12, 18, 238), 0, sheetY, 'bottom-sheet');
+            const panel = rect(content, 690, sheetH, new Color(10, 12, 18, 238), 0, sheetY + (sheetH - 210) / 2, 'bottom-sheet');
             this.skinNode(panel, 'panel-dialog');
 
             if (this.previewTarget && this.previewResult && canAct) {
@@ -433,9 +443,9 @@ export class ExpeditionView extends SgPage {
                 label(panel, `前往 ${this.previewTarget.x},${this.previewTarget.y} · ${p.steps} 步 · 粮草 ${p.rationCost}`, 24, Palette.gold, 0, 66);
                 label(panel, p.risks.length ? `途中风险：${p.risks.join(' / ')}` : '途中无已知遭遇', 19,
                     p.risks.length ? Palette.hpEnemy : Palette.dim, 0, 30);
-                label(panel, `预计负重 ${p.projectedLoad}/${view.capacity}`, 17,
+                label(panel, `预计负重 ${p.projectedLoad}/${view.capacity}`, FontSize.XS,
                     p.projectedLoad >= view.capacity ? Palette.hpEnemy : Palette.dim, 0, 10);
-                if (p.stopReason) label(panel, p.stopReason, 18, Palette.dim, 0, -8);
+                if (p.stopReason) label(panel, p.stopReason, FontSize.S, Palette.dim, 0, -8);
                 this.skinNode(button(panel, '开始移动', 180, 52, -150, -54, () => {
                     const target = this.previewTarget!;
                     const r = session.moveTo(target.x, target.y);
@@ -475,20 +485,23 @@ export class ExpeditionView extends SgPage {
             } else if (pendingEvent) {
                 const event = config.events.find((e) => e.id === expedition.pendingEventId)!;
                 label(panel, event.title, 24, Palette.gold, 0, 70);
-                label(panel, clip(event.text, 40), 17, Palette.text, 0, 36);
-                let x = -220;
-                for (const option of event.options.slice(0, 3)) {
+                label(panel, clip(event.text, 40), FontSize.XS, Palette.text, 0, 36);
+                // 事件选项全量展示：至少两行，超过两个自动换行，末项不被 slice 截断。
+                event.options.forEach((option, index) => {
                     const cost = bagText(option.cost as Record<string, number>);
                     const reward = bagText(option.reward as Record<string, number>);
+                    const col = index % 2;
+                    const row = Math.floor(index / 2);
+                    const x = -170 + col * 340;
+                    const yy = -18 - row * 64;
                     this.skinNode(button(panel, `${option.label}${cost ? ` (${cost})` : ''}${reward ? `→${reward}` : ''}`,
-                        220, 48, x, -30, () => {
+                        320, 54, x, yy, () => {
                             const r = session.chooseEventOption(option.id);
                             this.params.audio.sfx(r.ok ? 'material' : 'click');
                             if (!r.ok) this.notice = r.message;
                             this.render();
-                        }, Palette.panelLight, 17), 'btn-normal');
-                    x += 225;
-                }
+                        }, Palette.panelLight, 19), 'btn-normal');
+                });
             }
         }
 

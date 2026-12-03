@@ -18,6 +18,7 @@ import { TowerView } from '../ui/TowerView';
 import { TacticsView } from '../ui/TacticsView';
 import { RecoverView } from '../ui/RecoverView';
 import { SettingsView } from '../ui/SettingsView';
+import { setClassNameTable, setTermTable } from '../ui/components';
 import { createPlatformStorage, PlatformStorage } from '../platform/storage';
 import { onAppHide, onAppShow } from '../platform/lifecycle';
 import { AudioService } from '../platform/audio';
@@ -26,7 +27,7 @@ import { SaveUnrecoverableError, SaveWriteError, createSession, createSgcitySave
 import type { DomainConfig, GameSession } from '../domain';
 import type { PageParams } from '../ui/page';
 import { createSaveStore, DEFAULT_BACKUP_KEY, DEFAULT_MAIN_KEY } from '../save';
-import { loadSgcityConfigFromBundle } from './tables';
+import { loadSgcityConfigFromBundle, loadTermTable } from './tables';
 
 /** 路由名集中定义：页面之间不互相 import，统一由这里注册与切换。 */
 export { ROUTE };
@@ -91,6 +92,7 @@ export class StandaloneApp {
         this.registerRoutes();
 
         this.config = await loadSgcityConfigFromBundle();
+        setTermTable(await loadTermTable());
         this.audio = AudioService.create(this.root);
         // 音频不阻塞启动：预载放后台，没载完时播不出声而已
         void this.audio.preload();
@@ -200,6 +202,8 @@ export class StandaloneApp {
         if (!config) {
             throw new Error('配置尚未加载');
         }
+        // U-09：职业显示名统一从 class.json 取，页面不直接画 classId。
+        setClassNameTable(Object.fromEntries(config.classes.map((c) => [c.id, c.name])));
         this.session = null;
         this.startupError = null;
         // 旧会话的订阅随旧会话一起作废

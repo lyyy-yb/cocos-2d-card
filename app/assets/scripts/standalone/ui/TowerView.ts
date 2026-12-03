@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, clear, label, Palette, rect } from '../../ui/Ui';
+import { button, clear, FontSize, label, Palette, rect } from '../../ui/Ui';
 
 /** P5 试炼塔主页 + 楼层页：固定 10 层小组、7×9 翻格与战后入口。 */
 export class TowerView extends SgPage {

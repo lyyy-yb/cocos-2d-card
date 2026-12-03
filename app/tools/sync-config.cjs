@@ -26,3 +26,5 @@ const bundleDst = path.resolve(__dirname, '../assets/bundles/config/sgcity');
 fs.mkdirSync(bundleDst, { recursive: true });
 fs.copyFileSync(path.join(src, 'towerFloor.json'), path.join(bundleDst, 'towerFloor.json'));
 console.log(`已同步 ${files.length - 1} 个小配置文件到 ${dst}，towerFloor.json 到 config 分包`);
+
+// term.json 是 zh-CN 枚举显示映射，随其他小表一起进主包配置目录。

@@ -100,8 +100,8 @@ export interface UnitRuntime {
     /** 有 phaseTable 的单位算 Boss。打断效果用它判定 bossOnly */
     readonly isBoss: boolean;
     readonly phaseTable: readonly BattlePhaseSpec[] | null;
-    /** 战前战术配置。缺省 null 表示按技能自身 auto 行动 */
-    readonly tactics: BattleTactics | null;
+    /** 战前战术配置；CA-06 允许本场指令替换，缺省 null 表示按技能自身 auto 行动 */
+    tactics: BattleTactics | null;
     /** 异常抗性，四项千分比。缺省按全 0 处理 */
     readonly resist: BattleResist;
     hp: number;
@@ -248,7 +248,7 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         ailmentApplied: 0,
         ailmentResisted: 0,
         queued: null,
-        autoOverride: null,
+        autoOverride: spec.autoModeDefault === false ? false : null,
         tactics: spec.tactics ?? null,
         resist: spec.resist ?? {},
         shield: 0,

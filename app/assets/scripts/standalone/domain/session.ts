@@ -62,6 +62,7 @@ import type {
     Result,
     SessionDeps,
     SessionLoadInfo,
+    SquadPreview,
     TacticsRules,
     TowerAdvance,
     TowerFloorView,
@@ -944,6 +945,42 @@ export function createSession(deps: SessionDeps): GameSession {
             return committed(next, next.squads.find((s) => s.id === squadId)!);
         },
 
+        getSquadPreview(squadId: string): SquadPreview | null {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return null;
+            const active = current.squads.find((s) => s.id === current.activeSquadId);
+            return {
+                id: squad.id,
+                name: squad.name,
+                active: squad.id === current.activeSquadId,
+                slots: squad.slots.slice(),
+                heroNames: squad.slots.map((uid) => uid ? current.heroes[uid]
+                    ? config.heroes.find((h) => h.id === current.heroes[uid].heroId)?.name ?? uid : uid : null),
+                tacticsCount: Object.keys(squad.tactics).length,
+                autoMode: { ...squad.autoMode },
+                expectedEquipment: clone(squad.expectedEquipment),
+                slotDifferences: squad.slots.map((uid, i) => uid !== (active?.slots[i] ?? null) ? i : -1).filter((i) => i >= 0),
+                autoDifferences: Object.keys({ ...squad.autoMode, ...(active?.autoMode ?? {}) })
+                    .filter((uid) => squad.autoMode[uid] !== active?.autoMode[uid]),
+            };
+        },
+
+        setSquadTactics(squadId: string, heroUid: string, rules: TacticsRules, scope: 'preset' | 'battle-only') {
+            const squad = current.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
+            if (!current.heroes[heroUid]) return fail('UNKNOWN_ID', '武将不存在');
+            if (scope !== 'preset' && scope !== 'battle-only') return fail('INVALID_ARGUMENT', '保存范围非法');
+            if (scope === 'battle-only') {
+                return fail('BATTLE_STATE_INVALID', '本场战术请通过战斗页暂停面板保存，会话接口不持有战斗实例');
+            }
+            // 复用 setTactics 的同一套规则校验，但写入方案而非英雄本体。
+            const probe = this.setTactics(heroUid, rules);
+            if (!probe.ok) return probe;
+            const next = clone<GameState>(current);
+            next.squads.find((s) => s.id === squadId)!.tactics[heroUid] = clone<TacticsRules>(rules);
+            return committed(next, rules);
+        },
+
         getHeroDetail(heroUid) {
             const hero = current.heroes[heroUid];
             if (!hero) return null;
@@ -1000,7 +1037,9 @@ export function createSession(deps: SessionDeps): GameSession {
         },
         unequipItem(heroUid, slot) {
             if (!current.heroes[heroUid]) return fail('UNKNOWN_ID', '英雄不存在');
-            if (['weapon', 'armor', 'seal'].indexOf(slot) < 0) return fail('INVALID_ARGUMENT', '装备部位非法');
+            if (['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'].indexOf(slot) < 0) {
+                return fail('INVALID_ARGUMENT', '装备部位非法');
+            }
             if (!current.heroes[heroUid].equipment[slot]) return ok(current.heroes[heroUid]);
             const next = clone<GameState>(current);
             delete next.heroes[heroUid].equipment[slot];

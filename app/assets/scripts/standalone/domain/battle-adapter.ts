@@ -137,6 +137,12 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
             // sg4c-8：战前战术面板的配置。没配过就不传，引擎走缺省行为
             ...(tactics !== undefined ? { tactics } : {}),
+            // CA-01：战前编队方案的自动/手动默认值；未配置时保持缺省行为。
+            ...(() => {
+                const squad = state.squads.find((q) => q.id === state.activeSquadId);
+                const auto = squad ? squad.autoMode[uid] : undefined;
+                return auto === undefined ? {} : { autoModeDefault: auto };
+            })(),
         });
     }
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
@@ -209,6 +215,11 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
             ...(hp !== undefined ? { startHpPermille: hp } : {}),
             ...(energy !== undefined ? { startEnergyOverride: energy } : {}),
             ...(cooldowns !== undefined ? { startCooldowns: cooldowns } : {}),
+            ...(() => {
+                const squad = state.squads.find((q) => q.id === state.activeSquadId);
+                const auto = squad ? squad.autoMode[uid] : undefined;
+                return auto === undefined ? {} : { autoModeDefault: auto };
+            })(),
         });
     }
     const enemies: BattleUnitSpec[] = (cell.enemyIds || []).map((enemyId, index) => {

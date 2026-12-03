@@ -3,7 +3,7 @@ import type { BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleS
 import { battleEngine } from '../domain/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
-import { button, clear, fillRect, label, make, Palette, rect } from '../../ui/Ui';
+import { button, clear, fillRect, FontSize, label, make, Palette, rect } from '../../ui/Ui';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
 import { Skin } from './skin';
@@ -55,13 +55,16 @@ export class BattleView extends UIBase {
     private autoLabels = new Map<string, Label>();
     private autoNodes = new Map<string, Node>();
     private targetHint: Label | null = null;
+    private focusLabel: Label | null = null;
     private chargeNode: Node | null = null;
     private chargeLabel: Label | null = null;
     private chargeBar: Node | null = null;
     private speedLabel: Label | null = null;
     private pauseLabel: Label | null = null;
-    private paused = false;
+    private pausePanel: Node | null = null;
     private manualPaused = false;
+    private autoTargetPaused = false;
+    private tutorialPaused = false;
     private autoTaught = false;
     private firstChargeSeen = false;
     /** P7：是否已经提示过「点敌人集火」；引导状态本身落档，这里只管本次战斗。 */
@@ -81,8 +84,11 @@ export class BattleView extends UIBase {
         this.speed = p.session.state.settings.defaultBattleSpeed;
         this.accum = 0;
         this.pendingTarget = null;
-        this.paused = false;
         this.manualPaused = false;
+        this.autoTargetPaused = false;
+        this.tutorialPaused = false;
+        if (this.pausePanel?.isValid) this.pausePanel.destroy();
+        this.pausePanel = null;
         this.autoTaught = false;
         this.firstChargeSeen = false;
         this.focusTaught = false;
@@ -113,29 +119,43 @@ export class BattleView extends UIBase {
         this.applySafeArea(96, 16);
 
         label(this.root, p.nodeLabel, 30, Palette.gold, 0, 620);
-        const speedNode = button(this.root, `×${this.speed}`, 90, 44, 300, 620, () => {
+        const speedNode = button(this.root, `×${this.speed}`, 100, 56, 300, 620, () => {
             this.cycleSpeed();
         }, Palette.panelLight, 24);
         this.speedLabel = speedNode.getChildByName('label')!.getComponent(Label)!;
         this.skin.onto(speedNode, 'btn-normal');
-        const skipNode = button(this.root, '跳过', 90, 44, 400, 620, () => {
+        const skipNode = button(this.root, '跳过', 100, 56, 420, 620, () => {
             this.skipBattle();
         }, Palette.panelLight, 22);
         this.skin.onto(skipNode, 'btn-normal');
-        const pauseNode = button(this.root, '暂停', 90, 44, -300, 620, () => {
+        const pauseNode = button(this.root, '暂停', 100, 56, -300, 620, () => {
+            // 教学暂停只能由「继续（跳过引导）」解除，普通暂停按钮不覆盖它。
+            if (this.tutorialPaused) {
+                uiManager.toast('请先选择「继续（跳过引导）」解除教学暂停');
+                return;
+            }
             this.manualPaused = !this.manualPaused;
             if (this.pauseLabel) this.pauseLabel.string = this.manualPaused ? '继续' : '暂停';
+            if (this.manualPaused) this.openPausePanel();
+            else if (this.pausePanel?.isValid) { this.pausePanel.destroy(); this.pausePanel = null; }
             uiManager.toast(this.manualPaused ? '已暂停 · 可调整战术' : '继续战斗');
-        }, Palette.panelLight, 22);
+        }, Palette.panelLight, 19);
         this.pauseLabel = pauseNode.getChildByName('label')!.getComponent(Label)!;
         this.skin.onto(pauseNode, 'btn-normal');
+        const skipGuide = button(this.root, '跳过蓄力教学', 200, 56, -235, -554, () => {
+            if (!this.tutorialPaused) return;
+            this.tutorialPaused = false;
+            this.autoTaught = true;
+            uiManager.toast('已跳过蓄力教学，战斗继续');
+        }, Palette.panelLight, 19);
+        this.skin.onto(skipGuide, 'btn-normal');
 
         // Boss 蓄力条：常驻显示技能名、剩余秒数与可打断状态。
         const charge = rect(this.root, 520, 76, Palette.panel, 0, 350, 'boss-charge');
         charge.active = false;
         this.chargeNode = charge;
-        label(charge, '蓄力', 16, Palette.dim, 0, 24);
-        this.chargeLabel = label(charge, '', 20, Palette.gold, 0, 0);
+        label(charge, '蓄力', FontSize.XS, Palette.dim, 0, 24);
+        this.chargeLabel = label(charge, '', FontSize.S, Palette.gold, 0, 0);
         this.chargeBar = rect(charge, 480, 8, Palette.accent, 0, -26);
 
         // 敌方（上）与我方（下）单位框
@@ -181,12 +201,12 @@ export class BattleView extends UIBase {
             void new AssetRepo().roleIconFrame(artId ?? 'h10001').then((frame) => {
                 if (avatar.isValid && frame) attachSprite(avatar, frame, 76, 76, 'avatar-icon', 0, 12);
             });
-            label(avatar, ally.name, 14, Palette.text, 0, -34);
-            const autoLbl = label(avatar, detail?.autoMode ? '自动' : '手动', 13, Palette.gold, 0, -48);
+            label(avatar, ally.name, 19, Palette.text, 0, -20);
+            const autoLbl = label(avatar, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 0, -40);
             this.autoLabels.set(ally.uid, autoLbl);
-            const autoBtn = button(avatar, 'A/M', 72, 20, 0, 28, () => {
+            const autoBtn = button(avatar, 'A/M', 92, 48, 0, 22, () => {
                 this.toggleAuto(ally.uid);
-            }, Palette.panel, 12);
+            }, Palette.panelLight, 19);
             this.autoNodes.set(ally.uid, autoBtn);
             avatar.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 // A/M 按钮自己会吞事件；只有点在头像其它区域才算选人。
@@ -196,7 +216,8 @@ export class BattleView extends UIBase {
             });
         });
 
-        this.targetHint = label(this.root, '', 17, Palette.gold, 0, -556);
+        this.targetHint = label(this.root, '', 19, Palette.gold, 0, -556);
+        this.focusLabel = label(this.root, '集火：未指定', 19, Palette.text, -250, 584);
         const skillArea = rect(this.root, 720, 118, Palette.panel, 0, -628, 'skill-area');
         this.skin.onto(skillArea, 'panel-dialog');
         this.rebuildSkillButtons(init);
@@ -223,8 +244,8 @@ export class BattleView extends UIBase {
             const node = rect(this.root, 200, 88, Palette.panelLight, x, -628, `skill:${ally.uid}:${skill.id}`);
             this.skin.onto(node, 'btn-normal');
             label(node, skill.name, 19, Palette.text, 0, 24);
-            const status = label(node, '', 15, Palette.dim, 0, 0);
-            label(node, needsTargetSelection(skill) ? '点技能→选目标' : '点击排队', 13, Palette.dim, 0, -28);
+            const status = label(node, '', FontSize.XS, Palette.dim, 0, 0);
+            label(node, needsTargetSelection(skill) ? '点技能→选目标' : '点击排队', FontSize.XS, Palette.dim, 0, -28);
             if (skill.energyCost !== undefined) this.manualCost.set(skill.id, skill.energyCost);
             node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
@@ -274,7 +295,7 @@ export class BattleView extends UIBase {
     private onSkillTap(uid: string, skill: BattleSkillSpec): void {
         if (needsTargetSelection(skill)) {
             this.pendingTarget = { uid, skillId: skill.id, skillName: skill.name };
-            this.paused = this.sessionFacade?.state.settings.pauseOnTarget !== false;
+            this.autoTargetPaused = this.sessionFacade?.state.settings.pauseOnTarget !== false;
             if (this.targetHint) this.targetHint.string = `选择「${skill.name}」的目标 · 点空白取消`;
             this.audio?.sfx('click');
             return;
@@ -290,11 +311,17 @@ export class BattleView extends UIBase {
             this.cast(caster, skillId, [uid]);
             return;
         }
-        // 新手引导「集火与关键技」：第一次点敌人时提示一次，用过就算学会。
+        // F-02：普通点击敌方下发真实集火指令，写入本场指令时间线并更新 HUD 读数。
+        const result = this.session?.command({ kind: 'focus', uid: this.selectedUid, targetUid: uid });
+        if (result && !result.ok) {
+            uiManager.toast(result.reason === 'dead' ? '当前武将无法下达集火' : '集火目标无效');
+            return;
+        }
+        this.timeline.push({ kind: 'focus', uid: this.selectedUid, targetUid: uid, tick: this.session!.tick });
         if (!this.focusTaught) {
             this.focusTaught = true;
             this.sessionFacade?.ackGuide('battleFocus');
-            uiManager.toast('点敌人头像可以集火；技能要先选技能再选目标');
+            uiManager.toast('已集火；技能要先选技能再选目标');
         }
         this.audio?.sfx('click');
     }
@@ -308,7 +335,102 @@ export class BattleView extends UIBase {
 
     private clearTargeting(): void {
         this.pendingTarget = null;
-        this.paused = false;
+        this.autoTargetPaused = false;
+    }
+
+
+    /**
+     * 暂停面板：战中战术即时修改（仅本场）与同步编队（下一场生效）。
+     *
+     * <p>所有写操作都走领域接口：本场指令进入 timeline 与校验和；编队写入按方案保存。
+     */
+    private openPausePanel(): void {
+        if (this.pausePanel?.isValid) {
+            this.pausePanel.destroy();
+            this.pausePanel = null;
+            return;
+        }
+        const panel = rect(this.root, 720, 640, Palette.panel, 0, 20, 'pause-panel');
+        this.pausePanel = panel;
+        const squadId = this.sessionFacade?.state.activeSquadId ?? '';
+        const squad = this.sessionFacade?.state.squads.find((s) => s.id === squadId);
+        const heroUid = this.selectedUid || (squad?.slots.find((uid): uid is string => !!uid) ?? '');
+        const hero = heroUid ? this.sessionFacade?.state.heroes[heroUid] : undefined;
+        const heroRow = hero ? this.sessionFacade?.config.heroes.find((h) => h.id === hero.heroId) : undefined;
+        label(panel, '暂停面板 · 战术即时修改', 26, Palette.gold, 0, 280);
+        label(panel, `当前武将：${heroRow?.name ?? (heroUid || '无')} · 修改只在该武将身上生效`,
+            19, Palette.dim, 0, 242);
+
+        const status = label(panel, '', 19, Palette.heal, 0, 206);
+        const skills: Array<{ id: string; name: string; heal: boolean }> = heroRow ? [
+            { id: heroRow.basicSkillId, name: this.skillNameOf(heroRow.basicSkillId, '普攻'), heal: false },
+            ...(heroRow.manualSkillId ? [{ id: heroRow.manualSkillId, name: this.skillNameOf(heroRow.manualSkillId, '手动技'), heal: this.skillHeals(heroRow.manualSkillId) }] : []),
+        ] : [];
+        if (skills.length === 0) label(panel, '没有可编辑的战术技能。', 20, Palette.dim, 0, 140);
+        skills.slice(0, 3).forEach((skill, i) => {
+            const y = 140 - i * 76;
+            label(panel, `${skill.name}：始终自动释放`, 19, Palette.text, -220, y);
+            this.skin.onto(button(panel, '仅本场开启', 190, 48, 40, y, () => {
+                this.applyBattleTactics(heroUid, skill.id, 'always', status, false);
+            }, Palette.accent, 20), 'btn-primary');
+            this.skin.onto(button(panel, '同步编队', 190, 48, 250, y, () => {
+                this.applyBattleTactics(heroUid, skill.id, 'always', status, true);
+            }, Palette.panelLight, 20), 'btn-normal');
+        });
+        label(panel, '同步编队写入当前方案，下一场生效；仅本场不写存档。',
+            18, Palette.dim, 0, -120);
+        const close = button(panel, '关闭面板', 260, 52, 0, -180, () => {
+            panel.destroy();
+            this.pausePanel = null;
+        }, Palette.panelLight, 22);
+        this.skin.onto(close, 'btn-normal');
+    }
+
+    private skillNameOf(skillId: string, fallback: string): string {
+        const skill = this.initData?.allies.find((u) => u.uid === this.selectedUid)?.skills.find((s) => s.id === skillId);
+        return skill ? `${fallback}：${skill.name}` : fallback;
+    }
+
+    private skillHeals(skillId: string): boolean {
+        const skill = this.initData?.allies.find((u) => u.uid === this.selectedUid)?.skills.find((s) => s.id === skillId);
+        return !!skill?.effects.some((e) => e.type === 'heal');
+    }
+
+    private applyBattleTactics(
+        heroUid: string, skillId: string, mode: 'always' | 'off', status: Label, syncSquad: boolean,
+    ): void {
+        if (!heroUid || !this.session || this.session.over) {
+            status.string = '当前战斗不可修改战术';
+            return;
+        }
+        const rules = { [skillId]: { mode } };
+        const r = this.session.command({ kind: 'tactics', uid: heroUid, tactics: { skills: rules } });
+        if (!r.ok) {
+            status.string = `仅本场修改失败：${r.reason}`;
+            return;
+        }
+        this.timeline.push({ kind: 'tactics', uid: heroUid, tactics: { skills: rules }, tick: this.session.tick });
+        if (syncSquad && this.sessionFacade) {
+            const squadId = this.sessionFacade.state.activeSquadId;
+            const current = this.sessionFacade.state.squads.find((s) => s.id === squadId)?.tactics[heroUid] ?? {};
+            const persisted = this.sessionFacade.setSquadTactics(squadId, heroUid, { ...current, ...rules }, 'preset');
+            status.string = persisted.ok ? '已同步到当前编队（下一场生效），本场也立即生效。' : `同步失败：${persisted.message}`;
+        } else {
+            status.string = '已仅在本场生效，返回后不写入编队。';
+        }
+        this.refreshBars();
+    }
+
+    /** F-01：唯一有效暂停判定；手动/自动目标/教学三来源互不覆盖。 */
+    private isPaused(): boolean {
+        return this.manualPaused || this.autoTargetPaused || this.tutorialPaused;
+    }
+
+    private pauseReason(): string {
+        if (this.tutorialPaused) return 'Boss 蓄力教学暂停';
+        if (this.autoTargetPaused) return '等待选择技能目标';
+        if (this.manualPaused) return '手动暂停';
+        return '';
     }
 
     private cycleSpeed(): void {
@@ -334,7 +456,7 @@ export class BattleView extends UIBase {
         if (!session || session.over) {
             return;
         }
-        if (this.paused) {
+        if (this.isPaused()) {
             this.refreshBars();
             return;
         }
@@ -353,7 +475,7 @@ export class BattleView extends UIBase {
                     this.firstChargeSeen = true;
                     if (!this.autoTaught && this.battleKind === 'boss') {
                         this.autoTaught = true;
-                        this.paused = true;
+                        this.tutorialPaused = true;
                         uiManager.toast('Boss 蓄力：暂停教学 · 点带打断的技能再点 Boss');
                     } else {
                         uiManager.toast('Boss 开始蓄力！手动技可打断');
@@ -362,6 +484,11 @@ export class BattleView extends UIBase {
                 // 飘字与音效分开处理：原先飘字挂在音效的 else-if 链尾，
                 // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
                 if (e.type === 'heal') this.audio?.sfx('heal');
+                const settings = this.sessionFacade?.state.settings;
+                if (e.type === 'damage' && settings?.shake !== false) {
+                    this.shake();
+                }
+                if (settings?.damageNumbers === false) continue;
                 if (e.type === 'damage' || e.type === 'heal') {
                     // 飘字：打敌人金黄、我方挨打红、治疗绿。事件 data 的结构见契约 §8
                     const d = e.data as { target: string; amount: number };
@@ -434,10 +561,16 @@ export class BattleView extends UIBase {
     }
 
     private refreshBars(): void {
-        for (const unit of this.session!.view().units) {
+        const view = this.session!.view();
+        for (const unit of view.units) {
             const box = this.unitBoxes.get(unit.uid);
             if (!box) continue;
             box.refresh(unit, this.eventTypes.get(unit.uid));
+        }
+        if (this.focusLabel) {
+            const box = view.focusUid ? this.unitBoxes.get(view.focusUid) : null;
+            const reason = this.pauseReason();
+            this.focusLabel.string = `${box ? `集火：${box.unitName}` : '集火：自动目标'}${reason ? ` · ${reason}` : ''}`;
         }
     }
 
@@ -477,6 +610,17 @@ export class BattleView extends UIBase {
         }
     }
 
+    /** 受击轻震：reduceMotion 开启时只做一次极短的强度衰减，不持续晃屏。 */
+    private shake(): void {
+        const reduced = this.sessionFacade?.state.settings.reduceMotion === true;
+        const amount = reduced ? 1 : 3;
+        const origin = this.root.position.clone();
+        this.root.setPosition(origin.x + amount, origin.y, 0);
+        setTimeout(() => {
+            if (this.root.isValid) this.root.setPosition(origin.x, origin.y, 0);
+        }, 50);
+    }
+
     /** 在单位头顶飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。 */
     private floatText(unitUid: string, text: string, color: Color): void {
         if (this.activeFloats >= 24) {
@@ -491,7 +635,9 @@ export class BattleView extends UIBase {
         label(node, text, 26, color, 0, 0);
         this.activeFloats += 1;
         // 位移走节点补间；淡出走 UIOpacity 自己的补间，两条并行，结束后统一销毁
-        tween(node).by(650, { position: new Vec3(0, 56, 0) }).start();
+        if (!this.sessionFacade?.state.settings.reduceMotion) {
+            tween(node).by(650, { position: new Vec3(0, 56, 0) }).start();
+        }
         tween(opacity)
             // Cocos 3.x 的补间没有 to(..., { delay }) 这个选项，延迟要用 delay() 单独排。
             .delay(470)
@@ -546,7 +692,7 @@ export class BattleView extends UIBase {
         }
         if (!win) {
             // 诊断基于战斗摘要，不是战力差：至少给出一条可执行的下一步。
-            label(node, defeatDiagnosis(summary, this.battleKind), 18, Palette.gold, 0, -118);
+            label(node, defeatDiagnosis(summary, this.battleKind), FontSize.S, Palette.gold, 0, -118);
         }
         if (win && this.battleKind === 'battle') {
             // 普通战：简短奖励条 + 自动返回，不把统计面板拦在玩家面前。
@@ -630,7 +776,9 @@ export class BattleView extends UIBase {
         this.cooldownReadyAt.clear();
         this.manualCost.clear();
         this.pendingTarget = null;
-        this.paused = false;
+        this.manualPaused = false;
+        this.autoTargetPaused = false;
+        this.tutorialPaused = false;
         this.activeFloats = 0;
         this.chargeNode = null;
         this.chargeLabel = null;
@@ -638,6 +786,7 @@ export class BattleView extends UIBase {
         this.targetHint = null;
         this.speedLabel = null;
         this.pauseLabel = null;
+        this.pausePanel = null;
         if (this.overNode && this.overNode.isValid) {
             this.overNode.destroy();
         }
@@ -696,12 +845,12 @@ class UnitBox {
         paint(this.node, 'panel-main');
         // 立绘区（上半 118px）与信息区（下半）用分隔色带划开，信息不再压在脸上。
         rect(this.node, 200, 4, enemy ? Palette.hpEnemy : Palette.gold, 0, 30, 'unit-divider');
-        this.nameLabel = label(this.node, name, 18, enemy ? Palette.hpEnemy : Palette.gold, 0, 70);
+        this.nameLabel = label(this.node, name, FontSize.XS, enemy ? Palette.hpEnemy : Palette.gold, 0, 70);
         this.hpBar = rect(this.node, 176, 12, Palette.hp, 0, 8);
         this.energyBar = rect(this.node, 176, 6, Palette.gold, 0, -6);
-        this.hpLabel = label(this.node, `${maxHp}`, 16, Palette.text, 0, -26);
+        this.hpLabel = label(this.node, `${maxHp}`, FontSize.XS, Palette.text, 0, -26);
         // 力速比等诊断读数收成一行小字，默认留空，只有数据变化时显示。
-        this.stateLabel = label(this.node, '', 12, Palette.dim, 0, -50);
+        this.stateLabel = label(this.node, '', FontSize.XS, Palette.dim, 0, -50);
     }
 
     /** 异步挂立绘：先 Spine（缩放锁在卡内），失败退静态 battle.png；两者都失败保留色块。 */

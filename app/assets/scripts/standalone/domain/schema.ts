@@ -120,7 +120,7 @@ function migrate3to4(raw: unknown): unknown {
 export const sgcitySaveSchema: SaveSchema<GameState> = {
     saveVersion: SAVE_VERSION,
     validate: validateGameState,
-    migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4 } as Record<number, (state: unknown) => unknown>,
+    migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4, 4: migrate4to5 } as Record<number, (state: unknown) => unknown>,
 };
 
 /**
@@ -132,6 +132,58 @@ export function createSgcitySaveSchema(config: DomainConfig): SaveSchema<GameSta
     return {
         saveVersion: SAVE_VERSION,
         validate: (raw): raw is GameState => validateGameState(raw) && validateStateReferences(raw, config) === null,
-        migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4 } as Record<number, (state: unknown) => unknown>,
+        migrate: { 1: migrate1to2, 2: migrate2to3, 3: migrate3to4, 4: migrate4to5 } as Record<number, (state: unknown) => unknown>,
     };
+}
+
+/**
+ * v4 → v5（可测试版本整改 CA-02）：
+ * - 旧 `equipment['seal']` 归入七槽 `trinket`；目标槽被占时放到第一个空槽，都占满则暂存在
+ *   `pendingEquipment` 由界面提示玩家处理，绝不静默丢弃；
+ * - 旧 `hero.tactics` 只补齐编队方案中缺失的英雄条目，已有方案优先；
+ * - 旧 `settings` 缺项补齐由 reconcileState 处理，这里保证形状可过 validate。
+ */
+function migrate4to5(raw: unknown): unknown {
+    if (!isRecord(raw)) return raw;
+    const next: Record<string, unknown> = { ...raw };
+
+    if (isRecord(next.heroes)) {
+        const heroes: Record<string, unknown> = {};
+        for (const [uid, hero] of Object.entries(next.heroes)) {
+            if (!isRecord(hero)) { heroes[uid] = hero; continue; }
+            const equipment = isRecord(hero.equipment) ? { ...hero.equipment } : {};
+            const seal = equipment.seal;
+            if (typeof seal === 'string') {
+                delete equipment.seal;
+                const slots = ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'];
+                const target = !equipment.trinket ? 'trinket' : slots.find((s) => !equipment[s]);
+                if (target) equipment[target] = seal;
+                else {
+                    const pending = Array.isArray(next.pendingEquipment) ? next.pendingEquipment.slice() : [];
+                    pending.push({ heroUid: uid, itemUid: seal, fromSlot: 'seal' });
+                    next.pendingEquipment = pending;
+                }
+            }
+            heroes[uid] = { ...hero, equipment };
+        }
+        next.heroes = heroes;
+    }
+
+    if (Array.isArray(next.squads)) {
+        const squads = next.squads.map((rawSquad) => {
+            if (!isRecord(rawSquad)) return rawSquad;
+            const tactics = isRecord(rawSquad.tactics) ? { ...rawSquad.tactics } : {};
+            if (isRecord(raw.heroes)) {
+                for (const [uid, hero] of Object.entries(raw.heroes)) {
+                    if (isRecord(hero) && tactics[uid] === undefined && isRecord(hero.tactics)) {
+                        tactics[uid] = hero.tactics;
+                    }
+                }
+            }
+            return { ...rawSquad, tactics };
+        });
+        next.squads = squads;
+    }
+
+    return { ...next, saveVersion: 5 };
 }

@@ -1,6 +1,6 @@
-import { Color, EventTouch, Label, Node } from 'cc';
+import { Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
-    AptitudeColor, button, chip, divider, iconGlyph, label, labelLeft, labelRight,
+    AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
     make, outline, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
 import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
@@ -76,9 +76,33 @@ export interface SkillCardModel {
 
 // ---------------------------------------------------------------- 口径与读数
 
+/**
+ * 职业中文名：唯一来源是 class.json，经领域只读配置查询。
+ * 传入兜底表避免页面没有 session 上下文时也显示内部键（tab 页、静态预览）。
+ */
+let classNames: Record<string, string> = {};
+export function setClassNameTable(names: Record<string, string>): void { classNames = names; }
+export function classNameOf(id: string): string {
+    return classNames[id] ?? id;
+}
+
+/** 术语表把手：显示名优先来自 term.json；未加载时用内置兜底，不显示内部键。 */
+let termTable: import('../data').TermTable | null = null;
+export function setTermTable(table: import('../data').TermTable | null): void { termTable = table; }
+function term(category: string, id: string | number, fallback: string): string {
+    return termTable?.categories[category]?.[String(id)] || fallback;
+}
+
 /** 五档资质中文名。 */
 export function aptitudeName(tier: number): string {
-    return ({ 1: '三流', 2: '二流', 3: '一流', 4: '绝世', 5: '封神' } as Record<number, string>)[tier] ?? '未知';
+    return term('aptitude', tier,
+        ({ 1: '三流', 2: '二流', 3: '一流', 4: '绝世', 5: '封神' } as Record<number, string>)[tier] ?? '未知');
+}
+
+/** 阵营中文名：配置里也可能已有中文，这里只兜住内部键。 */
+export function campName(camp: string): string {
+    return term('camp', camp,
+        ({ SHU: '蜀', WEI: '魏', WU: '吴', GOD: '神', DEMON: '魔', 群: '群雄' } as Record<string, string>)[camp] ?? camp);
 }
 
 /** 五档资质颜色（与 Ui.ts 的 AptitudeColor 同源）。 */
@@ -88,7 +112,8 @@ export function aptitudeColor(tier: number): Color {
 
 /** 装备品质中文名。0 = 唯一奇物（无品质）。 */
 export function equipmentQualityName(quality: number): string {
-    return ({ 0: '唯一奇物', 1: '普通', 2: '精良', 3: '稀有', 4: '史诗', 5: '传说' } as Record<number, string>)[quality] ?? '普通';
+    return term('quality', quality,
+        ({ 0: '唯一奇物', 1: '普通', 2: '精良', 3: '稀有', 4: '史诗', 5: '传说' } as Record<number, string>)[quality] ?? '普通');
 }
 
 /** 装备品质颜色：颜色只是辅助，名字始终写在卡面上。 */
@@ -103,7 +128,7 @@ export function equipmentQualityColor(quality: number): Color {
     } as Record<number, Color>)[quality] ?? Palette.text;
 }
 
-/** 七槽 + 军印的中文名。 */
+/** 七槽中文名；历史军印槽已归入奇物，只在迁移提示里出现。 */
 export const SLOT_NAMES: Record<string, string> = {
     weapon: '武器',
     helmet: '头盔',
@@ -112,12 +137,11 @@ export const SLOT_NAMES: Record<string, string> = {
     boots: '战靴',
     mount: '战马',
     trinket: '奇物',
-    seal: '军印',
 };
 
 /** 槽位中文名。 */
 export function slotName(slot: string): string {
-    return SLOT_NAMES[slot] ?? slot;
+    return term('slot', slot, SLOT_NAMES[slot] ?? slot);
 }
 
 /** 词条属性中文名。 */
@@ -186,7 +210,8 @@ export function heroCard(
     if (!model.owned) {
         state.push('未招募');
     }
-    labelLeft(parent, `Lv ${model.level} · ${model.classId} · 资质·${model.aptitudeName}`,
+    const className = classNameOf(model.classId);
+    labelLeft(parent, `Lv ${model.level} · ${className} · 资质·${model.aptitudeName}`,
         w - 60, 21, aptitudeColor(model.aptitudeTier), x - w / 2 + 16, y - 2);
     labelLeft(parent, `战力 ${model.power}${state.length > 0 ? ` · ${state.join(' · ')}` : ''}`,
         w - 60, 20, model.injured > 0 ? Palette.hpEnemy : Palette.dim, x - w / 2 + 16, y - 30);
@@ -341,7 +366,12 @@ export function resourceGap(
 export function emptyState(
     parent: Node,
     text: string,
-    opts: { x?: number; y: number; width?: number; action?: string; onAction?: () => void } = { y: 0 },
+    opts: {
+        x?: number; y: number; width?: number;
+        action?: string; onAction?: () => void;
+        /** 行动按钮的换肤名；传了才走主按钮素材，未传仍有高对比底色兜底。 */
+        actionSkin?: string; skin?: SkinFn;
+    } = { y: 0 },
 ): void {
     const w = opts.width ?? 690;
     const x = opts.x ?? 0;
@@ -351,6 +381,7 @@ export function emptyState(
     if (opts.action && opts.onAction) {
         const btn = button(box, opts.action, 220, 50, 0, -38, opts.onAction, Palette.vermilion, 22);
         btn.name = 'empty-action';
+        if (opts.skin) opts.skin(btn, opts.actionSkin ?? 'btn-primary');
     }
 }
 
@@ -534,4 +565,94 @@ export function entryTile(
 /** 供组件复用的空节点工具（带名字，便于调试）。 */
 export function section(parent: Node, name: string, y: number, width = 690): Node {
     return make(name, parent, width, 40, 0, y);
+}
+
+// ---------------------------------------------------------------- 文本输入基元（F-14）
+
+export interface TextFieldHandle {
+    node: Node;
+    /** 取当前文本；EditBox 不在线时返回上一次已知值。 */
+    value(): string;
+    setValue(text: string): void;
+    focus(): void;
+    blur(): void;
+    /** 清空文本并同步内部缓存，避免旧值被误提交。 */
+    clear(): void;
+}
+
+/**
+ * 统一文本输入：单行用于编队重命名，多行用于存档粘贴。
+ *
+ * <p>EditBox 在微信小游戏与浏览器下都由引擎创建原生输入控件：中文输入法、粘贴、
+ * 键盘避让由平台提供；这里负责可见的标签/占位符、长度上限、错误提示与清空按钮，
+ * 页面只拿 {@link TextFieldHandle.value} 提交，不用自己管理原生输入状态。
+ */
+export function textField(
+    parent: Node,
+    opts: {
+        name: string; y: number; width?: number; height?: number; x?: number;
+        placeholder: string; value?: string; multiline?: boolean; maxLength?: number;
+        error?: string; onFocus?: () => void; onBlur?: () => void; onChange?: (value: string) => void;
+    },
+): TextFieldHandle {
+    const w = opts.width ?? 690;
+    const h = opts.height ?? (opts.multiline ? 220 : 72);
+    const x = opts.x ?? 0;
+    const box = roundRect(parent, w, h, Radius.card, Palette.silkLight, x, opts.y, opts.name);
+    const textLabel = labelLeft(box, opts.value ?? '', w - 32, opts.multiline ? FontSize.H3 : FontSize.H2,
+        Palette.text, -w / 2 + 16, opts.multiline ? h / 2 - 24 : 0);
+    textLabel.node.name = 'input-text';
+    textLabel.overflow = opts.multiline ? Label.Overflow.RESIZE_HEIGHT : Label.Overflow.SHRINK;
+    if (opts.multiline) {
+        textLabel.horizontalAlign = Label.HorizontalAlign.LEFT;
+        textLabel.verticalAlign = Label.VerticalAlign.TOP;
+    }
+    const placeholder = labelLeft(box, opts.placeholder, w - 32, FontSize.S,
+        Palette.faint, -w / 2 + 16, opts.multiline ? h / 2 - 24 : 0);
+    placeholder.node.name = 'input-placeholder';
+    placeholder.overflow = opts.multiline ? Label.Overflow.RESIZE_HEIGHT : Label.Overflow.SHRINK;
+    if (opts.multiline) {
+        placeholder.horizontalAlign = Label.HorizontalAlign.LEFT;
+        placeholder.verticalAlign = Label.VerticalAlign.TOP;
+    }
+    placeholder.node.active = !(opts.value ?? '');
+
+    const edit = box.addComponent(EditBox);
+    edit.textLabel = textLabel;
+    edit.placeholderLabel = placeholder;
+    edit.placeholder = opts.placeholder;
+    edit.string = opts.value ?? '';
+    edit.maxLength = opts.maxLength ?? (opts.multiline ? 100000 : 24);
+    edit.inputMode = opts.multiline ? EditBox.InputMode.ANY : EditBox.InputMode.SINGLE_LINE;
+    edit.returnType = EditBox.KeyboardReturnType.DONE;
+    let latest = edit.string;
+    edit.node.on(EditBox.EventType.TEXT_CHANGED, () => {
+        latest = edit.string;
+        textLabel.string = latest;
+        placeholder.node.active = !latest;
+        opts.onChange?.(latest);
+    }, edit);
+    if (opts.onFocus) edit.node.on(EditBox.EventType.EDITING_DID_BEGAN, opts.onFocus, edit);
+    if (opts.onBlur) edit.node.on(EditBox.EventType.EDITING_DID_ENDED, opts.onBlur, edit);
+    if (opts.error) {
+        labelLeft(parent, opts.error, w, FontSize.S, Palette.hpEnemy, x - w / 2, opts.y - h / 2 - 28);
+    }
+    return {
+        node: box,
+        value: () => latest,
+        setValue: (value) => {
+            latest = value;
+            edit.string = value;
+            textLabel.string = value;
+            placeholder.node.active = !value;
+        },
+        focus: () => edit.focus(),
+        blur: () => edit.blur(),
+        clear: () => {
+            latest = '';
+            edit.string = '';
+            textLabel.string = '';
+            placeholder.node.active = true;
+        },
+    };
 }

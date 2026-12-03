@@ -331,7 +331,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
     const uniqueIds = new Set<string>();
     for (const r of equipment) {
         text('equipment', r, 'name', r.name);
-        oneOf('equipment', r.id, 'slot', r.slot, ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket', 'seal']);
+        oneOf('equipment', r.id, 'slot', r.slot, ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket']);
         // 0 = 唯一奇物（无品质）；1～5 = 白蓝紫橙彩。
         int('equipment', r.id, 'quality', r.quality, 0);
         if (r.quality === 0 && !r.unique) fail('equipment', r.id, 'unique', '无品质装备必须标记 unique=true');

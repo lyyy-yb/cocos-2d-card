@@ -40,7 +40,8 @@ export class WorkshopView extends SgPage {
             const btn = button(content, text, tabW, 50, x, PAGE_TOP + 10, () => {
                 this.tab = key;
                 this.render();
-            }, this.tab === key ? Palette.vermilion : Palette.silkLight, 22);
+            }, this.tab === key ? Palette.gold : Palette.silkLight, 22);
+            this.skinNode(btn, this.tab === key ? 'btn-primary' : 'btn-normal');
             x += tabW + 12;
         }
         // 建筑升级条提到页签正下方（P0-7），再画内容；空态提示自然落到升级条之下。
@@ -110,6 +111,7 @@ export class WorkshopView extends SgPage {
         if (items.length === 0) {
             emptyState(parent, '背包为空：先去「打造」页签做一件装备，或去探索拿图纸残页。', {
                 y: y - 20, action: '去打造', onAction: () => { this.tab = 'forge'; this.render(); },
+                actionSkin: 'btn-primary', skin: (n, name) => this.skinNode(n, name),
             });
             return y - 200;
         }
@@ -171,6 +173,7 @@ export class WorkshopView extends SgPage {
         if (candidates.length === 0) {
             emptyState(parent, '还没有装备：先去「打造」页签做一件，再回来强化重铸。', {
                 y: y - 20, action: '去打造', onAction: () => { this.tab = 'forge'; this.render(); },
+                actionSkin: 'btn-primary', skin: (n, name) => this.skinNode(n, name),
             });
             return y - 200;
         }
@@ -194,30 +197,32 @@ export class WorkshopView extends SgPage {
         labelLeft(parent, `强化只提高基础属性：当前 +${bonus}%`, 690, 19, Palette.dim, -345, y - 34);
         y -= 160;
 
-        // 选择装备
-        let sx = -330;
-        for (const it of candidates.slice(0, 4)) {
+        // 选择装备：完整候选、两列铺开，走页面滚动区访问末项（UI-05 去固定截断）。
+        candidates.forEach((it, index) => {
             const rr = config.equipment.find((e) => e.id === it.blueprintId)!;
-            const btn = button(parent, `${rr.name} +${it.enhanceLevel}`.slice(0, 10), 160, 44, sx, y, () => {
-                this.selectedUid = it.uid;
-                this.render();
-            }, this.selectedUid === it.uid ? Palette.accent : Palette.panelLight, 18);
-            this.skinNode(btn, 'btn-normal');
-            sx += 170;
-        }
-        y -= 66;
+            const col = index % 2;
+            const row = Math.floor(index / 2);
+            const btn = button(parent, `${rr.name} +${it.enhanceLevel}`, 320, 52,
+                -170 + col * 340, y - row * 62, () => {
+                    this.selectedUid = it.uid;
+                    this.render();
+                }, this.selectedUid === it.uid ? Palette.gold : Palette.panelLight, 19);
+            this.skinNode(btn, this.selectedUid === it.uid ? 'btn-primary' : 'btn-normal');
+        });
+        y -= 66 + Math.max(0, Math.ceil(candidates.length / 2) - 1) * 62;
 
         const costView = session.costOf('enhance', item.uid);
         const costText = costView.ok ? Object.entries(costView.value.cost)
             .map(([k, v]) => `${resourceName(k)} ${v}`).join(' ') : '费用未知';
         const canEnhance = item.enhanceLevel < config.balance.maxEnhanceLevel;
         const enh = button(parent, canEnhance ? `强化（${costText}）` : '已满强化', 300, 52, -160, y, () => {
+            if (session.state.settings.confirmNormalEnhance && !window.confirm(`确认强化 ${row.name}？消耗 ${costText}。`)) return;
             const r = session.enhanceEquipment(item.uid);
             this.params.audio.sfx(r.ok ? 'material' : 'click');
             if (!r.ok) this.failToast(r, '强化');
             this.render();
         }, canEnhance ? Palette.accent : Palette.dim, 20);
-        this.skinNode(enh, 'btn-primary');
+        this.skinNode(enh, canEnhance ? 'btn-primary' : 'btn-disabled');
 
         const reforge = button(parent, '重铸（锁第 1 条）', 300, 52, 160, y, () => {
             const r = session.reforgeAffix(item.uid, 0);

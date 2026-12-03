@@ -8,5 +8,8 @@ export default defineConfig({
     test: {
         include: ['tests/**/*.test.ts'],
         environment: 'node',
+        // 无头机器人会真实打完三张图；52 个测试文件并发启动时默认 5s 偶发超时。
+        // 单文件复跑稳定通过，这里只放宽上限，不跳过任何断言。
+        testTimeout: 15000,
     },
 });

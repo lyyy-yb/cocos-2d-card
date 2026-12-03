@@ -7,7 +7,7 @@ import { RESOURCE_KEYS } from './utils';
 import { professionStatBonus } from './profession';
 import { createGuideState, isGuideState } from './guide';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const SQUAD_IDS = ['squad-1', 'squad-2', 'squad-3'] as const;
 
 export const DEFAULT_SETTINGS: SettingsState = {

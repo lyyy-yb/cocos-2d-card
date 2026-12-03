@@ -1,6 +1,6 @@
 import { JsonAsset, assetManager, resources } from 'cc';
-import { loadSgcityConfig } from '../data';
-import type { SgcityTables } from '../data';
+import { loadSgcityConfig, validateTermTable } from '../data';
+import type { SgcityTables, TermTable } from '../data';
 import type { DomainConfig } from '../domain/config';
 
 /** 全部配置表。少任何一张，玩家玩到的就不是校验过的那份数据。 */
@@ -36,6 +36,17 @@ function loadTableFromConfigBundle(name: string): Promise<unknown> {
             });
         });
     });
+}
+
+/** 术语表：只读显示映射；缺失或校验失败不阻塞游戏，UI 使用内置兜底中文名。 */
+export async function loadTermTable(): Promise<TermTable | null> {
+    try {
+        const raw = await loadTable('term');
+        const result = validateTermTable(raw);
+        return result.ok ? result.table ?? null : null;
+    } catch {
+        return null;
+    }
 }
 
 /**

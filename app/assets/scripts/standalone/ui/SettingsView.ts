@@ -1,6 +1,9 @@
 import { PageParams, SgPage, PAGE_TOP } from './page';
-import { button, label, Palette, rect } from '../../ui/Ui';
-import { copyExportText, writeExportFile } from '../platform/export';
+import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { textField, type TextFieldHandle } from './components';
+import type { SavePreview } from '../domain';
+import type { Result } from '../domain';
+import { copyExportText, exportFileName, writeExportFile } from '../platform/export';
 
 type Section = 'audio' | 'control' | 'display' | 'access' | 'guide' | 'save' | 'about';
 
@@ -12,6 +15,12 @@ export class SettingsView extends SgPage {
     private section: Section = 'audio';
     private exportNotice = '';
     private showDiagnostics = false;
+    /** 导入文本不进存档，只在当前会话内暂存；取消 / 重画都不能改动主档。 */
+    private importText = '';
+    private importPreview: Result<SavePreview> | null = null;
+    private importField: TextFieldHandle | null = null;
+    private importArmed = false;
+    private dangerArmed: 'restore' | 'restart' | null = null;
 
     protected renderContent(): void {
         const content = this.beginRender('设置');
@@ -29,6 +38,9 @@ export class SettingsView extends SgPage {
             x += 106;
         }
         let y = PAGE_TOP - 40;
+        if (this.params.session.state.settings.largeFont) {
+            label(content, '大字体已开启：界面按放大字号重排', FontSize.S, Palette.heal, 0, PAGE_TOP - 92);
+        }
         if (this.section === 'audio') y = this.renderAudio(content, y);
         else if (this.section === 'control') y = this.renderControl(content, y);
         else if (this.section === 'display') y = this.renderDisplay(content, y);
@@ -77,7 +89,7 @@ export class SettingsView extends SgPage {
     private renderControl(parent: import('./page').Node, y0: number): number {
         const s = this.params.session.state.settings;
         let y = y0;
-        this.numRow(parent, y, `地图移动速度 ×${s.mapSpeed}`, s.mapSpeed, () => {
+        this.numRow(parent, y, `地图移动速度 ×${s.mapSpeed}（长按寻路触发）`, s.mapSpeed, () => {
             const r = this.params.session.setNumericSetting('mapSpeed', s.mapSpeed >= 4 ? 1 : s.mapSpeed + 1);
             if (!r.ok) this.failToast(r, '设置');
             this.render();
@@ -193,83 +205,170 @@ export class SettingsView extends SgPage {
         const info = session.loadInfo;
         const source = info.source === 'new' ? '新档'
             : info.source === 'backup' ? '主档损坏，已从备份恢复'
-                : info.migratedFrom !== undefined ? `主档（v${info.migratedFrom} → v4）` : '主档';
+                : info.migratedFrom !== undefined ? `主档（v${info.migratedFrom} → v${session.state.saveVersion}）` : '主档';
         rect(parent, 690, 122, Palette.panel, 0, y);
-        label(parent, `存档版本 v4 · ${source}`, 23, Palette.text, -320, y + 36);
+        label(parent, `存档版本 v${session.state.saveVersion} · ${source}`, FontSize.H3, Palette.text, -320, y + 36);
         label(parent, `存档 ID ${session.state.saveId} · 武将 ${Object.keys(session.state.heroes).length} 名`,
-            21, Palette.dim, -320, y);
-        label(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, 21, Palette.dim, -320, y - 36);
+            FontSize.S, Palette.dim, -320, y);
+        label(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, FontSize.S, Palette.dim, -320, y - 36);
         y -= 152;
 
         const saveBtn = button(parent, '手动保存', 200, 50, -220, y, () => {
             const ok = session.flush();
             this.exportNotice = ok ? '已保存到本地。' : '保存失败：请检查设备存储空间！';
             this.render();
-        }, Palette.panelLight, 22);
+        }, Palette.panelLight, FontSize.H3);
         this.skinNode(saveBtn, 'btn-normal');
         const exportBtn = button(parent, '导出存档', 200, 50, 0, y, () => {
             const text = session.exportSaveText();
-            void copyExportText(text).then((r) => { this.exportNotice = r.message; this.render(); });
-        }, Palette.accent, 22);
+            void copyExportText(text, 'save').then((r) => { this.exportNotice = r.message; this.render(); });
+        }, Palette.accent, FontSize.H3);
         this.skinNode(exportBtn, 'btn-primary');
-        const fileBtn = button(parent, '写入文件', 200, 50, 220, y, () => {
+        const fileBtn = button(parent, '写入存档文件', 200, 50, 220, y, () => {
             const text = session.exportSaveText();
-            void writeExportFile(text).then((r) => { this.exportNotice = r.message; this.render(); });
-        }, Palette.panelLight, 22);
+            void writeExportFile(text, exportFileName('save')).then((r) => { this.exportNotice = r.message; this.render(); });
+        }, Palette.panelLight, FontSize.H3);
         this.skinNode(fileBtn, 'btn-normal');
         y -= 76;
-        const backup = session.getBackupPreview();
-        label(parent, backup ? `备份：${backup.saveId} · 武将 ${backup.heroCount} · ${new Date(backup.updatedAt).toLocaleString()}` : '备份：暂无可用备份',
-            20, Palette.dim, -320, y);
+
+        // F-08/F-09/F-14：粘贴 → 校验 → 摘要 → 二次确认 → 自动备份 → 覆盖。
+        labelLeft(parent, '导入存档（粘贴文本，不覆盖当前档直到确认）', 690, FontSize.H3,
+            Palette.gold, -345, y);
         y -= 46;
-        const restoreBtn = button(parent, '从备份恢复', 200, 50, -220, y, () => {
-            if (!window.confirm('确认用备份覆盖当前存档？当前档会先自动备份一次。')) return;
+        this.importField = textField(parent, {
+            name: 'save-import', y, width: 690, height: 200, multiline: true,
+            placeholder: '在这里粘贴导出的存档文本（支持换行与长文本）',
+            value: this.importText,
+            maxLength: 200000,
+            onChange: (value) => {
+                this.importText = value;
+                this.importPreview = null;
+                this.importArmed = false;
+            },
+        });
+        y -= 126;
+        const checkBtn = button(parent, '检查存档', 200, 48, -220, y, () => {
+            const text = this.importField?.value() ?? this.importText;
+            this.importText = text;
+            this.importPreview = session.previewImportSave(text);
+            this.importArmed = false;
+            this.render();
+        }, Palette.panelLight, FontSize.H3);
+        this.skinNode(checkBtn, 'btn-normal');
+        const cancelBtn = button(parent, '清空取消', 200, 48, 0, y, () => {
+            this.importText = '';
+            this.importPreview = null;
+            this.importArmed = false;
+            this.exportNotice = '已取消导入：当前存档未改动。';
+            this.render();
+        }, Palette.panelLight, FontSize.H3);
+        this.skinNode(cancelBtn, 'btn-normal');
+        const confirmImport = button(parent, this.importArmed ? '再次点击确认覆盖' : '确认覆盖导入', 200, 48, 220, y, () => {
+            const preview = this.importPreview;
+            if (!preview || !preview.ok) {
+                this.exportNotice = '请先检查存档，确认摘要无误后再导入。';
+                this.render();
+                return;
+            }
+            if (!this.importArmed) {
+                this.importArmed = true;
+                this.exportNotice = '导入会先自动备份当前档；再次点击才真正覆盖。';
+                this.render();
+                return;
+            }
+            const r = session.importSave(this.importText);
+            if (!r.ok) {
+                this.exportNotice = `导入失败：${r.message}；当前存档未覆盖。`;
+                this.importArmed = false;
+            } else {
+                this.exportNotice = '导入完成：当前档已覆盖，导入前进度已存入备份。';
+                this.importText = '';
+                this.importPreview = null;
+                this.importArmed = false;
+            }
+            this.render();
+        }, Palette.vermilion, FontSize.H3);
+        this.skinNode(confirmImport, this.importPreview?.ok ? 'btn-primary' : 'btn-disabled');
+        y -= 70;
+        if (this.importPreview) {
+            if (!this.importPreview.ok) {
+                labelLeft(parent, `校验失败：${this.importPreview.message}`, 690, FontSize.S,
+                    Palette.hpEnemy, -345, y);
+            } else {
+                const p = this.importPreview.value;
+                const migration = p.migratedFrom !== undefined
+                    ? `；将从 v${p.migratedFrom} 迁移到 v${p.saveVersion}` : '';
+                labelLeft(parent, `摘要：v${p.saveVersion}${migration} · 武将 ${p.heroCount} · 装备 ${p.itemCount}`,
+                    690, FontSize.S, Palette.text, -345, y);
+                y -= 30;
+                labelLeft(parent, `地图首通 ${p.mapClearedCount} · 塔 ${p.towerMaxCleared} 层 · 存档 ID ${p.saveId}`,
+                    690, FontSize.S, Palette.dim, -345, y);
+            }
+            y -= 50;
+        }
+
+        const backup = session.getBackupPreview();
+        labelLeft(parent, backup
+            ? `备份：${backup.saveId} · 武将 ${backup.heroCount} · ${new Date(backup.updatedAt).toLocaleString()}`
+            : '备份：暂无可用备份', 690, FontSize.S, Palette.dim, -345, y);
+        y -= 56;
+        const restoreBtn = button(parent, this.dangerArmed === 'restore' ? '再次确认恢复' : '从备份恢复', 200, 50, -220, y, () => {
+            if (this.dangerArmed !== 'restore') {
+                this.dangerArmed = 'restore';
+                this.exportNotice = '恢复会用备份覆盖当前进度；再次点击确认。';
+                this.render();
+                return;
+            }
+            this.dangerArmed = null;
             const r = session.restoreBackup();
             this.exportNotice = r.ok ? '已从备份恢复。' : `恢复失败：${r.message}`;
             this.render();
-        }, Palette.panelLight, 21);
-        const importBtn = button(parent, '导入存档', 200, 50, 0, y, () => {
-            void copyExportText(session.exportSaveText()).then((r) => {
-                this.exportNotice = r.ok ? '请先复制存档文本，再粘贴到导入框确认覆盖。' : r.message;
+        }, Palette.panelLight, FontSize.H3);
+        const restartBtn = button(parent, this.dangerArmed === 'restart' ? '再次确认重开' : '安全重开', 200, 50, 220, y, () => {
+            if (this.dangerArmed !== 'restart') {
+                this.dangerArmed = 'restart';
+                this.exportNotice = '重开会重置进度并保留备份；再次点击确认。';
                 this.render();
-            });
-        }, Palette.panelLight, 21);
-        const restartBtn = button(parent, '安全重开', 200, 50, 220, y, () => {
-            if (!window.confirm('危险操作：武将、装备、地图与试炼进度将重置，音频设置可保留；重开前会保留一份备份。确认继续？')) return;
-            if (!window.confirm('再次确认：真的要重新开始吗？')) return;
+                return;
+            }
+            this.dangerArmed = null;
             const r = session.restartGame();
             this.exportNotice = r.ok ? '已保存备份并重新开始。' : `重开失败：${r.message}`;
             this.render();
-        }, Palette.panelLight, 21);
+        }, Palette.panelLight, FontSize.H3);
         this.skinNode(restoreBtn, 'btn-normal');
-        this.skinNode(importBtn, 'btn-normal');
         this.skinNode(restartBtn, 'btn-normal');
         y -= 76;
-        label(parent, '导入存档与恢复备份会先显示摘要并由你确认；失败时当前存档保持不变。',
-            20, Palette.dim, 0, y);
-        y -= 40;
-        label(parent, '⚠ 清除微信缓存会同时清除本地存档。导出存档不能替代自动备份。',
-            20, Palette.accent, 0, y);
-        y -= 56;
-        if (this.exportNotice) { label(parent, this.exportNotice, 21, Palette.heal, 0, y); y -= 50; }
+        labelLeft(parent, '导入存档与恢复备份会先显示摘要并由你确认；失败时当前存档保持不变。',
+            690, FontSize.S, Palette.dim, -345, y);
+        y -= 34;
+        labelLeft(parent, '⚠ 清除微信缓存会同时清除本地存档。导出存档不能替代自动备份。',
+            690, FontSize.S, Palette.accent, -345, y);
+        y -= 46;
+        if (this.exportNotice) {
+            labelLeft(parent, this.exportNotice, 690, FontSize.S, Palette.heal, -345, y);
+            y -= 42;
+        }
 
-        const diagBtn = button(parent, this.showDiagnostics ? '收起验收记录' : '验收记录', 320, 46, 0, y, () => {
+        const diagBtn = button(parent, this.showDiagnostics ? '收起诊断记录' : '诊断记录', 320, 46, 0, y, () => {
             this.showDiagnostics = !this.showDiagnostics;
             this.render();
-        }, Palette.panelLight, 20);
+        }, Palette.panelLight, FontSize.S);
         this.skinNode(diagBtn, 'btn-normal');
         y -= 56;
         if (this.showDiagnostics) {
-            button(parent, '复制验收记录', 300, 46, -160, y, () => {
-                void copyExportText(session.serializeGridLogReport()).then((r) => {
+            const diagCopy = button(parent, '复制诊断记录', 300, 46, -160, y, () => {
+                void copyExportText(session.serializeGridLogReport(), 'diagnostic').then((r) => {
                     this.exportNotice = r.message; this.render();
                 });
-            }, Palette.panelLight, 20);
-            button(parent, '写入验收文件', 300, 46, 160, y, () => {
-                void writeExportFile(session.serializeGridLogReport()).then((r) => {
+            }, Palette.panelLight, FontSize.S);
+            const diagFile = button(parent, '写入诊断文件', 300, 46, 160, y, () => {
+                void writeExportFile(session.serializeGridLogReport(), exportFileName('diagnostic')).then((r) => {
                     this.exportNotice = r.message; this.render();
                 });
-            }, Palette.panelLight, 20);
+            }, Palette.panelLight, FontSize.S);
+            this.skinNode(diagCopy, 'btn-normal');
+            this.skinNode(diagFile, 'btn-normal');
             y -= 60;
         }
         return y;

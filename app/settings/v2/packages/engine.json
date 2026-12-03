@@ -36,7 +36,7 @@
             "_value": false
           },
           "rich-text": {
-            "_value": true
+            "_value": false
           },
           "mask": {
             "_value": true
@@ -79,7 +79,7 @@
             "_value": false
           },
           "physics-2d": {
-            "_value": true,
+            "_value": false,
             "_option": "physics-2d-box2d"
           },
           "physics-2d-box2d": {
@@ -131,7 +131,7 @@
             "_value": true
           },
           "websocket": {
-            "_value": true
+            "_value": false
           },
           "websocket-server": {
             "_value": false
@@ -202,18 +202,16 @@
           "graphics",
           "intersection-2d",
           "mask",
-          "physics-2d-box2d",
-          "rich-text",
           "spine-3.8",
           "tween",
-          "ui",
-          "websocket"
+          "ui"
         ],
         "noDeprecatedFeatures": {
           "value": false,
           "version": ""
         },
-        "flags": {}
+        "flags": {},
+        "features": []
       }
     },
     "globalConfigKey": "defaultConfig"

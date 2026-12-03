@@ -11,7 +11,7 @@
 import type { LoadOutcome, SaveEnvelope, StatePersistence } from '../contract/persistence';
 import type { StorageBackend } from '../contract/storage';
 import type { SaveSchema } from './schema';
-import { isEnvelope } from './schema';
+import { envelopeChecksum, isEnvelope } from './schema';
 
 export interface SaveStoreOptions {
     /** 主档键名 */
@@ -88,8 +88,15 @@ export function createSaveStore<S>(backend: StorageBackend, schema: SaveSchema<S
     const mainKey = options && options.mainKey ? options.mainKey : DEFAULT_MAIN_KEY;
     const backupKey = options && options.backupKey ? options.backupKey : DEFAULT_BACKUP_KEY;
 
-    const migrateEnvelope = (parsed: unknown): ReadOutcome<S> => {
+    const migrateEnvelope = (parsed: unknown, verifyChecksum = false): ReadOutcome<S> => {
         if (!isEnvelope(parsed)) return { ok: false, reason: 'shape-invalid' };
+        if (verifyChecksum) {
+            const expected = envelopeChecksum(parsed);
+            const actual = (parsed as { meta?: { checksum?: string } }).meta?.checksum;
+            if (expected !== null && actual !== expected) {
+                return { ok: false, reason: 'checksum-mismatch' };
+            }
+        }
         const version = parsed.saveVersion;
         if (version > schema.saveVersion) return { ok: false, reason: 'version-ahead' };
         let state: unknown = parsed.state;
@@ -158,7 +165,7 @@ export function createSaveStore<S>(backend: StorageBackend, schema: SaveSchema<S
         previewImport(text: string) {
             try {
                 const parsed: unknown = JSON.parse(text);
-                return migrateEnvelope(parsed);
+                return migrateEnvelope(parsed, true);
             } catch {
                 return { ok: false as const, reason: 'parse-failed' };
             }

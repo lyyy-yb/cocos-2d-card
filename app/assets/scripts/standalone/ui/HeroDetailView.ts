@@ -1,6 +1,8 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
+import { uiManager } from '../../ui/framework/UIManager';
 import { button, label, Palette, rect } from '../../ui/Ui';
+import { campName, classNameOf } from './components';
 import type { HeroDetailPageParams } from '../contract/routes';
 import {
     aptitudeColor,
@@ -48,7 +50,7 @@ export class HeroDetailView extends SgPage {
         label(content, `${detail.name}`, 36, Palette.gold, -280, y + 40);
         label(content, `Lv.${detail.level} · 资质·${detail.aptitudeName}`, 26,
             aptitudeColor(detail.aptitudeTier), -280, y - 4);
-        label(content, `${detail.classId} · 经验 ${detail.exp} · 战力 ${card.power}`, 22, Palette.dim, -280, y - 44);
+        label(content, `${classNameOf(detail.classId)} · 经验 ${detail.exp} · 战力 ${card.power}`, 22, Palette.dim, -280, y - 44);
         y -= 190;
 
         // 属性：完整四项战斗读数。
@@ -74,7 +76,7 @@ export class HeroDetailView extends SgPage {
         y -= 52;
         rect(content, 690, 96, Palette.panel, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
-        label(content, `${detail.professionId} · ${rankText}${detail.branchId ? ` · ${detail.branchId}` : ''}`,
+        label(content, `${classNameOf(detail.professionId)} · ${rankText}${detail.branchId ? ` · ${detail.branchId}` : ''}`,
             24, Palette.text, -320, y + 20);
         label(content, '30 级选双分支，60/90 级沿该分支进阶；选前可在转职页比较两分支技能。',
             20, Palette.dim, -320, y - 20);
@@ -119,6 +121,13 @@ export class HeroDetailView extends SgPage {
             if (!itemUid) continue;
             const item = this.params.session.state.items[itemUid];
             const bp = item && config.equipment.find((e) => e.id === item.blueprintId);
+            // 卸下走领域命令；七槽通用，失败原因直接提示。
+            const unequip = button(content, '卸下', 100, 42, 280, y, () => {
+                const r = this.params.session.unequipItem(this.heroUid, slot as import('../domain/config').EquipmentSlot);
+                uiManager.toast(r.ok ? `已卸下 ${slotName(slot)}` : `卸下失败：${r.message}`);
+                this.render();
+            }, Palette.panelLight, 20);
+            this.skinNode(unequip, 'btn-normal');
             // 装备卡走共享组件：品质、词条、套装进度一个口径（§3.5.6）。
             equipmentCard(content, {
                 itemUid,
@@ -153,8 +162,14 @@ export class HeroDetailView extends SgPage {
 
         // 战术与状态。
         rect(content, 690, 70, Palette.panel, 0, y);
-        label(content, `重伤 ${detail.injured} 层 · 默认${detail.autoMode ? '自动' : '手动'} · 战术 ${Object.keys(detail.tactics).length} 条`,
+        label(content, `重伤 ${detail.injured} 层 · 战术 ${Object.keys(detail.tactics).length} 条`,
             22, Palette.text, -320, y);
+        const autoBtn = button(content, detail.autoMode ? '默认自动' : '默认手动', 170, 46, 160, y, () => {
+            const r = this.params.session.setHeroAutoMode(this.heroUid, !detail.autoMode);
+            uiManager.toast(r.ok ? `当前编队默认改为${r.value ? '自动' : '手动'}` : `切换失败：${r.message}`);
+            this.render();
+        }, Palette.panelLight, 20);
+        this.skinNode(autoBtn, 'btn-normal');
         y -= 100;
 
         // 编队占用：说明该武将在哪几套方案中，避免“切换后找不到人”。

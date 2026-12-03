@@ -8,6 +8,7 @@
 import type {
     BattleAttackPreference,
     BattleCommand,
+    BattleTactics,
     BattleEvent,
     BattleInit,
     BattleOutcome,
@@ -112,8 +113,56 @@ function battleDecided(rt: BattleRuntime): boolean {
     return rt.allies.every(isIncapacitated) || rt.enemies.every(isIncapacitated);
 }
 
-/** 结算一条手动指令。被拒时不改变任何战斗状态。 */
+/** CA-02：本场集火。只改当前目标指针与反馈事件，不改战术、不扣能量、不占行动。 */
+function setFocus(rt: BattleRuntime, cmd: { uid: string; targetUid: string | null }): CommandResult {
+    const unit = rt.byUid.get(cmd.uid);
+    if (!unit || unit.side !== 'ally') {
+        return { ok: false, reason: 'unknown-unit' };
+    }
+    if (!canAct(unit)) {
+        return { ok: false, reason: 'dead' };
+    }
+    if (rt.over || battleDecided(rt)) {
+        return { ok: false, reason: 'over' };
+    }
+    let targetUid: string | null = null;
+    if (cmd.targetUid !== null) {
+        const target = rt.byUid.get(cmd.targetUid);
+        if (!target || target.side === unit.side || !target.alive) {
+            return { ok: false, reason: 'target' };
+        }
+        targetUid = target.uid;
+    }
+    rt.focus[unit.side] = targetUid;
+    pushEvent(rt, 'focus', { uid: unit.uid, targetUid });
+    return { ok: true };
+}
+
+/** CA-06：战中替换单个单位的本场战术，不改英雄与编队存档。 */
+function setBattleTactics(rt: BattleRuntime, cmd: { uid: string; tactics?: BattleTactics }): CommandResult {
+    const unit = rt.byUid.get(cmd.uid);
+    if (!unit || unit.side !== 'ally') return { ok: false, reason: 'unknown-unit' };
+    if (!canAct(unit)) return { ok: false, reason: 'dead' };
+    if (rt.over || battleDecided(rt)) return { ok: false, reason: 'over' };
+    const tactics = cmd.tactics ? {
+        ...(cmd.tactics.skills ? { skills: { ...cmd.tactics.skills } } : {}),
+        ...(cmd.tactics.attackPreference ? { attackPreference: cmd.tactics.attackPreference } : {}),
+    } : null;
+    unit.tactics = tactics;
+    pushEvent(rt, 'tactics', { uid: unit.uid, count: tactics?.skills ? Object.keys(tactics.skills).length : 0 });
+    return { ok: true };
+}
+
 export function resolveCommand(rt: BattleRuntime, cmd: BattleCommand): CommandResult {
+    // CA-02：集火是独立指令形态，不伪造 skillId，也不改持久化战术。
+    if (cmd.kind === 'focus') {
+        return setFocus(rt, cmd);
+    }
+    // CA-06：本场战术替换。空规则表示恢复战前装配。
+    if (cmd.kind === 'tactics') {
+        return setBattleTactics(rt, cmd);
+    }
+    /** 结算一条手动技能指令。被拒时不改变任何战斗状态。 */
     // P4-1：逐人自动/手动切换是界面状态，不写存档、不改伤害结算。
     if (cmd.auto !== undefined) {
         return setAutoMode(rt, cmd.uid, cmd.auto);
@@ -860,7 +909,7 @@ function buildView(rt: BattleRuntime): BattleView {
             };
         }
     }
-    return { tick: rt.tick, over: rt.over, units };
+    return { tick: rt.tick, over: rt.over, units, focusUid: rt.focus.ally };
 }
 
 /** 可交互的战斗会话。 */
@@ -976,3 +1025,7 @@ function forceTimeout(rt: BattleRuntime): void {
     pushEvent(rt, 'end', { outcome: 'timeout', ticks, allyAlive, allyHpPermille, rounds });
     rt.summary = buildSummary(rt, 'timeout', ticks);
 }
+
+// ---------------------------------------------------------------------------
+// CA-01/CA-02 自评回归：本文件不含测试代码，相关确定性用例见
+// app/tests/sg-remediation-v1.test.ts（集火复现、战前默认、非法目标、HUD 回退）。

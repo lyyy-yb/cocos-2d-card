@@ -274,8 +274,8 @@ export interface SettlementState {
 }
 
 export interface GameState {
-    /** v4 完整契约；旧版本经一次性迁移补齐全字段。 */
-    saveVersion: 4;
+    /** 当前契约版本；旧版本经逐版本迁移补齐全字段。 */
+    saveVersion: 5;
     saveId: string;
     createdAt: number;
     updatedAt: number;
@@ -603,6 +603,22 @@ export interface CandidatePreview {
     comparable: { name: string; power: number } | null;
 }
 
+/** CA-03：编队方案差异预览。只读，不触发任何命令。 */
+export interface SquadPreview {
+    id: string;
+    name: string;
+    active: boolean;
+    slots: Array<string | null>;
+    heroNames: Array<string | null>;
+    tacticsCount: number;
+    autoMode: Record<string, boolean>;
+    expectedEquipment: Record<string, Record<string, string>>;
+    /** 与当前方案相比的站位差异（槽位下标）。 */
+    slotDifferences: number[];
+    /** 与当前方案相比的自动模式差异（武将 uid）。 */
+    autoDifferences: string[];
+}
+
 /** 招募结果：新武将或重复转化，二选一。 */
 export type RecruitCandidateResult =
     | { kind: 'newHero'; hero: HeroState }
@@ -630,6 +646,10 @@ export interface GameSession {
     replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
     swapFormationSlots(squadId: string, fromIndex: number, toIndex: number): Result<SquadPreset>;
     applySquad(squadId: string): Result<SquadPreset>;
+    /** CA-03：只读方案预览；切换前显示站位、自动模式与期望装备差异。 */
+    getSquadPreview(squadId: string): SquadPreview | null;
+    /** CA-03：战术保存范围。preset = 写当前编队方案；battle-only = 只影响本场，需有进行中的战斗。 */
+    setSquadTactics(squadId: string, heroUid: string, rules: TacticsRules, scope: 'preset' | 'battle-only'): Result<TacticsRules>;
     getHeroDetail(heroUid: string): HeroDetailView | null;
     setHeroAutoMode(heroUid: string, auto: boolean): Result<boolean>;
     equipItem(heroUid: string, itemUid: string): Result<HeroState>;

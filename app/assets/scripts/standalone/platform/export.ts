@@ -45,8 +45,22 @@ function firefoxSafeTextarea(text: string): boolean {
     }
 }
 
+/** 导出用途：文案必须与玩家实际拿到的内容一致，不再统一写成「验收记录」。 */
+export type ExportKind = 'save' | 'diagnostic';
+
+function exportLabel(kind: ExportKind): string {
+    return kind === 'save' ? '存档' : '诊断记录';
+}
+
+/** 约定文件名：存档与诊断分开，避免玩家拿到文件后分不清用途。 */
+export function exportFileName(kind: ExportKind, now = Date.now()): string {
+    const date = new Date(now).toISOString().slice(0, 10);
+    return kind === 'save' ? `sgcity-save-${date}.txt` : `sgcity-diag-${date}.txt`;
+}
+
 /** 复制文本到剪贴板：微信优先，浏览器 HTTPS/localhost 次之，最后用 execCommand 兜底。 */
-export async function copyExportText(text: string): Promise<ExportResult> {
+export async function copyExportText(text: string, kind: ExportKind = 'diagnostic'): Promise<ExportResult> {
+    const label = exportLabel(kind);
     const wx = wxLike();
     if (wx && typeof wx.setClipboardData === 'function'
         && (!wx.canIUse || wx.canIUse('setClipboardData'))) {
@@ -54,7 +68,7 @@ export async function copyExportText(text: string): Promise<ExportResult> {
             return await new Promise((resolve) => {
                 wx.setClipboardData!({
                     data: text,
-                    success: () => resolve({ ok: true, message: '验收记录已复制，可粘贴到微信/备忘录' }),
+                    success: () => resolve({ ok: true, message: `${label}已复制，可粘贴到微信/备忘录` }),
                     fail: (e) => resolve({ ok: false, message: `复制失败：${errorText(e)}` }),
                 });
             });
@@ -66,22 +80,22 @@ export async function copyExportText(text: string): Promise<ExportResult> {
     if (nav?.clipboard?.writeText) {
         try {
             await nav.clipboard.writeText(text);
-            return { ok: true, message: '验收记录已复制，可粘贴到微信/备忘录' };
+            return { ok: true, message: `${label}已复制，可粘贴到微信/备忘录` };
         } catch {
             // 权限被拒或非安全上下文：继续走 textarea 兜底
         }
     }
     if (firefoxSafeTextarea(text)) {
-        return { ok: true, message: '验收记录已复制，可粘贴到微信/备忘录' };
+        return { ok: true, message: `${label}已复制，可粘贴到微信/备忘录` };
     }
     return { ok: false, message: '当前环境不支持复制到剪贴板' };
 }
 
 /** 写平台沙盒文件：微信写到 USER_DATA_PATH，浏览器写不进去，明确报错。 */
-export async function writeExportFile(text: string, filename = 'sgcity-gridlog.txt'): Promise<ExportResult> {
+export async function writeExportFile(text: string, filename = exportFileName('diagnostic')): Promise<ExportResult> {
     const wx = wxLike();
     if (!wx || !wx.env?.USER_DATA_PATH || typeof wx.getFileSystemManager !== 'function') {
-        return { ok: false, message: '微信小游戏内才支持写验收文件' };
+        return { ok: false, message: '微信小游戏内才支持写本地文件' };
     }
     const fs = wx.getFileSystemManager();
     if (typeof fs?.writeFile !== 'function') {

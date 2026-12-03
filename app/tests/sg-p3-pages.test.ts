@@ -82,7 +82,7 @@ describe('P3 · 存档管理', () => {
         const w = makeWorld();
         const text = w.session.exportSaveText();
         const parsed = JSON.parse(text);
-        expect(parsed.saveVersion).toBe(4);
+        expect(parsed.saveVersion).toBe(5);
         expect(parsed.meta.checksum).toMatch(/^[0-9a-f]+$/);
         const preview = w.session.previewImportSave(text);
         expect(preview.ok).toBe(true);
@@ -125,6 +125,6 @@ describe('P3 · 存档管理', () => {
         const preview = w.session.previewImportSave(JSON.stringify(raw));
         expect(preview.ok).toBe(true);
         if (preview.ok) expect(preview.value.migratedFrom).toBe(3);
-        expect(w.session.state.saveVersion).toBe(4);
+        expect(w.session.state.saveVersion).toBe(5);
     });
 });

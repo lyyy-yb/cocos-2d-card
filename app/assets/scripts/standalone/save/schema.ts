@@ -14,6 +14,23 @@ export type { SaveSchema };
 export interface SaveEnvelope<S> {
     saveVersion: number;
     state: S;
+    meta?: { exportedAt?: number; checksum?: string };
+}
+
+/** 与 exportEnvelope 同一算法：对 {saveVersion,state} 的序列化体做 FNV-1a 32 位。 */
+export function envelopeChecksum(parsed: unknown): string | null {
+    if (!isEnvelope(parsed)) return null;
+    const env = parsed as SaveEnvelope<unknown>;
+    if (env.meta && typeof env.meta.checksum === 'string') {
+        const body = JSON.stringify({ saveVersion: env.saveVersion, state: env.state });
+        let hash = 2166136261;
+        for (let i = 0; i < body.length; i += 1) {
+            hash ^= body.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0).toString(16);
+    }
+    return null;
 }
 
 export function isEnvelope(raw: unknown): raw is SaveEnvelope<unknown> {

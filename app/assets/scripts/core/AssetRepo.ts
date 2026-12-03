@@ -31,9 +31,6 @@ export class AssetRepo {
     private frames = new Map<string, Promise<SpriteFrame | null>>();
     private manifest: AssetManifest | null = null;
     private manifestPromise: Promise<AssetManifest | null> | null = null;
-    /** 远程图床根地址：只放图片，缩小微信包；失败一律回落本地资源。 */
-    private static readonly REMOTE_ASSET_ROOT = 'http://8.145.55.171';
-
     /** config bundle 的 `asset-manifest` JsonAsset 可选加载；没有就按约定路径。 */
     async loadManifest(): Promise<AssetManifest | null> {
         if (!this.manifestPromise) {
@@ -125,29 +122,10 @@ export class AssetRepo {
         }));
     }
 
-    /** 武将头像（卡列表/招募/阵容用）。怪物没有卡面头像，会落到 fallback 图。 */
+    /** 武将头像（卡列表/招募/阵容用）。本地单机口径：只读包内资源，失败落 fallback。 */
     roleIconFrame(artId: string | number): Promise<SpriteFrame | null> {
-        const key = `remote-role:${artId}:icon`;
-        const cached = this.frames.get(key);
-        if (cached) {
-            return cached;
-        }
-        const url = `${AssetRepo.REMOTE_ASSET_ROOT}/${artId}/icon.webp`;
-        const remote = new Promise<SpriteFrame | null>((resolve) => {
-            assetManager.loadRemote<Texture2D>(url, { ext: '.webp' }, (err, tex) => {
-                if (err || !tex) {
-                    resolve(null);
-                    return;
-                }
-                const sf = new SpriteFrame();
-                sf.texture = tex;
-                resolve(sf);
-            });
-        });
-        const p = remote.then((frame) => frame ?? this.loadManifest()
-            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon'))));
-        this.frames.set(key, p);
-        return p;
+        return this.loadManifest()
+            .then((m) => this.resolveFrame('role', roleAsset(m, artId, 'icon')));
     }
 
     /** 武将卡面（酒馆/编队/详情页的大图）。 */

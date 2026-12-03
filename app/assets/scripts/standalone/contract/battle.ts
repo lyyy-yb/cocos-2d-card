@@ -94,6 +94,8 @@ export interface BattleUnitSpec {
     startEnergyOverride?: number;
     /** P5：技能 id 到剩余冷却 tick 的快照。缺省无冷却。 */
     startCooldowns?: Record<string, number>;
+    /** CA-01：战前主动技默认控制。缺省或 true = 按战术/自动规则；false = 只由玩家指令释放。仅影响主动技，普攻照常。 */
+    autoModeDefault?: boolean;
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -465,8 +467,9 @@ export interface BattleInit {
     enemies: BattleUnitSpec[];
 }
 
-/** 手动指令。会话在接收时盖上当前 tick；TimedCommand 用于无头结算与复现。 */
-export interface BattleCommand {
+/** 手动技能指令。会话在接收时盖上当前 tick；TimedCommand 用于无头结算与复现。 */
+export interface BattleSkillCommand {
+    kind?: 'skill';
     uid: string;
     skillId: string;
     targetUids?: string[];
@@ -483,9 +486,29 @@ export interface BattleCommand {
     immediate?: boolean;
 }
 
-export interface TimedCommand extends BattleCommand {
+/** CA-02：本场集火指令。只改当前目标指针，不写战术、不消耗能量与冷却。targetUid=null 表示清除。 */
+export interface BattleFocusCommand {
+    kind: 'focus';
+    uid: string;
+    targetUid: string | null;
+}
+
+/** CA-06：本场战术指令。整份替换该单位战术，结束后丢弃，不写英雄与编队存档。 */
+export interface BattleTacticsCommand {
+    kind: 'tactics';
+    uid: string;
+    /** 整份替换；undefined = 恢复战前装配。 */
+    tactics?: BattleTactics;
+}
+
+/** 手动指令。旧技能指令省略 kind，行为与 CA-01 之前逐位一致。 */
+export type BattleCommand = BattleSkillCommand | BattleFocusCommand | BattleTacticsCommand;
+
+export interface TimedCommandBase {
     tick: number;
 }
+
+export type TimedCommand = (BattleSkillCommand | BattleFocusCommand | BattleTacticsCommand) & TimedCommandBase;
 
 export type BattleOutcome = 'win' | 'lose' | 'timeout';
 
@@ -600,6 +623,8 @@ export interface BattleView {
     tick: number;
     over: boolean;
     units: BattleUnitView[];
+    /** CA-02：本方当前集火目标 uid；null = 没有显式目标，按 frontEnemy 回退。 */
+    focusUid?: string | null;
 }
 
 export type BattleEventType =
@@ -626,6 +651,10 @@ export type BattleEventType =
     | 'rejected'
     /** P4-1：本场逐人技能控制切换（不进校验和，只供界面反馈） */
     | 'autoMode'
+    /** CA-02：本场集火指令反馈（不进校验和，只供界面反馈） */
+    | 'focus'
+    /** CA-06：本场战术规则替换（影响后续行动，进校验和） */
+    | 'tactics'
     | 'end';
 
 export type CommandRejection =
@@ -804,6 +833,18 @@ export interface BattleAutoModeEventData {
     auto: boolean;
 }
 
+/** CA-02：本场集火指令的事件数据。只做反馈，不参与校验和。 */
+export interface BattleFocusEventData {
+    uid: string;
+    targetUid: string | null;
+}
+
+/** CA-06：本场战术替换的数据。规则影响后续行动，参与校验和。 */
+export interface BattleTacticsEventData {
+    uid: string;
+    count: number;
+}
+
 export interface BattleEndEventData {
     outcome: BattleOutcome;
     ticks: number;
@@ -830,6 +871,8 @@ export type BattleEventData =
     | BattlePhaseEventData
     | BattleRejectedEventData
     | BattleAutoModeEventData
+    | BattleFocusEventData
+    | BattleTacticsEventData
     | BattleEndEventData;
 
 /** 播放层只读。data 的结构由战斗线定稿，见 doc/contracts/sgcity-battle.md 第 8 节。 */

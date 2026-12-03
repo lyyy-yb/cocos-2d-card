@@ -61,7 +61,7 @@ export class WarehouseView extends SgPage {
             emptyState(parent, '仓库里还没有装备：去工坊用图纸残页打造一件。', { y });
             return;
         }
-        for (const item of items.slice(0, 9)) {
+        for (const item of items) {
             const row = this.params.config.equipment.find((e) => e.id === item.blueprintId);
             const wearer = Object.values(session.state.heroes).find((h) => Object.values(h.equipment).indexOf(item.uid) >= 0);
             // 装备卡走共享组件：品质、词条、锁定、穿戴状态全站一个口径（§3.5.6）。

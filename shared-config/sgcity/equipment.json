@@ -122,7 +122,7 @@
   {
     "id": "eq-01-se",
     "name": "行军印",
-    "slot": "seal",
+    "slot": "trinket",
     "quality": 1,
     "stats": {
       "hp": 60,
@@ -196,7 +196,7 @@
   {
     "id": "eq-02-se",
     "name": "破阵军印",
-    "slot": "seal",
+    "slot": "trinket",
     "quality": 2,
     "stats": {
       "hp": 100,
@@ -271,7 +271,7 @@
   {
     "id": "eq-03-se",
     "name": "江东都督印",
-    "slot": "seal",
+    "slot": "trinket",
     "quality": 3,
     "stats": {
       "hp": 180,

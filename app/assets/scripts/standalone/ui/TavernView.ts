@@ -1,3 +1,4 @@
+import { campName, classNameOf } from './components';
 import { Color, EventTouch, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
 import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect } from '../../ui/Ui';
@@ -150,7 +151,7 @@ export class TavernView extends SgPage {
         const header = panel(sheet, 650, 82, 0, sheetH / 2 - 72, 'candidate-header');
         accentBar(header, 650, 82, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0]);
         labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 600, 28, Palette.gold, -290, 14);
-        labelLeft(header, `${p.classId} · ${p.camp || '群'} · ${p.owned ? '已拥有' : '未拥有'}`, 600, 20, Palette.text, -290, -18);
+        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, 600, 20, Palette.text, -290, -18);
         let y = sheetH / 2 - 132;
 
         labelLeft(sheet, `初始  生命 ${p.base.hp}  攻击 ${p.base.atk}  防御 ${p.base.def}  速度 ${p.base.spd}`,
@@ -194,7 +195,4 @@ export class TavernView extends SgPage {
     }
 }
 
-export function campName(camp: string): string {
-    return ({ 蜀: '蜀', 魏: '魏', 吴: '吴' } as Record<string, string>)[camp] ?? camp;
-}
 

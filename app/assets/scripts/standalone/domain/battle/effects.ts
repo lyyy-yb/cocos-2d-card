@@ -54,7 +54,7 @@ export function pushEvent(rt: BattleRuntime, type: BattleEventType, data: Battle
     rt.events.push(event);
     // A14：P4 逐人控制/暂停/选目标同样只是界面反馈，不进校验和：
     // 同一场战斗用不同操作面板配置，结算摘要必须一致。
-    if (type !== 'rejected' && type !== 'autoMode') {
+    if (type !== 'rejected' && type !== 'autoMode' && type !== 'focus') {
         rt.hash.push(event);
     }
 }

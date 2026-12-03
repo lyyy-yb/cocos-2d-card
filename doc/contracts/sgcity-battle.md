@@ -541,3 +541,80 @@ energy.data.reason 取值：deal（造成伤害）、take（承受伤害）、re
 ### 15.5 切片边界
 
 4.0 切片里张角只用蓄力，**不挂异常**。本节的结算与测试先落地，异常挂到 Boss 技能上是 4.2 与第五批的事。这样切片只需要调一个 Boss 机制，不必同时调两套。
+
+## 16. 变更申请 CA-01（2026-12-03，对应整改计划 C-01 / C-02）
+
+> 状态：**集成方自评通过**（当前仅 `standalone-wechat-sgcity` 一条主线在改，无其他并行线可送审；评审依据见 §16.5）。本节先于代码落地；通过前不改 `contract/battle.ts`。
+
+### 16.1 `BattleUnitSpec.autoModeDefault?: boolean`（C-01）
+
+- 语义：战前编队方案的主动技默认控制。缺省或 `true` = 现状（引擎按战术/自动规则释放）；`false` = 本场主动技只由玩家指令释放。
+- 只控制**主动技**。普攻、行动读条、蓄力、重伤与被动效果完全不受影响；`manualQueue`、能量与冷却口径不变。
+- 激活优先级：战中 `session.command({ auto })` ＞ 本字段 ＞ 技能自身 `auto`。战中切换只活在本场，不写存档、不影响编队。
+- 兼容：字段可选，不填时事件流与校验和逐位不变；回放旧档、基线样本不受影响。
+
+### 16.2 `BattleCommand` 改为可判别联合（C-01 / C-02）
+
+保留现有对象形状作为技能指令形态，等价补上判别字段：
+
+```ts
+type BattleCommand =
+  | { kind?: 'skill'; uid: string; skillId: string; targetUids?: string[]; auto?: boolean; immediate?: boolean }
+  | { kind: 'focus'; uid: string; targetUid: string | null };
+```
+
+- `focus` 是**本场战斗指令**：只改该单位的 `rt.focus` 当前目标指针，不写 `hero.tactics`、不改编队、不产生技能效果，也不消耗能量与冷却。
+- 与技能效果 `focus`（逐层攻击加成）是两个概念：指令名 `focus-command`，效果类型仍叫 `focus`，消费方按 `kind` 判别，不得混用。
+- 目标校验同技能指令：必须存在、存活、属于该单位的敌对阵营；非法目标返回 `reason='target'` 且不改状态。`targetUid: null` 表示清除当前目标，之后按 `currentTarget` 规则回退 `frontEnemy`。
+- 目标死亡时沿用既有 `currentTarget` 回退规则，不新增删除指令。
+- 时间线：`TimedCommand` 继承该联合，`focus` 指令和技能指令按同一 tick 进入时间线；`simulate(init, timeline)` 与播放层 `command()` 结果必须一致。
+
+### 16.3 集火读数（C-02）
+
+- `BattleView.focusUid?: string | null`（可选）：该方当前目标指针的 uid，供 HUD 显示。缺省视为无显式目标，消费方回退显示 `frontEnemy`。
+- `BattleEventType` 新增可选事件 `focus`（data：`uid`、`targetUid`），只作反馈与时序记录，**不进校验和**（与 `rejected` / `autoMode` 同类）；校验和仍只看影响战斗状态的事件。
+- 纯 HUD 改动不要求领域层配合；领域战术中的 `currentTarget` 偏好继续走同一指针。
+
+### 16.4 缺省行为与回归
+
+- 三处新增全部可选：不带 `autoModeDefault`、不带 `kind:'focus'`、不读 `focusUid` 的旧调用方行为逐位不变。
+- 必补确定性用例：战前 `false` 装配下主动技不自动释放而普攻照常；战中 `auto` 覆盖默认值；集火进入 timeline 并可 `simulate` 复现；集火非法目标不改状态；目标死亡后 `currentTarget` 回退；HUD 读数与 `rt.focus` 一致。
+
+### 16.5 评审记录
+
+- 影响线：战斗引擎（本仓库内）、战前装配 `battle-adapter.ts`、战斗页 HUD、战术面板、领域会话。全部在集成分支内，无跨工作树合并风险。
+- 兼容范围：旧档、旧回放 fixture、旧调用方均走缺省分支；没有删除或改名既有字段。
+- 验证门槛：`npm run check` 全绿，基线样本 checksum 不变；不满足则该申请退回，不允许靠改基线掩盖。
+
+## 17. 变更申请 CA-06（2026-12-03，对应整改计划 C-06 / UI-08：战斗中改战术）
+
+> 状态：**集成方自评通过**（仅单机主线；无其他并行线可送审）。本节先于代码落地。
+
+### 17.1 新增 `kind: 'tactics'` 战斗指令
+
+```ts
+interface BattleTacticsCommand {
+    kind: 'tactics';
+    uid: string;
+    /** 整份替换该单位本场战术；undefined 表示恢复战前装配。 */
+    tactics?: BattleTactics;
+}
+type BattleCommand = BattleSkillCommand | BattleFocusCommand | BattleTacticsCommand;
+```
+
+- 只对己方存活单位生效；非法单位或战斗已结束时返回明确失败，不改变任何状态。
+- 指令只改当前战斗运行时的 `unit.tactics`，结束后丢弃；**不写** `hero.tactics` / `SquadPreset.tactics`。
+- 与 `auto` 指令叠加时，`auto=false` 仍屏蔽主动技自动释放；本指令只替换规则表。
+- 新事件 `tactics`（data：`uid`、`count`）参与校验和：规则改变会影响后续行动，必须可复现。
+- `TimedCommand` 包含本形态，暂停面板的每次修改都写入时间线；`simulate(init, timeline)` 与播放层结果一致。
+
+### 17.2 两种保存范围（UI-08 / 3.1）
+
+- **仅本场**：战斗页通过 `session.command({ kind:'tactics', uid, tactics })` 下发，写入时间线；返回编队后无残留。
+- **同步到当前编队**：战斗页同时调用 `GameSession.setSquadTactics(activeSquadId, heroUid, rules, 'preset')`；下一场生效，当前战斗中另走本场指令。
+- `setSquadTactics(..., 'battle-only')` 仍明确拒绝并提示走战斗页指令，不静默写持久化编队。
+
+### 17.3 兼容与回归
+
+- 新增字段与事件均为可选；旧指令、旧回放不带本形态时行为不变。
+- 必补用例：战中修改只影响本场、时间线复现一致、非法单位被拒、同步编队写方案且不动英雄本体。

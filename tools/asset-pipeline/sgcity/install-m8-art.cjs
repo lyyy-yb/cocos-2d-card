@@ -106,8 +106,10 @@ function main() {
         skills: manifest.skills,
     };
     for (const [id, entry] of Object.entries(manifest.roles)) {
+        // 单机口径：运行时清单只保留本地资源键，不写入远程图床字段（R-01 防再生成）。
         runtime.roles[id] = {
             icon: entry.icon,
+            iconLocal: entry.icon || null,
             card: entry.card,
             battle: entry.battle,
             placeholder: entry.placeholder,

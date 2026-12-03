@@ -70,21 +70,21 @@ export class QuestsView extends SgPage {
         const { session, config } = this.params;
         const entries: Array<{ id: string; name: string; source: string }> = [];
         if (this.category === 'hero') {
-            for (const hero of config.heroes.slice(0, 12)) {
+            for (const hero of config.heroes) {
                 entries.push({ id: hero.id, name: hero.name, source: hero.acquire === 'initial' ? '初始武将' : `${hero.requiredTavernLevel} 级酒馆` });
             }
         } else if (this.category === 'equipment') {
-            for (const row of config.equipment.slice(0, 12)) {
+            for (const row of config.equipment) {
                 entries.push({ id: row.id, name: row.name, source: config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId });
             }
         } else if (this.category === 'enemy') {
-            for (const row of config.enemies.slice(0, 12)) entries.push({ id: row.id, name: row.name, source: '探索遭遇' });
+            for (const row of config.enemies) entries.push({ id: row.id, name: row.name, source: '探索遭遇' });
         } else if (this.category === 'map') {
             for (const row of config.maps) entries.push({ id: row.id, name: row.name, source: '探索地图' });
         } else {
-            for (const row of config.skills.slice(0, 12)) entries.push({ id: row.id, name: row.name, source: '武将技能 / 职业分支' });
+            for (const row of config.skills) entries.push({ id: row.id, name: row.name, source: '武将技能 / 职业分支' });
         }
-        for (const entry of entries.slice(0, 9)) {
+        for (const entry of entries) {
             const key = `${this.category}:${entry.id}`;
             const found = session.state.collection.discovered.includes(key);
             rect(parent, 690, 62, Palette.panel, 0, y);

@@ -1,6 +1,7 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, make, Palette, rect } from '../../ui/Ui';
+import { classNameOf, textField } from './components';
 import type { SquadPreset } from '../domain';
 
 /**
@@ -19,6 +20,9 @@ export class FormationView extends SgPage {
     private picking = false;
     /** 交换源位置；再次点另一有人的位置即交换。 */
     private swapFrom: number | null = null;
+    private renaming = false;
+    private renameText = '';
+    private autoEditing = false;
 
     protected renderContent(): void {
         const content = this.beginRender('编队');
@@ -66,7 +70,7 @@ export class FormationView extends SgPage {
             if (hero) {
                 label(parent, heroName(hero.heroId), 25, Palette.gold, x, y + 30);
                 const classId = this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '';
-                label(parent, `Lv ${hero.level} · ${classId}`, 19, Palette.text, x, y + 6);
+                label(parent, `Lv ${hero.level} · ${classNameOf(classId)}`, 19, Palette.text, x, y + 6);
                 const detailBtn = button(parent, '详情', 92, 42, x, y - 28, () => {
                     this.params.nav.openHeroDetail({ heroUid: hero.uid });
                 }, Palette.panelLight, 21);
@@ -126,7 +130,6 @@ export class FormationView extends SgPage {
         let rowY = 220;
         const onField = new Set(squad.slots.filter((u): u is string => u !== null));
         for (const hero of Object.values(state.heroes)) {
-            if (rowY < -320) break;
             if (onField.has(hero.uid) && hero.uid !== current) continue;
             const row = configRow(this.params.config, hero.heroId);
             label(panel, `${row}  Lv ${hero.level}${(hero.injured ?? 0) > 0 ? ' · 重伤' : ''}`, 22, Palette.text, -320, rowY);
@@ -156,6 +159,21 @@ export class FormationView extends SgPage {
     private renderActions(parent: Node, squad: SquadPreset, y: number): void {
         const state = this.params.session.state;
         const isActive = squad.id === state.activeSquadId;
+        const preview = this.params.session.getSquadPreview(squad.id);
+        if (preview && !isActive) {
+            const diff: string[] = [];
+            if (preview.slotDifferences.length > 0) {
+                diff.push(`${preview.slotDifferences.length} 个站位不同`);
+            }
+            if (preview.autoDifferences.length > 0) {
+                diff.push(`${preview.autoDifferences.length} 名武将自动模式不同`);
+            }
+            if (preview.tacticsCount > 0) diff.push(`${preview.tacticsCount} 条战术`);
+            const equipment = Object.keys(preview.expectedEquipment).length;
+            if (equipment > 0) diff.push(`${equipment} 名武将期望装备`);
+            label(parent, diff.length > 0 ? `与出征队差异：${diff.join(' · ')}` : '与出征队配置一致',
+                20, Palette.dim, 0, y + 34);
+        }
         const applyBtn = button(parent, isActive ? '当前出征编队' : '设为出征编队', 640, 56, 0, y, () => {
             if (isActive) return;
             const r = this.params.session.applySquad(squad.id);
@@ -169,15 +187,20 @@ export class FormationView extends SgPage {
         this.skinNode(applyBtn, isActive ? 'btn-normal' : 'btn-primary');
 
         const renameBtn = button(parent, '重命名', 300, 50, -170, y - 72, () => {
-            const names = ['推图队', 'Boss 队', '续航队', '主力队', '采集队'];
-            const name = names[(squad.name.length + this.squadId.length) % names.length];
-            const r = this.params.session.renameSquad(squad.id, name);
-            this.failToast(r, '重命名');
+            this.renaming = true;
+            this.renameText = squad.name;
             this.render();
         }, Palette.panelLight, 22);
         this.skinNode(renameBtn, 'btn-normal');
 
-        const autoBtn = button(parent, '按战力自动排布', 300, 50, 170, y - 72, () => {
+        const tacticsBtn = button(parent, '编辑本方案战术', 300, 50, 170, y - 72, () => {
+            const r = this.params.session.applySquad(squad.id);
+            this.failToast(r, '切换编队');
+            if (r.ok) this.params.nav.openTactics();
+        }, Palette.panelLight, 22);
+        this.skinNode(tacticsBtn, 'btn-normal');
+
+        const autoBtn = button(parent, '按战力自动排布', 300, 50, -170, y - 128, () => {
             // 自动排布只影响当前查看的方案：逐格清空再按战力填入，不踢“未指定”的他人。
             const ranked = Object.values(this.params.session.state.heroes)
                 .filter((h) => (h.injured ?? 0) === 0)
@@ -193,8 +216,54 @@ export class FormationView extends SgPage {
         }, Palette.panelLight, 22);
         this.skinNode(autoBtn, 'btn-normal');
 
+        const autoModeBtn = button(parent, '设置默认自动/手动', 300, 50, 170, y - 128, () => {
+            this.autoEditing = !this.autoEditing;
+            this.render();
+        }, Palette.panelLight, 22);
+        this.skinNode(autoModeBtn, 'btn-normal');
+
+        if (this.autoEditing) {
+            let ax = -260;
+            for (const uid of squad.slots.filter((u): u is string => !!u)) {
+                const hero = state.heroes[uid];
+                const name = configRow(this.params.config, hero.heroId);
+                const auto = squad.autoMode[uid] !== false;
+                const btn = button(parent, `${name}：${auto ? '自动' : '手动'}`, 160, 46, ax, y - 190, () => {
+                    const r = this.params.session.setHeroAutoMode(uid, !auto);
+                    this.failToast(r, '设置自动模式');
+                    if (r.ok) this.render();
+                }, auto ? Palette.heal : Palette.panelLight, 20);
+                this.skinNode(btn, auto ? 'btn-primary' : 'btn-normal');
+                ax += 170;
+            }
+        }
+
+        if (this.renaming) {
+            const field = textField(parent, {
+                name: 'squad-rename', y: y - 250,
+                placeholder: '输入编队名称（最多 12 字）',
+                value: this.renameText, maxLength: 12,
+                onChange: (value) => { this.renameText = value; },
+            });
+            const confirm = button(parent, '保存名称', 180, 48, -100, y - 310, () => {
+                const value = field.value().trim();
+                const r = value ? this.params.session.renameSquad(squad.id, value) : { ok: false as const, message: '名称不能为空' };
+                this.failToast(r, '重命名');
+                if (r.ok) {
+                    this.renaming = false;
+                    this.render();
+                }
+            }, Palette.accent, 22);
+            this.skinNode(confirm, 'btn-primary');
+            const cancel = button(parent, '取消', 180, 48, 100, y - 310, () => {
+                this.renaming = false;
+                this.render();
+            }, Palette.panelLight, 22);
+            this.skinNode(cancel, 'btn-normal');
+        }
+
         label(parent, '点“换人”后再点另一有人位置可交换；点空位上阵；详情独立打开。',
-            20, Palette.dim, 0, y - 125);
+            20, Palette.dim, 0, y - 360);
     }
 }
 

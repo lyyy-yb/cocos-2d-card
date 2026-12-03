@@ -3,7 +3,7 @@
  * 两条路径都要能单独测，失败要返回明确提示而不是抛异常。
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { copyExportText, writeExportFile } from '../assets/scripts/standalone/platform/export';
+import { copyExportText, exportFileName, writeExportFile } from '../assets/scripts/standalone/platform/export';
 
 const g = globalThis as unknown as Record<string, unknown>;
 const savedWx = g.wx;
@@ -70,7 +70,7 @@ describe('sg4b-5 · 本地验收记录导出', () => {
         };
         const ok = await writeExportFile('报告');
         expect(ok.ok).toBe(true);
-        expect(writes).toEqual(['/data/sgcity-gridlog.txt:utf8:报告']);
+        expect(writes).toEqual(['/data/' + exportFileName('diagnostic') + ':utf8:报告']);
 
         delete g.wx;
         const fail = await writeExportFile('报告');

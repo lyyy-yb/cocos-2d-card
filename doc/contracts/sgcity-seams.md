@@ -201,3 +201,41 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 - 每条 bash 命令显式 `cd` 到自己的工作树。多工作树并行时，“当前目录”不可靠。
 - 交付报告写在 `doc/reports/<分支名>.md`，包含五部分：做了什么；`npm run check` 的输出原文；未决项，每条标 owner；给其他线的须知；`git log --oneline standalone-wechat-sgcity..<分支>` 的结果。
 - 集成方独立复跑全部门禁与测试，不采信分支自报的通过结果。
+
+
+## 变更申请 CA-02（2026-12-03，对应整改计划 C-03；集成方自评通过）
+
+- 存档版本 4 → 5，新增 `migrate4to5`：`equipment['seal'] → trinket` 归位；若目标槽已有装备，旧军印不丢弃，顺延到空槽，满槽时记入待处理清单由界面提示玩家提取（不静默丢失）；旧 `hero.tactics` 只补齐 `squads[i].tactics` 中缺失的英雄条目，已有方案优先；旧 `autoMode` 补齐到活动方案的默认装配；缺字段按默认值补齐。
+- 校验：导入时若信封携带 `meta.checksum`，必须在解析、迁移之前验证；缺失校验和允许读入（旧导出文本兼容），存在但不匹配明确拒绝，理由 `checksum-mismatch`，不进确认步骤、不覆盖主档。校验算法与 `exportEnvelope` 一致，覆盖 `saveVersion` 与 `state` 序列化体。
+- `previewImport` 与 `importSave` 复用同一校验入口；取消导入不改盘；确认导入先 `backupCurrent`，再 `overwrite`。
+- 缺省行为：v5 存档不触发迁移；无线上旧版，逐版本链保持 1→2→3→4→5 完整。坏档、版本超前、校验和不匹配均返回 `unrecoverable` 或明确失败理由，不静默开新档。
+
+## 变更申请 CA-03（2026-12-03，对应整改计划 C-06；集成方自评通过）
+
+- `SquadPreset` 的 `tactics / expectedEquipment / autoMode` 成为唯一权威：三套方案独立保存，`applySquad(squadId)` 原子切换 `activeSquadId` 与 `formation`，不自动卸装、不静默借用其他方案装备；期望装备冲突返回冲突清单，由玩家选择后调用 `replaceFormationSlot` 或专门的换装命令处理。
+- 新增会话查询 `getSquadPreview(squadId)`（只读）：返回站位、战术条数、自动模式、期望装备差异与冲突清单；新增 `setSquadTactics(squadId, heroUid, rules, scope)`，scope 取 `'preset'`（写方案）或 `'battle-only'`（只写当前战斗会话，不持久化）。领域层校验战斗状态：非战斗中只允许 preset；战斗中 `battle-only` 通过战斗会话 facade 落地，preset 模式也允许保存但提示“下一场生效”。
+- `setHeroAutoMode` 仍写当前方案，不写英雄本体；`setTactics(heroUid, rules)` 保留但语义降级为“写入当前方案的默认值”，只读旧 `hero.tactics` 作为迁移补齐源。
+- 错误码扩充：`SQUAD_CONFLICT`、`BATTLE_STATE_INVALID`，失败命令不扣资源、不改任何方案；错误文案必须指出具体方案与槽位。
+
+## 变更申请 CA-04（2026-12-03，对应整改计划 C-04；集成方自评通过）
+
+- `EquipmentSlot` 七槽常量在领域层与数据层统一；`data.EquipmentSlot` 删除 `'seal'` 兼容值，装备表三行 `seal` 归一为 `trinket`；校验器拒绝七槽之外的枚举。
+- 领域状态 `HeroState.equipment` 类型键仅七槽；`unequipItem` 接受七槽任意值；`equipItem` 按蓝图槽位写入，绝不落到游离键。奇物唯一性按现有 `ownedUniqueEquipment` 索引继续生效。
+- 旧档 `equipment.seal` 由 CA-02 的 `migrate4to5` 归入 `trinket` 后才通过 validate；测试中的旧形状只用于迁移用例，不用于正常状态。
+
+## 变更申请 CA-05（2026-12-03，对应整改计划 C-05 / F-15；集成方自评通过）
+
+- 新增只读配置表 `shared-config/sgcity/term.json`：zh-CN 枚举显示映射，覆盖品质、槽位、资质、阵营、状态等确实以内部键保存的枚举；职业继续读 `class.json`，已有中文的普通文案不迁移，不引入多语言框架。
+- 数据层提供 `getTerm(category, id): string | undefined` 与 `validateTermTable()`；领域状态与战斗契约继续保存稳定 ID，不把中文名写入存档或用于结算。
+- 配置校验拦截缺映射、重复映射与孤儿键；静态检查拦截已知内部键直接渲染，白名单限定 `Lv`、`Boss`、`A/M` 等保留术语，不用宽泛英文正则。
+
+## 接缝总表补充（2026-12-03）
+
+- 接缝一战斗：新增 CA-01 的三种可选指令/读数；接缝三存档：新增 CA-02 的 v5 迁移与校验和验证；接缝二会话：新增 CA-03 的编队方案查询与保存范围；数据表接缝：新增 CA-04/CA-05 的七槽与术语表。
+- 所有变更都向后兼容：不带新字段的旧调用方与旧档行为不变；`npm run check` 全绿是进入代码的门槛。
+
+## 变更申请 CA-06（2026-12-03，战斗中改战术）
+
+- 战斗契约新增 `kind: 'tactics'` 指令：只改本场单位战术规则，进入指令时间线与校验和；不写英雄与编队存档。
+- 战斗页暂停面板的「仅本场」走该指令；「同步到当前编队」另调用 `setSquadTactics(..., 'preset')`，下一场生效。领域会话的 `battle-only` 分支保持拒绝并指向战斗页，避免静默持久化。
+- 旧回放与旧指令形状不变；确定性用例覆盖本场隔离、时间线复现和编队写入范围。

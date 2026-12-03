@@ -2,8 +2,8 @@ import type { BattleEffectSpec } from '../contract/battle';
 
 export type ResourceId = 'silver' | 'food' | 'wood' | 'iron' | 'blueprint';
 export type ResourceCost = Partial<Record<ResourceId, number>>;
-/** 七槽加旧档兼容的 seal（军印）；新内容只用七槽。 */
-export type EquipmentSlot = 'weapon' | 'helmet' | 'armor' | 'leggings' | 'boots' | 'mount' | 'trinket' | 'seal';
+/** 七槽（历史 seal 已归入 trinket）。 */
+export type EquipmentSlot = 'weapon' | 'helmet' | 'armor' | 'leggings' | 'boots' | 'mount' | 'trinket';
 
 export interface Stats {
     hp: number;
