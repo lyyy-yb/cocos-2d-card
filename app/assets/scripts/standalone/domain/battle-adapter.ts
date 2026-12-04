@@ -119,6 +119,12 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? gridCell.enemyIds
         : node.enemyIds;
     if (enemyIds.length === 0) return null;
+    const deployed = state.formation.flatMap((uid) => uid && state.heroes[uid] ? [state.heroes[uid].heroId] : []);
+    const startingParty = config.balance.initialHeroIds;
+    const firstZhangJiao = expedition.mode === 'grid' && map.id === 'map-01'
+        && node.kind === 'boss' && !state.maps[map.id]?.firstCleared
+        && deployed.length === startingParty.length
+        && startingParty.every((id) => deployed.includes(id));
     const allies: BattleUnitSpec[] = [];
     for (let slot = 0; slot < state.formation.length; slot += 1) {
         const uid = state.formation[slot];
@@ -127,6 +133,10 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
         const tactics = tacticsOf(state, hero, row.basicSkillId);
+        const manual = optionalSkill(config, row.manualSkillId);
+        const startEnergy = firstZhangJiao && row.id === 'h10001'
+            ? Math.max(row.startEnergy ?? 0, manual?.energyCost ?? 0)
+            : row.startEnergy;
         allies.push({
             uid,
             side: 'ally',
@@ -139,11 +149,10 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
                 const prof = professionSkills(config, hero);
                 const basic = skill(config, row.basicSkillId);
                 if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
-                const manual = optionalSkill(config, row.manualSkillId);
                 return { skills: [basic, ...(manual ? [manual] : []), ...prof.active] };
             })(),
             // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
-            ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
+            ...(startEnergy !== undefined ? { startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
             // sg4c-8：战前战术面板的配置。没配过就不传，引擎走缺省行为
             ...(tactics !== undefined ? { tactics } : {}),
@@ -163,7 +172,9 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             slot: index,
             name: row.name,
             art: row.artId,
-            stats: { ...row.stats },
+            stats: firstZhangJiao && row.id === map.bossEnemyId
+                ? { ...row.stats, hp: 10000, atk: 64 }
+                : { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),

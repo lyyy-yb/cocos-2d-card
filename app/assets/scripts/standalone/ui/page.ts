@@ -54,7 +54,8 @@ export abstract class SgPage extends UIBase {
         this.render();
     }
 
-    onShow(): void {
+    onShow(params?: unknown): void {
+        if (params) this.params = params as PageParams;
         if (this.content) {
             this.render();
         }
@@ -174,6 +175,7 @@ export abstract class SgPage extends UIBase {
     /** 全屏页面（如网格探索）隐藏标题栏/返回/标题，让内容铺满整屏。 */
     protected hideChrome(): void {
         if (!this.page) return;
+        this.page.contentShade.active = false;
         this.page.titleBar.active = false;
         this.page.backButton.active = false;
         this.page.titleLabel.active = false;
@@ -183,6 +185,7 @@ export abstract class SgPage extends UIBase {
     /** 需要标题栏时恢复（同一页面在地图选择与网格之间切换）。 */
     protected showChrome(): void {
         if (!this.page) return;
+        this.page.contentShade.active = true;
         this.page.titleBar.active = true;
         this.page.backButton.active = true;
         this.page.titleLabel.active = true;

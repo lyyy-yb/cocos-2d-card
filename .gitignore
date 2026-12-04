@@ -55,3 +55,8 @@ node_modules/
 
 # 实验室报告的历史快照：每次 runner 都会写，只保留 latest/ 进仓库
 lab/reports/history/
+
+# 本 worktree 内的草稿区：源图/补丁脚本/中间产物，不进仓库
+# 正式产物在 app/assets/bundles 与 docs/evidence；仓库外草稿区见 E:\youxiworkspace\_tmp
+_tmp/
+__pycache__/

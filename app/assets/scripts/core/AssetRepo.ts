@@ -139,8 +139,32 @@ export class AssetRepo {
      * 再取不到才落通用剪影，避免详情页只看到一个灰色占位。
      */
     roleCardFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.roleFrameByPreference(artId, ['card', 'icon'], assetKey);
+    }
+
+    /** 战斗头像优先使用小图，缺图时可裁切该武将的卡面。 */
+    rolePortraitFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.roleFrameByPreference(artId, ['icon', 'card'], assetKey);
+    }
+
+    /** 只显示验过图的酒馆肖像。旧角色图集仍可供其他用途。 */
+    async roleRecruitPortraitFrame(artId: string | number, heroId: string): Promise<SpriteFrame | null> {
+        const portrait = await this.tryRoleFrame(`${heroId}/portrait`);
+        if (portrait) return portrait;
+        return ['10001', '10008', '10009', '10010', '10012'].includes(String(artId))
+            ? this.tryRoleFrame(`${artId}/icon`)
+            : null;
+    }
+
+    roleDetailPortraitFrame(artId: string | number, heroId: string): Promise<SpriteFrame | null> {
+        return this.tryRoleFrame(`${artId}/detail`).then((frame) =>
+            frame ?? this.roleRecruitPortraitFrame(artId, heroId));
+    }
+
+    private roleFrameByPreference(artId: string | number, slots: readonly ('card' | 'icon')[],
+                                  assetKey?: string): Promise<SpriteFrame | null> {
         return this.loadManifest().then(async (m) => {
-            for (const slot of ['card', 'icon'] as const) {
+            for (const slot of slots) {
                 const paths = [roleAsset(m, artId, slot, assetKey).path, roleAsset(m, artId, slot).path];
                 for (const path of new Set(paths)) {
                     if (path.startsWith('_fallback/')) continue;
@@ -148,7 +172,7 @@ export class AssetRepo {
                     if (frame) return frame;
                 }
             }
-            return this.tryRoleFrame('_fallback/card');
+            return this.tryRoleFrame(`_fallback/${slots[0]}`);
         });
     }
 

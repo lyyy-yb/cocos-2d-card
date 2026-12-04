@@ -1,108 +1,242 @@
-import { EventTouch, Label, Node } from 'cc';
-import { SgPage, PAGE_TOP } from './page';
-import { computePageLayout, pageInsets, pageSize } from './kit';
-import type { PageLayout } from './layout';
-import { button, clear, iconGlyph, label, labelLeft, labelRight, make, Palette, rect } from '../../ui/Ui';
-import { entryTile, heroPower, heroChip, statGrid, resourceBar } from './components';
-import { CONTENT_FRAME_HALF } from './layout';
-import { ScrollArea } from './scroll';
+import { Color, EventTouch, Graphics, Label, Node } from 'cc';
+import { SgPage } from './page';
+import { menuBottomInset, pageInsets, pageSize } from './kit';
+import { button, clear, iconGlyph, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
+import { assetRepo } from '../../core/AssetRepo';
 
-/**
- * 城池主页（main 层）。
- *
- * <p>基线 §4.1：接受文字驱动，但**不接受文字堆积**。所以主页只放四块：
- * 唯一主行动、当前队伍卡、功能入口网格、领取产出。
- * 建筑的生产率、容量、升级成本一律进各自页面（庄园/工坊/仓库/酒馆），
- * 主页只留「名称 + 等级 + 状态红点」。
- *
- * <p>内容装在带遮罩的滚动视窗里：一屏放不下时能拖到底（§3.5.3）。
- */
+/** 城池主页。建筑入口按底图上的位置摆放。 */
 export class CityView extends SgPage {
     private result: Label | null = null;
-    /** 城池页自己搭骨架（main 层没有标题栏/返回），与基类的 full 层骨架是两套，所以标志位分开命名。 */
     private cityChrome = false;
-    /** 主层没有 full 页的滚动区，城池自己建一个。 */
-    private scroll: ScrollArea | null = null;
-    private viewport: Node | null = null;
+    private stage: Node | null = null;
 
     protected renderContent(): void {
         const { w, h } = pageSize(this.root);
-        // 主界面同样按真实可见高度排版：长屏上标题与资源条贴着安全区，
-        // 内容区铺到「领取产出」操作条，不再上下各空一条（真机「上面空这么多」）。
-        const layout = computePageLayout(h, pageInsets());
         if (!this.cityChrome) {
-            this.buildChrome(w, layout);
+            this.buildChrome(w, h);
             this.cityChrome = true;
         }
-        this.renderResources(layout);
-        const content = this.contentArea(w, layout);
-        clear(content);
-        this.result = label(content, '', 24, Palette.heal, 0, PAGE_TOP + 75);
-        this.renderMainAction(content);
-        this.renderSquadCard(content);
-        this.renderEntries(content, this.entrySpacing(layout));
-        this.renderCollect(layout);
-        this.scroll?.refresh();
+        const stage = this.stage!;
+        clear(stage);
+        const s = Math.min(w / 750, h / 1334);
+        const fromTop = (v: number) => h / 2 - v * h / 1334;
+        const fromBottom = (v: number) => -h / 2 + v * s;
+
+        this.result = label(stage, '', 19 * s, Palette.heal, 0, fromBottom(206));
+        const insets = pageInsets();
+        this.renderTopBar(stage, s, Math.min(fromTop(84), h / 2 - Math.max(insets.top, menuBottomInset()) - 42 * s));
+        this.renderPlaces(stage, s, fromTop, w / 750);
+        this.renderOrder(stage, s, fromTop(984), 0);
+        this.renderCollect(stage, s, fromTop(1170), 0);
+        this.renderBottomNav(stage, w, s, fromBottom(52) + insets.bottom);
     }
 
-    /**
-     * 入口网格行距：按内容区剩余空间摊开，长屏上不至于在网格与操作条之间留一截空档。
-     *
-     * <p>口径：内容区下沿往上留 60 给末行网格，5 行均分，夹在 100～150 之间。
-     */
-    private entrySpacing(layout: PageLayout): number {
-        const top = this.contentTop(layout);
-        const bottom = this.contentBottom(layout);
-        const frameBottom = bottom - CONTENT_FRAME_HALF;
-        const firstRow = PAGE_TOP - 430;
-        const lastRow = frameBottom + 60;
-        const spacing = (firstRow - lastRow) / 4;
-        return Math.max(100, Math.min(150, Math.round(spacing)));
+    /** 底图与内容层。只建一次，避免重渲染叠层。 */
+    private buildChrome(w: number, h: number): void {
+        const s = Math.min(w / 750, h / 1334);
+        const bg = rect(this.root, w, h, Palette.bg, 0, 0, 'bg');
+        this.skin.onto(bg, 'bg-city-round4');
+        // 顶部与底部轻微压暗：让 HUD 与木牌在亮色画面上仍可读。
+        rect(bg, w, 150 * s, new Color(10, 14, 18, 72), 0, h / 2 - 75 * s, 'bg-top-shade');
+        rect(bg, w, 240 * s, new Color(10, 14, 18, 96), 0, -h / 2 + 120 * s, 'bg-bottom-shade');
+
+        this.stage = make('city-stage', this.root, w, h);
+        this.content = this.stage;
     }
 
-    /** 内容区上沿：资源条底沿。 */
-    private contentTop(layout: PageLayout): number {
-        return layout.titleY - 92;
+    /** 顶部资源条：铜框、五种资源一行排开，右侧独立设置齿轮。 */
+    private renderTopBar(stage: Node, s: number, y: number): void {
+        const { session } = this.params;
+        const w = 614 * s;
+        const h = 72 * s;
+        const bar = make('res-bar', stage, w, h, -36 * s, y);
+        const g = bar.addComponent(Graphics);
+        g.fillColor = new Color(32, 30, 25, 248);
+        g.roundRect(-w / 2, -h / 2, w, h, 11 * s); g.fill();
+        g.lineWidth = 2 * s; g.strokeColor = Palette.gold;
+        g.roundRect(-w / 2 + 2 * s, -h / 2 + 2 * s, w - 4 * s, h - 4 * s, 10 * s); g.stroke();
+        g.lineWidth = 1 * s; g.strokeColor = new Color(126, 100, 54, 255);
+        g.roundRect(-w / 2 + 8 * s, -h / 2 + 8 * s, w - 16 * s, h - 16 * s, 7 * s); g.stroke();
+        // 两端青铜角饰
+        [-1, 1].forEach((dir) => {
+            const cx = dir * (w / 2 - 9 * s);
+            g.fillColor = new Color(122, 96, 52, 255);
+            g.moveTo(cx, -12 * s); g.lineTo(cx + 7 * s, 0); g.lineTo(cx, 12 * s);
+            g.lineTo(cx - 7 * s, 0); g.close(); g.fill();
+        });
+        const entries: Array<[string, string, number]> = [
+            ['silver', '银两', session.state.resources.silver],
+            ['food', '食物', session.state.resources.food],
+            ['wood', '木材', session.state.resources.wood],
+            ['iron', '精铁', session.state.resources.iron],
+            ['blueprint', '蓝图', session.state.resources.blueprint],
+        ];
+        const cellW = (w - 36 * s) / entries.length;
+        const left = -w / 2 + 18 * s;
+        entries.forEach(([icon, name, value], i) => {
+            const x = left + i * cellW;
+            const badge = roundRect(bar, 30 * s, 30 * s, 15 * s,
+                new Color(58, 50, 36, 255), x + 15 * s, 0, `res-icon:${icon}`);
+            iconGlyph(badge, icon, 0, 0, 21 * s, Palette.gold);
+            labelLeft(bar, name, cellW - 42 * s, 17 * s, Palette.dim, x + 37 * s, 12 * s);
+            labelLeft(bar, String(value), cellW - 42 * s, 22 * s, Palette.gold, x + 37 * s, -13 * s);
+        });
+        const gear = make('btn:settings', stage, 56 * s, 56 * s, 327 * s, y);
+        const gg = gear.addComponent(Graphics);
+        gg.fillColor = new Color(30, 28, 24, 250);
+        gg.roundRect(-28 * s, -28 * s, 56 * s, 56 * s, 9 * s); gg.fill();
+        gg.lineWidth = 2 * s; gg.strokeColor = Palette.gold;
+        gg.roundRect(-27 * s, -27 * s, 54 * s, 54 * s, 8 * s); gg.stroke();
+        gg.lineWidth = 1 * s; gg.strokeColor = new Color(126, 100, 54, 255);
+        gg.roundRect(-22 * s, -22 * s, 44 * s, 44 * s, 6 * s); gg.stroke();
+        iconGlyph(gear, 'settings', 0, 8 * s, 28 * s, Palette.gold);
+        label(gear, '设置', 15 * s, Palette.gold, 0, -16 * s);
+        gear.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.params.audio.sfx('click');
+            this.params.nav.openSettings();
+        });
     }
 
-    /** 内容区下沿：「领取产出」操作条上沿。 */
-    private contentBottom(layout: PageLayout): number {
-        return layout.regionBottom + 72;
+    /** 建筑木牌：竖排名称 + 小字状态 + 红点，挂在对应建筑上。 */
+    private renderPlaces(stage: Node, s: number, fromTop: (v: number) => number, widthScale: number): void {
+        const { session, nav } = this.params;
+        const state = session.state;
+        const tower = session.getTowerView();
+        const wounded = this.woundedCount();
+        const places: Array<{
+            name: string; x: number; y: number; status?: string; dot?: boolean; open: () => void;
+        }> = [
+            { name: '试炼塔', x: 290, y: 249, status: tower.unlocked ? '可挑战' : '未开放',
+                dot: tower.unlocked && tower.maxCleared < tower.maxUnlocked,
+                open: () => nav.openTower() },
+            { name: '酒馆', x: -141, y: 369, status: state.tavern.candidates.length > 0 ? '可招募' : undefined,
+                dot: state.tavern.candidates.length > 0, open: () => nav.openTavern() },
+            { name: '庄园', x: 266, y: 475, status: this.canUpgrade('manor') ? '可升级' : undefined,
+                dot: this.canUpgrade('manor'), open: () => nav.openManor() },
+            { name: '工坊', x: -77, y: 643, status: state.knownBlueprintIds.length > 0 ? '可锻造' : undefined,
+                dot: state.knownBlueprintIds.length > 0, open: () => nav.openWorkshop() },
+            { name: '医帐', x: 222, y: 681, status: wounded > 0 ? '有伤兵' : undefined,
+                dot: wounded > 0, open: () => nav.openRecover() },
+            { name: '仓库', x: 292, y: 796, status: this.overflowCount() > 0 ? '可收' : undefined,
+                dot: this.overflowCount() > 0, open: () => nav.openWarehouse() },
+        ];
+        places.forEach((p) => this.plaque(stage, p, s, p.x * widthScale, fromTop(p.y)));
     }
 
-    /** 内容容器：包在带遮罩的滚动视窗里，超出一屏能拖。 */
-    private contentArea(w: number, layout: PageLayout): Node {
-        if (!this.viewport) {
-            const top = this.contentTop(layout);
-            const bottom = this.contentBottom(layout);
-            const height = Math.max(240, top - bottom);
-            const centre = (top + bottom) / 2;
-            this.viewport = make('city-viewport', this.root, w, height);
-            this.viewport.setPosition(0, centre);
-            // 内容帧仍是中心锚点：首行恒在内容区上沿下方 97（与其它页同一口径）。
-            const content = make('content', this.viewport, w, height, 0, (top - CONTENT_FRAME_HALF) - centre);
-            this.scroll = new ScrollArea(this.viewport, content);
-            this.content = content;
+    private plaque(stage: Node,
+                   p: { name: string; status?: string; dot?: boolean; open: () => void },
+                   s: number, x: number, y: number): void {
+        const w = 58 * s;
+        const h = 116 * s;
+        roundRect(stage, w + 8 * s, h + 8 * s, 8 * s,
+            new Color(0, 0, 0, 130), x + 3 * s, y - 5 * s, `place-shadow:${p.name}`);
+        const board = make(`place:${p.name}`, stage, w, h, x, y);
+        const g = board.addComponent(Graphics);
+        const path = () => {
+            g.moveTo(-w / 2 + 8 * s, -h / 2);
+            g.lineTo(w / 2 - 8 * s, -h / 2);
+            g.lineTo(w / 2, -h / 2 + 8 * s);
+            g.lineTo(w / 2, h / 2 - 8 * s);
+            g.lineTo(w / 2 - 8 * s, h / 2);
+            g.lineTo(-w / 2 + 8 * s, h / 2);
+            g.lineTo(-w / 2, h / 2 - 8 * s);
+            g.lineTo(-w / 2, -h / 2 + 8 * s);
+            g.close();
+        };
+        g.fillColor = new Color(26, 29, 27, 246); path(); g.fill();
+        g.lineWidth = 2 * s; g.strokeColor = Palette.gold; path(); g.stroke();
+        g.lineWidth = 1 * s; g.strokeColor = new Color(112, 90, 50, 255);
+        g.roundRect(-w / 2 + 6 * s, -h / 2 + 6 * s, w - 12 * s, h - 12 * s, 5 * s); g.stroke();
+        g.fillColor = new Color(128, 101, 54, 255);
+        g.roundRect(-w / 2 + 4 * s, h / 2 - 10 * s, w - 8 * s, 7 * s, 2 * s); g.fill();
+        g.roundRect(-w / 2 + 4 * s, -h / 2 + 3 * s, w - 8 * s, 6 * s, 2 * s); g.fill();
+        const title = label(board, Array.from(p.name).join('\n'), 24 * s, Palette.gold, 0, 12 * s);
+        title.lineHeight = 28 * s;
+        if (p.status) {
+            label(board, p.status, 15 * s, Palette.jade, 0, -h / 2 + 26 * s);
         }
-        return this.content!;
+        if (p.dot) {
+            const dot = roundRect(board, 18 * s, 18 * s, 9 * s, Palette.vermilion,
+                w / 2 - 2 * s, h / 2 - 16 * s, 'dot');
+            const dg = dot.getComponent(Graphics)!;
+            dg.lineWidth = 1 * s; dg.strokeColor = Palette.gold;
+            dg.circle(0, 0, 8 * s); dg.stroke();
+        }
+        const hit = make('building-hit', stage, 88 * s, h, x, y);
+        hit.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.params.audio.sfx('click');
+            p.open();
+        });
     }
 
-    /** 骨架：底色、背景图、标题、资源栏、固定操作条。只建一次。 */
-    private buildChrome(w: number, layout: PageLayout): void {
-        // main 层没有 UIManager 托管的垫底（那是 full 层的），自己铺底；背景图叠在底色上
-        const bg = rect(this.root, w, layout.height, Palette.bg, 0, 0, 'bg');
-        // 求存期用暗色的野地/关隘底，城池主界面用城池全景
-        this.skin.onto(bg, 'bg-city');
+    /** 城门军令：唯一主行动。有伤兵先医、首图未通先出征，其余沿用原优先级。 */
+    private renderOrder(stage: Node, s: number, y: number, x = 0): void {
+        const { session } = this.params;
+        const state = session.state;
+        const firstMap = this.params.config.maps.slice().sort((a, b) => a.order - b.order)[0];
+        const tower = session.getTowerView();
+        const wounded = this.woundedCount();
+        let text = `出征 · ${firstMap?.name ?? '涿郡近郊'}`;
+        let action: () => void = () => this.params.nav.openExpedition();
+        if (wounded > 0) {
+            text = `医治 · ${wounded} 名伤兵`;
+            action = () => this.params.nav.openRecover();
+        } else if (!state.maps[firstMap?.id ?? '']?.firstCleared) {
+            text = `出征 · ${firstMap?.name ?? '涿郡近郊'}`;
+            action = () => this.params.nav.openExpedition();
+        } else if (tower.unlocked && tower.maxCleared === 0) {
+            text = '试炼 · 挑战第 1 层';
+            action = () => this.params.nav.openTower();
+        } else if (!tower.unlocked) {
+            text = '任务 · 领取目标奖励';
+            action = () => this.params.nav.openQuests();
+        }
+        const w = 432 * s;
+        const h = 90 * s;
+        const row = make('main-action', stage, w + 108 * s, h + 20 * s, x, y);
+        const g = row.addComponent(Graphics);
+        // 两端火焰飘带
+        [-1, 1].forEach((dir) => {
+            const base = dir * (w / 2 - 2 * s);
+            const tip = dir * (w / 2 + 40 * s);
+            g.fillColor = new Color(114, 34, 27, 238);
+            g.moveTo(base, -h / 2 + 5 * s);
+            g.lineTo(tip, -h / 2 + 16 * s);
+            g.lineTo(tip - dir * 16 * s, 0);
+            g.lineTo(tip + dir * 5 * s, h / 2 - 14 * s);
+            g.lineTo(base, h / 2 - 5 * s);
+            g.close(); g.fill();
+            g.lineWidth = 2 * s; g.strokeColor = Palette.gold; g.stroke();
+            g.fillColor = new Color(214, 178, 106, 160);
+            g.moveTo(tip, -h / 2 + 16 * s);
+            g.lineTo(tip + dir * 12 * s, -h / 2 + 24 * s);
+            g.lineTo(tip - dir * 8 * s, -h / 2 + 30 * s);
+            g.close(); g.fill();
+        });
+        g.fillColor = new Color(108, 32, 26, 246);
+        g.roundRect(-w / 2, -h / 2, w, h, 9 * s); g.fill();
+        g.lineWidth = 2 * s; g.strokeColor = Palette.gold;
+        g.roundRect(-w / 2 + 3 * s, -h / 2 + 3 * s, w - 6 * s, h - 6 * s, 7 * s); g.stroke();
+        g.lineWidth = 1 * s; g.strokeColor = new Color(226, 186, 108, 190);
+        g.roundRect(-w / 2 + 9 * s, -h / 2 + 9 * s, w - 18 * s, h - 18 * s, 5 * s); g.stroke();
+        const seal = roundRect(row, 56 * s, 56 * s, 8 * s, Palette.vermilion, -174 * s, 0, 'order-seal');
+        const sg = seal.getComponent(Graphics)!;
+        sg.lineWidth = 2 * s; sg.strokeColor = Palette.gold;
+        sg.circle(0, 0, 26 * s); sg.stroke();
+        label(seal, '令', 32 * s, Palette.text);
+        labelLeft(row, text, 300 * s, 28 * s, Palette.gold, -132 * s, 4 * s);
+        row.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.params.audio.sfx('click');
+            action();
+        });
+    }
 
-        // 标题条与其它页同一套位置规则（避开状态栏与微信胶囊），不再写死 605。
-        const title = make('title', this.root, 690, 64, 0, layout.titleY);
-        rect(title, 690, 64, Palette.panel);
-        this.skin.onto(title, 'title-bar');
-        label(title, '模拟城池大冒险', 38, Palette.gold, 0, 0);
-
-        // 「领取城池产出」是固定操作条：钉在内容区下沿上方，不随内容滚动，
-        // 也不会遮住列表末项（内容视窗到它上沿为止）。
-        const collect = button(this.root, '领取城池产出', 690, 64, 0, layout.regionBottom + 36, () => {
+    /** 城池产出：保留原结算与提示，只换成参考图的深红描金按钮。 */
+    private renderCollect(stage: Node, s: number, y: number, x = 0): void {
+        const collect = button(stage, '', 356 * s, 74 * s, x, y, () => {
             const r = this.params.session.collectProduction();
             this.params.audio.sfx(r.ok ? 'material' : 'click');
             if (r.ok && this.result) {
@@ -113,182 +247,103 @@ export class CityView extends SgPage {
                 this.failToast(r, '领取');
             }
             this.render();
-        }, Palette.accent);
-        this.skin.onto(collect, 'btn-primary');
-    }
-
-    /**
-     * 首屏主任务（§4.1.1）：只给一个主行动，并且能直接点。
-     *
-     * <p>顺序按「先能打、再变强、最后挑战」：有伤兵先治，主线没通就出征，
-     * 主线通了指塔，塔通了继续推进。
-     */
-    private renderMainAction(parent: Node): void {
-        const { session } = this.params;
-        const state = session.state;
-        const firstMap = this.params.config.maps.slice().sort((a, b) => a.order - b.order)[0];
-        const tower = session.getTowerView();
-        const wounded = this.woundedCount();
-        let text = '继续推图或扫荡试炼塔，打造更强阵容';
-        let action: () => void = () => this.params.nav.openExpedition();
-        if (wounded > 0) {
-            text = `有 ${wounded} 名伤兵：先去恢复页用草药治疗`;
-            action = () => this.params.nav.openRecover();
-        } else if (!state.maps[firstMap?.id ?? '']?.firstCleared) {
-            text = `主线未通：编好队伍后出征「${firstMap?.name ?? '第一张图'}」`;
-            action = () => this.params.nav.openExpedition();
-        } else if (tower.unlocked && tower.maxCleared === 0) {
-            text = '主线已通：进入试炼塔挑战第 1 层';
-            action = () => this.params.nav.openTower();
-        } else if (!tower.unlocked) {
-            text = '主线已通：前往任务页领取目标奖励';
-            action = () => this.params.nav.openQuests();
-        }
-        const row = rect(parent, 690, 92, Palette.vermilion, 0, 470, 'main-action');
-        iconGlyph(row, 'explore', -300, 0, 40, Palette.text);
-        labelLeft(row, text, 580, 24, Palette.text, -265, 12);
-        labelLeft(row, '点击前往', 580, 17, Palette.gold, -265, -18);
-        row.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-            e.propagationStopped = true;
-            this.params.audio.sfx('click');
-            action();
+        }, new Color(104, 32, 27, 240), 25 * s);
+        const g = collect.getComponent(Graphics)!;
+        g.lineWidth = 2 * s; g.strokeColor = Palette.gold;
+        g.roundRect(-178 * s, -37 * s, 356 * s, 74 * s, 9 * s); g.stroke();
+        g.lineWidth = 1 * s; g.strokeColor = new Color(226, 186, 108, 190);
+        g.roundRect(-171 * s, -30 * s, 342 * s, 60 * s, 6 * s); g.stroke();
+        [-1, 1].forEach((dir) => {
+            const cx = dir * 166 * s;
+            g.fillColor = Palette.gold;
+            g.moveTo(cx, -8 * s); g.lineTo(cx + 6 * s, 0); g.lineTo(cx, 8 * s);
+            g.lineTo(cx - 6 * s, 0); g.close(); g.fill();
         });
+        label(collect, '领取城池产出', 26 * s, Palette.gold);
     }
 
-    /**
-     * 当前队伍卡（§4.1.3）：编队名、六人头像、总战力、套装激活、重伤人数，
-     * 外加「切换编队」和「出征」两个动作。
-     */
-    private renderSquadCard(parent: Node): void {
-        const { session, config } = this.params;
-        const state = session.state;
-        const squad = state.squads.find((s) => s.id === state.activeSquadId) ?? state.squads[0];
-        const card = rect(parent, 690, 250, Palette.panel, 0, 250, 'squad-card');
-        this.skin.onto(card, 'panel-main');
-        const deployed = squad.slots.filter((uid): uid is string => !!uid);
-        labelLeft(card, `当前队伍 · ${squad.name}`, 360, 24, Palette.gold, -320, 102);
-        const switchBtn = button(card, '切换编队', 150, 48, 250, 102, () => {
-            this.params.audio.sfx('click');
-            this.params.nav.openFormation();
-        }, Palette.silkLight, 20);
-        this.skinNode(switchBtn, 'btn-normal');
-
-        // 六位置：前排 3 + 后排 3，用 heroChip 画头像格与角标。
-        const frontCount = Math.min(3, Math.ceil(squad.slots.length / 2));
-        squad.slots.forEach((uid, index) => {
-            const isFront = index < frontCount;
-            const column = isFront ? index : index - frontCount;
-            const x = -218 + column * 218;
-            const y = isFront ? 28 : -40;
-            const hero = uid ? state.heroes[uid] : null;
-            const heroName = hero ? config.heroes.find((h) => h.id === hero.heroId)?.name ?? hero.heroId : '空位';
-            const row = config.heroes.find((h) => h.id === hero?.heroId);
-            heroChip(card, {
-                name: heroName, level: hero?.level, camp: row?.camp, role: isFront ? '前' : '后',
-                index: column + 1, x, y, width: 206, height: 60, injured: hero?.injured,
-            });
-        });
-
-        // 总战力、套装激活、重伤人数：statGrid 大数字 + 小说明。
-        const power = deployed.reduce((sum, uid) => sum + heroPower(config, state.heroes[uid]), 0);
-        const activeSets = deployed.reduce(
-            (sum, uid) => sum + session.getSetBonus(uid).filter((b) => b.active >= 2).length, 0);
-        const injured = deployed.filter((uid) => (state.heroes[uid].injured ?? 0) > 0).length;
-        statGrid(card, [
-            { value: power, label: '总战力', color: Palette.gold },
-            { value: activeSets, label: '激活套装', color: Palette.jade },
-            { value: injured, label: '重伤人数', color: injured > 0 ? Palette.hpEnemy : Palette.dim },
-            { value: `${deployed.length}/${squad.slots.length}`, label: '上阵' },
-        ], { y: -100, width: 400, columns: 4, cellHeight: 40 });
-
-        const marchBtn = button(card, '出征', 132, 48, 262, -100, () => {
-            this.params.audio.sfx('click');
-            this.params.nav.openExpedition();
-        }, Palette.vermilion, 22);
-        this.skinNode(marchBtn, 'btn-primary');
-    }
-
-    /**
-     * 功能入口网格（§4.1.2 / §4.1.4）。
-     *
-     * <p>入口按「可执行且有收益」亮红点：可招募、有重伤、可锻造、可升级、塔已开放。
-     * 红点旁边一定有文字状态，不靠颜色单独承载信息。
-     */
-    private renderEntries(parent: Node, spacing: number): void {
-        const { session, nav } = this.params;
-        const state = session.state;
-        const tower = session.getTowerView();
-        const entries: Array<{
-            name: string; tip: string; icon: string; status?: string; dot?: boolean; open: () => void;
-        }> = [
-            { name: '探索', tip: '出兵征战', icon: 'explore', open: () => nav.openExpedition() },
-            { name: '试炼塔', tip: tower.unlocked ? '翻格挑战' : '通关主线解锁', icon: 'tower',
-                dot: tower.unlocked && tower.maxCleared < tower.maxUnlocked,
-                status: tower.unlocked ? '已开放' : '未解锁', open: () => nav.openTower() },
-            { name: '仓库', tip: '资源与蓝图', icon: 'warehouse', dot: this.overflowCount() > 0,
-                status: this.overflowCount() > 0 ? '可收' : undefined, open: () => nav.openWarehouse() },
-            { name: '庄园', tip: `Lv ${state.buildings.manor ?? 1}`, icon: 'manor',
-                dot: this.canUpgrade('manor'), status: this.canUpgrade('manor') ? '可升级' : undefined,
-                open: () => nav.openManor() },
-            { name: '酒馆', tip: '招募武将', icon: 'tavern', dot: state.tavern.candidates.length > 0,
-                status: state.tavern.candidates.length > 0 ? '可招募' : undefined, open: () => nav.openTavern() },
-            { name: '编队', tip: '上阵与装备', icon: 'formation', open: () => nav.openFormation() },
-            { name: '工坊', tip: '锻造强化', icon: 'workshop', dot: state.knownBlueprintIds.length > 0,
-                status: state.knownBlueprintIds.length > 0 ? '可锻造' : undefined, open: () => nav.openWorkshop() },
-            { name: '任务', tip: '目标与图鉴', icon: 'quest', open: () => nav.openQuests() },
-            { name: '恢复', tip: '伤兵与草药', icon: 'recover', dot: this.woundedCount() > 0,
-                status: this.woundedCount() > 0 ? '有伤兵' : undefined, open: () => nav.openRecover() },
-            { name: '设置', tip: '音频与存档', icon: 'settings', open: () => nav.openSettings() },
+    /** 底部三枚菱形大图标：编队 / 任务 / 探索。 */
+    private renderBottomNav(stage: Node, w: number, s: number, y: number): void {
+        const bar = rect(stage, w, 108 * s, new Color(12, 15, 18, 242), 0, y, 'nav-bg');
+        const bg = bar.getComponent(Graphics)!;
+        bg.lineWidth = 2 * s; bg.strokeColor = new Color(122, 96, 52, 255);
+        bg.moveTo(-w / 2, 54 * s); bg.lineTo(w / 2, 54 * s); bg.stroke();
+        const items: Array<[string, string, () => void]> = [
+            ['formation', '编队', () => this.params.nav.openFormation()],
+            ['quest', '任务', () => this.params.nav.openQuests()],
+            ['explore', '探索', () => this.params.nav.openExpedition()],
         ];
-        const startY = PAGE_TOP - 430;
-        entries.forEach((entry, i) => {
-            const row = Math.floor(i / 2);
-            const column = i % 2;
-            const x = -170 + column * 340;
-            const y = startY - row * spacing;
-            entryTile(parent, {
-                name: entry.name, tip: entry.tip, icon: entry.icon,
-                status: entry.status, dot: entry.dot, x, y,
-                onTap: () => {
-                    this.params.audio.sfx('click');
-                    entry.open();
-                },
+        items.forEach(([icon, name, open], i) => {
+            const x = (i - 1) * 252 * s;
+            if (i > 0) {
+                const sep = rect(stage, 2 * s, 52 * s, new Color(84, 70, 44, 255),
+                    x - 126 * s, y + 2 * s, 'nav-sep');
+                sep.getComponent(Graphics)!;
+            }
+            const diamond = make(`nav:${name}`, stage, 74 * s, 74 * s, x, y + 10 * s);
+            const g = diamond.addComponent(Graphics);
+            const path = () => {
+                g.moveTo(0, 37 * s); g.lineTo(37 * s, 0); g.lineTo(0, -37 * s); g.lineTo(-37 * s, 0);
+                g.close();
+            };
+            g.fillColor = new Color(22, 27, 30, 250); path(); g.fill();
+            g.lineWidth = 2 * s; g.strokeColor = Palette.gold; path(); g.stroke();
+            g.lineWidth = 1 * s; g.strokeColor = new Color(126, 100, 54, 255);
+            g.moveTo(0, 31 * s); g.lineTo(31 * s, 0); g.lineTo(0, -31 * s); g.lineTo(-31 * s, 0);
+            g.close(); g.stroke();
+            this.navIcon(diamond, icon, s);
+            label(diamond, name, 21 * s, Palette.text, 0, -49 * s);
+            diamond.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                e.propagationStopped = true;
+                this.params.audio.sfx('click');
+                open();
             });
         });
     }
 
-    /** 领取产出按钮建在骨架里（固定操作条），这里只做占位。 */
-    private renderCollect(_layout: PageLayout): void {
-        // 固定操作条在 buildChrome 里建好，这里不再往内容流里塞。
-    }
-
-    /** 资源栏：五种资源横排，位置跟标题条走。 */
-    private renderResources(layout: PageLayout): void {
-        let bar = this.root.getChildByName('res-bar');
-        if (!bar) {
-            bar = make('res-bar', this.root, 690, 56, 0, layout.titleY - 64);
-            this.skin.onto(bar, 'hud-bar');
+    /** 底部导航的实心图标：比线框 glyph 更接近参考图的制作感。 */
+    private navIcon(parent: Node, kind: string, s: number): void {
+        const n = make(`nav-icon:${kind}`, parent, 40 * s, 40 * s);
+        const g = n.addComponent(Graphics);
+        g.fillColor = Palette.gold;
+        if (kind === 'formation') {
+            [[-13, -7], [0, -12], [13, -7]].forEach(([x, y]) => {
+                g.circle(x * s, y * s, 6 * s); g.fill();
+            });
+            g.roundRect(-20 * s, 3 * s, 12 * s, 12 * s, 5 * s); g.fill();
+            g.roundRect(-6 * s, 1 * s, 12 * s, 14 * s, 5 * s); g.fill();
+            g.roundRect(8 * s, 3 * s, 12 * s, 12 * s, 5 * s); g.fill();
+        } else if (kind === 'quest') {
+            g.roundRect(-14 * s, -18 * s, 28 * s, 36 * s, 4 * s); g.fill();
+            g.fillColor = new Color(30, 34, 36, 255);
+            g.roundRect(-10 * s, -14 * s, 20 * s, 28 * s, 2 * s); g.fill();
+            g.fillColor = Palette.gold;
+            g.moveTo(-7 * s, 2 * s); g.lineTo(-2 * s, 8 * s); g.lineTo(8 * s, -6 * s);
+            g.lineTo(8 * s, -1 * s); g.lineTo(-2 * s, 13 * s); g.lineTo(-11 * s, 5 * s);
+            g.close(); g.fill();
+        } else {
+            g.circle(0, 0, 16 * s); g.fill();
+            g.fillColor = new Color(30, 34, 36, 255);
+            g.circle(0, 0, 11 * s); g.fill();
+            g.fillColor = Palette.gold;
+            g.moveTo(0, -12 * s); g.lineTo(5 * s, 0); g.lineTo(0, 4 * s); g.lineTo(-5 * s, 0);
+            g.close(); g.fill();
+            g.moveTo(0, 12 * s); g.lineTo(5 * s, 0); g.lineTo(0, -4 * s); g.lineTo(-5 * s, 0);
+            g.close(); g.fill();
         }
-        clear(bar);
-        resourceBar(bar, this.params.session, { y: 0, width: 690 });
     }
 
-    /** 重伤人数：入口红点用。 */
     private woundedCount(): number {
         return Object.values(this.params.session.state.heroes).filter((h) => (h.injured || 0) > 0).length;
     }
 
-    /** 建筑是否还有下一级可升。 */
     private canUpgrade(buildingId: string): boolean {
         const building = this.params.config.buildings.find((b) => b.id === buildingId);
-        if (!building) {
-            return false;
-        }
+        if (!building) return false;
         const level = this.params.session.state.buildings[buildingId] ?? 1;
         return !!building.levels[level];
     }
 
-    /** 超仓资源数量（可收取的提示）。 */
     private overflowCount(): number {
         return this.params.session.getWarehouseView().filter((r) => r.overflow > 0).length;
     }

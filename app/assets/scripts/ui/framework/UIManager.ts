@@ -99,8 +99,14 @@ class UIManagerImpl {
         }
         if (existing && existing.hidden) {
             existing.hidden = false;
-            existing.view.root.active = true;
-            existing.view.onShow(params ?? null);
+            const view = existing.view;
+            const layer = this.layers.get(def.layer)!;
+            view.root.setSiblingIndex(layer.children.length - 1);
+            this.mountBackdrop(route, def, view.root);
+            this.trackVisible(route, def);
+            view.openParams = params ?? view.openParams;
+            view.root.active = true;
+            view.onShow(view.openParams);
             return existing.view;
         }
 
@@ -120,16 +126,7 @@ class UIManagerImpl {
         // 「压暗下层」是遮罩（150 黑）的职责，「遮住下层」是这层底的职责，两者缺一不可。
         // 放在层节点上而不是 viewRoot 里：不少页面 render 时会 clear(this.root)，
         // 垫底若是 viewRoot 的子节点会被顺手删掉（bg 托管在 UIManager，随 close 销毁）。
-        if (def.layer === 'full') {
-            const bg = rect(layerNode, lt.contentSize.width, lt.contentSize.height,
-                Palette.bg, 0, 0, `bg:${route}`);
-            bg.setSiblingIndex(Math.max(0, viewRoot.getSiblingIndex() - 1));
-            // 触摸拦截：非 modal 页没有遮罩，viewRoot 又普遍不挂触摸处理器——
-            // 不拦的话触摸穿透到下层页面（模拟器实测：邮件页开着点「活」，实际
-            // 点中大厅的擂台子页签）。垫底吞掉触摸，关闭只走返回键/页面内返回按钮。
-            bg.addComponent(BlockInputEvents);
-            this.bgs.set(route, bg);
-        }
+        this.mountBackdrop(route, def, viewRoot);
 
         const view = def.build(viewRoot, params ?? null);
         if (!view.root) {
@@ -140,17 +137,29 @@ class UIManagerImpl {
 
         const inst: ViewInst = { route, def, view, hidden: false };
         this.opened.set(route, inst);
+        this.trackVisible(route, def);
+        return view;
+    }
 
+    private trackVisible(route: string, def: ViewDef): void {
         if (def.layer === 'main') {
             this.currentMain = route;
         }
         if (def.layer === 'full' || def.layer === 'popup') {
             this.stack.push(route);
         }
-        if (def.modal) {
-            this.showMask(route, layerNode, viewRoot.getSiblingIndex());
+    }
+
+    private mountBackdrop(route: string, def: ViewDef, viewRoot: Node): void {
+        const layer = this.layers.get(def.layer)!;
+        if (def.layer === 'full') {
+            const size = layer.getComponent(UITransform)!.contentSize;
+            const bg = rect(layer, size.width, size.height, Palette.bg, 0, 0, `bg:${route}`);
+            bg.setSiblingIndex(viewRoot.getSiblingIndex());
+            bg.addComponent(BlockInputEvents);
+            this.bgs.set(route, bg);
         }
-        return view;
+        if (def.modal) this.showMask(route, layer, viewRoot.getSiblingIndex());
     }
 
     close(route: string): void {
@@ -193,6 +202,9 @@ class UIManagerImpl {
             return false;
         }
         this.close(top);
+        const route = this.stack[this.stack.length - 1] ?? this.currentMain;
+        const revealed = route ? this.getOpened(route) : undefined;
+        revealed?.onShow(revealed.openParams);
         return true;
     }
 
@@ -221,7 +233,7 @@ class UIManagerImpl {
 
     private showMask(route: string, layerNode: Node, belowSibling: number): void {
         const mask = make(`mask:${route}`, layerNode);
-        mask.setSiblingIndex(Math.max(0, belowSibling - 1));
+        mask.setSiblingIndex(belowSibling);
         const t = mask.addComponent(UITransform);
         const lt = layerNode.getComponent(UITransform)!;
         t.setContentSize(lt.contentSize.width, lt.contentSize.height);

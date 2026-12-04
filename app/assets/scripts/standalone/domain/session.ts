@@ -1324,7 +1324,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 // 路径中途遇到战斗格或事件格就停在这一格（契约 §5）：
                 // 不许一命令跨过多格待处理事件——踩上去就得打，打完才能继续走。
                 const step = runtime.get(stepKey);
-                if (step && (step.type === 'battle' || step.type === 'elite' || step.type === 'boss' || step.type === 'event')) {
+                if (step && (step.type === 'event'
+                    || (!cleared.has(stepKey) && (step.type === 'battle' || step.type === 'elite' || step.type === 'boss')))) {
                     stoppedAt = stepKey;
                     break;
                 }

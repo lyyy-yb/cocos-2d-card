@@ -1,14 +1,16 @@
-import { BlockInputEvents, Color, Component, EventTouch, Label, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
+import { BlockInputEvents, Color, Component, EventTouch, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
 import type { BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
 import { battleEngine } from '../domain/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
-import { button, clear, fillRect, FontSize, label, make, Palette, rect } from '../../ui/Ui';
+import { button, clear, fillRect, FontSize, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
 import { computePageLayout, pageInsets, pageSize } from './kit';
+import { stageEnemies } from './layout';
 import { Skin } from './skin';
 import { AssetRepo, assetRepo, attachSprite } from '../../core/AssetRepo';
+import { samplePerf } from '../../core/PerfSampler';
 import { hasSpine, preloadSpineBundle, spineDataOf, SPINE_ACTIONS } from '../../core/SpineRepo';
 import { sp } from 'cc';
 
@@ -17,6 +19,8 @@ const FLOAT_ENEMY_DAMAGE = new Color(255, 224, 130, 255); // 打敌人：金黄
 const FLOAT_ALLY_DAMAGE = new Color(255, 118, 100, 255);  // 我方挨打：红
 const FLOAT_HEAL = new Color(110, 230, 120, 255);
 const COOLDOWN_DIM = new Color(24, 26, 33, 175);
+/** 蓄力窗口外按下打断技时的状态说明。 */
+const NON_CHARGE_STATUS = '非蓄力窗口';
 
 /**
  * 战斗页（full 层）：按帧推进真实 BattleSession，手动技按钮转发指令。
@@ -54,7 +58,23 @@ export class BattleView extends UIBase {
     /** P4-2：非空表示已进入「先选技能、再点目标」状态。 */
     private pendingTarget: { uid: string; skillId: string; skillName: string } | null = null;
     private autoLabels = new Map<string, Label>();
-    private autoNodes = new Map<string, Node>();
+    /** 状态栏里「自动/手动」按钮：只对选中武将生效（头像点击与模式切换各有命中空间）。 */
+    private autoButton: Node | null = null;
+    private noManualSkill: Node | null = null;
+    /** 我方头像格与选中环。 */
+    private allySlots = new Map<string, {
+        x: number; maxHp: number; hp: Node; energy: Node; status: Label; lastHp: number; lastEnergy: number;
+    }>();
+    private slotRings = new Map<string, Node>();
+    /** 底部合并状态栏中心 y：钉在安全区底沿上方。 */
+    private bottomBarY = 0;
+    /** 震屏复位定时器与页面根的基准位。 */
+    /** U-21 时间戳：进战斗、首次可点击、结算（毫秒）。 */
+    private openedAt = 0;
+    private firstInputAt = 0;
+    private settledAt = 0;
+    /** 状态栏下排（自动手动 + 技能）中心 y。 */
+    private opsRowY = 0;
     private targetHint: Label | null = null;
     private focusLabel: Label | null = null;
     private chargeNode: Node | null = null;
@@ -62,6 +82,12 @@ export class BattleView extends UIBase {
     private chargeBar: Node | null = null;
     private chargeKey = '';
     private chargeDuration = 1;
+    /** 头像上方的打断技能角标：uid → 角标（节点、文字、技）。 */
+    private interruptBadges = new Map<string, { node: Node; text: Label; skill: BattleSkillSpec }>();
+    /** 本轮蓄力的结局：'interrupted' 打断成功；窗口自然关闭即招式已释放。 */
+    private chargeOutcome = '';
+    /** 上一帧是否处在蓄力窗口里：窗口关闭时只提示一次。 */
+    private chargeWasActive = false;
     private speedLabel: Label | null = null;
     private pauseLabel: Label | null = null;
     private pausePanel: Node | null = null;
@@ -72,7 +98,6 @@ export class BattleView extends UIBase {
     private firstChargeSeen = false;
     private skipConfirm: Node | null = null;
     private skipGuide: Node | null = null;
-    private bottomOffset = 0;
     /** P7：是否已经提示过「点敌人集火」；引导状态本身落档，这里只管本次战斗。 */
     private focusTaught = false;
     /** 当前集火目标：敌人框描边、技能按钮默认目标共用这份 UI 状态。 */
@@ -101,7 +126,6 @@ export class BattleView extends UIBase {
         this.manualCost.clear();
         this.cooldownReadyAt.clear();
         this.autoLabels.clear();
-        this.autoNodes.clear();
 
         const init = p.session.nodeBattle();
         if (!init) {
@@ -123,13 +147,17 @@ export class BattleView extends UIBase {
         const rootSize = pageSize(this.root);
         const bg = rect(this.root, rootSize.w, rootSize.h, Palette.bg);
         // 战场底用野地图，暗色不抢单位框与飘字
-        this.skin.onto(bg, 'bg-field');
+        this.skin.onto(bg, 'bg-battle-field');
+        rect(bg, rootSize.w, rootSize.h, new Color(12, 14, 17, 50));
         // 顶栏与其它页同一套位置规则：贴安全区下缘，避开状态栏与微信胶囊。
         const insets = pageInsets();
         const topY = computePageLayout(rootSize.h, insets).titleY;
-        this.bottomOffset = (1334 - rootSize.h) / 2 + insets.bottom;
+        // 底部不再按旧屏高补偿：直接钉在安全区底沿上方（长屏不再在底部留空档）。
+        this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 86;
+        this.opsRowY = this.bottomBarY - 56;
 
-        label(this.root, p.nodeLabel, 30, Palette.gold, 0, topY);
+        const header = roundRect(this.root, 720, 68, Radius.card, new Color(20, 23, 28, 235), 0, topY);
+        labelLeft(header, p.nodeLabel, 350, 26, Palette.gold, -232, 0);
         const speedNode = button(this.root, `×${this.speed}`, 100, 56, 194, topY, () => {
             this.cycleSpeed();
         }, Palette.panelLight, 24);
@@ -153,7 +181,7 @@ export class BattleView extends UIBase {
         }, Palette.panelLight, 19);
         this.pauseLabel = pauseNode.getChildByName('label')!.getComponent(Label)!;
         this.skin.onto(pauseNode, 'btn-normal');
-        const skipGuide = button(this.root, '跳过蓄力教学', 200, 56, -235, -554 + this.bottomOffset, () => {
+        const skipGuide = button(this.root, '跳过蓄力教学', 200, 56, -235, this.bottomBarY + 150, () => {
             if (!this.tutorialPaused) return;
             this.tutorialPaused = false;
             this.autoTaught = true;
@@ -172,28 +200,24 @@ export class BattleView extends UIBase {
         this.chargeBar = rect(charge, 480, 8, Palette.accent, 0, -26);
 
         // 敌方（上）与我方（下）单位框
-        const paint = (node: Node, name: string): void => this.skin.onto(node, name);
         // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
         // 抠不出结尾数字时全返回 0，四个我方单位会叠在同一个点上（看起来只剩一个人）。
         const assets = new AssetRepo();
+        const enemyStage = stageEnemies(init.enemies, this.battleKind)
+            .map((place) => ({ ...place, y: topY - 248 + place.y - 435 }));
+        const enemyBottom = Math.min(topY - 248, ...enemyStage.map((place) => place.y - 88 * place.scale));
+        charge.setPosition(0, enemyBottom - 74);
         init.enemies.forEach((spec, i) => {
-            const box = new UnitBox(this.root, spec.uid, true, spec.name, spec.stats.hp, i, init.enemies.length, paint);
+            const place = enemyStage[i];
+            const box = new UnitBox(this.root, spec.uid, spec.name, spec.stats.hp, place);
             box.node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.onUnitTap(spec.uid, true);
             });
             this.unitBoxes.set(spec.uid, box);
         });
-        init.allies.forEach((spec, i) => {
-            const box = new UnitBox(this.root, spec.uid, false, spec.name, spec.stats.hp, i, init.allies.length, paint);
-            box.node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-                e.propagationStopped = true;
-                this.selectAlly(spec.uid);
-            });
-            this.unitBoxes.set(spec.uid, box);
-        });
         void preloadSpineBundle().then(() => {
-            for (const spec of [...init.enemies, ...init.allies]) {
+            for (const spec of init.enemies) {
                 // art 允许缺省（没有立绘素材的单位保留色块）。
                 if (spec.art !== undefined) {
                     this.unitBoxes.get(spec.uid)?.mountArt(spec.art, assets);
@@ -201,49 +225,99 @@ export class BattleView extends UIBase {
             }
         });
 
-        // 底部：六人头像条 + 当前选中武将技能区（不把六张技能卡挤在一行）。
-        const bar = rect(this.root, 720, 112, Palette.panel, 0, -465 + this.bottomOffset, 'ally-bar');
-        this.skin.onto(bar, 'panel-dialog');
-        const slotW = 112;
-        init.allies.forEach((ally, i) => {
+        // 底部合并状态栏：上排六人紧凑头像（姓名/血量/能量/重伤/选中态），
+        // 下排是选中武将的自动手动与手动技。
+        // 原来头像条、提示行、技能区各占一条，战场画面被挤到中间（真机「太浮夸」）。
+        const barH = 172;
+        const bar = roundRect(this.root, 720, barH, Radius.card, new Color(25, 28, 34, 249), 0, this.bottomBarY, 'ally-bar');
+        const slotW = 116;
+        const config = this.sessionFacade!.config;
+        const classOrder = (uid: string): number => {
+            const heroId = this.sessionFacade!.state.heroes[uid]?.heroId;
+            const classId = config.heroes.find((row) => row.id === heroId)?.classId;
+            const index = config.classes.findIndex((row) => row.id === classId);
+            return index < 0 ? config.classes.length : index;
+        };
+        const displayedAllies = [...init.allies].sort((a, b) => classOrder(a.uid) - classOrder(b.uid));
+        displayedAllies.forEach((ally, i) => {
             const x = -((init.allies.length - 1) * slotW) / 2 + i * slotW;
             const detail = this.sessionFacade?.getHeroDetail(ally.uid);
             const artId = detail ? configArtId(this.sessionFacade!.config, detail.heroId) : undefined;
-            const avatar = rect(bar, 100, 96, Palette.panelLight, x, 0, `avatar:${ally.uid}`);
-            this.skin.onto(avatar, 'panel-main');
-            if (artId !== undefined && detail) void assetRepo.roleIconFrame(artId, detail.heroId).then((frame) => {
-                if (avatar.isValid && frame) attachSprite(avatar, frame, 76, 76, 'avatar-icon', 0, 12);
+            const slot = roundRect(bar, slotW - 10, 92, Radius.avatar, Palette.panelLight, x, 40, `avatar:${ally.uid}`);
+            if (artId !== undefined && detail) void assetRepo.rolePortraitFrame(artId, detail.heroId).then((frame) => {
+                if (!slot.isValid || !frame) return;
+                const crop = make('avatar-window', slot, 44, 44, -22, 19);
+                crop.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+                const size = frame.originalSize;
+                const k = 44 / Math.max(1, size.width);
+                const height = Math.max(44, size.height * k);
+                attachSprite(crop, frame, 44, height, 'avatar-icon', 0, (44 - height) / 2);
             });
-            label(avatar, ally.name, 19, Palette.text, 0, -20);
-            const autoLbl = label(avatar, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 0, -40);
+            label(slot, ally.name, FontSize.S, Palette.text, 0, -14);
+            rect(slot, 84, 6, Palette.bg, 0, -32);
+            rect(slot, 84, 4, Palette.bg, 0, -41);
+            const hp = rect(slot, 84, 6, Palette.hp, 0, -32, 'ally-hp');
+            const energy = rect(slot, 84, 4, Palette.gold, 0, -41, 'ally-energy');
+            const status = label(slot, '', FontSize.XS, Palette.crit, 24, 8);
+            const autoLbl = label(slot, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 24, 29);
             this.autoLabels.set(ally.uid, autoLbl);
-            const autoBtn = button(avatar, 'A/M', 92, 48, 0, 22, () => {
-                this.toggleAuto(ally.uid);
-            }, Palette.panelLight, 19);
-            this.autoNodes.set(ally.uid, autoBtn);
-            avatar.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-                // A/M 按钮自己会吞事件；只有点在头像其它区域才算选人。
-                if (e.target === autoBtn) return;
+            this.allySlots.set(ally.uid, { x, maxHp: Math.max(1, ally.stats.hp), hp, energy, status, lastHp: -1, lastEnergy: -1 });
+            const ring = outline(bar, slotW - 6, 96, Palette.gold, 3, x, 40, `ring:${ally.uid}`);
+            ring.active = false;
+            this.slotRings.set(ally.uid, ring);
+            // 打断技角标：头像上方亮起技能名，技能、目标与头像同时可点或可读。
+            const interruptSkill = ally.skills.find((s) => s.manual && hasInterrupt(s));
+            if (interruptSkill) {
+                const badge = roundRect(bar, slotW - 6, 28, Radius.chip, Palette.panel,
+                    x, 40 + 46 + 16, 'interrupt-badge');
+                const badgeText = label(badge, interruptSkill.name, 17, Palette.dim, 0, 0);
+                badge.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                    e.propagationStopped = true;
+                    this.selectAlly(ally.uid);
+                    this.onSkillTap(ally.uid, interruptSkill);
+                });
+                this.interruptBadges.set(ally.uid, { node: badge, text: badgeText, skill: interruptSkill });
+            }
+            slot.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.selectAlly(ally.uid);
             });
         });
 
-        this.targetHint = label(this.root, '', 19, Palette.gold, 0, -543 + this.bottomOffset);
+        // 自动/手动归到选中武将区：头像点击（选人）与模式切换各有命中空间。
+        const autoBtn = button(this.root, '自动/手动', 170, 48, -272, this.opsRowY, () => {
+            this.toggleAuto(this.selectedUid);
+        }, Palette.panelLight, 20);
+        this.autoButton = autoBtn;
+        this.targetHint = label(this.root, '', 19, Palette.gold, 0, this.bottomBarY + 104);
         this.focusLabel = label(this.root, '集火：未指定', 19, Palette.text, -250, topY - 50);
-        const skillArea = rect(this.root, 720, 104, Palette.panel, 0, -594 + this.bottomOffset, 'skill-area');
-        this.skin.onto(skillArea, 'panel-dialog');
         this.rebuildSkillButtons(init);
         this.refreshAllAutoLabels();
+        this.highlightSelected();
+        this.refreshBars();
 
         // 点空白退出选目标状态。根节点是全屏背景，事件会先被单位/按钮吞掉。
         bg.on(Node.EventType.TOUCH_END, () => this.cancelTargeting());
 
         this.ticker = BattleTicker.attach(this.root, (dt) => this.step(dt));
+
+        // U-21：进战斗即采一次（FPS / P95 / drawCalls / JS 堆）。
+        // 结果打一行 JSON 日志，真机用 logcat 抓；采集器本身不参与任何战斗逻辑。
+        this.openedAt = Date.now();
+        void samplePerf('battle', p.nodeLabel, this.battleKind, 15).then((r) => {
+            console.log('[perf] battle-sample', JSON.stringify({
+                ...r,
+                openedAt: this.openedAt,
+                firstInputMs: this.firstInputAt > 0 ? this.firstInputAt - this.openedAt : null,
+                settledMs: this.settledAt > 0 ? this.settledAt - this.openedAt : null,
+            }));
+        });
     }
 
     /** 选中武将后重建技能区；技能卡仍是按钮，只是集中在底部一格。 */
     private rebuildSkillButtons(init: BattleInit): void {
+        this.noManualSkill?.destroy();
+        this.noManualSkill = null;
         for (const btn of this.skillButtons) {
             if (btn.node.isValid) btn.node.destroy();
         }
@@ -251,14 +325,28 @@ export class BattleView extends UIBase {
         const ally = init.allies.find((a) => a.uid === this.selectedUid) ?? init.allies[0];
         if (!ally) return;
         const skills = ally.skills.filter((s) => s.manual);
-        const gap = Math.min(225, 660 / Math.max(1, skills.length));
+        if (skills.length === 0) {
+            this.noManualSkill = labelLeft(this.root, '本场暂无可手动释放的技能', 470, FontSize.S,
+                Palette.dim, -158, this.opsRowY).node;
+            return;
+        }
+        // 技能区在状态栏下排的右半边：左边是「自动/手动」，不抢它的位置。
+        // 技能多时按可用宽度收窄按钮，保证最后一个不越过设计右沿（750/2）。
+        const left = -170;
+        const right = 352;
+        const gap = 10;
+        const count = Math.max(1, skills.length);
+        const btnW = Math.max(96, Math.min(190,
+            Math.floor((right - left - gap * (count - 1)) / count)));
+        const step = btnW + gap;
+        const mid = (left + right) / 2;
         skills.forEach((skill, i) => {
-            const x = -((skills.length - 1) * gap) / 2 + i * gap;
-            const node = rect(this.root, 200, 88, Palette.panelLight, x, -594 + this.bottomOffset, `skill:${ally.uid}:${skill.id}`);
+            const x = mid + (i - (count - 1) / 2) * step;
+            const node = rect(this.root, btnW, 62, Palette.panelLight, x, this.opsRowY, `skill:${ally.uid}:${skill.id}`);
             this.skin.onto(node, 'btn-normal');
-            label(node, skill.name, 19, Palette.text, 0, 24);
-            const status = label(node, '', FontSize.XS, Palette.dim, 0, 0);
-            label(node, needsTargetSelection(skill) ? '点技能→选目标' : '点击排队', FontSize.XS, Palette.dim, 0, -28);
+            label(node, skill.name, 19, Palette.text, 0, 14);
+            const status = label(node, '', FontSize.XS, Palette.dim, 0, -8);
+            label(node, needsTargetSelection(skill) ? '点技能→选目标' : '点击排队', FontSize.XS, Palette.dim, 0, -26);
             if (skill.energyCost !== undefined) this.manualCost.set(skill.id, skill.energyCost);
             node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
@@ -292,18 +380,33 @@ export class BattleView extends UIBase {
             const auto = unit?.manualOverride !== true;
             lbl.string = auto ? '自动' : '手动';
             lbl.color = auto ? Palette.gold : Palette.heal;
-            const btn = this.autoNodes.get(uid);
-            if (btn) fillRect(btn, auto ? Palette.panel : Palette.panelLight);
         }
+        // 状态栏里的「自动/手动」按钮只反映当前选中武将：
+        // 在循环里填色会取到 Map 最后一名武将的状态（错人）。
+        const selected = view.units.find((u) => u.uid === this.selectedUid);
+        const selectedAuto = selected?.manualOverride !== true;
+        if (this.autoButton) fillRect(this.autoButton, selectedAuto ? Palette.panel : Palette.panelLight);
     }
 
     private selectAlly(uid: string): void {
+        if (this.firstInputAt === 0) {
+            this.firstInputAt = Date.now();
+        }
         if (this.selectedUid === uid && !this.pendingTarget) return;
         this.cancelTargeting();
         this.selectedUid = uid;
         const init = this.initData;
         if (init) this.rebuildSkillButtons(init);
+        this.highlightSelected();
+        this.refreshAllAutoLabels();
         this.audio?.sfx('click');
+    }
+
+    /** 选中态：头像格外圈描金，当前集火与技能归属一目了然。 */
+    private highlightSelected(): void {
+        for (const [uid, ring] of this.slotRings) {
+            if (ring.isValid) ring.active = uid === this.selectedUid;
+        }
     }
 
     private onSkillTap(uid: string, skill: BattleSkillSpec): void {
@@ -506,8 +609,18 @@ export class BattleView extends UIBase {
                     this.firstChargeSeen = true;
                     if (!this.autoTaught && this.battleKind === 'boss') {
                         this.autoTaught = true;
-                        this.tutorialPaused = true;
-                        uiManager.toast('Boss 蓄力：暂停教学 · 点带打断的技能再点 Boss');
+                        const party = session.view().units;
+                        const interrupter = this.initData?.allies.find((ally) => {
+                            const unit = party.find((entry) => entry.uid === ally.uid);
+                            return unit?.alive && !unit.downed && ally.skills.some((skill) =>
+                                skill.manual && hasInterrupt(skill) && unit.energy >= (skill.energyCost ?? 0)
+                                && (this.cooldownReadyAt.get(`${ally.uid}:${skill.id}`) ?? 0) <= session.tick);
+                        });
+                        if (interrupter) {
+                            this.tutorialPaused = true;
+                            this.selectAlly(interrupter.uid);
+                            uiManager.toast('敌将蓄力 · 点打断技能，再选中敌将');
+                        }
                     } else {
                         uiManager.toast('Boss 开始蓄力！手动技可打断');
                     }
@@ -516,16 +629,12 @@ export class BattleView extends UIBase {
                 // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
                 if (e.type === 'heal') this.audio?.sfx('heal');
                 const settings = this.sessionFacade?.state.settings;
-                if (e.type === 'damage' && settings?.shake !== false) {
-                    this.shake();
-                }
                 if (settings?.damageNumbers === false) continue;
                 if (e.type === 'damage' || e.type === 'heal') {
                     // 飘字：打敌人金黄、我方挨打红、治疗绿。事件 data 的结构见契约 §8
                     const d = e.data as { target: string; amount: number };
-                    const box = this.unitBoxes.get(d.target);
-                    if (box) {
-                        const allyHit = e.type === 'damage' && !box.isEnemy;
+                    if (this.unitBoxes.has(d.target) || this.allySlots.has(d.target)) {
+                        const allyHit = e.type === 'damage' && this.allySlots.has(d.target);
                         const text = e.type === 'heal' ? `+${d.amount}` : `-${d.amount}`;
                         const color = e.type === 'heal' ? FLOAT_HEAL : allyHit ? FLOAT_ALLY_DAMAGE : FLOAT_ENEMY_DAMAGE;
                         this.floatText(d.target, text, color);
@@ -543,19 +652,30 @@ export class BattleView extends UIBase {
     }
 
     /** 常驻蓄力条：直接从 view 的权威快照读剩余 tick，不靠事件计时器。 */
+    /** 常驻蓄力条：直接从 view 的权威快照读剩余 tick，不靠事件计时器。 */
     private refreshCharge(): void {
         if (!this.session || !this.chargeNode || !this.chargeLabel || !this.chargeBar) return;
         const charging = this.session.view().units.find((u) => u.charge);
         if (!charging || !charging.charge) {
             this.chargeNode.active = false;
+            if (this.chargeWasActive) {
+                // 窗口只关一次：打断了说「已打断」，错过了说「招式已释放」。
+                this.chargeWasActive = false;
+                this.chargeKey = '';
+                const interrupted = this.chargeOutcome === 'interrupted';
+                this.chargeOutcome = '';
+                uiManager.toast(interrupted ? '已打断！蓄力被取消' : '招式已释放，打断窗口已关闭');
+            }
             return;
         }
+        this.chargeWasActive = true;
         this.chargeNode.active = true;
         const charge = charging.charge;
         const key = `${charging.uid}:${charge.releaseTick}`;
         if (key !== this.chargeKey) {
             this.chargeKey = key;
             this.chargeDuration = Math.max(1, charge.remainingTicks);
+            this.chargeOutcome = '';
         }
         const ratio = Math.max(0, Math.min(1, charge.remainingTicks / this.chargeDuration));
         fillRect(this.chargeBar, Palette.accent, 480 * ratio);
@@ -575,16 +695,22 @@ export class BattleView extends UIBase {
         const inChargeWindow = targets
             ? session.view().units.some((u) => targets.includes(u.uid) && u.charge)
             : session.view().units.some((u) => u.charge);
-        const result: CommandResult = skill && hasInterrupt(skill) && inChargeWindow
-            ? session.command({ ...cmd, immediate: true })
-            : session.command(cmd);
+        const immediate = Boolean(skill && hasInterrupt(skill) && inChargeWindow && targets);
+        const issued = immediate ? { ...cmd, immediate: true } : cmd;
+        const result: CommandResult = session.command(issued);
         if (result.ok) {
-            if (skill && hasInterrupt(skill) && inChargeWindow) {
+            if (immediate && !session.view().units.some((u) => targets?.includes(u.uid) && u.charge)) {
                 // 真的打断了 Boss 蓄力，「蓄力可打断」这一步才算学会。
                 this.sessionFacade?.ackGuide('battleCharge');
+                this.chargeOutcome = 'interrupted';
+                // 以实际打断事件解除教学暂停：玩家做对了就不该还在等「跳过蓄力教学」。
+                if (this.tutorialPaused) {
+                    this.tutorialPaused = false;
+                    this.autoTaught = true;
+                }
             }
             this.audio?.sfx('click');
-            this.timeline.push({ ...cmd, tick: session.tick });
+            this.timeline.push({ ...issued, tick: session.tick });
             // 客户端自行倒计时：手动技释放后按冷却 tick 数记就绪时间点（不依赖引擎状态）
             const btn = this.skillButtons.find((b) => b.uid === uid && b.skillId === skillId);
             if (btn && btn.cooldownTicks > 0) {
@@ -597,11 +723,25 @@ export class BattleView extends UIBase {
 
     private refreshBars(): void {
         if (this.skipGuide) this.skipGuide.active = this.tutorialPaused;
+        this.refreshInterruptBadges();
+        this.refreshCharge();
         const view = this.session!.view();
         for (const unit of view.units) {
-            const box = this.unitBoxes.get(unit.uid);
-            if (!box) continue;
-            box.refresh(unit, this.eventTypes.get(unit.uid));
+            this.unitBoxes.get(unit.uid)?.refresh(unit, this.eventTypes.get(unit.uid), view.focusUid === unit.uid);
+            const slot = this.allySlots.get(unit.uid);
+            if (!slot) continue;
+            const health = Math.max(0, Math.min(1, unit.hp / slot.maxHp));
+            const energy = Math.max(0, Math.min(1, unit.energy / 1000));
+            if (slot.lastHp !== health) {
+                fillRect(slot.hp, health <= 0.25 ? Palette.crit : Palette.hp, 84 * health);
+                slot.lastHp = health;
+            }
+            if (slot.lastEnergy !== energy) {
+                fillRect(slot.energy, Palette.gold, 84 * energy);
+                slot.lastEnergy = energy;
+            }
+            const status = unit.downed ? '重伤' : !unit.alive ? '倒地' : '';
+            if (slot.status.string !== status) slot.status.string = status;
         }
         if (this.focusLabel) {
             const box = view.focusUid ? this.unitBoxes.get(view.focusUid) : null;
@@ -610,9 +750,26 @@ export class BattleView extends UIBase {
         }
     }
 
+    /** 打断角标：选中或有蓄力时点亮；阵亡的队员不再显示。 */
+    private refreshInterruptBadges(): void {
+        if (!this.session) return;
+        const view = this.session.view();
+        const charging = view.units.some((u) => u.charge);
+        for (const entry of this.interruptBadges) {
+            const uid = entry[0];
+            const badge = entry[1];
+            if (!badge.node.isValid) continue;
+            const unit = view.units.find((u) => u.uid === uid);
+            badge.node.active = !!unit && unit.alive;
+            const lit = charging || uid === this.selectedUid;
+            badge.text.color = lit ? Palette.gold : Palette.dim;
+        }
+    }
+
     private refreshSkillButtons(): void {
         const view = this.session!.view();
         const tick = this.session!.tick;
+        const chargeOpen = view.units.some((u) => u.charge);
         for (const btn of this.skillButtons) {
             const unit = view.units.find((u) => u.uid === btn.uid);
             if (!unit || !unit.alive) {
@@ -643,18 +800,12 @@ export class BattleView extends UIBase {
                 btn.status.string = `能量 ${unit.energy}`;
                 btn.status.color = Palette.dim;
             }
+            // 蓄力窗口外：打断技只当普通伤害用，状态写清楚，别让玩家以为按了没用。
+            if (!chargeOpen && hasInterrupt(btn.skill)) {
+                btn.status.string = NON_CHARGE_STATUS;
+                btn.status.color = Palette.dim;
+            }
         }
-    }
-
-    /** 受击轻震：reduceMotion 开启时只做一次极短的强度衰减，不持续晃屏。 */
-    private shake(): void {
-        const reduced = this.sessionFacade?.state.settings.reduceMotion === true;
-        const amount = reduced ? 1 : 3;
-        const origin = this.root.position.clone();
-        this.root.setPosition(origin.x + amount, origin.y, 0);
-        setTimeout(() => {
-            if (this.root.isValid) this.root.setPosition(origin.x, origin.y, 0);
-        }, 50);
     }
 
     /** 在单位头顶飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。 */
@@ -663,10 +814,12 @@ export class BattleView extends UIBase {
             return;
         }
         const box = this.unitBoxes.get(unitUid);
-        if (!box) {
-            return;
-        }
-        const node = make('float', this.root, 140, 28, box.x, box.y + 40);
+        const slot = this.allySlots.get(unitUid);
+        if (!box && !slot) return;
+        const node = make(`float:${unitUid}`, this.root, 140, 28, box?.x ?? slot!.x,
+            box ? box.y - 32 : this.bottomBarY + 104);
+        const previous = this.root.children.filter((child) => child.name === node.name && child !== node);
+        for (const child of previous) child.active = false;
         const opacity = node.addComponent(UIOpacity);
         label(node, text, 26, color, 0, 0);
         this.activeFloats += 1;
@@ -687,6 +840,7 @@ export class BattleView extends UIBase {
 
     /** 战斗结束：结算 + 结果面板。settle 幂等，重复结算不会重复发奖。 */
     private finish(result?: BattleSummary): void {
+        this.settledAt = Date.now();
         const summary = result ?? this.session!.summary!;
         this.ticker?.stop();
         this.audio?.sfx(summary.outcome === 'win' ? 'victory' : 'defeat');
@@ -698,6 +852,12 @@ export class BattleView extends UIBase {
             : null;
         const win = summary.outcome === 'win';
         const mainObjectiveDone = win && settled.ok && settled.value.objectiveDone === true;
+        const returnedToCity = this.battleSource !== 'tower' && !this.sessionFacade!.state.expedition;
+        const leave = () => {
+            this.teardown();
+            this.nav!.back();
+            if (returnedToCity) this.nav!.back();
+        };
         const score = settled.ok ? settled.value.score : undefined;
         if (settledTower && !settledTower.ok) {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
@@ -707,7 +867,8 @@ export class BattleView extends UIBase {
         this.overNode = node;
         rect(node, 700, 420, Palette.panel);
         this.skin.onto(node, 'panel-dialog');
-        const initNames = (): Array<[string, string]> => [...this.unitBoxes.values()].map((box) => [box.uid, box.unitName]);
+        const initNames = (): Array<[string, string]> =>
+            [...(this.initData?.allies ?? []), ...(this.initData?.enemies ?? [])].map((unit) => [unit.uid, unit.name]);
         label(node, win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
         label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 存活 ${summary.allyAlive} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
         if (score !== undefined) {
@@ -734,8 +895,7 @@ export class BattleView extends UIBase {
             // 普通战：简短奖励条 + 自动返回，不把统计面板拦在玩家面前。
             this.delay(1800, () => {
                 if (this.overNode === node && node.isValid) {
-                    this.teardown();
-                    this.nav!.back();
+                    leave();
                 }
             });
         }
@@ -746,16 +906,15 @@ export class BattleView extends UIBase {
                 this.nav!.back();
             }, Palette.panelLight, 24), 'btn-normal');
             this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -156, () => {
-                this.sessionFacade!.retreat();
+                const result = this.sessionFacade!.retreat();
+                if (!result.ok) { uiManager.toast(result.message); return; }
                 this.teardown();
+                this.nav!.back();
                 this.nav!.back();
             }, Palette.accent, 24), 'btn-primary');
         } else {
-            const next = button(node, win ? '继续' : '再战', 360, 64, 0, -156, () => {
-                // 回探索页；战败后探索页里可再「进入战斗」重试（attempt 已 +1，结算键是新的）
-                this.teardown();
-                this.nav!.back();
-            }, Palette.accent, 26);
+            const next = button(node, returnedToCity ? '返回城池' : win ? '继续' : '返回整备',
+                360, 64, 0, -156, leave, Palette.accent, 26);
             this.skin.onto(next, 'btn-primary');
         }
         if (!win && this.battleSource === 'tower') {
@@ -808,7 +967,9 @@ export class BattleView extends UIBase {
         this.eventTypes.clear();
         this.skillButtons = [];
         this.autoLabels.clear();
-        this.autoNodes.clear();
+        this.autoButton = null;
+        this.allySlots.clear();
+        this.slotRings.clear();
         this.cooldownReadyAt.clear();
         this.manualCost.clear();
         this.pendingTarget = null;
@@ -848,13 +1009,13 @@ class UnitBox {
     readonly y: number;
     readonly uid: string;
     readonly unitName: string;
-    readonly isEnemy: boolean;
     readonly node: Node;
     private hpBar: Node;
     private hpLabel: Label;
     private energyBar: Node;
     private nameLabel: Label;
-    private stateLabel: Label;
+    private focusRing: Node;
+    private portrait: Node;
     private maxHp: number;
     private hpRatio = 1;
     private energyRatio = 1;
@@ -866,32 +1027,28 @@ class UnitBox {
     private lastEvent = '';
     private lastEventTick = 0;
 
-    constructor(parent: Node, uid: string, enemy: boolean, name: string, maxHp: number, slot: number, total: number,
-                paint: (node: Node, name: string) => void) {
-        this.isEnemy = enemy;
+    constructor(parent: Node, uid: string, name: string, maxHp: number, place: { x: number; y: number; scale: number }) {
         this.uid = uid;
         this.unitName = name;
         this.maxHp = Math.max(1, maxHp);
-        // 上下两排：敌方顶部、我方底部，各自横向均分，卡片之间留缝不重叠。
-        const perRow = 3;
-        const col = slot % perRow;
-        const row = Math.floor(slot / perRow);
-        const countInRow = Math.min(perRow, total - row * perRow);
-        const x = (col - (countInRow - 1) / 2) * 230;
-        const y = enemy ? 435 - row * 196 : -148 - row * 196;
-        this.x = x;
-        this.y = y;
-        this.node = make(`unit:${uid}`, parent, 200, 182, x, y);
-        rect(this.node, 200, 182, Palette.panel);
-        paint(this.node, 'panel-main');
-        // 立绘区（上半 118px）与信息区（下半）用分隔色带划开，信息不再压在脸上。
-        rect(this.node, 200, 4, enemy ? Palette.hpEnemy : Palette.gold, 0, 30, 'unit-divider');
-        this.nameLabel = label(this.node, name, FontSize.XS, enemy ? Palette.hpEnemy : Palette.gold, 0, 70);
-        this.hpBar = rect(this.node, 176, 12, Palette.hp, 0, 8);
-        this.energyBar = rect(this.node, 176, 6, Palette.gold, 0, -6);
-        this.hpLabel = label(this.node, `${maxHp}`, FontSize.XS, Palette.text, 0, -26);
-        // 力速比等诊断读数收成一行小字，默认留空，只有数据变化时显示。
-        this.stateLabel = label(this.node, '', FontSize.XS, Palette.dim, 0, -50);
+        this.x = place.x;
+        this.y = place.y;
+        this.node = make(`unit:${uid}`, parent, 186, 176, place.x, place.y);
+        if (place.scale !== 1) {
+            this.node.setScale(place.scale, place.scale, 1);
+        }
+        roundRect(this.node, 186, 176, Radius.card, new Color(23, 25, 30, 244));
+        this.portrait = make('portrait-window', this.node, 154, 99, 0, 35);
+        this.portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+        rect(this.portrait, 154, 99, Palette.silkLight);
+        this.nameLabel = label(this.node, name, FontSize.S, Palette.gold, 0, -28);
+        rect(this.node, 150, 8, Palette.bg, 0, -49);
+        rect(this.node, 150, 4, Palette.bg, 0, -59);
+        this.hpBar = rect(this.node, 150, 8, Palette.hpEnemy, 0, -49);
+        this.energyBar = rect(this.node, 150, 4, Palette.gold, 0, -59);
+        this.hpLabel = label(this.node, `${maxHp}`, FontSize.XS, Palette.text, 0, -74);
+        this.focusRing = outline(this.node, 186, 176, Palette.gold, 3);
+        this.focusRing.active = false;
     }
 
     /** 异步挂立绘：先 Spine（缩放锁在卡内），失败退静态 battle.png；两者都失败保留色块。 */
@@ -904,34 +1061,43 @@ class UnitBox {
                 n.layer = this.node.layer;
                 n.addComponent(UITransform).setContentSize(96, 96);
                 // 骨架按原始像素渲染，contentSize 无效；固定缩放让立绘落在 180×118 的卡内。
-                n.setScale(0.42, 0.42, 1);
-                n.setPosition(0, 52, 0);
-                this.baseScale = 0.42;
+                n.setScale(0.28, 0.28, 1);
+                n.setPosition(0, -66, 0);
+                this.baseScale = 0.28;
                 const sk = n.addComponent(sp.Skeleton);
+                // Spine 分包的 PNG 保存的是普通 alpha，透明像素的 RGB 仍可为白色。
+                // 配合普通 alpha 混合，透明像素才不会被默认的预乘模式画出白块。
+                sk.premultipliedAlpha = false;
                 sk.skeletonData = data;
                 sk.setSkin('default');
                 sk.setAnimation(0, SPINE_ACTIONS[0], true);
-                this.node.insertChild(n, 0);
+                this.portrait.addChild(n);
                 this.skeleton = sk;
                 this.artNode = n;
                 return;
             }
             void assets.roleBattleFrame(artId).then((frame) => {
                 if (!this.node.isValid || !frame) return;
-                this.artNode = attachSprite(this.node, frame, 150, 150, 'art-portrait', 0, 48);
+                const size = frame.originalSize;
+                const scale = Math.min(154 / Math.max(1, size.width), 150 / Math.max(1, size.height));
+                const height = size.height * scale;
+                this.artNode = attachSprite(this.portrait, frame, size.width * scale, height, 'art-portrait',
+                    0, Math.min(0, (99 - height) / 2));
+                this.artNode.setSiblingIndex(1);
             });
         });
     }
 
-    refresh(unit: BattleUnitView, eventType?: string): void {
+    refresh(unit: BattleUnitView, eventType: string | undefined, focused: boolean): void {
+        this.focusRing.active = focused && unit.alive;
         const ratio = Math.max(0, Math.min(1, unit.hp / this.maxHp));
         const energy = Math.max(0, Math.min(1, unit.energy / 1000));
         if (ratio !== this.hpRatio) {
-            fillRect(this.hpBar, Palette.hp, 176 * ratio);
+            fillRect(this.hpBar, Palette.hpEnemy, 150 * ratio);
             this.hpRatio = ratio;
         }
         if (energy !== this.energyRatio) {
-            fillRect(this.energyBar, Palette.gold, 176 * energy);
+            fillRect(this.energyBar, Palette.gold, 150 * energy);
             this.energyRatio = energy;
         }
         if (eventType && eventType !== this.lastEvent) {
@@ -945,12 +1111,6 @@ class UnitBox {
             this.lastEvent = '';
             this.play('idle');
         }
-        this.stateLabel.string = [
-            unit.downed ? '重伤' : unit.queuedSkillId ? `排队:${unit.queuedSkillId}` : '',
-            unit.attackIntervalTicks !== undefined ? `间隔${unit.attackIntervalTicks}` : '',
-            unit.attacksPerSecondPermille !== undefined ? `${(unit.attacksPerSecondPermille / 10).toFixed(1)}/秒` : '',
-            unit.powerSpeedRatioPermille !== undefined ? `力速${(unit.powerSpeedRatioPermille / 1000).toFixed(2)}` : '',
-        ].filter(Boolean).join(' ');
         if (unit.downed) {
             this.hpLabel.string = '重伤·无法行动';
             this.hpLabel.color = Palette.accent;
@@ -959,7 +1119,7 @@ class UnitBox {
         } else if (unit.alive) {
             this.hpLabel.string = `${unit.hp}/${this.maxHp}`;
             this.hpLabel.color = Palette.dim;
-            this.nameLabel.color = this.isEnemy ? Palette.hpEnemy : Palette.gold;
+            this.nameLabel.color = Palette.gold;
             if (this.artNode) this.artNode.setScale(this.baseScale, this.baseScale, 1);
         } else {
             this.hpLabel.string = '阵亡';

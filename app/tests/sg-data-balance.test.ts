@@ -174,6 +174,52 @@ function mechanisms(mapId: string, policy: ManualPolicy) {
 }
 
 describe('sg2c-2 · 数值测量表', () => {
+    it('涿郡网格首通时，默认五将可用一次及时打断拿下张角', () => {
+        const route = [
+            [0, 10], [0, 9], [1, 9], [2, 9], [3, 9], [3, 10], [4, 10],
+            [4, 9], [4, 8], [4, 7], [5, 7], [6, 7], [6, 6], [6, 5],
+            [6, 4], [7, 4], [7, 3], [7, 2], [7, 1], [8, 1], [8, 0],
+        ];
+        let wins = 0;
+        for (let i = 0; i < 20; i += 1) {
+            const { session } = newWorld({ startNow: 1764547200000 + 1000 * i });
+            expect(session.startExpedition('map-01').ok).toBe(true);
+            for (const [x, y] of route) {
+                const step = session.moveTo(x, y);
+                expect(step.ok, `种子 ${i}，格 ${x},${y}`).toBe(true);
+                if (!step.ok) break;
+                if (step.value.eventId) {
+                    const event = config.events.find((row) => row.id === step.value.eventId)!;
+                    expect(event.options.some((option) => session.chooseEventOption(option.id).ok)).toBe(true);
+                }
+                if (!step.value.settlementKey) continue;
+                const init = session.nodeBattle()!;
+                if (step.value.kind !== 'boss') {
+                    const { summary, timeline } = playBattle(init, 'auto');
+                    expect(summary.outcome).toBe('win');
+                    expect(session.settleBattle(step.value.settlementKey, summary, timeline).ok).toBe(true);
+                    continue;
+                }
+                const battle = battleEngine.createSession(init);
+                const guanyu = init.allies.find((unit) => unit.name === '关羽')!;
+                const zhangjiao = init.enemies.find((unit) => unit.name === '张角')!;
+                const skill = guanyu.skills.find((row) => row.effects.some((effect) => effect.type === 'interruptCharge'))!;
+                let interrupted = false;
+                while (!battle.over) {
+                    battle.advance(1);
+                    if (interrupted || !battle.view().units.find((unit) => unit.uid === zhangjiao.uid)?.charge) continue;
+                    expect(battle.command({ uid: guanyu.uid, skillId: skill.id, targetUids: [zhangjiao.uid], immediate: true }).ok)
+                        .toBe(true);
+                    interrupted = !battle.view().units.find((unit) => unit.uid === zhangjiao.uid)?.charge;
+                    expect(interrupted).toBe(true);
+                }
+                expect(interrupted).toBe(true);
+                if (battle.summary?.outcome === 'win') wins += 1;
+            }
+        }
+        expect(wins).toBeGreaterThanOrEqual(18);
+    });
+
     it('推荐等级下每个战斗节点的时长与操作次数', () => {
         const rows = config.maps.map((map) => ({ map: map.id, level: map.recommendedLevel, nodes: nodeDurations(map.id) }));
         console.log('[测量表 1 · 节点时长]', JSON.stringify(rows));

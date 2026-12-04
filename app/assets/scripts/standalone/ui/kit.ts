@@ -37,6 +37,7 @@ export interface FullPage {
     width: number;
     /** 页面底色块节点，换肤时把背景图叠在它上面。 */
     background: Node;
+    contentShade: Node;
     /** 标题栏底色块节点。 */
     titleBar: Node;
     /** 返回按钮节点。 */
@@ -82,6 +83,22 @@ export function pageInsets(): { top: number; bottom: number } {
     }
 }
 
+// 微信胶囊给出窗口逻辑像素，游戏 HUD 使用设计坐标。
+export function menuBottomInset(): number {
+    const wx = (globalThis as typeof globalThis & { wx?: {
+        getMenuButtonBoundingClientRect?: () => { bottom: number };
+        getWindowInfo?: () => { windowHeight: number };
+        getSystemInfoSync?: () => { windowHeight: number };
+    } }).wx;
+    try {
+        const bottom = wx?.getMenuButtonBoundingClientRect?.().bottom ?? 0;
+        const height = (wx?.getWindowInfo?.() ?? wx?.getSystemInfoSync?.())?.windowHeight ?? 0;
+        return bottom > 0 && height >= bottom ? bottom * view.getVisibleSize().height / height : 0;
+    } catch {
+        return 0;
+    }
+}
+
 export function buildFullPage(view: UIBase, title: string, onBack: () => void): FullPage {
     const size = pageSize(view.root);
     const w = size.w;
@@ -91,7 +108,7 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
     // 底 + 背景图挂点。full 层由 UIManager 托管一张不透明底，但页面自己这张是换肤用的
     const background = rect(view.root, w, layout.height, Palette.bg, 0, 0, 'page-bg');
     // 内容底：背景素材只留标题栏以上可见，正文一律压在这层上（否则雪地/黄昏底上白字读不清）
-    rect(view.root, w, layout.regionHeight, CONTENT_SHADE,
+    const contentShade = rect(view.root, w, layout.regionHeight, CONTENT_SHADE,
         0, layout.regionTop - layout.regionHeight / 2, 'page-shade');
     // 滚动视窗：矩形遮罩裁掉溢出部分，内容整体上下平移（基线 §3.5.3）。
     // 视窗节点不能挂自己的色块——遮罩会清空该节点上的 Graphics。
@@ -116,7 +133,7 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
     titleComp.color = Palette.gold;
     return {
         content, viewport, scroll, width: w - 60,
-        background, titleBar, backButton, titleLabel,
+        background, contentShade, titleBar, backButton, titleLabel,
         contentTop: layout.regionTop,
         layout,
     };

@@ -979,21 +979,21 @@
       "iconLocal": "role/10007/icon.webp"
     },
     "10008": {
-      "icon": "role/10008/icon.png",
+      "icon": "role/10008/icon.webp",
       "card": "role/10008/card.png",
       "battle": "role/10008/battle.png",
       "placeholder": false,
       "source": "ai"
     },
     "10009": {
-      "icon": "role/10009/icon.png",
+      "icon": "role/10009/icon.webp",
       "card": "role/10009/card.png",
       "battle": "role/10009/battle.png",
       "placeholder": false,
       "source": "ai"
     },
     "10010": {
-      "icon": "role/10010/icon.png",
+      "icon": "role/10010/icon.webp",
       "card": "role/10010/card.png",
       "battle": "role/10010/battle.png",
       "placeholder": false,
@@ -1008,7 +1008,7 @@
       "iconLocal": "role/10011/icon.webp"
     },
     "10012": {
-      "icon": "role/10012/icon.png",
+      "icon": "role/10012/icon.webp",
       "card": "role/10012/card.png",
       "battle": "role/10012/battle.png",
       "placeholder": false,

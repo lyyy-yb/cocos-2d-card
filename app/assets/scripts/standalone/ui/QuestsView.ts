@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, Palette, rect } from '../../ui/Ui';
+import { button, labelLeft, Palette, rect } from '../../ui/Ui';
 
 type Group = 'quest' | 'collection';
 const CATEGORIES = ['hero', 'skill', 'equipment', 'enemy', 'map'] as const;
@@ -19,10 +19,10 @@ export class QuestsView extends SgPage {
         const collection = button(content, '图鉴', 200, 50, 110, PAGE_TOP + 10, () => {
             this.group = 'collection'; this.render();
         }, this.group === 'collection' ? Palette.accent : Palette.panelLight, 22);
-        this.skinNode(quest, 'btn-normal');
-        this.skinNode(collection, 'btn-normal');
+        this.skinNode(quest, this.group === 'quest' ? 'btn-primary' : 'btn-normal');
+        this.skinNode(collection, this.group === 'collection' ? 'btn-primary' : 'btn-normal');
         let y = PAGE_TOP - 60;
-        if (this.notice) { label(content, this.notice, 20, Palette.heal, -320, y); y -= 42; }
+        if (this.notice) { labelLeft(content, this.notice, 640, 20, Palette.heal, -320, y); y -= 42; }
         if (this.group === 'quest') this.renderQuests(content, y);
         else this.renderCollection(content, y);
     }
@@ -37,16 +37,20 @@ export class QuestsView extends SgPage {
             { id: 'quest-boss', name: '击败张角', done: mainDone },
             { id: 'quest-tower', name: '挑战试炼塔第 1 层', done: state.tower.maxCleared > 0 },
         ];
-        label(parent, `当前主目标：${goals.find((g) => !g.done)?.name ?? '全部完成，继续探索与养成'}`, 24, Palette.gold, -320, y0);
+        labelLeft(parent, `当前主目标：${goals.find((g) => !g.done)?.name ?? '全部完成，继续探索与养成'}`, 640, 24, Palette.gold, -320, y0);
         let y = y0 - 56;
         for (const goal of goals) {
             rect(parent, 690, 92, Palette.panel, 0, y);
             const completed = state.quests.completed.includes(goal.id);
             const claimed = state.quests.claimed.includes(goal.id);
-            label(parent, `${goal.name} · ${claimed ? '已领取' : completed ? '可领取' : goal.done ? '可完成' : '进行中'}`,
-                22, completed ? Palette.heal : Palette.text, -320, y + 22);
-            label(parent, '一次性任务 · 完成奖励：银两 100 / 精铁 10（可补领）', 19, Palette.dim, -320, y - 10);
-            const btn = button(parent, claimed ? '已领取' : completed ? '领奖' : goal.done ? '完成' : '未完成', 120, 48, 270, y,
+            labelLeft(parent, `${goal.name}`, 500, 22, completed ? Palette.heal : Palette.text, -320, y + 22);
+            labelLeft(parent, '奖励　银两 100 · 精铁 10', 500, 19, Palette.dim, -320, y - 10);
+            if (claimed || (!completed && !goal.done)) {
+                labelLeft(parent, claimed ? '已领取' : '进行中', 100, 19, Palette.dim, 225, y);
+                y -= 102;
+                continue;
+            }
+            const btn = button(parent, completed ? '领奖' : '完成', 120, 48, 270, y,
                 () => {
                     const r = !completed ? session.completeQuest(goal.id) : session.claimQuest(goal.id);
                     this.notice = r.ok ? '任务状态已更新' : `操作失败：${r.message}`;
@@ -59,9 +63,9 @@ export class QuestsView extends SgPage {
 
     private renderCollection(parent: Node, y0: number): void {
         let y = y0;
-        let x = -330;
+        let x = -268;
         for (const cat of CATEGORIES) {
-            const btn = button(parent, cat, 124, 44, x, y, () => { this.category = cat; this.render(); },
+            const btn = button(parent, ({ hero: '武将', skill: '技能', equipment: '装备', enemy: '敌军', map: '舆图' })[cat], 124, 44, x, y, () => { this.category = cat; this.render(); },
                 this.category === cat ? Palette.accent : Palette.panelLight, 19);
             this.skinNode(btn, 'btn-normal');
             x += 134;
@@ -88,8 +92,7 @@ export class QuestsView extends SgPage {
             const key = `${this.category}:${entry.id}`;
             const found = session.state.collection.discovered.includes(key);
             rect(parent, 690, 62, Palette.panel, 0, y);
-            label(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`,
-                20, found ? Palette.heal : Palette.dim, -320, y);
+            labelLeft(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`, 640, 20, found ? Palette.heal : Palette.dim, -320, y);
             y -= 70;
         }
     }

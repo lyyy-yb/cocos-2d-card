@@ -149,19 +149,13 @@ export class SettingsView extends SgPage {
             this.render();
         });
         y -= 86;
-        this.toggle(parent, y, '受击震动', s.shake, () => {
-            const r = this.params.session.setSetting('shake', !s.shake);
-            if (!r.ok) this.failToast(r, '设置');
-            this.render();
-        });
-        y -= 86;
         this.toggle(parent, y, '减少动态效果', s.reduceMotion, () => {
             const r = this.params.session.setSetting('reduceMotion', !s.reduceMotion);
             if (!r.ok) this.failToast(r, '设置');
             this.render();
         });
         y -= 100;
-        label(parent, '设备不支持震动时该项置灰；减少动态效果会关掉飘字位移与镜头跟随动画。',
+        label(parent, '减少动态效果会关闭飘字位移与城池环境动效。',
             20, Palette.dim, 0, y);
         return y - 60;
     }

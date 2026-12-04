@@ -42,7 +42,7 @@ export class WorkshopView extends SgPage {
             const btn = button(content, text, tabW, 50, x, PAGE_TOP + 10, () => {
                 this.tab = key;
                 this.render();
-            }, this.tab === key ? Palette.gold : Palette.silkLight, 22);
+            }, this.tab === key ? Palette.vermilion : Palette.silkLight, 22);
             this.skinNode(btn, this.tab === key ? 'btn-primary' : 'btn-normal');
             x += tabW + 12;
         }
@@ -77,8 +77,7 @@ export class WorkshopView extends SgPage {
             const locked = Object.keys(missing).length > 0;
             rect(parent, 690, 82, Palette.panel, 0, y);
             const setText = row.setId ? ' · 套装' : '';
-            label(parent, `${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
-                23, equipmentQualityColor(row.quality), -320, y + 18);
+            labelLeft(parent, `${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`, 500, 23, equipmentQualityColor(row.quality), -320, y + 18);
             // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
             if (locked) {
                 resourceGap(parent, missing, { y: y - 14 });
@@ -137,8 +136,7 @@ export class WorkshopView extends SgPage {
             const rankOk = (owner?.professionRank ?? 0) >= needRank;
             const canForge = !owned && storyDone && workshopOk && rankOk && lack.length === 0;
             rect(parent, 690, 104, Palette.panel, 0, y);
-            label(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`,
-                23, equipmentQualityColor(gear.quality), -320, y + 30);
+            labelLeft(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`, 500, 23, equipmentQualityColor(gear.quality), -320, y + 30);
             if (gear.description) {
                 labelLeft(parent, gear.description, 660, 18, Palette.dim, -330, y + 2);
             }
@@ -281,8 +279,7 @@ export class WorkshopView extends SgPage {
         const item: ItemState = state.items[this.selectedUid];
         const row = config.equipment.find((e) => e.id === item.blueprintId)!;
         rect(parent, 690, 130, Palette.panelLight, 0, y);
-        label(parent, `${row.name} +${item.enhanceLevel}（上限 +${config.balance.maxEnhanceLevel}）`,
-            28, equipmentQualityColor(row.quality), -320, y + 40);
+        labelLeft(parent, `${row.name} +${item.enhanceLevel}（上限 +${config.balance.maxEnhanceLevel}）`, 640, 28, equipmentQualityColor(row.quality), -320, y + 40);
         // 词条逐行写清实际值与取值范围（共享组件，§3.5.6）。
         const affixes = item.affixes ?? [];
         if (affixes.length > 0) {
@@ -306,7 +303,7 @@ export class WorkshopView extends SgPage {
                 -170 + col * 340, y - row * 62, () => {
                     this.selectedUid = it.uid;
                     this.render();
-                }, this.selectedUid === it.uid ? Palette.gold : Palette.panelLight, 19);
+                }, this.selectedUid === it.uid ? Palette.vermilion : Palette.panelLight, 19);
             this.skinNode(btn, this.selectedUid === it.uid ? 'btn-primary' : 'btn-normal');
         });
         y -= 66 + Math.max(0, Math.ceil(candidates.length / 2) - 1) * 62;
@@ -369,8 +366,7 @@ export class WorkshopView extends SgPage {
         labelLeft(parent, '探索道具与奇物', 690, 21, Palette.dim, -345, y);
         y -= 56;
         rect(parent, 690, 80, Palette.panel, 0, y);
-        label(parent, '回城卷轴 / 火把 / 帐篷由工坊配方制作，奇物固定来源唯一且不可分解。',
-            20, Palette.text, -320, y);
+        labelLeft(parent, '回城卷轴 / 火把 / 帐篷由工坊配方制作，奇物固定来源唯一且不可分解。', 640, 20, Palette.text, -320, y);
         y -= 100;
         const state = this.params.session.state;
         const unlockedRecipes = this.params.config.equipment.filter((row) => {

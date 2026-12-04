@@ -4,7 +4,7 @@ import { SgPage, renderResources, PAGE_TOP } from './page';
 import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect, Radius } from '../../ui/Ui';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { AssetRepo, attachSprite } from '../../core/AssetRepo';
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 
 /**
  * 酒馆页（M1）：仅三个独立候选，点卡看摘要，招募按钮独立不入卡面；
@@ -21,7 +21,7 @@ export class TavernView extends SgPage {
     protected renderContent(): void {
         const { session } = this.params;
         this.clearPreview();
-        const content = this.beginRender('酒馆');
+        const content = this.beginRender('酒馆', 'bg-tavern');
         // 升级入口进建筑页（§4.1.2）。
         buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'tavern'), {
             y: PAGE_TOP - 70,
@@ -54,13 +54,13 @@ export class TavernView extends SgPage {
             const artId = heroRow?.artId;
             const artBox = roundRect(row, 76, 96, Radius.avatar, Palette.silkLight, -300, 20,
                 `cand-art:${cand.candidateId}`);
-            if (artId) {
-                // assetKey 传武将 id（H126）：包内资源按 id 目录存放。
-                void new AssetRepo().roleIconFrame(artId, heroRow?.id).then((frame) => {
-                    if (artBox.isValid && frame) attachSprite(artBox, frame, 68, 88, 'cand-icon');
+            const initial = label(artBox, preview.name.slice(0, 1), 30, Palette.text);
+            if (artId && heroRow) {
+                void assetRepo.roleRecruitPortraitFrame(artId, heroRow.id).then((frame) => {
+                    if (!artBox.isValid || !frame) return;
+                    attachSprite(artBox, frame, 68, 68, 'cand-icon');
+                    initial.node.active = false;
                 });
-            } else {
-                label(artBox, preview.name.slice(0, 1), 30, Palette.text, 0, 0);
             }
             labelLeft(row, preview.name, 300, 28, Palette.gold, -252, 28);
             chip(row, `资质 · ${preview.aptitudeName}`, -216, -8, {
@@ -170,12 +170,13 @@ export class TavernView extends SgPage {
         const pHeroRow = this.params.config.heroes.find((h) => h.id === p.heroId);
         const pArtId = pHeroRow?.artId;
         const pArt = roundRect(header, 68, 72, Radius.avatar, Palette.silk, -288, 0, 'cand-detail-art');
-        if (pArtId) {
-            void new AssetRepo().roleCardFrame(pArtId, pHeroRow?.id).then((frame) => {
-                if (pArt.isValid && frame) attachSprite(pArt, frame, 62, 66, 'cand-detail-icon');
+        const initial = label(pArt, p.name.slice(0, 1), 28, Palette.text);
+        if (pArtId && pHeroRow) {
+            void assetRepo.roleRecruitPortraitFrame(pArtId, pHeroRow.id).then((frame) => {
+                if (!pArt.isValid || !frame) return;
+                attachSprite(pArt, frame, 62, 62, 'cand-detail-icon');
+                initial.node.active = false;
             });
-        } else {
-            label(pArt, p.name.slice(0, 1), 28, Palette.text, 0, 0);
         }
         labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 540, 28, Palette.gold, -240, 22);
         labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, 540, 20, Palette.text, -240, -12);

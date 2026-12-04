@@ -24,44 +24,41 @@ export class EquipmentDetailView extends SgPage {
         }
         let y = PAGE_TOP;
         rect(content, 690, 116, Palette.panelLight, 0, y);
-        label(content, `${view.name}  +${view.enhanceLevel}`, 36, Palette.gold, -280, y + 32);
-        label(content, `槽位 ${slotName(view.slot)} · 品质 ${equipmentQualityName(view.quality)}${view.locked ? ' · 已锁定' : ''}`, FontSize.H3, Palette.text, -280, y - 6);
-        label(content, `来源：${view.source}`, FontSize.S, Palette.dim, -280, y - 38);
+        labelLeft(content, `${view.name}  +${view.enhanceLevel}`, 640, 36, Palette.gold, -320, y + 32);
+        labelLeft(content, `槽位 ${slotName(view.slot)} · 品质 ${equipmentQualityName(view.quality)}${view.locked ? ' · 已锁定' : ''}`, 640, FontSize.H3, Palette.text, -320, y - 6);
+        labelLeft(content, `来源：${view.source}`, 640, FontSize.S, Palette.dim, -320, y - 38);
         y -= 150;
 
-        label(content, `基础属性  生命 ${view.baseStats.hp} · 攻击 ${view.baseStats.atk} · 防御 ${view.baseStats.def} · 速度 ${view.baseStats.spd}`,
-            22, Palette.text, -320, y);
+        labelLeft(content, `基础属性  生命 ${view.baseStats.hp} · 攻击 ${view.baseStats.atk} · 防御 ${view.baseStats.def} · 速度 ${view.baseStats.spd}`, 640, 22, Palette.text, -320, y);
         y -= 56;
-        label(content, `强化进度 +${view.enhanceLevel}/${view.maxEnhanceLevel} · 基础属性 +${view.enhanceBonusPercent}%`,
-            22, Palette.gold, -320, y);
+        labelLeft(content, `强化进度 +${view.enhanceLevel}/${view.maxEnhanceLevel} · 基础属性 +${view.enhanceBonusPercent}%`, 640, 22, Palette.gold, -320, y);
         y -= 56;
 
-        label(content, '随机词条（实际值 / 取值范围）', 25, Palette.gold, -320, y);
+        labelLeft(content, '随机词条（实际值 / 取值范围）', 640, 25, Palette.gold, -320, y);
         y -= 46;
         for (const affix of view.affixes) {
             rect(content, 690, 58, Palette.panel, 0, y);
-            label(content, `${affix.stat}  ${affix.value}  ·  ${affix.range}`, 22, Palette.text, -320, y);
+            labelLeft(content, `${affix.stat}  ${affix.value}  ·  ${affix.range}`, 640, 22, Palette.text, -320, y);
             y -= 66;
         }
-        label(content, view.affixRangeNote, 19, Palette.dim, -320, y);
+        labelLeft(content, view.affixRangeNote, 640, 19, Palette.dim, -320, y);
         y -= 52;
 
         if (view.setId) {
-            label(content, `套装 ${view.setName} · ${view.setPieces}/4 件`, 25, Palette.gold, -320, y);
+            labelLeft(content, `套装 ${view.setName} · ${view.setPieces}/4 件`, 640, 25, Palette.gold, -320, y);
             y -= 44;
             for (const effect of view.setEffects) {
-                label(content, effect, 21, Palette.text, -320, y);
+                labelLeft(content, effect, 640, 21, Palette.text, -320, y);
                 y -= 36;
             }
         }
-        label(content, view.fixedEffect, 20, Palette.dim, -320, y);
+        labelLeft(content, view.fixedEffect, 640, 20, Palette.dim, -320, y);
         y -= 56;
 
-        label(content, `穿戴者：${view.wearer ?? '未穿戴'} · 方案需要：${view.squadUsage.join('、') || '无'}`,
-            21, Palette.text, -320, y);
+        labelLeft(content, `穿戴者：${view.wearer ?? '未穿戴'} · 方案需要：${view.squadUsage.join('、') || '无'}`, 640, 21, Palette.text, -320, y);
         y -= 40;
         if (view.protection) {
-            label(content, `不可分解原因：${view.protection}`, 20, Palette.accent, -320, y);
+            labelLeft(content, `不可分解原因：${view.protection}`, 640, 20, Palette.accent, -320, y);
             y -= 40;
         }
 

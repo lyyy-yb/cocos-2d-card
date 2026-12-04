@@ -53,6 +53,40 @@ export interface PageLayout {
 }
 
 /**
+ * 敌方舞台站位。
+ *
+ * <p>普通敌群：横向三列均分、多排。首领战：血量最高的那个是首领，独立舞台居中且体量更大，
+ * 随从退到两侧——一眼能分出主次（真机「战斗武将太浮夸」）。
+ */
+export function stageEnemies(
+    specs: Array<{ stats: { hp: number } }>,
+    kind: 'battle' | 'elite' | 'boss',
+): Array<{ x: number; y: number; scale: number }> {
+    const perRow = 3;
+    const grid = specs.map((_, i) => {
+        const row = Math.floor(i / perRow);
+        const col = i % perRow;
+        const countInRow = Math.min(perRow, specs.length - row * perRow);
+        return { x: (col - (countInRow - 1) / 2) * 230, y: 435 - row * 196, scale: 1 };
+    });
+    if (kind === 'battle' || specs.length === 0) {
+        return grid;
+    }
+    let bossIndex = 0;
+    specs.forEach((spec, i) => {
+        if (spec.stats.hp > specs[bossIndex].stats.hp) bossIndex = i;
+    });
+    const out = grid.map(() => ({ x: 0, y: 0, scale: 1 }));
+    specs.map((_, i) => i).filter((i) => i !== bossIndex).forEach((idx, k) => {
+        const side = k % 2 === 0 ? -1 : 1;
+        const rank = Math.floor(k / 2);
+        out[idx] = { x: side * 279, y: 350 - rank * 148, scale: 0.8 };
+    });
+    out[bossIndex] = { x: 0, y: 404, scale: 1.26 };
+    return out;
+}
+
+/**
  * 按字数折行（中文按字计）。
  *
  * <p>长说明不能一行拉出去（真机「塔玩法说明单行出屏」）：

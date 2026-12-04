@@ -1,14 +1,17 @@
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { pageInsets, pageSize } from './kit';
+import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
+import { onAppHide, onAppShow } from '../platform/lifecycle';
 
 /**
  * 网格交互保持固定步进，根据可见高度和地图大小计算视窗。
  */
+/** 未知区的雾色：半透明，行军地形从雾里透出来。 */
+const FOG_COLOR = new Color(12, 16, 22, 120);
 const CELL = 68;
 const STEP = 72;
 const WINDOW_Y = 0;
@@ -44,6 +47,60 @@ export class ExpeditionView extends SgPage {
     private retreatConfirm = false;
     private longPressed = false;
     private longPressTimer: ReturnType<typeof setTimeout> | null = null;
+    private crewOpen = false;
+    private scrollConfirm = false;
+    private marching: { x: number; y: number; runId: string; battleKey: string } | null = null;
+    private pendingTransition = '';
+
+    init(params: unknown): void {
+        super.init(params);
+        this.onCleanup(onAppHide(() => {
+            this.marching = null;
+            this.pendingTransition = '';
+            if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
+            this.longPressTimer = null;
+        }));
+        this.onCleanup(onAppShow(() => {
+            if (this.root.activeInHierarchy) this.render();
+        }));
+    }
+
+    onShow(params?: unknown): void {
+        const march = this.marching;
+        if (!march) { super.onShow(params); return; }
+        const { session } = this.params;
+        const won = session.state.settlements[march.battleKey]?.outcome === 'win';
+        if (!won || session.state.expedition?.id !== march.runId) {
+            this.marching = null;
+            super.onShow(params);
+            return;
+        }
+        super.onShow(params);
+        this.delay(500, () => {
+            if (this.marching !== march || !this.root.activeInHierarchy) return;
+            this.marching = null;
+            const run = session.state.expedition;
+            if (run?.id !== march.runId || run.pendingSettlementKey || run.pendingEventId) {
+                this.render();
+                return;
+            }
+            const preview = session.previewPath(march.x, march.y);
+            if (!preview?.steps || !preview.affordable || preview.rationCost > (run.rations ?? 0)
+                || this.confirmKnownThreat(preview, march.x, march.y)) {
+                this.notice = '已停止行军，请确认路线与粮草。';
+                this.render();
+                return;
+            }
+            this.moveOnMap(march.x, march.y, true);
+        });
+    }
+
+    onHide(): void {
+        if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
+        this.longPressTimer = null;
+        this.marching = null;
+        this.pendingTransition = '';
+    }
 
     destroy(): void {
         if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
@@ -54,7 +111,7 @@ export class ExpeditionView extends SgPage {
     protected renderContent(): void {
         this.mapLayer?.destroy();
         this.mapLayer = null;
-        const content = this.beginRender('探索', 'bg-citygate');
+        const content = this.beginRender('探索', 'bg-field-march');
         const { session } = this.params;
         const state = session.state;
 
@@ -83,29 +140,31 @@ export class ExpeditionView extends SgPage {
         this.campOpen = false;
         this.infoOpen = false;
         this.overviewOpen = false;
+        this.crewOpen = false;
+        this.scrollConfirm = false;
         this.objectiveOpen = false;
         this.battleConfirm = null;
         this.retreatConfirm = false;
-        label(content, '选择地图', 28, Palette.dim, 0, PAGE_TOP);
+        labelLeft(content, '选择战场', 380, 26, Palette.gold, -320, PAGE_TOP);
         const tactics = button(content, '战前战术', 170, 52, 250, PAGE_TOP, () => {
             this.params.audio.sfx('click');
             this.params.nav.openTactics();
         }, Palette.panelLight, 24);
         this.skinNode(tactics, 'btn-normal');
-        let y = PAGE_TOP - 60;
+        let y = PAGE_TOP - 116;
         for (const map of this.params.config.maps.slice().sort((a, b) => a.order - b.order)) {
             const mapState = state.maps[map.id];
             const card = make(`map:${map.id}`, content, 690, 150, 0, y);
-            rect(card, 690, 150, mapState.unlocked ? Palette.panel : Palette.bg);
-            if (mapState.unlocked) this.skinNode(card, 'panel-main');
+            const surface = rect(card, 690, 150, mapState.unlocked ? Palette.panelLight : Palette.panel);
+            if (mapState.unlocked) this.skinNode(surface, 'panel-main');
             const bossRow = this.params.config.enemies.find((e) => e.id === map.bossEnemyId);
-            label(card, map.name, 30, mapState.unlocked ? Palette.gold : Palette.dim, -80, 40);
-            label(card, mapState.unlocked
+            labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
+            labelLeft(card, mapState.unlocked
                 ? `推荐战力 ${map.recommendedPower} · 食物 ${map.foodCost}`
-                : lockText(map.unlock), 22, Palette.dim, -80, 2);
-            label(card, mapState.firstCleared
+                : lockText(map.unlock), 450, 21, Palette.dim, -320, 2);
+            labelLeft(card, mapState.firstCleared
                 ? `已首通 · ${bossRow?.name ?? ''} 最高分 ${mapState.bestScore}`
-                : `Boss：${bossRow?.name ?? ''}`, 22, mapState.firstCleared ? Palette.heal : Palette.text, -80, -36);
+                : `守将　${bossRow?.name ?? ''}`, 450, 21, mapState.firstCleared ? Palette.heal : Palette.text, -320, -36);
             if (mapState.unlocked) {
                 const go = button(card, mapState.firstCleared ? '再战' : '出征', 150, 60, 250, 0, () => {
                     const r = session.startExpedition(map.id);
@@ -135,7 +194,7 @@ export class ExpeditionView extends SgPage {
         const map = config.maps.find((m) => m.id === expedition.mapId)!;
         const pendingBattle = !!expedition.pendingSettlementKey;
         const pendingEvent = !!expedition.pendingEventId;
-        const canAct = !pendingBattle && !pendingEvent;
+        const canAct = !pendingBattle && !pendingEvent && !this.marching;
         if (!this.freeCamera || !this.cameraPos) this.cameraPos = { ...view.pos };
         const centerX = Math.max(0, Math.min(map.grid!.width - 1, this.cameraPos.x));
         const centerY = Math.max(0, Math.min(map.grid!.height - 1, this.cameraPos.y));
@@ -143,7 +202,7 @@ export class ExpeditionView extends SgPage {
         const { w, h } = pageSize(this.root);
         const insets = pageInsets();
         const top = h / 2 - Math.max(122, insets.top + 62);
-        const viewport = rect(content, w, h, new Color(12, 20, 20, 255), 0, 0, 'map-viewport');
+        const viewport = rect(content, w, h, new Color(10, 16, 18, 48), 0, 0, 'map-viewport');
         const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
         const { width, height } = map.grid!;
@@ -163,7 +222,14 @@ export class ExpeditionView extends SgPage {
                 const cy = ((rows - 1) / 2 - row) * STEP - 42;
                 const state = cell?.state ?? 'unknown';
                 // 可翻开格先铺金色外框，再叠色块，玩家不必读说明就知道下一步点哪。
-                if (state === 'openable') rect(viewport, CELL + 6, CELL + 6, Palette.gold, cx, cy, `frame:${key}`);
+                if (state === 'openable') {
+                    const edge = make(`frame:${key}`, viewport, CELL + 4, CELL + 4, cx, cy);
+                    const g = edge.addComponent(Graphics);
+                    g.lineWidth = 2;
+                    g.strokeColor = new Color(224, 176, 92, 195);
+                    g.rect(-CELL / 2 - 1, -CELL / 2 - 1, CELL + 2, CELL + 2);
+                    g.stroke();
+                }
                 const node = rect(viewport, CELL, CELL, cellColor(cell, state), cx, cy, `cell:${key}`);
                 if (state === 'current') {
                     const fire = make('party-torch', node, 48, 52);
@@ -206,7 +272,7 @@ export class ExpeditionView extends SgPage {
         if (this.notice) labelLeft(content, clip(this.notice, 22), 420, 19, Palette.hpEnemy, -342, hudY - 58);
 
         // ---- 右上角悬浮操作：扎营 / 回卷 / 撤退 / 信息 / 目标，竖向排列 ----
-        this.renderSideActions(content, canAct, top);
+        this.renderSideActions(content, canAct, Math.min(top, h / 2 - menuBottomInset() - 32));
 
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -240,8 +306,8 @@ export class ExpeditionView extends SgPage {
             if (this.dragged) this.render();
         });
         const pending = pendingBattle || pendingEvent;
-        if (this.overviewOpen || this.infoOpen || this.objectiveOpen || this.battleConfirm
-            || this.retreatConfirm || this.campOpen || this.previewResult || pending) {
+        if (this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm || this.objectiveOpen || this.battleConfirm
+            || this.retreatConfirm || this.campOpen || this.previewResult || (pending && !this.pendingTransition)) {
             const mask = rect(content, w, h, new Color(0, 0, 0, 160), 0, 0, 'explore-mask');
             mask.addComponent(BlockInputEvents);
         }
@@ -265,10 +331,40 @@ export class ExpeditionView extends SgPage {
             labelLeft(sheet, `携带 ${bagText(view.carried)}`, 592, 22, Palette.gold, -296, 55);
             labelLeft(sheet, `已入仓 ${bagText(view.secured)}`, 592, 22, Palette.heal, -296, 12);
             button(sheet, '关闭', 140, 48, 0, -55, () => { this.infoOpen = false; this.render(); });
+        } else if (this.crewOpen) {
+            const sheet = rect(content, 640, 442, Palette.panelLight, 0, 0, 'expedition-crew');
+            this.skinNode(sheet, 'panel-dialog');
+            label(sheet, '出征队伍', 28, Palette.gold, 0, 180);
+            session.state.formation.filter((uid): uid is string => !!uid).forEach((uid, i) => {
+                const hero = session.getHeroDetail(uid);
+                if (!hero) return;
+                const role = config.classes.find((row) => row.id === hero.classId)?.name ?? '';
+                labelLeft(sheet, `${hero.name} · ${role} · ${hero.injured ? `重伤 ${hero.injured} 层` : '健康'}`,
+                    554, 22, hero.injured ? Palette.hpEnemy : Palette.text, -277, 122 - i * 46);
+            });
+            button(sheet, '返回地图', 150, 48, 0, -174, () => { this.crewOpen = false; this.render(); });
+        } else if (this.scrollConfirm && canAct) {
+            const sheet = rect(content, 640, 218, Palette.panelLight, 0, 0, 'scroll-confirm');
+            this.skinNode(sheet, 'panel-dialog');
+            label(sheet, '消耗银两 1，保留携带和已入仓物资', 22, Palette.text, 0, 52);
+            button(sheet, '确认回城', 180, 52, -112, -46, () => {
+                this.scrollConfirm = false;
+                const result = session.useScroll();
+                if (result.ok) { this.params.nav.back(); return; }
+                this.notice = result.message;
+                this.render();
+            }, Palette.accent, 22);
+            button(sheet, '取消', 180, 52, 112, -46, () => { this.scrollConfirm = false; this.render(); });
         } else if (this.objectiveOpen && obj) this.renderObjective(content, obj);
         else if (this.battleConfirm && canAct) this.renderBattleConfirm(content);
         else if (this.retreatConfirm && canAct) this.renderRetreatConfirm(content, view);
         else this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
+        if (this.marching && !pendingBattle) {
+            button(content, '停止行军', 160, 52, 0, -h / 2 + insets.bottom + 70, () => {
+                this.marching = null;
+                this.render();
+            });
+        }
     }
 
     private openCamp(): void {
@@ -282,20 +378,18 @@ export class ExpeditionView extends SgPage {
         const actions: Array<[string, () => void]> = [
             ['全图', () => { this.overviewOpen = true; this.render(); }],
             ['行囊', () => { this.infoOpen = true; this.render(); }],
+            ['队伍', () => { this.crewOpen = true; this.render(); }],
+        ];
+        if (canAct) actions.push(
+            ['回城卷轴', () => { this.scrollConfirm = true; this.render(); }],
+            ['撤退回城', () => { this.retreatConfirm = true; this.render(); }],
+        );
+        actions.push(
             ['目标', () => {
                 if (!this.params.session.gridView()?.objective) return;
                 this.objectiveOpen = true;
                 this.render();
             }],
-        ];
-        if (canAct) actions.push(
-            ['扎营', () => this.openCamp()],
-            ['回城卷轴', () => {
-                const r = this.params.session.useScroll();
-                this.notice = r.ok ? '已使用回城卷轴' : r.message;
-                this.render();
-            }],
-            ['撤退回城', () => { this.retreatConfirm = true; this.render(); }],
         );
         if (this.freeCamera) actions.push(['回到队伍', () => {
             this.freeCamera = false;
@@ -332,20 +426,8 @@ export class ExpeditionView extends SgPage {
         label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, 76);
         label(sheet, '进入后将锁定当前格，打赢才能继续前进；可先取消并整备。', FontSize.S, Palette.text, 0, 34);
         this.skinNode(button(sheet, '进入战斗', 220, 54, -130, -40, () => {
-            const r = this.params.session.moveTo(target.x, target.y);
             this.battleConfirm = null;
-            this.previewTarget = null;
-            this.previewResult = null;
-            if (!r.ok) this.notice = r.message;
-            else if (r.ok && r.value.settlementKey) {
-                this.params.nav.openBattle({
-                    settlementKey: r.value.settlementKey,
-                    nodeLabel: `远征 ${target.x},${target.y}`,
-                    kind: battleKindFromPending(this.params.session),
-                });
-                return;
-            }
-            this.render();
+            this.moveOnMap(target.x, target.y);
         }, Palette.accent, 22), 'btn-primary');
         this.skinNode(button(sheet, '先不挑战', 220, 54, 130, -40, () => {
             this.battleConfirm = null;
@@ -366,6 +448,7 @@ export class ExpeditionView extends SgPage {
         this.skinNode(button(sheet, '确认撤退', 220, 54, -130, -48, () => {
             this.retreatConfirm = false;
             const r = this.params.session.retreat();
+            if (r.ok) { this.params.nav.back(); return; }
             if (!r.ok) this.notice = r.message;
             this.render();
         }, Palette.accent, 22), 'btn-primary');
@@ -395,13 +478,7 @@ export class ExpeditionView extends SgPage {
                 if (this.confirmKnownThreat(preview, x, y)) return;
                 this.params.audio.sfx('click');
                 this.notice = `快捷寻路 ${preview.steps} 步，约耗粮草 ${preview.rationCost}`;
-                const r = this.params.session.moveTo(x, y);
-                if (!r.ok) this.notice = r.message;
-                else if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind: battleKindFromPending(this.params.session) });
-                    return;
-                }
-                this.render();
+                this.moveOnMap(x, y, true);
             }, this.longPressDelay());
         });
         node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
@@ -437,19 +514,8 @@ export class ExpeditionView extends SgPage {
             return;
         }
         if (openable) {
-            const r = session.moveTo(x, y);
-            this.params.audio.sfx(r.ok ? 'click' : 'click');
-            if (!r.ok) this.notice = r.message;
-            else {
-                this.notice = '';
-                // 新手引导：真的走了一格，才算学会「点可翻开格」。
-                session.ackGuide('explore');
-                if (r.ok && r.value.settlementKey) {
-                    this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: `远征 ${x},${y}`, kind });
-                    return;
-                }
-            }
-            this.render();
+            this.params.audio.sfx('click');
+            this.moveOnMap(x, y);
             return;
         }
         const preview = session.previewPath(x, y);
@@ -466,6 +532,40 @@ export class ExpeditionView extends SgPage {
         this.render();
     }
 
+    /** 先画出已提交的落脚格，再打开战斗。剩余目的地只随普通战胜利续接。 */
+    private moveOnMap(x: number, y: number, resume = false): void {
+        const { session, nav } = this.params;
+        const result = session.moveTo(x, y);
+        this.previewTarget = null;
+        this.previewResult = null;
+        if (!result.ok) {
+            this.notice = result.message;
+            this.render();
+            return;
+        }
+        this.notice = '';
+        this.freeCamera = false;
+        this.cameraPos = null;
+        session.ackGuide('explore');
+        const { settlementKey, pos, forcedReturn } = result.value;
+        if (forcedReturn) { nav.back(); return; }
+        if (settlementKey && pos) {
+            const kind = battleKindFromPending(session);
+            const run = session.state.expedition;
+            if (resume && run && kind === 'battle' && (pos.x !== x || pos.y !== y)) {
+                this.marching = { x, y, runId: run.id, battleKey: settlementKey };
+            }
+            this.pendingTransition = settlementKey;
+            this.delay(260, () => {
+                if (!this.root.activeInHierarchy || this.pendingTransition !== settlementKey
+                    || session.state.expedition?.pendingSettlementKey !== settlementKey) return;
+                this.pendingTransition = '';
+                nav.openBattle({ settlementKey, nodeLabel: `远征 ${pos.x},${pos.y}`, kind });
+            });
+        }
+        this.render();
+    }
+
     /**
      * 预览、待战、事件和扎营面板在需要时浮在地图下缘。
      */
@@ -476,11 +576,11 @@ export class ExpeditionView extends SgPage {
         // 悬浮面板：盖在地图下方约两行，离开后地图照常显示。
         const sheetY = -pageSize(this.root).h / 2 + pageInsets().bottom + 143;
         const hasSheet = (this.previewTarget && this.previewResult && canAct) || (this.campOpen && canAct)
-            || pendingBattle || pendingEvent;
+            || (pendingBattle && !this.pendingTransition) || pendingEvent;
         const eventOptionRows = pendingEvent
             ? Math.ceil((config.events.find((e) => e.id === expedition.pendingEventId)?.options.length ?? 0) / 2)
             : 0;
-        const sheetH = Math.max(210, 160 + eventOptionRows * 64);
+        const sheetH = this.campOpen && canAct ? 344 : Math.max(210, 160 + eventOptionRows * 64);
         if (hasSheet) {
             const panel = rect(content, 690, sheetH, new Color(10, 12, 18, 238), 0, sheetY + (sheetH - 210) / 2, 'bottom-sheet');
             this.skinNode(panel, 'panel-dialog');
@@ -496,15 +596,7 @@ export class ExpeditionView extends SgPage {
                 this.skinNode(button(panel, '开始移动', 180, 52, -150, -54, () => {
                     const target = this.previewTarget!;
                     if (this.confirmKnownThreat(p, target.x, target.y)) return;
-                    const r = session.moveTo(target.x, target.y);
-                    this.previewTarget = null;
-                    this.previewResult = null;
-                    if (!r.ok) this.notice = r.message;
-                    else if (r.ok && r.value.settlementKey) {
-                        this.params.nav.openBattle({ settlementKey: r.value.settlementKey, nodeLabel: '远征路径', kind: battleKindFromPending(session) });
-                        return;
-                    }
-                    this.render();
+                    this.moveOnMap(target.x, target.y, true);
                 }, Palette.accent, 24), 'btn-primary');
                 this.skinNode(button(panel, '取消', 180, 52, 150, -54, () => {
                     this.previewTarget = null;
@@ -512,17 +604,39 @@ export class ExpeditionView extends SgPage {
                     this.render();
                 }, Palette.panelLight, 24), 'btn-normal');
             } else if (this.campOpen && canAct) {
-                label(panel, '扎营 · 四动作（帐篷次数有限）', 24, Palette.gold, 0, 66);
-                const actions: Array<[string, () => void]> = [
+                const expedition = session.state.expedition!;
+                const maxCamps = config.balance.maxCamps;
+                const usedCamps = expedition.camps || 0;
+                const remaining = Math.max(0, maxCamps - usedCamps);
+                // 可休整人数只算上阵成员：有伤的上阵成员各恢复一层重伤。
+                let restCount = 0;
+                for (const uid of session.state.formation) {
+                    if (!uid) continue;
+                    const hero = session.state.heroes[uid];
+                    if (hero && (hero.injured ?? 0) > 0) restCount += 1;
+                }
+                label(panel, '扎营休整', 26, Palette.gold, 0, 140);
+                label(panel, '剩余扎营 ' + remaining + '/' + maxCamps + ' 次 · 可休整 ' + restCount + ' 人',
+                    21, Palette.text, 0, 102);
+                const effect = restCount > 0
+                    ? '实际效果：' + restCount + ' 名有伤的上阵成员各恢复 1 层重伤，占用 1 次扎营'
+                    : '实际效果：全队无需休整，不消耗扎营次数';
+                label(panel, effect, 19, restCount > 0 ? Palette.dim : Palette.jade, 0, 70);
+                const restBtn = button(panel, '确认休整', 280, 56, -140, 12, () => {
+                    this.doCamp('rest');
+                }, restCount > 0 ? Palette.accent : Palette.panelLight, 24);
+                this.skinNode(restBtn, restCount > 0 ? 'btn-primary' : 'btn-normal');
+                const extras: Array<[string, () => void]> = [
                     ['烹饪', () => this.doCamp('cook')],
-                    ['休整', () => this.doCamp('rest')],
                     ['整备', () => this.doCamp('prepare')],
                     ['侦察', () => this.doCamp('scout')],
                 ];
-                actions.forEach(([text, act], i) => {
-                    this.skinNode(button(panel, text, 148, 52, -255 + i * 170, 6, act, Palette.panelLight, 23), 'btn-normal');
+                extras.forEach((entry, i) => {
+                    const text = entry[0];
+                    const act = entry[1];
+                    this.skinNode(button(panel, text, 140, 48, -230 + i * 230, -52, act, Palette.panelLight, 22), 'btn-normal');
                 });
-                this.skinNode(button(panel, '关闭', 120, 44, 0, -60, () => { this.campOpen = false; this.render(); }, Palette.dim, 20), 'btn-normal');
+                this.skinNode(button(panel, '关闭', 160, 48, 170, 12, () => { this.campOpen = false; this.render(); }, Palette.panelLight, 22), 'btn-normal');
             } else if (pendingBattle) {
                 const cellKeyNow = expedition.pendingGridCell;
                 label(panel, '遭遇战斗', 26, Palette.gold, 0, 66);
@@ -562,6 +676,7 @@ export class ExpeditionView extends SgPage {
             const pos = parseCellKey(key);
             const cell = known.get(key);
             if (!pos || !cell || cell.state === 'unknown' || cell.cleared) continue;
+            if (cell.type === 'battle' || cell.type === 'event') return false;
             const kind = battleKindAt(pos.x, pos.y, session);
             if (kind === 'battle') continue;
             this.battleConfirm = { ...pos, kind };
@@ -675,12 +790,12 @@ function drawPartyToken(parent: Node, cx: number, cy: number): void {
 
 /** 六态格子配色：未知/可翻开/可见/记忆/当前/受阻。 */
 function cellColor(cell: GridCellView | undefined, state: GridCellView['state']): Color {
-    if (!cell || state === 'unknown') return Palette.bg;
-    if (state === 'current') return Palette.gold;
+    if (!cell || state === 'unknown') return FOG_COLOR;
+    if (state === 'current') return new Color(167, 110, 46, 120);
     if (cell.type === 'gate' && cell.gate && cell.gate.current < cell.gate.required) return Palette.accent;
-    if (state === 'openable') return Palette.panelLight;
-    if (state === 'memory') return Palette.dead;
-    return Palette.panel;
+    if (state === 'openable') return new Color(104, 86, 58, 62);
+    if (state === 'memory') return new Color(12, 21, 24, 100);
+    return new Color(22, 33, 37, 58);
 }
 
 /** 某个格子适合的图标名（缺失时 Skin 保留色块与字符）。 */

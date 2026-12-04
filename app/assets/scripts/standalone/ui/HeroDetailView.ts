@@ -1,9 +1,10 @@
-import { Node } from 'cc';
+import { BlockInputEvents, Color, Mask, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
-import { button, label, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, panel, rect } from '../../ui/Ui';
+import { wrapText } from './layout';
 import { campName, classNameOf } from './components';
-import { AssetRepo, attachSprite } from '../../core/AssetRepo';
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import type { HeroDetailPageParams } from '../contract/routes';
 import {
     aptitudeColor,
@@ -19,6 +20,18 @@ import {
 } from './components';
 
 /**
+ * 专属剧情文本。
+ *
+ * <p>首条实做样例是关羽《千里走单骑》：完成后点亮青龙偃月刀与青龙追风两款蓝图。
+ * 其余专属剧情先用通用文案占位，后续按同口径把正文补进配置。
+ */
+const STORY_TEXTS: Record<string, string> = {
+    'story:千里走单骑':
+        '建安五年，曹操表封刘备为汉中牧。关羽耻与吕布、孙权并列，挂印封金，'
+        + '过五关斩六将，千里寻兄。古城外故人相迎，方知兄长已出许都。',
+};
+
+/**
  * 独立武将详情页（M0-4）。
  *
  * 与旧版叠在编队内容容器上的详情不同：本页是整页路由，始终有固定返回，
@@ -26,10 +39,59 @@ import {
  */
 export class HeroDetailView extends SgPage {
     private heroUid = '';
+    /** 专属剧情弹层节点（挂在页面根上，关闭时销毁）。 */
+    private storyNode: Node | null = null;
 
     init(params: unknown): void {
         this.heroUid = (params as HeroDetailPageParams).heroUid ?? '';
         super.init(params);
+    }
+
+    /**
+     * 专属剧情弹层：读完点「完成」才写进度；退出或失败维持原进度。
+     *
+     * <p>完成后由领域层记录 signatureUnlockId，对应彩色蓝图随即点亮（总表 §6.1）。
+     */
+    private openStory(storyId: string, storyName: string): void {
+        this.closeStory();
+        const screenH = this.pageLayout?.height ?? 1334;
+        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'story-mask');
+        mask.addComponent(BlockInputEvents);
+        this.storyNode = mask;
+        const sheet = panel(mask, 620, 430, 0, -20);
+        label(sheet, `《${storyName}》`, 28, Palette.gold, 0, 158);
+        const text = STORY_TEXTS[storyId] ?? `专属剧情《${storyName}》：内容完成后在此记录进度。`;
+        let y = 100;
+        for (const line of wrapText(text, 22)) {
+            labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
+            y -= 30;
+        }
+        const finish = button(sheet, '完成剧情', 220, 52, 60, -150, () => {
+            const r = this.params.session.unlockSignature(storyId);
+            if (!r.ok) {
+                uiManager.toast(`剧情未完成：${r.message}`);
+                return;
+            }
+            this.closeStory();
+            uiManager.toast(`《${storyName}》已完成，专属蓝图已点亮`);
+            this.render();
+        }, Palette.accent, 20);
+        this.skinNode(finish, 'btn-primary');
+        const close = button(sheet, '关闭', 160, 52, -190, -150, () => this.closeStory(), Palette.panelLight, 20);
+        this.skinNode(close, 'btn-normal');
+    }
+
+    /** 关掉剧情弹层（不写任何进度）。 */
+    private closeStory(): void {
+        if (this.storyNode?.isValid) {
+            this.storyNode.destroy();
+        }
+        this.storyNode = null;
+    }
+
+    destroy(): void {
+        this.closeStory();
+        super.destroy();
     }
 
     protected renderContent(): void {
@@ -48,50 +110,53 @@ export class HeroDetailView extends SgPage {
             uid: detail.uid, heroId: detail.heroId, level: detail.level, exp: detail.exp, promotion: 0,
             equipment: {}, aptitudeTier: detail.aptitudeTier, injured: detail.injured,
         }, { onField: detail.squadUsage.length > 0 });
-        rect(content, 690, 210, Palette.panelLight, 0, y);
-        const heroCard = rect(content, 160, 190, Palette.panel, -250, y, 'hero-art');
+        const identity = panel(content, 690, 336, 0, y - 72, 'hero-identity');
+        const heroCard = rect(identity, 690, 336, Palette.bg, 0, 0, 'hero-art');
+        heroCard.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+        const fallback = label(identity, detail.name.slice(0, 1), 72, Palette.gold, 0, 46);
         const artId = heroRow?.artId;
-        if (artId) {
-            // assetKey 传武将 id（H126）：包内资源按 id 目录存放。
-            void new AssetRepo().roleCardFrame(artId, heroRow?.id).then((frame) => {
-                if (heroCard.isValid && frame) attachSprite(heroCard, frame, 150, 180, 'hero-card-art');
+        if (heroRow && artId) {
+            void assetRepo.roleDetailPortraitFrame(artId, heroRow.id).then((frame) => {
+                if (!heroCard.isValid || !frame) return;
+                const size = frame.originalSize;
+                const scale = Math.min(690 / Math.max(1, size.width), 450 / Math.max(1, size.height));
+                const height = size.height * scale;
+                attachSprite(heroCard, frame, size.width * scale, height, 'hero-card-art', 0, (336 - height) / 2);
+                fallback.node.active = false;
             });
         }
-        label(content, `${detail.name}`, 36, Palette.gold, -110, y + 56);
-        label(content, `Lv.${detail.level} · 资质·${detail.aptitudeName}`, 26,
-            aptitudeColor(detail.aptitudeTier), -110, y + 10);
-        label(content, `${classNameOf(detail.classId)} · ${campName(heroRow?.camp ?? '')} · 战力 ${card.power}`,
-            22, Palette.dim, -110, y - 30);
-        label(content, `经验 ${detail.exp}`, 19, Palette.dim, -110, y - 68);
-        y -= 250;
+        const identityBand = rect(identity, 690, 96, new Color(14, 19, 22, 226), 0, -120);
+        label(identityBand, detail.name, 34, Palette.gold, -164, 20);
+        label(identityBand, `Lv.${detail.level} · ${detail.aptitudeName}`, 24, aptitudeColor(detail.aptitudeTier), 170, 20);
+        label(identityBand, `${classNameOf(detail.classId)} · ${campName(heroRow?.camp ?? '')} · 战力 ${card.power}`,
+            22, Palette.text, 0, -20);
+        y -= 268;
+        labelLeft(content, `经验 ${detail.exp}`, 280, 19, Palette.dim, -320, y);
+        y -= 40;
 
         // 属性：完整四项战斗读数。
-        label(content, '基础属性（含装备与进阶）', 26, Palette.gold, -280, y);
+        labelLeft(content, '基础属性（含装备与进阶）', 420, 26, Palette.gold, -320, y);
         y -= 54;
-        rect(content, 690, 76, Palette.panel, 0, y);
-        label(content, `生命 ${detail.stats.hp}   攻击 ${detail.stats.atk}   防御 ${detail.stats.def}   速度 ${detail.stats.spd}`,
-            24, Palette.text, -320, y);
+        this.statStrip(content, [detail.stats.hp, detail.stats.atk, detail.stats.def, detail.stats.spd].map(String), y);
         y -= 110;
 
         // 成长与资质：固定成长系数来自配置；不显示伪造星级。
         if (heroRow) {
-            label(content, '成长倾向', 26, Palette.gold, -280, y);
+            labelLeft(content, '成长倾向', 420, 26, Palette.gold, -320, y);
             y -= 50;
-            rect(content, 690, 70, Palette.panel, 0, y);
-            label(content, `生命 +${heroRow.growth.hp}  攻击 +${heroRow.growth.atk}  防御 +${heroRow.growth.def}  速度 +${heroRow.growth.spd}`,
-                22, Palette.text, -320, y);
+            this.statStrip(content, [heroRow.growth.hp, heroRow.growth.atk, heroRow.growth.def, heroRow.growth.spd]
+                .map((value) => `+${value}`), y);
             y -= 100;
         }
 
         // 职业树：30/60/90 双分支，未达级也可预览，不要求查外部攻略。
-        label(content, '职业与转职（30 / 60 / 90 级）', 26, Palette.gold, -280, y);
-        y -= 52;
+        labelLeft(content, '职业与转职（30 / 60 / 90 级）', 420, 26, Palette.gold, -320, y);
+        y -= 68;
         rect(content, 690, 96, Palette.panel, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
-        label(content, `${classNameOf(detail.professionId)} · ${rankText}${detail.branchId ? ` · ${detail.branchId}` : ''}`,
-            24, Palette.text, -320, y + 20);
-        label(content, '30 级选双分支，60/90 级沿该分支进阶；选前可在转职页比较两分支技能。',
-            20, Palette.dim, -320, y - 20);
+        labelLeft(content, `${classNameOf(detail.professionId)} · ${rankText}`, 632, 24, Palette.text, -316, y + 20);
+        labelLeft(content, '30 级选职业分支，60 / 90 级沿该分支进阶。',
+            632, 20, Palette.dim, -316, y - 20);
         y -= 130;
 
         // 专属装备（彩色）：只有绝世/封神有；一流及以下不显示这一段（总表 §6.1）。
@@ -104,26 +169,33 @@ export class HeroDetailView extends SgPage {
             const storyName = storyId?.replace(/^story:/, '') ?? '';
             const needWorkshop = cond.workshopLevel ?? 1;
             const needRank = cond.professionRank ?? 1;
-            label(content, '专属装备（彩色，只能打造）', 26, Palette.gold, -280, y);
-            y -= 52;
+            labelLeft(content, '专属装备（彩色，只能打造）', 420, 26, Palette.gold, -320, y);
+            // 专属剧情入口只做一个：剧情没完成时，从武将详情直接进对应内容。
+            if (!storyDone && storyId) {
+                const storyBtn = button(content, '专属剧情', 130, 48, 265, y, () => {
+                    this.openStory(storyId, storyName);
+                }, Palette.panelLight, 19);
+                this.skinNode(storyBtn, 'btn-normal');
+            }
+            y -= 88;
             for (const gear of colorGears) {
                 const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
                 const workshopOk = state.buildings.workshop >= needWorkshop;
                 const rankOk = detail.professionRank >= needRank;
                 rect(content, 690, 112, Palette.panel, 0, y);
-                label(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
-                    24, equipmentQualityColor(gear.quality), -320, y + 32);
+                labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
+                    420, 24, equipmentQualityColor(gear.quality), -320, y + 32);
                 const status = owned
                     ? '已拥有：同款彩色专属不可重复打造'
                     : (!storyDone
-                        ? `专属剧情《${storyName}》尚未解锁`
+                        ? `专属剧情《${storyName}》未完成：点右侧「专属剧情」进入`
                         : (!workshopOk
                         ? `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`
                         : (!rankOk
                             ? `还差：完成 ${needRank} 阶转职（当前 ${detail.professionRank} 阶）`
                             : '条件齐备，去工坊打造')));
-                label(content, status, 20, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -320, y - 6);
-                if (gear.description) label(content, gear.description, 19, Palette.dim, -320, y - 34);
+                labelLeft(content, status, 420, 20, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -320, y - 6);
+                if (gear.description) labelLeft(content, gear.description, 420, 19, Palette.dim, -320, y - 34);
                 const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
                     this.params.nav.openWorkshop();
                 }, owned ? Palette.panelLight : Palette.accent, 20);
@@ -134,7 +206,7 @@ export class HeroDetailView extends SgPage {
         }
 
         // 技能：一流及以上有个人专属技，三流/二流明确写出「无个人专属技」。
-        label(content, '技能', 26, Palette.gold, -280, y);
+        labelLeft(content, '技能', 420, 26, Palette.gold, -320, y);
         y -= 50;
         const basicName = config.skills.find((s) => s.id === heroRow?.basicSkillId)?.name ?? heroRow?.basicSkillId ?? '基础攻击';
         const basicSkill = config.skills.find((s) => s.id === heroRow?.basicSkillId);
@@ -161,12 +233,12 @@ export class HeroDetailView extends SgPage {
             }, { y, skin: (n, name) => this.skinNode(n, name) });
         } else {
             rect(content, 690, 68, Palette.panel, 0, y);
-            label(content, skillNote, 23, Palette.dim, -320, y);
+            labelLeft(content, skillNote, 630, 23, Palette.dim, -320, y);
         }
         y -= 110;
 
         // 装备：七槽来自 HeroState.equipment；未穿戴写空。
-        label(content, '装备', 26, Palette.gold, -280, y);
+        labelLeft(content, '装备', 420, 26, Palette.gold, -320, y);
         y -= 50;
         for (const [slot, itemUid] of Object.entries(detail.equipment)) {
             if (!itemUid) continue;
@@ -202,7 +274,7 @@ export class HeroDetailView extends SgPage {
         // 套装：2/4 件进度与是否激活，全用文字写清楚。
         const setBonuses = this.params.session.getSetBonus(detail.uid);
         if (setBonuses.length > 0) {
-            label(content, '套装', 26, Palette.gold, -280, y);
+            labelLeft(content, '套装', 420, 26, Palette.gold, -320, y);
             y -= 46;
             for (const bonus of setBonuses) {
                 setRow(content, bonus.name, bonus.pieces, { y });
@@ -213,8 +285,8 @@ export class HeroDetailView extends SgPage {
 
         // 战术与状态。
         rect(content, 690, 70, Palette.panel, 0, y);
-        label(content, `重伤 ${detail.injured} 层 · 战术 ${Object.keys(detail.tactics).length} 条`,
-            22, Palette.text, -320, y);
+        labelLeft(content, `重伤 ${detail.injured} 层 · 战术 ${Object.keys(detail.tactics).length} 条`,
+            360, 22, Palette.text, -320, y);
         const autoBtn = button(content, detail.autoMode ? '默认自动' : '默认手动', 170, 46, 160, y, () => {
             const r = this.params.session.setHeroAutoMode(this.heroUid, !detail.autoMode);
             uiManager.toast(r.ok ? `当前编队默认改为${r.value ? '自动' : '手动'}` : `切换失败：${r.message}`);
@@ -224,14 +296,14 @@ export class HeroDetailView extends SgPage {
         y -= 100;
 
         // 编队占用：说明该武将在哪几套方案中，避免“切换后找不到人”。
-        label(content, '所在编队', 26, Palette.gold, -280, y);
+        labelLeft(content, '所在编队', 420, 26, Palette.gold, -320, y);
         y -= 48;
         const usage = detail.squadUsage.map((u) => {
             const squad = this.params.session.state.squads.find((s) => s.id === u.squadId);
             return `${squad?.name ?? u.squadId}·${u.slotIndex < 3 ? '前' : '后'}${u.slotIndex % 3 + 1}`;
         }).join('  ');
         rect(content, 690, 60, Palette.panel, 0, y);
-        label(content, usage || '未编入任何队伍', 22, usage ? Palette.text : Palette.dim, -320, y);
+        labelLeft(content, usage || '未编入任何队伍', 630, 22, usage ? Palette.text : Palette.dim, -320, y);
         y -= 90;
 
         // 底部操作：转职入口与返回。
@@ -241,5 +313,15 @@ export class HeroDetailView extends SgPage {
         this.skinNode(professionBtn, 'btn-normal');
         const btn = button(content, '返回', 220, 56, 130, y, () => this.params.nav.back(), Palette.panelLight, 24);
         this.skinNode(btn, 'btn-normal');
+    }
+
+    private statStrip(parent: Node, values: string[], y: number): void {
+        const row = panel(parent, 690, 76, 0, y);
+        ['生命', '攻击', '防御', '速度'].forEach((name, i) => {
+            const x = (i - 1.5) * 166;
+            label(row, name, 19, Palette.dim, x, 17);
+            labelLeft(row, values[i], 105, 24, Palette.text, x - 40, -14);
+            if (i > 0) rect(row, 1, 38, Palette.silkLight, x - 83, 0);
+        });
     }
 }
