@@ -48,7 +48,7 @@
 - 单测 `cd app && npm run test`；门禁 `cd app && npm run check` —— 改完必跑
 - 跨线改动先看 `doc/contracts/sgcity-seams.md` 的模块归属与允许依赖表
 - 玩家可见文案不得出现内部键（`classId` / `quality` / `slot`…），由 `check:ui-copy` 卡死
-- 触控目标 ≥ 88×44、字号 ≥ 17、坐标不越出 750×1334，由 `check:ui-layout` 卡死；豁免必须写 `layout-exempt` 注释并进真机回归
+- 触控目标、字号和屏幕边界需结合 `check:ui-layout` 与真机截图检查，自动检查覆盖范围以脚本实现为准
 - 截图证据：headless Chrome 直接 `--screenshot` 对 Cocos 全黑，要用真实浏览器设 viewport `390 844`、reload、等 4 秒再截，存 `docs/evidence/<日期>-<主题>/`
 - 门禁全绿 ≠ 可玩：必须过真机回归清单 `docs/sgcity-真机回归清单.md`
 
