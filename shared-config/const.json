@@ -153,7 +153,7 @@
     },
     {
       "key": "compliance.daily_minutes_adult",
-      "value": 60,
+      "value": 600,
       "type": "int",
       "desc": "成年人单日在线时长上限（分钟）。国家规定 1 小时，这里取同量级；接入国家防沉迷系统后以下发值为准"
     },
