@@ -1,6 +1,7 @@
 import { campName, classNameOf } from './components';
-import { Color, EventTouch, Node } from 'cc';
+import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
+import { GUIDE_BANNER_HEIGHT } from './guide';
 import { AptitudeColor, accentBar, chip, iconGlyph, label, labelLeft, make, outline, Palette, panel, rect, button, roundRect, Radius } from '../../ui/Ui';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
@@ -38,6 +39,20 @@ export class TavernView extends SgPage {
 
         // 上半屏留给柜台场景（灯下柜台、木梁、酒坛），候选名单压到下半屏。
         let y = PAGE_TOP - 620;
+        // 引导条挂在根节点最后画并吞掉落在其上的触摸。480 宽屏视口被胶囊挤矮，
+        // 引导条上移到「换一批」位置，会让玩家点成「知道了」（390 屏上不冲突）。
+        // 首屏 renderContent 早于 applyGuide，guideNode 还没挂，所以这里按同款公式
+        // 用 pageLayout 先算出引导上沿，有引导就把列表抬到它上方。
+        const layout = this.pageLayout;
+        const hasGuide = !!this.params.session.getGuideStep(this.routeName);
+        if (layout && hasGuide) {
+            const guideTopRoot = layout.regionTop - layout.regionHeight + GUIDE_BANNER_HEIGHT;
+            const guideTop = guideTopRoot - this.contentOriginY;
+            // 列表最底为说明行（起始 y 依次减 3×148 卡片、76 换批、42 结果、20 说明）。
+            const listBottom = y - 3 * 148 - 76 - 20;
+            const lift = Math.max(0, guideTop - listBottom + 12);
+            y += lift;
+        }
         const candidates = session.state.tavern.candidates;
         if (candidates.length === 0) {
             label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Palette.dim, 0, y);
@@ -53,9 +68,17 @@ export class TavernView extends SgPage {
             // 之前这里画的是一个统一的「酒馆」图标，列表里三个人长得一模一样。
             const heroRow = this.params.config.heroes.find((h) => h.id === preview.heroId);
             const artId = heroRow?.artId;
-            const artBox = roundRect(row, 76, 96, Radius.avatar, Palette.silkLight, -300, 20,
+            // 缺肖像时不能是一块灰底白字：那样三张卡里两张像空卡，分不出是谁。
+            // 占位改成资质色描边 + 深底 + 资质色首字，本身也是一枚身份牌。
+            const aptitudeColor = AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim;
+            const artBox = roundRect(row, 76, 96, Radius.avatar, new Color(38, 42, 48, 255), -300, 20,
                 `cand-art:${cand.candidateId}`);
-            const initial = label(artBox, preview.name.slice(0, 1), 30, Palette.text);
+            const ag = artBox.getComponent(Graphics)!;
+            ag.lineWidth = 2;
+            ag.strokeColor = aptitudeColor;
+            ag.roundRect(-37, -47, 74, 94, Radius.avatar);
+            ag.stroke();
+            const initial = label(artBox, preview.name.slice(0, 1), 34, aptitudeColor);
             if (artId && heroRow) {
                 void assetRepo.roleRecruitPortraitFrame(artId, heroRow.id).then((frame) => {
                     if (!artBox.isValid || !frame) return;
@@ -64,13 +87,17 @@ export class TavernView extends SgPage {
                 });
             }
             labelLeft(row, preview.name, 300, 28, Palette.gold, -252, 28);
-            chip(row, `资质 · ${preview.aptitudeName}`, -216, -8, {
+            // 胶囊中心 -192：宽 120 时左缘 -252，与姓名/费用两行的左边界齐平。
+            // 原来中心 -216（左缘 -276）比文字栏向左探出 24，三栏看着是错位的。
+            chip(row, `资质 · ${preview.aptitudeName}`, -192, -8, {
                 color: Palette.silkLight, textColor: AptitudeColor[preview.aptitudeTier - 1] ?? Palette.dim, size: 17, width: 120,
             });
             const costText = cand.duplicate
                 ? `重复 · 转化精髓 +${cand.essenceGain}`
                 : `招募：银两 ${cand.silverCost}${cand.essenceCost ? ` + 精髓 ${cand.essenceCost}` : ''}`;
-            labelLeft(row, costText, 460, 20, cand.duplicate ? Palette.gold : Palette.text, -252, -38);
+            // 宽度 460→415：右缘从 208 收到 163，与右侧按钮左缘 185 留出 22 单位间隔。
+            // 绝世/封神候选费用是「银两 180 + 精髓 12」，原来会顶到按钮上。
+            labelLeft(row, costText, 415, 20, cand.duplicate ? Palette.gold : Palette.text, -252, -38);
 
             // 右侧竖排两个小按钮：详情 / 招募，不再横排挤占文字区。
             const infoBtn = button(row, '详情', 122, 44, 246, 24, () => {
@@ -88,8 +115,14 @@ export class TavernView extends SgPage {
         // 刷新按钮直接显示本次费用与余额缺口。
         const free = session.state.tavern.manualRefreshCount === 0;
         const cost = free ? 0 : 8;
-        const enough = session.state.essence >= cost;
-        const refreshLabel = free ? '换一批（今日首次免费）' : `换一批（精髓 ${cost}，余额 ${session.state.essence}）`;
+        const essence = session.state.essence;
+        const enough = essence >= cost;
+        // 余额不足时把缺口写进文案：按钮变灰但原因不说，玩家只会反复点。
+        const refreshLabel = free
+            ? '换一批（今日首次免费）'
+            : enough
+                ? `换一批（精髓 ${cost}，余额 ${essence}）`
+                : `换一批需精髓 ${cost}，尚差 ${cost - essence}（余额 ${essence}）`;
         const refreshBtn = button(content, refreshLabel, 640, 56, 0, y - 10, () => {
             const r = session.refreshTavern('manual');
             if (!r.ok) { this.failToast(r, '刷新'); return; }
@@ -106,8 +139,9 @@ export class TavernView extends SgPage {
             label(content, this.lastResult, 22, Palette.heal, 0, y - 10);
             y -= 42;
         }
-        label(content, '点「详情」看资质、属性与技能；边框颜色代表资质。每日 00:00 自动免费刷新。',
-            20, Palette.dim, 0, y - 20);
+        // 固定 700 宽让超长自动缩字号：原文约 800 设计单位，居中排版会顶出 750 设计宽。
+        labelLeft(content, '点「详情」看资质、属性与技能；边框颜色代表资质。每日 00:00 自动免费刷新。',
+            700, 20, Palette.dim, -350, y - 20);
 
         if (this.previewId) this.renderPreview(content, this.previewId);
     }

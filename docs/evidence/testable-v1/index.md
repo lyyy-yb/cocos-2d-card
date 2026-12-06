@@ -110,6 +110,8 @@ docs/evidence/testable-v1/
 | 2026-12-06 | [UI-13_settings_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-13_settings_browser-390x844.png) | L1 | Chrome 390×844 | UI-13 | 设置：存档摘要、引导进度与开关区可读 |
 | 2026-12-06 | [UI-01_city-detail_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-01_city-detail-390x844.png) | L1 | Chrome 390×844 | UI-01 精修 | 城池逐页精修：设置徽章补回齿轮+「设置」标签、军令旗杆去掉下端拖尾、状态字提到 17 号、领取钮上移；体检 0 条 |
 | 2026-12-06 | [UI-01_city-detail_browser-480x854.png](L1-browser/2026-12-06_952c2ca_UI-01_city-detail-480x854.png) | L1 | Chrome 480×854 | UI-01 精修 | 宽屏复验：领取钮与底栏留出约 30px（此前仅 13.5px）、医帐与仓库牌匾不重叠、顶栏与设置徽章完整；体检 0 条 |
+| 2026-12-07 | [UI-02_tavern-detail_browser-390x844.png](L1-browser/2026-12-07_952c2ca_UI-02_tavern-detail_browser-390x844.png) | L1 | Chrome 390×844 | UI-02 精修 | 酒馆逐页精修：资质胶囊与姓名/费用左边界对齐、费用栏不再压到右侧按钮、缺肖像首字占位加资质色描边、底部说明固定宽度不贴边；体检 0 条 |
+| 2026-12-07 | [UI-02_tavern-detail_browser-480x854.png](L1-browser/2026-12-07_952c2ca_UI-02_tavern-detail_browser-480x854.png) | L1 | Chrome 480×854 | UI-02 精修 | 宽屏复验：修掉「换一批」被新手引导条盖住的误触（体检 3 条→0 条），候选列表按引导上沿自适应抬起；三卡完整、占位可辨 |
 | 2026-12-06 | [2026-12-06_check.txt](release-gates/2026-12-06_check.txt) | 门禁 | Node | 静态门禁 + 单测 | 六门禁全绿，422 通过 + 1 条 F04 哨兵（共 423 用例，60 个测试文件） |
 | 2026-12-06 | [2026-12-06_size.txt](release-gates/2026-12-06_size.txt) | 门禁 | Node / 微信构建产物 | R-02 | 主包 2.15MB / 启动包 2.74MB / 整包 13.09MB，通过 |
 | 2026-12-06 | [2026-12-06_release.txt](release-gates/2026-12-06_release.txt) | 门禁 | Node / 微信构建产物 | R-01 | 722 个产物文件零命中，通过 |
