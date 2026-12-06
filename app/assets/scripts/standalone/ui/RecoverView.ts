@@ -15,7 +15,7 @@ import type { HeroState } from '../domain';
  */
 export class RecoverView extends SgPage {
     protected renderContent(): void {
-        const content = this.beginRender('伤兵恢复');
+        const content = this.beginRender('伤兵恢复', 'bg-medical-tent');
         const { session, config } = this.params;
         const state = session.state;
         const heroes = Object.values(state.heroes);
@@ -23,13 +23,15 @@ export class RecoverView extends SgPage {
         const wounded = heroes.filter((h) => (h.injured || 0) > 0);
         const need = wounded.reduce((sum, h) => sum + (h.injured || 0), 0);
 
+        // 医帐底图上半屏是帐内场景，统计与名单整体下移给它留位。
+        const top = PAGE_TOP - 240;
         label(content, `草药 ${herb} 份 · 重伤 ${wounded.length} 人 · 需要 ${need} 份`, 26,
-            wounded.length === 0 ? Palette.heal : (herb >= need ? Palette.gold : Palette.accent), 0, PAGE_TOP);
-        label(content, '层数 = 本场被击倒次数（1~3 层）', 20, Palette.dim, 0, PAGE_TOP - 34);
-        label(content, '恢复到 0 层要花同样份数的草药', 20, Palette.dim, 0, PAGE_TOP - 62);
+            wounded.length === 0 ? Palette.heal : (herb >= need ? Palette.gold : Palette.accent), 0, top);
+        label(content, '层数 = 本场被击倒次数（1~3 层）', 20, Palette.dim, 0, top - 34);
+        label(content, '恢复到 0 层要花同样份数的草药', 20, Palette.dim, 0, top - 62);
 
         if (wounded.length === 0) {
-            const panel = rect(content, 690, 160, Palette.panel, 0, PAGE_TOP - 170, 'empty');
+            const panel = rect(content, 690, 160, Palette.panel, 0, top - 170, 'empty');
             this.skinNode(panel, 'panel-main');
             label(panel, '全队健康，可以直接出征。', 28, Palette.heal, 0, 20);
             label(panel, '重伤只会出现在战斗之后：被击倒的次数决定层数。', 20, Palette.dim, 0, -26);
@@ -37,7 +39,7 @@ export class RecoverView extends SgPage {
             return;
         }
 
-        let y = PAGE_TOP - 96;
+        let y = top - 96;
         // 先上阵的排前面：玩家要处理的是「这四个人能不能打」，不是全部家底
         const onField = state.formation.filter((u): u is string => u !== null);
         const ordered = [

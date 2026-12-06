@@ -36,11 +36,13 @@ export class FormationView extends SgPage {
     private readonly assets = new AssetRepo();
 
     protected renderContent(): void {
-        const content = this.beginRender('编队');
+        const content = this.beginRender('编队', 'bg-formation-tent');
         const state = this.params.session.state;
         if (!state.squads.some((s) => s.id === this.squadId)) this.squadId = state.activeSquadId;
         const squad = state.squads.find((s) => s.id === this.squadId)!;
-        let y = PAGE_TOP;
+        // 军帐底图上半屏是帐篷内景，内容整体下移一点露出场景；
+        // 下移量不能太大：底部动作按钮会掉出安全区、被引导条压住。
+        let y = PAGE_TOP - 120;
         this.renderTabs(content, y);
         y -= 64;
         this.renderSummary(content, squad, y);

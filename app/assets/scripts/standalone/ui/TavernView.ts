@@ -21,7 +21,7 @@ export class TavernView extends SgPage {
     protected renderContent(): void {
         const { session } = this.params;
         this.clearPreview();
-        const content = this.beginRender('酒馆', 'bg-tavern');
+        const content = this.beginRender('酒馆', 'bg-tavern-interior');
         // 升级入口进建筑页（§4.1.2）。
         buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'tavern'), {
             y: PAGE_TOP - 70,
@@ -36,7 +36,8 @@ export class TavernView extends SgPage {
         label(content, `精髓 ${session.state.essence}   今日已刷新 ${session.state.tavern.manualRefreshCount} 次`,
             22, Palette.gold, 0, PAGE_TOP + 16);
 
-        let y = PAGE_TOP - 190;
+        // 上半屏留给柜台场景（灯下柜台、木梁、酒坛），候选名单压到下半屏。
+        let y = PAGE_TOP - 620;
         const candidates = session.state.tavern.candidates;
         if (candidates.length === 0) {
             label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Palette.dim, 0, y);

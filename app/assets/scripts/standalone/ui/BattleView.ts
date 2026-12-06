@@ -1,4 +1,4 @@
-import { BlockInputEvents, Color, Component, EventTouch, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
+import { BlockInputEvents, Color, Component, EventTouch, Graphics, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
 import type { BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
 import { battleEngine } from '../domain/battle';
 import type { PageParams } from './page';
@@ -1037,7 +1037,14 @@ class UnitBox {
         if (place.scale !== 1) {
             this.node.setScale(place.scale, place.scale, 1);
         }
-        roundRect(this.node, 186, 176, Radius.card, new Color(23, 25, 30, 244));
+        // 卡底半透 + 脚下椭圆阴影：敌人要像站在雪地里，而不是浮在一张深色卡片上
+        // （第四轮原稿：敌人、矛尖、脚边雪尘与远处营栅画在同一纵深里）。
+        roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 196));
+        const ground = make('ground-shadow', this.node, 168, 34, 0, -82);
+        const gg = ground.addComponent(Graphics);
+        gg.fillColor = new Color(8, 10, 14, 120);
+        gg.ellipse(0, 0, 78, 15);
+        gg.fill();
         this.portrait = make('portrait-window', this.node, 154, 99, 0, 35);
         this.portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         rect(this.portrait, 154, 99, Palette.silkLight);
