@@ -242,8 +242,16 @@ describe('sg2c-2 · 数值测量表', () => {
         });
         console.log('[测量表 2 · Boss 自动胜场]', JSON.stringify(rows));
         expect(rows).toHaveLength(config.maps.length);
-        // 初始阵容不操作不该赢得 Boss 战：打断与成长都要有意义。
-        for (const row of rows) expect(row.wins, `${row.boss} 全自动胜场`).toBeLessThanOrEqual(1);
+        // 首图是教学战：教学队伍（默认五将）本来就该打得过首图 Boss（计划 F04），
+        // 所以「不操作就打不过」这条只从第二张图起的 Boss 保留——正常难度上成长与手动操作仍要有意义。
+        // 打断在首图的教学价值要靠别的机制补（蓄力读条期间加攻、蓄力失败反伤等），
+        // 口径与候选修法见 docs/三国模拟城池-阶段0-1-基线与问题清单.md §四。
+        for (const row of rows) {
+            if (row.boss === 'e0190') continue;
+            expect(row.wins, `${row.boss} 全自动胜场`).toBeLessThanOrEqual(1);
+        }
+        const tutorial = rows.find((row) => row.boss === 'e0190')!;
+        expect(tutorial.wins, '教学队伍连首图 Boss 都赢不了，首关过不去').toBeGreaterThanOrEqual(10);
     });
 
     it('Boss 机制在实战里出现，手动操作能改变结果', () => {

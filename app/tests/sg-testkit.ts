@@ -319,6 +319,76 @@ function runBattle(init: BattleInit, policy: ManualPolicy, keepEvents: boolean):
     return { summary: battle.summary!, timeline, events: all };
 }
 
+/**
+ * 直接落到某张图的 Boss 格并返回战斗初始态（不结算）。
+ *
+ * <p>为什么单独抽出来：F04 要在同一条固定路线上换 20 个种子反复测首关，
+ * 每次都重放一遍「跳格」准备逻辑太啰嗦。这里只负责把战场摆好，
+ * 种子由调用方改（战斗引擎的随机数只认 init.seed）。
+ */
+export function bossBattleInit(
+    mapId: string,
+    world: World = newWorld({ unlockAllMaps: true }),
+    squad: 'initial' | 'recruited' | 'initialLeveled' | 'mixed' = 'recruited',
+): BattleInit {
+    const map = config.maps.find((m) => m.id === mapId)!;
+    expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
+    const boss = map.grid!.cells.find((c) => c.type === 'boss')!;
+    const KEY = 'sgcity.save.main';
+    const envelope = JSON.parse(world.storage.get(KEY)!);
+    if (squad === 'mixed') {
+        // 真实「改动阵容」：默认五将里换掉两个，换成酒馆高资质（保留关羽——他是唯一的打断源）。
+        const recruits = config.heroes
+            .filter((h) => h.acquire === 'tavern' && (h.requiredTavernLevel ?? 1) <= 5)
+            .sort((a, b) => (b.aptitudeTier ?? 1) - (a.aptitudeTier ?? 1))
+            .slice(0, 2);
+        const kept = envelope.state.formation.filter((uid) => uid && uid !== 'hero:H001' && uid !== 'hero:H008');
+        const next = [...kept];
+        for (const hero of recruits) {
+            const uid = `hero:${hero.id}`;
+            envelope.state.heroes[uid] = {
+                uid, heroId: hero.id, level: map.recommendedLevel, exp: 0, promotion: 0, equipment: {}, injured: 0,
+            };
+            next.push(uid);
+        }
+        envelope.state.formation = next;
+    }
+    if (squad === 'initialLeveled') {
+        // 默认五将升到本图推荐等级：用来区分「数值不够」与「等级不够」两种原因。
+        const level = map.recommendedLevel;
+        for (const uid of envelope.state.formation) {
+            if (!uid) continue;
+            const hero = envelope.state.heroes[uid];
+            if (hero) hero.level = level;
+        }
+    }
+    if (squad === 'recruited') {
+        // 低起点开局四人没有专属技，无法验证「手动技是否放得出」。
+        // 数值哨兵要检查的是 Boss 打断教学，因此先把队伍换成已招募的高资质武将。
+        const recruits = config.heroes
+            .filter((h) => h.acquire === 'tavern' && (h.requiredTavernLevel ?? 1) <= 5)
+            .sort((a, b) => (b.aptitudeTier ?? 1) - (a.aptitudeTier ?? 1))
+            .slice(0, config.balance.maxFormation);
+        for (const hero of recruits) {
+            const uid = `hero:${hero.id}`;
+            envelope.state.heroes[uid] = {
+                uid, heroId: hero.id, level: map.recommendedLevel, exp: 0, promotion: 0, equipment: {}, injured: 0,
+            };
+        }
+        envelope.state.squads[0].slots = recruits.map((h) => `hero:${h.id}`);
+        envelope.state.formation = recruits.map((h) => `hero:${h.id}`);
+    }
+    const exp = envelope.state.expedition;
+    exp.pos = { x: boss.x, y: boss.y + 1 };
+    exp.visible = [`${boss.x},${boss.y + 1}`, `${boss.x},${boss.y}`];
+    exp.rations = 60;
+    world.storage.set(KEY, JSON.stringify(envelope));
+    world.session = reopen(world);
+    const move = expectOk(world.session.moveTo(boss.x, boss.y), '推进到 Boss');
+    if (!move.settlementKey) throw new Error(`${mapId} 的 Boss 格不是战斗`);
+    return world.session.nodeBattle()!;
+}
+
 /** 命令失败时把 code 和 message 带进断言信息，测试红了一眼看得出卡在哪。 */
 export function expectOk<T>(result: Result<T>, what: string): T {
     if (!result.ok) throw new Error(`${what} 失败：${result.code} ${result.message} ${JSON.stringify(result.missing ?? {})}`);

@@ -8,13 +8,13 @@
 import { describe, expect, it } from 'vitest';
 import { validateGameState } from '../assets/scripts/standalone/domain';
 import type { GameSession, Result } from '../assets/scripts/standalone/domain';
-import { config, expectOk, newWorld, playBattle, reopen, stepGrid } from './sg-testkit';
+import { bossBattleInit, config, expectOk, newWorld, playBattle, reopen, stepGrid } from './sg-testkit';
 import type { ManualPolicy, World } from './sg-testkit';
 
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 同一节点连输这么多次就撤退，等一小时生产再来 */
 const RETREAT_AFTER_LOSSES = 3;
-const MAX_STEPS = 1000;
+const MAX_STEPS = 1500;
 
 interface RunReport {
     steps: number;
@@ -231,6 +231,8 @@ function allMapsCleared(world: World): boolean {
 }
 
 describe('集成 · 无头机器人从新档玩通切片全程', () => {
+    // 步数预算从 1000 提到 1500：首图 Boss 改成一对一教学战后，机器人前期的推进节奏变了，
+    // 攒够第三张图的战力需要更多步。断言没放宽——仍要求三张图全部首通且全程不违反不变量。
     it('真实表 + 真实引擎 + 真实存档：三张图全部首通，全程不违反不变量', () => {
         let lastWorld: World | null = null;
         const report = play('manual', (world) => { lastWorld = world; });
@@ -245,7 +247,7 @@ describe('集成 · 无头机器人从新档玩通切片全程', () => {
         expect(report.eventStuck, '有事件一个选项都选不起，玩家会卡在那里').toBe(0);
         expect(report.restarts).toBeGreaterThan(0);
         expect(report.battles).toBeGreaterThan(0);
-    });
+    }, 60000);
 
     // 4.0 切片把「格子里的随机战斗」变成主要阻力。全自动不打手动技，
     // 会在终局图反复受重伤；这是设计内的数值哨兵，不是进程卡死。
@@ -267,53 +269,26 @@ function playBoss(
     world: World = newWorld({ unlockAllMaps: true }),
     squad: 'initial' | 'recruited' = 'recruited',
 ) {
-    const map = config.maps.find((m) => m.id === mapId)!;
-    expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
-    const boss = map.grid!.cells.find((c) => c.type === 'boss')!;
-    const KEY = 'sgcity.save.main';
-    const envelope = JSON.parse(world.storage.get(KEY)!);
-    if (squad === 'recruited') {
-        // 低起点开局四人没有专属技，无法验证「手动技是否放得出」。
-        // 数值哨兵要检查的是 Boss 打断教学，因此先把队伍换成已招募的高资质武将。
-        const recruits = config.heroes
-            .filter((h) => h.acquire === 'tavern' && (h.requiredTavernLevel ?? 1) <= 5)
-            .sort((a, b) => (b.aptitudeTier ?? 1) - (a.aptitudeTier ?? 1))
-            .slice(0, config.balance.maxFormation);
-        for (const hero of recruits) {
-            const uid = `hero:${hero.id}`;
-            envelope.state.heroes[uid] = {
-                uid, heroId: hero.id, level: map.recommendedLevel, exp: 0, promotion: 0, equipment: {}, injured: 0,
-            };
-        }
-        envelope.state.squads[0].slots = recruits.map((h) => `hero:${h.id}`);
-        envelope.state.formation = recruits.map((h) => `hero:${h.id}`);
-    }
-    const exp = envelope.state.expedition;
-    exp.pos = { x: boss.x, y: boss.y + 1 };
-    exp.visible = [`${boss.x},${boss.y + 1}`, `${boss.x},${boss.y}`];
-    exp.rations = 60;
-    world.storage.set(KEY, JSON.stringify(envelope));
-    world.session = reopen(world);
-    const move = expectOk(world.session.moveTo(boss.x, boss.y), '推进到 Boss');
-    if (!move.settlementKey) throw new Error(`${mapId} 的 Boss 格不是战斗`);
-    return playBattle(world.session.nodeBattle()!, policy);
+    return playBattle(bossBattleInit(mapId, world, squad), policy);
 }
 
 /**
- * 下面两条是“已知未达标”的哨兵，用 it.fails 标记：断言现在不成立，所以测试整体是绿的；
- * 哪天数值守住了，断言开始成立，这两条反而会红，提醒把 it.fails 改回 it。
+ * 本组原来是两条「已知未达标」的 it.fails 哨兵，口径调整后都已转正为普通断言：
+ * 首图按教学战口径要求教学队伍能打得过（方案 A，已拍板），末图仍要求初始阵容全自动打不过。
+ * 「全自动也能赢」那条仍未达标，现由 sg-first-battle-seeds.test.ts 的 it.fails 哨兵登记。
  * 依据：计划 §2.1“不允许出现自动战斗永远优于手动的假选择”、§2.3 首个 Boss“教学手动打断与护盾”。
  */
 describe('集成 · 手动操作必须有意义（数值哨兵）', () => {
-    // 数值重做后，首图 Boss 已能挡住全自动阵容（12 次全败）。
-    it('初始阵容全自动打不过第一张图的 Boss', () => {
+    // 首图是教学战（2026-12-05 起）：教学队伍（默认五将）就该打得过首图 Boss，
+    // 「不操作就打不过」从首图撤掉，改由数值表门禁对第二张图起的 Boss 保留。
+    it('教学队伍（默认五将）能打过第一张图的 Boss', () => {
         const auto = playBoss('map-01', 'auto', newWorld({ unlockAllMaps: true }), 'initial');
-        expect(auto.summary.outcome, '全自动就赢了：首个 Boss 的打断教学无从谈起').not.toBe('win');
+        expect(auto.summary.outcome, '教学队伍连首图 Boss 都打不过，首关过不去').toBe('win');
     });
 
     // 初始站位修正（B11）后，首图 Boss 战已能攒够一次手动技；这条哨兵转绿。
     it('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
-        const manual = playBoss('map-01', 'manual');
+        const manual = playBoss('map-01', 'manual', newWorld({ unlockAllMaps: true }), 'initial');
         expect(manual.timeline.length, '整场 Boss 战能量都没攒够一次手动技').toBeGreaterThan(0);
     });
 
