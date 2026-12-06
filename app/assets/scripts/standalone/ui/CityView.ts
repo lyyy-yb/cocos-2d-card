@@ -1,6 +1,6 @@
 import { Color, EventTouch, Graphics, Label, Node } from 'cc';
 import { SgPage } from './page';
-import { menuBottomInset, pageInsets, pageSize } from './kit';
+import { capsuleBottomInset, capsuleRightReserve, menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, clear, iconGlyph, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
 import { assetRepo } from '../../core/AssetRepo';
 
@@ -24,7 +24,9 @@ export class CityView extends SgPage {
 
         this.result = label(stage, '', 19 * s, Palette.heal, 0, fromBottom(206));
         const insets = pageInsets();
-        this.renderTopBar(stage, s, Math.min(fromTop(84), h / 2 - Math.max(insets.top, menuBottomInset()) - 42 * s));
+        // 顶栏要让开微信胶囊（右上角那块）：资源条压到胶囊底下、真机就点不到设置。
+        // 42*s 只够躲开状态栏；胶囊比状态栏矮，得多留出半条资源条的高度。
+        this.renderTopBar(stage, s, Math.min(fromTop(84), h / 2 - Math.max(insets.top, capsuleBottomInset()) - 78 * s));
         this.renderPlaces(stage, s, fromTop, w / 750);
         this.renderOrder(stage, s, fromTop(984), 0);
         this.renderCollect(stage, s, fromTop(1170), 0);
@@ -81,7 +83,10 @@ export class CityView extends SgPage {
             labelLeft(bar, name, cellW - 42 * s, 17 * s, Palette.dim, x + 37 * s, 12 * s);
             labelLeft(bar, String(value), cellW - 42 * s, 22 * s, Palette.gold, x + 37 * s, -13 * s);
         });
-        const gear = make('btn:settings', stage, 56 * s, 56 * s, 327 * s, y);
+        // 设置键挪到胶囊左侧：胶囊右边那块是微信自己的按钮，压住就永远按不到设置。
+        const frameW = pageSize(this.root).w;
+        const gearX = Math.min(327 * s, frameW / 2 - capsuleRightReserve() - 40 * s);
+        const gear = make('btn:settings', stage, 56 * s, 56 * s, gearX, y);
         const gg = gear.addComponent(Graphics);
         gg.fillColor = new Color(30, 28, 24, 250);
         gg.roundRect(-28 * s, -28 * s, 56 * s, 56 * s, 9 * s); gg.fill();

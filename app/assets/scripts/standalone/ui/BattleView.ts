@@ -32,8 +32,12 @@ const STAND_HEIGHT = 300;
 const STAND_GROUND_Y = -20;
 /** 铭牌（名字 + 血条 + 能量条）在单位节点内的默认位置：贴卡片下沿。 */
 const PLATE_Y = -60;
-/** 敌群脚下那条地面线相对顶栏的高度：雪路中段（营栅在上、路径在中）。 */
-const ENEMY_BASE_Y = -743;
+/**
+ * 敌群脚下那条地面线：离页面中心往下多少（占页面高度的比例）。
+ *
+ * <p>地面层整页拉伸，这条线必须按比例跟着屏高走，否则换屏型人就会浮在雪路上方。
+ */
+const GROUND_LINE_RATIO = 0.045;
 
 /**
  * 战斗页（full 层）：按帧推进真实 BattleSession，手动技按钮转发指令。
@@ -218,10 +222,16 @@ export class BattleView extends UIBase {
         // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
         // 抠不出结尾数字时全返回 0，四个我方单位会叠在同一个点上（看起来只剩一个人）。
         const assets = new AssetRepo();
-        // 敌群站位：舞台坐标映射到页面坐标。新的地面层里营栅在上、雪路在中，
-        // 敌人要落在雪路上（旧公式是按老底图定在营栅前的）。
+        // 敌群站位：舞台坐标映射到页面坐标。
+        // 地面层是整页拉伸的，敌人脚下的那条地面线必须跟着画面高度走：
+        // 写死坐标在 360×800 / 412×915 上会让人浮在雪路上方或陷进地里。
+        const k = rootSize.h / 1334;
+        const groundLine = -rootSize.h * GROUND_LINE_RATIO;
         const enemyStage = stageEnemies(init.enemies, this.battleKind)
-            .map((place) => ({ ...place, y: topY + ENEMY_BASE_Y + (place.y - ENEMY_STAGE_Y) }));
+            .map((place) => ({
+                ...place,
+                y: groundLine - STAND_GROUND_Y * place.scale + (place.y - ENEMY_STAGE_Y) * k,
+            }));
         this.enemyStage = enemyStage;
         init.enemies.forEach((spec, i) => {
             const place = enemyStage[i];

@@ -70,17 +70,45 @@ export function pageSize(root: Node): { w: number; h: number } {
  * <p>sys.getSafeAreaRect() 以设计分辨率为单位（view.getVisibleSize()），
  * 与 screen.windowSize 的物理像素不同；后者相减会把安全区算成整屏 inset。
  */
-export function pageInsets(): { top: number; bottom: number } {
+export function pageInsets(): { top: number; bottom: number; capsuleBottom: number } {
     try {
         const safe = sys.getSafeAreaRect();
         const visible = view.getVisibleSize();
         return {
             top: Math.max(0, visible.height - (safe.y + safe.height)),
             bottom: Math.max(0, safe.y),
+            capsuleBottom: capsuleBottomInset(),
         };
     } catch (e) {
-        return { top: 0, bottom: 0 };
+        return { top: 0, bottom: 0, capsuleBottom: capsuleBottomInset() };
     }
+}
+
+/**
+ * 微信胶囊按钮的下沿（设计单位）。
+ *
+ * <p>真机用胶囊的真实位置；浏览器里没有胶囊，就按常见机型兜底
+ * （约屏高 10%），这样浏览器看到的排布与真机一致——胶囊遮挡这类问题
+ * 只有在按真机尺寸排版时才暴露得出来。
+ */
+export function capsuleBottomInset(): number {
+    const visible = view.getVisibleSize();
+    const fallback = Math.round(visible.height * 0.1);
+    const wx = (globalThis as typeof globalThis & { wx?: {
+        getMenuButtonBoundingClientRect?: () => { bottom: number };
+        getWindowInfo?: () => { windowHeight: number };
+        getSystemInfoSync?: () => { windowHeight: number };
+    } }).wx;
+    try {
+        const bottom = wx?.getMenuButtonBoundingClientRect?.().bottom ?? 0;
+        const height = wx?.getWindowInfo?.() ?? wx?.getSystemInfoSync?.();
+        if (bottom > 0 && height && height.windowHeight >= bottom) {
+            return Math.round(bottom * visible.height / height.windowHeight);
+        }
+    } catch {
+        // 非微信环境：走兜底。
+    }
+    return fallback;
 }
 
 // 微信胶囊给出窗口逻辑像素，游戏 HUD 使用设计坐标。

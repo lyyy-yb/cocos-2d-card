@@ -34,6 +34,8 @@ export const PAGE_TOP = CONTENT_FRAME_HALF - FIRST_ROW_GAP;
 export interface PageInsets {
     top: number;
     bottom: number;
+    /** 微信胶囊下沿（设计单位）：标题栏要让开它，否则右上角的按钮被胶囊压住。 */
+    capsuleBottom?: number;
 }
 
 /** 一页的布局结果，坐标都在页面根节点里（根节点铺满可视区，中心为 0）。 */
@@ -189,7 +191,8 @@ export function sideActionColumn(params: {
     buttonWidth: number;
     margin?: number;
 }): number {
-    const margin = params.margin ?? 16;
+    // 边距留够：胶囊是硬边界，按钮压上去就点不到了（窄屏上最容易蹭到）。
+    const margin = params.margin ?? 34;
     const rightEdge = params.contentWidth / 2 - params.capsuleReserve - margin;
     return Math.round(rightEdge - params.buttonWidth / 2);
 }
@@ -203,7 +206,8 @@ export function sideActionColumn(params: {
 export function computePageLayout(height: number, insets: PageInsets): PageLayout {
     const h = Math.max(900, height);
     // 标题栏中心距顶端：默认按参考屏；安全区更大时（长刘海屏）以安全区为准。
-    const titleCentre = Math.max(TITLE_CENTRE_FROM_TOP, insets.top + 62);
+    // 标题栏中心距屏幕顶端的距离：状态栏、微信胶囊都要躲开。
+    const titleCentre = Math.max(TITLE_CENTRE_FROM_TOP, insets.top + 62, (insets.capsuleBottom ?? 0) + 40);
     const titleY = h / 2 - titleCentre;
     const regionTop = titleY - TITLE_H / 2 - TITLE_CONTENT_GAP;
     const regionBottom = -h / 2 + BOTTOM_GAP + insets.bottom;
