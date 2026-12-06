@@ -92,6 +92,14 @@ docs/evidence/testable-v1/
 | 2026-12-06 | [UI-03_formation-tent_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-03_formation-tent_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 编队新底图：军帐内景（帐顶垂布/旗架/兵器），六职业与候选在下方，底部动作不被引导条压住 |
 | 2026-12-06 | [UI-11_recover-scene_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-11_recover-scene_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 医帐新底图：帐内药柜与悬挂草药在上，伤势与治疗名单在下 |
 | 2026-12-06 | [UI-07_battle-ground_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-ground_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 战斗：敌方卡底半透并加脚下椭圆阴影，开始有站位感（彻底画进场景仍需新立绘） |
+| 2026-12-06 | [UI-07_battle-standing_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-standing_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 战斗：去掉浅色底板、卡底压到很淡，敌方人物直接落在雪地上，脚下有阴影 |
+| 2026-12-06 | [UI-01_city_browser-480x854.png](L1-browser/2026-12-06_952c2ca_UI-01_city_browser-480x854.png) | L1 | Chrome 480×854 | UI-01 | 宽屏城池：建筑热区收紧到 88x88 后不再互相重叠（此前医帐与仓库热区咬住，点牌匾边会开出另一处建筑） |
+| 2026-12-06 | [UI-05_workshop_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-05_workshop_browser-390x844.png) | L1 | Chrome 390×844 | UI-05 | 工坊：打造/装备/强化重铸/道具四页签，彩色专属两件的「未达成」状态可读 |
+| 2026-12-06 | [UI-06_warehouse_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-06_warehouse_browser-390x844.png) | L1 | Chrome 390×844 | UI-06 | 仓库：分类页签与容量行可读，页签不再出屏 |
+| 2026-12-06 | [UI-06_manor_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-06_manor_browser-390x844.png) | L1 | Chrome 390×844 | UI-06 | 庄园：工人分配与产出预览可读，长数字串已折行 |
+| 2026-12-06 | [UI-10_tower_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-10_tower_browser-390x844.png) | L1 | Chrome 390×844 | UI-10 | 试炼塔：层列表与「从第 1 层继续 / 扫荡 / 连续扫荡」入口齐全 |
+| 2026-12-06 | [UI-12_quests_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-12_quests_browser-390x844.png) | L1 | Chrome 390×844 | UI-12 | 任务与图鉴：已领/未领状态可读 |
+| 2026-12-06 | [UI-13_settings_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-13_settings_browser-390x844.png) | L1 | Chrome 390×844 | UI-13 | 设置：存档摘要、引导进度与开关区可读 |
 | 2026-12-06 | [2026-12-06_check.txt](release-gates/2026-12-06_check.txt) | 门禁 | Node | 静态门禁 + 单测 | 六门禁全绿，422 通过 + 1 条 F04 哨兵（共 423 用例，60 个测试文件） |
 | 2026-12-06 | [2026-12-06_size.txt](release-gates/2026-12-06_size.txt) | 门禁 | Node / 微信构建产物 | R-02 | 主包 2.15MB / 启动包 2.74MB / 整包 13.09MB，通过 |
 | 2026-12-06 | [2026-12-06_release.txt](release-gates/2026-12-06_release.txt) | 门禁 | Node / 微信构建产物 | R-01 | 722 个产物文件零命中，通过 |
