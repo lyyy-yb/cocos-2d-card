@@ -3,7 +3,7 @@ import { UIBase } from '../../ui/framework/UIBase';
 import { button, iconGlyph, label, make, Palette, rect, roundRect, Radius } from '../../ui/Ui';
 import { Color } from 'cc';
 import { ScrollArea } from './scroll';
-import { computePageLayout, TITLE_H } from './layout';
+import { capsuleSafeRightInset, computePageLayout, TITLE_H } from './layout';
 import type { PageLayout } from './layout';
 
 /** 内容底：亮色素材（雪地、黄昏城）上的文字没有底就几乎读不清，压一层 75% 暗色。 */
@@ -97,6 +97,35 @@ export function menuBottomInset(): number {
     } catch {
         return 0;
     }
+}
+
+/**
+ * 微信胶囊在右侧占的宽度（设计单位）。
+ *
+ * <p>真机用胶囊的真实左边界换算；浏览器里没有 wx，按 CAPSULE_FALLBACK_RATIO 预留，
+ * 这样浏览器里的排布与真机一致（真机才不会被胶囊压住）。
+ */
+export function capsuleRightReserve(): number {
+    const design = view.getVisibleSize().width || 750;
+    const wx = (globalThis as typeof globalThis & { wx?: {
+        getMenuButtonBoundingClientRect?: () => { left: number };
+        getWindowInfo?: () => { windowWidth: number };
+        getSystemInfoSync?: () => { windowWidth: number };
+    } }).wx;
+    try {
+        const rect = wx?.getMenuButtonBoundingClientRect?.();
+        const win = wx?.getWindowInfo?.() ?? wx?.getSystemInfoSync?.();
+        if (rect && win && win.windowWidth > 0) {
+            return capsuleSafeRightInset({
+                windowWidthPx: win.windowWidth,
+                designWidth: design,
+                capsuleLeftPx: rect.left,
+            });
+        }
+    } catch {
+        // 非微信环境（浏览器预览）：走保守预留。
+    }
+    return capsuleSafeRightInset({ windowWidthPx: 0, designWidth: design });
 }
 
 export function buildFullPage(view: UIBase, title: string, onBack: () => void): FullPage {

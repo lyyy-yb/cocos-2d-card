@@ -1,6 +1,7 @@
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { menuBottomInset, pageInsets, pageSize } from './kit';
+import { bottomSheetCenterY, sideActionColumn, wrapText } from './layout';
+import { capsuleRightReserve, menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
@@ -178,8 +179,11 @@ export class ExpeditionView extends SgPage {
         }
         const deployed = state.formation.filter((uid): uid is string => uid !== null).length;
         const risk = deployed < 4 ? ` · 当前 ${deployed}/6 人，缺 ${4 - deployed} 人建议先补员` : '';
-        label(content, `出征把食物换成粮草；撤退保留已入仓奖励，未完成的战斗不结算。${risk}`,
-            21, deployed < 4 ? Palette.accent : Palette.dim, 0, y - 10);
+        // 脚注是一整段说明，单行排不下（会顶出内容框），左对齐并折行。
+        const note = `出征把食物换成粮草；撤退保留已入仓奖励，未完成的战斗不结算。${risk}`;
+        wrapText(note, 30).forEach((line, i) => {
+            labelLeft(content, line, 690, 21, deployed < 4 ? Palette.accent : Palette.dim, -345, y - 10 - i * 28);
+        });
     }
 
     /** M4 网格远征整页：紧凑 HUD + 目标 + 大格子视窗 + 底部动作。 */
@@ -230,7 +234,19 @@ export class ExpeditionView extends SgPage {
                     g.rect(-CELL / 2 - 1, -CELL / 2 - 1, CELL + 2, CELL + 2);
                     g.stroke();
                 }
-                const node = rect(viewport, CELL, CELL, cellColor(cell, state), cx, cy, `cell:${key}`);
+                // 未知格按格距铺满：按格宽铺会留下 4px 的缝，整张地图看起来像棋盘格。
+                // 雾块连成一片后，地形仍能从雾里透出来。
+                const fog = state === 'unknown';
+                const node = rect(viewport, fog ? STEP : CELL, fog ? STEP : CELL,
+                    cellColor(cell, state), cx, cy, `cell:${key}`);
+                const distance = Math.hypot(x - view.pos.x, y - view.pos.y);
+                if (state !== 'unknown' && distance < 2) {
+                    const light = make('torch-light', node, CELL, CELL);
+                    const glow = light.addComponent(Graphics);
+                    glow.fillColor = new Color(235, 163, 70, Math.round(35 * (2 - distance)));
+                    glow.rect(-CELL / 2, -CELL / 2, CELL, CELL);
+                    glow.fill();
+                }
                 if (state === 'current') {
                     const fire = make('party-torch', node, 48, 52);
                     drawPartyToken(fire, 0, 0);
@@ -396,8 +412,14 @@ export class ExpeditionView extends SgPage {
             this.cameraPos = null;
             this.render();
         }]);
+        // 整列让开微信胶囊：真机胶囊在右上角，这一列原来正好落在它下面。
+        const columnX = sideActionColumn({
+            contentWidth: pageSize(this.root).w,
+            capsuleReserve: capsuleRightReserve(),
+            buttonWidth: 120,
+        });
         actions.forEach(([text, run], i) => {
-            const control = button(content, text, 120, 48, 295, top - i * 56, run, Palette.panelLight, 19);
+            const control = button(content, text, 120, 48, columnX, top - i * 56, run, Palette.panelLight, 19);
             this.skinNode(control, 'btn-normal');
         });
     }
@@ -574,7 +596,6 @@ export class ExpeditionView extends SgPage {
         const { session, config } = this.params;
         const expedition = session.state.expedition!;
         // 悬浮面板：盖在地图下方约两行，离开后地图照常显示。
-        const sheetY = -pageSize(this.root).h / 2 + pageInsets().bottom + 143;
         const hasSheet = (this.previewTarget && this.previewResult && canAct) || (this.campOpen && canAct)
             || (pendingBattle && !this.pendingTransition) || pendingEvent;
         const eventOptionRows = pendingEvent
@@ -582,7 +603,15 @@ export class ExpeditionView extends SgPage {
             : 0;
         const sheetH = this.campOpen && canAct ? 344 : Math.max(210, 160 + eventOptionRows * 64);
         if (hasSheet) {
-            const panel = rect(content, 690, sheetH, new Color(10, 12, 18, 238), 0, sheetY + (sheetH - 210) / 2, 'bottom-sheet');
+            // 引导条在时把弹层抬到它上沿之上：引导条挂在根节点、最后画，
+            // 会压住「开始移动」这类按钮（引导条本体还吞触摸，按了没反应）。
+            const sheetCenterY = bottomSheetCenterY({
+                pageHeight: pageSize(this.root).h,
+                bottomInset: pageInsets().bottom,
+                sheetHeight: sheetH,
+                guideTopY: this.guideTopY(),
+            });
+            const panel = rect(content, 690, sheetH, new Color(10, 12, 18, 238), 0, sheetCenterY, 'bottom-sheet');
             this.skinNode(panel, 'panel-dialog');
 
             if (this.previewTarget && this.previewResult && canAct) {
@@ -791,7 +820,7 @@ function drawPartyToken(parent: Node, cx: number, cy: number): void {
 /** 六态格子配色：未知/可翻开/可见/记忆/当前/受阻。 */
 function cellColor(cell: GridCellView | undefined, state: GridCellView['state']): Color {
     if (!cell || state === 'unknown') return FOG_COLOR;
-    if (state === 'current') return new Color(167, 110, 46, 120);
+    if (state === 'current') return new Color(126, 80, 37, 92);
     if (cell.type === 'gate' && cell.gate && cell.gate.current < cell.gate.required) return Palette.accent;
     if (state === 'openable') return new Color(104, 86, 58, 62);
     if (state === 'memory') return new Color(12, 21, 24, 100);

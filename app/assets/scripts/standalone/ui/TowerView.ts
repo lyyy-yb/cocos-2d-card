@@ -156,7 +156,8 @@ export class TowerView extends SgPage {
         }, Palette.panelLight, 21);
         this.skinNode(continuous, 'btn-normal');
 
-        label(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 24, Palette.gold, -320, PAGE_TOP - 210);
+        // 用 labelLeft：居中标签放在 -320 会把文字左半截出屏（运行时体检报过这一条）。
+        labelLeft(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 300, 24, Palette.gold, -320, PAGE_TOP - 210);
         let y = PAGE_TOP - 250;
         for (const row of view.floors) {
             const text = `${String(row.floor).padStart(3, '0')} 层 · ${row.kind === 'boss' ? '首领' : row.kind === 'elite' ? '精英' : '普通'}`

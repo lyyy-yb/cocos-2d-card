@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { emptyState, equipmentCard, equipmentQualityName, slotName } from './components';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 
@@ -13,7 +13,8 @@ export class WarehouseView extends SgPage {
     protected renderContent(): void {
         const content = this.beginRender('仓库');
         const tabs: Array<[Tab, string]> = [['resource', '资源'], ['equipment', '装备'], ['blueprint', '蓝图'], ['items', '道具']];
-        let x = -330;
+        // 四个页签居中排：原来从 -330 起排，第一个页签左缘到 -408，超出 750 设计宽 33 像素（左侧被切）。
+        let x = -249;
         for (const [key, text] of tabs) {
             const btn = button(content, text, 156, 50, x, PAGE_TOP + 10, () => {
                 this.tab = key;
@@ -41,14 +42,14 @@ export class WarehouseView extends SgPage {
 
     private renderResources(parent: Node, y0: number): void {
         let y = y0;
-        label(parent, '城池库存容量（与探索携带负重是两套概念）', 23, Palette.dim, -320, y);
+        labelLeft(parent, '城池库存容量（与探索携带负重是两套概念）', 600, 23, Palette.dim, -320, y);
         y -= 50;
         for (const row of this.params.session.getWarehouseView()) {
             rect(parent, 690, 104, Palette.panel, 0, y);
-            label(parent, `${row.name}  ${row.amount}/${row.capacity}${row.overflow ? ` · 保护性超仓 +${row.overflow}` : ''}`,
-                23, row.overflow ? Palette.accent : Palette.gold, -320, y + 28);
-            label(parent, `来源：${row.source}`, 19, Palette.dim, -320, y);
-            label(parent, `用途：${row.usage}`, 19, Palette.dim, -320, y - 28);
+            labelLeft(parent, `${row.name}  ${row.amount}/${row.capacity}${row.overflow ? ` · 保护性超仓 +${row.overflow}` : ''}`,
+                600, 23, row.overflow ? Palette.accent : Palette.gold, -320, y + 28);
+            labelLeft(parent, `来源：${row.source}`, 600, 19, Palette.dim, -320, y);
+            labelLeft(parent, `用途：${row.usage}`, 600, 19, Palette.dim, -320, y - 28);
             y -= 116;
         }
     }
@@ -122,7 +123,7 @@ export class WarehouseView extends SgPage {
         let y = y0;
         for (const line of lines) {
             rect(parent, 690, 64, Palette.panel, 0, y);
-            label(parent, line, 21, Palette.text, -320, y);
+            labelLeft(parent, line, 600, 21, Palette.text, -320, y);
             y -= 72;
         }
     }

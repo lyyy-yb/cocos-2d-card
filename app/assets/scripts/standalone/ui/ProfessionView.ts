@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import type { ProfessionPageParams } from '../contract/routes';
 
 /**
@@ -32,23 +32,22 @@ export class ProfessionView extends SgPage {
 
         // 身份：等级、资质、当前职业阶段都写出来。
         rect(content, 690, 150, Palette.panelLight, 0, y);
-        label(content, detail?.name ?? this.heroUid, 34, Palette.gold, -280, y + 38);
-        label(content, `Lv.${preview.level} · 资质·${detail?.aptitudeName ?? '—'} · ${preview.professionName}`,
-            25, Palette.text, -280, y - 6);
+        labelLeft(content, detail?.name ?? this.heroUid, 640, 34, Palette.gold, -320, y + 38);
+        labelLeft(content, `Lv.${preview.level} · 资质·${detail?.aptitudeName ?? '—'} · ${preview.professionName}`, 640, 25, Palette.text, -320, y - 6);
         const rankText = ['初始职业', '一转（30 级）', '二转（60 级）', '三转（90 级）'][preview.currentRank];
         const branchName = preview.branches.find((b) => b.id === preview.currentBranchId)?.name ?? '未选分支';
-        label(content, `当前：${rankText} · ${branchName}`, 23, Palette.dim, -280, y - 44);
+        labelLeft(content, `当前：${rankText} · ${branchName}`, 640, 23, Palette.dim, -320, y - 44);
         y -= 190;
 
         if (this.notice) {
-            label(content, this.notice, 23, Palette.heal, -280, y);
+            labelLeft(content, this.notice, 640, 23, Palette.heal, -320, y);
             y -= 56;
         }
 
         // 两条分支：每条三阶，按顺序写清楚技能与费用。
         for (const branch of preview.branches) {
             const isCurrent = branch.id === preview.currentBranchId;
-            label(content, `${branch.name} 分支${isCurrent ? '（当前）' : ''}`, 27, isCurrent ? Palette.gold : Palette.text, -280, y);
+            labelLeft(content, `${branch.name} 分支${isCurrent ? '（当前）' : ''}`, 490, 27, isCurrent ? Palette.gold : Palette.text, -320, y);
             label(content, `推荐站位：${branch.slot === 'front' ? '前排' : '后排'}`, 21, Palette.dim, 250, y);
             y -= 46;
             for (const stage of branch.stages) {
@@ -59,14 +58,13 @@ export class ProfessionView extends SgPage {
                         : '未解锁';
                 const color = done ? Palette.dim : stage.reachable ? Palette.heal : Palette.text;
                 rect(content, 690, 118, Palette.panel, 0, y);
-                label(content, `${stage.rank === 1 ? '30 级' : stage.rank === 2 ? '60 级' : '90 级'} ${stage.skillName}`,
-                    25, done ? Palette.text : Palette.gold, -320, y + 34);
-                label(content, stage.desc, 20, Palette.dim, -320, y - 2);
+                labelLeft(content, `${stage.rank === 1 ? '30 级' : stage.rank === 2 ? '60 级' : '90 级'} ${stage.skillName}`, 490, 25, done ? Palette.text : Palette.gold, -320, y + 34);
+                labelLeft(content, stage.desc, 490, 20, Palette.dim, -320, y - 2);
                 const cost = `银两 ${stage.cost.silver ?? 0} · 精铁 ${stage.cost.iron ?? 0} · 精髓 ${stage.cost.essence ?? 0}`;
                 const gap = Object.keys(stage.missing).length > 0
                     ? `　还缺 ${Object.keys(stage.missing).map((k) => `${k} ${stage.missing[k]}`).join('、')}`
                     : '';
-                label(content, `${cost}${gap}`, 20, gap ? Palette.dim : Palette.text, -320, y - 36);
+                labelLeft(content, `${cost}${gap}`, 490, 20, gap ? Palette.dim : Palette.text, -320, y - 36);
                 label(content, state, 21, color, 250, y + 34);
 
                 // 行动按钮：只有「当前分支的下一阶」能点，避免玩家在别处误触。
@@ -87,12 +85,11 @@ export class ProfessionView extends SgPage {
 
         // 职业重修：保留等级、经验、资质与装备，只换分支。
         const respec = preview.respec;
-        label(content, '职业重修', 26, Palette.gold, -280, y);
+        labelLeft(content, '职业重修', 640, 26, Palette.gold, -320, y);
         y -= 46;
         rect(content, 690, 76, Palette.panel, 0, y);
         const respecCost = `银两 ${respec.cost.silver ?? 0}`;
-        label(content, respec.available ? `${respecCost} · 可重修` : `${respecCost} · ${respec.reason ?? '不可重修'}`,
-            22, respec.available ? Palette.text : Palette.dim, -320, y);
+        labelLeft(content, respec.available ? `${respecCost} · 可重修` : `${respecCost} · ${respec.reason ?? '不可重修'}`, 490, 22, respec.available ? Palette.text : Palette.dim, -320, y);
         if (respec.available) {
             const other = preview.branches.find((b) => b.id !== preview.currentBranchId);
             if (other) {

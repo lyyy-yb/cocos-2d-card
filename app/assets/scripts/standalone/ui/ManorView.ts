@@ -3,6 +3,7 @@ import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { resourceName } from './components';
+import { wrapText } from './layout';
 
 /**
  * 资源结算清单：中文名 + 数量。
@@ -78,8 +79,11 @@ export class ManorView extends SgPage {
             y -= 116;
         }
 
-        labelLeft(content, view.upgradePreview, 620, 19, Palette.dim, -320, y);
-        y -= 48;
+        // 升级预览很长（产量 + 容量清单）：折两行，别被 SHRINK 压到 6 号字。
+        wrapText(view.upgradePreview, 31).slice(0, 2).forEach((line, i) => {
+            labelLeft(content, line, 620, 19, Palette.dim, -320, y - i * 26);
+        });
+        y -= 74;
         const collect = button(content, '领取城池产出', 300, 52, -160, y, () => {
             const r = session.collectProduction();
             this.notice = r.ok ? `结算 ${r.value.elapsedSeconds} 秒，获得 ${gainText(r.value.gained)}` : `领取失败：${r.message}`;

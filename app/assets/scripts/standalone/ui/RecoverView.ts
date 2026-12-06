@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import type { HeroState } from '../domain';
 
 /**
@@ -57,8 +57,8 @@ export class RecoverView extends SgPage {
         const injured = hero.injured || 0;
         const row = rect(parent, 690, 86, injured > 0 ? Palette.panel : Palette.bg, 0, y, `hero:${hero.uid}`);
         this.skinNode(row, 'panel-main');
-        label(row, name, 28, injured > 0 ? Palette.gold : Palette.dim, -280, 14);
-        label(row, `Lv ${hero.level}`, 22, Palette.dim, -280, -20);
+        labelLeft(row, name, 245, 28, injured > 0 ? Palette.gold : Palette.dim, -320, 14);
+        labelLeft(row, `Lv ${hero.level}`, 245, 22, Palette.dim, -320, -20);
         if (injured <= 0) {
             label(row, '健康', 26, Palette.heal, 120, 0);
             return;

@@ -7,12 +7,19 @@
  * 2. 长屏（1080×2400 → 可见高约 1667）上标题栏贴着安全区下缘，不再空出 260；
  * 3. 任何屏高下首行都落在内容区上沿下方 97（页面行距口径不变）。
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import {
+    bottomSheetCenterY,
+    BOTTOM_SHEET_BOTTOM_GAP,
+    CAPSULE_FALLBACK_RATIO,
+    capsuleSafeRightInset,
     computePageLayout,
     CONTENT_FRAME_HALF,
     FIRST_ROW_GAP,
     PAGE_TOP,
+    sideActionColumn,
     TITLE_CENTRE_FROM_TOP,
     TITLE_CONTENT_GAP,
     TITLE_H,
@@ -33,6 +40,68 @@ describe('布局 · 参考屏 750×1334', () => {
     it('内容帧原点仍在页面中心下方 100（各页面 PAGE_TOP 坐标不用改）', () => {
         expect(l.regionTop - CONTENT_FRAME_HALF).toBe(-100);
         expect(l.contentBaseY).toBe(l.regionHeight / 2 - CONTENT_FRAME_HALF);
+    });
+});
+
+describe('布局 · 底部弹层与引导条（真机「开始移动」点不到」的回归防护）', () => {
+    const H = 1334;
+    const SHEET_H = 210;
+
+    it('没有引导条时，弹层位置与旧公式一致（不因为修遮挡把短屏搞坏）', () => {
+        const center = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY: null });
+        const legacy = -H / 2 + 0 + 143 + (SHEET_H - 210) / 2;
+        expect(center).toBe(legacy);
+        expect(center - SHEET_H / 2).toBe(-H / 2 + BOTTOM_SHEET_BOTTOM_GAP);
+    });
+
+    it('引导条在时，弹层底边抬到引导条上沿之上（按钮不会被压住）', () => {
+        // 引导条上沿比弹层底边高 60：弹层必须抬至少 60 才不会被压住。
+        const guideTopY = -H / 2 + BOTTOM_SHEET_BOTTOM_GAP + 60;
+        const center = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY });
+        expect(center - SHEET_H / 2).toBeGreaterThanOrEqual(guideTopY);
+    });
+
+    it('抬升量刚好够，不多抬', () => {
+        const guideTopY = -H / 2 + BOTTOM_SHEET_BOTTOM_GAP + 60;
+        const base = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY: null });
+        const lifted = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY });
+        expect(lifted - base).toBe(60);
+    });
+
+    it('引导条上沿本来就在弹层底边之下时不动弹层', () => {
+        const base = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY: null });
+        const same = bottomSheetCenterY({ pageHeight: H, bottomInset: 0, sheetHeight: SHEET_H, guideTopY: base - SHEET_H / 2 - 10 });
+        expect(same).toBe(base);
+    });
+});
+
+describe('布局 · 微信胶囊预留与探索页右上操作列', () => {
+    it('真机按胶囊真实左边界换算成设计单位', () => {
+        // 390 逻辑宽的窗口，胶囊左边界 303：右侧占 87px，750 设计宽里占 167。
+        const inset = capsuleSafeRightInset({ windowWidthPx: 390, designWidth: 750, capsuleLeftPx: 303 });
+        expect(inset).toBe(Math.round(87 * 750 / 390));
+    });
+
+    it('拿不到胶囊信息时按保守比例预留（浏览器与真机排布一致）', () => {
+        expect(capsuleSafeRightInset({ windowWidthPx: 0, designWidth: 750 }))
+            .toBe(Math.round(750 * CAPSULE_FALLBACK_RATIO));
+    });
+
+    it('右上操作列的右缘留在胶囊预留区左边（原来贴着右缘，真机上被胶囊压住）', () => {
+        const reserve = capsuleSafeRightInset({ windowWidthPx: 0, designWidth: 750 });
+        const center = sideActionColumn({ contentWidth: 750, capsuleReserve: reserve, buttonWidth: 120 });
+        expect(center + 120 / 2).toBeLessThanOrEqual(750 / 2 - reserve);
+        expect(center).toBeLessThan(295);
+    });
+});
+
+describe('布局 · 未知格的雾块连成片（探索页不再是棋盘格）', () => {
+    it('雾块按格距铺满，不用格宽', () => {
+        const src = readFileSync(
+            join(__dirname, '..', 'assets', 'scripts', 'standalone', 'ui', 'ExpeditionView.ts'),
+            'utf8',
+        );
+        expect(src).toContain('fog ? STEP : CELL');
     });
 });
 

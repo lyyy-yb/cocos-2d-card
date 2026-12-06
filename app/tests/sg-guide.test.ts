@@ -49,8 +49,10 @@ describe('引导 · 步骤表与状态', () => {
 
     it('条件不满足时不提示（试炼塔要等主线通关、超仓要等仓库满）', () => {
         const state = createGuideState();
+        // 「试炼塔已开放」挂在试炼塔页：城池页自己搭骨架，挂不出引导条（那条以前永远不显示）。
+        expect(guideStepForRoute(state, 'tower')).toBeNull();
+        expect(guideStepForRoute(state, 'tower', { mainCleared: true })?.id).toBe('tower');
         expect(guideStepForRoute(state, 'city')).toBeNull();
-        expect(guideStepForRoute(state, 'city', { mainCleared: true })?.id).toBe('tower');
         expect(guideStepForRoute(state, 'warehouse')).toBeNull();
         expect(guideStepForRoute(state, 'warehouse', { warehouseOverflow: true })?.id).toBe('warehouseFull');
         // 工坊页有两步：先「打造与套装」，走完才是「套装进度」。

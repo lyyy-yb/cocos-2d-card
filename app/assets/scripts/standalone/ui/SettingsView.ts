@@ -173,10 +173,10 @@ export class SettingsView extends SgPage {
         y -= 86;
         const progress = session.getGuideProgress();
         rect(parent, 690, 84, Palette.panel, 0, y);
-        label(parent, `引导进度 ${progress.done}/${progress.total} 步`, 24, Palette.gold, -320, y + 18);
-        label(parent, progress.pending.length > 0
-            ? `还没触发：${progress.pending.join('、')}`
-            : '全部步骤都已触发。', 20, Palette.dim, -320, y - 18);
+        labelLeft(parent, `引导进度 ${progress.done}/${progress.total} 步`, 640, 24, Palette.gold, -320, y + 18);
+        labelLeft(parent, progress.pending.length > 0
+            ? `还有 ${progress.pending.length} 步待触发`
+            : '全部步骤都已触发。', 640, 20, Palette.dim, -320, y - 18);
         y -= 110;
         const resetBtn = button(parent, '重新开始新手引导', 320, 52, 0, y, () => {
             if (!s.resettableGuide) {
@@ -201,10 +201,9 @@ export class SettingsView extends SgPage {
             : info.source === 'backup' ? '主档损坏，已从备份恢复'
                 : info.migratedFrom !== undefined ? `主档（v${info.migratedFrom} → v${session.state.saveVersion}）` : '主档';
         rect(parent, 690, 122, Palette.panel, 0, y);
-        label(parent, `存档版本 v${session.state.saveVersion} · ${source}`, FontSize.H3, Palette.text, -320, y + 36);
-        label(parent, `存档 ID ${session.state.saveId} · 武将 ${Object.keys(session.state.heroes).length} 名`,
-            FontSize.S, Palette.dim, -320, y);
-        label(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, FontSize.S, Palette.dim, -320, y - 36);
+        labelLeft(parent, `存档版本 v${session.state.saveVersion} · ${source}`, 640, FontSize.H3, Palette.text, -320, y + 36);
+        labelLeft(parent, `存档 ID ${session.state.saveId} · 武将 ${Object.keys(session.state.heroes).length} 名`, 640, FontSize.S, Palette.dim, -320, y);
+        labelLeft(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, 640, FontSize.S, Palette.dim, -320, y - 36);
         y -= 152;
 
         const saveBtn = button(parent, '手动保存', 200, 50, -220, y, () => {
@@ -384,14 +383,14 @@ export class SettingsView extends SgPage {
 
     private toggle(parent: import('./page').Node, y: number, name: string, on: boolean, onTap: () => void): void {
         rect(parent, 690, 74, Palette.panel, 0, y);
-        label(parent, name, 26, Palette.text, -280, y);
+        labelLeft(parent, name, 470, 26, Palette.text, -320, y);
         const btn = button(parent, on ? '已开启' : '已关闭', 150, 46, 240, y, onTap, on ? Palette.heal : Palette.panelLight, 22);
         this.skinNode(btn, 'btn-normal');
     }
 
     private numRow(parent: import('./page').Node, y: number, text: string, _value: number, onTap: () => void): void {
         rect(parent, 690, 74, Palette.panel, 0, y);
-        label(parent, text, 25, Palette.text, -280, y);
+        labelLeft(parent, text, 470, 25, Palette.text, -320, y);
         const btn = button(parent, '调整', 150, 46, 240, y, onTap, Palette.panelLight, 22);
         this.skinNode(btn, 'btn-normal');
     }

@@ -1,4 +1,4 @@
-import { Color, Label, Node } from 'cc';
+import { Color, Label, Node, UITransform } from 'cc';
 import { ROUTE, PageNav } from '../contract/routes';
 import type { BattlePageParams } from '../contract/routes';
 import type { DomainConfig, GameSession } from '../domain';
@@ -6,11 +6,12 @@ import { UIBase } from '../../ui/framework/UIBase';
 import type { AudioService } from '../platform/audio';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, clear, label, Palette, rect } from '../../ui/Ui';
-import { buildFullPage, FullPage } from './kit';
+import { buildFullPage, FullPage, pageSize } from './kit';
 import type { PageLayout } from './layout';
 import { Skin } from './skin';
 import { AssetRepo } from '../../core/AssetRepo';
 import { guideBanner, GUIDE_BANNER_HEIGHT } from './guide';
+import { auditNodeTree, latestAudit } from './audit';
 import type { GuideStep } from '../domain';
 import { resourceBar } from './components';
 
@@ -79,6 +80,39 @@ export abstract class SgPage extends UIBase {
         this.renderContent();
         this.applyGuide();
         this.syncScroll();
+        this.runAudit();
+    }
+
+    /**
+     * 跑一次界面体检（F-05）：文字边界、字号、可点区、重叠、安全区。
+     *
+     * <p>结果写进 {@link latestAudit} 并挂到 `globalThis.__sgAudit`——浏览器里能直接读，
+     * 真机上从设置页的体检入口看。静态门禁查不到这些（它只看源码里的声明值）。
+     */
+    private runAudit(): void {
+        // 体检是诊断工具，不能把页面拖崩：任何异常都只记录，不往上抛。
+        // （2026-12-05 的教训：一次模块级改动就让整包启动失败，诊断代码必须 fail-safe。）
+        try {
+            const size = pageSize(this.root);
+            const started = Date.now();
+            const issues = auditNodeTree(this.root, { width: size.w, height: size.h });
+            latestAudit.issues = issues;
+            latestAudit.at = Date.now();
+            latestAudit.page = this.routeName;
+            latestAudit.ms = Date.now() - started;
+            latestAudit.error = '';
+            (globalThis as unknown as { __sgAudit?: unknown }).__sgAudit = latestAudit;
+            // 同一页反复重画时只在数量变化时喊一次，避免刷屏。
+            if (issues.length > 0 && issues.length !== latestAudit.lastCount) {
+                latestAudit.lastCount = issues.length;
+                console.warn('[SgAudit]', this.routeName, issues.length, '处', JSON.stringify(issues.slice(0, 6)));
+            } else if (issues.length === 0) {
+                latestAudit.lastCount = 0;
+            }
+        } catch (e) {
+            latestAudit.error = (e as Error)?.message ?? String(e);
+            latestAudit.at = Date.now();
+        }
     }
 
     /**
@@ -123,6 +157,21 @@ export abstract class SgPage extends UIBase {
             },
         });
         this.guideNode.setPosition(0, y);
+    }
+
+    /**
+     * 引导条上沿在内容帧里的 y；没有引导条时返回 null。
+     *
+     * <p>内容里的底部弹层要避开它：引导条挂在根节点、最后画，会盖住弹层按钮
+     * （「开始移动」点不到就是这条引起的）。
+     */
+    protected guideTopY(): number | null {
+        if (!this.guideNode || !this.guideNode.isValid) {
+            return null;
+        }
+        const viewportHeight = this.page?.viewport.getComponent(UITransform)?.height ?? 0;
+        const top = (this.page?.contentTop ?? 0) - viewportHeight + GUIDE_BANNER_HEIGHT;
+        return top - this.contentOriginY;
     }
 
     /** 撤掉引导条并把内容区高度复原。 */
@@ -180,6 +229,9 @@ export abstract class SgPage extends UIBase {
         this.page.backButton.active = false;
         this.page.titleLabel.active = false;
         this.page.background.active = true;
+        // 骨架的滚动视窗一起退场：网格模式自己铺全屏层，视窗留着会盖住悬浮按钮
+        // （视窗上还有滚动用的触摸监听，按钮会被当成点视窗）。
+        this.page.viewport.active = false;
     }
 
     /** 需要标题栏时恢复（同一页面在地图选择与网格之间切换）。 */
@@ -189,6 +241,7 @@ export abstract class SgPage extends UIBase {
         this.page.titleBar.active = true;
         this.page.backButton.active = true;
         this.page.titleLabel.active = true;
+        this.page.viewport.active = true;
     }
 
     /** 本页布局（标题位置、内容区上下沿、内容帧基点）。 */

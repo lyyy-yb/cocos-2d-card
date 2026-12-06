@@ -119,8 +119,10 @@ export const GUIDE_STEPS: Record<GuideStepId, GuideStep> = {
     tower: {
         id: 'tower',
         title: '试炼塔已开放',
-        text: '主线通了之后去试炼塔：翻格找出口，塔战不耗粮草、不添持久重伤，只有首通有奖励。',
-        route: 'city',
+        text: '翻格找出口，塔战不耗粮草、不添持久重伤，只有首通有奖励。',
+        // 挂在试炼塔页而不是城池页：城池页自己搭骨架、不走 beginRender，挂不出引导条
+        // （这条以前永远不显示，见 app/tests/sg-guide-steps.test.ts 的门禁）。
+        route: 'tower',
         needs: 'mainCleared',
     },
     warehouseFull: {

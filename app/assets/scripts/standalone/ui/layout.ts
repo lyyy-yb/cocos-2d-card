@@ -109,6 +109,80 @@ export function wrapText(text: string, maxChars: number): string[] {
     return lines;
 }
 
+/** 底部弹层底边到页面底端的距离（设计单位，不含安全区）。 */
+export const BOTTOM_SHEET_BOTTOM_GAP = 38;
+
+/**
+ * 底部弹层（路径预览 / 扎营 / 事件 / 战斗）该放多高。
+ *
+ * <p>引导条挂在页面根节点、最后画，盖在内容之上：内容里的底部弹层会被它压住，
+ * 玩家点不到「开始移动」——引导条本体还会吞掉落在它上面的触摸。
+ * 所以引导条在时，弹层至少要抬到引导条上沿之上。
+ *
+ * @param pageHeight 页面可视高度（设计单位）
+ * @param bottomInset 底部安全区（设计单位）
+ * @param sheetHeight 弹层高度
+ * @param guideTopY 引导条上沿在内容帧里的 y；没有引导条时传 null
+ * @returns 弹层中心在内容帧里的 y
+ */
+export function bottomSheetCenterY(params: {
+    pageHeight: number;
+    bottomInset: number;
+    sheetHeight: number;
+    guideTopY: number | null;
+}): number {
+    const bottomY = -params.pageHeight / 2 + params.bottomInset + BOTTOM_SHEET_BOTTOM_GAP;
+    const minBottom = params.guideTopY === null ? -Infinity : params.guideTopY;
+    const lift = Math.max(0, minBottom - bottomY);
+    return bottomY + lift + params.sheetHeight / 2;
+}
+
+/**
+ * 微信胶囊在屏幕右侧占多宽（占屏宽的比例）。
+ *
+ * <p>真机上胶囊固定在右上角、宽约 87 逻辑像素；浏览器里没有胶囊，
+ * 但布局必须按真机留出同样的位置，否则浏览器截图看着没问题、真机却被胶囊压住。
+ */
+export const CAPSULE_FALLBACK_RATIO = 0.24;
+
+/**
+ * 胶囊右侧要预留的宽度（设计单位）。
+ *
+ * @param windowWidthPx 窗口逻辑宽度（真机取 getWindowInfo 的 windowWidth）
+ * @param designWidth 设计宽度（750）
+ * @param capsuleLeftPx 胶囊左边界（逻辑像素）；没有就按 CAPSULE_FALLBACK_RATIO 保守预留
+ */
+export function capsuleSafeRightInset(params: {
+    windowWidthPx: number;
+    designWidth: number;
+    capsuleLeftPx?: number;
+}): number {
+    const design = Math.max(1, params.designWidth);
+    if (params.capsuleLeftPx !== undefined && params.capsuleLeftPx > 0 && params.windowWidthPx > 0) {
+        const reservePx = Math.max(0, params.windowWidthPx - params.capsuleLeftPx);
+        return Math.round(reservePx * design / params.windowWidthPx);
+    }
+    return Math.round(design * CAPSULE_FALLBACK_RATIO);
+}
+
+/**
+ * 探索页右上操作列的按钮中心 x（内容帧坐标）。
+ *
+ * <p>这一列（全图 / 行囊 / 队伍 / 回城卷轴 / 撤退回城 / 目标）原来贴在内容帧右缘，
+ * 真机上正好落在微信胶囊下面。整列要让开胶囊预留区：
+ * 右缘不超过「帧右缘 − 胶囊预留 − 边距」。
+ */
+export function sideActionColumn(params: {
+    contentWidth: number;
+    capsuleReserve: number;
+    buttonWidth: number;
+    margin?: number;
+}): number {
+    const margin = params.margin ?? 16;
+    const rightEdge = params.contentWidth / 2 - params.capsuleReserve - margin;
+    return Math.round(rightEdge - params.buttonWidth / 2);
+}
+
 /**
  * 算一页的布局。
  *

@@ -2,6 +2,7 @@ import { Node } from 'cc';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
 import type { DomainConfig } from '../domain';
 import { resourceName, SkinFn } from './components';
+import { wrapText } from './layout';
 
 /** 建筑升级行的统一视图模型。 */
 export interface BuildingUpgradeModel {
@@ -82,9 +83,13 @@ export function buildingUpgradeRow(
     const w = opts.width ?? 690;
     const row = rect(parent, w, 96, Palette.panel, 0, opts.y, `building:${model.id}`);
     opts.skin?.(row, 'panel-main');
-    labelLeft(parent, `${model.name} Lv ${model.level}`, w - 60, 24, Palette.gold, -w / 2 + 16, opts.y + 22);
-    labelLeft(parent, model.hasNext ? model.effect : '已满级', w - 60, 19,
-        model.hasNext ? Palette.dim : Palette.heal, -w / 2 + 16, opts.y - 10);
+    labelLeft(parent, `${model.name} Lv ${model.level}`, 170, 24, Palette.gold, -w / 2 + 16, opts.y + 22);
+    // 效果摘要可能很长（产量 + 容量清单）：折两行画，别靠 SHRINK 压到 15 号字。
+    const effectLines = wrapText(model.hasNext ? model.effect : '已满级', 32);
+    effectLines.slice(0, 2).forEach((line, i) => {
+        labelLeft(parent, line, w - 60, 19, model.hasNext ? Palette.dim : Palette.heal,
+            -w / 2 + 16, opts.y - 8 - i * 26);
+    });
     if (!model.hasNext) {
         return;
     }
@@ -92,8 +97,9 @@ export function buildingUpgradeRow(
         .filter(([, v]) => v > 0)
         .map(([k, v]) => `${resourceName(k)} ${v}`)
         .join('　');
-    labelLeft(parent, costText ? `费用 · ${costText}` : '费用 · 免费', w - 60, 19, Palette.text,
-        -w / 2 + 16, opts.y - 36);
+    // 费用挪到标题那一行（名称与按钮之间的空档），给效果摘要腾出两行。
+    labelLeft(parent, costText ? `费用 · ${costText}` : '费用 · 免费', 310, 19, Palette.text,
+        -w / 2 + 200, opts.y + 22);
     const btn = button(parent, '升级', 130, 48, 250, opts.y, opts.onUpgrade, Palette.accent, 22);
     opts.skin?.(btn, 'btn-primary');
 }

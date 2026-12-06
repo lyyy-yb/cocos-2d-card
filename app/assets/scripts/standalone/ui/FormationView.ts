@@ -296,7 +296,8 @@ export class FormationView extends SgPage {
             const flags: string[] = [];
             if (injured) flags.push('重伤 ' + (hero.injured ?? 0) + ' 层');
             if (already) flags.push('已上阵');
-            labelLeft(strip, flags.join(' · '), 150, 18,
+            // 宽度给够：「重伤 1 层 · 已上阵」挤在 150 里会被 SHRINK 缩到 16 号，手机上看不清。
+            labelLeft(strip, flags.join(' · '), 185, 18,
                 injured ? Palette.hpEnemy : Palette.dim, -110, -14);
             if (already) {
                 label(strip, '在阵', 19, Palette.dim, 250, 0);
