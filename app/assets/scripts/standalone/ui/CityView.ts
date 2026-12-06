@@ -163,7 +163,10 @@ export class CityView extends SgPage {
             dg.lineWidth = 1 * s; dg.strokeColor = Palette.gold;
             dg.circle(0, 0, 8 * s); dg.stroke();
         }
-        const hit = make('building-hit', stage, 88 * s, h, x, y);
+        // 热区取 88x88 的方块而不是整块牌匾：牌匾之间在底图上只隔 70 像素，
+        // 热区按整块牌高（116）铺会互相咬住——宽屏（480 逻辑宽）上医帐与仓库的热区
+        // 直接重叠，点牌匾边会开出另一处建筑。88x88 刚好盖住名称与状态两行。
+        const hit = make('building-hit', stage, 88 * s, 88 * s, x, y);
         hit.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.params.audio.sfx('click');

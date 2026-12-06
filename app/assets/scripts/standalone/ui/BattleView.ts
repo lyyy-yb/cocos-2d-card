@@ -1037,17 +1037,17 @@ class UnitBox {
         if (place.scale !== 1) {
             this.node.setScale(place.scale, place.scale, 1);
         }
-        // 卡底半透 + 脚下椭圆阴影：敌人要像站在雪地里，而不是浮在一张深色卡片上
+        // 卡底压到很淡 + 脚下椭圆阴影：敌人要像站在雪地里，而不是浮在一张深色卡片上
         // （第四轮原稿：敌人、矛尖、脚边雪尘与远处营栅画在同一纵深里）。
-        roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 196));
+        roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 110));
         const ground = make('ground-shadow', this.node, 168, 34, 0, -82);
         const gg = ground.addComponent(Graphics);
-        gg.fillColor = new Color(8, 10, 14, 120);
+        gg.fillColor = new Color(8, 10, 14, 130);
         gg.ellipse(0, 0, 78, 15);
         gg.fill();
-        this.portrait = make('portrait-window', this.node, 154, 99, 0, 35);
+        this.portrait = make('portrait-window', this.node, 168, 124, 0, 26);
         this.portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-        rect(this.portrait, 154, 99, Palette.silkLight);
+        // 不铺浅色底板：人物要直接落在雪地上，铺了就成了「卡片里的一张图」。
         this.nameLabel = label(this.node, name, FontSize.S, Palette.gold, 0, -28);
         rect(this.node, 150, 8, Palette.bg, 0, -49);
         rect(this.node, 150, 4, Palette.bg, 0, -59);
