@@ -29,7 +29,9 @@ export class CityView extends SgPage {
         this.renderTopBar(stage, s, Math.min(fromTop(84), h / 2 - Math.max(insets.top, capsuleBottomInset()) - 78 * s));
         this.renderPlaces(stage, s, fromTop, w / 750);
         this.renderOrder(stage, s, fromTop(984), 0);
-        this.renderCollect(stage, s, fromTop(1170), 0);
+        // 领取钮上移 20 设计单位：480 宽屏上原来的下沿离底栏顶只剩 13.5px，
+        // 看着像贴在导航上；上移后与军令仍有 54 设计单位余量，不挤。
+        this.renderCollect(stage, s, fromTop(1150), 0);
         this.renderBottomNav(stage, w, s, fromBottom(52) + insets.bottom);
     }
 
@@ -89,7 +91,9 @@ export class CityView extends SgPage {
         // 资源条右端。原来它压在条的最右端，把「蓝图」那一格整个盖住了——
         // 现在挪到左端外沿，哪样都不挡。
         const frameW = pageSize(this.root).w;
-        const gearSize = 52 * s;
+        // 徽章从 52 放大到 64：原稿是「齿轮 + 设置」两行，52 塞不下 15 号字，
+        // 上一轮删了标签只剩齿轮，首次玩家认不出。放大后把标签补回，仍挂在条左端外沿。
+        const gearSize = 64 * s;
         const barLeft = -36 * s - w / 2;
         const gearX = Math.max(-frameW / 2 + gearSize / 2 + 4 * s, barLeft - gearSize / 2 + 13 * s);
         const gear = make('btn:settings', stage, gearSize, gearSize, gearX, y);
@@ -100,7 +104,8 @@ export class CityView extends SgPage {
         gg.circle(0, 0, gearSize / 2 - 1 * s); gg.stroke();
         gg.lineWidth = 1 * s; gg.strokeColor = new Color(126, 100, 54, 255);
         gg.circle(0, 0, gearSize / 2 - 6 * s); gg.stroke();
-        iconGlyph(gear, 'settings', 0, 3 * s, 24 * s, Palette.gold);
+        iconGlyph(gear, 'settings', 0, 10 * s, 24 * s, Palette.gold);
+        label(gear, '设置', 17 * s, Palette.gold, 0, -14 * s);
         gear.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.params.audio.sfx('click');
@@ -165,7 +170,8 @@ export class CityView extends SgPage {
         title.lineHeight = 28 * s;
         if (p.status) {
             // 状态字用安静的米灰：红色只留给匾角的红点（参考图的红只有那一点）。
-            label(board, p.status, 15 * s, new Color(198, 188, 162, 235), 0, -h / 2 + 26 * s);
+            // 字号从 15 提到 17：390 屏上 15*s 只有 7.8px，眯眼才认得出；17 与门禁最小字号齐平。
+            label(board, p.status, 17 * s, new Color(210, 200, 174, 240), 0, -h / 2 + 26 * s);
         }
         if (p.dot) {
             const dot = roundRect(board, 18 * s, 18 * s, 9 * s, Palette.vermilion,
@@ -213,8 +219,9 @@ export class CityView extends SgPage {
         const g = row.addComponent(Graphics);
         // 旗幡：左侧一根旗杆系在城门横梁上，旗面右端是燕尾（参考图）。
         // 原来是一条水平绶带，两端是火焰飘带，看着不像军令。
+        // 杆长只比旗面上下各多 6s：原稿是短杆系在横梁上，过长会在牌面下方拖出一截孤零零的竖线。
         g.fillColor = new Color(96, 72, 42, 255);
-        g.rect(-w / 2 - 30 * s, -h / 2 - 34 * s, 7 * s, h + 52 * s); g.fill();
+        g.rect(-w / 2 - 30 * s, -h / 2 - 6 * s, 7 * s, h + 12 * s); g.fill();
         const tip = w / 2 + 36 * s;
         g.fillColor = new Color(108, 32, 26, 246);
         g.moveTo(-w / 2, -h / 2);
