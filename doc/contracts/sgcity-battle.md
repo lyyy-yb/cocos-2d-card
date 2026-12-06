@@ -1,7 +1,9 @@
 # 《三国模拟城池》战斗契约（sgcity-battle）
 
+> 早期切片与线性节点示例保留作兼容说明。后续变更见[接缝契约](sgcity-seams.md)，配置查 [sgcity](../../shared-config/sgcity/)，领域状态与命令签名查 [types.ts](../../app/assets/scripts/standalone/domain/types.ts)。
+
 > 版本 v1.0（2026-12-01，战斗线定稿，对应任务 sg1a-1）  
-> 上位文档：docs/三国模拟城池-微信单机版改造计划.md —— 重点 §2.1 六职业线、§2.2 十二英雄、§2.3 三张地图与 Boss、§4.3 战斗结算迁移、§4.4 Boss 挑战分、§9.1 纯逻辑必测  
+> 产品结构见[可玩性基线](../../docs/三国模拟城池-可玩性重构计划-v2.md)，当前任务见[项目入口](../../README.md)。
 > 接缝总表：doc/contracts/sgcity-seams.md —— 重点 §4 接缝一：战斗、§3 门禁  
 > 状态：已定稿，等待集成方评审。评审意见回写到文末「变更记录」。
 

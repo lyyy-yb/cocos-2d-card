@@ -1,8 +1,8 @@
 # 《三国模拟城池》接缝契约（sgcity-seams）
 
-> 版本 v0.2（2026-12-01：MiniMax 退出，战斗线与存档引擎归 Claude 战斗轨；分支表更新到第四批。v0.1 同日由集成方起草）  
+> 2026-12-06 对齐现行分支、检查命令和配置清单。文末保留各次接缝变更。
 > 适用分支 `standalone-wechat-sgcity` 及从它切出的全部任务分支  
-> 上位文档：`docs/三国模拟城池-微信单机版改造计划.md`。产品与玩法以它为准，本文只管“线与线之间怎么接”。  
+> 产品结构见[可玩性基线](../../docs/三国模拟城池-可玩性重构计划-v2.md)，当前任务见[项目入口](../../README.md)。
 > 规则：**先改文档，评审通过，再改代码**。接缝的类型文件在 `app/assets/scripts/standalone/contract/`，由集成方维护，其他线只读。
 
 ---
@@ -13,12 +13,12 @@
 
 | 目录 | 内容 | 归属 | 允许依赖 |
 |---|---|---|---|
-| `standalone/contract/` | 接缝类型与极小的纯工具：`battle.ts`、`storage.ts`、`persistence.ts`（含 `SaveSchema`） | 集成方（Claude） | 无 |
-| `standalone/domain/battle/` | 战斗核心，纯 TypeScript | 战斗线（Claude 战斗轨；2026-12-01 前为 MiniMax） | contract、domain |
-| `standalone/domain/` 其余 | 数据、经济、探索、养成、奖励、领域会话，纯 TypeScript | 内容线（WorkBuddy） | contract、domain |
+| `standalone/contract/` | 接缝类型与极小的纯工具：`battle.ts`、`storage.ts`、`persistence.ts`（含 `SaveSchema`） | 集成方 | 无 |
+| `standalone/domain/battle/` | 战斗核心，纯 TypeScript | 战斗线 | contract、domain |
+| `standalone/domain/` 其余 | 数据、经济、探索、养成、奖励、领域会话，纯 TypeScript | 内容线 | contract、domain |
 | `standalone/data/` | 配置表的类型、加载、校验，纯 TypeScript | 内容线 | contract、data |
 | `standalone/save/` | 存档引擎，纯 TypeScript | 战斗线 | contract、save |
-| `standalone/platform/` | 平台适配：存储、前后台、音频 | 客户端线（Claude） | contract、`cc` |
+| `standalone/platform/` | 平台适配：存储、前后台、音频 | 客户端线 | contract、`cc` |
 | `standalone/ui/` | 页面 | 客户端线 | contract、domain、save、data、platform、通用底层、`cc` |
 | `standalone/app/` | 编排器：读配置表、创建会话、注册路由、分发前后台 | 客户端线 | 以上全部，含 `app/` 自己 |
 | `Boot.ts` | 启动组件，场景挂点。不要改类名，不要删 `.meta` | 客户端线 | 以上全部 |
@@ -26,17 +26,15 @@
 
 - “允许依赖”由 `app/tools/check-standalone-deps.cjs` 强制。新增目录先在该脚本的 `GROUPS` 里登记，归集成方改。
 - “纯 TypeScript”的含义：不 `import 'cc'`、不读平台、不用 `Math.random` / `Date` / `performance`、不出现浮点。数值全是整数，比率用千分比（1000 = 100%）。
-- 仓库里其他目录属于已冻结的联网线，单机线不读不改：`serve/`、`protocol/`、`lab/runners/` 的旧 runner、`shared-config/` 根目录的旧表、`docs/` 下两份旧计划。
+- 仓库里其他目录属于已冻结的联网线，单机线不读不改：`serve/`、`protocol/`、`lab/runners/` 的旧 runner、`shared-config/` 根目录的旧表。
 
 ## 2. 分支与工作树
 
 | 用途 | 分支 | 工作树 |
 |---|---|---|
 | 集成分支，只由集成方提交 | `standalone-wechat-sgcity` | `E:\youxiworkspace\game-sg` |
-| 第四批 · 战斗轨（Claude） | `sg-4a-battle-mech` | `E:\youxiworkspace\game-sg-4a` |
-| 第四批 · 内容线（WorkBuddy） | `sg-4c-grid` | `E:\youxiworkspace\game-sg-4c` |
 
-第一、二、三批的任务分支已合入并删除，记录在各批的 `doc/reports/` 里。
+早期任务分支仅供追溯。当前工作树用 `git worktree list` 确认。
 
 - 任务分支只提交到本地：不推送、不合并、不改写历史。合入集成分支只由集成方做。
 - 集成分支有新提交时，在自己的工作树里执行 `git merge standalone-wechat-sgcity`。
@@ -49,14 +47,19 @@ npm ci
 npm run check
 ```
 
-`npm run check` 依次跑四项，必须全绿：
+`npm run check` 依次执行六项静态检查和单元测试。命令以 [package.json](../../app/package.json) 为准。
 
 | 门禁 | 脚本 | 管什么 |
 |---|---|---|
 | 语法 | `tools/check-ts-parse.cjs` | `assets/scripts` 下全部脚本零解析诊断。Creator 构建不查语法，一个孤立的 `}` 就会整包黑屏 |
 | 依赖方向 | `tools/check-standalone-deps.cjs` | 第 1 节的允许依赖；第三方包一律不许进 `assets/scripts`（只允许 `cc`） |
 | 类型 | `tools/check-standalone-types.cjs` | `contract`、`domain`、`save`、`data` 跑 `tsc --noEmit`，零错 |
+| UI 类型 | `tools/check-ui-types.cjs` | 表现层的类型检查 |
+| UI 文案 | `tools/check-ui-copy.cjs` | 检查内部键等禁止出现在界面中的文案 |
+| UI 布局 | `tools/check-ui-layout.cjs` | 扫描静态声明，运行时文字、热区和安全区另验 |
 | 单元测试 | `vitest run` | 测试放 `app/tests/sg-<线>-*.test.ts`，在 Node 下跑，被测模块不得 `import 'cc'` |
+
+武将素材单独用 `npm run check:role-assets` 清点。出包后另跑体积和发布检查，见[构建说明](../../docs/sgcity-发布构建.md)。
 
 三条写测试的规矩：
 
@@ -97,10 +100,7 @@ interface BattleSession {
 7. 事件、摘要、快照里的数字全是整数。
 8. 存在一批固定阵容：全自动打不过或打得很差，手动打断或护盾能过。手动不是假选择。
 
-集成评审补充（2026-12-01，待战斗线在第二批处理，清单见 `doc/reports/sg1b-6-integration.md`）：
-
-- 被拒绝的指令会作为 `rejected` 事件进入事件流并计入校验和。于是“玩家点过一次不可用的技能”的交互会话，无法用接受指令时间线 `simulate` 复现出同一校验和。建议 `rejected` 只用于界面反馈，不进校验和。
-- 用真表 + 真引擎跑无头机器人时发现：初始阵容全自动就能通关全部三张图（12 场 0 败），第一张图的 Boss 战 3 秒多结束、一次手动技都放不出来。这是数值问题，归内容线；引擎本身的机制（蓄力、阶段、打断）在数据转发修好后都已生效。
+首图张角为教学战，允许全自动获胜。打断收益单独跟踪，见当前计划 F04。与后续关卡的手动策略测试分开统计。
 
 ## 5. 接缝二：领域会话
 
@@ -117,17 +117,17 @@ interface GameSession {
 type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: string; missing?: Record<string, number> };
 ```
 
-命令清单 v0（括号里是计划出处）。全部返回 `Result<T>`；失败时不改变任何状态：
+基础命令清单（后续变更见文末）。全部返回 `Result<T>`；失败时不改变任何状态：
 
 | 组 | 命令 |
 |---|---|
-| 城池 | `upgradeBuilding(buildingId)`、`collectProduction()`（§3.1） |
-| 酒馆 | `recruitHero(heroId)`（§2.2） |
-| 编队 | `setFormation(slots)`、`autoFormation()`、`equipItem(heroUid, itemUid)`、`unequipItem(heroUid, slot)`（§2.4） |
+| 城池 | `upgradeBuilding(buildingId)`、`collectProduction()` |
+| 酒馆 | `recruitHero(heroId)` |
+| 编队 | `setFormation(slots)`、`autoFormation()`、`equipItem(heroUid, itemUid)`、`unequipItem(heroUid, slot)` |
 | 探索 | `startExpedition(mapId)`、`advanceNode()`、`chooseEventOption(optionId)`、`retreat()`（§4.1、§4.2） |
 | 战斗 | `nodeBattle(): BattleInit | null`，当前节点是未结算的战斗节点时给开战输入；`settleBattle(settlementKey, summary, timeline)`，幂等 |
-| 工坊 | `forge(blueprintId)`、`enhanceEquipment(itemUid)`、`decomposeEquipment(itemUid)`（§3.1） |
-| 进阶 | `promoteHero(heroUid)`（§3.3） |
+| 工坊 | `forge(blueprintId)`、`enhanceEquipment(itemUid)`、`decomposeEquipment(itemUid)` |
+| 进阶 | `promoteHero(heroUid)` |
 | 设置 | `setSetting(key, value)`（BGM、音效开关） |
 
 - 查询不改状态：`costOf(…)` 返回成本与缺口，页面在操作前就能显示“还缺什么”。进阶条件不满足时直接禁止操作并显示缺口，不吞材料。
@@ -151,23 +151,16 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 - 唯一来源是 `shared-config/sgcity/*.json`，不写回旧联网表，不走 Excel 导表。`app/tools/sync-config.cjs` 在构建前同步进包。
 - 只有 `standalone/data/` 读表。加载函数是 `loadSgcityConfig(tables)`，`tables` 由外部注入（页面线提供从资源包读表的实现），所以 `data/` 保持纯 TypeScript。
 - 校验器是 `validateSgcityConfig`。表间引用必须完整（英雄的职业、地图的 Boss、装备的来源都要指向存在的行），数值必须是非负整数，id 必须唯一。校验不过时加载直接失败，消息带表名、行 id、字段。
-- 美术资源沿用现有编号：英雄行带 `artId`，取值见计划 §2.2 的映射表。怪物与 Boss 是新增资源，编号规则由内容线在数据契约里定。
-- 文本直接写中文，不走词条 id。只做 zh-CN。
-- 表清单 v0（内容线在 `doc/contracts/sgcity-data.md` 定稿字段）：
+- 美术资源沿用现有编号：英雄行带 `artId`，取值见 [素材清单](../assets/role-asset-inventory.md)。怪物与 Boss 是新增资源，编号规则由内容线在数据契约里定。
+- 普通文本用中文。术语表与七槽规则见 CA-05。
 
-| 表 | 内容 |
+| 配置表 | 用途 |
 |---|---|
-| `class` | 6 职业：职责、默认站位、自动行为、手动技方向 |
-| `hero` | 12 英雄：职业、阵营、获取方式、基础属性与成长参数、技能、`artId` |
-| `skill` | 英雄、怪物、Boss 的技能。效果的结构按 `sgcity-battle.md` |
-| `building` | 庄园、酒馆、工坊、仓库：各级成本、产量、容量 |
-| `resource` | 银两、粮草、木材、精铁、蓝图 |
-| `map` | 3 张图：解锁条件、6 个探索节点加 1 个 Boss 的规则、推荐战力、粮草消耗、敌人组 |
-| `event` | 6 个事件模板，每张图一套文本：选项、成本、效果 |
-| `equipment` | 武器、铠甲、军印：品质、基础属性、强化成本、来源 |
-| `enemy` | 三张图用到的怪物与三名 Boss：名字、属性、技能、美术键 |
-| `progression` | 10 级、20 级两次进阶：成本、加成 |
-| `balance` | 全局常量：初始资源、生产速率、离线封顶、招募价格 |
+| `class`、`profession`、`hero`、`skill` | 初始职业、转职、180 名武将与技能 |
+| `building`、`resource`、`progression`、`balance` | 建筑、资源、进阶和全局参数 |
+| `map`、`enemy`、`event` | 八张地图、敌人组和事件 |
+| `towerConfig`、`towerFloor` | 塔规则与 1500 层配置 |
+| `equipment`、`term` | 装备与界面术语 |
 
 ## 8. 共享文件与变更流程
 
@@ -192,14 +185,13 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 | `doc/contracts/sgcity-session.md` | 领域会话：状态结构、命令语义、错误码 | 内容线 |
 | `doc/contracts/sgcity-grid.md` | 网格探索：地图结构、ExpeditionState v3、命令、可见性与移动规则、素材命名 | 内容线起草，集成方评审 |
 | `doc/contracts/sgcity-save.md` | 存档引擎：槽位、写入顺序、恢复与迁移语义 | 战斗线 |
-| `doc/reports/sg1b-6-integration.md` | 第一批集成评审：合并结果、集成方修复、两条线的独立评审发现、待修清单 | 集成方 |
 | `app/tests/sg-testkit.ts` | 集成测试夹具：真实表 + 真实引擎 + 真实存档，只换时间和存储。写跨线测试一律用它 | 集成方 |
 
 ## 10. 提交与报告
 
 - 提交信息用任务号做前缀，一次提交只做一件事：`feat(sg1a-2): 战斗核心固定步长推进`。
 - 每条 bash 命令显式 `cd` 到自己的工作树。多工作树并行时，“当前目录”不可靠。
-- 交付报告写在 `doc/reports/<分支名>.md`，包含五部分：做了什么；`npm run check` 的输出原文；未决项，每条标 owner；给其他线的须知；`git log --oneline standalone-wechat-sgcity..<分支>` 的结果。
+- 在当前阶段记录或对应证据索引中登记改动、检查结果、未决项及负责人、跨模块影响与提交号。
 - 集成方独立复跑全部门禁与测试，不采信分支自报的通过结果。
 
 

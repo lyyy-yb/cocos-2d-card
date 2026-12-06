@@ -1,8 +1,10 @@
 # 《三国模拟城池》数据契约（sgcity-data）
 
+> 早期切片与线性节点示例保留作兼容说明。后续变更见[接缝契约](sgcity-seams.md)，配置查 [sgcity](../../shared-config/sgcity/)，领域状态与命令签名查 [types.ts](../../app/assets/scripts/standalone/domain/types.ts)。
+
 > 版本：v1.2（2026-12-01，sg2c-1 补经验表终级、伏兵免费出路、推荐等级与单位能量字段的校验）  
 > 唯一数据源：`shared-config/sgcity/*.json`。旧联网配置不参与本分支运行。  
-> 语言：zh-CN；文本直接写中文，不走词条表。
+> 语言：zh-CN；文本直接写中文，通用术语见 CA-05。
 
 ## 1. 通用规则
 
@@ -17,7 +19,7 @@
 
 | 对象 | 规则 | 示例 |
 |---|---|---|
-| 英雄 | `h` + 旧角色 ID | `h10001`，`artId: "10001"` |
+| 英雄 | 旧角色用 `h` 加旧 ID，新增角色使用 `Hxxx` | `h10001`，`artId: "10001"` |
 | 敌人 | `e` + 地图序号 2 位 + 序号 2 位；Boss 序号 `90` | `e0190` 为涿郡 Boss |
 | 技能 | `skill-` + 单位 id + `-basic/-manual`；通用技用语义后缀 | `skill-h10001-manual` |
 | 装备蓝图 | `eq-` + 地图序号 + 部位缩写 | `eq-01-wp` |
@@ -49,7 +51,7 @@
 | `classId` | ref | `class.id` |
 | `acquire` | enum | `initial / tavern` |
 | `requiredTavernLevel` | int | 酒馆招募最低等级；初始英雄为 1 |
-| `recruitCost` | resources | 初始英雄为全 0；酒馆英雄固定银两价格 |
+| `recruitCost` | resources | 招募成本，初始授予不按招募价扣费 |
 | `base/growth` | stats | `hp/atk/def/spd` 非负整数；成长为每级增加值 |
 | `basicSkillId/manualSkillId` | ref | sg1c-4 后指向 `skill.id` |
 
@@ -95,7 +97,7 @@
 | `nodes[].blueprintIds` | refs | 节点完成时解锁的锻造蓝图 |
 | `nodes[].exp` | int | 战斗胜利时给予上阵英雄的经验 |
 
-第三图定稿：击败华雄（`map-02`）且工坊达到 **2 级**后解锁；第三名 Boss 为**周瑜**（`e0390`）。周瑜承担赤壁水寨的阶段转换与范围伤害教学，且不在 12 名可招募英雄名单中。
+第三图定稿：击败华雄（`map-02`）且工坊达到 **2 级**后解锁；第三名 Boss 为**周瑜**（`e0390`）。周瑜承担赤壁水寨的阶段转换与范围伤害教学。
 
 ### 2.6 `event.json`
 
@@ -120,7 +122,7 @@
 
 | 字段 | 类型 | 约束 |
 |---|---|---|
-| `slot` | enum | `weapon / armor / seal` |
+| `slot` | enum | `weapon / helmet / armor / leggings / boots / mount / trinket` |
 | `quality` | int | 1～3，要求对应等级工坊 |
 | `stats` | stats | 固定基础属性 |
 | `sourceMapId` | ref | 必须已首通该图才可锻造 |
@@ -171,11 +173,11 @@
 
 ### 2.10 `balance.json`
 
-单行全局常量：`maxFormation=4`、`maxLevel=20`、`tickRate=30`、`battleMaxTicks`、新档种子盐、离线生产上限、经验表与 Boss 分数参数。
+单行全局常量：`maxFormation=6`、`maxLevel=90`、`tickRate=30`、`battleMaxTicks`、新档种子盐、离线生产上限、经验表与 Boss 分数参数。
 
 - `offlineBaseSeconds` 与 `offlineSecondsPerWarehouseLevel` 决定单次生产结算的最大有效时长；修改系统时间回拨不产生收益。
 - `xpPerLevel` 下标 0 对应 1 级，值表示升到下一级所需经验；末级为 0。
-- `initialHeroIds` 必须全部指向 `acquire=initial` 英雄，并自动组成新档四人队。
+- `initialHeroIds` 必须全部指向 `acquire=initial` 英雄，并自动组成新档五人队。
 - `bossScoreBasePerMap`、`bossScoreRoundPenalty`、`bossScoreHpWeight`、`bossScoreAliveWeight` 仅用于本地最佳成绩，不发放高价值排名奖励。
 
 ### 2.11 `skill.json`（v1.1，sg1c-4 定稿）
@@ -202,7 +204,7 @@
 
 英雄的每个单位必须有且只有一条 `auto=basicAttack`，并由 `basicSkillId` 指向它；`manualSkillId` 必须指向 `manual=true` 且有效果的技能。敌人同理，且 `kind=boss` 的单位必须恰好有一条技能声明 `phaseTable`。战斗线约定「只有带 `interruptCharge` 的技能能打断蓄力」：当任一 Boss 配了蓄力技时，英雄手动技中必须至少有一条 `interruptCharge` 效果，否则校验失败。
 
-首发内容：12 名英雄各 1 普攻 + 1 手动技；12 名敌人按实际清单配普攻与精英技；张角 = 可打断蓄力，华雄 = 延迟点名 + 二阶段处刑，周瑜 = 二/三阶段范围蓄力，三个 Boss 均有阶段表。sg1c-1 阶段允许技能表缺省；领域会话保留编译适配点，不自行发明战斗效果结构。
+早期切片内容：12 名英雄各 1 普攻 + 1 手动技；12 名敌人按实际清单配普攻与精英技；张角 = 可打断蓄力，华雄 = 延迟点名 + 二阶段处刑，周瑜 = 二/三阶段范围蓄力，三个 Boss 均有阶段表。sg1c-1 阶段允许技能表缺省；领域会话保留编译适配点，不自行发明战斗效果结构。
 
 ## 3. 经济与恢复约束
 
