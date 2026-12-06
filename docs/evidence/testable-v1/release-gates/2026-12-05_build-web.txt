@@ -1,0 +1,2089 @@
+﻿
+> build:web
+> node tools/creator-build.cjs web-mobile
+
+[build] Creator: C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe
+[build] project: E:/youxiworkspace/game-sg/app
+[build] params : platform=web-mobile;debug=false;packages={"web-mobile":{"orientation":"portrait"}}
+已同步 14 个小配置文件到 E:\youxiworkspace\game-sg\app\assets\resources\config\sgcity，towerFloor.json 到 config 分包
+
+init **** success
+Arguments:
+  C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe: true
+  project: E:/youxiworkspace/game-sg/app
+  build: platform=web-mobile;debug=false;packages={"web-mobile":{"orientation":"portrait"}}
+  dev: false
+  home: C:\Users\叶\.CocosCreator
+ 
+[Package] metrics@1.0.0 enable
+[Package] menu@1.0.0 enable
+[Package] profile@1.0.0 enable
+[Package] project@1.0.6 enable
+[Package] messages@1.0.0 enable
+[Package] utils@1.0.0 enable
+[Package] program@1.0.4 enable
+[Package] tester@1.0.0 enable
+[Package] information@1.0.1 enable
+[Package] preferences@1.0.0 enable
+[EditorQuickCompiler]Version information looks good.
+Note, quick compiler does not get launched.
+engine:compile-builtin-engine-success (127ms)
+Load engine in C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine
+Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\native
+[Package] engine@1.0.12 enable
+[Package] programming@1.0.0 enable
+[Package] window@1.0.0 enable
+Request namespace: device-list
+[Package] device@1.0.1 enable
+[Package] ui-kit@1.0.1 enable
+[Package] asset-db@1.0.0 enable
+[Package] scene@1.0.3 enable
+[Package] server@1.0.0 enable
+[Package] preview@1.0.1 enable
+Preview import map: {
+  "imports": {
+    "cc": "cce:/internal/x/cc",
+    "cc/env": "cc/editor/populate-internal-constants",
+    "cce.env": "cc/editor/populate-internal-constants",
+    "cc/userland/macro": "./userland/macro"
+  }
+}
+[Package] animator@1.0.0 enable
+[Build] internalRegister pkg(scene) in android platform success!
+[Package] builder@1.3.9 enable
+[Build] internalRegister pkg(scene) in google-play platform success!
+[Build] internalRegister pkg(scene) in ohos platform success!
+[Build] internalRegister pkg(scene) in harmonyos-next platform success!
+[Build] internalRegister pkg(scene) in huawei-agc platform success!
+[Build] internalRegister pkg(scene) in ios platform success!
+[Build] internalRegister pkg(scene) in windows platform success!
+[Build] internalRegister pkg(scene) in mac platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in openpaas platform success!
+[Build] internalRegister pkg(scene) in gi-bytedance platform success!
+[Build] internalRegister pkg(scene) in gi-yalla platform success!
+[Build] internalRegister pkg(scene) in playable platform success!
+[Build] internalRegister pkg(scene) in alipay-mini-game platform success!
+平台 taobao-creative-app 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in taobao-mini-game platform success!
+[Build] internalRegister pkg(scene) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(scene) in oppo-mini-game platform success!
+[Build] internalRegister pkg(scene) in huawei-quick-game platform success!
+平台 migu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in honor-mini-game platform success!
+[Build] internalRegister pkg(scene) in vivo-mini-game platform success!
+平台 xiaomi-quick-game 不存在，不支持向该平台注册任何内容
+平台 baidu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in wechatgame platform success!
+平台 wechatprogram 不存在，不支持向该平台注册任何内容
+平台 link-sure 不存在，不支持向该平台注册任何内容
+平台 qtt 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in fb-instant-games platform success!
+[Build] internalRegister pkg(scene) in web-desktop platform success!
+[Build] internalRegister pkg(scene) in web-mobile platform success!
+[Build] internalRegister pkg(scene) in cocos-runtime platform success!
+[Build] internalRegister pkg(scene) in platform-example platform success!
+[Build] internalRegister pkg(scene) in online platform success!
+[Build] internalRegister pkg(scene) in xr-meta platform success!
+[Build] internalRegister pkg(scene) in xr-huaweivr platform success!
+[Build] internalRegister pkg(scene) in xr-pico platform success!
+[Build] internalRegister pkg(scene) in xr-rokid platform success!
+[Build] internalRegister pkg(scene) in xr-monado platform success!
+[Build] internalRegister pkg(scene) in xr-spaces platform success!
+[Build] internalRegister pkg(scene) in xr-seed platform success!
+[Build] internalRegister pkg(scene) in ar-android platform success!
+[Build] internalRegister pkg(scene) in ar-ios platform success!
+[Build] internalRegister pkg(scene) in xr-gsxr platform success!
+[Build] internalRegister pkg(scene) in xr-yvr platform success!
+[Build] internalRegister pkg(scene) in xr-htc platform success!
+[Build] internalRegister pkg(scene) in xr-iqiyi platform success!
+[Build] internalRegister pkg(scene) in xr-skyworth platform success!
+[Build] internalRegister pkg(scene) in xr-ffalcon platform success!
+[Build] internalRegister pkg(scene) in xr-nreal platform success!
+[Build] internalRegister pkg(scene) in xr-inmo platform success!
+[Build] internalRegister pkg(scene) in xr-lenovo platform success!
+平台 android-hmi 不存在，不支持向该平台注册任何内容
+[Build-plugin] register pkg scene: 24ms
+Builder PluginManager init: 26ms
+[Package] shortcuts@1.0.1 enable
+[Package] animation-graph@1.0.0 enable
+[Package] about@1.0.0 enable
+[Package] assets@1.0.0 enable
+[Package] console@1.0.0 enable
+[Package] crash-reporter@1.0.0 enable
+[Package] extension@3.1.4 enable
+[Package] feedback@1.0.0 enable
+[Package] hierarchy@1.0.0 enable
+[Package] inspector@1.0.0 enable
+[Package] light-probe@1.0.4 enable
+[Package] lightmap@1.0.4 enable
+[Package] node-library@1.0.1 enable
+[Package] package-asset@1.0.3 enable
+[Package] process@1.0.0 enable
+[Package] reference-image@1.0.0 enable
+[Package] reflection-probe@1.0.4 enable
+[Package] engine-extends@1.0.0 enable
+[Package] adsense-h5g-plugin@1.0.1 enable
+[Build] internalRegister pkg(adsense-h5g-plugin) in android platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in google-play platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ohos platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in harmonyos-next platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in huawei-agc platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ios platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in windows platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in mac platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in openpaas platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in gi-bytedance platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in gi-yalla platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in playable platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in alipay-mini-game platform success!
+平台 taobao-creative-app 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in taobao-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in oppo-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in huawei-quick-game platform success!
+平台 migu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in honor-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in vivo-mini-game platform success!
+平台 xiaomi-quick-game 不存在，不支持向该平台注册任何内容
+平台 baidu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in wechatgame platform success!
+平台 wechatprogram 不存在，不支持向该平台注册任何内容
+平台 link-sure 不存在，不支持向该平台注册任何内容
+平台 qtt 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in fb-instant-games platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-desktop platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-mobile platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in cocos-runtime platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in platform-example platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in online platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-meta platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-huaweivr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-pico platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-rokid platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-monado platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-spaces platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-seed platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ar-android platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ar-ios platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-gsxr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-yvr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-htc platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-iqiyi platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-skyworth platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-ffalcon platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-nreal platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-inmo platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-lenovo platform success!
+平台 android-hmi 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-desktop platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-mobile platform success!
+[Build-plugin] register pkg adsense-h5g-plugin: 3ms
+[Package] alipay-mini-game@1.0.2 enable
+[Build] internalRegister pkg(alipay-mini-game) in alipay-mini-game platform success!
+[Build-plugin] register pkg alipay-mini-game: 3ms
+[Package] android@1.0.1 enable
+[Build] internalRegister pkg(android) in android platform success!
+[Build] internalRegister pkg(android) in huawei-agc platform success!
+[Build-plugin] register pkg android: 6ms
+[Package] bytedance-mini-game@1.0.3 enable
+[Build] internalRegister pkg(bytedance-mini-game) in bytedance-mini-game platform success!
+[Build-plugin] register pkg bytedance-mini-game: 4ms
+[Package] certificate@1.0.0 enable
+[Package] channel-upload-tools@1.0.0 enable
+[Package] fb-instant-games@1.0.0 enable
+[Build] internalRegister pkg(fb-instant-games) in fb-instant-games platform success!
+[Build-plugin] register pkg fb-instant-games: 4ms
+[Package] google-play@1.0.1 enable
+[Build] internalRegister pkg(google-play) in google-play platform success!
+[Build-plugin] register pkg google-play: 3ms
+[Package] harmonyos-next@1.0.0 enable
+[Build] internalRegister pkg(harmonyos-next) in harmonyos-next platform success!
+[Build-plugin] register pkg harmonyos-next: 3ms
+[Package] honor-mini-game@1.0.0 enable
+[Build] internalRegister pkg(honor-mini-game) in honor-mini-game platform success!
+[Build-plugin] register pkg honor-mini-game: 2ms
+[Package] huawei-agc@1.0.0 enable
+[Build] internalRegister pkg(huawei-agc) in huawei-agc platform success!
+[Build-plugin] register pkg huawei-agc: 2ms
+[Package] huawei-quick-game@1.0.3 enable
+[Build] internalRegister pkg(huawei-quick-game) in huawei-quick-game platform success!
+[Build-plugin] register pkg huawei-quick-game: 3ms
+[Package] ios@1.0.1 enable
+[Build-plugin] register pkg ios: 3ms
+[Package] linux@1.0.0 enable
+平台 linux 不存在，无法添加该平台
+[Package] mac@1.0.0 enable
+[Build-plugin] register pkg mac: 4ms
+[Package] migu-mini-game@1.0.0 enable
+平台 migu-mini-game 不存在，无法添加该平台
+[Package] native@1.0.2 enable
+[Build] internalRegister pkg(native) in ios platform success!
+[Build] internalRegister pkg(native) in android platform success!
+[Build] internalRegister pkg(native) in huawei-agc platform success!
+[Build] internalRegister pkg(native) in windows platform success!
+[Build] internalRegister pkg(native) in mac platform success!
+[Build] internalRegister pkg(native) in google-play platform success!
+[Build] internalRegister pkg(native) in ohos platform success!
+[Build] internalRegister pkg(native) in harmonyos-next platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(native) in xr-huaweivr platform success!
+[Build] internalRegister pkg(native) in xr-meta platform success!
+[Build] internalRegister pkg(native) in xr-pico platform success!
+[Build] internalRegister pkg(native) in xr-rokid platform success!
+[Build] internalRegister pkg(native) in xr-monado platform success!
+[Build] internalRegister pkg(native) in ar-android platform success!
+[Build] internalRegister pkg(native) in ar-ios platform success!
+[Build] internalRegister pkg(native) in xr-spaces platform success!
+[Build] internalRegister pkg(native) in xr-seed platform success!
+[Build] internalRegister pkg(native) in xr-gsxr platform success!
+[Build] internalRegister pkg(native) in xr-yvr platform success!
+[Build] internalRegister pkg(native) in xr-htc platform success!
+[Build] internalRegister pkg(native) in xr-iqiyi platform success!
+[Build] internalRegister pkg(native) in xr-skyworth platform success!
+[Build] internalRegister pkg(native) in xr-ffalcon platform success!
+[Build] internalRegister pkg(native) in xr-nreal platform success!
+[Build] internalRegister pkg(native) in xr-inmo platform success!
+[Build] internalRegister pkg(native) in xr-lenovo platform success!
+[Build-plugin] register pkg native: 5ms
+[Package] ohos@1.0.0 enable
+[Build] internalRegister pkg(ohos) in ohos platform success!
+[Build-plugin] register pkg ohos: 2ms
+[Package] oppo-mini-game@1.0.3 enable
+[Build] internalRegister pkg(oppo-mini-game) in oppo-mini-game platform success!
+[Build-plugin] register pkg oppo-mini-game: 4ms
+[Package] runtime-dev-tools@1.0.0 enable
+[Package] taobao-mini-game@1.0.1 enable
+[Build] internalRegister pkg(taobao-mini-game) in taobao-mini-game platform success!
+[Build-plugin] register pkg taobao-mini-game: 2ms
+[Package] vivo-mini-game@1.0.3 enable
+[Build] internalRegister pkg(vivo-mini-game) in vivo-mini-game platform success!
+[Build-plugin] register pkg vivo-mini-game: 4ms
+[Package] web-desktop@1.0.1 enable
+[Build] internalRegister pkg(web-desktop) in web-desktop platform success!
+[Build-plugin] register pkg web-desktop: 3ms
+[Package] web-mobile@1.0.1 enable
+[Build] internalRegister pkg(web-mobile) in web-mobile platform success!
+[Build-plugin] register pkg web-mobile: 3ms
+[Package] wechatgame@1.0.4 enable
+[Build] internalRegister pkg(wechatgame) in wechatgame platform success!
+[Build-plugin] register pkg wechatgame: 3ms
+[Package] wechatprogram@1.0.2 enable
+平台 wechatprogram 不存在，无法添加该平台
+[Package] windows@1.0.1 enable
+[Build] internalRegister pkg(windows) in windows platform success!
+[Build-plugin] register pkg windows: 3ms
+[Package] xiaomi-quick-game@1.0.2 enable
+平台 xiaomi-quick-game 不存在，无法添加该平台
+[RB] extension loaded v0.1.17 sha256=2b29a44cdea974847be961a22b003fbf17f92c42f0a20d16cda76b9eab7a88a1 path=C:\Users\叶\.CocosCreator\builtin-extensions\3.8.8\runtime-bridge
+[Package] runtime-bridge@0.1.17 enable
+[Build] internalRegister pkg(runtime-bridge) in android platform success!
+[Build] internalRegister pkg(runtime-bridge) in google-play platform success!
+[Build] internalRegister pkg(runtime-bridge) in ohos platform success!
+[Build] internalRegister pkg(runtime-bridge) in harmonyos-next platform success!
+[Build] internalRegister pkg(runtime-bridge) in huawei-agc platform success!
+[Build] internalRegister pkg(runtime-bridge) in ios platform success!
+[Build] internalRegister pkg(runtime-bridge) in windows platform success!
+[Build] internalRegister pkg(runtime-bridge) in mac platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(runtime-bridge) in openpaas platform success!
+[Build] internalRegister pkg(runtime-bridge) in gi-bytedance platform success!
+[Build] internalRegister pkg(runtime-bridge) in gi-yalla platform success!
+[Build] internalRegister pkg(runtime-bridge) in playable platform success!
+[Build] internalRegister pkg(runtime-bridge) in alipay-mini-game platform success!
+平台 taobao-creative-app 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(runtime-bridge) in taobao-mini-game platform success!
+[Build] internalRegister pkg(runtime-bridge) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(runtime-bridge) in oppo-mini-game platform success!
+[Build] internalRegister pkg(runtime-bridge) in huawei-quick-game platform success!
+平台 migu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(runtime-bridge) in honor-mini-game platform success!
+[Build] internalRegister pkg(runtime-bridge) in vivo-mini-game platform success!
+平台 xiaomi-quick-game 不存在，不支持向该平台注册任何内容
+平台 baidu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(runtime-bridge) in wechatgame platform success!
+平台 wechatprogram 不存在，不支持向该平台注册任何内容
+平台 link-sure 不存在，不支持向该平台注册任何内容
+平台 qtt 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(runtime-bridge) in fb-instant-games platform success!
+[Build] internalRegister pkg(runtime-bridge) in web-desktop platform success!
+[Build] internalRegister pkg(runtime-bridge) in web-mobile platform success!
+[Build] internalRegister pkg(runtime-bridge) in cocos-runtime platform success!
+[Build] internalRegister pkg(runtime-bridge) in platform-example platform success!
+[Build] internalRegister pkg(runtime-bridge) in online platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-meta platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-huaweivr platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-pico platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-rokid platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-monado platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-spaces platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-seed platform success!
+[Build] internalRegister pkg(runtime-bridge) in ar-android platform success!
+[Build] internalRegister pkg(runtime-bridge) in ar-ios platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-gsxr platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-yvr platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-htc platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-iqiyi platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-skyworth platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-ffalcon platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-nreal platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-inmo platform success!
+[Build] internalRegister pkg(runtime-bridge) in xr-lenovo platform success!
+平台 android-hmi 不存在，不支持向该平台注册任何内容
+[Build-plugin] register pkg runtime-bridge: 5ms
+[builder-ui] card-page 本地服务已启动: http://127.0.0.1:50922/builder-home/
+[builder-ui][ota] {"stage":"schedule","status":"started","env":"prod","intervalMs":3600000,"id":1,"at":"2026-12-05T17:14:51.083+08:00"}
+[Package] builder-ui@1.1.64 enable
+[Package] cocos-service@3.0.9 enable
+[Build] internalRegister pkg(cocos-service) in android platform success!
+[Build] internalRegister pkg(cocos-service) in google-play platform success!
+[Build] internalRegister pkg(cocos-service) in ohos platform success!
+[Build] internalRegister pkg(cocos-service) in harmonyos-next platform success!
+[Build] internalRegister pkg(cocos-service) in huawei-agc platform success!
+[Build] internalRegister pkg(cocos-service) in ios platform success!
+[Build] internalRegister pkg(cocos-service) in windows platform success!
+[Build] internalRegister pkg(cocos-service) in mac platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(cocos-service) in openpaas platform success!
+[Build] internalRegister pkg(cocos-service) in gi-bytedance platform success!
+[Build] internalRegister pkg(cocos-service) in gi-yalla platform success!
+[Build] internalRegister pkg(cocos-service) in playable platform success!
+[Build] internalRegister pkg(cocos-service) in alipay-mini-game platform success!
+平台 taobao-creative-app 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(cocos-service) in taobao-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in oppo-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in huawei-quick-game platform success!
+平台 migu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(cocos-service) in honor-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in vivo-mini-game platform success!
+平台 xiaomi-quick-game 不存在，不支持向该平台注册任何内容
+平台 baidu-mini-game 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(cocos-service) in wechatgame platform success!
+平台 wechatprogram 不存在，不支持向该平台注册任何内容
+平台 link-sure 不存在，不支持向该平台注册任何内容
+平台 qtt 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(cocos-service) in fb-instant-games platform success!
+[Build] internalRegister pkg(cocos-service) in web-desktop platform success!
+[Build] internalRegister pkg(cocos-service) in web-mobile platform success!
+[Build] internalRegister pkg(cocos-service) in cocos-runtime platform success!
+[Build] internalRegister pkg(cocos-service) in platform-example platform success!
+[Build] internalRegister pkg(cocos-service) in online platform success!
+[Build] internalRegister pkg(cocos-service) in xr-meta platform success!
+[Build] internalRegister pkg(cocos-service) in xr-huaweivr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-pico platform success!
+[Build] internalRegister pkg(cocos-service) in xr-rokid platform success!
+[Build] internalRegister pkg(cocos-service) in xr-monado platform success!
+[Build] internalRegister pkg(cocos-service) in xr-spaces platform success!
+[Build] internalRegister pkg(cocos-service) in xr-seed platform success!
+[Build] internalRegister pkg(cocos-service) in ar-android platform success!
+[Build] internalRegister pkg(cocos-service) in ar-ios platform success!
+[Build] internalRegister pkg(cocos-service) in xr-gsxr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-yvr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-htc platform success!
+[Build] internalRegister pkg(cocos-service) in xr-iqiyi platform success!
+[Build] internalRegister pkg(cocos-service) in xr-skyworth platform success!
+[Build] internalRegister pkg(cocos-service) in xr-ffalcon platform success!
+[Build] internalRegister pkg(cocos-service) in xr-nreal platform success!
+[Build] internalRegister pkg(cocos-service) in xr-inmo platform success!
+[Build] internalRegister pkg(cocos-service) in xr-lenovo platform success!
+平台 android-hmi 不存在，不支持向该平台注册任何内容
+[Build-plugin] register pkg cocos-service: 4ms
+[Package] gi-bytedance@1.0.1 enable
+[Build] internalRegister pkg(gi-bytedance) in gi-bytedance platform success!
+[Build-plugin] register pkg gi-bytedance: 3ms
+[Package] gi-yalla@1.0.1 enable
+[Build] internalRegister pkg(gi-yalla) in gi-yalla platform success!
+[Build-plugin] register pkg gi-yalla: 3ms
+[Package] im-plugin@3.0.14 enable
+[Package] openpaas@1.0.1 enable
+[Build] internalRegister pkg(openpaas) in openpaas platform success!
+[Build-plugin] register pkg openpaas: 4ms
+[openpaas-debugger] runtime {"adapter":"electron31-chromium126","electron":"31.3.1","chromium":"126.0.6478.185","node":"20.15.1","devToolsBundle":"modern91","verification":"pending-creator-verification"}
+[Package] openpaas-debugger@0.1.6 enable
+[Package] placeholder@1.0.0 enable
+[builder-ui][ota] {"stage":"check","status":"started","env":"prod","dataEnvironment":"prod","dataVersion":"R032","reason":"data-check","id":2,"at":"2026-12-05T17:14:53.056+08:00"}
+[builder-ui][ota] {"stage":"check","status":"no-update","version":"1.0.31","durationMs":2099,"id":3,"at":"2026-12-05T17:14:53.183+08:00"}
+Start enter command build with options {"platform":"web-mobile","debug":"false","packages":"{\"web-mobile\":{\"orientation\":\"portrait\"}}"}
+node.exe : web-mobile 插件构建配置无版本号，将跳过数据迁移
+所在位置 行:1 字符: 1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (web-mobile 插件构建配置无版本号，将跳过数据迁移:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+init builder manager success
+[[Facet.reload]], before lock, count: 1
+[[Facet.reload]], after lock, count: 1
+[[Facet.reload]], before unlock, count: 1
+[[Facet.reload]], after unlock, count: 1
+trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[internal] start
+auto refresh because script compiled or scene changed
+trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[assets] start
+asset-db is ready!
+Check and complete build options {
+  platform: 'web-mobile',
+  debug: 'false',
+  packages: { 'web-mobile': { orientation: 'portrait' } },
+  outputName: 'web-mobile',
+  taskName: 'web-mobile',
+  buildMode: 'normal'
+}
+构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 "m
+erge_dep"
+start preview settings manager
+构建参数 debug ("false") 校验失败, typeof debug should be boolean but get false, 将会使用默认值 false
+2026-12-5 17:14:57 - debug: =================================== build Task (web-mobile) Start ================================
+
+2026-12-5 17:14:57 - debug: Start build task, options:
+{"platform":"web-mobile","debug":false,"packages":{"web-mobile":{"orientation":"portrait","useWebGPU":false,"embedWebDebugger":false},"adsense-h5g-plugin":{"enableAdsense":false,"enableTestAd":false}},"outputName":"web-mobile","taskName":"web-mobile","buildMode":"normal","mainBundleCompressionType":"merge_dep","name":"sanguo","server":"","engineModulesConfigKey":"defaultConfig","buildPath":"project://build","mangleProperties":false,"md5Cache":false,"skipCompressTexture":false,"sourceMaps":false,"overwriteProjectSettings":{"includeModules":{"gfx-webgl2":"on","physics":"inherit-project-setting","physics-2d":"inherit-project-setting"},"macroConfig":{"cleanupImageCache":"inherit-project-setting"}},"nativeCodeBundleMode":"both","polyfills":{"asyncFunctions":true},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":true,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"startScene":"417b1139-b32d-4f35-8662-74ec1e15096d","scenes":[{"url":"db://assets/scene/boot.scene","uuid":"417b1139-b32d-4f35-8662-74ec1e15096d"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/web-mobile2026-12-5 17-14.log"}
+
+2026-12-5 17:14:57 - debug: Build with Cocos Creator 3.8.8
+
+[[Facet.reload]], before lock, count: 2
+[[Facet.reload]], after lock, count: 2
+[[Facet.reload]], before unlock, count: 2
+[[Facet.reload]], after unlock, count: 2
+2026-12-5 17:14:57 - debug: cocos-service:(onBeforeBuild) start..., progress: 0%
+
+2026-12-5 17:14:57 - debug: // ---- build task cocos-service：onBeforeBuild ----
+
+2026-12-5 17:14:57 - debug: // ---- build task cocos-service：onBeforeBuild ---- (4ms)
+
+2026-12-5 17:14:57 - debug: cocos-service:(onBeforeBuild) in 4 ms ✓, progress: 2%
+
+2026-12-5 17:14:57 - debug: scene:(onBeforeBuild) start..., progress: 2%
+
+2026-12-5 17:14:57 - debug: // ---- build task scene：onBeforeBuild ----
+
+2026-12-5 17:14:57 - debug: // ---- build task scene：onBeforeBuild ---- (2ms)
+
+2026-12-5 17:14:57 - debug: scene:(onBeforeBuild) in 2 ms ✓, progress: 4%
+
+2026-12-5 17:14:57 - debug: runtime-bridge:(onBeforeBuild) start..., progress: 4%
+
+2026-12-5 17:14:57 - debug: // ---- build task runtime-bridge：onBeforeBuild ----
+
+2026-12-5 17:14:57 - debug: // ---- build task runtime-bridge：onBeforeBuild ---- (59ms)
+
+2026-12-5 17:14:57 - debug: runtime-bridge:(onBeforeBuild) in 59 ms ✓, progress: 5%
+
+2026-12-5 17:14:58 - debug: Start lock asset db..., progress: 5%
+
+2026-12-5 17:14:58 - log: Asset DB is paused with build!
+
+2026-12-5 17:14:58 - debug: Query all assets info in project
+
+2026-12-5 17:14:58 - debug: init custom config: keepNodeUuid: false, useCache: true
+
+Warn: [Assets] Invalid Bundle config ID in-main in bundle db://assets/resources, the bundle config will use the default
+ config {"compressionType":"merge_dep","isRemote":false,"priority":8,"name":"resources","root":"db://assets/resources",
+"dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\resources","scriptDest":"E:\\youxiworkspace\\game-
+sg\\app\\build\\web-mobile\\assets\\resources\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/audio, the bundle config will use the d
+efault config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"audio","root":"db://assets/bundles/a
+udio","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\audio","scriptDest":"E:\\youxiworkspace\\gam
+e-sg\\app\\build\\web-mobile\\assets\\audio\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/common, the bundle config will use the 
+default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"common","root":"db://assets/bundles
+/common","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\common","scriptDest":"E:\\youxiworkspace\
+\game-sg\\app\\build\\web-mobile\\assets\\common\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/config, the bundle config will use the 
+default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"config","root":"db://assets/bundles
+/config","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\config","scriptDest":"E:\\youxiworkspace\
+\game-sg\\app\\build\\web-mobile\\assets\\config\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/preload, the bundle config will use the
+ default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"preload","root":"db://assets/bundl
+es/preload","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\preload","scriptDest":"E:\\youxiworksp
+ace\\game-sg\\app\\build\\web-mobile\\assets\\preload\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/role, the bundle config will use the de
+fault config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"role","root":"db://assets/bundles/rol
+e","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\role","scriptDest":"E:\\youxiworkspace\\game-sg
+\\app\\build\\web-mobile\\assets\\role\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/skill, the bundle config will use the d
+efault config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"skill","root":"db://assets/bundles/s
+kill","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\skill","scriptDest":"E:\\youxiworkspace\\gam
+e-sg\\app\\build\\web-mobile\\assets\\skill\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/spine-demo, the bundle config will use 
+the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"spine-demo","root":"db://assets
+/bundles/spine-demo","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\spine-demo","scriptDest":"E:\
+\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\spine-demo\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/stage, the bundle config will use the d
+efault config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"stage","root":"db://assets/bundles/s
+tage","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\stage","scriptDest":"E:\\youxiworkspace\\gam
+e-sg\\app\\build\\web-mobile\\assets\\stage\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] Invalid Bundle config ID undefined in bundle db://assets/bundles/ui, the bundle config will use the defa
+ult config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"ui","root":"db://assets/bundles/ui","de
+st":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\ui","scriptDest":"E:\\youxiworkspace\\game-sg\\app\\b
+uild\\web-mobile\\assets\\ui\\index.js","md5Cache":false,"debug":false}
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\conso
+le.ccc:1:2358)
+    at BundleManager.patchProjectBundleConfig (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\bu
+ilder\dist\worker\builder\asset-handler\bundle\index.ccc:1:8982)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+bundle\index.ccc:1:6312
+    at Array.forEach (<anonymous>)
+    at BundleManager.initBundle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:6293)
+    at BuildTask.initBundleManager (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\
+worker\builder\index.ccc:1:8491)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4006)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+Warn: [Assets] 'BaseNode' is deprecated since v3.7.0, please use 'Node' instead.
+    at console.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@sentry\core\src\utils-
+hoist\instrument\console.ts:40:14)
+    at NewConsole.warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\asset-db\dist\worker\cons
+ole.ccc:1:1637)
+    at warn (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\ind
+ex.js:162864:12)
+    at warnID (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\bin\.cache\dev\editor\bundled\i
+ndex.js:163052:5)
+    at _checkObsoleteByName (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\bin\.cache\dev\ed
+itor\bundled\index.js:168465:7)
+    at __checkObsolete__ (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\bin\.cache\dev\edito
+r\bundled\index.js:168484:7)
+    at Object.execute (file:///E:/youxiworkspace/game-sg/app/temp/programming/packer-driver/targets/editor/chunks/f2/f2
+2b9c87dc28e50ee87a16f03218d2453357f269.js:66:7)
+    at doExec (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@editor\lib-programming\stati
+c\executor\systemjs-bridge\out\index.js:517:30)
+    at postOrderExec (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@editor\lib-programmin
+g\static\executor\systemjs-bridge\out\index.js:508:21)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@editor\lib-programming\static\execut
+or\systemjs-bridge\out\index.js:440:12
+    at file:///E:/youxiworkspace/game-sg/app/temp/programming/packer-driver/targets/editor/chunks/6d/cce:/internal/x/pr
+erequisite-imports:8:13
+    at Object.execute (file:///E:/youxiworkspace/game-sg/app/temp/programming/packer-driver/targets/editor/chunks/6d/cc
+e:/internal/x/prerequisite-imports:4:1)
+    at Executor._importPrerequisiteModules (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\
+@editor\lib-programming\src\executor\index.ts:358:13)
+    at Executor.reload (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\node_modules\@editor\lib-programm
+ing\src\executor\index.ts:235:13)
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+script\load-script.ccc:1:2605
+    at C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\asset-handler\
+script\load-script.ccc:1:1309
+    at GlobalEnv.processQueue (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worke
+r\builder\asset-handler\script\load-script.ccc:1:1706)
+    at GlobalEnv.record (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\buil
+der\asset-handler\script\load-script.ccc:1:1477)
+    at loadScript (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder\as
+set-handler\script\load-script.ccc:1:1858)
+    at BundleManager.loadScript (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\wor
+ker\builder\asset-handler\bundle\index.ccc:1:3083)
+    at BundleManager.initAsset (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\work
+er\builder\asset-handler\bundle\index.ccc:1:4524)
+    at BuildTask.handle (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\buil
+der\tasks\data-task\asset.ccc:1:43)
+    at BuildTask.runBuildTask (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worke
+r\builder\index.ccc:1:13628)
+    at BuildTask.run (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\builder
+\index.ccc:1:4127)
+    at build (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\index.ccc:1:476
+3)
+    at Ipc.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\msg-u
+til.ccc:1:210)
+auto refresh because script compiled or scene changed
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterInit) start..., progress: 5%
+
+2026-12-5 17:14:58 - debug: // ---- build task web-mobile：onAfterInit ----
+
+2026-12-5 17:14:58 - debug: // ---- build task web-mobile：onAfterInit ---- (2ms)
+
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterInit) in 2 ms ✓, progress: 7%
+
+2026-12-5 17:14:58 - debug: cocos-service:(onAfterInit) start..., progress: 7%
+
+2026-12-5 17:14:58 - debug: // ---- build task cocos-service：onAfterInit ----
+
+2026-12-5 17:14:58 - debug: // ---- build task cocos-service：onAfterInit ---- (3ms)
+
+2026-12-5 17:14:58 - debug: cocos-service:(onAfterInit) in 3 ms ✓, progress: 9%
+
+2026-12-5 17:14:58 - debug: Skip compress image, progress: 0%
+
+2026-12-5 17:14:58 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 9%
+
+2026-12-5 17:14:58 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 0%
+
+2026-12-5 17:14:58 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ----
+
+2026-12-5 17:14:58 - debug: [adsense-h5g-plugin] remove script success
+
+2026-12-5 17:14:58 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ---- (3ms)
+
+2026-12-5 17:14:58 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 3 ms ✓, progress: 9%
+
+2026-12-5 17:14:58 - debug: adsense-h5g-plugin:(onBeforeBundleInit) in 3 ms ✓, progress: 7%
+
+2026-12-5 17:14:58 - debug: Init all bundles start..., progress: 9%
+
+2026-12-5 17:14:58 - debug: Init all bundles start..., progress: 7%
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID in-main in bundle db://assets/resources, the bundle config will use
+ the default config {"compressionType":"merge_dep","isRemote":false,"priority":8,"name":"resources","root":"db://assets
+/resources","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\resources","scriptDest":"E:\\youxiwork
+space\\game-sg\\app\\build\\web-mobile\\assets\\resources\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/audio, the bundle config wi
+ll use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"audio","root":"db://asse
+ts/bundles/audio","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\audio","scriptDest":"E:\\youxiwo
+rkspace\\game-sg\\app\\build\\web-mobile\\assets\\audio\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/common, the bundle config w
+ill use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"common","root":"db://as
+sets/bundles/common","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\common","scriptDest":"E:\\you
+xiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\common\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/config, the bundle config w
+ill use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"config","root":"db://as
+sets/bundles/config","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\config","scriptDest":"E:\\you
+xiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\config\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/preload, the bundle config 
+will use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"preload","root":"db://
+assets/bundles/preload","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\preload","scriptDest":"E:\
+\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\preload\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/role, the bundle config wil
+l use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"role","root":"db://assets
+/bundles/role","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\role","scriptDest":"E:\\youxiworksp
+ace\\game-sg\\app\\build\\web-mobile\\assets\\role\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/skill, the bundle config wi
+ll use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"skill","root":"db://asse
+ts/bundles/skill","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\skill","scriptDest":"E:\\youxiwo
+rkspace\\game-sg\\app\\build\\web-mobile\\assets\\skill\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/spine-demo, the bundle conf
+ig will use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"spine-demo","root":
+"db://assets/bundles/spine-demo","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\spine-demo","scri
+ptDest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\spine-demo\\index.js","md5Cache":false,"debug":fa
+lse}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/stage, the bundle config wi
+ll use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"stage","root":"db://asse
+ts/bundles/stage","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\stage","scriptDest":"E:\\youxiwo
+rkspace\\game-sg\\app\\build\\web-mobile\\assets\\stage\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - warn: Invalid Bundle config ID undefined in bundle db://assets/bundles/ui, the bundle config will 
+use the default config {"compressionType":"merge_dep","isRemote":false,"priority":1,"name":"ui","root":"db://assets/bun
+dles/ui","dest":"E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\assets\\ui","scriptDest":"E:\\youxiworkspace\\gam
+e-sg\\app\\build\\web-mobile\\assets\\ui\\index.js","md5Cache":false,"debug":false}
+
+2026-12-5 17:14:58 - debug: Num of bundles: 12..., progress: 9%
+
+2026-12-5 17:14:58 - debug: Num of bundles: 12..., progress: 7%
+
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterBundleInit) start..., progress: 9%
+
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterBundleInit) start..., progress: 7%
+
+2026-12-5 17:14:58 - debug: // ---- build task web-mobile：onAfterBundleInit ----
+
+2026-12-5 17:14:58 - debug: // ---- build task web-mobile：onAfterBundleInit ---- (5ms)
+
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterBundleInit) in 5 ms ✓, progress: 9%
+
+2026-12-5 17:14:58 - debug: web-mobile:(onAfterBundleInit) in 5 ms ✓, progress: 13%
+
+2026-12-5 17:14:58 - debug: 查询 Asset Bundle start, progress: 9%
+
+2026-12-5 17:14:58 - debug: // ---- build task 查询 Asset Bundle ----
+
+2026-12-5 17:14:58 - debug: Init bundle root assets start..., progress: 9%
+
+2026-12-5 17:14:58 - debug: Init bundle root assets start..., progress: 13%
+
+2026-12-5 17:14:58 - debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,c27215d8-6835-4b68-bfbb-bdeac6100c04,b5d6115f-0370-4d7c-aad3-c194cc71cf98,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
+
+2026-12-5 17:14:58 - debug:   Number of all scenes: 1
+
+2026-12-5 17:14:58 - debug:   Number of all scripts: 92
+
+2026-12-5 17:14:58 - debug:   Number of other assets: 933
+
+2026-12-5 17:14:58 - debug: Init bundle root assets success..., progress: 9%
+
+2026-12-5 17:14:58 - debug: Init bundle root assets success..., progress: 13%
+
+2026-12-5 17:14:58 - debug: reload all scripts.
+
+2026-12-5 17:14:58 - log: creating executor ...
+
+2026-12-5 17:14:58 - debug: [[Executor]] reload before lock
+
+2026-12-5 17:14:58 - debug: Set detail map pack:///resolution-detail-map.json: {}
+
+2026-12-5 17:14:58 - groupCollapsed: Invalidate all modules
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+
+2026-12-5 17:14:58 - debug: Invalidating 'pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js'
+
+2026-12-5 17:14:58 - groupEnd: Invalidate all modules
+
+2026-12-5 17:14:58 - groupCollapsed: Imports all modules
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\50\50ec684ab28702df18cf262b25c26ec6d899c3a5.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\50\50ec684ab28702df18cf262b25c26ec6d899c3a5.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b1\b18130d786bcadd1d0cb653401afdf2ede79b799.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b1\b18130d786bcadd1d0cb653401afdf2ede79b799.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e2\e2831fde95d58c09916d0f882742b7597544b8d1.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e2\e2831fde95d58c09916d0f882742b7597544b8d1.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fd\fd74c742a972dbbcd3691d204a338b19a4515b62.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fd\fd74c742a972dbbcd3691d204a338b19a4515b62.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\7d\7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\7d\7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/7d/7dd5f1b51da4ae6cb44c6f9d41d8fc719b109223.js" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Register BuiltinPipelineSettings
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/e2/e2831fde95d58c09916d0f882742b7597544b8d1.js" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/fd/fd74c742a972dbbcd3691d204a338b19a4515b62.js" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Register BuiltinPipelinePassBuilder
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/b1/b18130d786bcadd1d0cb653401afdf2ede79b799.js" loaded.
+
+2026-12-5 17:14:58 - debug: [[Executor]] Register BuiltinDepthOfFieldPass
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/50/50ec684ab28702df18cf262b25c26ec6d899c3a5.js" loaded.
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\62\621a159ce4a7bac550092546e00c97e12458f12b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\62\621a159ce4a7bac550092546e00c97e12458f12b.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: [[Executor]] Register DebugViewRuntimeControl
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/62/621a159ce4a7bac550092546e00c97e12458f12b.js" loaded.
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f2\f22b9c87dc28e50ee87a16f03218d2453357f269.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f2\f22b9c87dc28e50ee87a16f03218d2453357f269.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: [[Executor]] Module "pack:///chunks/f2/f22b9c87dc28e50ee87a16f03218d2453357f269.js" loaded.
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0b37ff2cd9a8aec8f68e0bbd58530829b2bcca2.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0b37ff2cd9a8aec8f68e0bbd58530829b2bcca2.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6a\6a33ff9669142a995ccda05439331c6d21904e70.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\6a\6a33ff9669142a995ccda05439331c6d21904e70.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b3\b331fa099b9aa277b569db5d0184f7142144d789.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b3\b331fa099b9aa277b569db5d0184f7142144d789.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\5e\5e380bfda031abec90734d18e5976e6ae879ee1b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\5e\5e380bfda031abec90734d18e5976e6ae879ee1b.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1d\1d8b861fe0d1e7f6ed4aae4fcdaf31185304bfd2.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1d\1d8b861fe0d1e7f6ed4aae4fcdaf31185304bfd2.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\30\3026215d8815b63e905c1f44b6bb91aa9f5dc1c1.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\30\3026215d8815b63e905c1f44b6bb91aa9f5dc1c1.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b2\b2bdc9d9c04ab9851d334166c7ef206a27ff0e19.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b2\b2bdc9d9c04ab9851d334166c7ef206a27ff0e19.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\2e\2e799ce2d4fb1dc97111b6404a12c79db96c5cac.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\2e\2e799ce2d4fb1dc97111b6404a12c79db96c5cac.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\20\2001e2eb3c11de4deff8cf72b30c1d9f8b659703.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\20\2001e2eb3c11de4deff8cf72b30c1d9f8b659703.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\65\6521466c52a115c63ebac0fd782565c63ce725b9.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\65\6521466c52a115c63ebac0fd782565c63ce725b9.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\29\29527cf1d23fff6114c99b35db9379f47f2b391c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\29\29527cf1d23fff6114c99b35db9379f47f2b391c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e7\e7ebdd9204b8c3ecfd87bf641234ab8d6f61ac54.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e7\e7ebdd9204b8c3ecfd87bf641234ab8d6f61ac54.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\70\70b8ba3361955577ac11a91b6aa7ae48382595fe.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\70\70b8ba3361955577ac11a91b6aa7ae48382595fe.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\83\837389626d279092cd4db842a8336d7c46e6d0d7.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\83\837389626d279092cd4db842a8336d7c46e6d0d7.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\06\06bc878140720aed6639deb67375aff4082b354c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\06\06bc878140720aed6639deb67375aff4082b354c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0c\0cc465d32821042552dd9693270122bce6291478.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0c\0cc465d32821042552dd9693270122bce6291478.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4bbbb3c0a43e360cee080f855929dca94fa7461d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4bbbb3c0a43e360cee080f855929dca94fa7461d.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c9\c979e9baa2bc0b079d74dc5f45f15c62e0bdef35.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c9\c979e9baa2bc0b079d74dc5f45f15c62e0bdef35.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f2\f285e390571cdb2395c7f03974c038e2008aa0a6.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f2\f285e390571cdb2395c7f03974c038e2008aa0a6.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\ba\baefa9508e93883bdc330d85d44d01b44077ca52.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\ba\baefa9508e93883bdc330d85d44d01b44077ca52.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\76\764ade65c356dd206ca8dddb2994d402cfcd08cb.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\76\764ade65c356dd206ca8dddb2994d402cfcd08cb.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\5e\5ed5621160baf175dccf61c381c41dfb21c74d5c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\5e\5ed5621160baf175dccf61c381c41dfb21c74d5c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b5\b5b8002d3833be2b8c1bea76d8611250d8005b1c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b5\b5b8002d3833be2b8c1bea76d8611250d8005b1c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\73\73cf054dc4d5e45c2aecbef03230ee1381ef3f7c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\73\73cf054dc4d5e45c2aecbef03230ee1381ef3f7c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\571686507d03ec327910f2caea31e9cb9cda5a01.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\571686507d03ec327910f2caea31e9cb9cda5a01.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1a\1a0581cba8f9410cf0643ad8d418918f6b6bbc2f.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1a\1a0581cba8f9410cf0643ad8d418918f6b6bbc2f.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4b34f893e0c1812d6f4d69acbae8330d3c62e5b3.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4b34f893e0c1812d6f4d69acbae8330d3c62e5b3.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\00\0055a9bfaa50f03b4d322e9327403832e4c0b627.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\00\0055a9bfaa50f03b4d322e9327403832e4c0b627.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8c\8cb3aae3b093dbc37ad57379d92df52a2e90506c.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8c\8cb3aae3b093dbc37ad57379d92df52a2e90506c.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f3\f37898abdf9f794819226a7da99621cc3e668e9e.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f3\f37898abdf9f794819226a7da99621cc3e668e9e.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\88\884263058f273e6ccb4740144d2f9c16d9ba5c8d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\88\884263058f273e6ccb4740144d2f9c16d9ba5c8d.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\18\1877d13a25ecfb2a2ba0f3d1716e14020ed5d21b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\18\1877d13a25ecfb2a2ba0f3d1716e14020ed5d21b.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\67\67c89d68f4441970868c2fc134ae8a55fc07ad83.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\67\67c89d68f4441970868c2fc134ae8a55fc07ad83.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\35\350924381e84d6cb073f110e550d0d20940039d8.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\35\350924381e84d6cb073f110e550d0d20940039d8.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\98\98ef5eb0530a8e0ba09aa58014aeea72c17c52e8.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\98\98ef5eb0530a8e0ba09aa58014aeea72c17c52e8.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\aa\aabe623bbbb425a8932c9cff92e1e00e7d416d5d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\aa\aabe623bbbb425a8932c9cff92e1e00e7d416d5d.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8a\8ac17836d854a7df563b94c355acf0abdc1cd62b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8a\8ac17836d854a7df563b94c355acf0abdc1cd62b.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fa\fa03186be3616f5d361ea5e6f0f514e762ef542d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fa\fa03186be3616f5d361ea5e6f0f514e762ef542d.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c2\c2f4492814b619369994c32c6389e2e73bda123a.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c2\c2f4492814b619369994c32c6389e2e73bda123a.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\67\67f306b1ae0fd60eca85da763706cd58a9a0a6d8.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\67\67f306b1ae0fd60eca85da763706cd58a9a0a6d8.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0d\0d4a658f37cb88704f76b42d4cd3108e03fdf132.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0d\0d4a658f37cb88704f76b42d4cd3108e03fdf132.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8b\8b24a451c9bd60ec1386028dd663a148b2ada9be.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8b\8b24a451c9bd60ec1386028dd663a148b2ada9be.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\68\68c63db7624e612186b1530d10f5d3175d454986.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\68\68c63db7624e612186b1530d10f5d3175d454986.js is not in module cache!
+
+2026-12-5 17:14:58 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\71\71a797bfa8e31e1e533e96f566634536f401ec78.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\71\71a797bfa8e31e1e533e96f566634536f401ec78.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\2d\2d57f46a00f4cf1aafa99f189e5a698ab3f203a4.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\2d\2d57f46a00f4cf1aafa99f189e5a698ab3f203a4.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\39\398c73398e6e31ce54abfb3a2f62931bcde2e2e3.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\39\398c73398e6e31ce54abfb3a2f62931bcde2e2e3.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\5747d5cafb34c7d8fe99c61298137661c23c0464.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\5747d5cafb34c7d8fe99c61298137661c23c0464.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\08\086e87d8dab7b904b1884b5c59d9addf460d6c34.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\08\086e87d8dab7b904b1884b5c59d9addf460d6c34.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\db\dbcbc4cdc7b227d9eac75139a7bd640d99e9b277.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\db\dbcbc4cdc7b227d9eac75139a7bd640d99e9b277.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\30\30ab1dc8844454a7c31d30f562fe9ff031e4580b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\30\30ab1dc8844454a7c31d30f562fe9ff031e4580b.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0a7cabba4de4f40a378d37eec4c53d2e2efc6b4.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0a7cabba4de4f40a378d37eec4c53d2e2efc6b4.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\578e93d6ee291295b918f3f56f1b8b1fea3d42b9.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\57\578e93d6ee291295b918f3f56f1b8b1fea3d42b9.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8d\8dffa1db30b2b5ea6f1cecc3b58968a3d51289c8.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\8d\8dffa1db30b2b5ea6f1cecc3b58968a3d51289c8.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\11\117d59136ec50519788b0e11f7ef72fdf3861814.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\11\117d59136ec50519788b0e11f7ef72fdf3861814.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0a\0a0b9fbd024453b05a084ebb9f2bf4d8d7559213.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\0a\0a0b9fbd024453b05a084ebb9f2bf4d8d7559213.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\35\357aad1766188638706e0b1678ce6a7ffcaf4000.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\35\357aad1766188638706e0b1678ce6a7ffcaf4000.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\92\92ff2210d04f7cae436aaac50cdc48c28d7280fc.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\92\92ff2210d04f7cae436aaac50cdc48c28d7280fc.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\89\89c364c49b4f20f2f20d95ecfc38e36e8e64226d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\89\89c364c49b4f20f2f20d95ecfc38e36e8e64226d.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\25\25c7b8d0ac72071aa232b83e9341011823e48e83.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\25\25c7b8d0ac72071aa232b83e9341011823e48e83.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4b6b29a5a0055089183ef4585805261510c63d89.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\4b\4b6b29a5a0055089183ef4585805261510c63d89.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\32\325a504d606f12434dba2c2eb6af22ed6a9c8b82.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\32\325a504d606f12434dba2c2eb6af22ed6a9c8b82.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c3\c3040be96f64c4b7ef5f33986e412c55d5b866ee.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c3\c3040be96f64c4b7ef5f33986e412c55d5b866ee.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\cc\cc6560d0791be81b885137c87a3ba412c16825a7.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\cc\cc6560d0791be81b885137c87a3ba412c16825a7.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\94\94d8c2f364e1959172ffb65d52b3a6a8ba552bb5.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\94\94d8c2f364e1959172ffb65d52b3a6a8ba552bb5.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\46\46dd4695e6d1187d584e828f4bf77cc4c62dc748.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\46\46dd4695e6d1187d584e828f4bf77cc4c62dc748.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\be\be7c8084d5bf1d9d7fcc51c4231bca469f477861.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\be\be7c8084d5bf1d9d7fcc51c4231bca469f477861.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f8\f86bcf15fd1c5d91914c67c3bcbb2cc81f2dc0e0.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f8\f86bcf15fd1c5d91914c67c3bcbb2cc81f2dc0e0.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fa\fa1083fafa69486db0dbdfc686f10850f6545fc0.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\fa\fa1083fafa69486db0dbdfc686f10850f6545fc0.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\09\0930fa74b5df7bf31dc26159eb83474c0375e6f1.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\09\0930fa74b5df7bf31dc26159eb83474c0375e6f1.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\dc\dc410194b3a58d3d4f608f3a0b998db1c1417e79.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\dc\dc410194b3a58d3d4f608f3a0b998db1c1417e79.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c9\c96bccd94a70a0d6f2f3dd520698a3b5d1ff745a.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c9\c96bccd94a70a0d6f2f3dd520698a3b5d1ff745a.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1c\1cbe9a33159a0948d86a9e9edc2161c18388b2bc.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\1c\1cbe9a33159a0948d86a9e9edc2161c18388b2bc.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b3\b3938200623e8ab6f8167d018b6151a1f53f6529.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\b3\b3938200623e8ab6f8167d018b6151a1f53f6529.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\cc\cc7175b7a9ae3608ca8d0ef226eedb74e6d038b2.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\cc\cc7175b7a9ae3608ca8d0ef226eedb74e6d038b2.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\ca\ca00da309b4365f37f17e7b767b84ca35f900c68.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\ca\ca00da309b4365f37f17e7b767b84ca35f900c68.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e2\e2ed34475168ce36d4d7ebe16da2e16a24ede9dd.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\e2\e2ed34475168ce36d4d7ebe16da2e16a24ede9dd.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/b3/b331fa099b9aa277b569db5d0184f7142144d789.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/5e/5e380bfda031abec90734d18e5976e6ae879ee1b.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/8c/8cb3aae3b093dbc37ad57379d92df52a2e90506c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/0a/0a0b9fbd024453b05a084ebb9f2bf4d8d7559213.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f3/f37898abdf9f794819226a7da99621cc3e668e9e.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/1d/1d8b861fe0d1e7f6ed4aae4fcdaf31185304bfd2.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/ca/ca00da309b4365f37f17e7b767b84ca35f900c68.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/4b/4b6b29a5a0055089183ef4585805261510c63d89.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/98/98ef5eb0530a8e0ba09aa58014aeea72c17c52e8.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/35/350924381e84d6cb073f110e550d0d20940039d8.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/39/398c73398e6e31ce54abfb3a2f62931bcde2e2e3.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/89/89c364c49b4f20f2f20d95ecfc38e36e8e64226d.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/25/25c7b8d0ac72071aa232b83e9341011823e48e83.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/67/67c89d68f4441970868c2fc134ae8a55fc07ad83.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/92/92ff2210d04f7cae436aaac50cdc48c28d7280fc.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/cc/cc7175b7a9ae3608ca8d0ef226eedb74e6d038b2.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/35/357aad1766188638706e0b1678ce6a7ffcaf4000.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/ba/baefa9508e93883bdc330d85d44d01b44077ca52.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/88/884263058f273e6ccb4740144d2f9c16d9ba5c8d.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/20/2001e2eb3c11de4deff8cf72b30c1d9f8b659703.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/18/1877d13a25ecfb2a2ba0f3d1716e14020ed5d21b.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/30/3026215d8815b63e905c1f44b6bb91aa9f5dc1c1.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/b2/b2bdc9d9c04ab9851d334166c7ef206a27ff0e19.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/65/6521466c52a115c63ebac0fd782565c63ce725b9.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/29/29527cf1d23fff6114c99b35db9379f47f2b391c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/2e/2e799ce2d4fb1dc97111b6404a12c79db96c5cac.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/70/70b8ba3361955577ac11a91b6aa7ae48382595fe.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/06/06bc878140720aed6639deb67375aff4082b354c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/e7/e7ebdd9204b8c3ecfd87bf641234ab8d6f61ac54.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/83/837389626d279092cd4db842a8336d7c46e6d0d7.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/32/325a504d606f12434dba2c2eb6af22ed6a9c8b82.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/c3/c3040be96f64c4b7ef5f33986e412c55d5b866ee.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/8a/8ac17836d854a7df563b94c355acf0abdc1cd62b.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/fa/fa03186be3616f5d361ea5e6f0f514e762ef542d.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f2/f285e390571cdb2395c7f03974c038e2008aa0a6.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/94/94d8c2f364e1959172ffb65d52b3a6a8ba552bb5.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/30/30ab1dc8844454a7c31d30f562fe9ff031e4580b.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/e2/e2ed34475168ce36d4d7ebe16da2e16a24ede9dd.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/be/be7c8084d5bf1d9d7fcc51c4231bca469f477861.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f8/f86bcf15fd1c5d91914c67c3bcbb2cc81f2dc0e0.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/46/46dd4695e6d1187d584e828f4bf77cc4c62dc748.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/db/dbcbc4cdc7b227d9eac75139a7bd640d99e9b277.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/1a/1a0581cba8f9410cf0643ad8d418918f6b6bbc2f.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/cc/cc6560d0791be81b885137c87a3ba412c16825a7.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Register PerfFrameProbe
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/57/5747d5cafb34c7d8fe99c61298137661c23c0464.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/08/086e87d8dab7b904b1884b5c59d9addf460d6c34.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/57/571686507d03ec327910f2caea31e9cb9cda5a01.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/0c/0cc465d32821042552dd9693270122bce6291478.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/aa/aabe623bbbb425a8932c9cff92e1e00e7d416d5d.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/c9/c979e9baa2bc0b079d74dc5f45f15c62e0bdef35.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/4b/4bbbb3c0a43e360cee080f855929dca94fa7461d.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/2d/2d57f46a00f4cf1aafa99f189e5a698ab3f203a4.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/73/73cf054dc4d5e45c2aecbef03230ee1381ef3f7c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/c2/c2f4492814b619369994c32c6389e2e73bda123a.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/76/764ade65c356dd206ca8dddb2994d402cfcd08cb.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/5e/5ed5621160baf175dccf61c381c41dfb21c74d5c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/8b/8b24a451c9bd60ec1386028dd663a148b2ada9be.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/0d/0d4a658f37cb88704f76b42d4cd3108e03fdf132.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/b3/b3938200623e8ab6f8167d018b6151a1f53f6529.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/c9/c96bccd94a70a0d6f2f3dd520698a3b5d1ff745a.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/1c/1cbe9a33159a0948d86a9e9edc2161c18388b2bc.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/68/68c63db7624e612186b1530d10f5d3175d454986.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/11/117d59136ec50519788b0e11f7ef72fdf3861814.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/67/67f306b1ae0fd60eca85da763706cd58a9a0a6d8.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/71/71a797bfa8e31e1e533e96f566634536f401ec78.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/b5/b5b8002d3833be2b8c1bea76d8611250d8005b1c.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/8d/8dffa1db30b2b5ea6f1cecc3b58968a3d51289c8.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/57/578e93d6ee291295b918f3f56f1b8b1fea3d42b9.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/00/0055a9bfaa50f03b4d322e9327403832e4c0b627.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/fa/fa1083fafa69486db0dbdfc686f10850f6545fc0.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/09/0930fa74b5df7bf31dc26159eb83474c0375e6f1.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/dc/dc410194b3a58d3d4f608f3a0b998db1c1417e79.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f0/f0a7cabba4de4f40a378d37eec4c53d2e2efc6b4.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/4b/4b34f893e0c1812d6f4d69acbae8330d3c62e5b3.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/6a/6a33ff9669142a995ccda05439331c6d21904e70.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Register Boot
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f0/f0b37ff2cd9a8aec8f68e0bbd58530829b2bcca2.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c5\c5f3c9b30a64103761db4df48f04edd299cecc03.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\c5\c5f3c9b30a64103761db4df48f04edd299cecc03.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/c5/c5f3c9b30a64103761db4df48f04edd299cecc03.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\10\10ee470e59132fcbbd174e234466ea983f75e06e.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\10\10ee470e59132fcbbd174e234466ea983f75e06e.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/10/10ee470e59132fcbbd174e234466ea983f75e06e.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0ce90e179bff400d2b6e47a721bb2296a40f0f1.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\f0\f0ce90e179bff400d2b6e47a721bb2296a40f0f1.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/f0/f0ce90e179bff400d2b6e47a721bb2296a40f0f1.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\63\635c93cbec8a149a9ffe4dc532af438387a15889.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\63\635c93cbec8a149a9ffe4dc532af438387a15889.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/63/635c93cbec8a149a9ffe4dc532af438387a15889.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\20\2084094fa3d65a9d9c76c7038c0b904a874d958d.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\20\2084094fa3d65a9d9c76c7038c0b904a874d958d.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/20/2084094fa3d65a9d9c76c7038c0b904a874d958d.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\41\41e6fb37474118e347ee8f5b8f0666aa7c52410b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\41\41e6fb37474118e347ee8f5b8f0666aa7c52410b.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/41/41e6fb37474118e347ee8f5b8f0666aa7c52410b.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\bb\bbe01563652dbe0d59d508271a45d5755e6e135b.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\bb\bbe01563652dbe0d59d508271a45d5755e6e135b.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/bb/bbe01563652dbe0d59d508271a45d5755e6e135b.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\79\790b5dccf3ff3bd53a5306134a77fd27fce29a1a.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\79\790b5dccf3ff3bd53a5306134a77fd27fce29a1a.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/79/790b5dccf3ff3bd53a5306134a77fd27fce29a1a.js" loaded.
+
+2026-12-5 17:14:59 - debug: E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\da\da815451f3d9e562d27e7284e88250aea4366859.js resolved to E:\youxiworkspace\game-sg\app\temp\programming\packer-driver\targets\editor\chunks\da\da815451f3d9e562d27e7284e88250aea4366859.js is not in module cache!
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/da/da815451f3d9e562d27e7284e88250aea4366859.js" loaded.
+
+2026-12-5 17:14:59 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+
+2026-12-5 17:14:59 - groupEnd: Imports all modules
+
+2026-12-5 17:14:59 - debug: [[Executor]] after unlock
+
+2026-12-5 17:14:59 - debug: Incremental keys: regeneratorRuntime,b2jsb
+
+2026-12-5 17:14:59 - debug: Init bundle share assets start..., progress: 9%
+
+2026-12-5 17:14:59 - debug: Init bundle share assets start..., progress: 13%
+
+2026-12-5 17:14:59 - debug: Init bundle share assets success..., progress: 9%
+
+2026-12-5 17:14:59 - debug: Init bundle share assets success..., progress: 13%
+
+2026-12-5 17:14:59 - debug: handle json group in bundle internal
+
+2026-12-5 17:14:59 - debug: handle json group in bundle internal success
+
+2026-12-5 17:14:59 - debug: handle json group in bundle resources
+
+2026-12-5 17:14:59 - debug: handle json group in bundle main
+
+2026-12-5 17:14:59 - debug: handle json group in bundle audio
+
+2026-12-5 17:14:59 - debug: handle json group in bundle common
+
+2026-12-5 17:14:59 - debug: handle json group in bundle config
+
+2026-12-5 17:14:59 - debug: handle json group in bundle preload
+
+2026-12-5 17:14:59 - debug: handle json group in bundle role
+
+2026-12-5 17:14:59 - debug: handle json group in bundle skill
+
+2026-12-5 17:14:59 - debug: handle json group in bundle spine-demo
+
+2026-12-5 17:14:59 - debug: handle json group in bundle stage
+
+2026-12-5 17:14:59 - debug: handle json group in bundle ui
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle internal
+
+2026-12-5 17:14:59 - debug: handle json group in bundle common success
+
+2026-12-5 17:14:59 - debug: handle json group in bundle preload success
+
+2026-12-5 17:14:59 - debug: handle json group in bundle stage success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle common
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle preload
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle stage
+
+2026-12-5 17:14:59 - debug: handle json group in bundle main success
+
+2026-12-5 17:14:59 - debug: handle json group in bundle skill success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle main
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle skill
+
+2026-12-5 17:14:59 - debug: handle json group in bundle audio success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle audio
+
+2026-12-5 17:14:59 - debug: handle json group in bundle resources success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle resources
+
+2026-12-5 17:14:59 - debug: handle json group in bundle config success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle config
+
+2026-12-5 17:14:59 - debug: handle json group in bundle ui success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle ui
+
+2026-12-5 17:14:59 - debug: handle json group in bundle spine-demo success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle spine-demo
+
+2026-12-5 17:14:59 - debug: handle json group in bundle role success
+
+2026-12-5 17:14:59 - debug: init image compress task 0 in bundle role
+
+2026-12-5 17:14:59 - debug: // ---- build task 查询 Asset Bundle ---- (405ms)
+
+2026-12-5 17:14:59 - log: run build task 查询 Asset Bundle success in 405 ms√, progress: 14%
+
+2026-12-5 17:14:59 - debug: [Build Memory track]: 查询 Asset Bundle start:240.49MB, end 278.17MB, increase: 37.68MB
+
+2026-12-5 17:14:59 - debug: 查询 Asset Bundle start, progress: 14%
+
+2026-12-5 17:14:59 - debug: // ---- build task 查询 Asset Bundle ----
+
+2026-12-5 17:14:59 - debug: // ---- build task 查询 Asset Bundle ---- (4ms)
+
+2026-12-5 17:14:59 - log: run build task 查询 Asset Bundle success in 4 ms√, progress: 19%
+
+2026-12-5 17:14:59 - debug: [Build Memory track]: 查询 Asset Bundle start:278.46MB, end 278.76MB, increase: 307.61KB
+
+2026-12-5 17:14:59 - debug: 打包脚本 start, progress: 19%
+
+2026-12-5 17:14:59 - debug: // ---- build task 打包脚本 ----
+
+2026-12-5 17:14:59 - log: [buildPolyfillsCommand]enter sub process 19972, 9229, see: chrome://inspect/#devices
+
+
+
+2026-12-5 17:15:02 - debug: execute-script-end with buildPolyfillsCommand 3491ms
+
+2026-12-5 17:15:02 - debug: Generate systemJs..., progress: 19%
+
+2026-12-5 17:15:05 - debug: execute-script-end with buildSystemJsCommand 2646ms
+
+2026-12-5 17:15:05 - debug: 构建项目脚本 start..., progress: 19%
+
+2026-12-5 17:15:05 - debug: 构建项目脚本 start..., progress: 13%
+
+2026-12-5 17:15:12 - log: [buildScriptCommand]Number of non-entry chunks: 12
+
+
+
+2026-12-5 17:15:12 - debug: execute-script-end with buildScriptCommand 7392ms
+
+2026-12-5 17:15:12 - debug: Copy externalScripts success!
+
+2026-12-5 17:15:12 - debug: 构建项目脚本 in (7443 ms) √, progress: 19%
+
+2026-12-5 17:15:12 - debug: 构建项目脚本 in (7443 ms) √, progress: 13%
+
+2026-12-5 17:15:12 - debug: 构建引擎脚本 start..., progress: 19%
+
+2026-12-5 17:15:12 - debug: mangleProperties is enabled, found engine-mangle-config.json, use it
+
+2026-12-5 17:15:12 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script
+    at ChildProcess.<anonymous> (C:\ProgramData\cocos\editors\Creator\3.8.8\resources\app.asar\builtin\builder\dist\worker\worker-pools\sub-process-manager.ccc:1:2409)
+    at ChildProcess.emit (node:events:519:28)
+    at Process.ChildProcess._handle.onexit (node:internal/child_process:294:12)
+
+
+2026-12-5 17:15:12 - debug: Use cache engine: {link(C:\Users\叶\AppData\Local\Temp\CocosCreator\3.8.8\builder\engine\1e0beca7192eee966c0c535a959881df)}
+
+2026-12-5 17:15:12 - debug: Use cache, md5String: debug=false,
+sourceMaps=false,
+includeModules=["2d",
+"affine-transform",
+"animation",
+"audio",
+"base",
+"custom-pipeline",
+"gfx-webgl",
+"gfx-webgl2",
+"graphics",
+"intersection-2d",
+"mask",
+"spine-3.8",
+"tween",
+"ui",
+"custom-pipeline-builtin-scripts"],
+engineVersion="3.8.8",
+platformType="HTML5",
+split=false,
+nativeCodeBundleMode="both",
+targets=undefined,
+entry="C:\\ProgramData\\cocos\\editors\\Creator\\3.8.8\\resources\\resources\\3d\\engine",
+noDeprecatedFeatures=undefined,
+loose=true,
+assetURLFormat="runtime-resolved",
+flags={"DEBUG":false,
+"LOAD_BULLET_MANUALLY":false,
+"LOAD_SPINE_MANUALLY":false,
+"WEBGPU":false},
+preserveType=undefined,
+wasmCompressionMode=false,
+enableNamedRegisterForSystemJSModuleFormat=undefined,
+mangleProperties=false,
+inlineEnum=true,
+
+
+
+2026-12-5 17:15:12 - debug: Use cache, options: {
+  "entry": "C:\\ProgramData\\cocos\\editors\\Creator\\3.8.8\\resources\\resources\\3d\\engine",
+  "debug": false,
+  "mangleProperties": false,
+  "inlineEnum": true,
+  "sourceMaps": false,
+  "includeModules": [
+    "2d",
+    "affine-transform",
+    "animation",
+    "audio",
+    "base",
+    "custom-pipeline",
+    "gfx-webgl",
+    "gfx-webgl2",
+    "graphics",
+    "intersection-2d",
+    "mask",
+    "spine-3.8",
+    "tween",
+    "ui",
+    "custom-pipeline-builtin-scripts"
+  ],
+  "engineVersion": "3.8.8",
+  "md5Map": [],
+  "engineName": "cocos-js",
+  "output": "E:\\youxiworkspace\\game-sg\\app\\build\\web-mobile\\cocos-js",
+  "platformType": "HTML5",
+  "useCache": true,
+  "nativeCodeBundleMode": "both",
+  "wasmCompressionMode": false,
+  "split": false,
+  "assetURLFormat": "runtime-resolved",
+  "flags": {
+    "DEBUG": false,
+    "LOAD_BULLET_MANUALLY": false,
+    "LOAD_SPINE_MANUALLY": false,
+    "WEBGPU": false
+  }
+}
+
+
+2026-12-5 17:15:12 - debug: 构建引擎脚本 in (98 ms) √, progress: 19%
+
+2026-12-5 17:15:12 - debug: Copy plugin script ..., progress: 19%
+
+2026-12-5 17:15:12 - debug: Generate import-map..., progress: 19%
+
+2026-12-5 17:15:12 - debug: // ---- build task 打包脚本 ---- (13720ms)
+
+2026-12-5 17:15:12 - log: run build task 打包脚本 success in 13 s√, progress: 24%
+
+2026-12-5 17:15:12 - debug: [Build Memory track]: 打包脚本 start:278.92MB, end 278.46MB, increase: -472.97KB
+
+2026-12-5 17:15:12 - debug: Build Assets start, progress: 24%
+
+2026-12-5 17:15:12 - debug: // ---- build task Build Assets ----
+
+2026-12-5 17:15:12 - debug: Build bundles..., progress: 24%
+
+2026-12-5 17:15:12 - debug: Pack Images start, progress: 24%
+
+2026-12-5 17:15:12 - debug: Pack Images start, progress: 13%
+
+2026-12-5 17:15:12 - debug: Number of pac assets: 1
+
+2026-12-5 17:15:12 - debug: No pack results
+
+2026-12-5 17:15:12 - debug: Compress image start..., progress: 24%
+
+2026-12-5 17:15:12 - debug: Compress image start..., progress: 13%
+
+2026-12-5 17:15:12 - group: Compress image...
+
+2026-12-5 17:15:12 - debug: sort compress task {}
+
+2026-12-5 17:15:12 - debug: Num of all image compress task 0, really: 0, configTasks: 0
+
+2026-12-5 17:15:12 - debug: No image need to compress
+
+2026-12-5 17:15:12 - groupEnd: Compress image...
+
+2026-12-5 17:15:12 - debug: Compress image success..., progress: 24%
+
+2026-12-5 17:15:12 - debug: Compress image success..., progress: 13%
+
+2026-12-5 17:15:12 - debug: Output asset in bundles start, progress: 24%
+
+2026-12-5 17:15:12 - debug: Output asset in bundles start, progress: 13%
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle internal
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle resources
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle main
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle audio
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle common
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle config
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle preload
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle role
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle skill
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle spine-demo
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle stage
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug: handle single json
+
+2026-12-5 17:15:12 - debug: Handle all json groups in bundle ui
+
+2026-12-5 17:15:12 - debug: handle json group
+
+2026-12-5 17:15:12 - debug(5): handle single json
+
+2026-12-5 17:15:13 - debug: Json group(024a9daf9) compile success，json number: 6
+
+2026-12-5 17:15:13 - debug: handle single json
+
+2026-12-5 17:15:13 - debug: Output asset in bundles success, progress: 24%
+
+2026-12-5 17:15:13 - debug: Output asset in bundles success, progress: 13%
+
+2026-12-5 17:15:13 - debug: Output asset in bundles start, progress: 24%
+
+2026-12-5 17:15:13 - debug: Output asset in bundles start, progress: 13%
+
+2026-12-5 17:15:13 - debug: compress config of bundle internal...
+
+2026-12-5 17:15:13 - debug: compress config of bundle internal success
+
+2026-12-5 17:15:13 - debug: compress config of bundle resources...
+
+2026-12-5 17:15:13 - debug: compress config of bundle resources success
+
+2026-12-5 17:15:13 - debug: compress config of bundle main...
+
+2026-12-5 17:15:13 - debug: compress config of bundle main success
+
+2026-12-5 17:15:13 - debug: compress config of bundle audio...
+
+2026-12-5 17:15:13 - debug: compress config of bundle audio success
+
+2026-12-5 17:15:13 - debug: compress config of bundle common...
+
+2026-12-5 17:15:13 - debug: compress config of bundle common success
+
+2026-12-5 17:15:13 - debug: compress config of bundle config...
+
+2026-12-5 17:15:13 - debug: compress config of bundle config success
+
+2026-12-5 17:15:13 - debug: compress config of bundle preload...
+
+2026-12-5 17:15:13 - debug: compress config of bundle preload success
+
+2026-12-5 17:15:13 - debug: compress config of bundle role...
+
+2026-12-5 17:15:13 - debug: compress config of bundle role success
+
+2026-12-5 17:15:13 - debug: compress config of bundle skill...
+
+2026-12-5 17:15:13 - debug: compress config of bundle skill success
+
+2026-12-5 17:15:13 - debug: compress config of bundle spine-demo...
+
+2026-12-5 17:15:13 - debug: compress config of bundle spine-demo success
+
+2026-12-5 17:15:13 - debug: compress config of bundle stage...
+
+2026-12-5 17:15:13 - debug: compress config of bundle stage success
+
+2026-12-5 17:15:13 - debug: compress config of bundle ui...
+
+2026-12-5 17:15:13 - debug: compress config of bundle ui success
+
+2026-12-5 17:15:13 - debug: output config of bundle internal
+
+2026-12-5 17:15:13 - debug: output config of bundle internal success
+
+2026-12-5 17:15:13 - debug: output config of bundle resources
+
+2026-12-5 17:15:13 - debug: output config of bundle resources success
+
+2026-12-5 17:15:13 - debug: output config of bundle main
+
+2026-12-5 17:15:13 - debug: output config of bundle main success
+
+2026-12-5 17:15:13 - debug: output config of bundle audio
+
+2026-12-5 17:15:13 - debug: output config of bundle audio success
+
+2026-12-5 17:15:13 - debug: output config of bundle common
+
+2026-12-5 17:15:13 - debug: output config of bundle common success
+
+2026-12-5 17:15:13 - debug: output config of bundle config
+
+2026-12-5 17:15:13 - debug: output config of bundle config success
+
+2026-12-5 17:15:13 - debug: output config of bundle preload
+
+2026-12-5 17:15:13 - debug: output config of bundle preload success
+
+2026-12-5 17:15:13 - debug: output config of bundle role
+
+2026-12-5 17:15:13 - debug: output config of bundle role success
+
+2026-12-5 17:15:13 - debug: output config of bundle skill
+
+2026-12-5 17:15:13 - debug: output config of bundle skill success
+
+2026-12-5 17:15:13 - debug: output config of bundle spine-demo
+
+2026-12-5 17:15:13 - debug: output config of bundle spine-demo success
+
+2026-12-5 17:15:13 - debug: output config of bundle stage
+
+2026-12-5 17:15:13 - debug: output config of bundle stage success
+
+2026-12-5 17:15:13 - debug: output config of bundle ui
+
+2026-12-5 17:15:13 - debug: output config of bundle ui success
+
+2026-12-5 17:15:13 - debug: Output asset in bundles success, progress: 24%
+
+2026-12-5 17:15:13 - debug: Output asset in bundles success, progress: 13%
+
+2026-12-5 17:15:13 - debug: // ---- build task Build Assets ---- (749ms)
+
+2026-12-5 17:15:13 - log: run build task Build Assets success in 749 ms√, progress: 29%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: Build Assets start:278.50MB, end 269.72MB, increase: -8990.77KB
+
+2026-12-5 17:15:13 - debug: 整理部分构建选项内数据到 settings.json start, progress: 29%
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (2ms)
+
+2026-12-5 17:15:13 - log: run build task 整理部分构建选项内数据到 settings.json success in 2 ms√, progress: 31%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:269.83MB, end 269.87MB, increase: 45.79KB
+
+2026-12-5 17:15:13 - debug: 填充脚本数据到 settings.json start, progress: 31%
+
+2026-12-5 17:15:13 - debug: // ---- build task 填充脚本数据到 settings.json ----
+
+2026-12-5 17:15:13 - debug: // ---- build task 填充脚本数据到 settings.json ---- (2ms)
+
+2026-12-5 17:15:13 - log: run build task 填充脚本数据到 settings.json success in 2 ms√, progress: 32%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: 填充脚本数据到 settings.json start:269.92MB, end 269.96MB, increase: 42.64KB
+
+2026-12-5 17:15:13 - debug: 整理部分构建选项内数据到 settings.json start, progress: 32%
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (5ms)
+
+2026-12-5 17:15:13 - log: run build task 整理部分构建选项内数据到 settings.json success in 5 ms√, progress: 34%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:270.00MB, end 270.16MB, increase: 159.68KB
+
+2026-12-5 17:15:13 - debug: web-mobile:(onBeforeCompressSettings) start..., progress: 34%
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onBeforeCompressSettings ----
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onBeforeCompressSettings ---- (1ms)
+
+2026-12-5 17:15:13 - debug: web-mobile:(onBeforeCompressSettings) in 1 ms ✓, progress: 36%
+
+2026-12-5 17:15:13 - debug: cocos-service:(onBeforeCompressSettings) start..., progress: 36%
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onBeforeCompressSettings ----
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onBeforeCompressSettings ---- (5ms)
+
+2026-12-5 17:15:13 - debug: cocos-service:(onBeforeCompressSettings) in 5 ms ✓, progress: 38%
+
+2026-12-5 17:15:13 - debug: 整理静态模板文件 start, progress: 38%
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理静态模板文件 ----
+
+2026-12-5 17:15:13 - debug: // ---- build task 整理静态模板文件 ---- (69ms)
+
+2026-12-5 17:15:13 - log: run build task 整理静态模板文件 success in 69 ms√, progress: 43%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: 整理静态模板文件 start:270.39MB, end 272.60MB, increase: 2.21MB
+
+2026-12-5 17:15:13 - debug: cocos-service:(onAfterCompressSettings) start..., progress: 43%
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onAfterCompressSettings ----
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onAfterCompressSettings ---- (5ms)
+
+2026-12-5 17:15:13 - debug: cocos-service:(onAfterCompressSettings) in 5 ms ✓, progress: 45%
+
+2026-12-5 17:15:13 - debug: web-mobile:(onBeforeCopyBuildTemplate) start..., progress: 45%
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ----
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ---- (39ms)
+
+2026-12-5 17:15:13 - debug: web-mobile:(onBeforeCopyBuildTemplate) in 39 ms ✓, progress: 46%
+
+2026-12-5 17:15:13 - debug: 给所有的资源加上 MD5 后缀 start, progress: 46%
+
+2026-12-5 17:15:13 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ----
+
+2026-12-5 17:15:13 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ---- (4ms)
+
+2026-12-5 17:15:13 - log: run build task 给所有的资源加上 MD5 后缀 success in 4 ms√, progress: 56%
+
+2026-12-5 17:15:13 - debug: [Build Memory track]: 给所有的资源加上 MD5 后缀 start:269.63MB, end 269.67MB, increase: 43.25KB
+
+2026-12-5 17:15:13 - debug: web-mobile:(onAfterBuild) start..., progress: 56%
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onAfterBuild ----
+
+2026-12-5 17:15:13 - debug: // ---- build task web-mobile：onAfterBuild ---- (7ms)
+
+2026-12-5 17:15:13 - debug: web-mobile:(onAfterBuild) in 7 ms ✓, progress: 58%
+
+2026-12-5 17:15:13 - debug: cocos-service:(onAfterBuild) start..., progress: 58%
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onAfterBuild ----
+
+2026-12-5 17:15:13 - debug: // ---- build task cocos-service：onAfterBuild ---- (4ms)
+
+2026-12-5 17:15:13 - debug: cocos-service:(onAfterBuild) in 4 ms ✓, progress: 60%
+
+2026-12-5 17:15:13 - debug: adsense-h5g-plugin:(onAfterBuild) start..., progress: 60%
+
+2026-12-5 17:15:13 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ----
+
+2026-12-5 17:15:13 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ---- (2ms)
+
+2026-12-5 17:15:13 - debug: adsense-h5g-plugin:(onAfterBuild) in 2 ms ✓, progress: 62%
+
+2026-12-5 17:15:13 - debug: runtime-bridge:(onAfterBuild) start..., progress: 62%
+
+2026-12-5 17:15:13 - debug: // ---- build task runtime-bridge：onAfterBuild ----
+
+2026-12-5 17:15:14 - debug: // ---- build task runtime-bridge：onAfterBuild ---- (574ms)
+
+2026-12-5 17:15:14 - debug: runtime-bridge:(onAfterBuild) in 574 ms ✓, progress: 64%
+
+2026-12-5 17:15:14 - log: Asset DB is resume!
+
+2026-12-5 17:15:14 - debug: builder:build-project-total (16437ms)
+
+2026-12-5 17:15:14 - debug: build task(web-mobile) in 16437!
+
+2026-12-5 17:15:14 - debug: [Build Memory track]: builder:build-project-total start:235.34MB, end 277.89MB, increase: 42.56MB
+
+2026-12-5 17:15:14 - debug: ================================ build Task (web-mobile) Finished in (16 s)ms ================================
+
+libpng warning: iCCP: cHRM chunk does not match sRGB
+[build] 构建完成 exit=36，用时 33s，产物在 app/build/web-mobile
+[产物][OK] web-mobile：15 张配置表齐全且导入文件在、启动场景在 main

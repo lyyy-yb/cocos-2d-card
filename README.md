@@ -1,0 +1,29 @@
+# 模拟城池大冒险
+
+仓库内项目名为《三国模拟城池》。当前集成分支为 `standalone-wechat-sgcity`，工程在 `app/`，使用 Cocos Creator 3.8.8 和 TypeScript。微信单机版的业务与存档在本地运行。
+
+## 从这里开始
+
+- **接着开发** → [当前执行计划](docs/三国模拟城池-后续开发与优化执行计划-合并版.md)。这里统一维护阶段顺序、待决问题和验收目标。直接做 UI 可从[逐页任务](docs/三国模拟城池-后续开发与优化执行计划-合并版.md#ui-tasks)查原图、页面代码和下一项验收。
+- **查看进度** → [阶段 0–1 实测与复核](docs/三国模拟城池-阶段0-1-基线与问题清单.md) · [证据索引](docs/evidence/testable-v1/index.md)。自动化、浏览器、微信真机和首玩分别记录。
+- **改代码或出包** → [开发约定](AGENTS.md) · [模块契约](doc/contracts/sgcity-seams.md) · [构建与预览](docs/sgcity-发布构建.md)。
+
+## 按问题查资料
+
+| 要查什么 | 从哪里查 |
+|---|---|
+| 产品规则、养成和首玩目标 | [可玩性基线 v3.3](docs/三国模拟城池-可玩性重构计划-v2.md)，其中旧里程碑用于追溯 |
+| 武将、装备、地图和塔层的设计 | [武将](docs/三国模拟城池-武将配置总表-v1.md) · [装备与专武](docs/三国模拟城池-装备与专武配置总表-v1.md) · [探索与试炼塔](docs/三国模拟城池-探索与试炼塔玩法总表-v1.md) |
+| 当前数值与生成方式 | [运行配置源](shared-config/sgcity/) · [M8 生成说明](docs/三国模拟城池-M8内容生成说明.md) |
+| 页面设计与行为 | [第四轮五张玩家原稿](docs/三国模拟城池-第四轮美术与UI优化计划.md) · [12 月 5 日八张原型及总览](docs/三国模拟城池-第四轮美术与UI优化计划.md#prototypes) · [页面与流程验收手册](docs/三国模拟城池-可测试版本UI收口与整改计划-v1.md) |
+| 接口与迁移 | [战斗](doc/contracts/sgcity-battle.md) · [数据](doc/contracts/sgcity-data.md) · [网格](doc/contracts/sgcity-grid.md) · [会话](doc/contracts/sgcity-session.md) · [存档](doc/contracts/sgcity-save.md) |
+| 素材覆盖与来源 | [武将素材清单](doc/assets/role-asset-inventory.md) · [美术登记](doc/assets/art-registry.json) · [早期角色风格](doc/assets/ART-STYLE.md) · [原件及量化记录](doc/assets/sg2c-3-quantize.md) · [音频台账](doc/assets/sgcity-audio-ledger.md) |
+| 真机与发布 | [26 项回归清单](docs/sgcity-真机回归清单.md) · [提审草稿](docs/sgcity-提审材料.md) |
+
+## 资料有分歧时
+
+1. 查目标用产品基线和当前计划中已确定的调整。查已实现行为用源码、源配置和相应测试。两者有差距时在当前计划登记。
+2. 三份设计总表直接参与生成。保留文件名和机器读取的数据行，旧 ID、首发阵容和调平例外见生成说明。
+3. 验收只认对应构建、存档与设备的证据。早期[页面布局](docs/evidence/ui-layout-2026-12-03/README.md)、[界面调整](docs/evidence/ui-polish-2026-12-04/README.md)、[立绘去白底](docs/evidence/spine-alpha-2026-12-04/README.md)和[主城重绘](docs/evidence/city-redesign-2026-12-04/README.md)保留作前后对照。
+
+过往已入库的任务书、分批报告和旧版计划可在 Git 提交 `952c2ca` 查阅。先用 `git -c core.quotepath=false ls-tree -r --name-only 952c2ca -- docs doc/reports` 查路径，再用 `git show "952c2ca:相对路径"` 查看原文。

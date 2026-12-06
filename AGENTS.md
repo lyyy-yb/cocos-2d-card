@@ -2,18 +2,23 @@
 
 《三国模拟城池》微信单机版 —— Cocos Creator 3.8 + TypeScript 的本地单机放置卡牌：确定性战斗、无内购、无付费抽卡。
 
+当前任务、资料分工及证据从[项目入口](README.md)查阅。
+
 ## Setup commands
 
 工程在 `app/`，仓库根只有配置与工具。
 
 - Install deps: `cd app && npm ci`
-- Test: `cd app && npm run test`（Vitest，56 个 `*.test.ts` / 391 用例）
+- Test: `cd app && npm run test`（Vitest，60 个 `*.test.ts` / 423 用例：422 通过 + 1 条 `it.fails` 哨兵）
+- 素材清点: `cd app && npm run check:role-assets`（武将素材映射清单，门禁 + 生成 `doc/assets/role-asset-inventory.md`）
 - Gate: `cd app && npm run check`（提交前必跑，全绿才算完成）
 - Build: `cd app && npm run build:wechat` / `build:web` / `build:android`
 - 包体与发布门禁: `cd app && npm run check:size` / `check:release`（需先出包）
 - 配置同步: `cd app && npm run sync-config`（源 `shared-config/sgcity/` → `app/assets/resources/config/sgcity/`；`towerFloor.json` 体积大，单独进 `app/assets/bundles/config/sgcity/`。客户端这份是构建产物、不进 git，每次构建前同步，手改会被覆盖）
 
-`npm run check` 依次跑：语法 → 依赖方向 → 类型 → UI 类型 → 文案 → 布局 → 单测。前六项是脚本门禁，最后一项是 Vitest；2026-12-04 实测六门禁全绿，单测 56 文件 / 391 用例通过（11.9 秒）。
+`npm run check` 依次跑：语法 → 依赖方向 → 类型 → UI 类型 → 文案 → 布局 → 单测。前六项是脚本门禁，最后一项是 Vitest；2026-12-06 实测六门禁全绿，单测 60 文件 / 423 用例（422 通过 + 1 条 F04 哨兵）。
+
+F04 哨兵 = 首关教学的一条未达标断言（`tests/sg-first-battle-seeds.test.ts` 用 `it.fails` 标记）：首图 boss 已按方案 A 改成张角单敌教学战（默认五将一次有效打断 20/20 胜），但蓄力技「太平道·呼风」不致命，全自动也赢——打断收益仍不足。数值定案后它会翻绿提醒改回 `it`。测量结果落在 `docs/evidence/testable-v1/first-battle-measurement.json`。
 
 ## Project layout
 
@@ -24,14 +29,14 @@
 - `app/assets/scripts/standalone/platform/` — 平台适配（存储、前后台、音频），可 import `cc`
 - `app/assets/scripts/standalone/ui/` — 页面层
 - `app/assets/scripts/standalone/app/`、`Boot.ts` — 编排器与启动组件（`Boot.ts` 不改类名、不删 `.meta`）
-- `app/assets/scripts/core/`、`reddot/`、`ui/framework/`、`ui/widgets/` — 通用底层，**不得依赖 `standalone/`**
+- `app/assets/scripts/core/`、`reddot/`、`ui/framework/`、`ui/widgets/` — 通用底层，**不得依赖 `standalone/`**；`core/RoleAssetPlan.ts` 是武将素材取材规则（运行时与清点脚本共用，别改出两份）
 - `shared-config/sgcity/` — 配置唯一真相（hero/equipment/skill/map/towerFloor…）
 - `app/assets/bundles/` — 美术与音频产物（ui/role/skill/stage/audio），业务表只存相对资源键
 - `app/tests/` — `sg-<线>-*.test.ts`，在 Node 下跑，被测模块不得 import `cc`
 - `app/tools/` — 六道门禁脚本；`tools/asset-pipeline/sgcity/` — 美术与音效生成管线
 - `lab/fixtures/` — 对拍与验收基线
 - `doc/contracts/sgcity-seams.md` — **接缝契约，唯一真相**：模块归属、允许依赖、分支表、提交前门禁
-- `docs/` — 计划、任务书与验收证据（`docs/evidence/<日期>-<主题>/` 存前后截图与 README）；`doc/` — 契约、资产台账、历史报告
+- `docs/` — 产品基线、当前计划与验收证据（`docs/evidence/<日期>-<主题>/` 存前后截图与 README）；`doc/` — 契约与资产台账
 - 联网线资产（本分支不存在，一旦出现也不要读改）：`serve/`、`protocol/`、`lab/runners/` 旧 runner、`shared-config/` 根目录旧表
 
 ## Code style
@@ -50,6 +55,7 @@
 - 玩家可见文案不得出现内部键（`classId` / `quality` / `slot`…），由 `check:ui-copy` 卡死
 - 触控目标、字号和屏幕边界需结合 `check:ui-layout` 与真机截图检查，自动检查覆盖范围以脚本实现为准
 - 截图证据：headless Chrome 直接 `--screenshot` 对 Cocos 全黑，要用真实浏览器设 viewport `390 844`、reload、等 4 秒再截，存 `docs/evidence/<日期>-<主题>/`
+- 运行时体检：页面重画后自动遍历节点树，结果写进 `globalThis.__sgAudit`（文字被 SHRINK 缩到看不清、文字顶出卡片、可点区重叠、越出安全区）。静态门禁 R-06 只查源码里的声明值，这四类只有体检器查得出
 - 门禁全绿 ≠ 可玩：必须过真机回归清单 `docs/sgcity-真机回归清单.md`
 
 ## PR & commit conventions
