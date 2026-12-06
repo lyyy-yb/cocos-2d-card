@@ -49,7 +49,8 @@ export class CityView extends SgPage {
     /** 顶部资源条：铜框、五种资源一行排开，右侧独立设置齿轮。 */
     private renderTopBar(stage: Node, s: number, y: number): void {
         const { session } = this.params;
-        const w = 614 * s;
+        // 条宽按「塔匾左边那段」算：右上角要给试炼塔匾和设置徽章留位。
+        const w = 490 * s;
         const h = 72 * s;
         const bar = make('res-bar', stage, w, h, -36 * s, y);
         const g = bar.addComponent(Graphics);
@@ -83,19 +84,23 @@ export class CityView extends SgPage {
             labelLeft(bar, name, cellW - 42 * s, 17 * s, Palette.dim, x + 37 * s, 12 * s);
             labelLeft(bar, String(value), cellW - 42 * s, 22 * s, Palette.gold, x + 37 * s, -13 * s);
         });
-        // 设置键挪到胶囊左侧：胶囊右边那块是微信自己的按钮，压住就永远按不到设置。
+        // 设置是挂在资源条**左端**外沿的圆形铜徽章。
+        // 右上角让不出位置：微信胶囊占着右上（压住就点不到），试炼塔的热区又紧挨着
+        // 资源条右端。原来它压在条的最右端，把「蓝图」那一格整个盖住了——
+        // 现在挪到左端外沿，哪样都不挡。
         const frameW = pageSize(this.root).w;
-        const gearX = Math.min(327 * s, frameW / 2 - capsuleRightReserve() - 40 * s);
-        const gear = make('btn:settings', stage, 56 * s, 56 * s, gearX, y);
+        const gearSize = 52 * s;
+        const barLeft = -36 * s - w / 2;
+        const gearX = Math.max(-frameW / 2 + gearSize / 2 + 4 * s, barLeft - gearSize / 2 + 13 * s);
+        const gear = make('btn:settings', stage, gearSize, gearSize, gearX, y);
         const gg = gear.addComponent(Graphics);
         gg.fillColor = new Color(30, 28, 24, 250);
-        gg.roundRect(-28 * s, -28 * s, 56 * s, 56 * s, 9 * s); gg.fill();
+        gg.circle(0, 0, gearSize / 2); gg.fill();
         gg.lineWidth = 2 * s; gg.strokeColor = Palette.gold;
-        gg.roundRect(-27 * s, -27 * s, 54 * s, 54 * s, 8 * s); gg.stroke();
+        gg.circle(0, 0, gearSize / 2 - 1 * s); gg.stroke();
         gg.lineWidth = 1 * s; gg.strokeColor = new Color(126, 100, 54, 255);
-        gg.roundRect(-22 * s, -22 * s, 44 * s, 44 * s, 6 * s); gg.stroke();
-        iconGlyph(gear, 'settings', 0, 8 * s, 28 * s, Palette.gold);
-        label(gear, '设置', 15 * s, Palette.gold, 0, -16 * s);
+        gg.circle(0, 0, gearSize / 2 - 6 * s); gg.stroke();
+        iconGlyph(gear, 'settings', 0, 3 * s, 24 * s, Palette.gold);
         gear.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.params.audio.sfx('click');
@@ -159,7 +164,8 @@ export class CityView extends SgPage {
         const title = label(board, Array.from(p.name).join('\n'), 24 * s, Palette.gold, 0, 12 * s);
         title.lineHeight = 28 * s;
         if (p.status) {
-            label(board, p.status, 15 * s, Palette.jade, 0, -h / 2 + 26 * s);
+            // 状态字用安静的米灰：红色只留给匾角的红点（参考图的红只有那一点）。
+            label(board, p.status, 15 * s, new Color(198, 188, 162, 235), 0, -h / 2 + 26 * s);
         }
         if (p.dot) {
             const dot = roundRect(board, 18 * s, 18 * s, 9 * s, Palette.vermilion,
@@ -203,33 +209,29 @@ export class CityView extends SgPage {
         }
         const w = 432 * s;
         const h = 90 * s;
-        const row = make('main-action', stage, w + 108 * s, h + 20 * s, x, y);
+        const row = make('main-action', stage, w + 150 * s, h + 60 * s, x, y);
         const g = row.addComponent(Graphics);
-        // 两端火焰飘带
-        [-1, 1].forEach((dir) => {
-            const base = dir * (w / 2 - 2 * s);
-            const tip = dir * (w / 2 + 40 * s);
-            g.fillColor = new Color(114, 34, 27, 238);
-            g.moveTo(base, -h / 2 + 5 * s);
-            g.lineTo(tip, -h / 2 + 16 * s);
-            g.lineTo(tip - dir * 16 * s, 0);
-            g.lineTo(tip + dir * 5 * s, h / 2 - 14 * s);
-            g.lineTo(base, h / 2 - 5 * s);
-            g.close(); g.fill();
-            g.lineWidth = 2 * s; g.strokeColor = Palette.gold; g.stroke();
-            g.fillColor = new Color(214, 178, 106, 160);
-            g.moveTo(tip, -h / 2 + 16 * s);
-            g.lineTo(tip + dir * 12 * s, -h / 2 + 24 * s);
-            g.lineTo(tip - dir * 8 * s, -h / 2 + 30 * s);
-            g.close(); g.fill();
-        });
+        // 旗幡：左侧一根旗杆系在城门横梁上，旗面右端是燕尾（参考图）。
+        // 原来是一条水平绶带，两端是火焰飘带，看着不像军令。
+        g.fillColor = new Color(96, 72, 42, 255);
+        g.rect(-w / 2 - 30 * s, -h / 2 - 34 * s, 7 * s, h + 52 * s); g.fill();
+        const tip = w / 2 + 36 * s;
         g.fillColor = new Color(108, 32, 26, 246);
-        g.roundRect(-w / 2, -h / 2, w, h, 9 * s); g.fill();
-        g.lineWidth = 2 * s; g.strokeColor = Palette.gold;
-        g.roundRect(-w / 2 + 3 * s, -h / 2 + 3 * s, w - 6 * s, h - 6 * s, 7 * s); g.stroke();
+        g.moveTo(-w / 2, -h / 2);
+        g.lineTo(tip, -h / 2 + 4 * s);
+        g.lineTo(tip - 30 * s, 0);
+        g.lineTo(tip, h / 2 - 4 * s);
+        g.lineTo(-w / 2, h / 2);
+        g.close(); g.fill();
+        g.lineWidth = 2 * s; g.strokeColor = Palette.gold; g.stroke();
         g.lineWidth = 1 * s; g.strokeColor = new Color(226, 186, 108, 190);
-        g.roundRect(-w / 2 + 9 * s, -h / 2 + 9 * s, w - 18 * s, h - 18 * s, 5 * s); g.stroke();
-        const seal = roundRect(row, 56 * s, 56 * s, 8 * s, Palette.vermilion, -174 * s, 0, 'order-seal');
+        g.moveTo(-w / 2 + 9 * s, -h / 2 + 9 * s);
+        g.lineTo(tip - 36 * s, -h / 2 + 12 * s);
+        g.lineTo(tip - 50 * s, 0);
+        g.lineTo(tip - 36 * s, h / 2 - 12 * s);
+        g.lineTo(-w / 2 + 9 * s, h / 2 - 9 * s);
+        g.stroke();
+        const seal = roundRect(row, 56 * s, 56 * s, 8 * s, Palette.vermilion, -w / 2 + 42 * s, 0, 'order-seal');
         const sg = seal.getComponent(Graphics)!;
         sg.lineWidth = 2 * s; sg.strokeColor = Palette.gold;
         sg.circle(0, 0, 26 * s); sg.stroke();
