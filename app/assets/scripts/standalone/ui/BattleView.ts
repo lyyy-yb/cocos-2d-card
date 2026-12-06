@@ -7,7 +7,7 @@ import { button, clear, fillRect, FontSize, label, labelLeft, make, outline, Pal
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
 import { computePageLayout, pageInsets, pageSize } from './kit';
-import { stageEnemies } from './layout';
+import { ENEMY_STAGE_Y, stageEnemies } from './layout';
 import { Skin } from './skin';
 import { AssetRepo, assetRepo, attachSprite } from '../../core/AssetRepo';
 import { samplePerf } from '../../core/PerfSampler';
@@ -21,6 +21,19 @@ const FLOAT_HEAL = new Color(110, 230, 120, 255);
 const COOLDOWN_DIM = new Color(24, 26, 33, 175);
 /** 蓄力窗口外按下打断技时的状态说明。 */
 const NON_CHARGE_STATUS = '非蓄力窗口';
+/**
+ * 战斗全身立绘在场景里的高度（设计单位）。
+ *
+ * <p>人物脚底对齐地面线（脚下阴影在 -82），头才够得到「站在雪地里」的位置；
+ * 太高会压到顶栏与蓄力读条，太小又退回报表里的那种小图。
+ */
+const STAND_HEIGHT = 300;
+/** 立绘的脚底线（单位节点内）：影子压在这条线上，人物才算站在地上。 */
+const STAND_GROUND_Y = -20;
+/** 铭牌（名字 + 血条 + 能量条）在单位节点内的默认位置：贴卡片下沿。 */
+const PLATE_Y = -60;
+/** 敌群脚下那条地面线相对顶栏的高度：雪路中段（营栅在上、路径在中）。 */
+const ENEMY_BASE_Y = -743;
 
 /**
  * 战斗页（full 层）：按帧推进真实 BattleSession，手动技按钮转发指令。
@@ -78,6 +91,8 @@ export class BattleView extends UIBase {
     private targetHint: Label | null = null;
     private focusLabel: Label | null = null;
     private chargeNode: Node | null = null;
+    /** 本场的敌方站位（页面坐标），蓄力读条要按它贴首领头顶。 */
+    private enemyStage: Array<{ x: number; y: number; scale: number }> = [];
     private chargeLabel: Label | null = null;
     private chargeBar: Node | null = null;
     private chargeKey = '';
@@ -147,7 +162,7 @@ export class BattleView extends UIBase {
         const rootSize = pageSize(this.root);
         const bg = rect(this.root, rootSize.w, rootSize.h, Palette.bg);
         // 战场底用野地图，暗色不抢单位框与飘字
-        this.skin.onto(bg, 'bg-battle-field');
+        this.skin.onto(bg, 'bg-battle-ground');
         rect(bg, rootSize.w, rootSize.h, new Color(12, 14, 17, 50));
         // 顶栏与其它页同一套位置规则：贴安全区下缘，避开状态栏与微信胶囊。
         const insets = pageInsets();
@@ -203,19 +218,22 @@ export class BattleView extends UIBase {
         // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
         // 抠不出结尾数字时全返回 0，四个我方单位会叠在同一个点上（看起来只剩一个人）。
         const assets = new AssetRepo();
+        // 敌群站位：舞台坐标映射到页面坐标。新的地面层里营栅在上、雪路在中，
+        // 敌人要落在雪路上（旧公式是按老底图定在营栅前的）。
         const enemyStage = stageEnemies(init.enemies, this.battleKind)
-            .map((place) => ({ ...place, y: topY - 248 + place.y - 435 }));
-        const enemyBottom = Math.min(topY - 248, ...enemyStage.map((place) => place.y - 88 * place.scale));
-        charge.setPosition(0, enemyBottom - 74);
+            .map((place) => ({ ...place, y: topY + ENEMY_BASE_Y + (place.y - ENEMY_STAGE_Y) }));
+        this.enemyStage = enemyStage;
         init.enemies.forEach((spec, i) => {
             const place = enemyStage[i];
-            const box = new UnitBox(this.root, spec.uid, spec.name, spec.stats.hp, place);
+            const box = new UnitBox(this.root, spec.uid, spec.name, spec.stats.hp, place,
+                () => this.layoutChargeBar());
             box.node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.onUnitTap(spec.uid, true);
             });
             this.unitBoxes.set(spec.uid, box);
         });
+        this.layoutChargeBar();
         void preloadSpineBundle().then(() => {
             for (const spec of init.enemies) {
                 // art 允许缺省（没有立绘素材的单位保留色块）。
@@ -407,6 +425,25 @@ export class BattleView extends UIBase {
         for (const [uid, ring] of this.slotRings) {
             if (ring.isValid) ring.active = uid === this.selectedUid;
         }
+    }
+
+    /**
+     * 蓄力读条的位置：贴在首领头顶上方。
+     *
+     * <p>敌群下移到雪路后，读条不能再按敌群位置算——那会压在人物或名牌上。
+     * 立绘是异步挂上的，挂好后要重排一次。
+     */
+    private layoutChargeBar(): void {
+        if (!this.chargeNode || !this.initData || this.enemyStage.length === 0) return;
+        const specs = this.initData.enemies;
+        let bossIdx = 0;
+        specs.forEach((spec, i) => {
+            if (spec.stats.hp > specs[bossIdx].stats.hp) bossIdx = i;
+        });
+        const place = this.enemyStage[bossIdx];
+        const box = this.unitBoxes.get(specs[bossIdx].uid);
+        const head = (box ? box.headY() : 88) * place.scale;
+        this.chargeNode.setPosition(0, place.y + head + 84);
     }
 
     private onSkillTap(uid: string, skill: BattleSkillSpec): void {
@@ -1016,18 +1053,27 @@ class UnitBox {
     private nameLabel: Label;
     private focusRing: Node;
     private portrait: Node;
+    /** 卡底（全身立绘接管后隐藏）。 */
+    private card: Node;
+    /** 脚下阴影（只有全身立绘才有）。 */
+    private ground: Node;
+    /** 铭牌：名字 + 血条 + 能量条。 */
+    private plate: Node;
     private maxHp: number;
     private hpRatio = 1;
     private energyRatio = 1;
     private artNode: Node | null = null;
     /** 立绘基准缩放：Spine 用 0.42，静态图用 1。状态变化在这个基准上叠加。 */
     private baseScale = 1;
+    /** 全身立绘的实际高度（有立绘时有效）。 */
+    private standHeight = 0;
     private skeleton: sp.Skeleton | null = null;
     private currentAction = '';
     private lastEvent = '';
     private lastEventTick = 0;
 
-    constructor(parent: Node, uid: string, name: string, maxHp: number, place: { x: number; y: number; scale: number }) {
+    constructor(parent: Node, uid: string, name: string, maxHp: number, place: { x: number; y: number; scale: number },
+                   private readonly onStand?: () => void) {
         this.uid = uid;
         this.unitName = name;
         this.maxHp = Math.max(1, maxHp);
@@ -1039,27 +1085,72 @@ class UnitBox {
         }
         // 卡底压到很淡 + 脚下椭圆阴影：敌人要像站在雪地里，而不是浮在一张深色卡片上
         // （第四轮原稿：敌人、矛尖、脚边雪尘与远处营栅画在同一纵深里）。
-        roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 110));
-        const ground = make('ground-shadow', this.node, 168, 34, 0, -82);
-        const gg = ground.addComponent(Graphics);
+        this.card = roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 110));
+        // 脚下阴影默认藏着：只有换成全身立绘才有「站在地上」这回事。
+        this.ground = make('ground-shadow', this.node, 168, 34, 0, STAND_GROUND_Y);
+        const gg = this.ground.addComponent(Graphics);
         gg.fillColor = new Color(8, 10, 14, 130);
         gg.ellipse(0, 0, 78, 15);
         gg.fill();
+        this.ground.active = false;
         this.portrait = make('portrait-window', this.node, 168, 124, 0, 26);
         this.portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
         // 不铺浅色底板：人物要直接落在雪地上，铺了就成了「卡片里的一张图」。
-        this.nameLabel = label(this.node, name, FontSize.S, Palette.gold, 0, -28);
-        rect(this.node, 150, 8, Palette.bg, 0, -49);
-        rect(this.node, 150, 4, Palette.bg, 0, -59);
-        this.hpBar = rect(this.node, 150, 8, Palette.hpEnemy, 0, -49);
-        this.energyBar = rect(this.node, 150, 4, Palette.gold, 0, -59);
-        this.hpLabel = label(this.node, `${maxHp}`, FontSize.XS, Palette.text, 0, -74);
+        // 名字与血条挂在一块铭牌上：有卡片时贴在卡下沿，换全身立绘时整块挪到脚下。
+        this.plate = make('unit-plate', this.node, 186, 80, 0, PLATE_Y);
+        this.nameLabel = label(this.plate, name, FontSize.S, Palette.gold, 0, 32);
+        rect(this.plate, 150, 8, Palette.bg, 0, 11);
+        rect(this.plate, 150, 4, Palette.bg, 0, 1);
+        this.hpBar = rect(this.plate, 150, 8, Palette.hpEnemy, 0, 11);
+        this.energyBar = rect(this.plate, 150, 4, Palette.gold, 0, 1);
+        this.hpLabel = label(this.plate, `${maxHp}`, FontSize.XS, Palette.text, 0, -14);
         this.focusRing = outline(this.node, 186, 176, Palette.gold, 3);
         this.focusRing.active = false;
     }
 
-    /** 异步挂立绘：先 Spine（缩放锁在卡内），失败退静态 battle.png；两者都失败保留色块。 */
+    /** 单位头顶在节点坐标系里的 y：有全身立绘按立绘算，否则按卡片顶算。 */
+    headY(): number {
+        return this.standHeight > 0 ? STAND_GROUND_Y + this.standHeight : 88;
+    }
+
+    /**
+     * 异步挂立绘：先全身立绘（站在场景里），再 Spine，最后退静态 battle.png。
+     *
+     * <p>全身立绘优先是阶段 2 的要求：敌人要像站在雪地里，而不是装在卡片里。
+     * 立绘没有就照旧走骨架，不影响其他地图。
+     */
     mountArt(artId: string | number, assets: AssetRepo): void {
+        if (!this.node.isValid) return;
+        void assets.roleStandFrame(artId).then((stand) => {
+            if (!this.node.isValid) return;
+            if (stand) {
+                const size = stand.originalSize;
+                const scale = STAND_HEIGHT / Math.max(1, size.height);
+                const h = size.height * scale;
+                // 脚底对齐地面线（影子就在这条线上），人物才像站在地上。
+                this.artNode = attachSprite(this.node, stand, size.width * scale, h, 'art-stand',
+                    0, STAND_GROUND_Y + h / 2);
+                this.artNode.setSiblingIndex(1);
+                this.baseScale = 1;
+                // 立绘接管：卡片与小图窗退场，铭牌挪到脚下，影子亮出来。
+                this.card.active = false;
+                this.portrait.active = false;
+                this.ground.active = true;
+                this.plate.setPosition(0, PLATE_Y - 62);
+                // 集火金框跟着铭牌走：框人物会像给腿套了个框，框脚下名牌才是「选中了他」。
+                this.focusRing.destroy();
+                this.focusRing = outline(this.plate, 170, 62, Palette.gold, 3);
+                this.focusRing.active = false;
+                this.standHeight = h;
+                this.onStand?.();
+                return;
+            }
+            this.mountSpineOrFallback(artId, assets);
+        });
+    }
+
+    /** 没有全身立绘时的老路径：Spine 优先，失败退静态 battle.png。 */
+    private mountSpineOrFallback(artId: string | number, assets: AssetRepo): void {
         if (!this.node.isValid) return;
         void spineDataOf(artId).then((data) => {
             if (!this.node.isValid) return;

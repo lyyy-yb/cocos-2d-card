@@ -23,6 +23,7 @@ import {
     roleIconPlan,
     rolePortraitPlan,
     roleRecruitPortraitPlan,
+    roleStandPlan,
 } from './RoleAssetPlan';
 import type { RoleSlotPlan } from './RoleAssetPlan';
 
@@ -180,6 +181,16 @@ export class AssetRepo {
     roleBattleFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
         return this.loadManifest()
             .then((m) => this.loadPlan('role', roleBattlePlan(m, artId, assetKey)));
+    }
+
+    /**
+     * 战斗全身立绘：站在场景里的那一档。
+     *
+     * <p>没有就返回 null，调用方继续用骨架——立绘是加分项，不该把有骨架的单位顶掉。
+     */
+    roleStandFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.loadManifest()
+            .then((m) => this.loadPlan('role', roleStandPlan(m, artId, assetKey)));
     }
 
     /**

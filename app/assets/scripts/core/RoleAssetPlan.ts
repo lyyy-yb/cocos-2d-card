@@ -39,6 +39,17 @@ export function roleBattlePlan(m: AssetManifest | null, artId: string | number, 
 }
 
 /**
+ * 战斗全身立绘：站在场景里的那一档（首关四个敌人已出图）。
+ *
+ * <p>没有兜底：取不到就是「这个单位没有立绘」，调用方继续走骨架或旧图。
+ * 不能拿通用剪影顶——那正是「所有人长得都一样」的老毛病。
+ */
+export function roleStandPlan(m: AssetManifest | null, artId: string | number, assetKey?: string): RoleSlotPlan {
+    const a = roleAsset(m, artId, 'stand', assetKey);
+    return { candidates: [a.path], fallback: null };
+}
+
+/**
  * 按槽位偏好取材：先按清单里的武将 id 找，再退回 artId 找。
  * 两者都取不到才落通用剪影，避免详情页只看到一个灰色占位。
  */
