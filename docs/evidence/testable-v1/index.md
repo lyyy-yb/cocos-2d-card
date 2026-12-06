@@ -88,6 +88,10 @@ docs/evidence/testable-v1/
 | 2026-12-06 | [UI-07_boss-victory_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_boss-victory_browser-390x844.png) | L1 | Chrome 390×844 | UI-07 | 首胜结算：剩余生命 36% · 存活 5 人 · 39 秒，挑战分 136500，倒地 3 次 |
 | 2026-12-06 | [UI-11_recover-short_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-11_recover-short_browser-390x844.png) | L1 | Chrome 390×844 | UI-11 | 医帐草药不足：0 份 / 重伤 3 人 / 需要 4 份，逐人显示「草药不足」，应急救助保持禁用 |
 | 2026-12-06 | 运行时体检（globalThis.__sgAudit，浏览器 390×844） | 自动测量 | Chrome | 首批六页 | 城池/酒馆/详情/编队/探索（列表·网格·扎营·预览）/普通战/张角战/医帐：逐页 0 条，体检开销 0–2ms |
+| 2026-12-06 | [UI-02_tavern-scene_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-02_tavern-scene_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 酒馆新底图：上半屏灯下柜台（酒坛/酒壶/灯笼/红幡），候选名单压到下半屏 |
+| 2026-12-06 | [UI-03_formation-tent_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-03_formation-tent_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 编队新底图：军帐内景（帐顶垂布/旗架/兵器），六职业与候选在下方，底部动作不被引导条压住 |
+| 2026-12-06 | [UI-11_recover-scene_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-11_recover-scene_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 医帐新底图：帐内药柜与悬挂草药在上，伤势与治疗名单在下 |
+| 2026-12-06 | [UI-07_battle-ground_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-ground_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 战斗：敌方卡底半透并加脚下椭圆阴影，开始有站位感（彻底画进场景仍需新立绘） |
 | 2026-12-06 | [2026-12-06_check.txt](release-gates/2026-12-06_check.txt) | 门禁 | Node | 静态门禁 + 单测 | 六门禁全绿，422 通过 + 1 条 F04 哨兵（共 423 用例，60 个测试文件） |
 | 2026-12-06 | [2026-12-06_size.txt](release-gates/2026-12-06_size.txt) | 门禁 | Node / 微信构建产物 | R-02 | 主包 2.15MB / 启动包 2.74MB / 整包 13.09MB，通过 |
 | 2026-12-06 | [2026-12-06_release.txt](release-gates/2026-12-06_release.txt) | 门禁 | Node / 微信构建产物 | R-01 | 722 个产物文件零命中，通过 |
