@@ -93,6 +93,9 @@ docs/evidence/testable-v1/
 | 2026-12-06 | [UI-11_recover-scene_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-11_recover-scene_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 医帐新底图：帐内药柜与悬挂草药在上，伤势与治疗名单在下 |
 | 2026-12-06 | [UI-07_battle-ground_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-ground_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 战斗：敌方卡底半透并加脚下椭圆阴影，开始有站位感（彻底画进场景仍需新立绘） |
 | 2026-12-06 | [UI-07_battle-standing_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-standing_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 战斗：去掉浅色底板、卡底压到很淡，敌方人物直接落在雪地上，脚下有阴影 |
+| 2026-12-06 | [UI-07_battle-standart_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_battle-standart_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 普通战：两个敌人用新出的全身立绘站在雪路上（脚下有影、名牌在脚下），远处是黄巾营栅 |
+| 2026-12-06 | [UI-07_boss-standart_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_boss-standart_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 张角首关战：首领立绘居中站在路上，蓄力读条移到顶部（原来压在人物与名牌上） |
+| 2026-12-06 | [UI-07_boss-standart-interrupt_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-07_boss-standart-interrupt_browser-390x844.png) | L1 | Chrome 390×844 | 阶段 2 | 一次有效打断：提示「已打断！蓄力被取消」，伤害落在张角身上 |
 | 2026-12-06 | [UI-01_city_browser-480x854.png](L1-browser/2026-12-06_952c2ca_UI-01_city_browser-480x854.png) | L1 | Chrome 480×854 | UI-01 | 宽屏城池：建筑热区收紧到 88x88 后不再互相重叠（此前医帐与仓库热区咬住，点牌匾边会开出另一处建筑） |
 | 2026-12-06 | [UI-05_workshop_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-05_workshop_browser-390x844.png) | L1 | Chrome 390×844 | UI-05 | 工坊：打造/装备/强化重铸/道具四页签，彩色专属两件的「未达成」状态可读 |
 | 2026-12-06 | [UI-06_warehouse_browser-390x844.png](L1-browser/2026-12-06_952c2ca_UI-06_warehouse_browser-390x844.png) | L1 | Chrome 390×844 | UI-06 | 仓库：分类页签与容量行可读，页签不再出屏 |
