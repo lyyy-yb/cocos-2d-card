@@ -1,37 +1,34 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, outline, Palette, rect, roundRect, Radius } from '../../ui/Ui';
-import { classNameOf, confirmOverlay, heroPower, statGrid, textField } from './components';
+import { classNameOf, confirmOverlay, heroPower, textField } from './components';
+import { GUIDE_BANNER_HEIGHT } from './guide';
 import { AssetRepo, attachSprite } from '../../core/AssetRepo';
 import type { HeroState, SquadPreset } from '../domain';
 
 /**
- * 编队页（第四轮）：按六个初始职业分组。
+ * 编队页（按真原稿重做）：前排 3 + 后排 3 的六张大人物卡。
  *
- * <p>上一版把六个位置写成「前排 3 + 后排 3」，玩家要靠数格子猜职业，
- * 换个职业的人还得先看位置。改成按 class.json 的六个初始职业分区后，
- * 一眼能读到「长枪兵 2 人、护卫 1 人、谋士 0 人」。
+ * <p>上一版按六个初始职业分组，玩家要数格子猜站位；真原稿把「前排/后排」
+ * 直接画成两排大卡：头像、姓名、兵种一眼可读，选中卡金框，伤兵卡红标加血条，
+ * 空位是虚线加号。筛选也收成「全部/前排/后排」三页签，底部只留一个确认编队。
  *
- * <p>跨职业换人只差一步：满队时先在分组里点一位要被换下的队员，
- * 再从候选里挑替补，确认前显示「关羽 → 张飞」，确认后写回原方案槽位与 UID，
- * 展示顺序不重排已有存档。
+ * <p>换人链路保持不变：满队时先点要被换下的队员（写入 swapUid），再从候选里挑
+ * 替补点「替换」，确认框显示「关羽 → 张飞」与两侧职业人数，确认后写回原槽位。
+ * 候选改为两列紧凑网格，按可用空间动态显示行数，避免长列表把底部按钮顶出安全区。
  */
 export class FormationView extends SgPage {
     /** 当前查看的方案（未应用时可切到别套查看，不改 activeSquadId）。 */
     private squadId = '';
-    /** 展开的职业分组 id；空表示没展开。 */
-    private openClassId = '';
     /** 当前选中的队员 uid。 */
     private pickedUid = '';
-    /** 候选栏筛选：'all' 或某个职业 id。 */
-    private filterClassId = 'all';
+    /** 候选筛选：'all' / 'front' / 'back'。 */
+    private filterSlot: 'all' | 'front' | 'back' = 'all';
     /** 满队换人时，被换下的队员 uid。 */
     private swapUid = '';
     /** 重命名编辑态。 */
     private renaming = false;
     private renameText = '';
-    /** 自动/手动编辑态。 */
-    private autoEditing = false;
 
     private readonly assets = new AssetRepo();
 
@@ -40,25 +37,54 @@ export class FormationView extends SgPage {
         const state = this.params.session.state;
         if (!state.squads.some((s) => s.id === this.squadId)) this.squadId = state.activeSquadId;
         const squad = state.squads.find((s) => s.id === this.squadId)!;
-        // 军帐底图上半屏是帐篷内景，内容整体下移一点露出场景；
-        // 下移量不能太大：底部动作按钮会掉出安全区、被引导条压住。
-        let y = PAGE_TOP - 120;
+
+        // 重命名是独占编辑态：只画方案名输入，避免输入面板与底部按钮叠在一起被体检判误触。
+        if (this.renaming) {
+            this.renderRename(content, squad);
+            return;
+        }
+
+        let y = PAGE_TOP - 40;
         this.renderTabs(content, y);
         y -= 64;
         this.renderSummary(content, squad, y);
-        y -= 92;
-        y = this.renderClassGrid(content, squad, y);
-        y = this.renderMembers(content, squad, y);
+        // 卡区起点要给战力行留出完整行高：卡顶部 = 起点 + 78，须低于概览行底部。
+        y -= 104;
+        this.renderSlotGrid(content, squad, y);
+        y -= 344;
+        y = this.renderSelected(content, squad, y);
         y = this.renderFilterRow(content, y);
-        y = this.renderCandidates(content, squad, y);
-        this.renderActions(content, squad, y);
+
+        // 底部锚点：确认按钮在引导条上方；候选夹在筛选行与管理行之间，行数自适应。
+        const applyY = this.bottomAnchorY();
+        const manageY = applyY + 72;
+        // 候选在管理行上方：管理行高 48（上沿 manageY+24），候选卡高 60（半高 30），
+        // 再留 12 呼吸 → 候选行中心最低只能到 manageY+66。方向写反会把候选压到按钮下。
+        this.renderCandidates(content, squad, y, manageY + 66);
+        this.renderManagement(content, squad, manageY);
+        this.renderActions(content, squad, applyY);
+    }
+
+    /** 底部「确认编队」按钮中心在内容帧里的 y（有引导时抬到引导条上方）。 */
+    private bottomAnchorY(): number {
+        // 内容帧半高 567，按钮高 56：无引导时下沿留在帧底上方 46。
+        let bottomEdge = -567 + 46;
+        const layout = this.pageLayout;
+        const hasGuide = !!this.params.session.getGuideStep(this.routeName);
+        if (layout && hasGuide) {
+            // 与酒馆页同款公式：引导条上沿（root）换算到内容帧坐标。
+            const guideTopRoot = layout.regionTop - layout.regionHeight + GUIDE_BANNER_HEIGHT;
+            const guideTop = guideTopRoot - this.contentOriginY;
+            bottomEdge = Math.max(bottomEdge, guideTop + 34);
+        }
+        return bottomEdge + 28;
     }
 
     // ---------------------------------------------------------------- 方案页签
 
     private renderTabs(parent: Node, y: number): void {
         const state = this.params.session.state;
-        // 三套方案页签居中排：三张 208 宽加间距共 660，两端都留在屏内。
+        // 三张方案页签居中排：三张 208 宽加间距共 660，两端都留在屏内。
         let x = -220;
         for (const squad of state.squads) {
             const isActive = squad.id === state.activeSquadId;
@@ -66,9 +92,9 @@ export class FormationView extends SgPage {
             const text = squad.name + (isActive ? '（出征）' : '');
             const btn = button(parent, text, 208, 52, x, y, () => {
                 this.squadId = squad.id;
-                this.openClassId = '';
                 this.pickedUid = '';
                 this.swapUid = '';
+                this.filterSlot = 'all';
                 this.render();
             }, isViewing ? Palette.accent : Palette.panelLight, 20);
             this.skinNode(btn, isViewing ? 'btn-primary' : 'btn-normal');
@@ -78,7 +104,7 @@ export class FormationView extends SgPage {
 
     // ---------------------------------------------------------------- 队伍概览
 
-    /** 顶部一行：队伍战力 / 上阵人数 / 上阵伤兵。 */
+    /** 一行式：战力 · 上阵人数 · 上阵伤兵（真原稿的写法），左右各一条短线。 */
     private renderSummary(parent: Node, squad: SquadPreset, y: number): void {
         const state = this.params.session.state;
         const members = squad.slots.filter((uid): uid is string => !!uid);
@@ -91,244 +117,314 @@ export class FormationView extends SgPage {
             if ((hero.injured ?? 0) > 0) wounded += 1;
         }
         const max = this.params.config.balance.maxFormation;
-        statGrid(parent, [
-            { value: power, label: '队伍战力', color: Palette.gold },
-            { value: members.length + '/' + max, label: '上阵人数', color: Palette.text },
-            { value: wounded, label: '上阵伤兵', color: wounded > 0 ? Palette.hpEnemy : Palette.dim },
-        ], { y, width: 690, columns: 3, cellHeight: 72 });
+        rect(parent, 120, 2, Palette.goldDim, -286, y);
+        rect(parent, 120, 2, Palette.goldDim, 286, y);
+        label(parent, `战力 ${power} · 上阵 ${members.length}/${max} · 伤兵 ${wounded}`,
+            24, Palette.gold, 0, y);
     }
 
-    // ---------------------------------------------------------------- 职业分组
+    // ---------------------------------------------------------------- 前后排大卡
 
     /**
-     * 六个初始职业分区（两行三列）：职业名、上阵人数与组内成员头像。
-     * @returns 分区区底部 y，调用方接着往下排。
+     * 前排 3 + 后排 3 的人物卡（真原稿主体）：左侧竖标签，每卡头像 + 姓名 + 兵种，
+     * 选中金框、伤兵红标与血条、空位加号。
      */
-    private renderClassGrid(parent: Node, squad: SquadPreset, topY: number): number {
-        const cellW = 218;
-        const cellH = 140;
-        const rowGap = 20;
-        this.params.config.classes.forEach((cls, index) => {
-            const col = index % 3;
-            const row = Math.floor(index / 3);
-            const x = -228 + col * 228;
-            const y = topY - cellH / 2 - row * (cellH + rowGap);
-            const members = this.membersOf(squad, cls.id);
-            const open = this.openClassId === cls.id;
-            const cell = roundRect(parent, cellW, cellH, Radius.card,
-                open ? Palette.silkLight : Palette.silk, x, y, 'class-cell:' + cls.id);
-            this.skinNode(cell, 'panel-main');
-            if (open) outline(parent, cellW + 4, cellH + 4, Palette.gold, 3, x, y, 'class-open');
-            labelLeft(cell, cls.name, cellW - 40, 24, Palette.gold, -cellW / 2 + 16, cellH / 2 - 32);
-            const countText = members.length > 0 ? '上阵 ' + members.length + ' 人' : '本队 0 人';
-            labelLeft(cell, countText, cellW - 40, 19,
-                members.length > 0 ? Palette.text : Palette.dim, -cellW / 2 + 16, cellH / 2 - 60);
-            // 组内成员头像：最多三张，多出来的用 +N 收口。
-            const shown = members.slice(0, 3);
-            shown.forEach((member, i) => {
-                const avatar = roundRect(cell, 44, 44, Radius.avatar, Palette.silkLight,
-                    -cellW / 2 + 34 + i * 52, -cellH / 2 + 34, 'avatar');
-                this.mountAvatar(avatar, member.heroId, 44);
-            });
-            if (members.length > shown.length) {
-                label(cell, '+' + (members.length - shown.length), 19, Palette.dim,
-                    -cellW / 2 + 34 + shown.length * 52, -cellH / 2 + 34);
+    private renderSlotGrid(parent: Node, squad: SquadPreset, topY: number): void {
+        const frontCount = Math.min(3, Math.ceil(squad.slots.length / 2));
+        const cardW = 202;
+        const cardH = 156;
+        const rowStep = 172;
+        const rowX = [-215, 0, 215];
+        const rows: Array<{ title: string; from: number; to: number; y: number }> = [
+            { title: '前排', from: 0, to: frontCount, y: topY },
+            { title: '后排', from: frontCount, to: squad.slots.length, y: topY - rowStep },
+        ];
+        for (const row of rows) {
+            label(parent, row.title, 20, Palette.gold, -338, row.y + 40);
+            for (let col = 0; col < 3; col += 1) {
+                const index = row.from + col;
+                if (index >= row.to) break;
+                this.renderSlotCard(parent, squad, index, rowX[col], row.y, cardW, cardH);
             }
-            cell.on(Node.EventType.TOUCH_END, () => {
-                this.openClassId = open ? '' : cls.id;
+        }
+    }
+
+    /** 单张站位卡：空位画虚线加号，有队员画头像/姓名/兵种/伤标。 */
+    private renderSlotCard(parent: Node, squad: SquadPreset, index: number, x: number, y: number, w: number, h: number): void {
+        const state = this.params.session.state;
+        const uid = squad.slots[index] ?? null;
+        const hero = uid ? state.heroes[uid] : null;
+        const picked = !!uid && this.pickedUid === uid;
+        const full = squad.slots.filter((s) => !!s).length >= this.params.config.balance.maxFormation;
+
+        const card = roundRect(parent, w, h, Radius.card, Palette.silk, x, y, 'slot-card:' + index);
+        this.skinNode(card, 'panel-main');
+        if (picked) outline(parent, w + 6, h + 6, Palette.gold, 4, x, y, 'slot-picked');
+
+        if (!uid || !hero) {
+            outline(parent, w - 16, h - 16, Palette.goldDim, 2, x, y, 'slot-empty');
+            label(card, '＋', 52, Palette.goldDim, 0, 18);
+            label(card, '空位', 20, Palette.dim, 0, -46);
+            card.on(Node.EventType.TOUCH_END, () => {
+                this.filterSlot = index < 3 ? 'front' : 'back';
                 this.pickedUid = '';
                 this.swapUid = '';
                 this.render();
             });
-        });
-        return topY - cellH * 2 - rowGap - 20;
-    }
-
-    /** 该职业在当前方案里的成员（按存档槽位顺序，不重排）。 */
-    private membersOf(squad: SquadPreset, classId: string): Array<{ uid: string; heroId: string; hero: HeroState }> {
-        const out: Array<{ uid: string; heroId: string; hero: HeroState }> = [];
-        squad.slots.forEach((uid) => {
-            if (!uid) return;
-            const hero = this.params.session.state.heroes[uid];
-            if (!hero) return;
-            const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-            if (!row || row.classId !== classId) return;
-            out.push({ uid, heroId: hero.heroId, hero });
-        });
-        return out;
-    }
-
-    // ---------------------------------------------------------------- 队员条
-
-    /**
-     * 展开职业的队员条 + 选中队员的操作行。
-     * @returns 下一段的起始 y。
-     */
-    private renderMembers(parent: Node, squad: SquadPreset, y: number): number {
-        const full = squad.slots.filter((uid) => !!uid).length >= this.params.config.balance.maxFormation;
-        if (!this.openClassId) {
-            label(parent, '点上方职业分组看队员，再从下方候选里选人补位或换人。', 19, Palette.dim, 0, y);
-            return y - 56;
+            return;
         }
-        const members = this.membersOf(squad, this.openClassId);
-        const cls = this.params.config.classes.find((c) => c.id === this.openClassId);
-        if (members.length === 0) {
-            label(parent, (cls?.name ?? '') + '：本队 0 人，可从下方候选里补员。', 20, Palette.dim, 0, y);
-            return y - 60;
+
+        // 走到这里 uid / hero 已非空，member 供满队换人事件使用。
+        const member = { uid, hero };
+        const avatar = roundRect(card, 104, 104, Radius.avatar, Palette.silkLight, 0, 14, 'avatar');
+        this.mountAvatar(avatar, hero.heroId, 104);
+        label(card, this.heroName(hero.heroId), 22, Palette.text, 0, -42);
+        const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
+        label(card, classNameOf(row?.classId ?? ''), 18, Palette.goldDim, 0, -64);
+
+        const injured = hero.injured ?? 0;
+        if (injured > 0) {
+            const badge = roundRect(card, 36, 30, Radius.chip, Palette.hpEnemy, w / 2 - 26, h / 2 - 22, 'wound-badge');
+            label(badge, '伤', 19, Palette.text, 0, 0);
+            rect(card, 96, 8, Palette.panel, 0, -30, 'wound-bar');
+            rect(card, Math.max(16, 96 - Math.min(80, injured * 16)), 8, Palette.hpEnemy,
+                -48 + Math.max(16, 96 - Math.min(80, injured * 16)) / 2, -30, 'wound-fill');
         }
-        const chipW = 108;
-        const startX = -((members.length - 1) * chipW) / 2;
-        members.forEach((member, index) => {
-            const x = startX + index * chipW;
-            const picked = this.pickedUid === member.uid;
-            const chip = roundRect(parent, chipW - 8, 96, Radius.avatar,
-                picked ? Palette.silkLight : Palette.panel, x, y, 'member-chip');
-            this.skinNode(chip, 'panel-main');
-            if (picked) outline(parent, chipW - 4, 100, Palette.gold, 3, x, y, 'member-picked');
-            const avatar = roundRect(chip, 46, 46, Radius.avatar, Palette.silkLight, 0, 18, 'avatar');
-            this.mountAvatar(avatar, member.heroId, 46);
-            label(chip, this.heroName(member.heroId), 19, Palette.text, 0, -16);
-            label(chip, 'Lv ' + member.hero.level, 17, Palette.dim, 0, -34);
-            chip.on(Node.EventType.TOUCH_END, () => {
-                if (picked) {
-                    this.pickedUid = '';
-                    this.swapUid = '';
-                } else {
-                    this.pickedUid = member.uid;
-                    // 满队时选中的队员就是要被换下的那位：满队换人、未满补员。
-                    this.swapUid = full ? member.uid : '';
-                }
-                this.render();
-            });
-        });
-        let nextY = y - 68;
-        const picked = members.find((m) => m.uid === this.pickedUid);
-        if (picked) {
-            const row = this.params.config.heroes.find((h) => h.id === picked.heroId);
-            const power = heroPower(this.params.config, picked.hero);
-            const isSwap = this.swapUid === picked.uid;
-            const prefix = isSwap ? '待换下：' : '当前选中：';
-            const info = prefix + this.heroName(picked.heroId) + ' · '
-                + classNameOf(row?.classId ?? '') + ' · 战力 ' + power;
-            label(parent, info, 21, isSwap ? Palette.gold : Palette.text, 0, nextY);
-            nextY -= 58;
-            const detailBtn = button(parent, '详情', 210, 48, -225, nextY, () => {
-                this.params.nav.openHeroDetail({ heroUid: picked.uid });
-            }, Palette.panelLight, 21);
-            this.skinNode(detailBtn, 'btn-normal');
-            const cancelBtn = button(parent, '取消选择', 210, 48, 0, nextY, () => {
+
+        card.on(Node.EventType.TOUCH_END, () => {
+            if (picked) {
                 this.pickedUid = '';
                 this.swapUid = '';
-                this.render();
-            }, Palette.panelLight, 21);
-            this.skinNode(cancelBtn, 'btn-normal');
-            const offBtn = button(parent, '下阵', 210, 48, 225, nextY, () => {
-                const index = squad.slots.indexOf(picked.uid);
-                if (index < 0) return;
-                const r = this.params.session.replaceFormationSlot(squad.id, index, null);
-                this.failToast(r, '下阵');
-                if (r.ok) {
-                    this.params.session.ackGuide('formation');
-                    this.pickedUid = '';
-                    this.swapUid = '';
-                }
-                this.render();
-            }, Palette.panelLight, 21);
-            this.skinNode(offBtn, 'btn-normal');
-            nextY -= 62;
+            } else {
+                this.pickedUid = uid;
+                // 满队时选中的就是要被换下的那位：满队换人、未满补员。
+                this.swapUid = full ? member.uid : '';
+            }
+            this.render();
+        });
+    }
+
+    // ---------------------------------------------------------------- 当前选中
+
+    /** 选中行：说明 + 详情/自动手动/下阵/取消（功能入口收在选中态，不占底部）。 */
+    private renderSelected(parent: Node, squad: SquadPreset, y: number): number {
+        const picked = this.pickedUid ? squad.slots.includes(this.pickedUid) : false;
+        if (!picked || !this.pickedUid) {
+            label(parent, '点卡片选队员；满队先点要换下的人再点「替换」；候选多时用前排/后排筛选。',
+                19, Palette.dim, 0, y);
+            return y - 48;
         }
-        return nextY;
+        const hero = this.params.session.state.heroes[this.pickedUid];
+        if (!hero) return y - 48;
+        const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
+        const power = heroPower(this.params.config, hero);
+        const isSwap = this.swapUid === this.pickedUid;
+        const prefix = isSwap ? '待换下：' : '当前选中：';
+        label(parent, prefix + this.heroName(hero.heroId) + ' · '
+            + classNameOf(row?.classId ?? '') + ' · 战力 ' + power,
+        21, isSwap ? Palette.gold : Palette.text, 0, y);
+
+        const by = y - 46;
+        const detail = button(parent, '详情', 124, 46, -228, by, () => {
+            this.params.nav.openHeroDetail({ heroUid: this.pickedUid });
+        }, Palette.panelLight, 20);
+        this.skinNode(detail, 'btn-normal');
+        const auto = squad.autoMode[hero.uid] !== false;
+        const autoBtn = button(parent, auto ? '自动' : '手动', 124, 46, -76, by, () => {
+            const r = this.params.session.setHeroAutoMode(hero.uid, !auto);
+            this.failToast(r, '设置自动模式');
+            if (r.ok) this.render();
+        }, auto ? Palette.heal : Palette.panelLight, 20);
+        this.skinNode(autoBtn, auto ? 'btn-primary' : 'btn-normal');
+        const off = button(parent, '下阵', 124, 46, 76, by, () => {
+            const index = squad.slots.indexOf(this.pickedUid);
+            if (index < 0) return;
+            const r = this.params.session.replaceFormationSlot(squad.id, index, null);
+            this.failToast(r, '下阵');
+            if (r.ok) {
+                this.params.session.ackGuide('formation');
+                this.pickedUid = '';
+                this.swapUid = '';
+            }
+            this.render();
+        }, Palette.panelLight, 20);
+        this.skinNode(off, 'btn-normal');
+        const cancel = button(parent, '取消', 124, 46, 228, by, () => {
+            this.pickedUid = '';
+            this.swapUid = '';
+            this.render();
+        }, Palette.panelLight, 20);
+        this.skinNode(cancel, 'btn-normal');
+        // 操作行高 46（下沿 by-23），筛选页签高 44（上沿 = 返回值 + 22）；
+        // 返回 by-58 让两者留出 13 单位，不再贴边。
+        return by - 58;
     }
 
     // ---------------------------------------------------------------- 候选筛选
 
-    /** 候选栏筛选页签：全部 + 六个初始职业。 */
+    /** 三页签：全部 / 前排 / 后排（按职业默认站位筛候选）。 */
     private renderFilterRow(parent: Node, y: number): number {
-        const tabs: Array<[string, string]> = [['all', '全部']];
-        this.params.config.classes.forEach((c) => tabs.push([c.id, c.name]));
-        const tabW = 94;
-        const gap = 2;
+        const tabs: Array<[string, string]> = [['all', '全部'], ['front', '前排'], ['back', '后排']];
+        const tabW = 180;
+        const gap = 12;
         const total = tabs.length * tabW + (tabs.length - 1) * gap;
         let x = -total / 2 + tabW / 2;
-        for (const entry of tabs) {
-            const id = entry[0];
-            const text = entry[1];
-            const active = this.filterClassId === id;
+        for (const [id, text] of tabs) {
+            const active = this.filterSlot === id;
             const btn = button(parent, text, tabW, 44, x, y, () => {
-                this.filterClassId = id;
+                this.filterSlot = id as 'all' | 'front' | 'back';
                 this.render();
-            }, active ? Palette.accent : Palette.panelLight, 19);
+            }, active ? Palette.accent : Palette.panelLight, 20);
             this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
             x += tabW + gap;
         }
-        return y - 58;
+        // 页签高 44（下沿 y-22），候选卡高 60（上沿 = 返回值 + 30）：
+        // 返回 y-60 让两者留出 8 单位呼吸，不再贴边。
+        return y - 60;
     }
 
     // ---------------------------------------------------------------- 候选列表
 
     /**
-     * 候选栏：已拥有武将，按职业筛选；标出重伤、已上阵与可用状态。
-     * @returns 下一段的起始 y。
+     * 两列候选网格：头像 + 姓名·兵种 + 战力 + 状态按钮；按可用空间裁行数，
+     * 多出来的在末行提示用筛选查看。满队时「替换」沿用换人链路。
      */
-    private renderCandidates(parent: Node, squad: SquadPreset, y: number): number {
+    private renderCandidates(parent: Node, squad: SquadPreset, topY: number, bottomLimit: number): void {
         const state = this.params.session.state;
         const max = this.params.config.balance.maxFormation;
         const onField = squad.slots.filter((uid): uid is string => !!uid);
         const full = onField.length >= max;
         const candidates = Object.values(state.heroes)
-            .filter((hero) => this.filterClassId === 'all'
-                || (this.params.config.heroes.find((h) => h.id === hero.heroId)?.classId ?? '') === this.filterClassId)
+            .filter((hero) => {
+                if (this.filterSlot === 'all') return true;
+                const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
+                return this.params.config.classes.find((c) => c.id === row?.classId)?.defaultSlot === this.filterSlot;
+            })
             .sort((a, b) => heroPower(this.params.config, b) - heroPower(this.params.config, a));
+
         if (candidates.length === 0) {
-            label(parent, '没有符合筛选的候选武将。', 20, Palette.dim, 0, y);
-            return y - 56;
+            label(parent, '没有符合筛选的候选武将。', 20, Palette.dim, 0, topY);
+            return;
         }
-        let rowY = y;
-        for (const hero of candidates) {
-            const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-            const already = onField.includes(hero.uid);
-            const injured = (hero.injured ?? 0) > 0;
-            const strip = rect(parent, 690, 62, Palette.panel, 0, rowY, 'candidate');
-            this.skinNode(strip, 'panel-main');
-            const avatar = roundRect(strip, 44, 44, Radius.avatar, Palette.silkLight, -300, 0, 'avatar');
-            this.mountAvatar(avatar, hero.heroId, 44);
-            labelLeft(strip, this.heroName(hero.heroId), 150, 22, Palette.text, -268, 14);
-            labelLeft(strip, classNameOf(row?.classId ?? ''), 150, 18, Palette.dim, -268, -14);
-            labelLeft(strip, '战力 ' + heroPower(this.params.config, hero), 120, 19, Palette.gold, -110, 14);
-            const flags: string[] = [];
-            if (injured) flags.push('重伤 ' + (hero.injured ?? 0) + ' 层');
-            if (already) flags.push('已上阵');
-            // 宽度给够：「重伤 1 层 · 已上阵」挤在 150 里会被 SHRINK 缩到 16 号，手机上看不清。
-            labelLeft(strip, flags.join(' · '), 185, 18,
-                injured ? Palette.hpEnemy : Palette.dim, -110, -14);
-            if (already) {
-                label(strip, '在阵', 19, Palette.dim, 250, 0);
-            } else if (injured) {
-                label(strip, '重伤', 19, Palette.hpEnemy, 250, 0);
-            } else if (!full) {
-                const addBtn = button(strip, '上阵', 110, 44, 250, 0, () => {
-                    this.addToSquad(squad, hero.uid);
-                }, Palette.accent, 21);
-                this.skinNode(addBtn, 'btn-primary');
-            } else {
-                const swapBtn = button(strip, '替换', 110, 44, 250, 0, () => {
-                    this.requestSwap(squad, hero.uid);
-                }, Palette.panelLight, 21);
-                this.skinNode(swapBtn, 'btn-normal');
+        const rowStep = 66;
+        const maxRows = Math.max(1, Math.floor((topY - bottomLimit) / rowStep) + 1);
+        const shown = candidates.slice(0, maxRows * 2);
+        const colX = [-172, 172];
+        shown.forEach((hero, i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const cx = colX[col];
+            const cy = topY - row * rowStep;
+            this.renderCandidateCard(parent, squad, hero, cx, cy, full, onField);
+        });
+        // 候选按空间裁剪；「更多候选」的用法已写在候选区上方的常驻说明行里，
+        // 这里不再画动态提示，避免不同屏高下提示行与管理行抢位置。
+    }
+
+    /** 单张候选卡。 */
+    private renderCandidateCard(parent: Node, squad: SquadPreset, hero: HeroState,
+        cx: number, cy: number, full: boolean, onField: string[]): void {
+        const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
+        const already = onField.includes(hero.uid);
+        const injured = (hero.injured ?? 0) > 0;
+        const strip = roundRect(parent, 330, 60, Radius.chip, Palette.panel, cx, cy, 'candidate');
+        this.skinNode(strip, 'panel-main');
+        const avatar = roundRect(strip, 44, 44, Radius.avatar, Palette.silkLight, -132, 0, 'avatar');
+        this.mountAvatar(avatar, hero.heroId, 44);
+        labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.classId ?? ''),
+            146, 18, Palette.text, -96, 14);
+        labelLeft(strip, '战力 ' + heroPower(this.params.config, hero),
+            146, 17, Palette.gold, -96, -14);
+        if (already) {
+            label(strip, '在阵', 19, Palette.dim, 112, 0);
+        } else if (injured) {
+            label(strip, '重伤', 19, Palette.hpEnemy, 112, 0);
+        } else if (!full) {
+            const addBtn = button(strip, '上阵', 104, 44, 112, 0, () => {
+                this.addToSquad(squad, hero.uid);
+            }, Palette.accent, 20);
+            this.skinNode(addBtn, 'btn-primary');
+        } else {
+            const swapBtn = button(strip, '替换', 104, 44, 112, 0, () => {
+                this.requestSwap(squad, hero.uid);
+            }, Palette.panelLight, 20);
+            this.skinNode(swapBtn, 'btn-normal');
+        }
+    }
+
+    // ---------------------------------------------------------------- 管理与确认
+
+    /** 方案级操作收在候选下方一行，不占底部视觉焦点。 */
+    private renderManagement(parent: Node, squad: SquadPreset, y: number): void {
+        const renameBtn = button(parent, '重命名', 200, 48, -215, y, () => {
+            this.renaming = true;
+            this.renameText = squad.name;
+            this.render();
+        }, Palette.panelLight, 21);
+        this.skinNode(renameBtn, 'btn-normal');
+        const tacticsBtn = button(parent, '编辑战术', 200, 48, 0, y, () => {
+            const r = this.params.session.applySquad(squad.id);
+            this.failToast(r, '切换编队');
+            if (r.ok) this.params.nav.openTactics();
+        }, Palette.panelLight, 21);
+        this.skinNode(tacticsBtn, 'btn-normal');
+        const rankBtn = button(parent, '按战力排布', 200, 48, 215, y, () => {
+            const ranked = Object.values(this.params.session.state.heroes)
+                .filter((h) => (h.injured ?? 0) === 0)
+                .sort((a, b) => heroPower(this.params.config, b) - heroPower(this.params.config, a));
+            let slot = 0;
+            for (const hero of ranked) {
+                if (slot >= squad.slots.length) break;
+                const r = this.params.session.replaceFormationSlot(squad.id, slot, hero.uid);
+                if (!r.ok) continue;
+                slot += 1;
             }
-            rowY -= 66;
-        }
-        if (full) {
-            if (this.swapUid) {
-                const from = state.heroes[this.swapUid];
-                const fromName = from ? this.heroName(from.heroId) : '';
-                label(parent, '待换下：' + fromName + ' · 再点候选里的「替换」确认换人', 19, Palette.gold, 0, rowY);
-            } else {
-                label(parent, '全队已满：先在上方职业分组里点一位要被换下的队员。', 19, Palette.dim, 0, rowY);
+            this.render();
+        }, Palette.panelLight, 21);
+        this.skinNode(rankBtn, 'btn-normal');
+    }
+
+    /** 底部唯一主按钮：设为出征编队 / 当前出征编队。 */
+    private renderActions(parent: Node, squad: SquadPreset, y: number): void {
+        const state = this.params.session.state;
+        const isActive = squad.id === state.activeSquadId;
+        const applyBtn = button(parent, isActive ? '当前出征编队' : '确认编队', 640, 56, 0, y, () => {
+            if (isActive) return;
+            const r = this.params.session.applySquad(squad.id);
+            this.failToast(r, '切换编队');
+            if (r.ok && squad.id !== state.squads[0].id) {
+                this.params.session.ackGuide('secondSquad');
             }
-            rowY -= 54;
-        }
-        return rowY;
+            this.render();
+        }, isActive ? Palette.panelLight : Palette.accent, 24);
+        this.skinNode(applyBtn, isActive ? 'btn-normal' : 'btn-primary');
+    }
+
+    /** 重命名独占编辑态：输入框 + 保存/取消，避免与其它可点区叠在一起。 */
+    private renderRename(parent: Node, squad: SquadPreset): void {
+        label(parent, '重命名编队', 24, Palette.gold, 0, 120);
+        const field = textField(parent, {
+            name: 'squad-rename', y: 40,
+            placeholder: '输入编队名称（最多 12 字）',
+            value: this.renameText, maxLength: 12,
+            onChange: (value) => { this.renameText = value; },
+        });
+        const confirm = button(parent, '保存名称', 220, 48, -115, -50, () => {
+            const value = field.value().trim();
+            const r = value ? this.params.session.renameSquad(squad.id, value)
+                : { ok: false as const, message: '名称不能为空' };
+            this.failToast(r, '重命名');
+            if (r.ok) {
+                this.renaming = false;
+                this.render();
+            }
+        }, Palette.accent, 22);
+        this.skinNode(confirm, 'btn-primary');
+        const cancel = button(parent, '取消', 220, 48, 115, -50, () => {
+            this.renaming = false;
+            this.render();
+        }, Palette.panelLight, 22);
+        this.skinNode(cancel, 'btn-normal');
     }
 
     // ---------------------------------------------------------------- 写入
@@ -357,7 +453,7 @@ export class FormationView extends SgPage {
     private requestSwap(squad: SquadPreset, candidateUid: string): void {
         const state = this.params.session.state;
         if (!this.swapUid) {
-            this.failToast({ ok: false, message: '先在职业分组里点一位要被换下的队员' }, '替换');
+            this.failToast({ ok: false, message: '先在上方卡片点一位要被换下的队员' }, '替换');
             return;
         }
         const from = state.heroes[this.swapUid];
@@ -367,8 +463,14 @@ export class FormationView extends SgPage {
         const toRow = this.params.config.heroes.find((h) => h.id === to.heroId);
         const fromClass = fromRow?.classId ?? '';
         const toClass = toRow?.classId ?? '';
-        const fromCount = this.membersOf(squad, fromClass).length;
-        const toCount = this.membersOf(squad, toClass).length;
+        const fromCount = squad.slots.filter((uid) => {
+            const h = uid ? state.heroes[uid] : null;
+            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.classId === fromClass;
+        }).length;
+        const toCount = squad.slots.filter((uid) => {
+            const h = uid ? state.heroes[uid] : null;
+            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.classId === toClass;
+        }).length;
         const index = squad.slots.indexOf(this.swapUid);
         const onField = squad.slots.filter((uid) => !!uid).length;
         const max = this.params.config.balance.maxFormation;
@@ -416,114 +518,6 @@ export class FormationView extends SgPage {
         for (const i of preferred) if (!squad.slots[i]) return i;
         for (let i = 0; i < size; i += 1) if (!squad.slots[i]) return i;
         return -1;
-    }
-
-    // ---------------------------------------------------------------- 方案操作
-
-    private renderActions(parent: Node, squad: SquadPreset, y: number): void {
-        const state = this.params.session.state;
-        const isActive = squad.id === state.activeSquadId;
-        const preview = this.params.session.getSquadPreview(squad.id);
-        if (preview && !isActive) {
-            const diff: string[] = [];
-            if (preview.slotDifferences.length > 0) diff.push(preview.slotDifferences.length + ' 个站位不同');
-            if (preview.autoDifferences.length > 0) diff.push(preview.autoDifferences.length + ' 名武将自动模式不同');
-            if (preview.tacticsCount > 0) diff.push(preview.tacticsCount + ' 条战术');
-            const equipment = Object.keys(preview.expectedEquipment).length;
-            if (equipment > 0) diff.push(equipment + ' 名武将期望装备');
-            const diffText = diff.length > 0 ? '与出征队差异：' + diff.join(' · ') : '与出征队配置一致';
-            label(parent, diffText, 20, Palette.dim, 0, y);
-        }
-        const applyBtn = button(parent, isActive ? '当前出征编队' : '设为出征编队', 640, 56, 0, y - 56, () => {
-            if (isActive) return;
-            const r = this.params.session.applySquad(squad.id);
-            this.failToast(r, '切换编队');
-            if (r.ok && squad.id !== state.squads[0].id) {
-                this.params.session.ackGuide('secondSquad');
-            }
-            this.render();
-        }, isActive ? Palette.panelLight : Palette.accent, 24);
-        this.skinNode(applyBtn, isActive ? 'btn-normal' : 'btn-primary');
-
-        const renameBtn = button(parent, '重命名', 210, 48, -225, y - 124, () => {
-            this.renaming = true;
-            this.renameText = squad.name;
-            this.render();
-        }, Palette.panelLight, 21);
-        this.skinNode(renameBtn, 'btn-normal');
-
-        const tacticsBtn = button(parent, '编辑战术', 210, 48, 0, y - 124, () => {
-            const r = this.params.session.applySquad(squad.id);
-            this.failToast(r, '切换编队');
-            if (r.ok) this.params.nav.openTactics();
-        }, Palette.panelLight, 21);
-        this.skinNode(tacticsBtn, 'btn-normal');
-
-        const autoBtn = button(parent, '按战力排布', 210, 48, 225, y - 124, () => {
-            const ranked = Object.values(this.params.session.state.heroes)
-                .filter((h) => (h.injured ?? 0) === 0)
-                .sort((a, b) => heroPower(this.params.config, b) - heroPower(this.params.config, a));
-            let slot = 0;
-            for (const hero of ranked) {
-                if (slot >= squad.slots.length) break;
-                const r = this.params.session.replaceFormationSlot(squad.id, slot, hero.uid);
-                if (!r.ok) continue;
-                slot += 1;
-            }
-            this.render();
-        }, Palette.panelLight, 21);
-        this.skinNode(autoBtn, 'btn-normal');
-
-        const autoModeBtn = button(parent, '默认自动/手动', 320, 48, 0, y - 186, () => {
-            this.autoEditing = !this.autoEditing;
-            this.render();
-        }, Palette.panelLight, 21);
-        this.skinNode(autoModeBtn, 'btn-normal');
-
-        if (this.autoEditing) {
-            let ax = -260;
-            for (const uid of squad.slots.filter((u): u is string => !!u)) {
-                const hero = state.heroes[uid];
-                if (!hero) continue;
-                const auto = squad.autoMode[uid] !== false;
-                const btn = button(parent, this.heroName(hero.heroId) + '：' + (auto ? '自动' : '手动'),
-                    160, 46, ax, y - 246, () => {
-                        const r = this.params.session.setHeroAutoMode(uid, !auto);
-                        this.failToast(r, '设置自动模式');
-                        if (r.ok) this.render();
-                    }, auto ? Palette.heal : Palette.panelLight, 20);
-                this.skinNode(btn, auto ? 'btn-primary' : 'btn-normal');
-                ax += 170;
-            }
-        }
-
-        if (this.renaming) {
-            const field = textField(parent, {
-                name: 'squad-rename', y: y - 302,
-                placeholder: '输入编队名称（最多 12 字）',
-                value: this.renameText, maxLength: 12,
-                onChange: (value) => { this.renameText = value; },
-            });
-            const confirm = button(parent, '保存名称', 180, 48, -100, y - 362, () => {
-                const value = field.value().trim();
-                const r = value ? this.params.session.renameSquad(squad.id, value)
-                    : { ok: false as const, message: '名称不能为空' };
-                this.failToast(r, '重命名');
-                if (r.ok) {
-                    this.renaming = false;
-                    this.render();
-                }
-            }, Palette.accent, 22);
-            this.skinNode(confirm, 'btn-primary');
-            const cancel = button(parent, '取消', 180, 48, 100, y - 362, () => {
-                this.renaming = false;
-                this.render();
-            }, Palette.panelLight, 22);
-            this.skinNode(cancel, 'btn-normal');
-        }
-
-        label(parent, '点职业分组看队员；点「上阵」补员；满队时先点被换下的队员再点「替换」。',
-            19, Palette.dim, 0, y - 332);
     }
 
     // ---------------------------------------------------------------- 辅助
