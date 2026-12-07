@@ -78,11 +78,13 @@ export class BattleView extends UIBase {
     /** 状态栏里「自动/手动」按钮：只对选中武将生效（头像点击与模式切换各有命中空间）。 */
     private autoButton: Node | null = null;
     private noManualSkill: Node | null = null;
-    /** 我方头像格与选中环。 */
+    /** 我方头像格、选中环与「技能属于谁」的指向箭头。 */
     private allySlots = new Map<string, {
-        x: number; maxHp: number; hp: Node; energy: Node; status: Label; lastHp: number; lastEnergy: number;
+        x: number; index: number; name: string; maxHp: number; hp: Node; energy: Node; status: Label;
+        lastHp: number; lastEnergy: number;
     }>();
     private slotRings = new Map<string, Node>();
+    private slotCarets = new Map<string, Node>();
     /** 底部合并状态栏中心 y：钉在安全区底沿上方。 */
     private bottomBarY = 0;
     /** 震屏复位定时器与页面根的基准位。 */
@@ -94,6 +96,10 @@ export class BattleView extends UIBase {
     private opsRowY = 0;
     private targetHint: Label | null = null;
     private focusLabel: Label | null = null;
+    /** 集火提示的暂停原因：目标名与原因分色，别再挤成一行被裁掉。 */
+    private focusReason: Label | null = null;
+    /** 技能行归属：明确写出当前给哪位武将下技能。 */
+    private skillOwnerLabel: Label | null = null;
     private chargeNode: Node | null = null;
     /** 本场的敌方站位（页面坐标），蓄力读条要按它贴首领头顶。 */
     private enemyStage: Array<{ x: number; y: number; scale: number }> = [];
@@ -172,8 +178,9 @@ export class BattleView extends UIBase {
         const insets = pageInsets();
         const topY = computePageLayout(rootSize.h, insets).titleY;
         // 底部不再按旧屏高补偿：直接钉在安全区底沿上方（长屏不再在底部留空档）。
-        this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 86;
-        this.opsRowY = this.bottomBarY - 56;
+        // 底栏增高 20、中心上移 10：底边仍贴安全区，上沿腾出「技能归属」与指向箭头。
+        this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 96;
+        this.opsRowY = this.bottomBarY - 62;
 
         const header = roundRect(this.root, 720, 68, Radius.card, new Color(20, 23, 28, 235), 0, topY);
         labelLeft(header, p.nodeLabel, 350, 26, Palette.gold, -232, 0);
@@ -256,7 +263,7 @@ export class BattleView extends UIBase {
         // 底部合并状态栏：上排六人紧凑头像（姓名/血量/能量/重伤/选中态），
         // 下排是选中武将的自动手动与手动技。
         // 原来头像条、提示行、技能区各占一条，战场画面被挤到中间（真机「太浮夸」）。
-        const barH = 172;
+        const barH = 192;
         const bar = roundRect(this.root, 720, barH, Radius.card, new Color(25, 28, 34, 249), 0, this.bottomBarY, 'ally-bar');
         const slotW = 116;
         const config = this.sessionFacade!.config;
@@ -271,33 +278,44 @@ export class BattleView extends UIBase {
             const x = -((init.allies.length - 1) * slotW) / 2 + i * slotW;
             const detail = this.sessionFacade?.getHeroDetail(ally.uid);
             const artId = detail ? configArtId(this.sessionFacade!.config, detail.heroId) : undefined;
-            const slot = roundRect(bar, slotW - 10, 92, Radius.avatar, Palette.panelLight, x, 40, `avatar:${ally.uid}`);
+            const slot = roundRect(bar, slotW - 10, 100, Radius.avatar, Palette.panelLight, x, 52, `avatar:${ally.uid}`);
             if (artId !== undefined && detail) void assetRepo.rolePortraitFrame(artId, detail.heroId).then((frame) => {
                 if (!slot.isValid || !frame) return;
-                const crop = make('avatar-window', slot, 44, 44, -22, 19);
+                // 肖像放大到 52：底栏首先要认人，剩下才是血条与状态字。
+                const crop = make('avatar-window', slot, 52, 52, -26, 14);
                 crop.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
                 const size = frame.originalSize;
-                const k = 44 / Math.max(1, size.width);
-                const height = Math.max(44, size.height * k);
-                attachSprite(crop, frame, 44, height, 'avatar-icon', 0, (44 - height) / 2);
+                const k = 52 / Math.max(1, size.width);
+                const height = Math.max(52, size.height * k);
+                attachSprite(crop, frame, 52, height, 'avatar-icon', 0, (52 - height) / 2);
             });
-            label(slot, ally.name, FontSize.S, Palette.text, 0, -14);
-            rect(slot, 84, 6, Palette.bg, 0, -32);
-            rect(slot, 84, 4, Palette.bg, 0, -41);
-            const hp = rect(slot, 84, 6, Palette.hp, 0, -32, 'ally-hp');
-            const energy = rect(slot, 84, 4, Palette.gold, 0, -41, 'ally-energy');
-            const status = label(slot, '', FontSize.XS, Palette.crit, 24, 8);
-            const autoLbl = label(slot, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 24, 29);
+            label(slot, ally.name, FontSize.S, Palette.text, 0, -22);
+            rect(slot, 84, 6, Palette.bg, 0, -34);
+            rect(slot, 84, 4, Palette.bg, 0, -43);
+            const hp = rect(slot, 84, 6, Palette.hp, 0, -34, 'ally-hp');
+            const energy = rect(slot, 84, 4, Palette.gold, 0, -43, 'ally-energy');
+            const status = label(slot, '', FontSize.XS, Palette.crit, 28, 8);
+            const autoLbl = label(slot, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 28, 30);
             this.autoLabels.set(ally.uid, autoLbl);
-            this.allySlots.set(ally.uid, { x, maxHp: Math.max(1, ally.stats.hp), hp, energy, status, lastHp: -1, lastEnergy: -1 });
-            const ring = outline(bar, slotW - 6, 96, Palette.gold, 3, x, 40, `ring:${ally.uid}`);
+            this.allySlots.set(ally.uid, {
+                x, index: i, name: ally.name, maxHp: Math.max(1, ally.stats.hp),
+                hp, energy, status, lastHp: -1, lastEnergy: -1,
+            });
+            const ring = outline(bar, slotW - 6, 104, Palette.gold, 3, x, 52, `ring:${ally.uid}`);
             ring.active = false;
             this.slotRings.set(ally.uid, ring);
+            // 选中箭头：从头像下沿指向技能行，「这套技能属于谁」不再靠猜。
+            const caret = make(`caret:${ally.uid}`, bar, 18, 14, x, -10);
+            const cg = caret.addComponent(Graphics);
+            cg.fillColor = Palette.gold;
+            cg.moveTo(-9, 7); cg.lineTo(9, 7); cg.lineTo(0, -7); cg.close(); cg.fill();
+            caret.active = false;
+            this.slotCarets.set(ally.uid, caret);
             // 打断技角标：头像上方亮起技能名，技能、目标与头像同时可点或可读。
             const interruptSkill = ally.skills.find((s) => s.manual && hasInterrupt(s));
             if (interruptSkill) {
                 const badge = roundRect(bar, slotW - 6, 28, Radius.chip, Palette.panel,
-                    x, 40 + 46 + 16, 'interrupt-badge');
+                    x, 52 + 50 + 16, 'interrupt-badge');
                 const badgeText = label(badge, interruptSkill.name, 17, Palette.dim, 0, 0);
                 badge.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                     e.propagationStopped = true;
@@ -312,13 +330,24 @@ export class BattleView extends UIBase {
             });
         });
 
+        // 头像行与技能行之间给一条分隔线与归属标题，主次一眼可见。
+        rect(this.root, 660, 2, new Color(116, 96, 58, 150), 0, this.bottomBarY - 16, 'bar-divider');
+        this.skillOwnerLabel = labelLeft(this.root, '技能', 180, FontSize.XS, Palette.gold,
+            -160, this.opsRowY + 45);
+
         // 自动/手动归到选中武将区：头像点击（选人）与模式切换各有命中空间。
         const autoBtn = button(this.root, '自动/手动', 170, 48, -272, this.opsRowY, () => {
             this.toggleAuto(this.selectedUid);
         }, Palette.panelLight, 20);
         this.autoButton = autoBtn;
-        this.targetHint = label(this.root, '', 19, Palette.gold, 0, this.bottomBarY + 104);
-        this.focusLabel = label(this.root, '集火：未指定', 19, Palette.text, -250, topY - 50);
+        // 选目标提示挪到顶栏下方：原先与打断角标、伤害飘字共用一条 y，三样都看不清。
+        this.targetHint = label(this.root, '', 19, Palette.gold, 0, topY - 100);
+        // 集火提示改成有底的胶囊，目标名与暂停原因分色；固定宽度不再被左边界裁掉。
+        const focusBox = roundRect(this.root, 480, 48, Radius.chip,
+            new Color(20, 23, 28, 225), -80, topY - 52, 'focus-chip');
+        label(focusBox, '◎', 22, Palette.gold, -198, 0);
+        this.focusLabel = labelLeft(focusBox, '集火：自动目标', 140, 19, Palette.gold, -172, 0);
+        this.focusReason = labelLeft(focusBox, '', 180, FontSize.XS, Palette.dim, -24, 0);
         this.rebuildSkillButtons(init);
         this.refreshAllAutoLabels();
         this.highlightSelected();
@@ -352,6 +381,7 @@ export class BattleView extends UIBase {
         this.skillButtons = [];
         const ally = init.allies.find((a) => a.uid === this.selectedUid) ?? init.allies[0];
         if (!ally) return;
+        if (this.skillOwnerLabel) this.skillOwnerLabel.string = `技能 · ${ally.name}`;
         const skills = ally.skills.filter((s) => s.manual);
         if (skills.length === 0) {
             this.noManualSkill = labelLeft(this.root, '本场暂无可手动释放的技能', 470, FontSize.S,
@@ -430,10 +460,13 @@ export class BattleView extends UIBase {
         this.audio?.sfx('click');
     }
 
-    /** 选中态：头像格外圈描金，当前集火与技能归属一目了然。 */
+    /** 选中态：头像外圈描金 + 指向技能行的箭头，技能归属不再靠猜。 */
     private highlightSelected(): void {
         for (const [uid, ring] of this.slotRings) {
             if (ring.isValid) ring.active = uid === this.selectedUid;
+        }
+        for (const [uid, caret] of this.slotCarets) {
+            if (caret.isValid) caret.active = uid === this.selectedUid;
         }
     }
 
@@ -792,8 +825,11 @@ export class BattleView extends UIBase {
         }
         if (this.focusLabel) {
             const box = view.focusUid ? this.unitBoxes.get(view.focusUid) : null;
-            const reason = this.pauseReason();
-            this.focusLabel.string = `${box ? `集火：${box.unitName}` : '集火：自动目标'}${reason ? ` · ${reason}` : ''}`;
+            this.focusLabel.string = box ? `集火：${box.unitName}` : '集火：自动目标';
+        }
+        if (this.focusReason) {
+            this.focusReason.string = this.pauseReason();
+            this.focusReason.color = this.focusReason.string ? Palette.gold : Palette.dim;
         }
     }
 
@@ -855,7 +891,12 @@ export class BattleView extends UIBase {
         }
     }
 
-    /** 在单位头顶飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。 */
+    /**
+     * 在归属单位旁边飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。
+     *
+     * <p>敌人数字贴人物、我方数字贴底栏头像，并带一个指向归属的小箭头：
+     * 先前只按 x 对齐，又和打断角标、选目标提示挤在同一条 y 上，密集战斗里分不清是谁挨打。
+     */
     private floatText(unitUid: string, text: string, color: Color): void {
         if (this.activeFloats >= 24) {
             return;
@@ -863,12 +904,22 @@ export class BattleView extends UIBase {
         const box = this.unitBoxes.get(unitUid);
         const slot = this.allySlots.get(unitUid);
         if (!box && !slot) return;
-        const node = make(`float:${unitUid}`, this.root, 140, 28, box?.x ?? slot!.x,
-            box ? box.y - 32 : this.bottomBarY + 104);
+        // 我方两路交错：相邻头像间距 116，飘字宽 104，再错一层高度就不糊成一排。
+        const lane = slot ? (slot.index % 2) * 26 : 0;
+        const floatW = box ? 120 : 104;
+        const node = make(`float:${unitUid}`, this.root, floatW, 38,
+            box?.x ?? slot!.x,
+            box ? box.y + 58 : this.bottomBarY + 168 + lane);
         const previous = this.root.children.filter((child) => child.name === node.name && child !== node);
         for (const child of previous) child.active = false;
         const opacity = node.addComponent(UIOpacity);
-        label(node, text, 26, color, 0, 0);
+        // 雪地是亮底：给数字垫一层暗胶囊，红字才不会被雪光吃掉。
+        roundRect(node, floatW - 8, 32, Radius.chip, new Color(12, 14, 18, 165), 0, 4);
+        const pointer = make('float-pointer', node, 14, 16, 0, -20);
+        const pg = pointer.addComponent(Graphics);
+        pg.fillColor = color;
+        pg.moveTo(-7, 6); pg.lineTo(7, 6); pg.lineTo(0, -8); pg.close(); pg.fill();
+        label(node, text, 24, color, 0, 4);
         this.activeFloats += 1;
         // 位移走节点补间；淡出走 UIOpacity 自己的补间，两条并行，结束后统一销毁
         if (!this.sessionFacade?.state.settings.reduceMotion) {
@@ -1017,6 +1068,7 @@ export class BattleView extends UIBase {
         this.autoButton = null;
         this.allySlots.clear();
         this.slotRings.clear();
+        this.slotCarets.clear();
         this.cooldownReadyAt.clear();
         this.manualCost.clear();
         this.pendingTarget = null;
@@ -1028,6 +1080,8 @@ export class BattleView extends UIBase {
         this.chargeLabel = null;
         this.chargeBar = null;
         this.targetHint = null;
+        this.focusReason = null;
+        this.skillOwnerLabel = null;
         this.speedLabel = null;
         this.pauseLabel = null;
         this.pausePanel = null;

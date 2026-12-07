@@ -144,3 +144,13 @@ docs/evidence/testable-v1/
 | 2026-12-07 | [2026-12-07_952c2ca_UI-09_expedition-camp_browser-480x854.png](L1-browser/2026-12-07_952c2ca_UI-09_expedition-camp_browser-480x854.png) | L1 | Chrome 480×854 | UI-09 扎营宽屏 | 宽屏扎营层级一致，烹饪/整备/侦察/关闭完整不重叠；体检 0 条 |
 | 2026-12-07 | [2026-12-07_952c2ca_UI-09_expedition-preview_browser-390x844.png](L1-browser/2026-12-07_952c2ca_UI-09_expedition-preview_browser-390x844.png) | L1 | Chrome 390×844 | UI-09 路径预览 | 标题居中、路线/风险/负重/停止原因左对齐成清单、行距拉开；风险红字醒目，按钮分离；体检 0 条 |
 | 2026-12-07 | [2026-12-07_952c2ca_UI-09_expedition-preview_browser-480x854.png](L1-browser/2026-12-07_952c2ca_UI-09_expedition-preview_browser-480x854.png) | L1 | Chrome 480×854 | UI-09 预览宽屏 | 宽屏预览弹层五行清单清晰、与引导条分离、按钮主次分明；体检 0 条 |
+
+### 战斗页逐页打磨（2026-12-07）
+
+| 日期 | 证据 | 级别 | 环境 | 项 | 结论 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-07 | [2026-12-07_952c2ca_UI-07_battle-detail_browser-390x844.png](L1-browser/2026-12-07_battle-detail_browser-390x844.png) | L1 | Chrome 390×844 | UI-07 精修 | 集火提示整条可读；底栏头像放大、选中箭头指向「技能·周仓」；敌方飘字带暗底与归属箭头，不与名牌重叠 |
+| 2026-12-07 | [2026-12-07_952c2ca_UI-07_battle-detail_browser-480x854.png](L1-browser/2026-12-07_battle-detail_browser-480x854.png) | L1 | Chrome 480×854 | UI-07 宽屏 | 宽屏底栏五人仍完整、技能标题不与按钮抢位；伤害数字有暗底与指向箭头，无遮挡或裁切 |
+| 2026-12-07 | [2026-12-07_952c2ca_UI-07_battle-detail_browser-960x1708.png](L1-browser/2026-12-07_battle-detail_browser-960x1708.png) | L1 | Chrome 960×1708 | UI-07 高分辨率 | 头像姓名/血条/自动状态清楚，选中箭头、分隔线与技能归属标题层次分明；集火胶囊与飘字完整 |
+| 2026-12-07 | [2026-12-07_952c2ca_UI-07_battle-damage_browser-390x844.png](L1-browser/2026-12-07_battle-damage_browser-390x844.png) | L1 | Chrome 390×844 | UI-07 伤害归属 | 我方受击红字在头像上方错层显示，暗底+指向箭头明确归属；不再与打断角标/选目标提示共用一条 y |
+| 2026-12-07 | [2026-12-07_952c2ca_UI-07_battle-pause_browser-390x844.png](L1-browser/2026-12-07_battle-pause_browser-390x844.png) | L1 | Chrome 390×844 | UI-07 集火原因 | 暂停后集火胶囊同时显示「集火：黄巾义军」与「手动暂停」，两段分色完整不被裁切 |
