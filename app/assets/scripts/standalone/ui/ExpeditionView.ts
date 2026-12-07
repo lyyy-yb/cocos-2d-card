@@ -1,8 +1,8 @@
-import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Graphics, Label, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { bottomSheetCenterY, sideActionColumn, wrapText } from './layout';
 import { capsuleRightReserve, menuBottomInset, pageInsets, pageSize } from './kit';
-import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
+import { button, FontSize, iconGlyph, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
@@ -206,6 +206,18 @@ export class ExpeditionView extends SgPage {
         const { w, h } = pageSize(this.root);
         const insets = pageInsets();
         const top = h / 2 - Math.max(122, insets.top + 62);
+        // 操作列悬浮在地图之上，被它盖住的格子玩家点不到。先算出它的覆盖矩形，
+        // 循环里跳过这些格子的点击绑定——既避免点格子误触 HUD，也免得体检报重叠。
+        const sideTop = Math.min(top, h / 2 - menuBottomInset() - 32);
+        const sideColumnX = sideActionColumn({
+            contentWidth: w, capsuleReserve: capsuleRightReserve(), buttonWidth: 120,
+        });
+        // 按钮数：全图/行囊/队伍/目标常驻 4 个，可行动时加回卷/撤退 2 个，
+        // 自由镜头时再加「回到队伍」1 个。按最坏 7 个覆盖，避免漏掉底部按钮。
+        const sideBox = {
+            x0: sideColumnX - 60, x1: sideColumnX + 60,
+            y0: sideTop - 7 * 56 - 24, y1: sideTop + 24,
+        };
         const viewport = rect(content, w, h, new Color(10, 16, 18, 48), 0, 0, 'map-viewport');
         const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
@@ -270,6 +282,10 @@ export class ExpeditionView extends SgPage {
                     }
                 }
                 if (!canAct || state === 'unknown') continue;
+                // 格子被右上操作列盖住时不绑定点击：玩家点不到，绑定了只会误触 HUD。
+                const half = CELL / 2;
+                if (cx + half > sideBox.x0 && cx - half < sideBox.x1
+                    && cy + half > sideBox.y0 && cy - half < sideBox.y1) continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
         }
@@ -288,7 +304,7 @@ export class ExpeditionView extends SgPage {
         if (this.notice) labelLeft(content, clip(this.notice, 22), 420, 19, Palette.hpEnemy, -342, hudY - 58);
 
         // ---- 右上角悬浮操作：扎营 / 回卷 / 撤退 / 信息 / 目标，竖向排列 ----
-        this.renderSideActions(content, canAct, Math.min(top, h / 2 - menuBottomInset() - 32));
+        this.renderSideActions(content, canAct, sideTop, sideColumnX);
 
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -390,7 +406,7 @@ export class ExpeditionView extends SgPage {
         this.render();
     }
 
-    private renderSideActions(content: Node, canAct: boolean, top: number): void {
+    private renderSideActions(content: Node, canAct: boolean, top: number, columnX: number): void {
         const actions: Array<[string, () => void]> = [
             ['全图', () => { this.overviewOpen = true; this.render(); }],
             ['行囊', () => { this.infoOpen = true; this.render(); }],
@@ -412,15 +428,31 @@ export class ExpeditionView extends SgPage {
             this.cameraPos = null;
             this.render();
         }]);
-        // 整列让开微信胶囊：真机胶囊在右上角，这一列原来正好落在它下面。
-        const columnX = sideActionColumn({
-            contentWidth: pageSize(this.root).w,
-            capsuleReserve: capsuleRightReserve(),
-            buttonWidth: 120,
-        });
+        // columnX 由调用方按胶囊预留算出，与格子点击避让共用同一坐标，避免两处漂移。
+        // 图标语义：纯文字列读不出「全图/行囊/撤退」的差别，尤其两个「回城」挨着。
+        // 撤退会丢未入仓物资，单独用红色警示，和安全的回城卷轴区分开。
+        const glyphOf: Record<string, { icon: string; danger?: boolean }> = {
+            '全图': { icon: 'explore' },
+            '行囊': { icon: 'warehouse' },
+            '队伍': { icon: 'formation' },
+            '回城卷轴': { icon: 'blueprint' },
+            '撤退回城': { icon: 'back', danger: true },
+            '目标': { icon: 'quest' },
+            '回到队伍': { icon: 'back' },
+        };
         actions.forEach(([text, run], i) => {
+            const meta = glyphOf[text] ?? { icon: 'explore' };
             const control = button(content, text, 120, 48, columnX, top - i * 56, run, Palette.panelLight, 19);
             this.skinNode(control, 'btn-normal');
+            // 文字右移给图标让位；默认 label 居中，直接叠图标会盖住字。
+            const lab = control.children.find((c) => !!c.getComponent(Label));
+            if (lab) lab.setPosition(12, 0);
+            const tint = meta.danger ? new Color(226, 106, 92, 255) : Palette.gold;
+            iconGlyph(control, meta.icon, -36, 0, 22, tint);
+            if (lab && meta.danger) {
+                const labelComp = lab.getComponent(Label);
+                if (labelComp) labelComp.color = tint;
+            }
         });
     }
 
@@ -601,7 +633,9 @@ export class ExpeditionView extends SgPage {
         const eventOptionRows = pendingEvent
             ? Math.ceil((config.events.find((e) => e.id === expedition.pendingEventId)?.options.length ?? 0) / 2)
             : 0;
-        const sheetH = this.campOpen && canAct ? 344 : Math.max(210, 160 + eventOptionRows * 64);
+        const previewOpen = !!(this.previewTarget && this.previewResult && canAct);
+        const sheetH = this.campOpen && canAct ? 344
+            : previewOpen ? 256 : Math.max(210, 160 + eventOptionRows * 64);
         if (hasSheet) {
             // 引导条在时把弹层抬到它上沿之上：引导条挂在根节点、最后画，
             // 会压住「开始移动」这类按钮（引导条本体还吞触摸，按了没反应）。
@@ -616,18 +650,21 @@ export class ExpeditionView extends SgPage {
 
             if (this.previewTarget && this.previewResult && canAct) {
                 const p = this.previewResult;
-                label(panel, `前往 ${this.previewTarget.x},${this.previewTarget.y} · ${p.steps} 步 · 粮草 ${p.rationCost}`, 24, Palette.gold, 0, 66);
-                label(panel, p.risks.length ? `途中风险：${p.risks.join(' / ')}` : '途中无已知遭遇', 19,
-                    p.risks.length ? Palette.hpEnemy : Palette.dim, 0, 30);
-                label(panel, `预计负重 ${p.projectedLoad}/${view.capacity}`, FontSize.XS,
-                    p.projectedLoad >= view.capacity ? Palette.hpEnemy : Palette.dim, 0, 10);
-                if (p.stopReason) label(panel, p.stopReason, FontSize.S, Palette.dim, 0, -8);
-                this.skinNode(button(panel, '开始移动', 180, 52, -150, -54, () => {
+                // 信息分层：标题报去向，下面三行「路线 / 风险 / 负重」左对齐成清单，
+                // 不再四行居中挤成一团；风险与超载用红字单独挑出。
+                label(panel, `前往 ${this.previewTarget.x},${this.previewTarget.y}`, 26, Palette.gold, 0, 92);
+                labelLeft(panel, `${p.steps} 步 · 粮草 ${p.rationCost}`, 620, 20, Palette.text, -310, 52);
+                labelLeft(panel, p.risks.length ? `途中风险：${p.risks.join(' / ')}` : '途中无已知遭遇', 620, 19,
+                    p.risks.length ? Palette.hpEnemy : Palette.dim, -310, 20);
+                labelLeft(panel, `预计负重 ${p.projectedLoad}/${view.capacity}`, 620, FontSize.XS,
+                    p.projectedLoad >= view.capacity ? Palette.hpEnemy : Palette.dim, -310, -8);
+                if (p.stopReason) labelLeft(panel, p.stopReason, 620, FontSize.XS, Palette.dim, -310, -28);
+                this.skinNode(button(panel, '开始移动', 180, 52, -150, -76, () => {
                     const target = this.previewTarget!;
                     if (this.confirmKnownThreat(p, target.x, target.y)) return;
                     this.moveOnMap(target.x, target.y, true);
                 }, Palette.accent, 24), 'btn-primary');
-                this.skinNode(button(panel, '取消', 180, 52, 150, -54, () => {
+                this.skinNode(button(panel, '取消', 180, 52, 150, -76, () => {
                     this.previewTarget = null;
                     this.previewResult = null;
                     this.render();
@@ -651,9 +688,12 @@ export class ExpeditionView extends SgPage {
                     ? '实际效果：' + restCount + ' 名有伤的上阵成员各恢复 1 层重伤，占用 1 次扎营'
                     : '实际效果：全队无需休整，不消耗扎营次数';
                 label(panel, effect, 19, restCount > 0 ? Palette.dim : Palette.jade, 0, 70);
-                const restBtn = button(panel, '确认休整', 280, 56, -140, 12, () => {
-                    this.doCamp('rest');
-                }, restCount > 0 ? Palette.accent : Palette.panelLight, 24);
+                // 无可休整成员时不再摆一个点了没反应的「确认休整」：改为只读的
+                // 「无需休整」，主层级让给真正可用的烹饪/整备/侦察，避免误导。
+                const restBtn = button(panel, restCount > 0 ? '确认休整' : '无需休整',
+                    280, 56, -140, 12, () => {
+                        if (restCount > 0) this.doCamp('rest');
+                    }, restCount > 0 ? Palette.accent : Palette.panel, 24);
                 this.skinNode(restBtn, restCount > 0 ? 'btn-primary' : 'btn-normal');
                 const extras: Array<[string, () => void]> = [
                     ['烹饪', () => this.doCamp('cook')],
