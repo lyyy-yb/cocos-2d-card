@@ -42,9 +42,11 @@
 | `boss` | Boss | 手工固定，唯一 | 进入 Boss 战；胜利更新首通并解锁后续 |
 | `entry` | 入口 | 手工固定，唯一 | 出征起点；走回此处可无损入仓回城 |
 | `hidden` | 隐藏格 | 手工固定 | 未揭示时视同不可通行的迷雾；揭示后按其内容生效（内容由手工指定） |
-| `gate` | 属性门槛格 | 手工固定 | 队伍力量/魔力/技巧合计达标才可进入；未达标返回 `GATE_LOCKED` |
+| `gate` | 门槛格 | 手工固定 | 队伍属性合计达标，且满足可选令牌门槛才可进入；未达标返回 `GATE_LOCKED` |
+| `wind` | 风向台 | 手工固定 | 踩上后写入 `flagOnTake` 并清除 `flagClears` 中的对立风向；重复踩同一台不重复写 |
+| `fireShip` | 火船 | 手工固定 | 踩上后写入 `flagOnTake` 表示本船已清除，一次性；改变 Boss 战敌方火船数量 |
 
-`gate` 的门槛值写在地图数据的格子上（见 §2.3），不写死在代码里。校验器拒绝枚举外的值。
+`gate` 的门槛值写在地图数据的格子上（见 §2.3），不写死在代码里。校验器拒绝枚举外的值。令牌门槛是独立条件：属性达标但缺令牌同样拦下，提示缺什么。`wind`/`fireShip` 是赤壁样板的地图状态格，只作用于当前远征，不生成城池资源。
 
 ### 2.3 数据表扩展（`map.json`）
 
@@ -54,8 +56,14 @@
 interface GridCell {
     x: number; y: number;
     type: GridCellType;             // §2.2 的枚举
-    /** gate 格的门槛，缺省表示无门槛 */
-    gate?: { stat: 'str' | 'int' | 'dex'; required: number };
+    /** gate 格的门槛，缺省表示无门槛；requiresFlag 是额外的令牌条件 */
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number; requiresFlag?: string };
+    /** 踩上该格后写入远征 flags 的令牌键（虎牢样板：tiger-token；赤壁样板：wind-east / fire-ship-1） */
+    flagOnTake?: string;
+    /** 踩上该格时先移除的令牌键；赤壁风向台用它清除对立风向 */
+    flagClears?: string[];
+    /** 已揭示格的显示名；风向台/火船用它把地图上的字写清楚，缺省按类型取名 */
+    name?: string;
     /** battle/elite/boss 格的敌人组；与 nodes 里的敌人组同结构 */
     enemyIds?: string[];
     /** 该格的固定奖励（chest/mine/herb/forage/quest/boss），进 carried 或直接入仓见 §7.3 */
@@ -132,6 +140,8 @@ interface ExpeditionStateV3 {
     secured: ResourceBag;
     camps: number;                 // 已用扎营次数 0..3
     load: number;                  // carried 当前负重
+    /** 本次远征已取得的令牌键；旧档缺省为空数组，不影响无令牌地图 */
+    flags?: string[];
     /** 战斗/事件接缝，沿用 v2 语义 */
     pendingNodeId: string | null;
     pendingEventId: string | null;

@@ -135,9 +135,11 @@ export function passable(
     cell: DomainGridCell | undefined,
     party: GateValues,
     gateStatMap: Record<string, string>,
+    flags: ReadonlySet<string> = new Set(),
 ): boolean {
     if (!cell) return false;
     if (cell.type === 'gate' && cell.gate) {
+        if (cell.gate.requiresFlag && !flags.has(cell.gate.requiresFlag)) return false;
         const statKey = gateStatMap[cell.gate.stat];
         const value = statKey === 'atk' ? party.str : statKey === 'spd' ? party.dex : party.int;
         if (value < cell.gate.required) return false;
@@ -157,6 +159,7 @@ export function findPath(
     to: GridPos,
     party: GateValues,
     gateStatMap: Record<string, string>,
+    flags: ReadonlySet<string> = new Set(),
 ): string[] | null {
     const start = cellKey(from.x, from.y);
     const goal = cellKey(to.x, to.y);
@@ -175,7 +178,7 @@ export function findPath(
             const key = cellKey(nx, ny);
             if (prev.has(key) || !visible.has(key)) continue;
             // 终点也要能进：Boss / 战斗格虽会触发结算，但格子本身可通行。
-            if (!passable(grid.get(key), party, gateStatMap)) continue;
+            if (!passable(grid.get(key), party, gateStatMap, flags)) continue;
             prev.set(key, current);
             if (key === goal) {
                 const path: string[] = [];
@@ -248,7 +251,12 @@ export function gridShapeErrors(grid: DomainGrid): string[] {
  * 种子可达性：从入口 BFS 到 Boss，门槛按传入队伍属性判定。
  * 扰动格因为可通行（空地/战斗/事件），不会阻断路径；隐藏格不在手工 cells 里参与寻路。
  */
-export function gridReachable(map: DomainMap, seed: number, party: GateValues): boolean {
+export function gridReachable(
+    map: DomainMap,
+    seed: number,
+    party: GateValues,
+    flags: ReadonlySet<string> = new Set(),
+): boolean {
     const runtime = buildGrid(map, seed);
     const entry = map.grid!.cells.find((c) => c.type === 'entry');
     if (!entry) return false;
@@ -266,7 +274,7 @@ export function gridReachable(map: DomainMap, seed: number, party: GateValues): 
         for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
             const key = cellKey(pos.x + dx, pos.y + dy);
             if (visited.has(key) || !all.has(key)) continue;
-            if (!passable(runtime.get(key), party, gateStatMap)) continue;
+            if (!passable(runtime.get(key), party, gateStatMap, flags)) continue;
             visited.add(key);
             queue.push(key);
         }

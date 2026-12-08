@@ -249,4 +249,59 @@ describe('M4 · 探索交互契约', () => {
         expect(session.state.expedition).toBeNull();
         expect(session.serializeGridLog()).toContain('强制回城：未入仓奖励丢失');
     });
+    it('虎牢样板：踩隐藏格取军令符后才能过正门，绕行不要求令牌', () => {
+        const w = makeWorld();
+        const raw = w.raw();
+        raw.resources.food = 500;
+        raw.maps['map-01'].firstCleared = true;
+        const base = {
+            id: 'test-tiger', mapId: 'map-02', seed: 777, mode: 'grid' as const,
+            entry: { x: 0, y: 11 }, visited: ['7,4'], rations: 60, stepsAfterEmpty: 0,
+            carried: {}, secured: {}, load: 0, camps: 0, objectiveDone: false,
+            nextNodeIndex: 0, attempt: 0, pendingNodeId: null, pendingEventId: null,
+            pendingSettlementKey: null, scoutedCells: [], restCount: 0,
+        };
+        // 先踩军令符格，令牌与远征状态同一次提交。
+        raw.expedition = {
+            ...base, pos: { x: 7, y: 4 },
+            visible: ['7,4', '8,4'], flags: [],
+        };
+        let session = w.setRaw(raw);
+        const taken = session.moveTo(8, 4);
+        expect(taken.ok, taken.ok ? '' : `${taken.code}: ${taken.message}`).toBe(true);
+        expect(session.state.expedition!.flags).toContain('tiger-token');
+
+        // 缺令牌时正门拦下；同一存档只清令牌，不改队伍属性。
+        const blockedRaw = w.raw();
+        blockedRaw.expedition.pos = { x: 7, y: 2 };
+        blockedRaw.expedition.visible = ['7,2', '7,1'];
+        blockedRaw.expedition.flags = [];
+        session = w.setRaw(blockedRaw);
+        const blocked = session.moveTo(7, 1);
+        expect(blocked.ok).toBe(false);
+
+        // 有令牌时同一格可过；虎牢正门只看令牌，不再吃力量门槛。
+        const openedRaw = w.raw();
+        openedRaw.expedition.pos = { x: 7, y: 2 };
+        openedRaw.expedition.visible = ['7,2', '7,1'];
+        openedRaw.expedition.flags = ['tiger-token'];
+        session = w.setRaw(openedRaw);
+        const opened = session.moveTo(7, 1);
+        expect(opened.ok, opened.ok ? '' : `${opened.code}: ${opened.message}`).toBe(true);
+
+        // 不带令牌时仍能靠绕行抵达 Boss：正门不是唯一通路。
+        const detourRaw = w.raw();
+        detourRaw.expedition.pos = { x: 0, y: 11 };
+        const detourGrid = config.maps.find((m) => m.id === 'map-02')!.grid!;
+        detourRaw.expedition.visible = [];
+        for (let gx = 0; gx < detourGrid.width; gx += 1) {
+            for (let gy = 0; gy < detourGrid.height; gy += 1) detourRaw.expedition.visible.push(`${gx},${gy}`);
+        }
+        detourRaw.expedition.flags = [];
+        session = w.setRaw(detourRaw);
+        const preview = session.previewPath(8, 0);
+        expect(preview).toBeTruthy();
+        expect(preview!.path).not.toContain('7,1');
+    });
+
 });

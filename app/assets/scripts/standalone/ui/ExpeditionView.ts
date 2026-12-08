@@ -277,8 +277,12 @@ export class ExpeditionView extends SgPage {
                     const art = make('icon', node, 26, 26, 0, 6);
                     this.skinGridIcon(art, icon);
                     label(node, cellGlyph(cell), 19, state === 'memory' ? Palette.dim : Palette.text, 0, -10);
-                    if (cell.gate && cell.gate.current < cell.gate.required) {
-                        label(node, `缺${cell.gate.required - cell.gate.current}`, FontSize.XS, Palette.hpEnemy, 0, -28);
+                    const gateBlocked = cell.gate
+                        && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required);
+                    if (cell.gate && gateBlocked) {
+                        const reason = cell.gate.requiresFlag && !cell.gate.hasFlag
+                            ? '缺军令符' : `缺${cell.gate.required - cell.gate.current}`;
+                        label(node, reason, FontSize.XS, Palette.hpEnemy, 0, -28);
                     }
                 }
                 if (!canAct || state === 'unknown') continue;
@@ -861,7 +865,11 @@ function drawPartyToken(parent: Node, cx: number, cy: number): void {
 function cellColor(cell: GridCellView | undefined, state: GridCellView['state']): Color {
     if (!cell || state === 'unknown') return FOG_COLOR;
     if (state === 'current') return new Color(126, 80, 37, 92);
-    if (cell.type === 'gate' && cell.gate && cell.gate.current < cell.gate.required) return Palette.accent;
+    if (cell.type === 'gate' && cell.gate
+        && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required)) return Palette.accent;
+    // 赤壁样板：风向台偏冷、未清火船偏暖，关掉粒子也能在地图上认出来。
+    if (cell.type === 'wind') return new Color(38, 72, 88, 96);
+    if (cell.type === 'fireShip' && !cell.taken) return new Color(96, 48, 32, 96);
     if (state === 'openable') return new Color(104, 86, 58, 62);
     if (state === 'memory') return new Color(12, 21, 24, 100);
     return new Color(22, 33, 37, 58);

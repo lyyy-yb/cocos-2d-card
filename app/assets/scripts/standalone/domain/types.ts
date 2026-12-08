@@ -250,6 +250,8 @@ export interface ExpeditionState {
     stepsAfterEmpty?: number;
     /** moveTo 进入战斗/事件时记录所在格键；advanceNode 线性推进时为 undefined。 */
     pendingGridCell?: string;
+    /** 本次远征已取得的令牌键；旧档缺省为空，不影响无令牌地图。 */
+    flags?: string[];
     /** 未入仓奖励（含食材 ingredient）。 */
     carried?: CarriedBag;
     /** 本次已入仓累计，仅统计不重复发奖。 */
@@ -438,7 +440,7 @@ export interface GridCellView {
     state: GridCellState;
     nodeId?: string;
     /** 受阻格显示门槛属性、需求值与当前队伍值。 */
-    gate?: { stat: 'str' | 'int' | 'dex'; required: number; current: number };
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number; current: number; requiresFlag?: string; hasFlag?: boolean };
     taken: boolean;
     cleared: boolean;
     /** 已揭示格的内容摘要（未揭示格不带此字段）。 */

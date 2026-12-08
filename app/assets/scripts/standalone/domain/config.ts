@@ -81,7 +81,7 @@ export interface DomainMapNode {
 
 export type GridCellType =
     | 'empty' | 'battle' | 'elite' | 'event' | 'chest' | 'mine' | 'herb'
-    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate';
+    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate' | 'wind' | 'fireShip';
 
 export interface DomainGridCell {
     x: number;
@@ -89,7 +89,13 @@ export interface DomainGridCell {
     type: GridCellType;
     /** 战斗/事件格引用的线性节点 id：让 nodeBattle/settleBattle/chooseEventOption 完全复用。 */
     nodeId?: string;
-    gate?: { stat: 'str' | 'int' | 'dex'; required: number };
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number; requiresFlag?: string };
+    /** 踩上该格后写入远征 flags 的令牌键。 */
+    flagOnTake?: string;
+    /** 踩上该格时先移除的令牌键（赤壁风向台清掉对立风向）。 */
+    flagClears?: string[];
+    /** 已揭示格的显示名（风向台/火船用它标明内容）。 */
+    name?: string;
     enemyIds?: string[];
     reward: CarriedBag;
     blueprintIds: string[];

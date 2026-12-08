@@ -577,6 +577,7 @@ export function createSession(deps: SessionDeps): GameSession {
     function openableKeys(exp: ExpeditionState, runtime: Map<string, import('./config').DomainGridCell>, party: { str: number; int: number; dex: number }): string[] {
         if (!exp.pos) return [];
         const visited = new Set(exp.visited || []);
+        const flags = new Set(exp.flags || []);
         const out: string[] = [];
         for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
             const x = exp.pos.x + dx;
@@ -584,7 +585,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const key = cellKey(x, y);
             const cell = runtime.get(key);
             if (!cell || visited.has(key)) continue;
-            if (!passable(cell, party, gridCfg.gateStatMap)) continue;
+            if (!passable(cell, party, gridCfg.gateStatMap, flags)) continue;
             out.push(key);
         }
         return out;
@@ -644,10 +645,12 @@ export function createSession(deps: SessionDeps): GameSession {
     ): PathPreview | null {
         const visible = new Set(exp.visible || []);
         const party = partyStatsFrom(state);
-        // 预览要能把「看得到但属性不够的关口」算进路径，才能在风险栏里说清为何过不去；
-        // 用无门槛的队伍找路，再在下面逐格用真实属性判定停下点。可通行关口的结果与普通寻路一致。
+        // 预览要能把「看得到但属性/令牌不够的关口」算进路径，才能在风险栏里说清为何过不去；
+        // 找路时放开所有条件，下面再用真实属性和令牌逐格判定停下点。
         const unrestricted = { str: 999999, int: 999999, dex: 999999 };
-        const path = findPath(runtime, visible, exp.pos!, to, unrestricted, gridCfg.gateStatMap);
+        const previewFlags = new Set<string>();
+        for (const cell of runtime.values()) if (cell.gate?.requiresFlag) previewFlags.add(cell.gate.requiresFlag);
+        const path = findPath(runtime, visible, exp.pos!, to, unrestricted, gridCfg.gateStatMap, previewFlags);
         if (path === null) return null;
         let rations = exp.rations || 0;
         let stepsAfterEmpty = exp.stepsAfterEmpty || 0;
@@ -655,6 +658,7 @@ export function createSession(deps: SessionDeps): GameSession {
         const risks: string[] = [];
         const taken = new Set(exp.takenCells || []);
         const cleared = new Set(exp.clearedCells || []);
+        const flags = new Set(exp.flags || []);
         let stopReason: string | undefined;
         for (const key of path) {
             if (rations > 0) rations -= 1;
@@ -671,7 +675,9 @@ export function createSession(deps: SessionDeps): GameSession {
             else if (cell.type === 'elite') risks.push('精英战');
             else if (cell.type === 'boss') risks.push('Boss 战');
             else if (cell.type === 'event') risks.push('事件抉择');
-            else if (cell.type === 'gate') risks.push('属性关口');
+            else if (cell.type === 'gate') risks.push(cell.gate?.requiresFlag && !flags.has(cell.gate.requiresFlag) ? '缺少军令符' : '属性关口');
+            else if (cell.type === 'wind') risks.push('切换风向');
+            else if (cell.type === 'fireShip' && !taken.has(key)) risks.push('清除火船');
             if (['battle', 'elite', 'boss', 'event'].indexOf(cell.type) >= 0 && !cleared.has(key)) {
                 stopReason = '遇战斗或事件将停下';
                 break;
@@ -684,9 +690,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
                 load += weight;
             }
-            if (cell.type === 'gate' && !passable(cell, party, gridCfg.gateStatMap)) {
-                risks.push('属性关口未达标');
-                if (!stopReason) stopReason = '属性关口未达标，无法继续前进';
+            if (cell.type === 'gate' && !passable(cell, party, gridCfg.gateStatMap, flags)) {
+                const missingFlag = cell.gate?.requiresFlag && !flags.has(cell.gate.requiresFlag);
+                risks.push(missingFlag ? '缺少军令符' : '属性关口未达标');
+                if (!stopReason) stopReason = missingFlag ? '缺少军令符，无法过正门；可绕行或先取令' : '属性关口未达标，无法继续前进';
                 break;
             }
         }
@@ -1162,11 +1169,15 @@ export function createSession(deps: SessionDeps): GameSession {
                 expedition.secured = {};
                 expedition.camps = 0;
                 expedition.load = 0;
+                expedition.flags = [];
                 expedition.objectiveDone = false;
                 expedition.scoutedCells = [];
                 expedition.restCount = 0;
-                // 种子可达性：构造时断言，避免把不可达的种子写进档。
-                if (runtime.size === 0 || !gridReachable(map, seed, partyStatsFrom(next))) {
+                // 种子可达性：先拿令牌再过门也算可达；否则有令的门会被误判死图。
+                const reachableFlags = new Set((map.grid?.cells || [])
+                    .map((cell) => cell.flagOnTake)
+                    .filter((flag): flag is string => !!flag));
+                if (runtime.size === 0 || !gridReachable(map, seed, partyStatsFrom(next), reachableFlags)) {
                     return fail('INVALID_STATE', '该种子的地图不可达，请重试');
                 }
             }
@@ -1286,7 +1297,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('INVALID_ARGUMENT', `目标格越界：${targetKey}`);
             }
             const visible = new Set(exp.visible || []);
-            const path = findPath(runtime, visible, from, { x, y }, partyStatsFrom(current), gridCfg.gateStatMap);
+            const path = findPath(runtime, visible, from, { x, y }, partyStatsFrom(current), gridCfg.gateStatMap,
+                new Set(exp.flags || []));
             if (path === null) return fail('NO_PATH', `没有通往 ${targetKey} 的已知路径`);
             if (path.length === 0) return ok({ nodeId: cellKey(from.x, from.y), kind: 'move', completed: true, pos: from, path: [] });
 
@@ -1324,6 +1336,15 @@ export function createSession(deps: SessionDeps): GameSession {
                 // 路径中途遇到战斗格或事件格就停在这一格（契约 §5）：
                 // 不许一命令跨过多格待处理事件——踩上去就得打，打完才能继续走。
                 const step = runtime.get(stepKey);
+                if (step && (step.flagOnTake || (step.flagClears && step.flagClears.length > 0))) {
+                    target.flags = target.flags || [];
+                    // 先清对立状态再写入：赤壁东风台会清掉 wind-west，反之亦然。
+                    for (const clear of step.flagClears || []) {
+                        const at = target.flags.indexOf(clear);
+                        if (at >= 0) target.flags.splice(at, 1);
+                    }
+                    if (step.flagOnTake && target.flags.indexOf(step.flagOnTake) < 0) target.flags.push(step.flagOnTake);
+                }
                 if (step && (step.type === 'event'
                     || (!cleared.has(stepKey) && (step.type === 'battle' || step.type === 'elite' || step.type === 'boss')))) {
                     stoppedAt = stepKey;
@@ -1636,6 +1657,10 @@ export function createSession(deps: SessionDeps): GameSession {
                         stat: cell.gate.stat,
                         required: cell.gate.required,
                         current: statKey === 'spd' ? party.dex : statKey === 'int' ? party.int : party.str,
+                        ...(cell.gate.requiresFlag ? {
+                            requiresFlag: cell.gate.requiresFlag,
+                            hasFlag: (exp.flags || []).indexOf(cell.gate.requiresFlag) >= 0,
+                        } : {}),
                     };
                 }
                 cellStates.push(view);

@@ -588,7 +588,8 @@
           "exp": 0,
           "gate": {
             "stat": "str",
-            "required": 60
+            "required": 0,
+            "requiresFlag": "tiger-token"
           }
         },
         {
@@ -773,7 +774,8 @@
           "blueprintIds": [],
           "exp": 0,
           "revealsAs": "chest",
-          "uniqueItemId": "uq-army-token"
+          "uniqueItemId": "uq-army-token",
+          "flagOnTake": "tiger-token"
         }
       ],
       "shufflePool": {

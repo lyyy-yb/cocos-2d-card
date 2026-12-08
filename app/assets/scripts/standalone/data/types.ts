@@ -84,7 +84,7 @@ export interface MapNode {
 /** 网格格子的类型。sg4c-1 契约 §2.2 定稿，取枚举外的值时校验器拒绝。 */
 export type GridCellType =
     | 'empty' | 'battle' | 'elite' | 'event' | 'chest' | 'mine' | 'herb'
-    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate';
+    | 'forage' | 'quest' | 'boss' | 'entry' | 'hidden' | 'gate' | 'wind' | 'fireShip';
 
 export interface GridCell {
     x: number;
@@ -93,7 +93,13 @@ export interface GridCell {
     /** 战斗/事件格引用的线性节点 id，让战斗与事件结算复用现有会话 API。 */
     nodeId?: string;
     /** gate 格的门槛，缺省表示无门槛。 */
-    gate?: { stat: 'str' | 'int' | 'dex'; required: number };
+    gate?: { stat: 'str' | 'int' | 'dex'; required: number; requiresFlag?: string };
+    /** 踩上该格后写入远征 flags 的令牌键。 */
+    flagOnTake?: string;
+    /** 踩上该格时先移除的令牌键（赤壁风向台清掉对立风向）。 */
+    flagClears?: string[];
+    /** 已揭示格的显示名（风向台/火船用它标明内容）。 */
+    name?: string;
     /** battle/elite/boss 格的敌人组；与 nodes 里的敌人组同结构。 */
     enemyIds?: string[];
     /** 格子奖励：允许 ingredient（食材只在探索里存在，不是城池资源）。 */

@@ -189,7 +189,7 @@ export function validateGameState(value: unknown): value is GameState {
                 for (const amount of Object.values(b)) if (!nonnegativeInt(amount)) return false;
             }
         }
-        for (const list of ['visited', 'visible', 'takenCells', 'clearedCells'] as const) {
+        for (const list of ['visited', 'visible', 'takenCells', 'clearedCells', 'flags'] as const) {
             const arr = e[list];
             if (arr !== undefined && (!Array.isArray(arr) || arr.some((k) => typeof k !== 'string'))) return false;
         }

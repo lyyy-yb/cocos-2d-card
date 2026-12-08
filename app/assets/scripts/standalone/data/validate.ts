@@ -605,7 +605,7 @@ function validateMapGrid(
     };
     int('width', grid.width, 1);
     int('height', grid.height, 1);
-    const cellTypes = ['empty', 'battle', 'elite', 'event', 'chest', 'mine', 'herb', 'forage', 'quest', 'boss', 'entry', 'hidden', 'gate'];
+    const cellTypes = ['empty', 'battle', 'elite', 'event', 'chest', 'mine', 'herb', 'forage', 'quest', 'boss', 'entry', 'hidden', 'gate', 'wind', 'fireShip'];
     const counts: Record<string, number> = {};
     const seen = new Set<string>();
     (grid.cells || []).forEach((cell, index) => {
@@ -621,6 +621,23 @@ function validateMapGrid(
         if (cell.gate) {
             if (['str', 'int', 'dex'].indexOf(cell.gate.stat) < 0) fail('map', map.id, `${at}.gate.stat`, '非法门槛属性');
             int(`${at}.gate.required`, cell.gate.required);
+            if (cell.gate.requiresFlag !== undefined && typeof cell.gate.requiresFlag !== 'string') {
+                fail('map', map.id, `${at}.gate.requiresFlag`, '令牌键必须是字符串');
+            }
+        }
+        if (cell.flagOnTake !== undefined && typeof cell.flagOnTake !== 'string') {
+            fail('map', map.id, `${at}.flagOnTake`, '令牌键必须是字符串');
+        }
+        if (cell.flagClears !== undefined) {
+            if (!Array.isArray(cell.flagClears) || cell.flagClears.some((f) => typeof f !== 'string')) {
+                fail('map', map.id, `${at}.flagClears`, '清除令牌必须是字符串数组');
+            }
+        }
+        if (cell.name !== undefined && typeof cell.name !== 'string') {
+            fail('map', map.id, `${at}.name`, '格子显示名必须是字符串');
+        }
+        if ((cell.type === 'wind' || cell.type === 'fireShip') && !cell.flagOnTake) {
+            fail('map', map.id, `${at}.flagOnTake`, `${cell.type} 格必须声明 flagOnTake`);
         }
         for (const id of cell.enemyIds || []) {
             if (!enemyIds.has(id)) fail('map', map.id, `${at}.enemyIds`, `悬空引用：${id}`);
