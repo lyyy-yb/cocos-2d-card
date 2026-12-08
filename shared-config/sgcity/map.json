@@ -2586,7 +2586,8 @@
           "type": "hidden",
           "reward": {},
           "blueprintIds": [],
-          "exp": 0
+          "exp": 0,
+          "uniqueItemId": "uq-dunjia-book"
         },
         {
           "x": 9,

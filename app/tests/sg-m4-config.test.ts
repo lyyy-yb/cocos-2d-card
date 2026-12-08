@@ -111,4 +111,15 @@ describe('M4 · 地图目标与奇物配置契约', () => {
             expect(spec!.charge?.ticks, `${id} 丢了可打断窗口`).toBeGreaterThan(0);
         }
     });
+    it('13 款奇物都有非空固定来源，且来源格真实存在', () => {
+        const curios = config.equipment.filter((e) => e.quality === 0);
+        for (const curio of curios) {
+            const sourceId = curio.sourceMapId as string;
+            expect(sourceId, `${curio.id} 缺固定来源`).toBeTruthy();
+            const sourceMap = config.maps.find((m) => m.id === sourceId);
+            expect(sourceMap, `${curio.id} 来源地图不存在`).toBeTruthy();
+            const sourceCells = (sourceMap?.grid?.cells ?? []).filter((c) => c.uniqueItemId === curio.id);
+            expect(sourceCells.length, `${curio.id} 在 ${sourceId} 没有来源格`).toBeGreaterThan(0);
+        }
+    });
 });
