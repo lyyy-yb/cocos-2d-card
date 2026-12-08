@@ -41,6 +41,48 @@ describe('M4 · 地图目标与奇物配置契约', () => {
         expect(new Set(curios.map((e) => e.equipmentId)).size).toBe(13);
     });
 
+    it('13 款奇物都有非空固定来源，且来源格真实存在', () => {
+        const curios = config.equipment.filter((e) => e.quality === 0);
+        for (const curio of curios) {
+            const sourceId = curio.sourceMapId as string;
+            expect(sourceId, `${curio.id} 缺固定来源`).toBeTruthy();
+            const sourceMap = config.maps.find((m) => m.id === sourceId);
+            expect(sourceMap, `${curio.id} 来源地图不存在`).toBeTruthy();
+            const sourceCells = (sourceMap?.grid?.cells ?? []).filter((c) => c.uniqueItemId === curio.id);
+            expect(sourceCells.length, `${curio.id} 在 ${sourceId} 没有来源格`).toBeGreaterThan(0);
+        }
+    });
+
+    it('南中毒林配置孟获与祝融双首领', () => {
+        const map = config.maps.find((m) => m.id === 'map-07');
+        const bossCell = map?.grid?.cells.find((c) => c.type === 'boss');
+        expect(bossCell?.enemyIds).toContain('e0790');
+        expect(bossCell?.enemyIds).toContain('e0791');
+        for (const id of bossCell?.enemyIds ?? []) {
+            const enemy = config.enemies.find((e) => e.id === id);
+            expect(enemy?.kind, `${id} 不是首领`).toBe('boss');
+        }
+    });
+
+    it('赤壁样板有两座互斥风向台、两艘火船和弱化技能', () => {
+        const map = config.maps.find((m) => m.id === 'map-03');
+        expect(map).toBeTruthy();
+        const wind = map!.grid!.cells.filter((c) => c.type === 'wind');
+        const ships = map!.grid!.cells.filter((c) => c.type === 'fireShip');
+        expect(wind.map((c) => `${c.x},${c.y}`).sort()).toEqual(['3,3', '6,6']);
+        expect(ships.map((c) => `${c.x},${c.y}`).sort()).toEqual(['5,5', '8,7']);
+        for (const cell of wind) {
+            expect(cell.flagOnTake, `${cell.x},${cell.y} 缺风向令牌`).toBeTruthy();
+            expect(cell.flagClears?.length, `${cell.x},${cell.y} 缺对立风向清除`).toBeGreaterThan(0);
+        }
+        for (const cell of ships) expect(cell.flagOnTake, '火船缺清除令牌').toBeTruthy();
+        for (const id of ['skill-e0390-fire-east', 'skill-e0390-phase-cleared']) {
+            const spec = config.skills.find((s) => s.id === id);
+            expect(spec, `${id} 不在技能表`).toBeTruthy();
+            expect(spec!.charge?.ticks, `${id} 丢了可打断窗口`).toBeGreaterThan(0);
+        }
+    });
+
     it('每张已实装图都有主目标、全探索与机制文案', () => {
         for (const map of config.maps) {
             expect(map.objective, `${map.id} 缺目标配置`).toBeTruthy();
@@ -92,44 +134,5 @@ describe('M4 · 地图目标与奇物配置契约', () => {
         expect(reopened.state.ownedUniqueEquipment).toContain('uq-march-bag');
         expect(Object.values(reopened.state.items).filter((i) => i.blueprintId === 'uq-march-bag')).toHaveLength(1);
         expect(cellKey(3, 10)).toBe('3,10');
-    });
-    it('赤壁样板有两座互斥风向台、两艘火船和弱化技能', () => {
-        const map = config.maps.find((m) => m.id === 'map-03');
-        expect(map).toBeTruthy();
-        const wind = map!.grid!.cells.filter((c) => c.type === 'wind');
-        const ships = map!.grid!.cells.filter((c) => c.type === 'fireShip');
-        expect(wind.map((c) => `${c.x},${c.y}`).sort()).toEqual(['3,3', '6,6']);
-        expect(ships.map((c) => `${c.x},${c.y}`).sort()).toEqual(['5,5', '8,7']);
-        for (const cell of wind) {
-            expect(cell.flagOnTake, `${cell.x},${cell.y} 缺风向令牌`).toBeTruthy();
-            expect(cell.flagClears?.length, `${cell.x},${cell.y} 缺对立风向清除`).toBeGreaterThan(0);
-        }
-        for (const cell of ships) expect(cell.flagOnTake, '火船缺清除令牌').toBeTruthy();
-        for (const id of ['skill-e0390-fire-east', 'skill-e0390-phase-cleared']) {
-            const spec = config.skills.find((s) => s.id === id);
-            expect(spec, `${id} 不在技能表`).toBeTruthy();
-            expect(spec!.charge?.ticks, `${id} 丢了可打断窗口`).toBeGreaterThan(0);
-        }
-    });
-    it('13 款奇物都有非空固定来源，且来源格真实存在', () => {
-        const curios = config.equipment.filter((e) => e.quality === 0);
-        for (const curio of curios) {
-            const sourceId = curio.sourceMapId as string;
-            expect(sourceId, `${curio.id} 缺固定来源`).toBeTruthy();
-            const sourceMap = config.maps.find((m) => m.id === sourceId);
-            expect(sourceMap, `${curio.id} 来源地图不存在`).toBeTruthy();
-            const sourceCells = (sourceMap?.grid?.cells ?? []).filter((c) => c.uniqueItemId === curio.id);
-            expect(sourceCells.length, `${curio.id} 在 ${sourceId} 没有来源格`).toBeGreaterThan(0);
-        }
-    });
-    it('南中毒林配置孟获与祝融双首领', () => {
-        const map = config.maps.find((m) => m.id === 'map-07');
-        const bossCell = map?.grid?.cells.find((c) => c.type === 'boss');
-        expect(bossCell?.enemyIds).toContain('e0790');
-        expect(bossCell?.enemyIds).toContain('e0791');
-        for (const id of bossCell?.enemyIds ?? []) {
-            const enemy = config.enemies.find((e) => e.id === id);
-            expect(enemy?.kind, `${id} 不是首领`).toBe('boss');
-        }
     });
 });

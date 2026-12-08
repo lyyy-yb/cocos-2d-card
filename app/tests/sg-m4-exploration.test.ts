@@ -249,6 +249,7 @@ describe('M4 · 探索交互契约', () => {
         expect(session.state.expedition).toBeNull();
         expect(session.serializeGridLog()).toContain('强制回城：未入仓奖励丢失');
     });
+
     it('虎牢样板：踩隐藏格取军令符后才能过正门，绕行不要求令牌', () => {
         const w = makeWorld();
         const raw = w.raw();
@@ -335,6 +336,7 @@ describe('M4 · 探索交互契约', () => {
         expect(cleared.ok, cleared.ok ? '' : `${cleared.code}: ${cleared.message}`).toBe(true);
         expect(session.state.expedition!.flags!.filter((f: string) => f === 'fire-ship-1')).toHaveLength(1);
     });
+
     it('赤壁样板：战前准备改变周瑜战的火船数量与技能', () => {
         const battleWith = (flags: string[]) => {
             const w = makeWorld();

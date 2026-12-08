@@ -885,13 +885,14 @@ function cellColor(cell: GridCellView | undefined, state: GridCellView['state'])
 
 /** 某个格子适合的图标名（缺失时 Skin 保留色块与字符）。 */
 function gridIconOf(type: string, taken: boolean, cleared: boolean): string {
-    if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden'].indexOf(type) >= 0) return 'sgcity-grid-chest';
+    if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(type) >= 0) return 'sgcity-grid-entry';
     if (cleared && ['battle', 'elite', 'boss'].indexOf(type) >= 0) return 'sgcity-grid-entry';
     const names: Record<string, string> = {
         battle: 'sgcity-grid-battle', elite: 'sgcity-grid-elite', boss: 'sgcity-grid-boss',
         event: 'sgcity-grid-event', chest: 'sgcity-grid-chest', mine: 'sgcity-grid-mine',
         herb: 'sgcity-grid-herb', forage: 'sgcity-grid-forage', hidden: 'sgcity-grid-chest',
         entry: 'sgcity-grid-entry', gate: 'sgcity-grid-entry', quest: 'sgcity-grid-event',
+        wind: 'sgcity-grid-event', fireShip: 'sgcity-grid-battle',
     };
     return names[type] ?? 'sgcity-fog';
 }
@@ -900,7 +901,7 @@ function gridIconOf(type: string, taken: boolean, cleared: boolean): string {
 function cellGlyph(cell: GridCellView): string {
     const glyphs: Record<string, string> = {
         battle: '战', elite: '精', boss: '王', event: '?', chest: '宝', mine: '矿',
-        herb: '药', forage: '食', quest: '任', entry: '入',
+        herb: '药', forage: '食', quest: '任', entry: '入', wind: '风', fireShip: '船',
     };
     if (cell.label && cell.label.indexOf('已取') >= 0) return '✓';
     if (cell.label && cell.label.indexOf('已清') >= 0) return '✓';

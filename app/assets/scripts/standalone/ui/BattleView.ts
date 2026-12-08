@@ -111,6 +111,9 @@ export class BattleView extends UIBase {
     private interruptBadges = new Map<string, { node: Node; text: Label; skill: BattleSkillSpec }>();
     /** 本轮蓄力的结局：'interrupted' 打断成功；窗口自然关闭即招式已释放。 */
     private chargeOutcome = '';
+    /** 华雄点名/追魂斩每场只提示一次，避免自动战斗刷屏。 */
+    private markHinted = false;
+    private delayHinted = false;
     /** 上一帧是否处在蓄力窗口里：窗口关闭时只提示一次。 */
     private chargeWasActive = false;
     private speedLabel: Label | null = null;
@@ -137,6 +140,8 @@ export class BattleView extends UIBase {
         this.battleKind = p.kind ?? 'battle';
         this.timeline = [];
         this.eventTypes.clear();
+        this.markHinted = false;
+        this.delayHinted = false;
         this.speed = p.session.state.settings.defaultBattleSpeed;
         this.accum = 0;
         this.pendingTarget = null;
@@ -689,9 +694,17 @@ export class BattleView extends UIBase {
         while (this.accum >= tickInterval && !session.over) {
             this.accum -= tickInterval;
             for (const e of session.advance(1)) {
-                const data = e.data as { caster?: string; target?: string; amount?: number } | undefined;
+                const data = e.data as { caster?: string; target?: string; amount?: number; skillId?: string; kind?: string } | undefined;
                 if (data?.caster) this.eventTypes.set(data.caster, e.type);
                 if (data?.target) this.eventTypes.set(data.target, e.type);
+                if (e.type === 'skill' && data?.skillId === 'skill-e0290-mark' && !this.markHinted) {
+                    this.markHinted = true;
+                    uiManager.toast('华雄点名：2 秒后追魂斩落下，治疗或护盾仍来得及');
+                }
+                if (e.type === 'damage' && data?.kind === 'delay' && !this.delayHinted) {
+                    this.delayHinted = true;
+                    uiManager.toast('追魂斩已落下：被点名者承受了延迟伤害');
+                }
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
                 else if (e.type === 'shield') this.audio?.sfx('shield');
@@ -1048,11 +1061,14 @@ export class BattleView extends UIBase {
         } else if (mainObjectiveDone) {
             // 主目标战后的两个主按钮已经是「继续探索 / 带奖励回城」，不再叠加统计入口。
         } else if (!win && this.battleKind === 'boss') {
+            const state = this.sessionFacade?.state;
+            const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
+            uiManager.toast(this.woundedBrief());
             const entries: Array<[string, () => void]> = [
                 ['换编队', () => this.nav!.openFormation()],
                 ['调整当前队', () => this.nav!.openTactics()],
                 ['查看 Boss 机制', () => uiManager.toast(this.bossMechanicText())],
-                ['回城恢复', () => this.nav!.openRecover()],
+                [`回城恢复（${wounded}人）`, () => this.nav!.openRecover()],
             ];
             const gap = 168;
             entries.forEach(([text, action], i) => {
@@ -1061,7 +1077,10 @@ export class BattleView extends UIBase {
                 this.skin.onto(btn, 'btn-normal');
             });
         } else {
-            const detail = button(node, '查看统计 / 恢复', 280, 52, 0, -216, () => {
+            const state = this.sessionFacade?.state;
+            const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
+            const detail = button(node, `恢复 · 重伤 ${wounded} 人`, 280, 52, 0, -216, () => {
+                uiManager.toast(this.woundedBrief());
                 this.nav!.openRecover();
             }, Palette.panelLight, 20);
             this.skin.onto(detail, 'btn-normal');
@@ -1102,6 +1121,8 @@ export class BattleView extends UIBase {
         this.initData = null;
         this.unitBoxes.clear();
         this.eventTypes.clear();
+        this.markHinted = false;
+        this.delayHinted = false;
         this.skillButtons = [];
         this.autoLabels.clear();
         this.autoButton = null;
