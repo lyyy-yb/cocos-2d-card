@@ -1014,11 +1014,18 @@ export class BattleView extends UIBase {
                 this.nav!.back();
             }, Palette.panelLight, 24), 'btn-normal');
             this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -156, () => {
+                const focus = this.rewardBlueprintId();
                 const result = this.sessionFacade!.retreat();
                 if (!result.ok) { uiManager.toast(result.message); return; }
                 this.teardown();
                 this.nav!.back();
-                this.nav!.back();
+                if (focus) {
+                    uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复；已定位奖励蓝图。');
+                    this.nav!.openWorkshop(focus);
+                } else {
+                    uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复。');
+                    this.nav!.back();
+                }
             }, Palette.accent, 24), 'btn-primary');
         } else {
             const next = button(node, returnedToCity ? '返回城池' : win ? '继续' : '返回整备',
@@ -1064,6 +1071,28 @@ export class BattleView extends UIBase {
     private bossMechanicText(): string {
         const charge = this.initData?.enemies.find((spec) => spec.skills.some((s) => s.charge));
         return charge ? `${charge.name} 会蓄力大招；带「打断」标签的技能在蓄力窗口内可插队打断。` : 'Boss 有阶段与蓄力机制，优先保证治疗与打断。';
+    }
+
+    /** 战后奖励要落到玩家能继续办事的地方：优先定位本图首领给的蓝图。 */
+    private rewardBlueprintId(): string | null {
+        const facade = this.sessionFacade;
+        if (!facade) return null;
+        const mapId = facade.state.expedition?.mapId;
+        if (!mapId) return null;
+        const map = facade.config.maps.find((m) => m.id === mapId);
+        const bossCell = map?.grid?.cells.find((c) => c.type === 'boss');
+        const ids = bossCell?.blueprintIds ?? [];
+        const id = ids.find((candidate) => /-se$/.test(candidate)) ?? ids[0] ?? null;
+        return id && facade.state.knownBlueprintIds.indexOf(id) >= 0 ? id : null;
+    }
+
+    /** 战败面板只给可执行信息：谁重伤、差几份草药、从哪里继续。 */
+    private woundedBrief(): string {
+        const state = this.sessionFacade?.state;
+        if (!state) return '';
+        const wounded = Object.values(state.heroes).filter((h) => (h.injured || 0) > 0);
+        const need = wounded.reduce((sum, h) => sum + (h.injured || 0), 0);
+        return `重伤 ${wounded.length} 人 · 需草药 ${need} 份 · 现有 ${state.resources.herb || 0} 份`;
     }
 
     private teardown(): void {

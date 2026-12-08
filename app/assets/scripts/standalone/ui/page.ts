@@ -27,6 +27,8 @@ export interface PageParams {
     config: DomainConfig;
     audio: AudioService;
     nav: PageNav;
+    /** 工坊定位用：从结算/奖励入口跳入时高亮这件蓝图的打造行。 */
+    focusBlueprintId?: string;
 }
 
 /**

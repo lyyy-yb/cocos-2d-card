@@ -1,5 +1,5 @@
 import { Node } from 'cc';
-import { SgPage, PAGE_TOP } from './page';
+import { SgPage, PAGE_TOP, type PageParams } from './page';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import type { ItemState } from '../domain';
 import {
@@ -25,10 +25,19 @@ import { buildingUpgradeModel, buildingUpgradeRow } from './building';
  */
 export class WorkshopView extends SgPage {
     private tab: 'forge' | 'equip' | 'enhance' | 'items' = 'forge';
+    /** 从战后奖励入口跳入时要定位的蓝图；普通入口为空。 */
+    private focusBlueprintId = '';
     /** 当前选中的装备（强化重铸区用）。 */
     private selectedUid: string | null = null;
     /** 勾选待批量分解的装备。 */
     private checked = new Set<string>();
+
+    init(params: unknown): void {
+        const p = params as PageParams;
+        this.focusBlueprintId = p.focusBlueprintId ?? '';
+        if (this.focusBlueprintId) this.tab = 'forge';
+        super.init(params);
+    }
 
     protected renderContent(): void {
         const content = this.beginRender('工坊');
@@ -68,16 +77,28 @@ export class WorkshopView extends SgPage {
         const state = session.state;
         let y = y0;
         labelLeft(parent, '蓝图（品质受工坊等级限制；固定来源可在详情查看）', 690, 21, Palette.dim, -345, y);
-        y -= 58;
-        for (const blueprintId of state.knownBlueprintIds) {
+        y -= 40;
+        const focusKnown = this.focusBlueprintId && state.knownBlueprintIds.indexOf(this.focusBlueprintId) >= 0;
+        if (focusKnown) {
+            const focusName = config.equipment.find((e) => e.id === this.focusBlueprintId)?.name ?? '奖励蓝图';
+            labelLeft(parent, `已定位：${focusName}`, 690, 21, Palette.gold, -345, y);
+            y -= 42;
+        }
+        // 奖励入口跳入时把目标蓝图提前，避免玩家在长列表里再找一遍。
+        const blueprintIds = focusKnown
+            ? [this.focusBlueprintId, ...state.knownBlueprintIds.filter((id) => id !== this.focusBlueprintId)]
+            : state.knownBlueprintIds;
+        for (const blueprintId of blueprintIds) {
             const row = config.equipment.find((e) => e.id === blueprintId);
             if (!row) continue;
             const view = session.costOf('forge', blueprintId);
             const missing = view.ok ? view.value.missing : {};
             const locked = Object.keys(missing).length > 0;
-            rect(parent, 690, 82, Palette.panel, 0, y);
+            const focused = blueprintId === this.focusBlueprintId;
+            rect(parent, 690, 82, focused ? Palette.panelLight : Palette.panel, 0, y);
             const setText = row.setId ? ' · 套装' : '';
-            labelLeft(parent, `${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`, 500, 23, equipmentQualityColor(row.quality), -320, y + 18);
+            labelLeft(parent, `${focused ? '已定位 · ' : ''}${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
+                500, 23, focused ? Palette.gold : equipmentQualityColor(row.quality), -320, y + 18);
             // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
             if (locked) {
                 resourceGap(parent, missing, { y: y - 14 });
