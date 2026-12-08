@@ -184,6 +184,16 @@ export class BattleView extends UIBase {
 
         const header = roundRect(this.root, 720, 68, Radius.card, new Color(20, 23, 28, 235), 0, topY);
         labelLeft(header, p.nodeLabel, 350, 26, Palette.gold, -232, 0);
+        // 赤壁样板：战前准备直接写在战场顶栏，玩家能把地图上的选择和对面阵容对起来。
+        const prepExpedition = p.session.state.expedition;
+        if (prepExpedition?.mapId === 'map-03' && this.battleKind === 'boss') {
+            const prepFlags = new Set(prepExpedition.flags || []);
+            const shipsCleared = ['fire-ship-1', 'fire-ship-2'].filter((id) => prepFlags.has(id)).length;
+            const windText = prepFlags.has('wind-east') ? '东风·火势偏移'
+                : prepFlags.has('wind-west') ? '西风·火势顺势' : '无风·未准备';
+            labelLeft(header, `战前：${windText} · 火船剩 ${2 - shipsCleared}/2`,
+                350, 17, Palette.dim, -232, -20);
+        }
         const speedNode = button(this.root, `×${this.speed}`, 100, 56, 194, topY, () => {
             this.cycleSpeed();
         }, Palette.panelLight, 24);

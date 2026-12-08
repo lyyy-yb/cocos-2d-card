@@ -93,4 +93,22 @@ describe('M4 · 地图目标与奇物配置契约', () => {
         expect(Object.values(reopened.state.items).filter((i) => i.blueprintId === 'uq-march-bag')).toHaveLength(1);
         expect(cellKey(3, 10)).toBe('3,10');
     });
+    it('赤壁样板有两座互斥风向台、两艘火船和弱化技能', () => {
+        const map = config.maps.find((m) => m.id === 'map-03');
+        expect(map).toBeTruthy();
+        const wind = map!.grid!.cells.filter((c) => c.type === 'wind');
+        const ships = map!.grid!.cells.filter((c) => c.type === 'fireShip');
+        expect(wind.map((c) => `${c.x},${c.y}`).sort()).toEqual(['3,3', '6,6']);
+        expect(ships.map((c) => `${c.x},${c.y}`).sort()).toEqual(['5,5', '8,7']);
+        for (const cell of wind) {
+            expect(cell.flagOnTake, `${cell.x},${cell.y} 缺风向令牌`).toBeTruthy();
+            expect(cell.flagClears?.length, `${cell.x},${cell.y} 缺对立风向清除`).toBeGreaterThan(0);
+        }
+        for (const cell of ships) expect(cell.flagOnTake, '火船缺清除令牌').toBeTruthy();
+        for (const id of ['skill-e0390-fire-east', 'skill-e0390-phase-cleared']) {
+            const spec = config.skills.find((s) => s.id === id);
+            expect(spec, `${id} 不在技能表`).toBeTruthy();
+            expect(spec!.charge?.ticks, `${id} 丢了可打断窗口`).toBeGreaterThan(0);
+        }
+    });
 });

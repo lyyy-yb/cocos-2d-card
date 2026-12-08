@@ -128,6 +128,39 @@ function withTeachingCharge(skills: BattleSkillSpec[]): BattleSkillSpec[] {
     });
 }
 
+/**
+ * 赤壁样板（契约 doc/contracts/sgcity-grid.md §6.5）：把探索里的战前准备映射成 Boss 战配置。
+ *
+ * <p>只换敌人数量与技能 id，不改 BattleInit 形状、不改战斗引擎、不改武将属性：
+ * 未清的火船以「火油舟师」留在敌方阵容，清一艘少一艘；东风把焚舟换成弱化版，
+ * 两艘全清则撤掉焚舟并弱化预警。所有伤害数值写在 skill.json，这里只按 id 替换。
+ */
+function chibiPreparation(
+    mapId: string,
+    nodeKind: string,
+    flags: readonly string[] | undefined,
+    enemyIds: string[],
+): { enemyIds: string[]; skillIds: Record<string, string[]> } | null {
+    if (mapId !== 'map-03' || nodeKind !== 'boss') return null;
+    const taken = new Set(flags || []);
+    const cleared = (['fire-ship-1', 'fire-ship-2'] as const).filter((id) => taken.has(id)).length;
+    const shipsLeft = Math.max(0, 2 - cleared);
+    const others = enemyIds.filter((id) => id !== 'e0303');
+    const lead = others.slice(0, 1);
+    const rest = others.slice(1);
+    const nextEnemyIds = [...lead, ...Array.from({ length: shipsLeft }, () => 'e0303'), ...rest];
+    const skillIds: Record<string, string[]> = {};
+    const bossSkills = ['skill-e0390-phase', 'skill-e0390-fire'];
+    if (shipsLeft === 0) {
+        skillIds.e0390 = ['skill-e0390-phase-cleared'];
+    } else if (taken.has('wind-east')) {
+        skillIds.e0390 = ['skill-e0390-phase', 'skill-e0390-fire-east'];
+    } else {
+        skillIds.e0390 = bossSkills;
+    }
+    return { enemyIds: nextEnemyIds, skillIds };
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     if (state.tower.pendingSettlementKey) {
         return buildTowerBattle(state, config);
@@ -141,9 +174,13 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     const gridCell = expedition.pendingGridCell && map.grid
         ? buildGrid(map, expedition.seed).get(expedition.pendingGridCell)
         : undefined;
-    const enemyIds = (gridCell && gridCell.enemyIds && gridCell.enemyIds.length > 0)
+    const baseEnemyIds = (gridCell && gridCell.enemyIds && gridCell.enemyIds.length > 0)
         ? gridCell.enemyIds
         : node.enemyIds;
+    const chibi = expedition.mode === 'grid'
+        ? chibiPreparation(map.id, node.kind, expedition.flags, baseEnemyIds)
+        : null;
+    const enemyIds = chibi ? chibi.enemyIds : baseEnemyIds;
     if (enemyIds.length === 0) return null;
     // 教学战 = map-01 的 boss 格、而且还没首通。不再要求「队伍正好是首发五人」：
     // 队伍一改（招募第六个人、换掉某个人），张角就回到配置里的 22000/80 —— 那是给成型队伍调的数值，
@@ -198,7 +235,10 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
-        const skills = [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))];
+        const skills = [
+            skill(config, row.basicSkillId),
+            ...(chibi?.skillIds[row.id] ?? row.skillIds).map((id) => skill(config, id)),
+        ];
         return {
             uid: `${enemyId}:${index}`,
             side: 'enemy',

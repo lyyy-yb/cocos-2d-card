@@ -621,3 +621,14 @@ type BattleCommand = BattleSkillCommand | BattleFocusCommand | BattleTacticsComm
 
 - 新增字段与事件均为可选；旧指令、旧回放不带本形态时行为不变。
 - 必补用例：战中修改只影响本场、时间线复现一致、非法单位被拒、同步编队写方案且不动英雄本体。
+
+## 18. 赤壁战前准备的装配接缝（2026-12-08）
+
+> 细节见 `doc/contracts/sgcity-grid.md` §6.5。本节只界定战斗线的边界。
+
+- **不改** `BattleInit`、`BattleUnitSpec`、`BattleSkillSpec` 的形状，不改引擎结算顺序，不改校验和算法。
+- 战前装配 `domain/battle-adapter.ts` 从 `expedition.flags` 读赤壁准备状态，在构造 `BattleInit` 之前：
+  - 按已清火船数增删敌方 `e0303` 火油舟师（Boss 保持 0 号槽）；
+  - 按东风/清船状态把 `e0390` 的技能 id 换成 `skill.json` 中的弱化版本。
+- 所有伤害数值写在 `skill.json`，装配层只做 id 替换；弱化版本保留 `charge` 与可打断窗口，手动解法不被准备状态取代。
+- 旧档、其它地图、塔战和非 Boss 战都不走这条分支；测试用同一份 `BattleInit` 形状断言敌方数量与技能 id。

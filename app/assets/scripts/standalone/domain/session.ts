@@ -596,10 +596,10 @@ export function createSession(deps: SessionDeps): GameSession {
         const names: Record<string, string> = {
             empty: '空地', battle: '敌军', elite: '精英', boss: 'Boss', event: '事件',
             chest: '宝箱', mine: '矿点', herb: '草药', forage: '食材', quest: '任务',
-            entry: '入口', hidden: '未知', gate: '关口',
+            entry: '入口', hidden: '未知', gate: '关口', wind: '风向台', fireShip: '火船',
         };
-        const base = names[cell.type] ?? '空地';
-        if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden'].indexOf(cell.type) >= 0) return `${base}·已取`;
+        const base = cell.name || names[cell.type] || '空地';
+        if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(cell.type) >= 0) return `${base}·已清`;
         if (cleared && ['battle', 'elite', 'boss'].indexOf(cell.type) >= 0) return `${base}·已清`;
         return base;
     }

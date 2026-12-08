@@ -304,4 +304,68 @@ describe('M4 · 探索交互契约', () => {
         expect(preview!.path).not.toContain('7,1');
     });
 
+    it('赤壁样板：风向台互斥切换，踩过的火船只清除一次', () => {
+        const w = makeWorld();
+        const raw = w.raw();
+        raw.resources.food = 500;
+        raw.expedition = {
+            id: 'test-chibi', mapId: 'map-03', seed: 777, mode: 'grid' as const,
+            entry: { x: 0, y: 11 }, pos: { x: 3, y: 4 }, visited: ['3,4'],
+            visible: ['3,4', '3,3'], rations: 60, stepsAfterEmpty: 0,
+            carried: {}, secured: {}, load: 0, camps: 0, objectiveDone: false,
+            nextNodeIndex: 0, attempt: 0, pendingNodeId: null, pendingEventId: null,
+            pendingSettlementKey: null, flags: ['wind-east', 'fire-ship-2'],
+            scoutedCells: [], restCount: 0,
+        };
+        let session = w.setRaw(raw);
+        const switched = session.moveTo(3, 3);
+        expect(switched.ok, switched.ok ? '' : `${switched.code}: ${switched.message}`).toBe(true);
+        const flags = session.state.expedition!.flags!;
+        expect(flags).toContain('wind-west');
+        expect(flags).not.toContain('wind-east');
+        expect(flags).toContain('fire-ship-2');
+
+        const shipRaw = w.raw();
+        shipRaw.expedition.pos = { x: 5, y: 6 };
+        shipRaw.expedition.visited = ['5,6'];
+        shipRaw.expedition.visible = ['5,6', '5,5'];
+        shipRaw.expedition.flags = ['fire-ship-1'];
+        session = w.setRaw(shipRaw);
+        const cleared = session.moveTo(5, 5);
+        expect(cleared.ok, cleared.ok ? '' : `${cleared.code}: ${cleared.message}`).toBe(true);
+        expect(session.state.expedition!.flags!.filter((f: string) => f === 'fire-ship-1')).toHaveLength(1);
+    });
+    it('赤壁样板：战前准备改变周瑜战的火船数量与技能', () => {
+        const battleWith = (flags: string[]) => {
+            const w = makeWorld();
+            const raw = w.raw();
+            raw.resources.food = 500;
+            raw.expedition = {
+                id: 'test-chibi-boss', mapId: 'map-03', seed: 777, mode: 'grid' as const,
+                entry: { x: 0, y: 11 }, pos: { x: 8, y: 1 }, visited: ['8,1'],
+                visible: ['8,1', '8,0'], rations: 60, stepsAfterEmpty: 0,
+                carried: {}, secured: {}, load: 0, camps: 0, objectiveDone: false,
+                nextNodeIndex: 0, attempt: 1, pendingNodeId: 'n07',
+                pendingSettlementKey: 'battle:test-chibi:n07:1', pendingGridCell: '8,0',
+                flags, scoutedCells: [], restCount: 0,
+            };
+            return w.setRaw(raw).nodeBattle()!;
+        };
+        const plain = battleWith([]);
+        expect(plain.enemies[0].name).toBe('周瑜');
+        expect(plain.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(2);
+        expect(plain.enemies[0].skills.some((s) => s.id === 'skill-e0390-fire')).toBe(true);
+
+        const east = battleWith(['wind-east']);
+        expect(east.enemies[0].skills.some((s) => s.id === 'skill-e0390-fire-east')).toBe(true);
+        expect(east.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(2);
+
+        const half = battleWith(['fire-ship-1']);
+        expect(half.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(1);
+
+        const cleared = battleWith(['fire-ship-1', 'fire-ship-2']);
+        expect(cleared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(0);
+        expect(cleared.enemies[0].skills.some((s) => s.id === 'skill-e0390-phase-cleared')).toBe(true);
+        expect(cleared.enemies[0].skills.some((s) => s.id === 'skill-e0390-fire')).toBe(false);
+    });
 });

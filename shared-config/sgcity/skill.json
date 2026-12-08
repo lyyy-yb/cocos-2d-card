@@ -820,6 +820,50 @@
     ]
   },
   {
+    "id": "skill-e0390-fire-east",
+    "name": "焚舟·东风偏移",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 300,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 450,
+    "priority": 25,
+    "phase": 3,
+    "charge": {
+      "ticks": 45
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 1100,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0390-phase-cleared",
+    "name": "火烧连环·余烬",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 30
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 360,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
     "id": "skill-prof-hunter-1",
     "name": "穿杨狙击",
     "manual": true,

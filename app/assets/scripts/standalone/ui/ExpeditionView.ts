@@ -469,6 +469,14 @@ export class ExpeditionView extends SgPage {
             19, Palette.text, 0, 12);
         label(sheet, obj.mechanic ? clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 32) : '暂无额外机制提示',
             FontSize.XS, Palette.dim, 0, -26);
+        const exp = this.params.session.state.expedition;
+        if (exp?.mapId === 'map-03') {
+            const flags = new Set(exp.flags || []);
+            const cleared = ['fire-ship-1', 'fire-ship-2'].filter((id) => flags.has(id)).length;
+            const wind = flags.has('wind-east') ? '东风' : flags.has('wind-west') ? '西风' : '无风';
+            label(sheet, `当前准备：${wind} · 火船已清 ${cleared}/2（只影响本次远征）`,
+                FontSize.XS, Palette.dim, 0, -55);
+        }
         this.skinNode(button(sheet, '关闭', 140, 44, 0, -84, () => {
             this.objectiveOpen = false;
             this.render();

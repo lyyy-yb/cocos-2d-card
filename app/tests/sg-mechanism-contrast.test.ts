@@ -1,0 +1,152 @@
+/**
+ * 虎牢「取令 vs 绕行」与赤壁「准备 vs 不准备」的真实引擎对照记录。
+ *
+ * <p>输出 docs/evidence/testable-v1/mechanism-contrast.json：
+ * 同一份表、同一个固定种子、同一支队伍，只改战前选择，把路线与战斗差异记进证据目录。
+ * 断言只钉方向性性质（令牌改变路线、准备改变敌方阵容），具体数字以 JSON 为准。
+ * 这不是真人首玩的替代品：它只能证明规则真的接上了，不能证明玩家看得懂。
+ */
+import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { dirname, join, resolve } from 'path';
+import { describe, expect, it } from 'vitest';
+import type { BattleInit } from '../assets/scripts/standalone/contract/battle';
+import { bossBattleInit, config, expectOk, newWorld, playBattleTraced, reopen } from './sg-testkit';
+
+const ROOT = resolve(__dirname, '..', '..');
+const OUT_PATH = join(ROOT, 'docs', 'evidence', 'testable-v1', 'mechanism-contrast.json');
+const MAIN = 'sgcity.save.main';
+const SEED = 777;
+
+type Envelope = Record<string, any>;
+
+function read(world: ReturnType<typeof newWorld>): Envelope {
+    return JSON.parse(world.storage.get(MAIN)!) as Envelope;
+}
+
+function write(world: ReturnType<typeof newWorld>, envelope: Envelope): void {
+    world.storage.set(MAIN, JSON.stringify(envelope));
+    world.session = reopen(world);
+}
+
+/** 虎牢：同一起点，一组先取军令符，另一组直接找路；记录两条路径的成本。 */
+function tigerContrast() {
+    const world = newWorld({ unlockAllMaps: true });
+    expectOk(world.session.startExpedition('map-02'), '进入虎牢');
+    const envelope = read(world);
+    const map = config.maps.find((m) => m.id === 'map-02')!;
+    envelope.state.expedition.pos = { x: 7, y: 4 };
+    envelope.state.expedition.visited = ['7,4'];
+    // 扰动空地不在 cells 里；预览要求整张网格可见，否则会把通路当迷雾。
+    envelope.state.expedition.visible = [] as string[];
+    for (let gx = 0; gx < map.grid!.width; gx += 1) {
+        for (let gy = 0; gy < map.grid!.height; gy += 1) envelope.state.expedition.visible.push(`${gx},${gy}`);
+    }
+    envelope.state.expedition.rations = 60;
+    envelope.state.expedition.flags = [];
+    write(world, envelope);
+
+    const took = expectOk(world.session.moveTo(8, 4), '踩军令符格');
+    const tokenFlags = world.session.state.expedition!.flags!.slice();
+
+    // 同一出发格 (7,2)，正门 (7,1) 就在北边一格：只改令牌，比较正门可入性。
+    const takenEnvelope = read(world);
+    takenEnvelope.state.expedition.pos = { x: 7, y: 2 };
+    write(world, takenEnvelope);
+    const gateWithToken = world.session.previewPath(7, 1)!;
+    const bossWithToken = world.session.moveTo(8, 0);
+
+    const detourEnvelope = read(world);
+    detourEnvelope.state.expedition.pos = { x: 7, y: 2 };
+    detourEnvelope.state.expedition.flags = [];
+    // 上一组移动抵达 Boss 会挂起战斗；清空挂起状态再比较无令组。
+    detourEnvelope.state.expedition.pendingNodeId = null;
+    detourEnvelope.state.expedition.pendingEventId = null;
+    detourEnvelope.state.expedition.pendingSettlementKey = null;
+    detourEnvelope.state.expedition.pendingGridCell = null;
+    write(world, detourEnvelope);
+    const gateWithoutToken = world.session.previewPath(7, 1)!;
+    const bossWithoutToken = world.session.moveTo(8, 0);
+
+    const moveRecord = (r: typeof bossWithToken) => ({
+        ok: r.ok,
+        ...(r.ok ? { path: r.value.path || [], stopped: !!r.value.stopped } : { code: r.code, message: r.message }),
+    });
+
+    return {
+        from: '7,2（令牌组先到 (8,4) 取令）',
+        tokenStep: { path: took.path || [], flags: tokenFlags },
+        gate: {
+            withToken: { risks: gateWithToken.risks, stopReason: gateWithToken.stopReason ?? null },
+            withoutToken: { risks: gateWithoutToken.risks, stopReason: gateWithoutToken.stopReason ?? null },
+        },
+        bossMove: { withToken: moveRecord(bossWithToken), withoutToken: moveRecord(bossWithoutToken) },
+    };
+}
+
+/** 赤壁：同一支招募队、同一个种子，只改 flags；装配交给真实的 buildNodeBattle。 */
+function chibiInit(flags: string[]): BattleInit {
+    const world = newWorld({ unlockAllMaps: true });
+    // bossBattleInit 负责把队伍换成已招募的推荐等级阵容并推进到 Boss 格。
+    bossBattleInit('map-03', world, 'recruited');
+    const envelope = read(world);
+    const expedition = envelope.state.expedition;
+    expedition.seed = SEED;
+    expedition.flags = flags;
+    expedition.pos = { x: 8, y: 1 };
+    expedition.visible = ['8,1', '8,0'];
+    expedition.pendingNodeId = 'n07';
+    expedition.pendingSettlementKey = 'battle:contrast:n07:1';
+    expedition.pendingGridCell = '8,0';
+    expedition.attempt = 1;
+    write(world, envelope);
+    return world.session.nodeBattle()!;
+}
+
+function battleRecord(init: BattleInit) {
+    const traced = playBattleTraced(init, 'auto');
+    const eventCounts: Record<string, number> = {};
+    for (const event of traced.events) eventCounts[event.type] = (eventCounts[event.type] || 0) + 1;
+    return {
+        allies: init.allies.map((a) => ({ uid: a.uid, name: a.name, hp: a.stats.hp })),
+        enemies: init.enemies.map((e) => ({ uid: e.uid, name: e.name, skills: e.skills.map((s) => s.id) })),
+        outcome: traced.summary.outcome,
+        ticks: traced.summary.ticks,
+        checksum: traced.summary.checksum,
+        eventCounts,
+    };
+}
+
+describe('机制样板的真实引擎对照记录', () => {
+    it('写出可复算的虎牢/赤壁对照 JSON', () => {
+        const tiger = tigerContrast();
+        // 虎牢的选择在路线侧；Boss 战装配不随路线改变，两组共用同一份战斗记录。
+        const tigerBoss = battleRecord(bossBattleInit('map-02', newWorld({ unlockAllMaps: true }), 'recruited'));
+        const unprepared = battleRecord(chibiInit([]));
+        const prepared = battleRecord(chibiInit(['wind-east', 'fire-ship-1', 'fire-ship-2']));
+        const payload = {
+            generatedAt: new Date().toISOString(),
+            seed: SEED,
+            environment: '真实配置表 + 真实领域会话 + 真实战斗引擎；同阵容、同种子，只改战前选择',
+            tiger: { ...tiger, boss: tigerBoss },
+            chibi: { unprepared, prepared },
+            interpretation: {
+                tiger: '同一起点：有令走正门、无令寻路避开正门并在途中事件/战斗停下；Boss 战装配不随路线改变，故两组共用一份战斗记录',
+                chibi: '同阵容同种子：不准备战败、东风加清两船获胜；敌方火船从 2 艘降到 0，周瑜焚舟/预警技能被替换',
+            },
+        };
+        mkdirSync(dirname(OUT_PATH), { recursive: true });
+        writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+        expect(existsSync(OUT_PATH)).toBe(true);
+
+        expect(tiger.tokenStep.flags).toContain('tiger-token');
+        expect(JSON.stringify(tiger.gate.withToken)).not.toContain('缺少军令符');
+        expect(tiger.gate.withoutToken.risks.join(' ')).toContain('缺少军令符');
+        expect(tiger.bossMove.withToken.ok).toBe(true);
+        expect(tiger.bossMove.withoutToken.ok).toBe(true);
+        expect(tiger.bossMove.withoutToken.path).not.toContain('7,1');
+        expect(prepared.allies.map((a) => a.uid)).toEqual(unprepared.allies.map((a) => a.uid));
+        expect(unprepared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(2);
+        expect(prepared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(0);
+        expect(prepared.checksum).not.toBe(unprepared.checksum);
+    });
+});

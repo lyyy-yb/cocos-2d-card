@@ -1221,6 +1221,52 @@
           "blueprintIds": [],
           "exp": 0,
           "revealsAs": "chest"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "wind",
+          "name": "西风台",
+          "flagOnTake": "wind-west",
+          "flagClears": [
+            "wind-east"
+          ],
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "type": "wind",
+          "name": "东风台",
+          "flagOnTake": "wind-east",
+          "flagClears": [
+            "wind-west"
+          ],
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "type": "fireShip",
+          "name": "火船·前队",
+          "flagOnTake": "fire-ship-1",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "type": "fireShip",
+          "name": "火船·后队",
+          "flagOnTake": "fire-ship-2",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
         }
       ],
       "shufflePool": {
