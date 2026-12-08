@@ -102,6 +102,32 @@ function professionSkills(
     return { active, passive };
 }
 
+/**
+ * 教学战专属的蓄力威力：张角的「太平道·呼风」在首关教学战里额外加 130 点固定伤害，
+ * 于是「不打断就过不了这张图」——打断是这个 Boss 唯一要教的东西。
+ *
+ * <p>为什么只在这里加、而不写进 skill.json：蓄力技是张角的全档通用配置，写进配置表会连累
+ * 正常数值的张角（22000/80）。实测全局 flat 130 会把「改动阵容」档从 20/20 打到 0/20，
+ * 成长线被堵死。口径与实测见 docs/2026-12-07-F04-首关打断口径定案-plan.md。
+ *
+ * <p>130 是实测挑出来的：门槛要盖住推荐等级（首发五人在 Lv1/Lv2 不打断都 0/20 胜），
+ * 又不能把「队伍里有打断源但其他配置更弱」的情况打死——见下面 withTeachingCharge 的使用条件。
+ */
+const TEACHING_CHARGE_FLAT = 130;
+
+/** 给蓄力技加教学战的固定伤害。非蓄力技原样返回；不改原对象。 */
+function withTeachingCharge(skills: BattleSkillSpec[]): BattleSkillSpec[] {
+    return skills.map((spec) => {
+        if (!spec.charge) return spec;
+        return {
+            ...spec,
+            effects: spec.effects.map((effect) => effect.type === 'aoeDamage'
+                ? { ...effect, flat: (effect.flat ?? 0) + TEACHING_CHARGE_FLAT }
+                : effect),
+        };
+    });
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     if (state.tower.pendingSettlementKey) {
         return buildTowerBattle(state, config);
@@ -119,12 +145,12 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? gridCell.enemyIds
         : node.enemyIds;
     if (enemyIds.length === 0) return null;
-    const deployed = state.formation.flatMap((uid) => uid && state.heroes[uid] ? [state.heroes[uid].heroId] : []);
-    const startingParty = config.balance.initialHeroIds;
-    const firstZhangJiao = expedition.mode === 'grid' && map.id === 'map-01'
-        && node.kind === 'boss' && !state.maps[map.id]?.firstCleared
-        && deployed.length === startingParty.length
-        && startingParty.every((id) => deployed.includes(id));
+    // 教学战 = map-01 的 boss 格、而且还没首通。不再要求「队伍正好是首发五人」：
+    // 队伍一改（招募第六个人、换掉某个人），张角就回到配置里的 22000/80 —— 那是给成型队伍调的数值，
+    // 开局水平的队伍打不动，第一关就变成死墙（实测弱队 0/20，而教学数值下 20/20）。
+    // 根因、实测与取舍见 docs/2026-12-07-首图boss教学范围与死墙修复-plan.md。
+    const teachingBoss = expedition.mode === 'grid' && map.id === 'map-01'
+        && node.kind === 'boss' && !state.maps[map.id]?.firstCleared;
     const allies: BattleUnitSpec[] = [];
     for (let slot = 0; slot < state.formation.length; slot += 1) {
         const uid = state.formation[slot];
@@ -134,7 +160,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         if (!row) continue;
         const tactics = tacticsOf(state, hero, row.basicSkillId);
         const manual = optionalSkill(config, row.manualSkillId);
-        const startEnergy = firstZhangJiao && row.id === 'h10001'
+        const startEnergy = teachingBoss && row.id === 'h10001'
             ? Math.max(row.startEnergy ?? 0, manual?.energyCost ?? 0)
             : row.startEnergy;
         allies.push({
@@ -164,18 +190,25 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             })(),
         });
     }
+    // 致命蓄力只加给「队伍里有打断源」的队伍：教学压力只加在玩家有对策的地方。
+    // 没有打断源的队伍（比如把关羽换掉的最弱队）不吃这一击，否则它们会被惩罚成死墙——
+    // 实测最弱队 Lv1 在 flat 80 以上就 0/20 了。口径见 docs/2026-12-07-首图boss教学范围与死墙修复-plan.md。
+    const squadCanInterrupt = allies.some((ally) => ally.skills.some(
+        (spec) => spec.effects.some((effect) => effect.type === 'interruptCharge')));
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
+        const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
+        const skills = [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))];
         return {
             uid: `${enemyId}:${index}`,
             side: 'enemy',
             slot: index,
             name: row.name,
             art: row.artId,
-            stats: firstZhangJiao && row.id === map.bossEnemyId
+            stats: isTeachingBoss
                 ? { ...row.stats, hp: 10000, atk: 64 }
                 : { ...row.stats },
-            skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
+            skills: isTeachingBoss && squadCanInterrupt ? withTeachingCharge(skills) : skills,
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };

@@ -173,6 +173,7 @@ Boss 是「有 phaseTable 的单位」。三个 Boss 的机制都用下面的表
 - 蓄力技一进入蓄力就进入冷却。
 - **打断后该蓄力技至少再冷却 30 tick（CHARGE_RETRY_LOCK）**：可用 tick 取「原有冷却结束 tick」与「打断 tick + 30」的较晚者。打断必须买得到停顿，否则首个 Boss 的打断教学不成立。
 - chargeStart 公告的 releaseTick 就是实际释放那一 tick：蓄力开始的同一 tick 不递减，蓄力持续 chargeTicks 个 tick 后释放。
+- **教学战专属的蓄力威力**：map-01 的张角在**首通前**一律用教学数值（hp 10000 / atk 64），蓄力技「太平道·呼风」再额外加 130 点固定伤害（`flat`），于是「不打断就过不了这张图」——这一条**只对队伍里有打断源（技能带 `interruptCharge`）的单位生效**：教学压力只加在玩家有对策的地方，没有打断源的队伍不吃这一击，否则会被惩罚成死墙（实测最弱队 Lv1 在 flat 80 以上就 0/20）。装配位置在 `domain/battle-adapter.ts`（`TEACHING_CHARGE_FLAT`），不写进技能表。首通后再打 map-01 走配置里的 22000/80。口径与实测见 `docs/2026-12-07-F04-首关打断口径定案-plan.md` 与 `docs/2026-12-07-首图boss教学范围与死墙修复-plan.md`。
 
 打断规则：只有带 interruptCharge 效果的技能能打断。bossOnly = true 时只对 Boss 生效。
 

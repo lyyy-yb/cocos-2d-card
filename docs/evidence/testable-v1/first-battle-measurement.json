@@ -32,6 +32,8 @@
     "wins": 20,
     "total": 20,
     "withInterrupt": 20,
+    "chargeReleases": 0,
+    "hpAvg": 422,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
@@ -40,20 +42,45 @@
     "sampleDetail": "回合40 我方存活5 我方血量422‰"
   },
   "defaultFiveAuto": {
-    "wins": 20,
+    "wins": 0,
     "total": 20,
     "withInterrupt": 0,
+    "chargeReleases": 60,
+    "hpAvg": 0,
     "withCast": 0,
-    "lossSeeds": [],
+    "lossSeeds": [
+      1000,
+      1037,
+      1074,
+      1111,
+      1148,
+      1185,
+      1222,
+      1259,
+      1296,
+      1333,
+      1370,
+      1407,
+      1444,
+      1481,
+      1518,
+      1555,
+      1592,
+      1629,
+      1666,
+      1703
+    ],
     "outcomes": {
-      "win": 20
+      "lose": 20
     },
-    "sampleDetail": "回合41 我方存活5 我方血量342‰"
+    "sampleDetail": "回合36 我方存活5 我方血量0‰"
   },
   "defaultFiveAtRecommendedLevel": {
     "wins": 20,
     "total": 20,
     "withInterrupt": 20,
+    "chargeReleases": 0,
+    "hpAvg": 532,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
@@ -61,27 +88,117 @@
     },
     "sampleDetail": "回合36 我方存活5 我方血量532‰"
   },
-  "mixedSquadManual": {
+  "defaultFiveAtRecommendedLevelAuto": {
+    "wins": 0,
+    "total": 20,
+    "withInterrupt": 0,
+    "chargeReleases": 60,
+    "hpAvg": 0,
+    "withCast": 0,
+    "lossSeeds": [
+      1000,
+      1037,
+      1074,
+      1111,
+      1148,
+      1185,
+      1222,
+      1259,
+      1296,
+      1333,
+      1370,
+      1407,
+      1444,
+      1481,
+      1518,
+      1555,
+      1592,
+      1629,
+      1666,
+      1703
+    ],
+    "outcomes": {
+      "lose": 20
+    },
+    "sampleDetail": "回合43 我方存活5 我方血量0‰"
+  },
+  "defaultFiveLv3Manual": {
     "wins": 20,
     "total": 20,
     "withInterrupt": 20,
+    "chargeReleases": 0,
+    "hpAvg": 614,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
       "win": 20
     },
-    "sampleDetail": "回合40 我方存活5 我方血量422‰"
+    "sampleDetail": "回合32 我方存活5 我方血量614‰"
+  },
+  "defaultFiveLv3Auto": {
+    "wins": 20,
+    "total": 20,
+    "withInterrupt": 0,
+    "chargeReleases": 60,
+    "hpAvg": 142,
+    "withCast": 0,
+    "lossSeeds": [],
+    "outcomes": {
+      "win": 20
+    },
+    "sampleDetail": "回合35 我方存活5 我方血量142‰"
+  },
+  "mixedSquadManual": {
+    "wins": 20,
+    "total": 20,
+    "withInterrupt": 20,
+    "chargeReleases": 0,
+    "hpAvg": 825,
+    "withCast": 20,
+    "lossSeeds": [],
+    "outcomes": {
+      "win": 20
+    },
+    "sampleDetail": "回合24 我方存活5 我方血量825‰"
   },
   "recruitedSquadManual": {
     "wins": 20,
     "total": 20,
     "withInterrupt": 0,
+    "chargeReleases": 20,
+    "hpAvg": 955,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
       "win": 20
     },
-    "sampleDetail": "回合37 我方存活6 我方血量869‰"
+    "sampleDetail": "回合17 我方存活6 我方血量955‰"
+  },
+  "noInterruptSquadManual": {
+    "wins": 20,
+    "total": 20,
+    "withInterrupt": 0,
+    "chargeReleases": 80,
+    "hpAvg": 451,
+    "withCast": 20,
+    "lossSeeds": [],
+    "outcomes": {
+      "win": 20
+    },
+    "sampleDetail": "回合53 我方存活5 我方血量451‰"
+  },
+  "noInterruptSquadManualLv1": {
+    "wins": 20,
+    "total": 20,
+    "withInterrupt": 0,
+    "chargeReleases": 80,
+    "hpAvg": 406,
+    "withCast": 20,
+    "lossSeeds": [],
+    "outcomes": {
+      "win": 20
+    },
+    "sampleDetail": "回合57 我方存活5 我方血量406‰"
   },
   "routeWithDefaults": {
     "steps": 22,

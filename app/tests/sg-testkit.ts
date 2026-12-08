@@ -38,6 +38,19 @@ export const tables = {
 
 export const config: DomainConfig = loadSgcityConfig(tables);
 
+/**
+ * 带「打断」标签的技能：只有装备了这类技能的单位才能在蓄力窗口里打断 Boss。
+ * 首发五将里只有关羽有手动打断技（h10001），所以「队伍里有没有打断源」这件事
+ * 直接决定首关张角的蓄力能不能被压住。
+ */
+const INTERRUPT_SKILL_IDS = new Set(config.skills
+    .filter((s) => s.effects.some((e) => e.type === 'interruptCharge'))
+    .map((s) => s.id));
+
+export function hasInterruptSkill(skillId: string | null | undefined): boolean {
+    return !!skillId && INTERRUPT_SKILL_IDS.has(skillId);
+}
+
 export interface World {
     session: GameSession;
     /** 虚拟时钟（毫秒） */
@@ -329,20 +342,30 @@ function runBattle(init: BattleInit, policy: ManualPolicy, keepEvents: boolean):
 export function bossBattleInit(
     mapId: string,
     world: World = newWorld({ unlockAllMaps: true }),
-    squad: 'initial' | 'recruited' | 'initialLeveled' | 'mixed' = 'recruited',
+    squad: 'initial' | 'recruited' | 'initialLeveled' | 'mixed' | 'noInterrupt' = 'recruited',
+    /** 覆盖上阵等级（教学门槛要按等级梯度量）。缺省按各档自己的口径。 */
+    level?: number,
 ): BattleInit {
     const map = config.maps.find((m) => m.id === mapId)!;
     expectOk(world.session.startExpedition(mapId), `进入 ${mapId}`);
     const boss = map.grid!.cells.find((c) => c.type === 'boss')!;
     const KEY = 'sgcity.save.main';
     const envelope = JSON.parse(world.storage.get(KEY)!);
-    if (squad === 'mixed') {
+    if (squad === 'mixed' || squad === 'noInterrupt') {
         // 真实「改动阵容」：默认五将里换掉两个，换成酒馆高资质（保留关羽——他是唯一的打断源）。
+        // noInterrupt 再进一步：把关羽也换掉，换成没有打断技的酒馆武将，代表「玩家没带打断源」
+        // 的成长线最坏情况（这类队伍打的是正常数值的张角，不是教学战）。
+        //
+        // 领域层 formation 只是活动方案的镜像（state.ts 对账时以 squads[active].slots 为准），
+        // 所以 formation 与 squads[0].slots 必须一起改：只改 formation 会在读档时被还原回开局五人，
+        // 那一档量到的还是首发五人，等于没换人。
+        const dropIds = squad === 'mixed' ? ['hero:H001', 'hero:H008'] : ['hero:h10001'];
         const recruits = config.heroes
             .filter((h) => h.acquire === 'tavern' && (h.requiredTavernLevel ?? 1) <= 5)
+            .filter((h) => squad !== 'noInterrupt' || !hasInterruptSkill(h.manualSkillId))
             .sort((a, b) => (b.aptitudeTier ?? 1) - (a.aptitudeTier ?? 1))
-            .slice(0, 2);
-        const kept = envelope.state.formation.filter((uid) => uid && uid !== 'hero:H001' && uid !== 'hero:H008');
+            .slice(0, dropIds.length);
+        const kept = envelope.state.formation.filter((uid) => uid && dropIds.indexOf(uid as string) < 0);
         const next = [...kept];
         for (const hero of recruits) {
             const uid = `hero:${hero.id}`;
@@ -352,6 +375,7 @@ export function bossBattleInit(
             next.push(uid);
         }
         envelope.state.formation = next;
+        envelope.state.squads[0].slots = next.slice();
     }
     if (squad === 'initialLeveled') {
         // 默认五将升到本图推荐等级：用来区分「数值不够」与「等级不够」两种原因。
@@ -377,6 +401,13 @@ export function bossBattleInit(
         }
         envelope.state.squads[0].slots = recruits.map((h) => `hero:${h.id}`);
         envelope.state.formation = recruits.map((h) => `hero:${h.id}`);
+    }
+    if (level !== undefined) {
+        for (const uid of envelope.state.formation) {
+            if (!uid) continue;
+            const hero = envelope.state.heroes[uid];
+            if (hero) hero.level = level;
+        }
     }
     const exp = envelope.state.expedition;
     exp.pos = { x: boss.x, y: boss.y + 1 };

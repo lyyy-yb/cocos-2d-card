@@ -242,10 +242,10 @@ describe('sg2c-2 · 数值测量表', () => {
         });
         console.log('[测量表 2 · Boss 自动胜场]', JSON.stringify(rows));
         expect(rows).toHaveLength(config.maps.length);
-        // 首图是教学战：教学队伍（默认五将）本来就该打得过首图 Boss（计划 F04），
-        // 所以「不操作就打不过」这条只从第二张图起的 Boss 保留——正常难度上成长与手动操作仍要有意义。
-        // 打断在首图的教学价值要靠别的机制补（蓄力读条期间加攻、蓄力失败反伤等），
-        // 口径与候选修法见 docs/三国模拟城池-阶段0-1-基线与问题清单.md §四。
+        // 这一行量的不是教学战：测量脚本把三张图都标成已首通，走的是正常数值的张角（22000/80），
+        // 队伍是「关羽 + 五名满级酒馆高资质」。教学战（首发五将 vs 张角）的口径在
+        // sg-first-battle-seeds.test.ts 里单独立着：那里钉的是「不打断打不过、打断稳赢」。
+        // 正常难度上成长与手动操作仍要有意义，所以第二张图起的 Boss 保持「全自动 ≤1 胜」。
         for (const row of rows) {
             if (row.boss === 'e0190') continue;
             expect(row.wins, `${row.boss} 全自动胜场`).toBeLessThanOrEqual(1);

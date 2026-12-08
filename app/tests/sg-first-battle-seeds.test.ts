@@ -16,14 +16,18 @@
  * <p>测量结果写进 docs/evidence/testable-v1/first-battle-measurement.json，
  * 数字不留在对话里。
  *
- * <p>当前状态（2026-12-05）：默认五将一次有效打断 20/20 胜（首图 boss 改一对一教学战后），
- * 这条已转正为普通断言；只剩「全自动也赢」一条没达标，用 it.fails 标记——蓄力技数值定案后
- * 它会翻绿，提醒改回 it。根因与候选修法见 docs/三国模拟城池-阶段0-1-基线与问题清单.md §三。
+ * <p>口径（2026-12-07 拍板）：教学战（首发五将 vs 张角）的蓄力技「太平道·呼风」额外加
+ * 60 点固定伤害，「不打断就过不了首关教学战」，打断则稳赢；换过人的队伍打的是正常数值的
+ * 张角（22000/80），蓄力威力不变，成长线不受影响。口径、数值、实测与回退值见
+ * docs/2026-12-07-F04-首关打断口径定案-plan.md。
+ *
+ * <p>另记一档「无打断源的成长线队伍」（把关羽换成没有打断技的酒馆武将）：它打的是正常张角，
+ * 实测 0/20 胜——已登记的死墙，本轮不修（同一份计划 §七），这里只把数字记进测量文件。
  */
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { describe, expect, it } from 'vitest';
-import { bossBattleInit, config, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
+import { bossBattleInit, config, newWorld, playBattleTraced, reopen, stepGrid } from './sg-testkit';
 import type { ManualPolicy, World } from './sg-testkit';
 
 const ROOT = resolve(__dirname, '..', '..');
@@ -36,6 +40,10 @@ interface Trial {
     seed: number;
     outcome: string;
     interrupts: number;
+    /** Boss 蓄力技真正放出去的次数：蓄力没被打断就会开火，是「打断有没有牙齿」的直接指标 */
+    releases: number;
+    /** 战斗结束时的我方剩余总血量（千分比） */
+    hpPermille: number;
     manualCasts: number;
     /** 战斗结束时的场景：回合数、剩余血量，用来判断是打不死还是活不下来 */
     detail: string;
@@ -43,15 +51,17 @@ interface Trial {
 
 type Squad = 'initial' | 'recruited' | 'initialLeveled' | 'mixed';
 
-function sweep(policy: ManualPolicy, squad: Squad): Trial[] {
+function sweep(policy: ManualPolicy, squad: Squad, level?: number): Trial[] {
     return SEEDS.map((seed) => {
-        const init = bossBattleInit('map-01', newWorld({ unlockAllMaps: true }), squad);
+        const init = bossBattleInit('map-01', newWorld({ unlockAllMaps: true }), squad, level);
         init.seed = seed;
         const played = playBattleTraced(init, policy);
         return {
             seed,
             outcome: played.summary.outcome,
             interrupts: played.events.filter((e) => e.type === 'chargeInterrupt').length,
+            releases: played.events.filter((e) => e.type === 'chargeRelease').length,
+            hpPermille: played.summary.allyHpPermille,
             manualCasts: played.timeline.length,
             detail: `回合${played.summary.rounds} 我方存活${played.summary.allyAlive} 我方血量${played.summary.allyHpPermille}‰`,
         };
@@ -123,6 +133,8 @@ function summarize(trials: Trial[]): {
     wins: number;
     total: number;
     withInterrupt: number;
+    chargeReleases: number;
+    hpAvg: number;
     withCast: number;
     lossSeeds: number[];
     outcomes: Record<string, number>;
@@ -134,6 +146,9 @@ function summarize(trials: Trial[]): {
         wins: trials.filter((t) => t.outcome === 'win').length,
         total: trials.length,
         withInterrupt: trials.filter((t) => t.interrupts > 0).length,
+        chargeReleases: trials.reduce((sum, t) => sum + t.releases, 0),
+        hpAvg: trials.length === 0 ? 0
+            : Math.round(trials.reduce((sum, t) => sum + t.hpPermille, 0) / trials.length),
         withCast: trials.filter((t) => t.manualCasts > 0).length,
         lossSeeds: trials.filter((t) => t.outcome !== 'win').map((t) => t.seed),
         outcomes,
@@ -154,8 +169,15 @@ describe('F04 · 首关教学测量', () => {
             defaultFiveManual: summarize(sweep('manual', 'initial')),
             defaultFiveAuto: summarize(sweep('auto', 'initial')),
             defaultFiveAtRecommendedLevel: summarize(sweep('manual', 'initialLeveled')),
+            defaultFiveAtRecommendedLevelAuto: summarize(sweep('auto', 'initialLeveled')),
+            defaultFiveLv3Manual: summarize(sweep('manual', 'initial', 3)),
+            defaultFiveLv3Auto: summarize(sweep('auto', 'initial', 3)),
             mixedSquadManual: summarize(sweep('manual', 'mixed')),
             recruitedSquadManual: summarize(sweep('manual', 'recruited')),
+            // 死墙档：队伍里没有打断源时打首图 boss。此前是 0/20（教学特判只对「正好是首发五人」
+            // 生效，换了阵容就撞上给成型队伍调的 22000 血张角），教学范围放宽后必须能过。
+            noInterruptSquadManual: summarize(sweep('manual', 'noInterrupt')),
+            noInterruptSquadManualLv1: summarize(sweep('manual', 'noInterrupt', 1)),
             routeWithDefaults: playMapWithDefaults(),
         };
         mkdirSync(dirname(OUT_PATH), { recursive: true });
@@ -164,10 +186,9 @@ describe('F04 · 首关教学测量', () => {
         expect(payload.defaultFiveManual.total).toBe(20);
     });
 
-    // 已知未达标：蓄力技「太平道·呼风」现在只造成 atk×420‰≈27 点，
-    // 教学队伍不打断也能赢——「打断」目前没有牙齿。
-    // 用 it.fails 标记：等蓄力技数值定案（或换别的教学机制）后这条会翻绿提醒改成 it。
-    it.fails('全自动打不过张角：说明打断是有意义的操作（当前蓄力技不致命，待数值定案）', () => {
+    // 2026-12-07 拍板：教学战的蓄力技加了 60 点固定伤害，不打断就过不了首关。
+    // 这条原先是 it.fails 哨兵（蓄力技数值定案后翻绿提醒改回 it），现在口径落地，转正为普通断言。
+    it('全自动打不过张角：说明打断是有意义的操作', () => {
         const auto = sweep('auto', 'initial');
         const wins = auto.filter((t) => t.outcome === 'win').length;
         expect(wins, '全自动就赢了，首关的打断教学形同虚设').toBe(0);
@@ -190,5 +211,56 @@ describe('F04 · 首关教学测量', () => {
         const trials = sweep('manual', 'mixed');
         const wins = trials.filter((t) => t.outcome === 'win').length;
         expect(wins, '改动阵容后打首关还不能稳赢').toBeGreaterThanOrEqual(18);
+    });
+
+    // 教学专属的蓄力威力必须只落在教学战上：首通后（首图标成已首通）张角是配置里的
+    // 22000/80，它的蓄力技不该带 flat。这条直接查装配出来的技能，不靠血量之类的间接指标。
+    it('教学专属的蓄力威力不外溢到首通后的张角', () => {
+        const teaching = bossBattleInit('map-01', newWorld({ unlockAllMaps: true }), 'initial');
+        const cleared = newWorld({ unlockAllMaps: true });
+        const envelope = JSON.parse(cleared.storage.get('sgcity.save.main')!);
+        envelope.state.maps['map-01'].firstCleared = true;
+        cleared.storage.set('sgcity.save.main', JSON.stringify(envelope));
+        // 必须重开会话：startExpedition 会把会话里的旧状态写回存档，把 firstCleared 覆盖掉。
+        cleared.session = reopen(cleared);
+        const afterClear = bossBattleInit('map-01', cleared, 'initial');
+        const flatOf = (init: ReturnType<typeof bossBattleInit>): number => {
+            const spec = init.enemies[0].skills.find((s) => s.charge);
+            const effect = spec?.effects.find((e) => e.type === 'aoeDamage');
+            return effect && 'flat' in effect ? (effect.flat ?? 0) : 0;
+        };
+        expect(flatOf(teaching), '教学战的蓄力技没加上致命威力，首关的打断教学落空').toBeGreaterThan(0);
+        expect(flatOf(afterClear), '教学专属的蓄力威力漏到了首通后的张角身上，成长线被堵死').toBe(0);
+    });
+
+    // 死墙回归：队伍里没有打断源时，打首图 boss 也必须打得过。
+    // 之前这一档是 0/20 —— 教学战的特判只对「正好是首发五人」生效，换了阵容就撞上
+    // 22000 血的张角（那是给成型队伍调的数值），第一关变成死墙。
+    // 根因与修法见 docs/2026-12-07-首图boss教学范围与死墙修复-plan.md。
+    it('没有打断源的队伍打首图 Boss 也能赢：首关不能因为换阵容变成死墙', () => {
+        const trials = sweep('manual', 'noInterrupt');
+        const wins = trials.filter((t) => t.outcome === 'win').length;
+        expect(wins, '没有打断源的队伍打不过首图 Boss，首关成了死墙').toBeGreaterThanOrEqual(18);
+    });
+
+    // 最弱的组合（换掉主力输出 + 一点进度都没有）也必须能过：这一档在致命蓄力生效时会被打死。
+    it('最弱队伍在零进度时也打得过首图 Boss', () => {
+        const trials = sweep('manual', 'noInterrupt', 1);
+        const wins = trials.filter((t) => t.outcome === 'win').length;
+        expect(wins, '最弱队伍零进度就打不过首关，首关成了死墙').toBeGreaterThanOrEqual(18);
+    });
+
+    // 教学门槛覆盖推荐等级（map-01 recommendedLevel = 2）：这个等级上不打断就该过不了。
+    it('推荐等级上的首发五人不打断仍然打不过', () => {
+        const auto = sweep('auto', 'initialLeveled');
+        const wins = auto.filter((t) => t.outcome === 'win').length;
+        expect(wins, '推荐等级上不打断也能赢，首关的打断教学形同虚设').toBe(0);
+    });
+
+    // 超出推荐等级后不打断也能赢（Lv3 起），但打断依然明显更优（实测 614‰ vs 178‰）。
+    it('超出推荐等级后打断依然明显更优', () => {
+        const manual = summarize(sweep('manual', 'initial', 3));
+        const auto = summarize(sweep('auto', 'initial', 3));
+        expect(manual.hpAvg - auto.hpAvg, '到了 Lv3，打断与不打断的残血差距消失了').toBeGreaterThanOrEqual(200);
     });
 });
