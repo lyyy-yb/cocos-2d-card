@@ -84,6 +84,16 @@ export class EquipmentDetailView extends SgPage {
             uiManager.toast(r.ok ? (view.locked ? '已取消锁定' : '已锁定，不会被批量分解') : `锁定失败：${r.message}`);
             this.render();
         }, 'btn-normal']);
+        // P1 城门目标追踪：追踪对象是蓝图 id，未获得也可从工坊详情追踪。
+        const blueprintId = this.params.session.state.items[this.itemUid]?.blueprintId;
+        const tracked = this.params.session.state.trackedGoal?.blueprintId === blueprintId;
+        if (blueprintId) {
+            ops.push([tracked ? '取消追踪' : '追踪目标', () => {
+                const r = tracked ? this.params.session.clearTrackedGoal() : this.params.session.trackGoal(blueprintId);
+                uiManager.toast(r.ok ? (tracked ? '已取消城门追踪目标' : '已挂到城门，回城可看还差什么') : `追踪失败：${r.message}`);
+                this.render();
+            }, 'btn-normal']);
+        }
         const gap = 220;
         ops.forEach(([text, action, skin], i) => {
             const x = -((ops.length - 1) * gap) / 2 + i * gap;

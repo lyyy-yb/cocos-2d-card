@@ -1,7 +1,7 @@
 import type { DomainConfig, ResourceId } from './config';
 import type {
     AptitudeTier, GameState, HeroState, ItemState, MapState, SettingsState, SquadPreset,
-    TavernState, TowerState,
+    TavernState, TowerState, TrackedGoal,
 } from './types';
 import { RESOURCE_KEYS } from './utils';
 import { professionStatBonus } from './profession';
@@ -9,6 +9,14 @@ import { createGuideState, isGuideState } from './guide';
 
 export const SAVE_VERSION = 5;
 export const SQUAD_IDS = ['squad-1', 'squad-2', 'squad-3'] as const;
+
+/** P1 追踪目标形状校验；null/undefined 表示未追踪。 */
+export function isTrackedGoal(value: unknown): value is TrackedGoal {
+    return record(value)
+        && typeof value.blueprintId === 'string' && value.blueprintId.length > 0
+        && typeof value.name === 'string'
+        && typeof value.sourceLabel === 'string';
+}
 
 export const DEFAULT_SETTINGS: SettingsState = {
     bgm: true,
@@ -165,6 +173,8 @@ export function validateGameState(value: unknown): value is GameState {
     }
     // 引导进度（可选字段）：存在时形状要对，未知步骤 id 视为坏档。
     if (value.guide !== undefined && !isGuideState(value.guide)) return false;
+    // 追踪目标（可选字段）：null/未定义为未追踪；存在时形状要对，避免坏档混进城门展示。
+    if (value.trackedGoal !== undefined && value.trackedGoal !== null && !isTrackedGoal(value.trackedGoal)) return false;
     if (value.expedition !== null) {
         if (!record(value.expedition)) return false;
         const e = value.expedition;
@@ -292,6 +302,7 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         ownedUniqueEquipment: [],
         signatureUnlocks: [],
         nextEssenceSeq: 1,
+        trackedGoal: null,
     };
     refreshMapUnlocks(state, config);
     return state;
@@ -514,6 +525,11 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     if (!Array.isArray(state.signatureUnlocks)) { state.signatureUnlocks = []; changed = true; }
     // 引导状态：旧档缺失时补一个空进度，不影响已有内容（§6）。
     if (!isGuideState(state.guide)) { state.guide = createGuideState(); changed = true; }
+    // 追踪目标：旧档缺失或坏形状时补 null 并落盘；有效目标原样保留（切后台/杀进程不丢）。
+    if (!isTrackedGoal(state.trackedGoal) && state.trackedGoal !== null) {
+        state.trackedGoal = null;
+        changed = true;
+    }
     // 设置补齐 v4 默认值，旧音频开关原样保留。
     const settingsBag = state.settings as unknown as Record<string, unknown>;
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {

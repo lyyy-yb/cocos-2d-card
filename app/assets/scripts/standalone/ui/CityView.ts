@@ -29,6 +29,8 @@ export class CityView extends SgPage {
         this.renderTopBar(stage, s, Math.min(fromTop(84), h / 2 - Math.max(insets.top, capsuleBottomInset()) - 78 * s));
         this.renderPlaces(stage, s, fromTop, w / 750);
         this.renderOrder(stage, s, fromTop(984), 0);
+        // P1 城门目标追踪：军令与领取之间的只读两行，不新增可点区，避免热区重叠门禁。
+        this.renderTrackedGoal(stage, s, fromTop(1085));
         // 领取钮上移 20 设计单位：480 宽屏上原来的下沿离底栏顶只剩 13.5px，
         // 看着像贴在导航上；上移后与军令仍有 54 设计单位余量，不挤。
         this.renderCollect(stage, s, fromTop(1150), 0);
@@ -249,6 +251,20 @@ export class CityView extends SgPage {
             this.params.audio.sfx('click');
             action();
         });
+    }
+
+    /** P1 城门追踪目标：只读两行（名称+还差什么 / 去哪里找），无追踪时不占位。 */
+    private renderTrackedGoal(stage: Node, s: number, y: number): void {
+        const view = this.params.session.getTrackedGoalView();
+        if (!view) return;
+        const w = 452 * s;
+        const h = 56 * s;
+        roundRect(stage, w, h, 8 * s, new Color(28, 30, 26, 220), 0, y, 'tracked-goal');
+        const mark = view.done ? '✓' : '◇';
+        const head = `${mark} 追踪：${view.name}${view.done ? ' · 已完成' : ''}`;
+        labelLeft(stage, head, w - 28 * s, 17 * s, view.done ? Palette.heal : Palette.gold, -w / 2 + 14 * s, y + 13 * s);
+        labelLeft(stage, `${view.missingText} ｜ ${view.whereText}`, w - 28 * s, 17 * s,
+            new Color(210, 200, 174, 240), -w / 2 + 14 * s, y - 13 * s);
     }
 
     /** 城池产出：保留原结算与提示，只换成参考图的深红描金按钮。 */

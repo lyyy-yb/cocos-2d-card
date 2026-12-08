@@ -143,6 +143,26 @@ function guideContextOf(state: GameState, config: DomainConfig): GuideContext {
     return { mainCleared, towerUnlocked, warehouseOverflow, setPieces3 };
 }
 
+/** P1 追踪目标的“去哪里找”短文案：地图名或试炼塔层，找不到来源不报错。 */
+function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEquipment): string {
+    const id = row.sourceMapId;
+    if (!id) return '来源未知';
+    if (id.indexOf('tower-') === 0) return `试炼塔第 ${id.slice(6)} 层`;
+    const map = config.maps.find((m) => m.id === id);
+    return map ? map.name : (id || '来源未知');
+}
+
+/** P1 追踪目标的可打造费用摘要，用中文资源名，避免空费用显示空白。 */
+function resourceSummary(cost: ResourceBag): string {
+    const names: Record<string, string> = { silver: '银两', food: '食物', wood: '木材', iron: '精铁', herb: '草药' };
+    const parts: string[] = [];
+    for (const [key, amount] of Object.entries(cost)) {
+        if (!amount || amount <= 0) continue;
+        parts.push(`${names[key] ?? key} ${amount}`);
+    }
+    return parts.join(' · ');
+}
+
 export function createSession(deps: SessionDeps): GameSession {
     const { config, persistence, now } = deps;
     const loaded = persistence.load();
@@ -2296,6 +2316,60 @@ export function createSession(deps: SessionDeps): GameSession {
                 locked: !!item.locked,
             };
             return view;
+        },
+
+        trackGoal(blueprintId) {
+            const row = byId(config.equipment, blueprintId);
+            if (!row) return fail('UNKNOWN_ID', '装备蓝图不存在');
+            const sourceLabel = goalSourceLabel(config, row);
+            const next = clone<GameState>(current);
+            next.trackedGoal = { blueprintId, name: row.name, sourceLabel };
+            return committed(next, next.trackedGoal);
+        },
+
+        clearTrackedGoal() {
+            if (!current.trackedGoal) return ok(true);
+            const next = clone<GameState>(current);
+            next.trackedGoal = null;
+            return committed(next, true);
+        },
+
+        getTrackedGoalView() {
+            const goal = current.trackedGoal;
+            if (!goal) return null;
+            const row = byId(config.equipment, goal.blueprintId);
+            const whereText = row ? goalSourceLabel(config, row) : (goal.sourceLabel || '来源未知');
+            const name = row?.name || goal.name;
+            if (!row) {
+                return {
+                    blueprintId: goal.blueprintId, name, done: false,
+                    missingText: '蓝图已不在配置中 · 追踪失效', whereText,
+                };
+            }
+            const owned = row.unique
+                ? current.ownedUniqueEquipment.indexOf(row.id) >= 0
+                : Object.values(current.items).some((it) => it.blueprintId === row.id);
+            if (owned) {
+                return { blueprintId: row.id, name, done: true, missingText: '已拥有 · 目标完成', whereText };
+            }
+            if (row.unique) {
+                return {
+                    blueprintId: row.id, name, done: false,
+                    missingText: `固定来源 · 尚未获得`, whereText,
+                };
+            }
+            const unlocked = current.knownBlueprintIds.indexOf(row.id) >= 0;
+            if (!unlocked) {
+                return {
+                    blueprintId: row.id, name, done: false,
+                    missingText: '蓝图未解锁 · 去探索获取', whereText,
+                };
+            }
+            const cost = resourceSummary(row.forgeCost);
+            return {
+                blueprintId: row.id, name, done: false,
+                missingText: cost ? `可打造 · 需 ${cost}` : '可打造 · 去工坊', whereText,
+            };
         },
 
         getWarehouseView() {

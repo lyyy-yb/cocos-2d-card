@@ -319,6 +319,30 @@ export interface GameState {
     /** 剧情/条件解锁的彩色蓝图 id；只解锁蓝图，不发成品。 */
     signatureUnlocks: string[];
     nextEssenceSeq: number;
+    /** P1 城门目标追踪：旧档缺失视为 null，走对账补齐；只存一条，可替换/取消。 */
+    trackedGoal?: TrackedGoal | null;
+}
+
+/** 城门追踪目标：存蓝图 id 与展示快照，不依赖实例（未获得时也可追踪）。 */
+export interface TrackedGoal {
+    /** config.equipment 的 id。 */
+    blueprintId: string;
+    /** 快照名，防止配置改名后城门空白。 */
+    name: string;
+    /** 快照来源短文案，“去哪里找”的兜底。 */
+    sourceLabel: string;
+}
+
+/** P1 追踪目标读模型：全部由当前状态与配置派生，不写回存档。 */
+export interface TrackedGoalView {
+    blueprintId: string;
+    name: string;
+    /** 是否已完成（已拥有该装备/奇物）。 */
+    done: boolean;
+    /** 还差什么，例如「蓝图未解锁 · 去涿郡近郊探索」。 */
+    missingText: string;
+    /** 去哪里找，地图名或试炼塔层。 */
+    whereText: string;
 }
 
 /** 本地验收记录条目：每次移动、资源变化、回城原因、配置变更、战斗结果都记一条。 */
@@ -692,6 +716,10 @@ export interface GameSession {
     setItemLocked(itemUid: string, locked: boolean): Result<ItemState>;
     /** P3-2 装备详情：词条取值范围、套装、来源与占用一次读全。 */
     getEquipmentDetail(itemUid: string): EquipmentDetailView | null;
+    /** P1 城门目标追踪：设置/替换（按蓝图 id）、取消、只读派生读模型。 */
+    trackGoal(blueprintId: string): Result<TrackedGoal>;
+    clearTrackedGoal(): Result<boolean>;
+    getTrackedGoalView(): TrackedGoalView | null;
     /** P3-3 仓库读模型：资源数量、容量与来源。 */
     getWarehouseView(): WarehouseResourceView[];
     /** P3-4 庄园读模型：生产线、工人与离线约束。 */
