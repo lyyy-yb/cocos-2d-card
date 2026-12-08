@@ -122,4 +122,14 @@ describe('M4 · 地图目标与奇物配置契约', () => {
             expect(sourceCells.length, `${curio.id} 在 ${sourceId} 没有来源格`).toBeGreaterThan(0);
         }
     });
+    it('南中毒林配置孟获与祝融双首领', () => {
+        const map = config.maps.find((m) => m.id === 'map-07');
+        const bossCell = map?.grid?.cells.find((c) => c.type === 'boss');
+        expect(bossCell?.enemyIds).toContain('e0790');
+        expect(bossCell?.enemyIds).toContain('e0791');
+        for (const id of bossCell?.enemyIds ?? []) {
+            const enemy = config.enemies.find((e) => e.id === id);
+            expect(enemy?.kind, `${id} 不是首领`).toBe('boss');
+        }
+    });
 });

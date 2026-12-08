@@ -3144,7 +3144,8 @@
           "exp": 2388,
           "nodeId": "n05",
           "enemyIds": [
-            "e0790"
+            "e0790",
+            "e0791"
           ],
           "uniqueItemId": "uq-white-tiger-jade"
         },

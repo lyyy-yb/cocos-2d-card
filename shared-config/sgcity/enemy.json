@@ -444,6 +444,23 @@
     ]
   },
   {
+    "id": "e0791",
+    "name": "祝融",
+    "mapId": "map-07",
+    "artId": "sgc0791",
+    "kind": "boss",
+    "stats": {
+      "hp": 78000,
+      "atk": 360,
+      "def": 92,
+      "spd": 104
+    },
+    "basicSkillId": "skill-e0791-basic",
+    "skillIds": [
+      "skill-e0791-flame"
+    ]
+  },
+  {
     "id": "e0801",
     "name": "魏军锐士",
     "mapId": "map-08",

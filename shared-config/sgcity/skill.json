@@ -2075,6 +2075,60 @@
     ]
   },
   {
+    "id": "skill-e0791-basic",
+    "name": "祝融·烈刃",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 0,
+    "auto": "basicAttack",
+    "target": "frontEnemy",
+    "intervalTicks": 30,
+    "effects": [
+      {
+        "type": "damage",
+        "power": 1000
+      }
+    ],
+    "phaseTable": [
+      {
+        "index": 1,
+        "hpPermille": 1000
+      },
+      {
+        "index": 2,
+        "hpPermille": 500,
+        "label": "烈焰"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0791-flame",
+    "name": "祝融·飞刀烈焰",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 360,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 450,
+    "priority": 18,
+    "phase": 2,
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 420,
+        "hits": 3,
+        "target": "randomEnemy"
+      },
+      {
+        "type": "dot",
+        "power": 320,
+        "durationTicks": 180,
+        "intervalTicks": 60,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
     "id": "skill-e0801-basic",
     "name": "魏军锐士·突进",
     "manual": false,
