@@ -2,6 +2,7 @@ import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { squadUsageText } from './components';
+import { RESOURCE_NAMES } from '../domain/resource-sources';
 import type { ProfessionPageParams } from '../contract/routes';
 
 /**
@@ -60,32 +61,39 @@ export class ProfessionView extends SgPage {
                     : stage.reachable ? (next ? '可转职' : '可达')
                         : '未解锁';
                 const color = done ? Palette.dim : stage.reachable ? Palette.heal : Palette.text;
-                rect(content, 690, 118, Palette.panel, 0, y);
-                labelLeft(content, `${stage.rank === 1 ? '30 级' : stage.rank === 2 ? '60 级' : '90 级'} ${stage.skillName}`, 490, 25, done ? Palette.text : Palette.gold, -320, y + 34);
-                labelLeft(content, stage.desc, 490, 20, Palette.dim, -320, y - 2);
-                const cost = `银两 ${stage.cost.silver ?? 0} · 精铁 ${stage.cost.iron ?? 0} · 精髓 ${stage.cost.essence ?? 0}`;
-                const gap = Object.keys(stage.missing).length > 0
-                    ? `　还缺 ${Object.keys(stage.missing).map((k) => `${k} ${stage.missing[k]}`).join('、')}`
-                    : '';
-                labelLeft(content, `${cost}${gap}`, 490, 20, gap ? Palette.dim : Palette.text, -320, y - 36);
                 // 契约 §11：进阶差值与缺料来源。已完成阶的差值是「退回此阶」的负值，
                 // 界面不显示（领域层统一口径给出，UI 只画未完成阶的前瞻）。
-                if (stage.statDelta && !done) {
-                    const d = stage.statDelta;
+                const showDelta = !done && !!stage.statDelta;
+                const sources = Object.keys(stage.missingSources).length > 0
+                    ? Object.entries(stage.missingSources).map(([k, v]) => `${k}：${v}`).join('；')
+                    : '';
+                // 行高按内容长：多一行差值/来源就多 22px，避免文字顶出面板。
+                const extra = (showDelta ? 22 : 0) + (sources ? 22 : 0);
+                const rowH = 118 + extra;
+                rect(content, 690, rowH, Palette.panel, 0, y);
+                labelLeft(content, `${stage.rank === 1 ? '30 级' : stage.rank === 2 ? '60 级' : '90 级'} ${stage.skillName}`, 490, 25, done ? Palette.text : Palette.gold, -320, y + 34 + extra / 2);
+                labelLeft(content, stage.desc, 490, 20, Palette.dim, -320, y - 2 + extra / 2);
+                const cost = `银两 ${stage.cost.silver ?? 0} · 精铁 ${stage.cost.iron ?? 0} · 精髓 ${stage.cost.essence ?? 0}`;
+                const gap = Object.keys(stage.missing).length > 0
+                    ? `　还缺 ${Object.keys(stage.missing).map((k) => `${RESOURCE_NAMES[k] ?? k} ${stage.missing[k]}`).join('、')}`
+                    : '';
+                labelLeft(content, `${cost}${gap}`, 490, 20, gap ? Palette.dim : Palette.text, -320, y - 30 + extra / 2);
+                let below = -52 + extra / 2;
+                if (showDelta) {
+                    const d = stage.statDelta!;
                     const signed = (v: number) => v > 0 ? `+${v}` : String(v);
                     labelLeft(content, `若至此阶：生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
-                        490, 19, Palette.heal, -320, y - 58);
+                        490, 19, Palette.heal, -320, y + below);
+                    below -= 22;
                 }
-                if (Object.keys(stage.missingSources).length > 0) {
-                    const parts = Object.entries(stage.missingSources)
-                        .map(([k, v]) => `${k}：${v}`).join('；');
-                    labelLeft(content, `来源：${parts}`, 490, 19, Palette.dim, -320, stage.statDelta ? y - 80 : y - 58);
+                if (sources) {
+                    labelLeft(content, `来源：${sources}`, 490, 19, Palette.dim, -320, y + below);
                 }
-                label(content, state, 21, color, 250, y + 34);
+                label(content, state, 21, color, 250, y + 34 + extra / 2);
 
                 // 行动按钮：只有「当前分支的下一阶」能点，避免玩家在别处误触。
                 if (next) {
-                    const btn = button(content, stage.rank === 1 ? '选定分支' : '进阶', 130, 46, 250, y - 24, () => {
+                    const btn = button(content, stage.rank === 1 ? '选定分支' : '进阶', 130, 46, 250, y - 24 + extra / 2, () => {
                         const result = stage.rank === 1
                             ? session.changeProfession(this.heroUid, branch.id)
                             : session.advanceProfession(this.heroUid);
@@ -94,7 +102,7 @@ export class ProfessionView extends SgPage {
                     }, stage.reachable ? Palette.accent : Palette.panelLight, 22);
                     this.skinNode(btn, 'btn-normal');
                 }
-                y -= 132;
+                y -= 132 + extra;
             }
             y -= 16;
         }
