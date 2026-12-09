@@ -252,7 +252,7 @@
     },
     "basicSkillId": "skill-e0490-basic",
     "skillIds": [
-      "skill-e0490-charge",
+      "skill-e0490-taunt",
       "skill-e0490-phase"
     ]
   },
@@ -315,7 +315,7 @@
     },
     "basicSkillId": "skill-e0590-basic",
     "skillIds": [
-      "skill-e0590-charge",
+      "skill-e0590-shield",
       "skill-e0590-phase"
     ]
   },
@@ -378,6 +378,7 @@
     },
     "basicSkillId": "skill-e0690-basic",
     "skillIds": [
+      "skill-e0690-array",
       "skill-e0690-phase"
     ]
   },
@@ -440,6 +441,7 @@
     },
     "basicSkillId": "skill-e0790-basic",
     "skillIds": [
+      "skill-e0790-beast",
       "skill-e0790-phase"
     ]
   },
@@ -519,7 +521,7 @@
     },
     "basicSkillId": "skill-e0890-basic",
     "skillIds": [
-      "skill-e0890-charge",
+      "skill-e0890-oracle",
       "skill-e0890-phase"
     ]
   }

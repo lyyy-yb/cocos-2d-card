@@ -4408,5 +4408,152 @@
         "target": "currentTarget"
       }
     ]
+  },
+  {
+    "id": "skill-e0490-taunt",
+    "name": "董卓·焚城令",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 380,
+        "target": "allEnemies"
+      },
+      {
+        "type": "taunt",
+        "durationTicks": 150,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0590-shield",
+    "name": "袁绍·严阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 380,
+        "target": "allEnemies"
+      },
+      {
+        "type": "shield",
+        "power": 140,
+        "durationTicks": 180,
+        "target": "self"
+      },
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0690-array",
+    "name": "诸葛亮·八阵",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 360,
+        "target": "allEnemies"
+      },
+      {
+        "type": "delayDamage",
+        "power": 180,
+        "delayTicks": 45,
+        "target": "randomEnemy"
+      },
+      {
+        "type": "delayAction",
+        "ticks": 30,
+        "target": "randomEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0790-beast",
+    "name": "孟获·兽群",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 340,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 160,
+        "durationTicks": 180,
+        "intervalTicks": 60,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-oracle",
+    "name": "司马懿·星象",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      },
+      {
+        "type": "delayDamage",
+        "power": 200,
+        "delayTicks": 45,
+        "target": "randomEnemy"
+      }
+    ]
   }
 ]
