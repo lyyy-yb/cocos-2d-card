@@ -22,10 +22,11 @@ describe('洛阳水渠 · 火势阶段压制', () => {
     it('0 渠：阶段表与配置逐项相等，配置对象不被改动', () => {
         const world = newWorld({ unlockAllMaps: true });
         const init = bossBattleInit('map-04', world);
+        // label 是战斗契约 §22 的阶段演出文案，随表带出、不参与下移
         expect(dongZhuoPhaseTable(init)).toEqual([
             { index: 1, hpPermille: 1000 },
-            { index: 2, hpPermille: 600 },
-            { index: 3, hpPermille: 300 },
+            { index: 2, hpPermille: 600, label: '火势渐起' },
+            { index: 3, hpPermille: 300, label: '烈焰焚城' },
         ]);
         // 装配不许写穿配置表：共享配置里的阶段表必须还是原值
         const basic = config.skills.find((s) => s.id === 'skill-e0490-basic')!;
@@ -41,13 +42,13 @@ describe('洛阳水渠 · 火势阶段压制', () => {
         )!;
         expect(dongZhuoPhaseTable(withFlags([NORTH]))).toEqual([
             { index: 1, hpPermille: 1000 },
-            { index: 2, hpPermille: 500 },
-            { index: 3, hpPermille: 200 },
+            { index: 2, hpPermille: 500, label: '火势渐起' },
+            { index: 3, hpPermille: 200, label: '烈焰焚城' },
         ]);
         expect(dongZhuoPhaseTable(withFlags([NORTH, SOUTH]))).toEqual([
             { index: 1, hpPermille: 1000 },
-            { index: 2, hpPermille: 400 },
-            { index: 3, hpPermille: 100 },
+            { index: 2, hpPermille: 400, label: '火势渐起' },
+            { index: 3, hpPermille: 100, label: '烈焰焚城' },
         ]);
     });
 

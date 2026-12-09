@@ -887,6 +887,8 @@ function cellColor(cell: GridCellView | undefined, state: GridCellView['state'])
     // 赤壁样板：风向台偏冷、未清火船偏暖，关掉粒子也能在地图上认出来。
     if (cell.type === 'wind') return new Color(38, 72, 88, 96);
     if (cell.type === 'fireShip' && !cell.taken) return new Color(96, 48, 32, 96);
+    // 伏兵预警（契约 §19）：偏暗红与火船同族，字形「伏」兜底，色弱也能靠字形区分。
+    if (cell.danger) return new Color(86, 42, 38, 100);
     if (state === 'openable') return new Color(104, 86, 58, 62);
     if (state === 'memory') return new Color(12, 21, 24, 100);
     return new Color(22, 33, 37, 58);
@@ -912,6 +914,7 @@ function cellGlyph(cell: GridCellView): string {
         battle: '战', elite: '精', boss: '王', event: '?', chest: '宝', mine: '矿',
         herb: '药', forage: '食', quest: '任', entry: '入', wind: '风', fireShip: '船',
     };
+    if (cell.danger) return '伏';
     if (cell.label && cell.label.indexOf('已取') >= 0) return '✓';
     if (cell.label && cell.label.indexOf('已清') >= 0) return '✓';
     return glyphs[cell.type] ?? (cell.type === 'gate' ? '关' : '·');

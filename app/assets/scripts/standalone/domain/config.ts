@@ -204,6 +204,8 @@ export interface DomainEvent {
     title: string;
     text: string;
     options: DomainEventOption[];
+    /** 事件模板（伏兵预警用）：ambush 模板的已揭示格由 gridView 标 danger（契约 grid §19）。 */
+    template: 'refugees' | 'caravan' | 'supplies' | 'ambush' | 'artisan' | 'intel';
 }
 
 export interface DomainEquipment {
@@ -249,6 +251,8 @@ export interface DomainEnemy {
     skillIds: string[];
     startEnergy?: number;
     energyGainPermille?: number;
+    /** 同侧 Boss 被击倒时的怒吼联动（契约 battle §21）。 */
+    enrageOnBossDowned?: { atkPermille: number };
 }
 
 export interface DomainProgression {

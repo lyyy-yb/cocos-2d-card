@@ -625,6 +625,27 @@ export function createSession(deps: SessionDeps): GameSession {
         return base;
     }
 
+    /**
+     * 事件格的事件分配（种子确定性）。手摆事件格不带 eventId，与扰动格共用同一公式：
+     * eventPool 优先、图内事件兜底、`hash32(seed:坐标)` 取模。
+     * 移动落地与 gridView 的伏兵预警必须走同一个函数——两处一旦各写一份，
+     * 预警就会说谎（警告有伏兵、踩下去却是商队）。
+     */
+    function resolveGridEventId(
+        exp: import('./types').ExpeditionState,
+        map: import('./config').DomainMap,
+        key: string,
+        cell: import('./config').DomainGridCell,
+    ): string | undefined {
+        if (cell.eventId) return cell.eventId;
+        const grid = map.grid;
+        if (!grid) return undefined;
+        const pool = config.events.filter((e) => e.mapId === map.id && grid.eventPool.indexOf(e.id) >= 0);
+        const candidates = pool.length > 0 ? pool : config.events.filter((e) => e.mapId === map.id);
+        if (candidates.length === 0) return undefined;
+        return candidates[hash32(`${exp.seed}:${key}`) % candidates.length].id;
+    }
+
     /** 主目标/全探索进度；配置可覆盖文案，缺省按 Boss 格与任务格派生。 */
     function objectiveOf(
         state: GameState,
@@ -695,7 +716,14 @@ export function createSession(deps: SessionDeps): GameSession {
             if (cell.type === 'battle') risks.push('普通战斗');
             else if (cell.type === 'elite') risks.push('精英战');
             else if (cell.type === 'boss') risks.push('Boss 战');
-            else if (cell.type === 'event') risks.push('事件抉择');
+            else if (cell.type === 'event') {
+                // 伏兵与普通事件在风险栏里分开说——「事件抉择」是中性词，
+                // 玩家不该在预览里把伏兵当成捡快递。
+                const map = byId(config.maps, exp.mapId)!;
+                const eventId = resolveGridEventId(exp, map, key, cell);
+                risks.push(eventId && byId(config.events, eventId)?.template === 'ambush'
+                    ? '伏兵遭遇' : '事件抉择');
+            }
             else if (cell.type === 'gate' && (cell.gate?.required ?? 0) > 0) risks.push('属性关口');
             else if (cell.type === 'wind') risks.push('切换风向');
             else if (cell.type === 'fireShip' && !taken.has(key)) risks.push('清除火船');
@@ -1489,10 +1517,8 @@ export function createSession(deps: SessionDeps): GameSession {
                     break;
                 }
                 case 'event': {
-                    const pool = config.events.filter((e) => e.mapId === map.id && grid.eventPool.indexOf(e.id) >= 0);
-                    const candidates = pool.length > 0 ? pool : config.events.filter((e) => e.mapId === map.id);
-                    if (candidates.length > 0) {
-                        const eventId = landing.eventId || candidates[hash32(`${target.seed}:${cellKey(lastPos.x, lastPos.y)}`) % candidates.length].id;
+                    const eventId = resolveGridEventId(target, map, cellKey(lastPos.x, lastPos.y), landing);
+                    if (eventId) {
                         target.pendingNodeId = landing.nodeId || cellKey(lastPos.x, lastPos.y);
                         target.pendingEventId = eventId;
                         result.eventId = eventId;
@@ -1729,6 +1755,12 @@ export function createSession(deps: SessionDeps): GameSession {
                     label: cellLabel(cell, collected, cleared.has(key)),
                 };
                 if (cell.nodeId) view.nodeId = cell.nodeId;
+                if (cell.type === 'event') {
+                    // 伏兵预警（契约 §19）：与移动落地走同一个分配函数（resolveGridEventId），
+                    // 预警才不会说谎。只有已揭示格进这个循环，迷雾外的伏兵不剧透。
+                    const eventId = resolveGridEventId(exp, map, key, cell);
+                    if (eventId && byId(config.events, eventId)?.template === 'ambush') view.danger = true;
+                }
                 if (cell.type === 'gate' && cell.gate) {
                     const statKey = gridCfg.gateStatMap[cell.gate.stat];
                     view.gate = {

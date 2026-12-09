@@ -473,6 +473,11 @@ export interface GridCellView {
     cleared: boolean;
     /** 已揭示格的内容摘要（未揭示格不带此字段）。 */
     label?: string;
+    /**
+     * 伏兵预警（2026-12-10，契约 §19）：已揭示的事件格里按种子确定性分配到的
+     * 是伏兵模板（ambush）时置真。视野/侦察到才可见，绕行是玩家自己的决定。
+     */
+    danger?: boolean;
 }
 
 /** M4 远格路径预览：只读，不提交；确认后由 moveTo 按同一算法执行。 */
