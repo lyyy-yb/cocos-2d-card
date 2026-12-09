@@ -115,6 +115,23 @@ function professionSkills(
  */
 const TEACHING_CHARGE_FLAT = 130;
 
+/**
+ * 妖雾（契约 sgcity-grid.md §15）：未点燃烽火时张角蓄力罩一层护盾，
+ * 点燃一座减半、两座全亮散去。挂在蓄力技上而不是新增行动，
+ * 打断窗口不变；用 flat 固定值而非最大生命千分比，避免整体抬走教学难度。
+ */
+const FOG_FLAT = 300;
+function withFog(skills: BattleSkillSpec[], flat: number): BattleSkillSpec[] {
+    if (flat <= 0) return skills;
+    return skills.map((spec) => spec.charge && !spec.effects.some((e) => e.type === 'shield') ? {
+        ...spec,
+        effects: [
+            ...spec.effects,
+            { type: 'shield' as const, power: 0, flat, durationTicks: 300, target: 'self' as const },
+        ],
+    } : spec);
+}
+
 /** 给蓄力技加教学战的固定伤害。非蓄力技原样返回；不改原对象。 */
 function withTeachingCharge(skills: BattleSkillSpec[]): BattleSkillSpec[] {
     return skills.map((spec) => {
@@ -273,6 +290,10 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
     const campCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-05'
         ? flags.filter((flag) => flag.startsWith('guandu-camp-')).length : 0;
+    const beaconCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-01'
+        ? flags.filter((flag) => flag.startsWith('zhuojun-beacon-')).length : 0;
+    const fogFlat = map.id === 'map-01'
+        ? Math.max(0, FOG_FLAT - beaconCount * (FOG_FLAT / 2)) : 0;
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
@@ -303,7 +324,10 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             name: row.name,
             art: row.artId,
             stats,
-            skills: isTeachingBoss && squadCanInterrupt ? withTeachingCharge(skills) : skills,
+            skills: withFog(
+                isTeachingBoss && squadCanInterrupt ? withTeachingCharge(skills) : skills,
+                row.id === map.bossEnemyId ? fogFlat : 0,
+            ),
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };

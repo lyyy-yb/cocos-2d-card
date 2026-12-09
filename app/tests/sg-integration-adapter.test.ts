@@ -47,10 +47,18 @@ describe('集成 · 技能装配把整份技能交给引擎', () => {
         const boss = init.enemies.find((u) => u.name === '张角')!;
         const basic = boss.skills.find((s) => s.id === 'skill-e0190-basic')!;
         const charge = boss.skills.find((s) => s.id === 'skill-e0190-charge')!;
-        // 与表里的行逐字段相等，不写死数值：以后调表不需要改这里
+        // 与表里的行逐字段相等，不写死数值：以后调表不需要改这里。
+        // 蓄力技多出的 shield 是装配层按烽火状态注入的妖雾（契约 sgcity-grid.md §15），
+        // 不写进配置表——否则不点烽火时也会带上。
         const rowOf = (id: string) => config.skills.find((s) => s.id === id)!;
         expect(basic).toEqual(rowOf('skill-e0190-basic'));
-        expect(charge).toEqual(rowOf('skill-e0190-charge'));
+        expect(charge).toEqual({
+            ...rowOf('skill-e0190-charge'),
+            effects: [
+                ...rowOf('skill-e0190-charge').effects,
+                { type: 'shield', power: 0, flat: 300, durationTicks: 300, target: 'self' },
+            ],
+        });
         // 下面几项是“曾经被装配丢掉”的字段，单独点名，缺一个就红
         expect(basic.phaseTable).toBeDefined();
         expect(charge.charge).toBeDefined();

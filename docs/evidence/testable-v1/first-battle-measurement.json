@@ -140,13 +140,13 @@
     "total": 20,
     "withInterrupt": 0,
     "chargeReleases": 60,
-    "hpAvg": 142,
+    "hpAvg": 88,
     "withCast": 0,
     "lossSeeds": [],
     "outcomes": {
       "win": 20
     },
-    "sampleDetail": "回合35 我方存活5 我方血量142‰"
+    "sampleDetail": "回合39 我方存活5 我方血量88‰"
   },
   "mixedSquadManual": {
     "wins": 20,
@@ -178,27 +178,27 @@
     "wins": 20,
     "total": 20,
     "withInterrupt": 0,
-    "chargeReleases": 80,
-    "hpAvg": 451,
+    "chargeReleases": 100,
+    "hpAvg": 299,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
       "win": 20
     },
-    "sampleDetail": "回合53 我方存活5 我方血量451‰"
+    "sampleDetail": "回合71 我方存活5 我方血量299‰"
   },
   "noInterruptSquadManualLv1": {
     "wins": 20,
     "total": 20,
     "withInterrupt": 0,
-    "chargeReleases": 80,
-    "hpAvg": 406,
+    "chargeReleases": 100,
+    "hpAvg": 223,
     "withCast": 20,
     "lossSeeds": [],
     "outcomes": {
       "win": 20
     },
-    "sampleDetail": "回合57 我方存活5 我方血量406‰"
+    "sampleDetail": "回合76 我方存活5 我方血量223‰"
   },
   "routeWithDefaults": {
     "steps": 22,
