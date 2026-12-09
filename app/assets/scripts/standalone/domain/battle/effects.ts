@@ -190,6 +190,27 @@ export function enterDowned(rt: BattleRuntime, target: UnitRuntime, source: Unit
         downedCount: target.downedCount,
         source: source ? source.uid : null,
     });
+    // 同侧 Boss 被击倒的怒吼联动（契约 §21，2026-12-10）：孟获/祝融互相挂钩。
+    // 只看有 phaseTable 的单位（isBoss），普通小兵倒下不触发；函数开头的
+    // 重伤态 guard 保证一次倒地只结算一次，复活后再倒地会再次触发并累加。
+    if (rt.lethalRule === 'downed' && target.isBoss) {
+        for (const mate of rt.units) {
+            const enrage = mate.spec.enrageOnBossDowned;
+            if (!enrage || mate === target || mate.side !== target.side) {
+                continue;
+            }
+            if (!mate.alive || mate.downed) {
+                continue;
+            }
+            mate.enrageAtkPermille += enrage.atkPermille;
+            pushEvent(rt, 'enrage', {
+                actor: mate.uid,
+                source: target.uid,
+                atkPermille: enrage.atkPermille,
+                total: mate.enrageAtkPermille,
+            });
+        }
+    }
 }
 
 /**

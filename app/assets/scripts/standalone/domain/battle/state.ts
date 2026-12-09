@@ -140,6 +140,11 @@ export interface UnitRuntime {
     cooldowns: Record<string, number>;
     charge: ChargeRuntime | null;
     phase: number;
+    /**
+     * 怒吼联动的永久攻击加成累计（千分比点数，2026-12-10）。
+     * 与限时增益分开记：怒吼来自同伴倒下，不随 tick 过期，也不被打断清掉。
+     */
+    enrageAtkPermille: number;
     /** 下一次可以行动的 tick */
     nextActionTick: number;
     /** 聚焦累计：当前累计的是哪个目标。null 表示没有在累计。 */
@@ -257,6 +262,7 @@ function createUnit(spec: BattleUnitSpec): UnitRuntime {
         cooldowns: sanitizeCooldowns(spec.startCooldowns),
         charge: null,
         phase: sorted && sorted.length > 0 ? sorted[0].index : 1,
+        enrageAtkPermille: 0,
         nextActionTick: 0,
         focusTargetUid: null,
         focusStacks: 0,
@@ -373,13 +379,16 @@ export function plagueReductionOf(unit: UnitRuntime): number {
     return Math.min(1000, best);
 }
 
-/** 当前攻击力：基础攻击乘以全部攻击加成。 */
+/** 当前攻击力：基础攻击乘以全部攻击加成（限时增益 + 怒吼联动累计）。 */
 export function currentAtk(unit: UnitRuntime): number {
     let bonus = 0;
     for (const state of unit.states) {
         if (state.kind === 'atkUp' || state.kind === 'focusUp') {
             bonus += state.value;
         }
+    }
+    if (unit.enrageAtkPermille > 0) {
+        bonus += unit.enrageAtkPermille;
     }
     const scaled = Math.floor((unit.baseAtk * (1000 + bonus)) / 1000);
     return Math.max(0, scaled);

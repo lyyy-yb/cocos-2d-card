@@ -230,6 +230,8 @@ export interface EnemyRow {
     startEnergy?: number;
     /** 获得能量的倍率，千分比；1000 表示不变。缺省 1000。 */
     energyGainPermille?: number;
+    /** 同侧 Boss 被击倒时的怒吼联动（2026-12-10）。见 contract/battle.ts BattleUnitSpec。 */
+    enrageOnBossDowned?: { atkPermille: number };
 }
 
 export interface ProgressionRow {

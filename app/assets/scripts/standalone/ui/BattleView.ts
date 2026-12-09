@@ -714,6 +714,13 @@ export class BattleView extends UIBase {
                     const ally = this.initData?.allies.find((unit) => unit.uid === data.target);
                     if (ally) this.lastEnemyThreat = `${ally.name}吃到追魂斩，下次可提前治疗或加盾`;
                 }
+                if (e.type === 'enrage' && data?.actor) {
+                    // 南中双首领联动（契约 §21）：谁倒下，谁的同伙怒火中烧。
+                    // 玩家必须能从界面上读出这层因果，否则强化毫无解释。
+                    const mate = this.initData?.enemies.find((unit) => unit.uid === data.actor)
+                        ?? this.initData?.allies.find((unit) => unit.uid === data.actor);
+                    if (mate) uiManager.toast(`${mate.name}怒火中烧：攻击提升`);
+                }
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
                 else if (e.type === 'shield') this.audio?.sfx('shield');

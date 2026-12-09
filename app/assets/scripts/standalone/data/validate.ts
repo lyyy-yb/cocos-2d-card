@@ -245,6 +245,9 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         stats('enemy', r.id, 'stats', r.stats);
         if (r.startEnergy !== undefined) permille('enemy', r.id, 'startEnergy', r.startEnergy);
         if (r.energyGainPermille !== undefined) int('enemy', r.id, 'energyGainPermille', r.energyGainPermille, 1);
+        if (r.enrageOnBossDowned) {
+            int('enemy', r.id, 'enrageOnBossDowned.atkPermille', r.enrageOnBossDowned.atkPermille, 1);
+        }
         if (!Array.isArray(r.skillIds)) fail('enemy', r.id, 'skillIds', '必须是数组');
         if (skills.length > 0) {
             ref('enemy', r.id, 'basicSkillId', r.basicSkillId, skillIds);

@@ -96,6 +96,13 @@ export interface BattleUnitSpec {
     startCooldowns?: Record<string, number>;
     /** CA-01：战前主动技默认控制。缺省或 true = 按战术/自动规则；false = 只由玩家指令释放。仅影响主动技，普攻照常。 */
     autoModeDefault?: boolean;
+    /**
+     * 同侧 Boss 被击倒时的怒吼联动（2026-12-10 新增，可选）。
+     * 触发条件：同侧有 phaseTable 的单位（isBoss）进入重伤态，本字段持有者获得
+     * 永久攻击加成（千分比点数，重复触发累加），每次触发发一条 'enrage' 事件（进校验和）。
+     * 南中双首领用：孟获与祝融互相挂钩，谁先被击倒，另一人攻击提升。
+     */
+    enrageOnBossDowned?: { atkPermille: number };
 }
 
 /** 目标选择规则。技能级决定这次行动打谁，效果级决定效果落在谁身上。 */
@@ -647,6 +654,8 @@ export type BattleEventType =
     | 'chargeRelease'
     /** Boss 阶段切换 */
     | 'phase'
+    /** 同侧 Boss 被击倒触发怒吼联动（2026-12-10）：永久攻击加成，影响后续结算，进校验和 */
+    | 'enrage'
     /** 指令被拒绝 */
     | 'rejected'
     /** P4-1：本场逐人技能控制切换（不进校验和，只供界面反馈） */
@@ -821,6 +830,16 @@ export interface BattlePhaseEventData {
     hpPermille: number;
 }
 
+/** 同侧 Boss 被击倒的怒吼联动（2026-12-10）。atkPermille 为本次新增量，total 为该单位累计值。 */
+export interface BattleEnrageEventData {
+    /** 获得攻击加成的单位 */
+    actor: string;
+    /** 被击倒、触发怒吼的同伴 */
+    source: string;
+    atkPermille: number;
+    total: number;
+}
+
 export interface BattleRejectedEventData {
     uid: string;
     skillId: string;
@@ -869,6 +888,7 @@ export type BattleEventData =
     | BattleChargeInterruptEventData
     | BattleChargeReleaseEventData
     | BattlePhaseEventData
+    | BattleEnrageEventData
     | BattleRejectedEventData
     | BattleAutoModeEventData
     | BattleFocusEventData

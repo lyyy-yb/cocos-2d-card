@@ -330,6 +330,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ),
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
+            // 同侧 Boss 倒下的怒吼联动（契约 §21）：配置了才传，缺省引擎行为不变
+            ...(row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),
         };
     });
     const init: BattleInit = {

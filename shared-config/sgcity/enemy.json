@@ -443,7 +443,10 @@
     "skillIds": [
       "skill-e0790-beast",
       "skill-e0790-phase"
-    ]
+    ],
+    "enrageOnBossDowned": {
+      "atkPermille": 250
+    }
   },
   {
     "id": "e0791",
@@ -460,7 +463,10 @@
     "basicSkillId": "skill-e0791-basic",
     "skillIds": [
       "skill-e0791-flame"
-    ]
+    ],
+    "enrageOnBossDowned": {
+      "atkPermille": 250
+    }
   },
   {
     "id": "e0801",
