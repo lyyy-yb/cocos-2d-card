@@ -271,6 +271,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
     const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
         ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
+    const campCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-05'
+        ? flags.filter((flag) => flag.startsWith('guandu-camp-')).length : 0;
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
@@ -279,9 +281,15 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             const { stat, reduction } = preparation;
             stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
         }
+        const enemySkillIds = chibi?.skillIds[row.id] ?? row.skillIds;
+        // 官渡粮营全破 = 断掉袁绍的援军/护盾（契约 §16）：只摘掉护盾技，
+        // 普攻、蓄力与变阵照常；防御削弱仍按粮营数量叠加。
+        const skillIds = campCount >= 2 && row.id === map.bossEnemyId
+            ? enemySkillIds.filter((id) => id !== 'skill-e0590-shield')
+            : enemySkillIds;
         const skills = [
             skill(config, row.basicSkillId),
-            ...(chibi?.skillIds[row.id] ?? row.skillIds).map((id) => skill(config, id)),
+            ...skillIds.map((id) => skill(config, id)),
         ].map((spec) => starCount && row.id === map.bossEnemyId && spec.charge ? {
             ...spec,
             effects: spec.effects.map((effect) => effect.type === 'aoeDamage' ? {

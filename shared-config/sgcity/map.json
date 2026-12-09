@@ -1998,7 +1998,7 @@
     "objective": {
       "main": {
         "text": "击败袁绍，完成官渡古战场主线",
-        "hint": "先破粮营可削弱袁绍防御",
+        "hint": "先破粮营可削防御、断护盾并领取补给",
         "kind": "boss",
         "target": "e0590"
       },
@@ -2007,7 +2007,7 @@
       },
       "mechanic": {
         "name": "粮道与辎重",
-        "text": "每破一座粮营，袁绍防御降低 9"
+        "text": "每破一座粮营，袁绍防御降低 9 并获得补给；两座全破会移除袁绍的护盾与援军"
       }
     },
     "grid": {
@@ -2075,7 +2075,10 @@
           "type": "quest",
           "name": "西粮营",
           "flagOnTake": "guandu-camp-west",
-          "reward": {},
+          "reward": {
+            "silver": 60,
+            "food": 4
+          },
           "blueprintIds": [],
           "exp": 0
         },
@@ -2192,7 +2195,10 @@
           "type": "quest",
           "name": "东粮营",
           "flagOnTake": "guandu-camp-east",
-          "reward": {},
+          "reward": {
+            "silver": 60,
+            "food": 4
+          },
           "blueprintIds": [],
           "exp": 0
         }

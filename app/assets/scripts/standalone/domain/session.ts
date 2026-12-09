@@ -1338,6 +1338,8 @@ export function createSession(deps: SessionDeps): GameSession {
             let forcedReturn: 'ration' | undefined;
             /** 路径中途停下的格键（战斗格或事件格）；剩下的路径留给玩家再次点。 */
             let stoppedAt: string | undefined;
+            /** 本次移动中首次写入的地标标记：带标记的任务格只发一次补给（契约 §16）。 */
+            const newlyTakenFlags = new Set<string>();
 
             for (const stepKey of path) {
                 const stepPos = parseCellKey(stepKey);
@@ -1365,7 +1367,18 @@ export function createSession(deps: SessionDeps): GameSession {
                         const at = target.flags.indexOf(clear);
                         if (at >= 0) target.flags.splice(at, 1);
                     }
-                    if (step.flagOnTake && target.flags.indexOf(step.flagOnTake) < 0) target.flags.push(step.flagOnTake);
+                    if (step.flagOnTake && target.flags.indexOf(step.flagOnTake) < 0) {
+                        target.flags.push(step.flagOnTake);
+                        newlyTakenFlags.add(step.flagOnTake);
+                        // 地标补给随标记入账：路过也会拿到，不要求把它当落点。
+                        if (step.type === 'quest') {
+                            completeNodeRewards(next, {
+                                reward: step.reward || {},
+                                blueprintIds: step.blueprintIds || [],
+                                exp: step.exp || 0,
+                            });
+                        }
+                    }
                 }
                 if (step && (step.type === 'event'
                     || (!cleared.has(stepKey) && (step.type === 'battle' || step.type === 'elite' || step.type === 'boss')))) {
@@ -1491,8 +1504,11 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
                 case 'quest': {
                     // 任务点：奖励直接入仓（关键进度不因随机布局丢失），并记进蓝图。
-                    completeNodeRewards(next, { reward: landing.reward, blueprintIds: landing.blueprintIds, exp: landing.exp });
-                    grantUnique(next, landing.uniqueItemId);
+                    // 地标格（带 flagOnTake）的补给已在标记写入时发放，这里不重复发。
+                    if (!landing.flagOnTake) {
+                        completeNodeRewards(next, { reward: landing.reward, blueprintIds: landing.blueprintIds, exp: landing.exp });
+                        grantUnique(next, landing.uniqueItemId);
+                    }
                     result.completed = true;
                     break;
                 }
