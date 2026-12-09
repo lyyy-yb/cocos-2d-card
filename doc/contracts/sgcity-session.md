@@ -113,6 +113,8 @@ Boss 分数：`地图序号 × base + 剩余生命千分比 × hpWeight + 存活
 - `costOf('forge', blueprintId)`：彩色专属只返回材料缺口与彩色专属自己的锁（工坊等级 / 绑定武将 / 转职阶数 / 同款已拥有），不返回普通蓝图的 `blueprintLocked` / `sourceMapLocked` / `qualityLocked`。
 - 专属剧情：`unlockSignature(storyId)` 校验该 id 确实是配置中 120 款彩装引用的 `signatureUnlockId` 之一，成功后永久写入 `signatureUnlocks`；重复调用幂等。`costOf` 用 `storyLocked` 表示剧情未完成。打造成功后同时记录 `equipmentId` 与对应 `signatureUnlockId`。
 
+关羽《千里走单骑》先以虎牢重演做可玩篇章。详情页给出出征入口，关羽上阵的队伍在网格远征中击败华雄后，在战斗结算中写入剧情凭证。取令经正门与沿侧路抵达均可完成。旧档已有凭证直接保留，工坊与转职要求沿用现有配置。
+
 ### 4.6 设置
 
 - `setSetting('bgm'|'sfx', boolean)`：只修改本地设置；相同值返回成功但不重复广播。

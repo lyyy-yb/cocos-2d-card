@@ -161,6 +161,13 @@ function chibiPreparation(
     return { enemyIds: nextEnemyIds, skillIds };
 }
 
+const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | 'spd'; reduction: number }> = {
+    'map-04': { prefix: 'luoyang-canal-', stat: 'atk', reduction: 12 },
+    'map-05': { prefix: 'guandu-camp-', stat: 'def', reduction: 9 },
+    'map-06': { prefix: 'jingzhou-rune-', stat: 'spd', reduction: 6 },
+    'map-07': { prefix: 'nanzhong-spring-', stat: 'atk', reduction: 20 },
+};
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     if (state.tower.pendingSettlementKey) {
         return buildTowerBattle(state, config);
@@ -232,22 +239,36 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     // 实测最弱队 Lv1 在 flat 80 以上就 0/20 了。口径见 docs/2026-12-07-首图boss教学范围与死墙修复-plan.md。
     const squadCanInterrupt = allies.some((ally) => ally.skills.some(
         (spec) => spec.effects.some((effect) => effect.type === 'interruptCharge')));
+    const preparation = expedition.mode === 'grid' && node.kind === 'boss' ? BOSS_PREPARATION[map.id] : undefined;
+    const flags = expedition.flags || [];
+    const preparedCount = preparation
+        ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
+    const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
+        ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
+        const stats = isTeachingBoss ? { ...row.stats, hp: 10000, atk: 64 } : { ...row.stats };
+        if (preparation && (row.id === map.bossEnemyId || row.id === 'e0791')) {
+            const { stat, reduction } = preparation;
+            stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
+        }
         const skills = [
             skill(config, row.basicSkillId),
             ...(chibi?.skillIds[row.id] ?? row.skillIds).map((id) => skill(config, id)),
-        ];
+        ].map((spec) => starCount && row.id === map.bossEnemyId && spec.charge ? {
+            ...spec,
+            effects: spec.effects.map((effect) => effect.type === 'aoeDamage' ? {
+                ...effect, power: Math.floor(effect.power * (100 - 10 * starCount) / 100),
+            } : effect),
+        } : spec);
         return {
             uid: `${enemyId}:${index}`,
             side: 'enemy',
             slot: index,
             name: row.name,
             art: row.artId,
-            stats: isTeachingBoss
-                ? { ...row.stats, hp: 10000, atk: 64 }
-                : { ...row.stats },
+            stats,
             skills: isTeachingBoss && squadCanInterrupt ? withTeachingCharge(skills) : skills,
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),

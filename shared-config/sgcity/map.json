@@ -335,6 +335,26 @@
           "blueprintIds": [],
           "exp": 0,
           "revealsAs": "chest"
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "type": "quest",
+          "name": "西烽火",
+          "flagOnTake": "zhuojun-beacon-west",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "type": "quest",
+          "name": "东烽火",
+          "flagOnTake": "zhuojun-beacon-east",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
         }
       ],
       "shufflePool": {
@@ -418,7 +438,7 @@
     "objective": {
       "main": {
         "text": "击败张角，完成涿郡主线",
-        "hint": "先点燃两座烽火驱散妖雾，再挑战张角",
+        "hint": "点燃烽火可看清前路，再挑战张角",
         "kind": "boss",
         "target": "e0190"
       },
@@ -427,7 +447,7 @@
       },
       "mechanic": {
         "name": "烽火视野",
-        "text": "点燃西、东两座烽火揭露伏兵；未点燃时张角获得妖雾"
+        "text": "每座烽火扩大一格行军视野"
       }
     }
   },
@@ -858,8 +878,8 @@
     },
     "objective": {
       "main": {
-        "text": "取得虎牢令，击败华雄",
-        "hint": "沿南侧山道找到虎牢令，再选择破门或绕后",
+        "text": "击败华雄，完成虎牢主线",
+        "hint": "取令获补给，可走正门；也可沿侧路直取华雄",
         "kind": "boss",
         "target": "e0290"
       },
@@ -868,7 +888,7 @@
       },
       "mechanic": {
         "name": "虎牢令与关口",
-        "text": "持令可开正门；绕后路线更险但奖励更高"
+        "text": "持令可开正门，令牌格有补给，侧路可直接抵达华雄"
       }
     }
   },
@@ -1449,7 +1469,7 @@
     "objective": {
       "main": {
         "text": "击败董卓，完成洛阳火城主线",
-        "hint": "火势蔓延与水渠",
+        "hint": "疏通水渠以削弱董卓",
         "kind": "boss",
         "target": "e0490"
       },
@@ -1457,8 +1477,8 @@
         "text": "走遍洛阳火城，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "火势蔓延与水渠",
-        "text": "开通两条水渠，压低火城阶段"
+        "name": "火势与水渠",
+        "text": "每通一条水渠，董卓攻击降低 12"
       }
     },
     "grid": {
@@ -1487,7 +1507,9 @@
         {
           "x": 2,
           "y": 2,
-          "type": "hidden",
+          "type": "quest",
+          "name": "北水渠",
+          "flagOnTake": "luoyang-canal-north",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -1556,7 +1578,9 @@
         {
           "x": 6,
           "y": 5,
-          "type": "hidden",
+          "type": "quest",
+          "name": "南水渠",
+          "flagOnTake": "luoyang-canal-south",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -1974,7 +1998,7 @@
     "objective": {
       "main": {
         "text": "击败袁绍，完成官渡古战场主线",
-        "hint": "粮道、辎重与援军",
+        "hint": "先破粮营可削弱袁绍防御",
         "kind": "boss",
         "target": "e0590"
       },
@@ -1982,8 +2006,8 @@
         "text": "走遍官渡古战场，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "粮道、辎重与援军",
-        "text": "破坏两处粮营，削弱护盾与援军"
+        "name": "粮道与辎重",
+        "text": "每破一座粮营，袁绍防御降低 9"
       }
     },
     "grid": {
@@ -2048,7 +2072,9 @@
         {
           "x": 1,
           "y": 4,
-          "type": "hidden",
+          "type": "quest",
+          "name": "西粮营",
+          "flagOnTake": "guandu-camp-west",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -2156,6 +2182,16 @@
           "x": 11,
           "y": 2,
           "type": "empty",
+          "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "type": "quest",
+          "name": "东粮营",
+          "flagOnTake": "guandu-camp-east",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -2519,7 +2555,7 @@
     "objective": {
       "main": {
         "text": "击败诸葛亮，完成荆州迷阵主线",
-        "hint": "八阵门户与机关顺序",
+        "hint": "沿途查明阵眼，再挑战诸葛亮",
         "kind": "boss",
         "target": "e0690"
       },
@@ -2527,8 +2563,8 @@
         "text": "走遍荆州迷阵，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "八阵门户与机关顺序",
-        "text": "记录符文顺序，避免错误传送与增伤"
+        "name": "阵门与阵眼",
+        "text": "每查明一处阵眼，诸葛亮速度降低 6"
       }
     },
     "grid": {
@@ -2538,7 +2574,9 @@
         {
           "x": 3,
           "y": 1,
-          "type": "hidden",
+          "type": "quest",
+          "name": "北阵眼",
+          "flagOnTake": "jingzhou-rune-north",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -2679,7 +2717,9 @@
         {
           "x": 5,
           "y": 6,
-          "type": "hidden",
+          "type": "quest",
+          "name": "南阵眼",
+          "flagOnTake": "jingzhou-rune-south",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3113,7 +3153,7 @@
     "objective": {
       "main": {
         "text": "击败孟获、祝融双 Boss，完成南中毒林主线",
-        "hint": "毒瘴、解毒泉与野兽迁徙",
+        "hint": "开启药泉可削弱两名守将",
         "kind": "boss",
         "target": "e0790"
       },
@@ -3121,8 +3161,8 @@
         "text": "走遍南中毒林，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "毒瘴、解毒泉与野兽迁徙",
-        "text": "开通解毒泉，分阶段处理减疗与召唤"
+        "name": "毒瘴与解毒泉",
+        "text": "每开一处药泉，孟获和祝融攻击降低 20"
       }
     },
     "grid": {
@@ -3152,7 +3192,9 @@
         {
           "x": 1,
           "y": 2,
-          "type": "hidden",
+          "type": "quest",
+          "name": "西药泉",
+          "flagOnTake": "nanzhong-spring-west",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3220,7 +3262,9 @@
         {
           "x": 6,
           "y": 4,
-          "type": "hidden",
+          "type": "quest",
+          "name": "东药泉",
+          "flagOnTake": "nanzhong-spring-east",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3666,7 +3710,7 @@
     "objective": {
       "main": {
         "text": "击败司马懿，完成五丈原星台主线",
-        "hint": "星位、延迟伤害与多阶段蓄力",
+        "hint": "点亮星台可减轻终局蓄力",
         "kind": "boss",
         "target": "e0890"
       },
@@ -3674,8 +3718,8 @@
         "text": "走遍五丈原星台，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "星位、延迟伤害与多阶段蓄力",
-        "text": "启动四座星台，处理终局复合蓄力"
+        "name": "星位与蓄力",
+        "text": "每亮一座星台，司马懿蓄力伤害降低"
       }
     },
     "grid": {
@@ -3685,7 +3729,9 @@
         {
           "x": 1,
           "y": 1,
-          "type": "hidden",
+          "type": "quest",
+          "name": "第一星台",
+          "flagOnTake": "wuzhang-star-1",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3730,7 +3776,9 @@
         {
           "x": 7,
           "y": 2,
-          "type": "hidden",
+          "type": "quest",
+          "name": "第二星台",
+          "flagOnTake": "wuzhang-star-2",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3806,7 +3854,9 @@
         {
           "x": 1,
           "y": 6,
-          "type": "hidden",
+          "type": "quest",
+          "name": "第三星台",
+          "flagOnTake": "wuzhang-star-3",
           "reward": {},
           "blueprintIds": [],
           "exp": 0
@@ -3832,7 +3882,9 @@
         {
           "x": 5,
           "y": 6,
-          "type": "hidden",
+          "type": "quest",
+          "name": "第四星台",
+          "flagOnTake": "wuzhang-star-4",
           "reward": {},
           "blueprintIds": [],
           "exp": 0

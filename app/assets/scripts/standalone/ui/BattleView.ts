@@ -61,6 +61,7 @@ export class BattleView extends UIBase {
     private unitBoxes = new Map<string, UnitBox>();
     /** 战场事件的类型只做展示：攻击/治疗/蓄力切换单位动画与状态。 */
     private eventTypes = new Map<string, string>();
+    private lastEnemyThreat = '';
     private skillButtons: Array<{ uid: string; skillId: string; skill: BattleSkillSpec; status: Label; node: Node; cooldownTicks: number }> = [];
     private manualCost = new Map<string, number>();
     /** key = `${uid}:${skillId}`，值 = 该手动技就绪的 tick。冷却遮罩按它倒计时（客户端自行计时，不依赖引擎状态）。 */
@@ -140,6 +141,7 @@ export class BattleView extends UIBase {
         this.battleKind = p.kind ?? 'battle';
         this.timeline = [];
         this.eventTypes.clear();
+        this.lastEnemyThreat = '';
         this.markHinted = false;
         this.delayHinted = false;
         this.speed = p.session.state.settings.defaultBattleSpeed;
@@ -694,7 +696,7 @@ export class BattleView extends UIBase {
         while (this.accum >= tickInterval && !session.over) {
             this.accum -= tickInterval;
             for (const e of session.advance(1)) {
-                const data = e.data as { caster?: string; target?: string; amount?: number; skillId?: string; kind?: string } | undefined;
+                const data = e.data as { actor?: string; caster?: string; target?: string; amount?: number; skillId?: string; kind?: string } | undefined;
                 if (data?.caster) this.eventTypes.set(data.caster, e.type);
                 if (data?.target) this.eventTypes.set(data.target, e.type);
                 if (e.type === 'skill' && data?.skillId === 'skill-e0290-mark' && !this.markHinted) {
@@ -704,6 +706,13 @@ export class BattleView extends UIBase {
                 if (e.type === 'damage' && data?.kind === 'delay' && !this.delayHinted) {
                     this.delayHinted = true;
                     uiManager.toast('追魂斩已落下：被点名者承受了延迟伤害');
+                }
+                if (e.type === 'chargeRelease' && data?.actor) {
+                    const enemy = this.initData?.enemies.find((unit) => unit.uid === data.actor);
+                    if (enemy) this.lastEnemyThreat = `${enemy.name}放出了蓄力技，下次可尝试提前打断`;
+                } else if (e.type === 'damage' && data?.kind === 'delay' && this.markHinted) {
+                    const ally = this.initData?.allies.find((unit) => unit.uid === data.target);
+                    if (ally) this.lastEnemyThreat = `${ally.name}吃到追魂斩，下次可提前治疗或加盾`;
                 }
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
@@ -1010,7 +1019,7 @@ export class BattleView extends UIBase {
         }
         if (!win) {
             // 诊断基于战斗摘要，不是战力差：至少给出一条可执行的下一步。
-            label(node, defeatDiagnosis(summary, this.battleKind), FontSize.S, Palette.gold, 0, -118);
+            label(node, this.lastEnemyThreat || defeatDiagnosis(summary, this.battleKind), FontSize.S, Palette.gold, 0, -118);
         }
         if (win && this.battleKind === 'battle') {
             // 普通战：简短奖励条 + 自动返回，不把统计面板拦在玩家面前。
@@ -1032,12 +1041,12 @@ export class BattleView extends UIBase {
                 if (!result.ok) { uiManager.toast(result.message); return; }
                 this.teardown();
                 this.nav!.back();
+                this.nav!.back();
                 if (focus) {
                     uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复；已定位奖励蓝图。');
                     this.nav!.openWorkshop(focus);
                 } else {
                     uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复。');
-                    this.nav!.back();
                 }
             }, Palette.accent, 24), 'btn-primary');
         } else {

@@ -4,14 +4,17 @@ import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { slotName, equipmentQualityName } from './components';
 import type { EquipmentDetailPageParams } from '../contract/routes';
 import type { EquipmentSlot } from '../domain/config';
+import { heroStats } from '../domain/state';
 import { uiManager } from '../../ui/framework/UIManager';
 
 /** 装备详情页（P3-2）：词条范围、套装 2/4、+20 进度、来源与占用一次看全。 */
 export class EquipmentDetailView extends SgPage {
     private itemUid = '';
+    private previewHeroUid = '';
 
     init(params: unknown): void {
         this.itemUid = (params as EquipmentDetailPageParams).itemUid ?? '';
+        this.previewHeroUid = '';
         super.init(params);
     }
 
@@ -68,10 +71,45 @@ export class EquipmentDetailView extends SgPage {
         const heroUid = view.wearerUid;
         const wearer = heroUid ? this.params.session.state.heroes[heroUid] : undefined;
         const wearerName = wearer ? this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? heroUid : '';
-        labelLeft(content, wearer ? `当前穿戴者：${wearerName}` : '当前未穿戴；切换穿戴者请回仓库或编队页选择武将。',
+        labelLeft(content, wearer ? `当前穿戴者：${wearerName}` : '当前未穿戴，可先试穿查看属性变化。',
             690, FontSize.S, Palette.dim, -345, y);
         y -= 50;
         const ops: Array<[string, () => void, string]> = [];
+        if (!wearer) {
+            const { session, config } = this.params;
+            const state = session.state;
+            const item = state.items[this.itemUid];
+            const row = config.equipment.find((entry) => entry.id === item?.blueprintId);
+            const candidates = Object.values(state.heroes).filter((hero) => !row?.ownerHeroId || row.ownerHeroId === hero.heroId);
+            const chosen = candidates.find((hero) => hero.uid === this.previewHeroUid)
+                ?? candidates.find((hero) => state.formation.includes(hero.uid))
+                ?? candidates[0];
+            if (chosen && row) {
+                const name = config.heroes.find((hero) => hero.id === chosen.heroId)?.name ?? '武将';
+                const before = heroStats(state, config, chosen);
+                const after = heroStats(state, config, {
+                    ...chosen, equipment: { ...chosen.equipment, [row.slot]: this.itemUid },
+                });
+                const signed = (value: number) => value > 0 ? `+${value}` : String(value);
+                labelLeft(content, `${name}试穿 · 生命 ${signed(after.hp - before.hp)} · 攻击 ${signed(after.atk - before.atk)} · 防御 ${signed(after.def - before.def)} · 速度 ${signed(after.spd - before.spd)}`,
+                    640, FontSize.S, Palette.text, -320, y);
+                y -= 48;
+                if (candidates.length > 1) {
+                    ops.push(['换人试穿', () => {
+                        const index = candidates.findIndex((hero) => hero.uid === chosen.uid);
+                        this.previewHeroUid = candidates[(index + 1) % candidates.length].uid;
+                        this.render();
+                    }, 'btn-normal']);
+                }
+                const equip = button(content, '确认穿戴', 220, 52, 0, y, () => {
+                    const result = session.equipItem(chosen.uid, this.itemUid);
+                    uiManager.toast(result.ok ? `已给${name}穿戴` : result.message);
+                    this.render();
+                }, Palette.accent, FontSize.H3);
+                this.skinNode(equip, 'btn-primary');
+                y -= 66;
+            }
+        }
         if (wearer) {
             ops.push(['卸下', () => {
                 const r = this.params.session.unequipItem(heroUid!, view.slot as EquipmentSlot);

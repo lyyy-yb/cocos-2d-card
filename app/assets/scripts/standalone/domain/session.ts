@@ -619,6 +619,7 @@ export function createSession(deps: SessionDeps): GameSession {
             entry: '入口', hidden: '未知', gate: '关口', wind: '风向台', fireShip: '火船',
         };
         const base = cell.name || names[cell.type] || '空地';
+        if (taken && cell.type === 'quest' && cell.flagOnTake) return `${base}·已处理`;
         if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(cell.type) >= 0) return `${base}·已清`;
         if (cleared && ['battle', 'elite', 'boss'].indexOf(cell.type) >= 0) return `${base}·已清`;
         return base;
@@ -695,9 +696,10 @@ export function createSession(deps: SessionDeps): GameSession {
             else if (cell.type === 'elite') risks.push('精英战');
             else if (cell.type === 'boss') risks.push('Boss 战');
             else if (cell.type === 'event') risks.push('事件抉择');
-            else if (cell.type === 'gate') risks.push(cell.gate?.requiresFlag && !flags.has(cell.gate.requiresFlag) ? '缺少军令符' : '属性关口');
+            else if (cell.type === 'gate' && (cell.gate?.required ?? 0) > 0) risks.push('属性关口');
             else if (cell.type === 'wind') risks.push('切换风向');
             else if (cell.type === 'fireShip' && !taken.has(key)) risks.push('清除火船');
+            else if (cell.type === 'quest' && cell.flagOnTake && !flags.has(cell.flagOnTake) && cell.name) risks.push(cell.name);
             if (['battle', 'elite', 'boss', 'event'].indexOf(cell.type) >= 0 && !cleared.has(key)) {
                 stopReason = '遇战斗或事件将停下';
                 break;
@@ -1374,7 +1376,8 @@ export function createSession(deps: SessionDeps): GameSession {
 
             // 更新视野（含走过的格子永久可见）。
             const newVisible = new Set(visible);
-            for (const key of visibleKeys(lastPos, gridCfg.visionRadius, grid)) newVisible.add(key);
+            const beaconCount = (target.flags || []).filter((flag) => flag.startsWith('zhuojun-beacon-')).length;
+            for (const key of visibleKeys(lastPos, gridCfg.visionRadius + beaconCount, grid)) newVisible.add(key);
             for (const key of visited) newVisible.add(key);
 
             target.pos = lastPos;
@@ -1665,10 +1668,13 @@ export function createSession(deps: SessionDeps): GameSession {
                     : openable.has(key) ? 'openable'
                         : visible.has(key) ? 'visible'
                             : 'memory';
+                const activated = cell.type === 'quest' && !!cell.flagOnTake && (exp.flags || []).includes(cell.flagOnTake);
+                const collected = taken.has(key) || activated;
                 const view: GridCellView = {
                     x: cell.x, y: cell.y, type: cell.type, state,
-                    taken: taken.has(key), cleared: cleared.has(key),
-                    label: cellLabel(cell, taken.has(key), cleared.has(key)),
+                    taken: collected,
+                    cleared: cleared.has(key),
+                    label: cellLabel(cell, collected, cleared.has(key)),
                 };
                 if (cell.nodeId) view.nodeId = cell.nodeId;
                 if (cell.type === 'gate' && cell.gate) {
@@ -1859,6 +1865,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (node.kind === 'boss') {
                     const mapState = next.maps[map.id];
                     mapState.firstCleared = true;
+                    if (map.id === 'map-02' && gridCell?.type === 'boss'
+                        && current.formation.some((uid) => uid && current.heroes[uid]?.heroId === 'h10001')) {
+                        addUnique(next.signatureUnlocks, ['story:千里走单骑']);
+                    }
                     score = Math.max(0,
                         map.order * config.balance.bossScoreBasePerMap
                         + summary.allyHpPermille * config.balance.bossScoreHpWeight
@@ -2182,6 +2192,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 .filter((id): id is string => !!id);
             if (known.indexOf(storyId) < 0) return fail('UNKNOWN_ID', '专属剧情不存在');
             if (current.signatureUnlocks.indexOf(storyId) >= 0) return ok(current.signatureUnlocks);
+            if (storyId === 'story:千里走单骑') {
+                return fail('INVALID_STATE', '带关羽出征虎牢古道，击败华雄后完成重演');
+            }
             const next = clone<GameState>(current);
             next.signatureUnlocks.push(storyId);
             return committed(next, next.signatureUnlocks);

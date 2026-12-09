@@ -27,8 +27,8 @@ import {
  */
 const STORY_TEXTS: Record<string, string> = {
     'story:千里走单骑':
-        '建安五年，曹操表封刘备为汉中牧。关羽耻与吕布、孙权并列，挂印封金，'
-        + '过五关斩六将，千里寻兄。古城外故人相迎，方知兄长已出许都。',
+        '挂印封金，一程一关。带关羽到虎牢古道重演过关：可取令从正门进，也可沿侧路直取守将。'
+        + '击败华雄后，青龙偃月刀与青龙追风的剧情条件达成。',
 };
 
 /**
@@ -66,7 +66,13 @@ export class HeroDetailView extends SgPage {
             labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
             y -= 30;
         }
-        const finish = button(sheet, '完成剧情', 220, 52, 60, -150, () => {
+        const isGuanYuStory = storyId === 'story:千里走单骑';
+        const finish = button(sheet, isGuanYuStory ? '前往出征' : '完成剧情', 220, 52, 60, -150, () => {
+            if (isGuanYuStory) {
+                this.closeStory();
+                this.params.nav.openExpedition();
+                return;
+            }
             const r = this.params.session.unlockSignature(storyId);
             if (!r.ok) {
                 uiManager.toast(`剧情未完成：${r.message}`);

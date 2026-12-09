@@ -72,6 +72,10 @@ export class QuestsView extends SgPage {
         }
         y -= 64;
         const { session, config } = this.params;
+        if (this.category === 'map') {
+            this.renderCampaign(parent, y);
+            return;
+        }
         const entries: Array<{ id: string; name: string; source: string }> = [];
         if (this.category === 'hero') {
             for (const hero of config.heroes) {
@@ -83,8 +87,6 @@ export class QuestsView extends SgPage {
             }
         } else if (this.category === 'enemy') {
             for (const row of config.enemies) entries.push({ id: row.id, name: row.name, source: '探索遭遇' });
-        } else if (this.category === 'map') {
-            for (const row of config.maps) entries.push({ id: row.id, name: row.name, source: '探索地图' });
         } else {
             for (const row of config.skills) entries.push({ id: row.id, name: row.name, source: '武将技能 / 职业分支' });
         }
@@ -95,5 +97,32 @@ export class QuestsView extends SgPage {
             labelLeft(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`, 640, 20, found ? Palette.heal : Palette.dim, -320, y);
             y -= 70;
         }
+    }
+
+    private renderCampaign(parent: Node, y: number): void {
+        const { session, config, nav } = this.params;
+        const progress = session.state.maps;
+        const maps = config.maps.slice().sort((a, b) => a.order - b.order);
+        const cleared = maps.filter((map) => progress[map.id]?.firstCleared).length;
+        labelLeft(parent, cleared === maps.length ? '战役全部通关' : `战役进度 ${cleared}/${maps.length}`,
+            640, 24, Palette.gold, -320, y);
+        y -= 52;
+        for (const map of maps) {
+            const record = progress[map.id];
+            const status = record?.firstCleared ? '已通关' : record?.unlocked ? '可出征' : '未解锁';
+            const knownRelics = config.equipment.filter((item) => item.unique && item.sourceMapId === map.id
+                && Object.values(session.state.items).some((owned) => owned.blueprintId === item.id));
+            rect(parent, 690, 94, Palette.panel, 0, y);
+            labelLeft(parent, `${map.name} · ${status}`, 640, 22, record?.firstCleared ? Palette.heal : Palette.text, -320, y + 22);
+            if (record?.bestRounds) {
+                labelLeft(parent, `最佳 ${record.bestRounds} 回合`, 640, 19, Palette.dim, -320, y - 7);
+            }
+            if (knownRelics.length > 0) {
+                labelLeft(parent, knownRelics.map((item) => item.name).join(' · '), 640, 19, Palette.dim, -320, y - 31);
+            }
+            y -= 106;
+        }
+        const explore = button(parent, '打开探索', 220, 50, 0, y, () => nav.openExpedition(), Palette.panelLight, 22);
+        this.skinNode(explore, 'btn-normal');
     }
 }

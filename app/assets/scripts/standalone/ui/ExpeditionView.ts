@@ -476,6 +476,15 @@ export class ExpeditionView extends SgPage {
             const wind = flags.has('wind-east') ? '东风' : flags.has('wind-west') ? '西风' : '无风';
             label(sheet, `当前准备：${wind} · 火船已清 ${cleared}/2（只影响本次远征）`,
                 FontSize.XS, Palette.dim, 0, -55);
+        } else if (exp) {
+            const map = this.params.config.maps.find((row) => row.id === exp.mapId);
+            const markers = map?.grid?.cells.filter((cell) => cell.type === 'quest' && cell.flagOnTake) ?? [];
+            if (markers.length > 0) {
+                const flags = new Set(exp.flags || []);
+                const count = markers.filter((cell) => flags.has(cell.flagOnTake!)).length;
+                label(sheet, `机关已处理 ${count}/${markers.length}（只影响本次远征）`,
+                    FontSize.XS, Palette.dim, 0, -55);
+            }
         }
         this.skinNode(button(sheet, '关闭', 140, 44, 0, -84, () => {
             this.objectiveOpen = false;

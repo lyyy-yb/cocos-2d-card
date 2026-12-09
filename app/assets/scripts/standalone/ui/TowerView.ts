@@ -124,19 +124,21 @@ export class TowerView extends SgPage {
         // 左对齐并给固定宽度：原来用居中标签，长文本从左侧被切掉。
         labelLeft(parent, `${view.realm} · 第 ${view.realm} 重天（${view.realm}/15）`, 600, 26, Palette.gold, -320, PAGE_TOP);
         labelLeft(parent, `最高解锁 ${view.maxUnlocked} / ${view.maxFloor} 层 · 最高通关 ${view.maxCleared} 层`, 600, 22, Palette.text, -320, PAGE_TOP - 42);
-        labelLeft(parent, view.unlocked ? view.nextMilestoneText : view.unlockText, 390, 20,
+        const finished = view.maxCleared >= view.maxFloor;
+        labelLeft(parent, finished ? '试炼塔已通关，可回看各层战绩' : view.unlocked ? view.nextMilestoneText : view.unlockText, 390, 20,
             view.unlocked ? Palette.heal : Palette.dim, -320, PAGE_TOP - 80);
         const guide = button(parent, '玩法说明 / 红色套装', 230, 44, 200, PAGE_TOP - 78,
             () => this.showGuide(), Palette.panelLight, 18);
         this.skinNode(guide, 'btn-normal');
         const resumeFloor = view.lastFailedFloor ?? view.resumeFloor;
-        const resume = view.lastFailedFloor !== null ? `从第 ${view.lastFailedFloor} 层继续` : `从第 ${view.resumeFloor} 层继续`;
+        const resume = finished ? '重挑战终层'
+            : view.lastFailedFloor !== null ? `从第 ${view.lastFailedFloor} 层继续` : `从第 ${view.resumeFloor} 层继续`;
         const start = button(parent, resume, 220, 56, -180, PAGE_TOP - 140, () => {
             if (!view.unlocked) {
                 this.showGuide();
                 return;
             }
-            this.showPrep(resumeFloor, view.lastFailedFloor !== null);
+            this.showPrep(finished ? view.maxFloor : resumeFloor, !finished && view.lastFailedFloor !== null);
         }, Palette.accent, 24);
         this.skinNode(start, 'btn-primary');
         const sweep = button(parent, `扫荡第 ${view.resumeFloor} 层`, 220, 56, 40, PAGE_TOP - 140, () => {

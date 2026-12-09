@@ -5,11 +5,12 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryStorage } from '../assets/scripts/standalone/contract/storage';
 import { createSession } from '../assets/scripts/standalone/domain';
+import { buildNodeBattle } from '../assets/scripts/standalone/domain/battle-adapter';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { parseCellKey } from '../assets/scripts/standalone/domain/grid';
 import type { BattleSummary } from '../assets/scripts/standalone/contract/battle';
 import type { DomainConfig } from '../assets/scripts/standalone/domain/config';
-import { config, newWorld } from './sg-testkit';
+import { bossBattleInit, config, newWorld } from './sg-testkit';
 import type { World } from './sg-testkit';
 
 const MAIN_KEY = 'sgcity.save.main';
@@ -369,5 +370,77 @@ describe('M4 · 探索交互契约', () => {
         expect(cleared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(0);
         expect(cleared.enemies[0].skills.some((s) => s.id === 'skill-e0390-phase-cleared')).toBe(true);
         expect(cleared.enemies[0].skills.some((s) => s.id === 'skill-e0390-fire')).toBe(false);
+    });
+
+    it.each([
+        ['map-04', 'atk', 12],
+        ['map-05', 'def', 9],
+        ['map-06', 'spd', 6],
+        ['map-07', 'atk', 20],
+    ] as const)('地图 %s 的第一个机关在存档后削弱首领的 %s', (mapId, stat, reduction) => {
+        const map = config.maps.find((row) => row.id === mapId)!;
+        const marker = map.grid!.cells.find((cell) => cell.type === 'quest' && cell.flagOnTake)!;
+        const world = newWorld({ unlockAllMaps: true });
+        const plain = bossBattleInit(mapId, world);
+        const w = makeWorld();
+        const raw = JSON.parse(world.storage.get(MAIN_KEY)!).state;
+        const bossProgress = { ...raw.expedition };
+        raw.expedition.pendingNodeId = null;
+        raw.expedition.pendingSettlementKey = null;
+        raw.expedition.pendingGridCell = null;
+        raw.expedition.pos = { x: marker.x + 1, y: marker.y };
+        raw.expedition.visible = [`${marker.x + 1},${marker.y}`, `${marker.x},${marker.y}`];
+        raw.expedition.rations = 60;
+        const session = w.setRaw(raw);
+        expect(session.moveTo(marker.x, marker.y).ok).toBe(true);
+        const moved = w.raw();
+        expect(moved.expedition.flags).toEqual([marker.flagOnTake]);
+        moved.expedition = { ...bossProgress, flags: moved.expedition.flags };
+        const prepared = buildNodeBattle(w.setRaw(moved).state, config)!;
+        expect(prepared.enemies[0].stats[stat]).toBe(plain.enemies[0].stats[stat] - reduction);
+    });
+
+    it('五丈原星台按点亮数量削弱司马懿蓄力', () => {
+        const world = newWorld({ unlockAllMaps: true });
+        const plain = bossBattleInit('map-08', world);
+        const base = world.session.state;
+        const prepared = buildNodeBattle({
+            ...base,
+            expedition: { ...base.expedition!, flags: ['wuzhang-star-1', 'wuzhang-star-2'] },
+        }, config)!;
+        const chargePower = (battle: typeof plain) =>
+            battle.enemies[0].skills.find((spec) => spec.charge)?.effects.find((effect) => effect.type === 'aoeDamage')?.power;
+        expect(chargePower(plain)).toBe(420);
+        expect(chargePower(prepared)).toBe(336);
+    });
+
+    it('涿郡烽火拓宽视野，并保留在本次远征档中', () => {
+        const world = newWorld();
+        expect(world.session.startExpedition('map-01').ok).toBe(true);
+        const w = makeWorld();
+        const raw = JSON.parse(world.storage.get(MAIN_KEY)!).state;
+        raw.expedition.pos = { x: 2, y: 9 };
+        raw.expedition.visible = ['2,9', '2,8'];
+        const session = w.setRaw(raw);
+        expect(session.moveTo(2, 8).ok).toBe(true);
+        const saved = w.raw();
+        expect(saved.expedition.flags).toEqual(['zhuojun-beacon-west']);
+        const after = w.setRaw(saved).gridView()!;
+        expect(after.cellStates.find((cell) => cell.x === 2 && cell.y === 8)?.label).toContain('已处理');
+        expect(after.visible).toContain('2,5');
+    });
+
+    it('关羽个人篇在关羽随队击败华雄后落档，重复结算不再写入', () => {
+        const world = newWorld({ unlockAllMaps: true });
+        const w = makeWorld();
+        bossBattleInit('map-02', world, 'initial');
+        const raw = JSON.parse(world.storage.get(MAIN_KEY)!).state;
+        const key = raw.expedition.pendingSettlementKey;
+        const story = 'story:千里走单骑';
+        const session = w.setRaw(raw);
+        expect(session.unlockSignature(story).ok).toBe(false);
+        expect(session.settleBattle(key, p6Summary(true), []).ok).toBe(true);
+        expect(session.settleBattle(key, p6Summary(true), [])).toMatchObject({ value: { duplicate: true } });
+        expect(w.setRaw(w.raw()).state.signatureUnlocks.filter((id) => id === story)).toHaveLength(1);
     });
 });
