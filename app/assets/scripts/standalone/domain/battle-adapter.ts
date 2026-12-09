@@ -292,6 +292,9 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? flags.filter((flag) => flag.startsWith('guandu-camp-')).length : 0;
     const beaconCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-01'
         ? flags.filter((flag) => flag.startsWith('zhuojun-beacon-')).length : 0;
+    // 洛阳水渠（契约 grid §18）：每通一条渠，火势阶段阈值下移，变阵与终段更晚到来
+    const canalCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
+        ? flags.filter((flag) => flag.startsWith('luoyang-canal-')).length : 0;
     const fogFlat = map.id === 'map-01'
         ? Math.max(0, FOG_FLAT - beaconCount * (FOG_FLAT / 2)) : 0;
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
@@ -316,6 +319,14 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             effects: spec.effects.map((effect) => effect.type === 'aoeDamage' ? {
                 ...effect, power: Math.floor(effect.power * (100 - 10 * starCount) / 100),
             } : effect),
+        } : spec).map((spec) => canalCount > 0 && row.id === map.bossEnemyId && spec.phaseTable ? {
+            // 只动 index>=2 的阈值；起始条目（1000‰）语义是「从阶段 1 开始」，不能缩。
+            // 0 渠时不进这个分支，技能对象不克隆，配置与基线零漂移。
+            ...spec,
+            phaseTable: spec.phaseTable.map((entry) => entry.index >= 2 ? {
+                ...entry,
+                hpPermille: Math.max(100, entry.hpPermille - 100 * canalCount),
+            } : entry),
         } : spec);
         return {
             uid: `${enemyId}:${index}`,
