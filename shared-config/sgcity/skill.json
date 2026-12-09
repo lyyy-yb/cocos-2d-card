@@ -1714,11 +1714,13 @@
       },
       {
         "index": 2,
-        "hpPermille": 600
+        "hpPermille": 600,
+        "label": "火势渐起"
       },
       {
         "index": 3,
-        "hpPermille": 300
+        "hpPermille": 300,
+        "label": "烈焰焚城"
       }
     ]
   },
@@ -1835,7 +1837,8 @@
       },
       {
         "index": 2,
-        "hpPermille": 400
+        "hpPermille": 400,
+        "label": "严阵既成"
       }
     ]
   },
@@ -1952,7 +1955,8 @@
       },
       {
         "index": 2,
-        "hpPermille": 500
+        "hpPermille": 500,
+        "label": "八阵渐成"
       }
     ]
   },
@@ -2048,7 +2052,8 @@
       },
       {
         "index": 2,
-        "hpPermille": 500
+        "hpPermille": 500,
+        "label": "蛮酋之怒"
       }
     ]
   },
@@ -2198,11 +2203,13 @@
       },
       {
         "index": 2,
-        "hpPermille": 600
+        "hpPermille": 600,
+        "label": "星垂平野"
       },
       {
         "index": 3,
-        "hpPermille": 300
+        "hpPermille": 300,
+        "label": "天变"
       }
     ]
   },
@@ -4539,6 +4546,7 @@
     "target": "allEnemies",
     "autoEnergyThreshold": 500,
     "priority": 20,
+    "phase": 1,
     "charge": {
       "ticks": 60
     },
@@ -4552,6 +4560,74 @@
         "type": "delayDamage",
         "power": 200,
         "delayTicks": 45,
+        "target": "randomEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-oracle-2",
+    "name": "司马懿·星坠",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 2,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      },
+      {
+        "type": "delayDamage",
+        "power": 240,
+        "delayTicks": 45,
+        "target": "randomEnemy"
+      },
+      {
+        "type": "delayDamage",
+        "power": 240,
+        "delayTicks": 105,
+        "target": "randomEnemy"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0890-oracle-3",
+    "name": "司马懿·天变",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 420,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 500,
+    "priority": 20,
+    "phase": 3,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      },
+      {
+        "type": "delayDamage",
+        "power": 300,
+        "delayTicks": 45,
+        "target": "randomEnemy"
+      },
+      {
+        "type": "delayDamage",
+        "power": 300,
+        "delayTicks": 105,
         "target": "randomEnemy"
       }
     ]

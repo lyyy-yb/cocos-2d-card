@@ -721,6 +721,18 @@ export class BattleView extends UIBase {
                         ?? this.initData?.allies.find((unit) => unit.uid === data.actor);
                     if (mate) uiManager.toast(`${mate.name}怒火中烧：攻击提升`);
                 }
+                if (e.type === 'phase' && data?.target) {
+                    // 多阶段演出（契约 §22）：阶段表带 label 时播「名字 · label」，
+                    // 玩家才能读出 Boss 进入的是哪一段（司马懿星坠/天变、董卓烈焰焚城…）。
+                    const unit = this.initData?.enemies.find((u) => u.uid === data.target)
+                        ?? this.initData?.allies.find((u) => u.uid === data.target);
+                    if (unit) {
+                        const to = (e.data as { to?: number }).to ?? 0;
+                        const label = unit.skills.find((skill) => skill.phaseTable)?.phaseTable
+                            ?.find((entry) => entry.index === to)?.label;
+                        uiManager.toast(label ? `${unit.name} · ${label}` : `${unit.name}进入新阶段`);
+                    }
+                }
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
                 else if (e.type === 'shield') this.audio?.sfx('shield');
