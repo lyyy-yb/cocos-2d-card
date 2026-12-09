@@ -1336,6 +1336,12 @@ export function createSession(deps: SessionDeps): GameSession {
             let moved = 0;
             let lastPos = from;
             let forcedReturn: 'ration' | undefined;
+            /** 符文错序提示（契约 §17）：非空表示本次移动作废并传回入口。 */
+            let runeWrong: string | undefined;
+            /** 移动前的续航，错序传送时回滚，不扣粮草。 */
+            const rationsBefore = rations;
+            const stepsAfterEmptyBefore = stepsAfterEmpty;
+            const runeOrder = grid.runeOrder || [];
             /** 路径中途停下的格键（战斗格或事件格）；剩下的路径留给玩家再次点。 */
             let stoppedAt: string | undefined;
             /** 本次移动中首次写入的地标标记：带标记的任务格只发一次补给（契约 §16）。 */
@@ -1360,6 +1366,20 @@ export function createSession(deps: SessionDeps): GameSession {
                 // 路径中途遇到战斗格或事件格就停在这一格（契约 §5）：
                 // 不许一命令跨过多格待处理事件——踩上去就得打，打完才能继续走。
                 const step = runtime.get(stepKey);
+                // 荆州符文顺序（契约 §17）：错序不写标记、不扣粮草，直接传送回入口。
+                // 已按序写过的符文重复踩是幂等的，不当作错序（隐藏奇物格可重访）。
+                if (step && runeOrder.length > 0 && step.flagOnTake && runeOrder.indexOf(step.flagOnTake) >= 0
+                    && (target.flags || []).indexOf(step.flagOnTake) < 0) {
+                    const rank = runeOrder.indexOf(step.flagOnTake);
+                    const written = runeOrder.filter((flag) => (target.flags || []).indexOf(flag) >= 0).length;
+                    if (rank !== written) {
+                        runeWrong = `符文顺序错误：应先激活${runeOrder[written]}，已传送回入口，未扣粮草`;
+                        lastPos = exp.entry || from;
+                        rations = rationsBefore;
+                        stepsAfterEmpty = stepsAfterEmptyBefore;
+                        break;
+                    }
+                }
                 if (step && (step.flagOnTake || (step.flagClears && step.flagClears.length > 0))) {
                     target.flags = target.flags || [];
                     // 先清对立状态再写入：赤壁东风台会清掉 wind-west，反之亦然。
@@ -1377,6 +1397,13 @@ export function createSession(deps: SessionDeps): GameSession {
                                 blueprintIds: step.blueprintIds || [],
                                 exp: step.exp || 0,
                             });
+                        }
+                        // 三处按序写满 → 图鉴可回看（契约 §17）；重复移动不重复写。
+                        if (runeOrder.length > 0
+                            && runeOrder.every((flag) => (target.flags || []).indexOf(flag) >= 0)
+                            && (next.collection.discovered || []).indexOf('map:jingzhou-rune-order') < 0) {
+                            next.collection.discovered = next.collection.discovered || [];
+                            next.collection.discovered.push('map:jingzhou-rune-order');
                         }
                     }
                 }
@@ -1400,6 +1427,15 @@ export function createSession(deps: SessionDeps): GameSession {
             target.stepsAfterEmpty = stepsAfterEmpty;
             target.takenCells = Array.from(taken);
             target.clearedCells = Array.from(cleared);
+
+            // 符文错序：本次移动作废，位置回到入口，续航已回滚，不走落点结算。
+            if (runeWrong) {
+                log(next, 'move', runeWrong, { reason: 'rune-order' });
+                return committed(next, {
+                    nodeId: cellKey(lastPos.x, lastPos.y), kind: 'move', completed: true,
+                    pos: lastPos, path: path.slice(0, moved), runeNotice: runeWrong, teleported: true,
+                });
+            }
 
             // 强制回城：丢未入仓奖励，粮草剩余变回食物。
             if (forcedReturn) {

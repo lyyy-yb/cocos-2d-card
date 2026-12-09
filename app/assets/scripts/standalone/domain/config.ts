@@ -121,6 +121,8 @@ export interface DomainGrid {
     walls?: Array<{ x: number; y: number }>;
     shufflePool: Partial<Record<GridCellType, number>>;
     eventPool: string[];
+    /** 符文格按序激活的 flagOnTake 列表（荆州迷阵 §17）；长度 0 表示本图无顺序机关。 */
+    runeOrder?: string[];
     /**
      * 采集类与遭遇类扰动格的内容模板：宝箱、矿点、草药、食材、战斗、精英各给若干份，
      * 扰动时按种子挑一份。缺省则该类型的扰动格没有奖励。

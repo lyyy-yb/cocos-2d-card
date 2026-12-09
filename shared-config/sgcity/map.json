@@ -2561,7 +2561,7 @@
     "objective": {
       "main": {
         "text": "击败诸葛亮，完成荆州迷阵主线",
-        "hint": "沿途查明阵眼，再挑战诸葛亮",
+        "hint": "按北、中、南顺序查明三处阵眼，再挑战诸葛亮",
         "kind": "boss",
         "target": "e0690"
       },
@@ -2569,8 +2569,8 @@
         "text": "走遍荆州迷阵，取得全部固定奖励"
       },
       "mechanic": {
-        "name": "阵门与阵眼",
-        "text": "每查明一处阵眼，诸葛亮速度降低 6"
+        "name": "符文顺序与阵门",
+        "text": "按北→中→南顺序激活阵眼：错序会传送回入口且不扣粮草；每处使诸葛亮速度降低 6，三处齐全开启两道阵门"
       }
     },
     "grid": {
@@ -2628,6 +2628,8 @@
           "x": 7,
           "y": 2,
           "type": "hidden",
+          "name": "中阵眼",
+          "flagOnTake": "jingzhou-rune-mid",
           "reward": {},
           "blueprintIds": [],
           "exp": 0,
@@ -2667,7 +2669,12 @@
           "type": "gate",
           "reward": {},
           "blueprintIds": [],
-          "exp": 0
+          "exp": 0,
+          "gate": {
+            "stat": "str",
+            "required": 0,
+            "requiresFlag": "jingzhou-rune-south"
+          }
         },
         {
           "x": 5,
@@ -2690,7 +2697,12 @@
           "type": "gate",
           "reward": {},
           "blueprintIds": [],
-          "exp": 0
+          "exp": 0,
+          "gate": {
+            "stat": "str",
+            "required": 0,
+            "requiresFlag": "jingzhou-rune-south"
+          }
         },
         {
           "x": 9,
@@ -2994,6 +3006,11 @@
           "x": 11,
           "y": 9
         }
+      ],
+      "runeOrder": [
+        "jingzhou-rune-north",
+        "jingzhou-rune-mid",
+        "jingzhou-rune-south"
       ],
       "shufflePool": {
         "empty": 700,

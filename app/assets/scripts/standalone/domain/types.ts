@@ -451,6 +451,10 @@ export interface NodeAdvance {
     objectiveDone?: boolean;
     /** 路径没走完：中途遇到战斗格或事件格停下，剩下的路留给玩家再点。 */
     stopped?: boolean;
+    /** 符文错序（契约 §17）：本次移动作废并传回入口，这里给出正确顺序提示。 */
+    runeNotice?: string;
+    /** 本次移动是否因错序被传送回入口。 */
+    teleported?: boolean;
 }
 
 /** M4 格子状态：未知/可翻开/可见/记忆/当前位置/受阻。 */

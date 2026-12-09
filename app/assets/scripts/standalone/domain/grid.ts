@@ -235,6 +235,13 @@ export function gridShapeErrors(grid: DomainGrid): string[] {
     if (typed.entry !== 1) errors.push('入口必须且只能有一个');
     if (typed.boss !== 1) errors.push('Boss 必须且只能有一个');
     if ((typed.gate || 0) < 1) errors.push('至少一个属性门槛格');
+    if (grid.runeOrder) {
+        const flagged = new Set(grid.cells.filter((c) => c.flagOnTake).map((c) => c.flagOnTake!));
+        for (const flag of grid.runeOrder) {
+            if (!flagged.has(flag)) errors.push(`符文顺序引用不存在的标记：${flag}`);
+        }
+        if (new Set(grid.runeOrder).size !== grid.runeOrder.length) errors.push('符文顺序存在重复标记');
+    }
     const seen = new Set<string>();
     for (const cell of grid.cells) {
         const key = cellKey(cell.x, cell.y);
