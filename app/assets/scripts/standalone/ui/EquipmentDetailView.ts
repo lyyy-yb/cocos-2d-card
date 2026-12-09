@@ -4,7 +4,6 @@ import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { slotName, equipmentQualityName } from './components';
 import type { EquipmentDetailPageParams } from '../contract/routes';
 import type { EquipmentSlot } from '../domain/config';
-import { heroStats } from '../domain/state';
 import { uiManager } from '../../ui/framework/UIManager';
 
 /** 装备详情页（P3-2）：词条范围、套装 2/4、+20 进度、来源与占用一次看全。 */
@@ -75,39 +74,71 @@ export class EquipmentDetailView extends SgPage {
             690, FontSize.S, Palette.dim, -345, y);
         y -= 50;
         const ops: Array<[string, () => void, string]> = [];
-        if (!wearer) {
+        {
+            // 契约 session §11：试穿差值走领域读模型 previewEquipDelta——
+            // 未穿戴=试穿，已穿戴=换人（原穿戴者的损失如实列出），奇物带技能变化。
             const { session, config } = this.params;
             const state = session.state;
             const item = state.items[this.itemUid];
             const row = config.equipment.find((entry) => entry.id === item?.blueprintId);
-            const candidates = Object.values(state.heroes).filter((hero) => !row?.ownerHeroId || row.ownerHeroId === hero.heroId);
+            const candidates = Object.values(state.heroes)
+                .filter((hero) => !row?.ownerHeroId || row.ownerHeroId === hero.heroId)
+                .filter((hero) => !heroUid || hero.uid !== heroUid);
             const chosen = candidates.find((hero) => hero.uid === this.previewHeroUid)
                 ?? candidates.find((hero) => state.formation.includes(hero.uid))
                 ?? candidates[0];
             if (chosen && row) {
-                const name = config.heroes.find((hero) => hero.id === chosen.heroId)?.name ?? '武将';
-                const before = heroStats(state, config, chosen);
-                const after = heroStats(state, config, {
-                    ...chosen, equipment: { ...chosen.equipment, [row.slot]: this.itemUid },
-                });
-                const signed = (value: number) => value > 0 ? `+${value}` : String(value);
-                labelLeft(content, `${name}试穿 · 生命 ${signed(after.hp - before.hp)} · 攻击 ${signed(after.atk - before.atk)} · 防御 ${signed(after.def - before.def)} · 速度 ${signed(after.spd - before.spd)}`,
-                    640, FontSize.S, Palette.text, -320, y);
-                y -= 48;
-                if (candidates.length > 1) {
-                    ops.push(['换人试穿', () => {
-                        const index = candidates.findIndex((hero) => hero.uid === chosen.uid);
-                        this.previewHeroUid = candidates[(index + 1) % candidates.length].uid;
+                const preview = session.previewEquipDelta(this.itemUid, chosen.uid);
+                if (preview && !preview.problem) {
+                    const signed = (value: number) => value > 0 ? `+${value}` : String(value);
+                    const d = preview.target.delta;
+                    const skillText = preview.skillChange
+                        ? ` · 技能：${preview.skillChange.from ?? '无'}→${preview.skillChange.to}`
+                        : '';
+                    labelLeft(content, `${preview.target.name}试穿${wearer ? '（换人）' : ''} · 生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}${skillText}`,
+                        640, FontSize.S, Palette.text, -320, y);
+                    y -= 44;
+                    if (preview.target.squadUsage.length > 0) {
+                        labelLeft(content, `编队占用：${preview.target.squadUsage.join('、')}`,
+                            640, FontSize.S, Palette.dim, -320, y);
+                        y -= 36;
+                    }
+                    if (preview.replacedItemName) {
+                        labelLeft(content, `同槽位替换：${preview.replacedItemName}`,
+                            640, FontSize.S, Palette.dim, -320, y);
+                        y -= 36;
+                    }
+                    if (preview.displaced) {
+                        const dd = preview.displaced.delta;
+                        const lost = preview.displaced.lostSkillName ? ` · 失去技能：${preview.displaced.lostSkillName}` : '';
+                        labelLeft(content, `${preview.displaced.name}卸下后 · 生命 ${signed(dd.hp)} · 攻击 ${signed(dd.atk)} · 防御 ${signed(dd.def)} · 速度 ${signed(dd.spd)}${lost}`,
+                            640, FontSize.S, Palette.hpEnemy, -320, y);
+                        y -= 36;
+                    }
+                    if (candidates.length > 1) {
+                        ops.push(['换人试穿', () => {
+                            const index = candidates.findIndex((hero) => hero.uid === chosen.uid);
+                            this.previewHeroUid = candidates[(index + 1) % candidates.length].uid;
+                            this.render();
+                        }, 'btn-normal']);
+                    }
+                    const confirmLabel = wearer ? '确认换人' : '确认穿戴';
+                    const equip = button(content, confirmLabel, 220, 52, 0, y, () => {
+                        const result = wearer
+                            ? session.reassignItem(this.itemUid, chosen.uid)
+                            : session.equipItem(chosen.uid, this.itemUid);
+                        uiManager.toast(result.ok
+                            ? (wearer ? `已换给${preview.target.name}` : `已给${preview.target.name}穿戴`)
+                            : result.message);
+                        this.previewHeroUid = '';
                         this.render();
-                    }, 'btn-normal']);
+                    }, Palette.accent, FontSize.H3);
+                    this.skinNode(equip, 'btn-primary');
+                    y -= 66;
+                } else if (preview?.problem) {
+                    labelLeft(content, preview.problem, 640, FontSize.S, Palette.accent, -320, y);
+                    y -= 48;
                 }
-                const equip = button(content, '确认穿戴', 220, 52, 0, y, () => {
-                    const result = session.equipItem(chosen.uid, this.itemUid);
-                    uiManager.toast(result.ok ? `已给${name}穿戴` : result.message);
-                    this.render();
-                }, Palette.accent, FontSize.H3);
-                this.skinNode(equip, 'btn-primary');
-                y -= 66;
             }
         }
         if (wearer) {

@@ -1160,6 +1160,129 @@ export function createSession(deps: SessionDeps): GameSession {
             next.heroes[heroUid].equipment[row.slot] = itemUid;
             return committed(next, next.heroes[heroUid]);
         },
+        /**
+         * 换装差值读模型（契约 session §11）：试穿/换人双方的四维差值、被顶掉的
+         * 装备、奇物技能变化。纯读不改状态。problem 存在时只有原因没有数值。
+         */
+        previewEquipDelta(itemUid, heroUid) {
+            const item = current.items[itemUid];
+            const hero = current.heroes[heroUid];
+            if (!item || !hero) return null;
+            const row = byId(config.equipment, item.blueprintId);
+            if (!row) return null;
+            const heroName = (h: { heroId: string }) =>
+                config.heroes.find((entry) => entry.id === h.heroId)?.name ?? '武将';
+            const skillName = (skillId: string) =>
+                config.skills.find((entry) => entry.id === skillId)?.name ?? skillId;
+            const squadUsageTexts = (uid: string): string[] => {
+                const texts: string[] = [];
+                for (const squad of current.squads) {
+                    const slotIndex = squad.slots.indexOf(uid);
+                    if (slotIndex >= 0) {
+                        texts.push(`${squad.name ?? squad.id}·${slotIndex < 3 ? '前' : '后'}${slotIndex % 3 + 1}`);
+                    }
+                }
+                return texts;
+            };
+            // 绑定校验：彩色专属只能给绑定的武将（与 equipItem 同口径）。
+            if (row.ownerHeroId && row.ownerHeroId !== hero.heroId) {
+                const ownerName = config.heroes.find((h) => h.id === row.ownerHeroId)?.name ?? '指定武将';
+                return {
+                    itemUid,
+                    heroUid,
+                    problem: `「${row.name}」是${ownerName}的专属装备，只能装备给${ownerName}`,
+                    target: {
+                        name: heroName(hero), squadUsage: squadUsageTexts(heroUid),
+                        before: { hp: 0, atk: 0, def: 0, spd: 0 },
+                        after: { hp: 0, atk: 0, def: 0, spd: 0 },
+                        delta: { hp: 0, atk: 0, def: 0, spd: 0 },
+                    },
+                };
+            }
+            const slot = row.slot;
+            const alreadyWearing = hero.equipment[slot] === itemUid;
+            const replacedUid = alreadyWearing ? undefined : hero.equipment[slot];
+            const replacedRow = replacedUid
+                ? byId(config.equipment, current.items[replacedUid]?.blueprintId ?? '') : undefined;
+            // 假想状态：原穿戴者卸下 + 目标穿上（同槽旧装备被顶掉）。
+            const displacedEntry = alreadyWearing
+                ? undefined
+                : Object.values(current.heroes).find((h) => Object.values(h.equipment).indexOf(itemUid) >= 0);
+            const targetBefore = heroStats(current, config, hero);
+            const targetAfterHero = { ...hero, equipment: { ...hero.equipment, [slot]: itemUid } };
+            const targetAfter = heroStats(current, config, targetAfterHero);
+            const view: import('./types').EquipDeltaPreview = {
+                itemUid,
+                heroUid,
+                target: {
+                    name: heroName(hero),
+                    squadUsage: squadUsageTexts(heroUid),
+                    before: targetBefore,
+                    after: targetAfter,
+                    delta: {
+                        hp: targetAfter.hp - targetBefore.hp,
+                        atk: targetAfter.atk - targetBefore.atk,
+                        def: targetAfter.def - targetBefore.def,
+                        spd: targetAfter.spd - targetBefore.spd,
+                    },
+                },
+            };
+            if (displacedEntry) {
+                const before = heroStats(current, config, displacedEntry);
+                const stripped: Record<string, string | undefined> = { ...displacedEntry.equipment };
+                for (const key of Object.keys(stripped)) {
+                    if (stripped[key] === itemUid) stripped[key] = undefined;
+                }
+                const after = heroStats(current, config, { ...displacedEntry, equipment: stripped });
+                view.displaced = {
+                    name: heroName(displacedEntry),
+                    before,
+                    after,
+                    delta: {
+                        hp: after.hp - before.hp,
+                        atk: after.atk - before.atk,
+                        def: after.def - before.def,
+                        spd: after.spd - before.spd,
+                    },
+                    ...(row.fixedSkillId ? { lostSkillName: skillName(row.fixedSkillId) } : {}),
+                };
+            }
+            if (replacedRow?.name) view.replacedItemName = replacedRow.name;
+            if (row.fixedSkillId) {
+                view.skillChange = {
+                    ...(replacedRow?.fixedSkillId ? { from: skillName(replacedRow.fixedSkillId) } : {}),
+                    to: skillName(row.fixedSkillId),
+                };
+            }
+            return view;
+        },
+        /**
+         * 原子换人（契约 session §11）：已穿戴装备换人是「卸下 + 穿上」两步，
+         * UI 分开调会在两步之间留下卸下状态。校验与 equipItem 同口径。
+         */
+        reassignItem(itemUid, toHeroUid) {
+            const item = current.items[itemUid];
+            const target = current.heroes[toHeroUid];
+            if (!item || !target) return fail('UNKNOWN_ID', '装备或英雄不存在');
+            const row = byId(config.equipment, item.blueprintId)!;
+            if (row.ownerHeroId && row.ownerHeroId !== target.heroId) {
+                const ownerName = config.heroes.find((h) => h.id === row.ownerHeroId)?.name ?? '指定武将';
+                return fail('INVALID_ARGUMENT', `「${row.name}」是${ownerName}的专属装备，只能装备给${ownerName}`);
+            }
+            const owner = Object.values(current.heroes).find((h) => Object.values(h.equipment).indexOf(itemUid) >= 0);
+            if (owner && owner.uid === toHeroUid) return ok(target);
+            const next = clone<GameState>(current);
+            if (owner) {
+                for (const key of ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'] as const) {
+                    if (next.heroes[owner.uid].equipment[key] === itemUid) delete next.heroes[owner.uid].equipment[key];
+                }
+            }
+            if (target.equipment[row.slot] && target.equipment[row.slot] !== itemUid) {
+                delete next.heroes[toHeroUid].equipment[row.slot];
+            }
+            next.heroes[toHeroUid].equipment[row.slot] = itemUid;
+            return committed(next, next.heroes[toHeroUid]);
+        },
         unequipItem(heroUid, slot) {
             if (!current.heroes[heroUid]) return fail('UNKNOWN_ID', '英雄不存在');
             if (['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'].indexOf(slot) < 0) {

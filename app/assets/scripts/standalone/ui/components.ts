@@ -360,6 +360,17 @@ export function resourceGap(
     labelLeft(parent, parts.join('　'), w - 60, 20, Palette.hpEnemy, x - w / 2 + 16, opts.y);
 }
 
+/** 编队占用的统一文案（契约 session §11）：详情页与转职页共用，别改出两份。 */
+export function squadUsageText(
+    squads: Array<{ id: string; name?: string }>,
+    usage: Array<{ squadId: string; slotIndex: number }>,
+): string {
+    return usage.map((u) => {
+        const squad = squads.find((s) => s.id === u.squadId);
+        return `${squad?.name ?? u.squadId}·${u.slotIndex < 3 ? '前' : '后'}${u.slotIndex % 3 + 1}`;
+    }).join('  ');
+}
+
 /**
  * 空态：没有内容时说清楚为什么空、下一步做什么。
  * 描金虚线框 + 引导语 + 可选行动按钮，替掉原来的一行居中灰字。

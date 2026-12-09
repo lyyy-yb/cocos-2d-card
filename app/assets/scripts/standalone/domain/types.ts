@@ -688,6 +688,10 @@ export interface GameSession {
     getHeroDetail(heroUid: string): HeroDetailView | null;
     setHeroAutoMode(heroUid: string, auto: boolean): Result<boolean>;
     equipItem(heroUid: string, itemUid: string): Result<HeroState>;
+    /** 换装差值读模型（契约 session §11）：双方四维差值、被顶装备、奇物技能变化。 */
+    previewEquipDelta(itemUid: string, heroUid: string): EquipDeltaPreview | null;
+    /** 原子换人（契约 session §11）：卸下+穿上一步完成，校验与 equipItem 同口径。 */
+    reassignItem(itemUid: string, toHeroUid: string): Result<HeroState>;
     unequipItem(heroUid: string, slot: EquipmentSlot): Result<HeroState>;
     startExpedition(mapId: string): Result<ExpeditionState>;
     advanceNode(): Result<NodeAdvance>;
@@ -797,6 +801,14 @@ export interface ProfessionStagePreview {
     reachable: boolean;
     /** 费用缺口：资源 id → 还差多少；essence 单独列。 */
     missing: Record<string, number>;
+    /** 缺料来源定位（契约 §11）：资源 id → 来源短语（庄园产线时速/探索来源）。 */
+    missingSources: Record<string, string>;
+    /**
+     * 进阶到该阶的四维绝对差值（契约 §11）。口径 = 假想英雄（该分支该阶）过
+     * heroStats 纯函数与当前实际相减；全零时省略字段。非当前分支同样计算，
+     * 供「换一条职业分支？」的并排比较。
+     */
+    statDelta?: { hp: number; atk: number; def: number; spd: number };
 }
 
 export interface ProfessionBranchPreview {
@@ -814,7 +826,15 @@ export interface ProfessionPreview {
     currentBranchId?: string;
     level: number;
     branches: ProfessionBranchPreview[];
-    respec: { cost: { silver?: number; essence?: number }; available: boolean; reason?: string };
+    respec: {
+        cost: { silver?: number; essence?: number };
+        available: boolean;
+        reason?: string;
+        /** 重修差值（契约 §11）：按「假设已重修到目标分支一阶」算，常为负，如实显示。 */
+        delta?: { hp: number; atk: number; def: number; spd: number };
+        /** 比较对象分支名。 */
+        targetBranchName?: string;
+    };
 }
 
 export interface HeroDetailView {
@@ -836,6 +856,35 @@ export interface HeroDetailView {
     autoMode: boolean;
     /** 所属编队与站位（若有）。 */
     squadUsage: Array<{ squadId: string; slotIndex: number }>;
+}
+
+/**
+ * 换装差值读模型（契约 §11）。problem 存在时无数值，UI 只显示原因。
+ */
+export interface EquipDeltaPreview {
+    itemUid: string;
+    heroUid: string;
+    /** 不可试穿的原因（绑定不匹配等）。存在时无数值。 */
+    problem?: string;
+    target: {
+        name: string;
+        squadUsage: string[];
+        before: { hp: number; atk: number; def: number; spd: number };
+        after: { hp: number; atk: number; def: number; spd: number };
+        delta: { hp: number; atk: number; def: number; spd: number };
+    };
+    /** 装备当前在别人身上时：那人会被卸下，差值如实列出。 */
+    displaced?: {
+        name: string;
+        before: { hp: number; atk: number; def: number; spd: number };
+        after: { hp: number; atk: number; def: number; spd: number };
+        delta: { hp: number; atk: number; def: number; spd: number };
+        lostSkillName?: string;
+    };
+    /** 目标同槽位被顶掉的装备名。 */
+    replacedItemName?: string;
+    /** 奇物固定效果技能名变化（trinket 槽）。 */
+    skillChange?: { from?: string; to: string };
 }
 
 export interface SessionDeps {

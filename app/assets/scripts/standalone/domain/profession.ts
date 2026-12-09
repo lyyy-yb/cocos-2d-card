@@ -11,6 +11,8 @@
  */
 import type { DomainConfig, DomainProfession, DomainProfessionStage, ResourceBag } from './config';
 import type { GameState, HeroState, ProfessionBranchPreview, ProfessionPreview, ProfessionStagePreview } from './types';
+import { heroStats } from './state';
+import { resourceSourceHints } from './resource-sources';
 
 /** 转职费用：资源部分与精髓分开，精髓走钱包余额。 */
 export interface ProfessionCostView {
@@ -123,6 +125,17 @@ export function buildProfessionPreview(
             }
             if (cost.essence > 0 && state.essence < cost.essence) missing.essence = cost.essence - state.essence;
             const reachable = stageReachable(hero, branch, stage);
+            // 契约 §11：假想英雄（该分支该阶）过 heroStats 与当前实际相减。
+            // 同一分支已完成阶段结果为全零，省略字段；非当前分支同样计算。
+            const hypothetical = heroStats(state, config, { ...hero, branchId: branch.id, professionRank: stage.rank });
+            const current = heroStats(state, config, hero);
+            const delta = {
+                hp: hypothetical.hp - current.hp,
+                atk: hypothetical.atk - current.atk,
+                def: hypothetical.def - current.def,
+                spd: hypothetical.spd - current.spd,
+            };
+            const allZero = delta.hp === 0 && delta.atk === 0 && delta.def === 0 && delta.spd === 0;
             return {
                 rank: stage.rank,
                 level: stage.level,
@@ -133,6 +146,8 @@ export function buildProfessionPreview(
                 statBonus: stage.statBonus,
                 reachable,
                 missing,
+                missingSources: resourceSourceHints(state, config, Object.keys(missing)),
+                ...(allZero ? {} : { statDelta: delta }),
             };
         }),
     }));
@@ -144,6 +159,19 @@ export function buildProfessionPreview(
         available: rank >= 1 && !busy,
         reason: rank < 1 ? '达到 30 级并选定分支后才能重修' : busy ? '远征或战斗进行中，不能重修' : undefined,
     };
+    // 契约 §11：重修回到一阶，差值按「假设已重修到目标分支一阶」算，常为负，如实显示。
+    const otherBranch = branches.find((b) => b.id !== hero.branchId);
+    if (otherBranch && rank >= 1) {
+        const after = heroStats(state, config, { ...hero, branchId: otherBranch.id, professionRank: 1 });
+        const before = heroStats(state, config, hero);
+        respec.delta = {
+            hp: after.hp - before.hp,
+            atk: after.atk - before.atk,
+            def: after.def - before.def,
+            spd: after.spd - before.spd,
+        };
+        respec.targetBranchName = otherBranch.name;
+    }
     return {
         heroUid: hero.uid,
         professionId,

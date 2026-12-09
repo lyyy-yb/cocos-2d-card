@@ -1,6 +1,7 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { squadUsageText } from './components';
 import type { ProfessionPageParams } from '../contract/routes';
 
 /**
@@ -37,6 +38,8 @@ export class ProfessionView extends SgPage {
         const rankText = ['初始职业', '一转（30 级）', '二转（60 级）', '三转（90 级）'][preview.currentRank];
         const branchName = preview.branches.find((b) => b.id === preview.currentBranchId)?.name ?? '未选分支';
         labelLeft(content, `当前：${rankText} · ${branchName}`, 640, 23, Palette.dim, -320, y - 44);
+        const detailUsage = detail ? squadUsageText(session.state.squads, detail.squadUsage) : '';
+        if (detailUsage) labelLeft(content, `编队占用：${detailUsage}`, 640, 21, Palette.dim, -320, y - 68);
         y -= 190;
 
         if (this.notice) {
@@ -65,6 +68,19 @@ export class ProfessionView extends SgPage {
                     ? `　还缺 ${Object.keys(stage.missing).map((k) => `${k} ${stage.missing[k]}`).join('、')}`
                     : '';
                 labelLeft(content, `${cost}${gap}`, 490, 20, gap ? Palette.dim : Palette.text, -320, y - 36);
+                // 契约 §11：进阶差值与缺料来源。已完成阶的差值是「退回此阶」的负值，
+                // 界面不显示（领域层统一口径给出，UI 只画未完成阶的前瞻）。
+                if (stage.statDelta && !done) {
+                    const d = stage.statDelta;
+                    const signed = (v: number) => v > 0 ? `+${v}` : String(v);
+                    labelLeft(content, `若至此阶：生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
+                        490, 19, Palette.heal, -320, y - 58);
+                }
+                if (Object.keys(stage.missingSources).length > 0) {
+                    const parts = Object.entries(stage.missingSources)
+                        .map(([k, v]) => `${k}：${v}`).join('；');
+                    labelLeft(content, `来源：${parts}`, 490, 19, Palette.dim, -320, stage.statDelta ? y - 80 : y - 58);
+                }
                 label(content, state, 21, color, 250, y + 34);
 
                 // 行动按钮：只有「当前分支的下一阶」能点，避免玩家在别处误触。
@@ -87,9 +103,15 @@ export class ProfessionView extends SgPage {
         const respec = preview.respec;
         labelLeft(content, '职业重修', 640, 26, Palette.gold, -320, y);
         y -= 46;
-        rect(content, 690, 76, Palette.panel, 0, y);
+        rect(content, 690, 96, Palette.panel, 0, y);
         const respecCost = `银两 ${respec.cost.silver ?? 0}`;
-        labelLeft(content, respec.available ? `${respecCost} · 可重修` : `${respecCost} · ${respec.reason ?? '不可重修'}`, 490, 22, respec.available ? Palette.text : Palette.dim, -320, y);
+        labelLeft(content, respec.available ? `${respecCost} · 可重修` : `${respecCost} · ${respec.reason ?? '不可重修'}`, 490, 22, respec.available ? Palette.text : Palette.dim, -320, y + 16);
+        if (respec.delta && respec.targetBranchName) {
+            const d = respec.delta;
+            const signed = (v: number) => v > 0 ? `+${v}` : String(v);
+            labelLeft(content, `改为${respec.targetBranchName}（回到一阶）：生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
+                640, 19, Palette.dim, -320, y - 12);
+        }
         if (respec.available) {
             const other = preview.branches.find((b) => b.id !== preview.currentBranchId);
             if (other) {
@@ -103,7 +125,16 @@ export class ProfessionView extends SgPage {
         }
         y -= 110;
 
-        const back = button(content, '返回', 220, 56, 0, y, () => this.params.nav.back(), Palette.panelLight, 24);
-        this.skinNode(back, 'btn-normal');
+        // 契约 §11：缺料定位到产出。任一阶有缺口就给庄园入口,玩家自己决定去不去补。
+        const hasGap = preview.branches.some((b) => b.stages.some((s) => Object.keys(s.missing).length > 0));
+        if (hasGap) {
+            const manorBtn = button(content, '去庄园', 180, 52, -150, y, () => this.params.nav.openManor(), Palette.panelLight, 22);
+            this.skinNode(manorBtn, 'btn-normal');
+            const back = button(content, '返回', 180, 52, 150, y, () => this.params.nav.back(), Palette.panelLight, 22);
+            this.skinNode(back, 'btn-normal');
+        } else {
+            const back = button(content, '返回', 220, 56, 0, y, () => this.params.nav.back(), Palette.panelLight, 24);
+            this.skinNode(back, 'btn-normal');
+        }
     }
 }
