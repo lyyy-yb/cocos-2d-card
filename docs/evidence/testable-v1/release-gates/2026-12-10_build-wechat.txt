@@ -1,0 +1,65 @@
+# 2026-12-10 微信构建日志（wechatgame）
+
+> 命令：cd app && npm run build:wechat && npm run check:size && npm run check:release
+> 说明：构建 exit=36；体积与禁止项扫描全过。以下为关键输出节选。
+
+[build] Creator: C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe
+[build] project: E:/youxiworkspace/game-sg/app
+[build] params : configPath=E:/youxiworkspace/game-sg/app/build/wechatgame.build-config.json
+已同步 14 个小配置文件到 E:\youxiworkspace\game-sg\app\assets\resources\config\sgcity，towerFloor.json 到 config 分包
+
+init **** success
+Arguments:
+  C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe: true
+  project: E:/youxiworkspace/game-sg/app
+  build: configPath=E:/youxiworkspace/game-sg/app/build/wechatgame.build-config.json
+  dev: false
+  home: C:\Users\叶\.CocosCreator
+ 
+[Package] metrics@1.0.0 enable
+[Package] menu@1.0.0 enable
+[Package] profile@1.0.0 enable
+[Package] project@1.0.6 enable
+[Package] messages@1.0.0 enable
+[Package] utils@1.0.0 enable
+[Package] program@1.0.4 enable
+[Package] tester@1.0.0 enable
+[Package] information@1.0.1 enable
+[Package] preferences@1.0.0 enable
+[EditorQuickCompiler]Version information looks good.
+Note, quick compiler does not get launched.
+engine:compile-builtin-engine-success (113ms)
+Load engine in C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine
+Register native engine in C:\ProgramData\cocos\editors\Creator\3.8.8\resources\resources\3d\engine\native
+[Package] engine@1.0.12 enable
+[Package] programming@1.0.0 enable
+[Package] window@1.0.0 enable
+Request namespace: device-list
+[Package] device@1.0.1 enable
+[Package] ui-kit@1.0.1 enable
+[Package] asset-db@1.0.0 enable
+[Package] scene@1.0.3 enable
+[Package] server@1.0.0 enable
+[Package] preview@1.0.1 enable
+Preview import map: {
+  "imports": {
+    "cc": "cce:/internal/x/cc",
+    "cc/env": "cc/editor/populate-internal-constants",
+    "cce.env": "cc/editor/populate-internal-constants",
+    "cc/userland/macro": "./userland/macro"
+  }
+}
+[Package] animator@1.0.0 enable
+[Build] internalRegister pkg(scene) in android platform success!
+[Package] builder@1.3.9 enable
+[Build] internalRegister pkg(scene) in google-play platform success!
+[Build] internalRegister pkg(scene) in ohos platform success!
+[Build] internalRegister pkg(scene) in harmonyos-next platform success!
+[Build] internalRegister pkg(scene) in huawei-agc platform success!
+[Build] internalRegister pkg(scene) in ios platform success!
+[Build] internalRegister pkg(scene) in windows platform success!
+[Build] internalRegister pkg(scene) in mac platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(scene) in openpaas platform success!
+[Build] internalRegister pkg(scene) in gi-bytedance platform success!
+[Build] internalRegister pkg(scene) in gi-yalla platform success!

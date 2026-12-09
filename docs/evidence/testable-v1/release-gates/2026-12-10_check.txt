@@ -1,0 +1,61 @@
+# 2026-12-10 门禁日志（八图机制收尾后的基线）
+
+> 命令：cd app && npm run check（六道静态门禁 + Vitest）
+> 内容：本批补齐南中倒下联动（battle §21）、洛阳阶段压制（grid §18）、
+>       五丈原星象三段与阶段演出（battle §22）、伏兵预警（grid §19），
+>       机制对照证据扩到四组；本日志是这批之后的全量门禁基线。
+
+--- exit code: 0 ---
+
+> check
+> npm run check:parse && npm run check:deps && npm run check:types && npm run check:ui-types && npm run check:ui-copy && npm run check:ui-layout && npm run test
+
+
+> check:parse
+> node tools/check-ts-parse.cjs
+
+[check-ts-parse] 85 个文件，0 条解析诊断
+
+> check:deps
+> node tools/check-standalone-deps.cjs
+
+依赖方向门禁通过：85 个文件，0 违规
+
+> check:types
+> node tools/check-standalone-types.cjs
+
+类型门禁通过（standalone/contract|domain|save|data：tsc --noEmit 0 错）
+
+> check:ui-types
+> node tools/check-ui-types.cjs
+
+类型门禁通过（客户端 UI 层：assets/scripts/ui|standalone/ui|core|reddot）
+
+> check:ui-copy
+> node tools/check-ui-copy.cjs
+
+文案门禁通过（UI 层无内部键直出）
+
+> check:ui-layout
+> node tools/check-ui-layout.cjs
+
+布局门禁通过（触控目标/字号/固定位置静态检查；0 处显式豁免）
+
+> test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 E:/youxiworkspace/game-sg/app
+
+
+ Test Files  70 passed (70)
+      Tests  494 passed (494)
+   Start at  22:59:35
+   Duration  10.99s (import 49%, tests 38%, transform 12%, worker 1%)
+
+    Isolate  70 workers spawned · ~295ms startup each (spawn + environment, per file)
+             at least ~1.08s faster with isolate: false — reuses workers across files instead of one per file
+

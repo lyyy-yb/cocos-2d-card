@@ -85,21 +85,35 @@ function tigerContrast() {
 
 /** 赤壁：同一支招募队、同一个种子，只改 flags；装配交给真实的 buildNodeBattle。 */
 function chibiInit(flags: string[]): BattleInit {
+    return bossInitAt('map-03', flags);
+}
+
+/** 通用 Boss 对照装配：招募队推进到指定图的 Boss 格，只改 flags 与种子。 */
+function bossInitAt(mapId: string, flags: string[]): BattleInit {
     const world = newWorld({ unlockAllMaps: true });
     // bossBattleInit 负责把队伍换成已招募的推荐等级阵容并推进到 Boss 格。
-    bossBattleInit('map-03', world, 'recruited');
+    bossBattleInit(mapId, world, 'recruited');
+    const map = config.maps.find((m) => m.id === mapId)!;
+    const bossCell = map.grid!.cells.find((c) => c.type === 'boss')!;
+    const bossNode = map.nodes.find((n) => n.kind === 'boss')!;
     const envelope = read(world);
     const expedition = envelope.state.expedition;
     expedition.seed = SEED;
     expedition.flags = flags;
-    expedition.pos = { x: 8, y: 1 };
-    expedition.visible = ['8,1', '8,0'];
-    expedition.pendingNodeId = 'n07';
-    expedition.pendingSettlementKey = 'battle:contrast:n07:1';
-    expedition.pendingGridCell = '8,0';
+    expedition.pos = { x: bossCell.x, y: bossCell.y + 1 };
+    expedition.visible = [`${bossCell.x},${bossCell.y + 1}`, `${bossCell.x},${bossCell.y}`];
+    expedition.pendingNodeId = bossNode.id;
+    expedition.pendingSettlementKey = `battle:contrast:${mapId}:1`;
+    expedition.pendingGridCell = `${bossCell.x},${bossCell.y}`;
     expedition.attempt = 1;
     write(world, envelope);
     return world.session.nodeBattle()!;
+}
+
+function bossPhaseTable(init: BattleInit, bossName: string) {
+    const boss = init.enemies.find((e) => e.name === bossName)!;
+    const basic = boss.skills.find((s) => s.phaseTable)!;
+    return basic.phaseTable!.map((e) => ({ index: e.index, hpPermille: e.hpPermille, label: e.label ?? null }));
 }
 
 function battleRecord(init: BattleInit) {
@@ -123,15 +137,35 @@ describe('机制样板的真实引擎对照记录', () => {
         const tigerBoss = battleRecord(bossBattleInit('map-02', newWorld({ unlockAllMaps: true }), 'recruited'));
         const unprepared = battleRecord(chibiInit([]));
         const prepared = battleRecord(chibiInit(['wind-east', 'fire-ship-1', 'fire-ship-2']));
+        // 南中：药泉削弱双首领攻击；同一份记录里能看到装配差异与战斗校验和差异。
+        const nanzhongPlain = bossInitAt('map-07', []);
+        const nanzhongReady = bossInitAt('map-07', ['nanzhong-spring-west', 'nanzhong-spring-east']);
+        const nanzhongPlainRecord = battleRecord(nanzhongPlain);
+        const nanzhongReadyRecord = battleRecord(nanzhongReady);
+        // 洛阳：水渠压低火势阶段（阶段表阈值下移）+ 攻击削弱。
+        const luoyangPlain = bossInitAt('map-04', []);
+        const luoyangReady = bossInitAt('map-04', ['luoyang-canal-north', 'luoyang-canal-south']);
+        const luoyangPlainRecord = battleRecord(luoyangPlain);
+        const luoyangReadyRecord = battleRecord(luoyangReady);
         const payload = {
             generatedAt: new Date().toISOString(),
             seed: SEED,
             environment: '真实配置表 + 真实领域会话 + 真实战斗引擎；同阵容、同种子，只改战前选择',
             tiger: { ...tiger, boss: tigerBoss },
             chibi: { unprepared, prepared },
+            nanzhong: {
+                unprepared: { ...nanzhongPlainRecord, bossAtk: nanzhongPlain.enemies.map((e) => ({ name: e.name, atk: e.stats.atk })) },
+                prepared: { ...nanzhongReadyRecord, bossAtk: nanzhongReady.enemies.map((e) => ({ name: e.name, atk: e.stats.atk })) },
+            },
+            luoyang: {
+                unprepared: { ...luoyangPlainRecord, bossAtk: luoyangPlain.enemies.map((e) => ({ name: e.name, atk: e.stats.atk })), phaseTable: bossPhaseTable(luoyangPlain, '董卓') },
+                prepared: { ...luoyangReadyRecord, bossAtk: luoyangReady.enemies.map((e) => ({ name: e.name, atk: e.stats.atk })), phaseTable: bossPhaseTable(luoyangReady, '董卓') },
+            },
             interpretation: {
                 tiger: '同一起点：有令走正门、无令寻路避开正门并在途中事件/战斗停下；Boss 战装配不随路线改变，故两组共用一份战斗记录',
                 chibi: '同阵容同种子：不准备战败、东风加清两船获胜；敌方火船从 2 艘降到 0，周瑜焚舟/预警技能被替换',
+                nanzhong: '同阵容同种子：两泉全开时孟获/祝融攻击各降 40，战斗校验和改变（契约 battle §21 的倒下联动两局都在场）',
+                luoyang: '同阵容同种子：两渠全通时董卓攻击 -24，阶段表 600/300 → 400/100（变阵与终段更晚到来）',
             },
         };
         mkdirSync(dirname(OUT_PATH), { recursive: true });
@@ -148,5 +182,13 @@ describe('机制样板的真实引擎对照记录', () => {
         expect(unprepared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(2);
         expect(prepared.enemies.filter((e) => e.name === '火油舟师')).toHaveLength(0);
         expect(prepared.checksum).not.toBe(unprepared.checksum);
+        // 南中：装配层攻击削弱真实生效，战斗轨迹真的不同
+        expect(nanzhongReady.enemies.find((e) => e.name === '孟获')!.stats.atk)
+            .toBe(nanzhongPlain.enemies.find((e) => e.name === '孟获')!.stats.atk - 40);
+        expect(nanzhongReadyRecord.checksum).not.toBe(nanzhongPlainRecord.checksum);
+        // 洛阳：阶段表阈值真的下移、校验和改变
+        expect(bossPhaseTable(luoyangReady, '董卓').find((e) => e.index === 2)?.hpPermille)
+            .toBe((bossPhaseTable(luoyangPlain, '董卓').find((e) => e.index === 2)?.hpPermille ?? 0) - 200);
+        expect(luoyangReadyRecord.checksum).not.toBe(luoyangPlainRecord.checksum);
     });
 });

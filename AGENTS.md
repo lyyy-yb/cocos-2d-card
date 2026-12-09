@@ -9,14 +9,14 @@
 工程在 `app/`，仓库根只有配置与工具。
 
 - Install deps: `cd app && npm ci`
-- Test: `cd app && npm run test`（Vitest，62 个 `*.test.ts` / 447 用例，全绿，没有预期失败项）
+- Test: `cd app && npm run test`（Vitest，70 个 `*.test.ts` / 494 用例，全绿，没有预期失败项）
 - 素材清点: `cd app && npm run check:role-assets`（武将素材映射清单，门禁 + 生成 `doc/assets/role-asset-inventory.md`）
 - Gate: `cd app && npm run check`（提交前必跑，全绿才算完成）
 - Build: `cd app && npm run build:wechat` / `build:web` / `build:android`
 - 包体与发布门禁: `cd app && npm run check:size` / `check:release`（需先出包）
 - 配置同步: `cd app && npm run sync-config`（源 `shared-config/sgcity/` → `app/assets/resources/config/sgcity/`；`towerFloor.json` 体积大，单独进 `app/assets/bundles/config/sgcity/`。客户端这份是构建产物、不进 git，每次构建前同步，手改会被覆盖）
 
-`npm run check` 依次跑：语法 → 依赖方向 → 类型 → UI 类型 → 文案 → 布局 → 单测。前六项是脚本门禁，最后一项是 Vitest；2026-12-08 实测六门禁全绿，单测 62 文件 / 447 用例全绿（日志见 `docs/evidence/testable-v1/release-gates/2026-12-08_check.txt`）。
+`npm run check` 依次跑：语法 → 依赖方向 → 类型 → UI 类型 → 文案 → 布局 → 单测。前六项是脚本门禁，最后一项是 Vitest；2026-12-10 实测六门禁全绿，单测 70 文件 / 494 用例全绿（日志见 `docs/evidence/testable-v1/release-gates/2026-12-10_check.txt`）。
 
 F04 口径（2026-12-07 拍板）= 首关教学战「不打断就过不了」：map-01 的张角在**首通前**一律用教学数值（hp 10000 / atk 64），蓄力技「太平道·呼风」额外加有效 `flat 130`，**且只对队伍里有打断源的队伍生效**——教学压力只加在玩家有对策的地方，没有打断源的队伍不吃这一击（否则会被惩罚成死墙，实测最弱队 Lv1 在 flat 80 以上就 0/20）。实测：首发五人在推荐等级（Lv1–Lv2）不打断 0/20 胜、打断 20/20 胜；没有打断源的队伍与零进度最弱队均 20/20。原先挂着的 `it.fails` 哨兵已转正为普通断言。口径与实测见 `docs/2026-12-07-F04-首关打断口径定案-plan.md` 与 `docs/2026-12-07-首图boss教学范围与死墙修复-plan.md`，测量结果落在 `docs/evidence/testable-v1/first-battle-measurement.json`。
 
