@@ -1,0 +1,17 @@
+# 2026-12-09 微信构建日志（wechatgame）
+
+> 命令：cd app && npm run build:wechat（Cocos Creator 3.8.8，路径 C:\ProgramData\cocos\editors\Creator\3.8.8）
+> 提交：a5e0304
+> 说明：以下为构建关键输出节选。Creator 的退出码契约见 app/tools/creator-build.cjs：
+>       36 成功 / 32 参数不合法 / 34 构建出错；且 36 只说明构建流程走完，
+>       构建后另跑 check-sgcity-build.cjs 核对产物完整性，不通过按失败退出。
+
+--- 构建与产物核对 ---
+
+  [build] 构建完成 exit=36，用时 34s，产物在 app/build/wechatgame
+  [产物][OK] wechatgame：15 张配置表齐全且导入文件在、启动场景在 main、分包登记一致、AppID 合法
+
+--- 备注 ---
+
+- 同日门禁见 2026-12-09_check.txt，体积见 2026-12-09_size.txt，发布扫描见 2026-12-09_release.txt。
+- 真机回归清单 33 项仍未执行；本包只完成构建与静态门禁，不代表真机通过。

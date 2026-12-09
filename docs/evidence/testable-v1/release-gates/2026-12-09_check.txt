@@ -1,0 +1,18 @@
+# 2026-12-09 门禁日志（六图机制与奇物固定效果落地后的基线）
+
+> 命令：cd app && npm run check（六道静态门禁 + Vitest）
+> 提交：a5e0304
+> 内容：本批补齐六图机关规则、八图首领差异化与 13 款奇物固定效果；
+>       本日志是这批之后的全量门禁基线。
+
+--- exit code: 0 ---
+
+  [check-ts-parse] 85 个文件，0 条解析诊断
+  依赖方向门禁通过：85 个文件，0 违规
+  类型门禁通过（standalone/contract|domain|save|data：tsc --noEmit 0 错）
+  类型门禁通过（客户端 UI 层：assets/scripts/ui|standalone/ui|core|reddot）
+  文案门禁通过（UI 层无内部键直出）
+  布局门禁通过（触控目标/字号/固定位置静态检查；0 处显式豁免）
+
+  Test Files  67 passed (67)
+       Tests  477 passed (477)

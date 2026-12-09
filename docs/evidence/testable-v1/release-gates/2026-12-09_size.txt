@@ -1,0 +1,18 @@
+> check:size
+> node ../tools/asset-pipeline/check-sgcity-size.cjs build/wechatgame
+
+[体积][产物口径] 分包布局：主包 2.16MB（平台上限 4.00MB）；启动包 2.76MB / 预算 3.00MB；整包 14.51MB / 预算 20.00MB
+  audio            754.5KB    25 个文件
+  common             1.1KB     3 个文件
+  config            2.35MB    33 个文件
+  internal         163.7KB    16 个文件 启动必需
+  main             454.5KB    5 个文件 启动必需
+  preload             1.1KB     3 个文件
+  role              1.62MB   320 个文件
+  skill              4.2KB     8 个文件
+  spine-demo        4.50MB   216 个文件
+  stage              1.1KB     3 个文件
+  ui                2.52MB    68 个文件
+[体积][OK] 全部在预算内
+
+> 提交：a5e0304 · 同日构建见 2026-12-09_build-wechat.txt
