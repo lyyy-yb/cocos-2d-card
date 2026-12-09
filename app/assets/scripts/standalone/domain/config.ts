@@ -224,6 +224,14 @@ export interface DomainEquipment {
     unlockCondition?: { professionRank?: number; workshopLevel?: number; signatureUnlockId?: string };
     /** 固定特性/说明文案（彩色专属的绑定武将与特性类型写在这里）。 */
     description?: string;
+    /**
+     * v5：奇物的固定效果技能 id。奇物无品质、不可打造强化分解，但有一款专属的
+     * 固定效果（产品基线 §4.7 E：兵书、医书、宝玉、印玺方向）。
+     * 穿戴该奇物的武将把此技能挂进战斗技能表，团队类效果用 allAllies 目标。
+     */
+    fixedSkillId?: string;
+    /** v5：奇物固定效果的一句话说明，装备详情页展示用；数值在 skill.json。 */
+    fixedEffectDesc?: string;
     /** v4：固定解锁条件 id；留空表示普通打造即可。 */
     unlockId?: string;
     /** M4：奇物无品质（0）、不可打造/强化/分解，全档唯一。 */

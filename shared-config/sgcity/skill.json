@@ -4241,5 +4241,172 @@
         "target": "allAllies"
       }
     ]
+  },
+  {
+    "id": "skill-uq-24strategems",
+    "name": "八阵攻势",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "atk",
+        "value": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-army-token",
+    "name": "调遣守军",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "shield",
+        "power": 120,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-dunjia-book",
+    "name": "遁甲星位",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "energyRefund",
+        "value": 150,
+        "target": "self"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-imperial-seal",
+    "name": "王朝气运",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "buff",
+        "stat": "def",
+        "value": 100,
+        "durationTicks": 240,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-liutao",
+    "name": "至典灼心",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "dot",
+        "power": 220,
+        "durationTicks": 180,
+        "intervalTicks": 30,
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-mengde-book",
+    "name": "谋略破军",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "defDown",
+        "value": 80,
+        "durationTicks": 180,
+        "stack": "stack",
+        "target": "currentTarget"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-qingnang-book",
+    "name": "青囊济世",
+    "manual": true,
+    "energyCost": 480,
+    "cooldownTicks": 420,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "heal",
+        "power": 620,
+        "target": "allAllies"
+      },
+      {
+        "type": "hot",
+        "power": 160,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-sunzi-art",
+    "name": "孙子破盾",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "reflect",
+        "value": 60,
+        "durationTicks": 180,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-taiping-dao",
+    "name": "清领道开",
+    "manual": true,
+    "energyCost": 380,
+    "cooldownTicks": 360,
+    "target": "allAllies",
+    "effects": [
+      {
+        "type": "dispel",
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-uq-taiping-scroll",
+    "name": "太平破雷",
+    "manual": true,
+    "energyCost": 240,
+    "cooldownTicks": 300,
+    "target": "currentTarget",
+    "effects": [
+      {
+        "type": "delayDamage",
+        "power": 200,
+        "delayTicks": 30,
+        "vsChargingBonus": 200,
+        "target": "currentTarget"
+      }
+    ]
   }
 ]

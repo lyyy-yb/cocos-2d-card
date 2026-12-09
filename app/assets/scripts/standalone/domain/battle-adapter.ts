@@ -168,6 +168,28 @@ const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | '
     'map-07': { prefix: 'nanzhong-spring-', stat: 'atk', reduction: 20 },
 };
 
+/**
+ * 收集该武将穿戴中的奇物所带的固定效果技能。
+ *
+ * <p>奇物无品质、不可打造强化分解，但按产品基线 §4.7 E 有一款固定效果（兵书、医书、
+ * 宝玉、印玺方向）。效果走 skill.json 的技能条目，装配层只按 id 取，不写死系数。
+ *
+ * <p>同一槽位只能穿一件，所以一个武将最多带一款奇物效果；重复穿戴同款奇物也不会
+ * 产生第二份（奇物本身唯一，grantUnique 保证只入账一次）。
+ */
+function uniqueFixedSkills(state: GameState, config: DomainConfig, hero: HeroState): BattleSkillSpec[] {
+    const out: BattleSkillSpec[] = [];
+    for (const itemUid of Object.values(hero.equipment)) {
+        if (!itemUid) continue;
+        const item = state.items[itemUid];
+        if (!item) continue;
+        const row = config.equipment.find((e) => e.id === item.blueprintId);
+        if (!row?.fixedSkillId) continue;
+        out.push(skill(config, row.fixedSkillId));
+    }
+    return out;
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     if (state.tower.pendingSettlementKey) {
         return buildTowerBattle(state, config);
@@ -215,11 +237,15 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             art: row.artId,
             stats: heroStats(state, config, hero),
             // 职业技能：普攻带上 60 级分支被动，技能列表带上 30/90 级分支主动技。
+            // 奇物固定效果：穿戴中的奇物带一款专属技能（产品基线 §4.7 E）。
+            // 团队类效果用 allAllies 目标，所以必须作为独立技能挂进技能表，
+            // 不能拼在单体普攻的效果里。
             ...(() => {
                 const prof = professionSkills(config, hero);
                 const basic = skill(config, row.basicSkillId);
                 if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
-                return { skills: [basic, ...(manual ? [manual] : []), ...prof.active] };
+                const fixed = uniqueFixedSkills(state, config, hero);
+                return { skills: [basic, ...(manual ? [manual] : []), ...prof.active, ...fixed] };
             })(),
             // 单位级能量参数（sg2a-3）：表里配了才传，缺省时引擎行为不变
             ...(startEnergy !== undefined ? { startEnergy } : {}),

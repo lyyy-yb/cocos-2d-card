@@ -2319,7 +2319,9 @@ export function createSession(deps: SessionDeps): GameSession {
                     `4 件：${row.setId} 四件套：核心机制强化（当前 ${setPieces}/4）`,
                 ] : [],
                 enhanceBonusPercent: item.enhanceLevel * 5,
-                fixedEffect: row.unique ? '唯一奇物：不可锻造、强化与分解，固定来源获得。' : `强化 +${item.enhanceLevel}：只提高基础属性，不掉级不损毁。`,
+                fixedEffect: row.unique
+                    ? (row.fixedEffectDesc ?? '唯一奇物：不可锻造、强化与分解，固定来源获得。')
+                    : `强化 +${item.enhanceLevel}：只提高基础属性，不掉级不损毁。`,
                 wearer: wearer ? config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
                 wearerUid: wearer?.uid,
                 squadUsage,

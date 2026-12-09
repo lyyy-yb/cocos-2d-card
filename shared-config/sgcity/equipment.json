@@ -5735,7 +5735,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-24strategems",
-    "description": "孔明所遗，八阵图的总纲。"
+    "description": "孔明所遗，八阵图的总纲。",
+    "fixedSkillId": "skill-uq-24strategems",
+    "fixedEffectDesc": "八阵攻势：普攻为全队叠加攻击增益，持续 180 tick。"
   },
   {
     "id": "uq-army-token",
@@ -5754,7 +5756,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-army-token",
-    "description": "虎牢关令，可调遣关口守军。"
+    "description": "虎牢关令，可调遣关口守军。",
+    "fixedSkillId": "skill-uq-army-token",
+    "fixedEffectDesc": "调遣守军：手动技为全队附加护盾，持续 180 tick。"
   },
   {
     "id": "uq-dunjia-book",
@@ -5773,7 +5777,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-dunjia-book",
-    "description": "奇门遁甲之书，记载星位与传送规律。"
+    "description": "奇门遁甲之书，记载星位与传送规律。",
+    "fixedSkillId": "skill-uq-dunjia-book",
+    "fixedEffectDesc": "遁甲星位：手动技返还自身能量，加快蓄力与打断节奏。"
   },
   {
     "id": "uq-imperial-seal",
@@ -5792,7 +5798,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-imperial-seal",
-    "description": "洛阳密室所藏，王朝气运的象征。"
+    "description": "洛阳密室所藏，王朝气运的象征。",
+    "fixedSkillId": "skill-uq-imperial-seal",
+    "fixedEffectDesc": "王朝气运：手动技为全队叠加防御增益，持续 240 tick。"
   },
   {
     "id": "uq-liutao",
@@ -5811,7 +5819,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-liutao",
-    "description": "五丈原星台终局所藏的兵家至典。"
+    "description": "五丈原星台终局所藏的兵家至典。",
+    "fixedSkillId": "skill-uq-liutao",
+    "fixedEffectDesc": "至典灼心：手动技对目标施加持续伤害，伤害随施法者攻击快照。"
   },
   {
     "id": "uq-march-bag",
@@ -5819,9 +5829,9 @@
     "slot": "trinket",
     "quality": 0,
     "stats": {
-      "hp": 0,
+      "hp": 180,
       "atk": 0,
-      "def": 0,
+      "def": 10,
       "spd": 0
     },
     "sourceMapId": "map-01",
@@ -5830,7 +5840,8 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-march-bag",
-    "description": "行军粮袋，远征时携带的粮草不易洒失。"
+    "description": "行军粮袋，远征时携带的粮草不易洒失。",
+    "fixedEffectDesc": "行军囊：提高生命与防御；远征时携带的粮草不易洒失。"
   },
   {
     "id": "uq-mengde-book",
@@ -5849,7 +5860,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-mengde-book",
-    "description": "曹操亲撰兵书，增益全军谋略。"
+    "description": "曹操亲撰兵书，增益全军谋略。",
+    "fixedSkillId": "skill-uq-mengde-book",
+    "fixedEffectDesc": "谋略破军：手动技降低目标防御，可叠加。"
   },
   {
     "id": "uq-qingnang-book",
@@ -5868,7 +5881,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-qingnang-book",
-    "description": "医者秘卷，扎营休整额外恢复一层重伤。"
+    "description": "医者秘卷，扎营休整额外恢复一层重伤。",
+    "fixedSkillId": "skill-uq-qingnang-book",
+    "fixedEffectDesc": "青囊济世：手动技为全队治疗并附加持续恢复。"
   },
   {
     "id": "uq-sunzi-art",
@@ -5887,7 +5902,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-sunzi-art",
-    "description": "粮道全探索所得，削弱敌方援军护盾。"
+    "description": "粮道全探索所得，削弱敌方援军护盾。",
+    "fixedSkillId": "skill-uq-sunzi-art",
+    "fixedEffectDesc": "孙子破盾：手动技为全队附加反弹，受到的伤害部分反弹给攻击者。"
   },
   {
     "id": "uq-taiping-dao",
@@ -5906,7 +5923,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-taiping-dao",
-    "description": "荆州阵门隐藏道藏。"
+    "description": "荆州阵门隐藏道藏。",
+    "fixedSkillId": "skill-uq-taiping-dao",
+    "fixedEffectDesc": "清领道开：手动技净化全队负面状态。"
   },
   {
     "id": "uq-taiping-scroll",
@@ -5925,7 +5944,9 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-taiping-scroll",
-    "description": "张角传承的符箓，记载雷击蓄力的破法。"
+    "description": "张角传承的符箓，记载雷击蓄力的破法。",
+    "fixedSkillId": "skill-uq-taiping-scroll",
+    "fixedEffectDesc": "太平破雷：手动技对目标造成延迟伤害；对蓄力中的目标额外加成。"
   },
   {
     "id": "uq-vermilion-jade",
@@ -5933,10 +5954,10 @@
     "slot": "trinket",
     "quality": 0,
     "stats": {
-      "hp": 0,
-      "atk": 0,
+      "hp": 60,
+      "atk": 40,
       "def": 0,
-      "spd": 0
+      "spd": 30
     },
     "sourceMapId": "map-03",
     "forgeCost": {},
@@ -5944,7 +5965,8 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-vermilion-jade",
-    "description": "赤壁火船尽除后取得的南方灵玉。"
+    "description": "赤壁火船尽除后取得的南方灵玉。",
+    "fixedEffectDesc": "朱雀宝玉：提高攻击与速度。"
   },
   {
     "id": "uq-white-tiger-jade",
@@ -5952,9 +5974,9 @@
     "slot": "trinket",
     "quality": 0,
     "stats": {
-      "hp": 0,
+      "hp": 240,
       "atk": 0,
-      "def": 0,
+      "def": 40,
       "spd": 0
     },
     "sourceMapId": "map-07",
@@ -5963,6 +5985,7 @@
     "decomposeReward": {},
     "unique": true,
     "equipmentId": "uq-white-tiger-jade",
-    "description": "南中毒林解泉全开后取得的西方灵玉。"
+    "description": "南中毒林解泉全开后取得的西方灵玉。",
+    "fixedEffectDesc": "白虎宝玉：提高生命与防御。"
   }
 ]
