@@ -15,6 +15,7 @@ import {
     BOTTOM_SHEET_BOTTOM_GAP,
     CAPSULE_FALLBACK_RATIO,
     capsuleSafeRightInset,
+    cityLayout,
     computePageLayout,
     CONTENT_FRAME_HALF,
     FIRST_ROW_GAP,
@@ -139,4 +140,17 @@ describe('布局 · 安全区', () => {
         const l = computePageLayout(1334, { top: 40, bottom: 0 });
         expect(l.titleY).toBe(545);
     });
+});
+
+describe('首页安全区', () => {
+    it.each([[750, 1667, 152, 64], [750, 1334, 104, 24], [820, 1180, 82, 0]])(
+        '上下栏留在可操作区域 %i × %i', (width, height, capsuleBottom, bottom) => {
+            const { scale, headerY, footerY } = cityLayout(width, height, { top: 50, capsuleBottom, bottom });
+            expect(headerY + 38 * scale).toBeLessThan(height / 2 - capsuleBottom);
+            expect(footerY - 63 * scale).toBeCloseTo(-height / 2 + bottom);
+            const towerTop = height * (0.5 - 577 / 2720) + 44 * scale;
+            expect(towerTop).toBeLessThan(headerY - 38 * scale);
+            const warehouseBottom = height * (0.5 - 1772 / 2720) - 44 * scale;
+            expect(warehouseBottom).toBeGreaterThan(footerY + 145 * scale);
+        });
 });

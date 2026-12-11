@@ -35,7 +35,7 @@ export class WorkshopView extends SgPage {
     init(params: unknown): void {
         const p = params as PageParams;
         this.focusBlueprintId = p.focusBlueprintId ?? '';
-        if (this.focusBlueprintId) this.tab = 'forge';
+        this.tab = p.workshopTab ?? 'forge';
         super.init(params);
     }
 

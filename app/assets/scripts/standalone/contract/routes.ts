@@ -63,7 +63,7 @@ export interface PageNav {
     openTavern(): void;
     openFormation(): void;
     /** 打开工坊；从战后奖励入口进入时可传蓝图 id，工坊会把该蓝图排在最前并标出「已定位」。 */
-    openWorkshop(focusBlueprintId?: string): void;
+    openWorkshop(focusBlueprintId?: string, tab?: 'equip'): void;
     openEquipmentDetail(params: EquipmentDetailPageParams): void;
     openExpedition(): void;
     openSettings(): void;
