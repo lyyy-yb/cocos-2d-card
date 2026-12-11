@@ -36,21 +36,36 @@ CCProgram city-fs %{
   uniform sampler2D motionMap;
   in vec2 uv;
   vec4 frag () {
-    vec3 mask = texture(motionMap, uv).rgb;
+    // 遮罩四个通道各管一件事：R 旗布、G 炊烟、B 灯火、A 云雾。
+    // 动效只给底图加位移与明暗，建筑轮廓一个像素都不动。
+    vec4 m = texture(motionMap, uv);
     float t = cc_time.x;
+
+    // 旗布：在原位摆动，位移随旗面横向起伏，越靠旗梢摆得越大。
     float wave = sin(t * 2.6 - uv.x * 84.0 + uv.y * 33.0);
-    vec2 flag = mask.r * vec2(0.0023 * cos(t * 2.6 - uv.x * 84.0), 0.0036 * wave);
-    // 两股流相隔半个周期，淡入淡出使烟和云可以一直朝同一方向移动。
-    float chimney = smoothstep(0.35, 0.38, uv.y);
-    float a = fract(t * mix(0.085, 0.22, chimney));
-    float b = fract(a + 0.5);
-    vec2 flow = mix(vec2(-0.039, 0.003), vec2(0.009 * sin(t * 0.8 + uv.y * 27.0), 0.026), chimney) * mask.g;
-    vec3 base = texture(cc_spriteTexture, uv + flag + (a - 0.5) * flow).rgb;
-    vec3 other = texture(cc_spriteTexture, uv + flag + (b - 0.5) * flow).rgb;
-    base = mix(base, other, abs(2.0 * a - 1.0));
+    vec2 flagOff = m.r * vec2(0.0026 * cos(t * 2.6 - uv.x * 84.0), 0.0042 * wave);
+    vec2 uvF = uv + flagOff;
+
+    // 云雾：横向匀速漂移。两相位交叉淡入，跑到头时由另一相位接手，不出现跳帧。
+    float ca = fract(t * 0.05);
+    vec2 cloudStep = vec2(-0.060, 0.0);
+    vec3 cloudCol = mix(texture(cc_spriteTexture, uvF + cloudStep * ca).rgb,
+                        texture(cc_spriteTexture, uvF + cloudStep * (ca - 1.0)).rgb, ca);
+
+    // 炊烟：向上飘，顺带一点横向摇摆。两个相位同样交叉淡入。
+    float sa = fract(t * 0.12);
+    vec2 smokeStep = vec2(0.010 * sin(t * 0.7 + uv.y * 24.0), 0.048);
+    vec3 smokeCol = mix(texture(cc_spriteTexture, uvF + smokeStep * sa).rgb,
+                        texture(cc_spriteTexture, uvF + smokeStep * (sa - 1.0)).rgb, sa);
+
+    vec3 base = texture(cc_spriteTexture, uvF).rgb;
+    base = mix(base, cloudCol, m.a);
+    base = mix(base, smokeCol, m.g);
+
+    // 灯火：灯笼与火把明暗起伏。两个不同频率叠一起才有火焰的不规则感。
     float phase = 33.0 * uv.x + 9.0 * uv.y;
     float pulse = 0.63 * sin(t * 2.0 + phase) + 0.37 * sin(t * 3.9 - phase);
-    base = base * (1.0 + mask.b * pulse * 0.23) + vec3(0.13, 0.063, 0.008) * mask.b * pulse;
+    base = base * (1.0 + m.b * pulse * 0.26) + vec3(0.15, 0.072, 0.010) * m.b * pulse;
     return vec4(base, 1.0);
   }
 }%

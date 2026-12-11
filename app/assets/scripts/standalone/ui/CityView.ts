@@ -122,7 +122,7 @@ export class CityView extends SgPage {
     }
 
     private renderFooter(parent: Node, y: number, w: number, inset: number): void {
-        const { nav, session } = this.params;
+        const { nav } = this.params;
         const dock = make('city-dock', parent, w, 126, 0, y);
         rect(dock, w, 126 + inset, INK, 0, -inset / 2, 'dock-bg');
         const skin = make('city-nav-art', dock, w, 126);
@@ -135,14 +135,12 @@ export class CityView extends SgPage {
             ['城务', () => nav.openManor()],
         ] as const;
         items.forEach(([name, open], i) => {
-            const cell = make('nav:' + name, dock, w / items.length, 126, w * ((i + 0.5) / items.length - 0.5), 0);
+            // 热区比格子窄 4 个单位：相邻两格贴边会被界面体检判成「可点区重叠」，
+            // 留一道缝既消掉误触判定，点起来的范围也仍然够大。
+            const cell = make('nav:' + name, dock, w / items.length - 4, 126, w * ((i + 0.5) / items.length - 0.5), 0);
             this.onTap(cell, open);
         });
-        const goal = session.getTrackedGoalView();
-        if (goal) {
-            const strip = roundRect(dock, 700, 74, 6, INK, 0, 108, 'tracked-goal');
-            labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name, 672, 24, PAPER, -336, 16);
-            labelLeft(strip, goal.missingText + ' ｜ ' + goal.whereText, 672, 20, PAPER, -336, -16);
-        }
+        // 首页只留通往各功能界面的入口，不再替玩家把「首次穿戴」「领取产出」这些事提出来。
+        // 玩家想穿戴就点底栏「装备」，想收产出就点「城务」；追踪条只在装备详情里可见。
     }
 }
