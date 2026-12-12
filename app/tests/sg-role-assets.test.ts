@@ -17,6 +17,7 @@ import {
     roleBattlePlan,
     roleCardPlan,
     roleDetailPortraitPlan,
+    roleFigurePlan,
     roleIconPlan,
     rolePortraitPlan,
     roleRecruitPortraitPlan,
@@ -86,6 +87,8 @@ interface Row {
     battle: Hit | null;
     recruit: Hit | null;
     detail: Hit | null;
+    /** 立绘（厚涂国风全身像）：武将页 / 编队卡 / 详情大图 / 酒馆候选共用这一档。 */
+    figure: Hit | null;
     mismatch: string[];
 }
 
@@ -98,11 +101,12 @@ function buildRows(): Row[] {
         const battle = resolvePlan(roleBattlePlan(manifest, artId, h.id));
         const recruit = resolvePlan(roleRecruitPortraitPlan(artId, h.id));
         const detail = resolvePlan(roleDetailPortraitPlan(artId, h.id));
+        const figure = resolvePlan(roleFigurePlan(manifest, artId, h.id));
         const own = new Set([String(h.id), artId]);
         const mismatch: string[] = [];
         const pairs: Array<[string, Hit | null]> = [
             ['头像', icon], ['战斗头像', portrait], ['卡面', card],
-            ['战斗立绘', battle], ['酒馆肖像', recruit], ['详情肖像', detail],
+            ['战斗立绘', battle], ['酒馆肖像', recruit], ['详情肖像', detail], ['立绘', figure],
         ];
         for (const [name, hit] of pairs) {
             if (!hit || hit.fallback) continue;
@@ -111,7 +115,7 @@ function buildRows(): Row[] {
                 : own.has(hit.dir);
             if (!allowed) mismatch.push(name + '→' + hit.file);
         }
-        return { hero: h, initial: initialIds.has(h.id), icon, portrait, card, battle, recruit, detail, mismatch };
+        return { hero: h, initial: initialIds.has(h.id), icon, portrait, card, battle, recruit, detail, figure, mismatch };
     });
 }
 
@@ -122,9 +126,10 @@ function cell(hit: Hit | null): string {
 }
 
 function writeInventory(rows: Row[]): void {
-    const count = (key: 'icon' | 'portrait' | 'card' | 'battle' | 'detail' | 'recruit') => rows.filter((r) => r[key] && !r[key].fallback).length;
-    const missing = (key: 'icon' | 'portrait' | 'card' | 'battle' | 'detail' | 'recruit') => rows.filter((r) => !r[key]).length;
-    const fallback = (key: 'icon' | 'portrait' | 'card' | 'battle' | 'detail' | 'recruit') => rows.filter((r) => r[key] && r[key].fallback).length;
+    const keys = 'icon' | 'portrait' | 'card' | 'battle' | 'detail' | 'recruit' | 'figure';
+    const count = (key: keys) => rows.filter((r) => r[key] && !r[key].fallback).length;
+    const missing = (key: keys) => rows.filter((r) => !r[key]).length;
+    const fallback = (key: keys) => rows.filter((r) => r[key] && r[key].fallback).length;
     const lines: string[] = [];
     lines.push('# 武将素材映射清单（F06 自动生成）');
     lines.push('');
@@ -142,27 +147,30 @@ function writeInventory(rows: Row[]): void {
     lines.push('| 战斗立绘 | ' + count('battle') + ' | ' + fallback('battle') + ' | ' + missing('battle') + ' |');
     lines.push('| 详情肖像 | ' + count('detail') + ' | ' + fallback('detail') + ' | ' + missing('detail') + ' |');
     lines.push('| 酒馆肖像 | ' + count('recruit') + ' | 0 | ' + missing('recruit') + '（名字首字占位） |');
+    lines.push('| 立绘（武将页/编队卡/详情大图/酒馆候选） | ' + count('figure') + ' | 0 | ' + missing('figure') + '（名字首字占位） |');
     lines.push('');
     lines.push('「缺」不等于白屏：缺图时页面保留可辨身份的占位（名字首字 + 阵营色）。');
     lines.push('');
     lines.push('## 二、首发五将（教程必须人脸可辨）');
     lines.push('');
-    lines.push('| 武将 | ID | artId | 头像 | 战斗头像 | 酒馆肖像 | 详情肖像 |');
-    lines.push('|---|---|---|---|---|---|---|');
+    lines.push('| 武将 | ID | artId | 头像 | 战斗头像 | 酒馆肖像 | 详情肖像 | 立绘 |');
+    lines.push('|---|---|---|---|---|---|---|---|');
     for (const r of rows.filter((x) => x.initial)) {
         lines.push('| ' + r.hero.name + ' | ' + r.hero.id + ' | ' + r.hero.artId + ' | '
-            + cell(r.icon) + ' | ' + cell(r.portrait) + ' | ' + cell(r.recruit) + ' | ' + cell(r.detail) + ' |');
+            + cell(r.icon) + ' | ' + cell(r.portrait) + ' | ' + cell(r.recruit) + ' | ' + cell(r.detail)
+            + ' | ' + cell(r.figure) + ' |');
     }
     lines.push('');
     lines.push('## 三、逐人清单');
     lines.push('');
-    lines.push('| ID | 姓名 | artId | 身份 | 头像 | 卡面 | 战斗立绘 | 酒馆肖像 | 详情肖像 | 备注 |');
-    lines.push('|---|---|---|---|---|---|---|---|---|---|');
+    lines.push('| ID | 姓名 | artId | 身份 | 头像 | 卡面 | 战斗立绘 | 酒馆肖像 | 详情肖像 | 立绘 | 备注 |');
+    lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
     for (const r of rows) {
         const note = r.mismatch.length > 0 ? '身份错配：' + r.mismatch.join('、') : '';
         lines.push('| ' + r.hero.id + ' | ' + r.hero.name + ' | ' + r.hero.artId + ' | '
             + (r.initial ? '首发' : r.hero.acquire) + ' | ' + cell(r.icon) + ' | ' + cell(r.card) + ' | '
-            + cell(r.battle) + ' | ' + cell(r.recruit) + ' | ' + cell(r.detail) + ' | ' + note + ' |');
+            + cell(r.battle) + ' | ' + cell(r.recruit) + ' | ' + cell(r.detail) + ' | ' + cell(r.figure)
+            + ' | ' + note + ' |');
     }
     lines.push('');
     mkdirSync(dirname(OUT_PATH), { recursive: true });
@@ -218,6 +226,7 @@ describe('F06 · 武将素材映射清点', () => {
             expect(r.icon, r.hero.name + ' 缺头像').not.toBeNull();
             expect(r.icon?.fallback, r.hero.name + ' 的头像落到了通用剪影').toBe(false);
             expect(r.recruit, r.hero.name + ' 酒馆没有本人肖像').not.toBeNull();
+            expect(r.figure, r.hero.name + ' 缺立绘').not.toBeNull();
         }
     });
 

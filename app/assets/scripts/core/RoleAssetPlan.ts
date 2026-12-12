@@ -9,7 +9,7 @@
  * <p>路径约定见 AssetPaths：清单优先，缺清单时按 `role/{key}/{slot}` 构造，
  * 任何槽位都保证给出 `_fallback` 兜底；兜底也没有就返回空——调用方保留占位，不白屏。
  */
-import { roleAsset } from './AssetPaths';
+import { roleAsset, toBundleLoadPath } from './AssetPaths';
 import type { AssetManifest } from './AssetPaths';
 
 /**
@@ -96,4 +96,30 @@ export function roleDetailPortraitPlan(artId: string | number, heroId: string): 
         candidates: [`${artId}/detail`, ...roleRecruitPortraitPlan(artId, heroId).candidates],
         fallback: null,
     };
+}
+
+/**
+ * 武将立绘：厚涂国风的全身像（详情页大图、编队卡头肩、酒馆候选都取这一档）。
+ *
+ * <p>没有兜底：取不到就返回 null，调用方保留占位。通用剪影不能顶——
+ * 那是「所有武将长得一模一样」的老毛病，宁可少一张图也不能给错人。
+ *
+ * <p>取图顺序：先按 artId 查清单（立绘装在 role/&lt;artId&gt;/ 下），
+ * 再按武将 id 查；清单里都没有就按约定路径试 artId 那一档。
+ */
+export function roleFigurePlan(m: AssetManifest | null, artId: string | number, assetKey?: string): RoleSlotPlan {
+    const roleId = String(artId);
+    const candidates: string[] = [];
+    const push = (entry: { figure?: string } | undefined): void => {
+        if (!entry?.figure) return;
+        const path = toBundleLoadPath(entry.figure, 'role');
+        if (!candidates.includes(path)) candidates.push(path);
+    };
+    push(m?.roles?.[roleId]);
+    if (assetKey) push(m?.roles?.[assetKey]);
+    if (candidates.length === 0) {
+        candidates.push(`${roleId}/figure`);
+        if (assetKey && assetKey !== roleId) candidates.push(`${assetKey}/figure`);
+    }
+    return { candidates, fallback: null };
 }

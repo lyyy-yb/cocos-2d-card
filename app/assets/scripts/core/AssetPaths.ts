@@ -10,7 +10,7 @@
  */
 
 export type AssetBundleName = 'role' | 'skill' | 'ui';
-export type RoleSlot = 'icon' | 'card' | 'battle' | 'stand';
+export type RoleSlot = 'icon' | 'card' | 'battle' | 'stand' | 'figure';
 export type SkillSlot = 'icon' | 'effect';
 
 /** manifest 单条目里客户端关心的字段（bytes/sha256 等不进运行时）。 */
@@ -22,7 +22,7 @@ export interface ManifestEntry {
 /** asset-manifest.json 的运行时形状（只取需要的键，多余键忽略）。 */
 export interface AssetManifest {
     version?: string;
-    roles?: Record<string, ManifestEntry & { icon?: string; card?: string; battle?: string; stand?: string }>;
+    roles?: Record<string, ManifestEntry & { icon?: string; card?: string; battle?: string; stand?: string; figure?: string }>;
     skills?: Record<string, ManifestEntry & { icon?: string; effect?: string }>;
 }
 

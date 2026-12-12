@@ -20,6 +20,7 @@ import {
     roleBattlePlan,
     roleCardPlan,
     roleDetailPortraitPlan,
+    roleFigurePlan,
     roleIconPlan,
     rolePortraitPlan,
     roleRecruitPortraitPlan,
@@ -181,6 +182,16 @@ export class AssetRepo {
     roleBattleFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
         return this.loadManifest()
             .then((m) => this.loadPlan('role', roleBattlePlan(m, artId, assetKey)));
+    }
+
+    /**
+     * 武将立绘：厚涂国风全身像（详情页 / 编队卡 / 酒馆候选共用这一档）。
+     *
+     * <p>没有兜底，取不到返回 null——调用方保留占位，不用通用剪影顶替。
+     */
+    roleFigureFrame(artId: string | number, assetKey?: string): Promise<SpriteFrame | null> {
+        return this.loadManifest()
+            .then((m) => this.loadPlan('role', roleFigurePlan(m, artId, assetKey)));
     }
 
     /**
