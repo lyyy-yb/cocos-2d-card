@@ -117,11 +117,13 @@ export class HeroRosterView extends SgPage {
         const row = config.heroes.find((x) => x.id === hero.heroId);
         const active = hero.uid === this.selectedUid;
         const cell = inkPanel(parent, w, h, cx, cy, 'ink-roster-cell');
-        const seal = label(cell, (row?.name ?? '?').slice(0, 1), 32, Ink.goldDim, -108, 0);
+        const seal = label(cell, (row?.name ?? '?').slice(0, 1), 32, Ink.goldDim, -102, 2);
         if (row) {
-            void assetRepo.roleFigureFrame(row.artId, row.id).then((sf) => {
+            // 网格里是「头像位」：只露脸。全身立绘留给上方大图与详情页，
+            // 缩到 108 见方只剩几个像素的脸，既看不清人也不像头像。
+            void assetRepo.roleIconFrame(row.artId, row.id).then((sf) => {
                 if (!sf || !cell.isValid) return;
-                inkFigure(cell, sf, 96, 144, -108, 2, 'hero-figure-sm');
+                inkFigure(cell, sf, 108, 108, -102, 2, 'hero-avatar');
                 seal.node.active = false;
             });
         }

@@ -82,10 +82,11 @@ export class TavernView extends SgPage {
             ag.stroke();
             const initial = label(artBox, preview.name.slice(0, 1), 34, aptitudeColor);
             if (artId && heroRow) {
-                // 候选用武将自己的立绘：完整显示、比例不变形。
-                void assetRepo.roleFigureFrame(artId, heroRow.id).then((frame) => {
+                // 候选卡是头像位：只露脸。全身立绘留给详情页大图，
+                // 塞进 76×100 的小框里看不清人。
+                void assetRepo.roleIconFrame(artId, heroRow.id).then((frame) => {
                     if (!artBox.isValid || !frame) return;
-                    inkFigure(artBox, frame, 62, 93, 0, 0, 'cand-figure');
+                    inkFigure(artBox, frame, 62, 62, 0, 0, 'cand-avatar');
                     initial.node.active = false;
                 });
             }
@@ -207,9 +208,10 @@ export class TavernView extends SgPage {
         const pArt = roundRect(header, 68, 78, Radius.avatar, Ink.deep, -288, 0, 'cand-detail-art');
         const initial = label(pArt, p.name.slice(0, 1), 28, Ink.paper);
         if (pArtId && pHeroRow) {
-            void assetRepo.roleFigureFrame(pArtId, pHeroRow.id).then((frame) => {
+            // 候选详情首屏同样是头像位：脸，与候选卡同一档。
+            void assetRepo.roleIconFrame(pArtId, pHeroRow.id).then((frame) => {
                 if (!pArt.isValid || !frame) return;
-                inkFigure(pArt, frame, 60, 90, 0, 0, 'cand-detail-figure');
+                inkFigure(pArt, frame, 58, 58, 0, 0, 'cand-detail-avatar');
                 initial.node.active = false;
             });
         }

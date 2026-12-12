@@ -332,7 +332,7 @@ export class FormationView extends SgPage {
         const already = onField.includes(hero.uid);
         const injured = (hero.injured ?? 0) > 0;
         const strip = inkPanel(parent, 330, 64, cx, cy, 'candidate');
-        this.mountFigure(strip, hero.heroId, 38, 57, -134, 0);
+        this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
         labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.classId ?? ''),
             146, 18, Ink.paper, -96, 16);
         labelLeft(strip, '战力 ' + heroPower(this.params.config, hero),
@@ -519,6 +519,23 @@ export class FormationView extends SgPage {
     /** 武将中文名。 */
     private heroName(heroId: string): string {
         return this.params.config.heroes.find((h) => h.id === heroId)?.name ?? heroId;
+    }
+
+    /**
+     * 把武将头像（脸）贴到格子里：完整显示、比例不变形。
+     *
+     * <p>候选行只有 64 高，是头像位不是立绘位：这里给脸，
+     * 全身立绘留给站位卡与详情页。
+     */
+    private mountAvatar(node: Node, heroId: string, boxW: number, boxH: number, x = 0, y = 0): void {
+        const row = this.params.config.heroes.find((h) => h.id === heroId);
+        if (!row) return;
+        const seal = label(node, row.name.slice(0, 1), 24, Ink.goldDim, x, y);
+        void assetRepo.roleIconFrame(row.artId, heroId).then((frame) => {
+            if (!frame || !node.isValid) return;
+            seal.node.active = false;
+            inkFigure(node, frame, boxW, boxH, x, y, 'hero-avatar');
+        });
     }
 
     /**
