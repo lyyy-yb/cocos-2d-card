@@ -122,6 +122,51 @@ export function wrapText(text: string, maxChars: number): string[] {
     return lines;
 }
 
+
+/**
+ * 分区标题块的视觉高度（自标题中心向下）。
+ *
+ * <p>标题不是一行字：文字下方还压着一道短金线，整块自中心向下占 28 单位。
+ * 排版要按这个高度留位，标题才不会被下面的卡片压住（2026-12-12 实测：
+ * 武将详情页「职业与转职」被职业卡压掉 44%，金线整条被盖住）。
+ */
+export const INK_SECTION_TITLE_H = 28;
+
+/**
+ * 标题块下沿到下方内容的净空。
+ *
+ * <p>小于 10 就贴着卡片了；20 约半个行高，看着有呼吸，又不浪费纵向空间。
+ */
+export const INK_SECTION_CLEARANCE = 20;
+
+/**
+ * 一个内容块下沿到下一条分区标题的净空。
+ */
+export const INK_BLOCK_GAP = 18;
+
+/**
+ * 分区标题文字块的高度（字号 26 + 行高余量），用来算标题的上下沿。
+ */
+export const INK_SECTION_TEXT_H = 34;
+
+/**
+ * 标题下方的内容中心 y。
+ *
+ * @param titleY 标题中心 y（内容帧坐标）
+ * @param contentH 下方内容块的高度
+ */
+export function inkSectionContentY(titleY: number, contentH: number): number {
+    return titleY - INK_SECTION_TITLE_H - INK_SECTION_CLEARANCE - contentH / 2;
+}
+
+/**
+ * 下一条分区标题的中心 y。
+ *
+ * @param prevBottom 上一个内容块的下沿 y
+ */
+export function inkNextTitleY(prevBottom: number): number {
+    return prevBottom - INK_BLOCK_GAP - INK_SECTION_TEXT_H / 2;
+}
 /** 底部弹层底边到页面底端的距离（设计单位，不含安全区）。 */
 export const BOTTOM_SHEET_BOTTOM_GAP = 38;
 

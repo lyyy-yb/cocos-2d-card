@@ -2,7 +2,17 @@ import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { assetRepo } from '../../core/AssetRepo';
 import { aptitudeColor, campName, classNameOf, heroPower } from './components';
-import { Ink, inkButton, inkCenterText, inkDivider, inkFigure, inkPanel, inkPlaque, inkSectionTitle } from './inkstyle';
+import { INK_SECTION_CLEARANCE, INK_SECTION_TITLE_H } from './layout';
+import {
+    Ink,
+    inkButton,
+    inkCenterText,
+    inkDivider,
+    inkFigure,
+    inkPanel,
+    inkPlaque,
+    inkSectionTitle,
+} from './inkstyle';
 import { label, labelLeft } from '../../ui/Ui';
 import type { HeroState } from '../domain';
 
@@ -40,7 +50,8 @@ export class HeroRosterView extends SgPage {
         inkDivider(content, 690, 0, y);
         y -= 46;
         inkSectionTitle(content, `我的武将（${heroes.length}）`, -320, y);
-        y -= 30;
+        // 标题块（含下方那道金线）到网格之间也要留净空，不然金线紧贴卡片上沿。
+        y -= INK_SECTION_TITLE_H + INK_SECTION_CLEARANCE;
         this.renderGrid(content, heroes, y);
     }
 

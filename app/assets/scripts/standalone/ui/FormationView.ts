@@ -56,7 +56,7 @@ export class FormationView extends SgPage {
         // 卡区起点要给战力行留出完整行高：卡顶部 = 起点 + 78，须低于概览行底部。
         y -= 104;
         this.renderSlotGrid(content, squad, y);
-        y -= 278;
+        y -= 287;
         y = this.renderSelected(content, squad, y);
         y = this.renderFilterRow(content, y);
 
@@ -216,10 +216,10 @@ export class FormationView extends SgPage {
         if (!picked || !this.pickedUid) {
             label(parent, '点卡片选队员；满队先点要换下的人再点「替换」；候选多时用前排/后排筛选。',
                 19, Ink.dim, 0, y);
-            return y - 48;
+            return y - 60;
         }
         const hero = this.params.session.state.heroes[this.pickedUid];
-        if (!hero) return y - 48;
+        if (!hero) return y - 60;
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
         const power = heroPower(this.params.config, hero);
         const isSwap = this.swapUid === this.pickedUid;
