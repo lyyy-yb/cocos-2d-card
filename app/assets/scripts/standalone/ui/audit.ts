@@ -1,4 +1,4 @@
-import { Label, Node, UITransform } from 'cc';
+import { Label, Mask, Node, UITransform } from 'cc';
 import { fitFontSize, estimateTextWidth, isModalMask, isScrollContentFrame, MIN_RENDER_FONT } from './auditMath';
 
 /**
@@ -111,6 +111,52 @@ function contains(outer: Box, inner: Box): boolean {
 }
 
 /**
+ * 祖先-后代之间是否只是「被裁剪」。
+ *
+ * <p>滚动视窗带 Mask，它的内容超出视窗的部分会被裁掉：看不见也点不到。
+ * 那种「重叠」是裁剪关系，不是两个热区互相抢——列表末项被视窗切一半时
+ * 就会误报（武将页的 roster 格、编队页的候选卡都会）。
+ *
+ * <p>没有 Mask 的祖先（比如可点的行里嵌一个按钮）仍然要报：那是真误触。
+ */
+/**
+ * 节点是否被某个「在安全区内的遮罩容器」裁着。
+ *
+ * <p>滚动视窗带 Mask：内容超出视窗的部分会被裁掉，滚一下就能看见，
+ * 所以不算「越出安全区」。长页面里放在下半屏的按钮属于这一类。
+ *
+ * <p>遮罩容器本身越界时不算——那时内容是真的露在屏外。
+ */
+function isClippedInSafeArea(node: Node, safeBox: Box): boolean {
+    let parent = node.parent;
+    while (parent) {
+        const mask = parent.getComponent(Mask);
+        if (mask) {
+            const ut = parent.getComponent(UITransform);
+            const box = ut ? worldBox(parent) : null;
+            if (!box) return false;
+            return box.x0 >= safeBox.x0 - 2 && box.x1 <= safeBox.x1 + 2
+                && box.y0 >= safeBox.y0 - 2 && box.y1 <= safeBox.y1 + 2;
+        }
+        parent = parent.parent;
+    }
+    return false;
+}
+
+function isClippedPair(a: Node, b: Node): boolean {
+    const pairs: Array<[Node, Node]> = [[a, b], [b, a]];
+    for (const [ancestor, node] of pairs) {
+        if (!ancestor.getComponent(Mask)) continue;
+        let parent = node.parent;
+        while (parent) {
+            if (parent === ancestor) return true;
+            parent = parent.parent;
+        }
+    }
+    return false;
+}
+
+/**
  * 体检一棵节点树。
  *
  * @param root 页面根节点。
@@ -194,7 +240,9 @@ export function auditNodeTree(root: Node, safe: { width: number; height: number 
             // 触控目标尺寸由静态门禁 R-06 管（含豁免表），这里不重复报；
             // 运行时要查的是「有效热区被别的东西抢走」——那属于重叠。
             interactive.push({ node, box });
-            if (box.x0 < safeBox.x0 - 2 || box.x1 > safeBox.x1 + 2 || box.y0 < safeBox.y0 - 2 || box.y1 > safeBox.y1 + 2) {
+            const outside = box.x0 < safeBox.x0 - 2 || box.x1 > safeBox.x1 + 2
+                || box.y0 < safeBox.y0 - 2 || box.y1 > safeBox.y1 + 2;
+            if (outside && !isClippedInSafeArea(node, safeBox)) {
                 issues.push({
                     kind: 'out-of-safe-area',
                     where: pathOf(node),
@@ -215,6 +263,10 @@ export function auditNodeTree(root: Node, safe: { width: number; height: number 
             const a = interactive[i];
             const b = interactive[j];
             if (contains(a.box, b.box) || contains(b.box, a.box)) {
+                continue;
+            }
+            // 祖先带 Mask（滚动视窗）时，后代超出部分是被裁掉的，不算误触。
+            if (isClippedPair(a.node, b.node)) {
                 continue;
             }
             // 全屏遮罩盖住整屏是本职：它与视窗、返回键的重叠不是误触。

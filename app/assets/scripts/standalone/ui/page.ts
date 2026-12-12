@@ -5,15 +5,16 @@ import type { DomainConfig, GameSession } from '../domain';
 import { UIBase } from '../../ui/framework/UIBase';
 import type { AudioService } from '../platform/audio';
 import { uiManager } from '../../ui/framework/UIManager';
-import { button, clear, label, Palette, rect } from '../../ui/Ui';
+import { button, clear, fillRect, label, Palette, rect } from '../../ui/Ui';
 import { buildFullPage, FullPage, pageSize } from './kit';
 import type { PageLayout } from './layout';
 import { Skin } from './skin';
-import { AssetRepo } from '../../core/AssetRepo';
+import { AssetRepo, assetRepo, attachSprite } from '../../core/AssetRepo';
 import { guideBanner, GUIDE_BANNER_HEIGHT } from './guide';
 import { auditNodeTree, latestAudit } from './audit';
 import type { GuideStep } from '../domain';
 import { resourceBar } from './components';
+import { Ink, inkBackButton } from './inkstyle';
 
 /** ROUTE 常量重导出，页面统一从这里拿。 */
 export { ROUTE };
@@ -52,6 +53,8 @@ export abstract class SgPage extends UIBase {
     private guideNode: Node | null = null;
     /** 没有引导时内容区的原始高度，用来在引导出现/消失时复原。 */
     private baseViewportHeight = 0;
+    /** 本页是不是暖墨主题（引导条要跟着换色）。 */
+    private inkThemed = false;
 
     init(params: unknown): void {
         this.params = params as PageParams;
@@ -150,6 +153,7 @@ export abstract class SgPage extends UIBase {
         const height = this.baseViewportHeight;
         const y = this.page.contentTop - height + GUIDE_BANNER_HEIGHT / 2;
         this.guideNode = guideBanner(this.root, step, {
+            theme: this.inkThemed ? 'ink' : 'default',
             skin: (node, name) => this.skinNode(node, name),
             onDismiss: () => {
                 this.params.session.ackGuide(step.id);
@@ -224,6 +228,68 @@ export abstract class SgPage extends UIBase {
         return this.content!;
     }
 
+    /**
+     * 暖墨主题页面骨架：与主城首页同一套观感（暖墨底 + 描金 + 厚涂原画）。
+     *
+     * <p>与 {@link beginRender} 并存，后者是冷蓝灰旧色板，供其余 20+ 页面使用；
+     * 武将、编队、武将详情三页走这里。
+     *
+     * <p>标题栏与返回键自绘：ui bundle 的 title-bar / btn-normal 是冷蓝黑底，
+     * 叠上去就把暖墨盖住了。底图按 cover 铺满——页面与原画比例不同，
+     * 拉伸会把画里的人物拉变形，裁掉一点边比拉变形好。
+     */
+    protected beginInkRender(title: string, backgroundName: string): Node {
+        if (!this.chromeBuilt) {
+            this.page = buildFullPage(this, title, () => this.params.nav.back());
+            this.content = this.page.content;
+            this.chromeBuilt = true;
+            this.inkThemed = true;
+            this.paintInkChrome();
+            void this.mountInkBackground(backgroundName);
+        } else if (this.content) {
+            clear(this.content);
+        }
+        return this.content!;
+    }
+
+    /** 把默认骨架改成暖墨款：标题栏、遮罩、返回键。 */
+    private paintInkChrome(): void {
+        const page = this.page;
+        if (!page) {
+            return;
+        }
+        // 标题栏：暖墨半透底，标题字换成宣纸白。
+        fillRect(page.titleBar, new Color(24, 21, 17, 205));
+        const titleComp = page.titleLabel.getComponent(Label);
+        if (titleComp) {
+            titleComp.color = Ink.paper;
+        }
+        // 内容区遮罩：暖墨半透，厚涂底图透得出来，正文仍读得清。
+        fillRect(page.contentShade, new Color(20, 18, 14, 170));
+        // 返回键自绘：默认那个是冷蓝黑圆角块。
+        page.backButton.active = false;
+        inkBackButton(this.root, -318, page.layout.titleY, () => this.params.nav.back());
+    }
+
+    /** 页面底图：等比铺满（cover），铺不满处留色块底。 */
+    private async mountInkBackground(name: string): Promise<void> {
+        const page = this.page;
+        if (!page) {
+            return;
+        }
+        const frame = await assetRepo.uiFrame(name);
+        if (!frame || this.isDestroyed || !page.background.isValid) {
+            return;
+        }
+        const ut = page.background.getComponent(UITransform);
+        const w = ut?.width ?? 750;
+        const h = ut?.height ?? 1334;
+        const size = frame.originalSize;
+        const scale = Math.max(w / Math.max(1, size.width), h / Math.max(1, size.height));
+        const dw = Math.round(size.width * scale);
+        const dh = Math.round(size.height * scale);
+        attachSprite(page.background, frame, dw, dh, 'ink-bg');
+    }
     /** 全屏页面（如网格探索）隐藏标题栏/返回/标题，让内容铺满整屏。 */
     protected hideChrome(): void {
         if (!this.page) return;

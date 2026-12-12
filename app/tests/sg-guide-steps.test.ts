@@ -1,9 +1,9 @@
 /**
  * 引导步骤必须真的挂得出来（回归防护）。
  *
- * <p>引导条由页面基类挂出，而它依赖标准骨架（beginRender）。没走标准骨架的页面
- * （城池页自己搭骨架、战斗页不是 SgPage）挂不出引导条——写在那里的引导步骤
- * 就永远不显示。「试炼塔已开放」那条以前就挂在城池页上，一直没出现过。
+ * <p>引导条由页面基类挂出，而它依赖标准骨架（beginRender / beginInkRender ——
+ * 两者都建同一套骨架）。没走标准骨架的页面（城池页自己搭骨架、战斗页不是 SgPage）
+ * 挂不出引导条——写在那里的引导步骤就永远不显示。「试炼塔已开放」那条以前就挂在城池页上，一直没出现过。
  *
  * <p>这条门禁扫源码算出「哪些路由能挂引导条」，再逐个核对引导步骤的路由；
  * 战斗页用自己的上下文教学（教学暂停 + 提示 + 跳过按钮），单列豁免并写明原因。
@@ -46,7 +46,8 @@ function bannerCapableRoutes(): Set<string> {
         const route = routeByConst.get(m[1]);
         if (route) {
             const src = readFileSync(join(UI_DIR, `${m[2]}.ts`), 'utf8');
-            if (src.includes('beginRender(')) {
+            // 暖墨主题页走 beginInkRender：同样建标准骨架，照样能挂引导条。
+            if (src.includes('beginRender(') || src.includes('beginInkRender(')) {
                 out.add(route);
             }
         }
@@ -68,7 +69,7 @@ describe('引导 · 步骤必须挂得出来', () => {
             }
             expect(
                 capable.has(step.route),
-                `引导步骤 ${step.id} 的路由 ${step.route} 挂不出引导条（该页没走 beginRender）`,
+                `引导步骤 ${step.id} 的路由 ${step.route} 挂不出引导条（该页没走 beginRender/beginInkRender）`,
             ).toBe(true);
         }
     });

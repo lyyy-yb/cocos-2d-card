@@ -127,6 +127,8 @@ export class CityView extends SgPage {
         rect(dock, w, 126 + inset, INK, 0, -inset / 2, 'dock-bg');
         const skin = make('city-nav-art', dock, w, 126);
         this.skin.onto(skin, 'city-navigation');
+        // 底栏只有 5 格：图标与文字烤在 city-navigation 这张美术图里，加不了第 6 格。
+        // 「武将册」的入口放在编队页右上角（那里有整页的空白带）。
         const items = [
             ['编队', () => nav.openFormation()],
             ['装备', () => nav.openWorkshop(undefined, 'equip')],

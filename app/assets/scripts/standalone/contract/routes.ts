@@ -7,6 +7,8 @@ export const ROUTE = {
     title: 'title',
     city: 'city',
     tavern: 'tavern',
+    /** 已拥有武将一览（2026-12-12 新增）。 */
+    heroes: 'heroes',
     formation: 'formation',
     heroDetail: 'heroDetail',
     profession: 'profession',
@@ -61,6 +63,8 @@ export interface ProfessionPageParams {
 export interface PageNav {
     openCity(): void;
     openTavern(): void;
+    /** 武将页：已拥有武将一览，可从那儿进武将详情。 */
+    openHeroes(): void;
     openFormation(): void;
     /** 打开工坊；从战后奖励入口进入时可传蓝图 id，工坊会把该蓝图排在最前并标出「已定位」。 */
     openWorkshop(focusBlueprintId?: string, tab?: 'equip'): void;
