@@ -207,12 +207,16 @@ function buildPrompt(hero, seed) {
     const camp = look.CAMP_LOOK[hero.camp] || look.CAMP_LOOK['群'];
     // 名将专属配色优先：赵云该是白银全白，不能被「蜀＝绿」压成绿盔绿甲。
     const palette = base.palette || camp;
+    // 戴盔戴冠时发式看不见：脸谱里写的是发髻/发辫那一类，
+    // 不盖住它，模型就会先画发髻、再把头盔整个丢掉（护卫档实测掉了一半）。
+    const coversHair = ['helmet', 'crown', 'cap', 'hat', 'headdress'].some((w) => base.head.includes(w));
     return [
         'A Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
         'Paint a HEAD-AND-SHOULDERS PORTRAIT of the Three Kingdoms ' + (female ? 'heroine' : 'general') + ' ' + hero.name + ', in that thick impasto oil painting style:',
         'Subject: ' + (female ? 'a woman of the Three Kingdoms era' : 'a man of the Three Kingdoms era') + '. ' + look.genderText(female),
         'Face: ' + face + '.',
-        'Headwear: ' + base.head + '.',
+        'Headwear: ' + base.head + ' The headwear is worn properly, sits squarely on the head and is completely visible in the picture.',
+        coversHair ? 'The hair is entirely hidden underneath the headwear, so no hair and no topknot are visible at all.' : '',
         'Clothing at the shoulders and chest: ' + base.body + '.',
         'The face is the heart of this picture and is painted with exquisite precision:',
         'every eyelid is drawn, the iris and its catchlight are visible, each eyebrow is a separate hair,',
