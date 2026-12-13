@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const CONFIG = path.join(ROOT, 'shared-config', 'sgcity');
 const STAGE = path.resolve(process.env.SGCITY_FACE_STAGE || 'E:/youxiworkspace/_tmp/sg-hero-figure/stage');
 /** 参考图：该武将自己的立绘（脸要与立绘同一个人）。 */
-const FIGURE_STAGE = path.join(STAGE, 'figure');
+const FIGURE_STAGE = path.resolve(process.env.SGCITY_FACE_REF || path.join(STAGE, 'figure'));
 const API = process.env.SGCITY_IMAGE_API || 'http://127.0.0.1:8633';
 
 const args = process.argv.slice(2);
