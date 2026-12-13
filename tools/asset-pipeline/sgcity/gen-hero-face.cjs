@@ -24,6 +24,15 @@ const CONFIG = path.join(ROOT, 'shared-config', 'sgcity');
 const STAGE = path.resolve(process.env.SGCITY_FACE_STAGE || 'E:/youxiworkspace/_tmp/sg-hero-figure/stage');
 /** 参考图：该武将自己的立绘（脸要与立绘同一个人）。 */
 const FIGURE_STAGE = path.resolve(process.env.SGCITY_FACE_REF || path.join(STAGE, 'figure'));
+
+/**
+ * 13 名女性武将（与 gen-hero-figure.cjs 同一份名单，改一处要改两处）。
+ *
+ * <p>为什么头像必须点名性别：2026-12-13 用户发现孙尚香与甄姬的头像画成了男的，
+ * 甄姬还长出胡子——因为提示词通篇只说「同一个角色」，模型只能从参考图猜，
+ * 猜错就画成男的。现在提示词第一句就写明这是女人还是男人，女性额外写「无任何胡须」。
+ */
+const FEMALE = new Set(['H033', 'H067', 'H068', 'H069', 'h10031', 'H104', 'H105', 'H106', 'H107', 'H133', 'H175', 'H176', 'H178']);
 const API = process.env.SGCITY_IMAGE_API || 'http://127.0.0.1:8633';
 
 const args = process.argv.slice(2);
@@ -154,10 +163,15 @@ async function download(job, out) {
  * 最后钉构图（头肩特写、脸占满方框）。顺序不能换，画风放前面模型更可能照着画。
  */
 function buildPrompt(hero) {
+    const female = FEMALE.has(hero.id);
     return [
         '<Picture 1> is a Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
         'Paint a CLOSE-UP PORTRAIT of the EXACTLY SAME character shown in <Picture 1>, in that IDENTICAL style:',
-        'the same face, the same hair and beard, the same headwear and colours, thick visible oil brush strokes,',
+        female
+            ? 'The character is a woman: unmistakably female, soft delicate feminine features, a gentle rounded jawline, smooth skin, long hair, and absolutely no beard, no moustache and no facial hair of any kind;'
+
+            : 'The character is a man: a strong masculine face, a firm jawline and natural masculine facial hair such as a beard or moustache;',
+        'the same face, the same hair, the same headwear and colours, thick visible oil brush strokes,',
         'same muted grey-green and warm lantern palette, same soft misty light, same rendering of skin and cloth.',
         'Framing: a head-and-shoulders bust portrait, the whole head inside the frame with space above the hair,',
         'the face fully visible and unobstructed, cropped below the shoulders,',

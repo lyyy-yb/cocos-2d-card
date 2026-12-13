@@ -1,15 +1,26 @@
 #!/usr/bin/env node
-// 武将立绘生成：本地 MiniMax-H3-Image 服务 + 主城原画作画风参考。
+// 武将立绘生成：本地 MiniMax-H3-Image 服务 + 参考图 edit。
 //
-// 为什么要用 edit 而不是 t2i：主城是厚涂国风，t2i 出来是 3D 渲染风（见 12-12 探针 A）。
-// 把仓库里的主城原画当参考图喂进去，提示词只描述「谁」，画风由参考图定死，
-// 这样 180 张立绘和主城是同一套笔触。
+// 两种参考图模式：
+//   --ref-mode style  （默认）参考图是主城原画，只钉画风，人物从零画；
+//   --ref-mode figure 参考图是该武将现有立绘，钉住长相与姿态，只改穿戴。
 //
-// 产物落暂存区（仓库外），装包走 install-hero-figure.cjs，不直接改 bundle。
+// 2026-12-13 改写提示词组织方式（用户反馈「两只手的武器不对、关羽形象不对、
+// 赵云不够英俊帅气」）：原来是把「职业 + 名将专属」两串属性短语并列堆叠，
+// 模型分不清哪句管哪个部位——关羽因此左手举枪右手又握刀（两件武器），
+// 典韦左手刀右手剑，夏侯惇也两件。现在改成：
+//   1) 一套穿戴拆成 头 / 上装 / 下装 / 手持 / 气质 五个字段，逐项成句；
+//   2) 手持由模板统一加排他句（「只有这一件武器，另一只手空着」）；
+//   3) 名将专属是整段替换职业基线，不叠加；
+//   4) 名将额外给相貌与气质（关羽丹凤眼重枣脸长髯、赵云俊朗少年）；
+//   5) 性别写成硬约束——女性角色必须「无胡须、柔和下颌」，
+//      之前女性头像被画成男的、甄姬长出胡子，就是因为提示词里根本没提性别。
+//
+// 产物落暂存区（仓库外），装包走 install-hero-figure.py，不直接改 bundle。
 //
 // 用法：
 //   node tools/asset-pipeline/sgcity/gen-hero-figure.cjs --limit 6
-//   node tools/asset-pipeline/sgcity/gen-hero-figure.cjs --all
+//   node tools/asset-pipeline/sgcity/gen-hero-figure.cjs --all --force --ref-mode figure
 //   node tools/asset-pipeline/sgcity/gen-hero-figure.cjs --only h10001,H033
 'use strict';
 
@@ -32,8 +43,10 @@ const ONLY = (argValue('--only') || '').split(',').filter(Boolean);
 const STEPS = Number(argValue('--steps') || 6);
 const W = Number(argValue('--width') || 384);
 const H = Number(argValue('--height') || 576);
-// style = 参考图是主城原画，只钉画风，人物从零画；
-// figure = 参考图是该武将现有立绘，钉住这张脸，只改穿戴（2026-12-13 穿戴分档这一轮用这个）。
+// style  = 参考图是主城原画，只钉画风，人物从零画；
+// figure = 参考图是该武将现有立绘，钉住长相与姿态，只改穿戴；
+// hybrid = 有专属设定（STARR_LOOK）的名将重新生成（他们的旧脸本身就是糊的，
+//           锁脸只会把糊脸继承下来），其余武将仍然锁脸换装。
 const REF_MODE = argValue('--ref-mode') || 'style';
 // --force：忽略暂存区里已有的图，重出（口径改了要重出同一个人时用）。
 const FORCE = args.includes('--force');
@@ -48,40 +61,69 @@ function argValue(name) {
 /** 13 名女性武将（名字逐个核过：全琮是孙权之子，男性，不在此列）。 */
 const FEMALE = new Set(['H033', 'H067', 'H068', 'H069', 'h10031', 'H104', 'H105', 'H106', 'H107', 'H133', 'H175', 'H176', 'H178']);
 
-/** 职业 → 装备与气质。三国味要落在看得见的东西上：甲、兵器、身形。 */
 /**
- * 职业 → 穿戴。
+ * 一套穿戴/形象的分解描述。
  *
- * <p>为什么要把头饰写进来：2026-12-13 用户指出「武将可以带上头盔，文官、方士等
- * 不同职业应该不同穿戴」。原来这里只写了甲、兵器、身形，没有一条头饰，
- * 于是 180 张立绘全是束发无盔——武将、文官、方士从穿戴上看不出身份。
- *
- * <p>头饰要写具体形制（护颈、护额、兽吞、旒冕），不能只写 helmet：
- * 模型对 "helmet" 的理解是现代钢盔，画不出三国兜鍪。
+ * head/body/lower：上中下三段分开写，模型不容易串味；
+ * hands：'right' 单手一件、'both' 双手合持同一件（关羽的青龙偃月刀、典韦的双戟）；
+ * weapon：兵器本身，不写「谁拿着」，由模板统一生成持有句与排他句；
+ * bearing：气质；
+ * face：相貌（只在要改长相时给，普通武将留空＝锁住参考图的脸）。
  */
+
 const CLASS_LOOK = {
-    guard: 'a heavy iron helmet with a neck guard falling over the shoulders, heavy lamellar armour over a padded tunic, a broad tower shield on the left arm and a heavy straight sabre in the right hand, stocky powerful build, thick stubbled beard',
-    warrior: 'a riveted bronze helmet with a beast-shaped brow guard and a short red horsehair plume, bronze scale armour over a short tunic, a long spear (qiang) held upright in one hand, muscular build',
-    archer: 'a soft leather helmet with a studded brow band and a short horsehair tail, light leather armour with a lamellar shoulder guard, a recurve bow held at the side and a quiver of arrows on the back, lean agile build',
-    strategist: 'a plain grey silk scholar scarf (lianjin) wrapped around the head with two long tails hanging behind, a flowing scholar robe over light armour, a feather fan in one hand and a rolled bamboo slip in the other, slender composed build',
-    ranger: 'a light iron helmet with a red horsehair plume, light scale armour with a fur-trimmed cloak flaring behind, a single-edged dao sabre, riding boots, wiry swift build',
-    healer: 'a taoist crown with a small lotus motif worn over a coiled topknot, a taoist robe of unbleached cloth with wide sleeves and a hooded shawl, a paper talisman in one hand and a small medicine gourd at the waist, calm dignified build',
+    guard: {
+        head: 'a heavy iron helmet with a wide neck guard falling over the shoulders, riveted rims and a chin strap',
+        body: 'heavy dark lamellar armour over a padded silk tunic, broad shoulder plates and a thick belt',
+        lower: 'a dark cloth skirt over armoured greaves and heavy boots',
+        hands: 'right',
+        weapon: 'a heavy straight sabre with a wide ring pommel',
+        bearing: 'a grim and reliable guardian, square and solid, a veteran protector',
+    },
+    warrior: {
+        head: 'a riveted bronze helmet with a beast-shaped brow guard and a short red horsehair plume',
+        body: 'bronze scale armour over a short tunic with a red sash at the waist',
+        lower: 'a short skirt of armour plates over cloth trousers and bound boots',
+        hands: 'right',
+        weapon: 'a long qiang spear with a leaf-shaped blade',
+        bearing: 'a muscular frontline fighter, fierce and resolute',
+    },
+    archer: {
+        head: 'a soft leather helmet with a studded brow band and a short horsehair tail',
+        body: 'light leather armour with a single lamellar shoulder guard and a bandolier of small arrows',
+        lower: 'leather skirt panels over wrapped trousers and soft boots',
+        hands: 'right',
+        weapon: 'a recurve bow, with a quiver of arrows on the back',
+        bearing: 'a lean and alert sharpshooter, calm and watchful',
+    },
+    strategist: {
+        head: 'a plain grey silk scholar scarf wrapped around the head, two long tails hanging behind',
+        body: 'a flowing wide-sleeved robe over light cloth armour',
+        lower: 'a long robe hem reaching the ankles over cloth shoes',
+        hands: 'right',
+        weapon: 'a feather fan',
+        bearing: 'a calm and slender strategist, composed and intelligent',
+    },
+    ranger: {
+        head: 'a light iron helmet with a red horsehair plume and a cheek guard',
+        body: 'light scale armour with a fur-trimmed cloak flaring behind the shoulders',
+        lower: 'reinforced riding trousers and tall boots',
+        hands: 'right',
+        weapon: 'a single-edged dao sabre',
+        bearing: 'a wiry swift cavalryman, restless and ready to charge',
+    },
+    healer: {
+        head: 'a taoist crown with a small lotus motif worn over a coiled topknot',
+        body: 'a taoist robe of unbleached cloth with wide sleeves and a hooded shawl',
+        lower: 'a long robe hem over cloth shoes',
+        hands: 'right',
+        weapon: 'a paper talisman, with a small medicine gourd at the waist',
+        bearing: 'a calm and otherworldly taoist adept',
+    },
 };
 
-/**
- * 身份 → 穿戴。覆盖职业基线。
- *
- * <p>为什么要有这层：class.json 的 6 档是玩法定位，不是历史身份。
- * 方士档 30 人里只有张角/李儒/于吉三个真方士，其余是刘备、曹操系文臣、
- * 后妃、医者；谋士档里荀彧张昭田丰这些文臣与诸葛亮郭嘉同档。
- * 直接按职业发衣服，会出现君主、后妃、医者都穿道袍拿符箓。
- *
- * <p>名单逐个对着 hero.json 核过，改配置表要同步改这里。
- */
 const IDENTITY = {
-    // 君主：冕冠旒冕 / 武弁大冠 + 帝王袍
     h10011: 'ruler', h10005: 'ruler', h10007: 'ruler',
-    // 文官朝冠：进贤冠 + 宽袖朝服 + 笏板
     H056: 'civil', H057: 'civil', H059: 'civil', H060: 'civil', H093: 'civil',
     H095: 'civil', H096: 'civil', H128: 'civil', H130: 'civil', H131: 'civil',
     H132: 'civil', H164: 'civil', H165: 'civil', H166: 'civil', H167: 'civil',
@@ -89,58 +131,189 @@ const IDENTITY = {
     H070: 'civil', H071: 'civil', H072: 'civil', H108: 'civil', H140: 'civil',
     H175: 'civil', H176: 'civil', H177: 'civil', H178: 'civil', H179: 'civil',
     H180: 'civil',
-    // 军师：纶巾 + 羽扇 + 竹简
     h10004: 'scholar', H020: 'scholar', H021: 'scholar', H022: 'scholar',
     H023: 'scholar', H024: 'scholar', H058: 'scholar', H091: 'scholar',
     H092: 'scholar', H094: 'scholar', H032: 'scholar',
-    // 方士：莲瓣道冠 + 道袍 + 符箓
     H127: 'taoist', H129: 'taoist', H144: 'taoist',
-    // 医者：儒巾 + 素袍 + 药葫芦
     H139: 'physician', H141: 'physician', H142: 'physician', H143: 'physician',
-    // 后妃贵妇：步摇凤冠 + 广袖襦裙 + 团扇
     H067: 'noble', H068: 'noble', H069: 'noble', h10031: 'noble',
     H104: 'noble', H105: 'noble', H106: 'noble',
-    // 女将：女式软兜鍪 / 帻 + 轻甲 + 长枪
     H107: 'femaleWarrior', H133: 'femaleWarrior', H136: 'femaleWarrior',
-    // 南蛮：兽皮羽冠 + 骨饰 + 环首刀
     H135: 'barbarian', H137: 'barbarian', H138: 'barbarian',
 };
 
-/** 身份 → 头饰 / 服制 / 手持 / 气质。 */
+/** 身份 → 穿戴。覆盖职业基线（class.json 的 6 档是玩法定位，不是历史身份）。 */
 const IDENTITY_LOOK = {
-    ruler: 'a tall flat-topped imperial crown (mian) worn on the head with a short fringe of small bead strings hanging down in front of the forehead, a wide-sleeved imperial robe in imperial ochre yellow with heavy gold trim and a dark coiled dragon motif, hands holding a jade ceremonial tablet upright before the chest, an imposing sovereign bearing, clearly a ruler and not a scholar',
-    civil: 'a tall black official cap worn squarely on the head, a wide-sleeved court robe with a straight hem and a jade belt, holding a flat ivory tablet before the chest, a composed scholar-official bearing',
-    scholar: 'a plain grey silk scholar scarf wrapped around the head with two long tails hanging behind the shoulders, a flowing robe over light armour, a feather fan in one hand and a rolled bamboo slip in the other, a lean calm strategist bearing',
-    taoist: 'a taoist lotus crown over a coiled topknot, a taoist robe of unbleached cloth with wide sleeves, a paper talisman held up in one hand and a small medicine gourd at the waist, an otherworldly composed bearing',
-    physician: 'a plain scholar headscarf, an undyed long robe, a small medicine gourd held at the chest and a wooden medicine case on the back, a kind scholarly herbalist bearing',
-    noble: 'a phoenix crown with a slender hairpin and a dangling bead ornament in the hair, flowing wide-sleeved court dress with a long silk shawl over the shoulders, a round silk fan held in one hand, an elegant noblewoman bearing',
-    femaleWarrior: 'a light steel helmet over tied-back hair with a red ribbon streaming behind, light lamellar armour over a short tunic, a long spear held upright, a proud young female general bearing',
-    barbarian: 'a headdress of feathers and carved bone over wild braided hair, a beast-hide cloak over the shoulders with bone and tooth ornaments, a ring-pommel sabre or a wolf-tooth club, a muscular tribal warlord bearing',
+    ruler: {
+        head: 'a tall flat-topped imperial crown with a short fringe of small bead strings hanging down in front of the forehead',
+        body: 'a wide-sleeved imperial robe in imperial ochre yellow with heavy gold trim and a dark coiled dragon motif',
+        lower: 'a long embroidered robe hem over decorated boots',
+        hands: 'both',
+        weapon: 'a jade ceremonial tablet held upright before the chest',
+        bearing: 'an imposing sovereign, a ruler of the realm, dignified and commanding',
+    },
+    civil: {
+        head: 'a tall black official cap worn squarely on the head',
+        body: 'a wide-sleeved court robe with a straight hem, a jade belt and a small rank badge at the chest',
+        lower: 'a long robe hem over black cloth shoes',
+        hands: 'right',
+        weapon: 'a flat ivory tablet',
+        bearing: 'a composed scholar-official, dignified and gentle, a man of letters',
+    },
+    scholar: {
+        head: 'a plain grey silk scholar scarf wrapped around the head, two long tails hanging behind the shoulders',
+        body: 'a flowing robe over light cloth armour, a narrow belt',
+        lower: 'a long robe hem over cloth shoes',
+        hands: 'right',
+        weapon: 'a feather fan, with a rolled bamboo slip tucked in the belt',
+        bearing: 'a calm and slender strategist, composed and intelligent',
+    },
+    taoist: {
+        head: 'a taoist lotus crown over a coiled topknot',
+        body: 'a taoist robe of unbleached cloth with wide sleeves and a hooded shawl',
+        lower: 'a long robe hem over cloth shoes',
+        hands: 'right',
+        weapon: 'a paper talisman, with a small medicine gourd at the waist',
+        bearing: 'an otherworldly taoist adept, serene and faintly strange',
+    },
+    physician: {
+        head: 'a plain scholar headscarf tied over the hair',
+        body: 'an undyed long robe of coarse cloth, sleeves tied at the wrist',
+        lower: 'a plain robe hem over cloth shoes',
+        hands: 'right',
+        weapon: 'a small medicine gourd, with a wooden medicine case on the back',
+        bearing: 'a kind scholarly herbalist, plain and unhurried',
+    },
+    noble: {
+        head: 'a phoenix crown with a slender hairpin and a dangling bead ornament',
+        body: 'flowing wide-sleeved court dress with a long silk shawl over the shoulders',
+        lower: 'a long embroidered skirt hem over silk slippers',
+        hands: 'right',
+        weapon: 'a round silk fan',
+        bearing: 'an elegant noblewoman, refined and graceful',
+    },
+    femaleWarrior: {
+        head: 'a light steel helmet over tied-back hair, a red ribbon streaming behind',
+        body: 'light lamellar armour over a short tunic, a bright sash at the waist',
+        lower: 'a short skirt of armour plates over cloth trousers and boots',
+        hands: 'right',
+        weapon: 'a long spear with a leaf-shaped blade',
+        bearing: 'a proud young female general, spirited and handsome',
+    },
+    barbarian: {
+        head: 'a headdress of feathers and carved bone over wild braided hair',
+        body: 'a beast-hide cloak over the shoulders with bone and tooth ornaments, bare arms',
+        lower: 'a short hide skirt over wrapped legs and bare feet',
+        hands: 'right',
+        weapon: 'a ring-pommel sabre',
+        bearing: 'a muscular tribal warlord, wild and untamed',
+    },
 };
 
 /**
- * 名将专属造型：辨识度高，值得单列（这些人的脸与姿态也最容易被玩家记住）。
+ * 名将专属：整段替换职业基线（不再叠加），并给出应有的相貌与气质。
+ * 这些人的形象是玩家最熟悉的，兵器与气质写错最刺眼。
  */
 const STARR_LOOK = {
-    h10001: 'wearing a green war robe with a golden helmet and dragon-shaped shoulder guards, holding a green dragon crescent blade',
-    h10002: 'wearing a tiger-head helmet with a beast brow and heavy golden armour',
-    h10003: 'wearing white and silver armour with a white plumed helmet and a white cloak, holding a silver spear',
-    H115: 'wearing a purple-gold crown and a beast-head collar over the shoulders, holding a vast halberd with a crescent blade',
-    h10027: 'wearing a wide bamboo hat over the head and a short dark travelling outfit with a patterned headscarf, holding a short curved blade',
-    H039: 'wearing blackened heavy plate armour and a plain iron helmet, holding a pair of long iron halberds, one in each hand',
-    h10006: 'wearing a heavy iron helmet with a black cloth eye patch over one eye, holding a broad sabre held low',
-    H110: 'wearing a marshal-general helmet with a tall plume and a heavily patterned robe over armour',
-    H112: 'wearing white plated armour and a white helmet with a white horsehair crest, holding a long spear',
-    h10022: 'wearing an old warrior helmet with a worn plume, holding a large recurve bow upright',
-};
-
-/** 阵营 → 主色。守五阵营各自的识别色，别让 180 张都一个色。 */
-const CAMP_LOOK = {
-    '蜀': 'predominantly jade green and dark teal robes with gold trim',
-    '魏': 'predominantly deep indigo blue and steel grey with silver trim',
-    '吴': 'predominantly dark crimson and warm bronze with gold trim',
-    '群': 'predominantly weathered ochre, umber and dull olive with iron trim',
-    '晋': 'predominantly dark violet and wine red with pale gold trim',
+    h10001: {
+        head: 'a dark green headscarf wrapped around the head with the two ends falling behind the shoulders, the whole face fully exposed',
+        body: 'a green war robe under gilded lamellar armour with dragon-shaped shoulder guards',
+        lower: 'a green silk skirt over armoured greaves and boots',
+        hands: 'both',
+        weapon: 'the Green Dragon Crescent Blade guandao — a long heavy dao with a WIDE broad blade, a serrated spine, a phoenix-wing shaped tip and a jade-green dragon coiled along the flat of the blade — gripped upright in both hands',
+        bearing: 'a revered general of overwhelming presence, dignified and fierce',
+        face: 'a noble, clearly readable face: an oval face with high cheekbones and a clean strong jaw, long narrow phoenix eyes that are clearly drawn with visible whites and set well apart, straight heavy eyebrows, a healthy ruddy complexion, a short neat moustache and a long thin beard divided into three separate pointed strands hanging from the chin, the cheeks and mouth fully visible',
+    },
+    h10002: {
+        head: 'a tiger-head helmet, the roaring tiger face glaring above the brow',
+        body: 'a black and gold lamellar armour with a thick fur collar',
+        lower: 'a black skirt of armour plates over cloth trousers and boots',
+        hands: 'right',
+        weapon: 'a long snake-headed spear with a broad leaf-shaped blade',
+        bearing: 'a roaring warrior, fierce and hot-tempered',
+        face: 'a heavy dark-bearded face with glaring tiger eyes and thick flared brows',
+    },
+    h10003: {
+        head: 'a white silver helmet with a smooth rounded crown, a short white horsehair plume at the front and neat cheek guards',
+        body: 'white and silver lamellar armour over a white silk robe, a white cloak behind the shoulders',
+        lower: 'a white cloth skirt over silver greaves and white boots',
+        hands: 'right',
+        weapon: 'a yajiao spear — a serpent-headed spear whose wavy silver blade undulates like a snake — held upright',
+        bearing: 'a noble and graceful young hero, poised and effortless',
+        face: 'a beautiful young face of a man about twenty five years old: completely clean-shaven, absolutely no beard, no moustache and no stubble anywhere, smooth soft skin, clear bright eyes, a straight delicate nose, a slim clean jaw line, a handsome and youthful look',
+    },
+    H115: {
+        head: 'a purple-gold crown with two tall pheasant feathers',
+        body: 'a heavy black and purple lamellar armour with a beast-head collar over the shoulders',
+        lower: 'a dark skirt of armour plates over cloth trousers and heavy boots',
+        hands: 'both',
+        weapon: 'a fangtian huaji — a long halberd with one great crescent blade and a heavy pointed head',
+        bearing: 'a towering and arrogant warlord, overwhelming and cruel',
+        face: 'a handsome but arrogant face, a narrow moustache and a short pointed beard',
+    },
+    H119: {
+        head: 'a silver helmet with a white horsehair plume',
+        body: 'white and silver scale armour over a white robe, a white cloak behind',
+        lower: 'a white skirt over silver greaves',
+        hands: 'right',
+        weapon: 'a silver spear with a leaf-shaped blade held upright',
+        bearing: 'a proud young warlord of the west, handsome and dashing',
+        face: 'a handsome youthful face with sharp eyes and a determined jaw',
+    },
+    h10027: {
+        head: 'a wide bamboo hat over tied-back hair with a patterned headscarf',
+        body: 'a short dark travelling outfit with light leather straps across the chest',
+        lower: 'short trousers over cloth wraps and straw sandals',
+        hands: 'right',
+        weapon: 'a short curved sabre',
+        bearing: 'a bronzed roguish river raider, bold and grinning',
+        face: 'a swarthy laughing face with a rough stubble and one scarred cheek',
+    },
+    H039: {
+        head: 'a plain iron helmet with a heavy neck guard',
+        body: 'blackened heavy plate armour with thick shoulder guards',
+        lower: 'a dark skirt of armour plates over greaves and boots',
+        hands: 'both',
+        weapon: 'a pair of long iron halberds — one in each hand, gripped upright',
+        bearing: 'a hulking and ferocious bodyguard, brutal and loyal',
+        face: 'a heavy-jawed brute of a face, small deep-set eyes under a heavy brow',
+    },
+    h10006: {
+        head: 'a heavy iron helmet with a black cloth eye patch covering the left eye',
+        body: 'heavy dark lamellar armour over a deep blue robe',
+        lower: 'a dark skirt of armour plates over armoured greaves',
+        hands: 'right',
+        weapon: 'a broad sabre held low',
+        bearing: 'a one-eyed veteran general, grim and unflinching',
+        face: 'a hard weathered face, one eye hidden by the patch, a heavy stubbled jaw',
+    },
+    H110: {
+        head: 'a marshal-general helmet with a tall black plume',
+        body: 'a heavy patterned brocade robe over a thick banded armour',
+        lower: 'a long brocade hem over heavy boots',
+        hands: 'right',
+        weapon: 'a heavy iron mace held low',
+        bearing: 'a gross and imposing warlord, heavy and cruel',
+        face: 'a heavy-jowled face with small cruel eyes and a thick neck',
+    },
+    H112: {
+        head: 'a white helmet with a white horsehair crest',
+        body: 'white plated armour with a white cloak behind the shoulders',
+        lower: 'a white skirt of plates over white greaves',
+        hands: 'right',
+        weapon: 'a long spear held upright',
+        bearing: 'a proud northern warlord, immaculate and commanding',
+        face: 'a noble handsome face with a fine moustache',
+    },
+    h10022: {
+        head: 'an old warrior helmet with a worn grey plume, greying temples showing',
+        body: 'worn yellow-brown lamellar armour over an ochre robe',
+        lower: 'a weathered skirt of plates over greaves',
+        hands: 'right',
+        weapon: 'a large recurve bow held upright',
+        bearing: 'a venerable grey-haired master archer, calm and proud',
+        face: 'a deeply lined old face, heavy brows, long grey moustache and beard',
+    },
 };
 
 /** 资质 → 气势（只讲气势，不讲装备：参考图模式下装备由穿戴描述给）。 */
@@ -152,13 +325,22 @@ const TIER_PRESENCE = {
     5: 'a legendary hero, imposing and commanding',
 };
 
-/** 资质 → 气势与装备档次。 */
+/** 资质 → 气势与装备档次（style 模式用）。 */
 const TIER_LOOK = {
     1: 'plain and worn gear, a common soldier look, humble and unassuming',
     2: 'neatly kept gear with simple ornament, a seasoned rank and file officer',
     3: 'well forged gear with a few engraved details, a proven battlefield veteran',
     4: 'elaborately engraved gilded armour and a decorated weapon, a celebrated general with presence',
     5: 'magnificent gilded armour with fine relief carving and a grand weapon, a legendary overwhelming hero, imposing presence',
+};
+
+/** 阵营 → 主色。守五阵营各自的识别色，别让 180 张都一个色。 */
+const CAMP_LOOK = {
+    '蜀': 'jade green and dark teal with gold trim',
+    '魏': 'deep indigo blue and steel grey with silver trim',
+    '吴': 'dark crimson and warm bronze with gold trim',
+    '群': 'weathered ochre, umber and dull olive with iron trim',
+    '晋': 'dark violet and wine red with pale gold trim',
 };
 
 /** 背景变体。多数用雾山远景（和主城同一片山水），少数换室内军帐。 */
@@ -177,17 +359,49 @@ const POSES = [
     'standing with the long weapon planted point down on the ground before him',
     'standing with one hand on the hip, weight shifted to one leg',
     'standing frontally, hands folded calmly in front, head slightly raised',
+    'standing frontally with both hands resting on the weapon held upright before the chest',
+    'standing at a slight three quarter angle, weapon resting against the shoulder and the free hand on the hip',
 ];
 
-/** 面部变体：年龄、发式、胡须。 */
+/**
+ * 男相变体：年龄、脸型、发式、胡须。
+ *
+ * <p>为什么要扩充：原来只有 6 种，180 张脸会明显趋同。
+ * 每条都写「五官清晰可见」，别让胡须糊住半张脸。
+ */
 const FACES = [
-    'a square determined face, short cropped hair and a full dark beard',
-    'a lean weathered face, hair tied in a high topknot, a thin moustache and goatee',
-    'a broad round face, hair in a loose bun, a thick moustache',
-    'a gaunt sharp-featured face, greying hair, a sparse long beard',
-    'a strong square face, a heavy black beard reaching the chest',
+    'a square determined face with a full dark beard and cropped hair, the eyes clearly drawn',
+    'a lean weathered face, hair tied in a high topknot, a thin moustache and a goatee, sharp eyes clearly visible',
+    'a broad round face, hair in a loose bun, a thick moustache, cheerful eyes',
+    'a gaunt sharp-featured face, greying hair, a sparse long beard, deep-set eyes clearly drawn',
+    'a strong square face, a heavy black beard falling to the chest, the mouth still visible, bold eyes',
     'a calm oval face, hair bound under a cloth wrap, clean shaven',
+    'a broad cheerful face, short beard, laughing eyes',
+    'a long narrow aristocratic face, a thin moustache and a neatly trimmed beard, keen eyes',
+    'a rugged weathered face with a scar across one cheek, short beard, steady eyes',
+    'a heavy-jowled plain face, a short cropped beard, small honest eyes',
+    'a dignified lined face, greying temples, a full grey beard, calm clear eyes',
+    'a sharp youthful face, short tousled hair, a faint moustache, bright alert eyes',
+    'a swarthy rough face with a thick black beard, small fierce eyes',
+    'a refined handsome face, neatly styled hair, a small moustache and otherwise clean shaven, clear eyes',
 ];
+
+/** 女相变体：全是无胡须的女性面孔。 */
+const FEMALE_FACES = [
+    'a calm oval face, fine delicate features, hair ornaments, clean shaven, no facial hair',
+    'a spirited round face, hair in a double coil, a faint smile, clean shaven',
+    'a graceful heart-shaped face, hair in a high bun with a gold pin, clean shaven',
+    'a gentle mature face, hair coiled with a jade hairpin, clean shaven',
+    'a beautiful oval face, long hair falling over the shoulders, clean shaven',
+    'a charming face with a dimple, hair in a coiled bun, clean shaven',
+    'an elegant slender face, hair in a high ponytail with ribbons, clean shaven',
+    'a warm round face, hair in a simple coil, a soft smile, clean shaven',
+    'a lovely young face, hair partly loose over one shoulder, clean shaven',
+    'a refined mature face, hair in a low bun, clean shaven',
+    'a graceful face with a small beauty mark, hair in a coiled updo, clean shaven',
+    'a fair delicate face, hair held by a wide hairpin, clean shaven',
+];
+
 
 /** 由 heroId 派生稳定随机（同一个人每次出图提示词一样，可复现）。 */
 function seedOf(text) {
@@ -235,10 +449,10 @@ function sleep(ms) {
 
 async function uploadAsset(file) {
     const buf = fs.readFileSync(file);
-    const boundary = '----sgcityfigure' + Date.now();
     const mime = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    const boundary = '----sgcityfigure' + Date.now();
     const head = Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="'
-        + path.basename(file) + '"\r\nContent-Type: ' + mime + '\r\n\r\n', 'utf8');
+        + path.basename(file) + '\r\nContent-Type: ' + mime + '\r\n\r\n', 'utf8');
     const tail = Buffer.from('\r\n--' + boundary + '--\r\n', 'utf8');
     const body = Buffer.concat([head, buf, tail]);
     return new Promise((resolve, reject) => {
@@ -262,6 +476,7 @@ async function uploadAsset(file) {
                 }
             });
         });
+        req.on('timeout', () => req.destroy(new Error('请求超时')));
         req.on('error', reject);
         req.write(body);
         req.end();
@@ -298,33 +513,81 @@ async function download(job, out) {
 }
 
 /**
+ * 性别硬约束。
+ *
+ * <p>为什么必须显式写：之前头像提示词通篇没提性别，女性角色被画成男的、
+ * 甄姬甚至长出胡子——模型只能从参考图猜，参考图的脸本身又不总是清晰可辨。
+ * 现在每次都写明这是男人还是女人，女性还要写「无胡须」。
+ */
+/**
+ * 通用硬约束：脸必须看得清。
+ *
+ * <p>为什么加：用户拿专业关羽立绘比对后指出「你生成的关羽的脸能看吗」——
+ * 胡须画成一坨黑毛糊住下半张脸、头盔压住额头，五官全糊。
+ * 这条对全部 180 张生效：头饰不遮眼鼻嘴，胡须不遮嘴。
+ */
+function faceVisibleText() {
+    return 'The face must be clearly readable: the headwear must not cover the eyes, the nose or the mouth, and any facial hair must be neatly groomed so that it never hides the mouth or the jaw line.';
+}
+
+function genderText(female) {
+    return female
+        ? 'The character is a woman: unmistakably female, soft delicate feminine features, a gentle rounded jawline, smooth skin, long hair, and absolutely no beard, no moustache and no facial hair of any kind.'
+        : 'The character is a man: a strong masculine face, a firm jawline and natural masculine facial hair.';
+}
+
+/**
+ * 把一套穿戴写成逐项成句的话。
+ *
+ * <p>为什么要拆开写：原来是一串并列的属性短语（甲、兵器、身形堆在一起），
+ * 模型分不清哪句管哪个部位，于是关羽左手一杆枪、右手一把刀，典韦左手刀右手剑。
+ * 现在固定顺序：头 → 上装 → 下装 → 手持 → 气质，逐项一句，
+ * 并由模板统一加排他句（只有这一件武器、另一只手空着）。
+ */
+function outfitText(look, female, withFace) {
+    const p = female ? 'her' : 'his';
+    const parts = [];
+    parts.push('Head: ' + look.head + '.');
+    parts.push('Upper body: ' + look.body + '.');
+    parts.push('Lower body and footwear: ' + look.lower + '.');
+    if (look.hands === 'both') {
+        parts.push('Held in both hands: ' + look.weapon + '. Both hands grip that one single weapon; exactly one weapon in the whole picture and nothing else is held.');
+    } else {
+        parts.push('Held in the right hand: ' + look.weapon + '. The left hand is empty and rests at ' + p + ' side. There is no second weapon and no shield in the picture.');
+    }
+    parts.push('Overall bearing: ' + look.bearing + '.');
+    if (withFace && look.face) parts.push('Face: ' + look.face + '.');
+    return parts.join(' ');
+}
+
+/**
  * 立绘提示词。
  *
- * <p>结构：先钉死画风（引用参考图的笔触、配色、光），再钉死「谁」（性别、装备、气质、
- * 面部、姿势），最后钉死构图（全身、留边、不写字）。顺序不能换：画风放前面，
- * 人物描述放后面，模型更可能把两者都画出来。
+ * <p>figure 模式：参考图是旧立绘，脸、姿态、背景都锁住（除非这名武将另有指定的相貌），
+ * 只让模型换衣服与头饰——「保持同一张脸」写进第一句，顺序不能换。
  */
-function buildPrompt(hero, seed) {
+function buildPrompt(hero, seed, mode) {
     const camp = CAMP_LOOK[hero.camp] || CAMP_LOOK['群'];
     const identity = IDENTITY[hero.id];
-    // 身份优先于职业：class.json 的 6 档是玩法定位，历史上同档的人穿戴差得很远。
-    const outfit = identity ? IDENTITY_LOOK[identity] : (CLASS_LOOK[hero.classId] || CLASS_LOOK.guard);
-    const starr = STARR_LOOK[hero.id] ? ' ' + STARR_LOOK[hero.id] : '';
+    const starr = STARR_LOOK[hero.id];
+    // 名将专属整段替换职业基线，不叠加——叠加会让模型同时画出两件兵器。
+    const look = starr || (identity ? IDENTITY_LOOK[identity] : (CLASS_LOOK[hero.classId] || CLASS_LOOK.guard));
     const female = FEMALE.has(hero.id);
-    const body = female
-        ? 'a woman of the Three Kingdoms era, elegant and resolute, flowing sleeves'
-        : 'a man of the Three Kingdoms era, strong and weathered';
 
     if (REF_MODE === 'figure') {
-        // 参考图模式下脸、姿态、背景都交给参考图：提示词里再写脸型/发型/姿势，
-        // 模型会照文字重画，等于把熟悉的长相改掉了——这一轮只允许改穿戴。
+        const lock = look.face
+            ? 'keep the same build, the same stance and the same background from <Picture 1>; the face should match the description below;'
+            : 'keep exactly the same face as in <Picture 1> (same age, same facial hair, same skin tone), the same build, the same stance and the same background;';
         return [
             '<Picture 1> is a Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
-            'Redraw the SAME character shown in <Picture 1> as a full body standing character illustration, in that IDENTICAL style and with that IDENTICAL face:',
-            'keep exactly the same face, age, facial hair, skin tone, body build, stance and background;',
-            'change ONLY the clothing and the headwear to this: ' + outfit + starr + '.',
-            'outfit colour scheme: ' + (identity === 'ruler' ? 'imperial ochre yellow, deep crimson and heavy gold trim, imperial colours rather than plain faction colours' : camp) + ';',
-            'overall presence: ' + (TIER_PRESENCE[hero.aptitudeTier] || TIER_PRESENCE[1]) + '.',
+            'Redraw the SAME character shown in <Picture 1> as a full body standing character illustration, in that IDENTICAL style:',
+            lock,
+            genderText(female) + ' ' + faceVisibleText(),
+            'change the clothing and the headwear to exactly this: ' + outfitText(look, female, true) + ' ',
+            // 参考图里若左右手各拿着东西（上一轮出错的那些），模型会照抄，
+            // 所以明确命令：参考图左手拿的东西一律不要。
+            'Ignore anything the left hand holds in <Picture 1>: in this picture the left hand must be empty, except for the weapons explicitly named above.',
+            'The whole outfit follows one coherent colour scheme: ' + camp + '.',
             'thick visible oil brush strokes, same muted grey-green and warm lantern palette, same soft misty light, same rendering of skin and cloth.',
             'Full body visible from head to toe with margins on all sides, feet near the bottom edge.',
             'No text, no signature, no border, no frame, no watermark.',
@@ -332,23 +595,31 @@ function buildPrompt(hero, seed) {
     }
 
     const tier = TIER_LOOK[hero.aptitudeTier] || TIER_LOOK[1];
-    const face = female
-        ? pick(['a calm oval face, fine features, hair ornaments, clean shaven', 'a spirited round face, hair in a double coil, faint smile, clean shaven'], seed, 5)
-        : pick(FACES, seed, 5);
+    const face = look.face || (female ? pick(FEMALE_FACES, seed, 5) : pick(FACES, seed, 5));
     const pose = female
-        ? pick(['standing straight facing the viewer, hands folded calmly in front', 'standing at a slight three quarter angle, sleeve resting on the hilt of a sword'], seed, 7)
+        ? pick([
+            'standing straight facing the viewer, hands folded calmly in front',
+            'standing at a slight three quarter angle, sleeve resting on the hilt of a sword',
+            'standing frontally with both hands folded at the waist, head slightly raised',
+            'standing at a slight three quarter angle, one hand holding the fan at the chest',
+            'standing with one hand holding the hem of the robe, the other sleeve hanging loose',
+            'standing frontally, one hand holding a small object at the chest, calm gaze',
+        ], seed, 7)
         : pick(POSES, seed, 7);
     const backdrop = pick(BACKDROPS, seed, 11);
-
+    const subject = female
+        ? 'a woman of the Three Kingdoms era, elegant and resolute'
+        : 'a man of the Three Kingdoms era, strong and weathered';
     return [
         '<Picture 1> is a Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
         'Paint the Three Kingdoms ' + (female ? 'heroine' : 'general') + ' ' + hero.name + ' as a full body standing character illustration in that IDENTICAL style:',
-        'thick visible oil brush strokes, same muted grey-green and warm lantern palette, same soft misty light, same rendering of skin and cloth.',
-        'Subject: ' + body + ', wearing ' + camp + ', ' + cls + '.',
+        'Subject: ' + subject + '. ' + genderText(female) + ' ' + faceVisibleText() + ' ' + outfitText(look, female, false) + ' ',
+        'Colour scheme: ' + camp + '.',
         'Presence: ' + tier + '.',
         'Face: ' + face + '.',
         'Pose: ' + pose + '.',
         'Background: ' + backdrop + '.',
+        'thick visible oil brush strokes, same muted grey-green and warm lantern palette, same soft misty light.',
         'Full body visible from head to toe with margins on all sides, feet near the bottom edge.',
         'No text, no signature, no border, no frame, no watermark.',
     ].join(' ');
@@ -371,7 +642,8 @@ async function main() {
             return !(fs.existsSync(out) && fs.statSync(out).size > 2000);
         }).slice(0, LIMIT);
     }
-    console.log('目标 ' + todo.length + ' / 全部 ' + targets.length + '，尺寸 ' + W + 'x' + H + '，步数 ' + STEPS);
+    console.log('目标 ' + todo.length + ' / 全部 ' + targets.length + '，尺寸 ' + W + 'x' + H + '，步数 ' + STEPS
+        + '，参考图模式 ' + REF_MODE);
     if (DRY || todo.length === 0) {
         return;
     }
@@ -382,6 +654,9 @@ async function main() {
     } else {
         styleRefId = await uploadAsset(STYLE_REF);
         console.log('画风参考图已上传：' + styleRefId);
+        if (REF_MODE === 'hybrid') {
+            console.log('混合模式 hybrid：有名将专属设定的重新生成，其余锁脸换装');
+        }
     }
 
     let done = 0;
@@ -392,8 +667,10 @@ async function main() {
             continue;
         }
         const seed = seedOf(hero.id);
+        // hybrid：有名将专属设定的重新生成（不锁旧脸），其余锁脸换装。
+        const mode = (REF_MODE === 'hybrid' && STARR_LOOK[hero.id]) ? 'style' : REF_MODE;
         let refId = styleRefId;
-        if (REF_MODE === 'figure') {
+        if (mode === 'figure') {
             const oldFigure = path.join(FIG_REF_DIR, hero.id + '.png');
             if (!fs.existsSync(oldFigure)) {
                 console.log(hero.id + ' 缺旧立绘参考图，跳过：' + oldFigure);
@@ -408,7 +685,7 @@ async function main() {
         }
         const body = {
             mode: 'edit',
-            prompt: buildPrompt(hero, seed),
+            prompt: buildPrompt(hero, seed, mode),
             width: W,
             height: H,
             steps: STEPS,
