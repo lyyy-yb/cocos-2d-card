@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const CONFIG = path.join(ROOT, 'shared-config', 'sgcity');
@@ -62,30 +63,37 @@ function seedOf(text) {
     return (h >>> 0);
 }
 
+/**
+ * JSON 接口请求走 curl.exe。
+ *
+ * <p>为什么不用 node 自带的 http 客户端：服务高负载时它会把 2KB 以上的响应
+ * 截断成一个字节（status 还在 202，正文没了），curl 在同样条件下 100% 正常。
+ * 这个坑的表现是「任务已经进队列了，但脚本以为没提交成功」，于是反复重投，
+ * 队列被重复任务塞满，越跑越糟。
+ *
+ * <p>multipart 上传仍走 node：http 客户端只截断响应，上传的响应体很小，不受影响。
+ */
 function request(method, urlPath, body) {
-    return new Promise((resolve, reject) => {
-        const data = body ? JSON.stringify(body) : null;
-        const req = http.request(API + urlPath, {
-            method,
-            headers: data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {},
-            timeout: 120000,
-        }, (res) => {
-            const chunks = [];
-            res.on('data', (c) => chunks.push(c));
-            res.on('end', () => {
-                const text = Buffer.concat(chunks).toString('utf8');
-                try {
-                    resolve({ status: res.statusCode, json: text ? JSON.parse(text) : null });
-                } catch (e) {
-                    resolve({ status: res.statusCode, json: null, text: text.slice(0, 200) });
-                }
-            });
+    const args = ['-s', '-X', method, '-w', '\n__CODE__%{http_code}', API + urlPath];
+    if (body) args.push('-H', 'Content-Type: application/json', '--data-binary', '@-');
+    let out = '';
+    try {
+        out = execFileSync('curl.exe', args, {
+            input: body ? JSON.stringify(body) : '',
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
         });
-        req.on('timeout', () => req.destroy(new Error('请求超时')));
-        req.on('error', reject);
-        if (data) req.write(data);
-        req.end();
-    });
+    } catch (e) {
+        out = String(e.stdout || '') + String(e.stderr || '');
+    }
+    const mark = out.lastIndexOf('\n__CODE__');
+    const text = mark >= 0 ? out.slice(0, mark) : out;
+    const status = mark >= 0 ? Number(out.slice(mark + 8).trim()) : 0;
+    try {
+        return { status, json: text ? JSON.parse(text) : null, text };
+    } catch (e) {
+        return { status, json: null, text };
+    }
 }
 
 function sleep(ms) {
@@ -131,13 +139,56 @@ async function waitJob(id) {
     for (let i = 0; i < 900; i += 1) {
         const r = await request('GET', '/api/jobs/' + id);
         const job = r.json;
+        // 高负载时这个响应也可能被截断，解析不出来就继续轮询，别把任务判死。
+        if (!job) {
+            await sleep(2000);
+            continue;
+        }
         if (job.status === 'succeeded' || job.status === 'completed') return job;
-        if (job.status === 'failed' || job.status === 'cancelled') {
+        if (job.status === 'failed' || job.status === 'cancelled' || job.status === 'interrupted') {
             throw new Error('任务失败：' + (job.error || job.status));
         }
         await sleep(2000);
     }
     throw new Error('任务超时：' + id);
+}
+
+
+/**
+ * 提交出图任务，必要时认领已经进了队列的任务。
+ *
+ * <p>为什么需要认领：服务高负载时 /api/jobs 的 202 响应偶尔只回来一个字节，
+ * 解析失败——但任务其实已经进队列了。这时不能重投（会出两张一样的图），
+ * 只能回头按提示词在最近的任务里找到同一条，认领它的 id。
+ */
+async function submitJob(body) {
+    // 服务高负载时 POST /api/jobs 的 202 响应偶尔被截成一个字节，解析不了。
+    // 两种可能：任务其实已经入队（认领它），或者根本没进去（重投）。
+    // 重投不会出两张不同的图——种子由 heroId 派生，同一个人每次出图完全一致。
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        const submitted = await request('POST', '/api/jobs', body);
+        if (submitted.json && submitted.json.id) return submitted.json.id;
+        if (submitted.status === 429) {
+            // 队列上限 4，等前面的任务出完再投。
+            await sleep(5000);
+            continue;
+        }
+        for (let i = 0; i < 8; i += 1) {
+            const list = await request('GET', '/api/jobs?limit=4');
+            // 必须整段提示词一致才算同一个任务：
+            // 同一个武将改过配色后，开头 80 个字是一样的，
+            // 只比开头会认领到旧任务，拿回一张过期的图。
+            const same = (list.json || []).filter((j) => j.request
+                && j.request.prompt === body.prompt);
+            if (same.length) {
+                console.log('响应体被截断，认领已入队任务：' + same[0].id);
+                return same[0].id;
+            }
+            await sleep(800);
+        }
+        await sleep(1500);
+    }
+    throw new Error('提交失败：响应体无法解析且任务未入队');
 }
 
 async function download(job, out) {
@@ -233,13 +284,15 @@ async function main() {
             conditions: [{ asset_id: refId }],
         };
         const started = Date.now();
-        const submitted = await request('POST', '/api/jobs', body);
-        if (!submitted.json || !submitted.json.id) {
-            console.log(hero.id + ' 提交失败：' + JSON.stringify(submitted.json || submitted.text));
+        let jobId;
+        try {
+            jobId = await submitJob(body);
+        } catch (e) {
+            console.log(hero.id + ' 提交失败：' + e.message);
             continue;
         }
         try {
-            const job = await waitJob(submitted.json.id);
+            const job = await waitJob(jobId);
             const bytes = await download(job, out);
             done += 1;
             console.log(hero.id + ' ' + hero.name + ' → ' + bytes + 'B，'

@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const CONFIG = path.join(ROOT, 'shared-config', 'sgcity');
@@ -52,6 +53,22 @@ const REF_MODE = argValue('--ref-mode') || 'style';
 const FORCE = args.includes('--force');
 /** figure 模式下逐人取自己的旧立绘当参考图。 */
 const FIG_REF_DIR = path.resolve(process.env.SGCITY_FIGURE_REF || 'E:/youxiworkspace/_tmp/sg-hero-figure/stage/figure');
+/**
+ * 半身像参考图目录（gen-hero-portrait.cjs 的产物）。
+ *
+ * <p>为什么这是本轮的主路径：全身立绘里脸太小，模型画不出眉眼；
+ * 先用 1024² 画布把脸画清楚，再拿它当参考图出全身立绘，脸才保得住。
+ */
+const PORTRAIT_REF_DIR = path.resolve(process.env.SGCITY_FIGURE_PORTRAIT || 'E:/youxiworkspace/_tmp/sg-hero-figure/stage/portrait');
+
+/** 参考图：同目录下找 heroId 的 jpg / png / webp，找到哪个用哪个。 */
+function findRef(dir, heroId) {
+    for (const ext of ['.jpg', '.png', '.webp']) {
+        const p = path.join(dir, heroId + ext);
+        if (fs.existsSync(p) && fs.statSync(p).size > 5000) return p;
+    }
+    return null;
+}
 
 function argValue(name) {
     const i = args.indexOf(name);
@@ -216,13 +233,14 @@ const IDENTITY_LOOK = {
  */
 const STARR_LOOK = {
     h10001: {
-        head: 'a dark green headscarf wrapped around the head with the two ends falling behind the shoulders, the whole face fully exposed',
+        head: 'a neatly wrapped dark green silk headscarf with the two ends falling behind the shoulders, the whole face fully exposed',
         body: 'a green war robe under gilded lamellar armour with dragon-shaped shoulder guards',
         lower: 'a green silk skirt over armoured greaves and boots',
         hands: 'both',
-        weapon: 'the Green Dragon Crescent Blade guandao — a long heavy dao with a WIDE broad blade, a serrated spine, a phoenix-wing shaped tip and a jade-green dragon coiled along the flat of the blade — gripped upright in both hands',
+        weapon: 'one Green Dragon Crescent Blade guandao: a broad heavy straight-edged dao blade as wide as a forearm, the spine of the blade lined with sharp serrations, a phoenix-wing shaped tip, and a jade-green dragon coiled in relief along the flat of the blade',
         bearing: 'a revered general of overwhelming presence, dignified and fierce',
-        face: 'a noble, clearly readable face: an oval face with high cheekbones and a clean strong jaw, long narrow phoenix eyes that are clearly drawn with visible whites and set well apart, straight heavy eyebrows, a healthy ruddy complexion, a short neat moustache and a long thin beard divided into three separate pointed strands hanging from the chin, the cheeks and mouth fully visible',
+        palette: 'jade green and warm gold with a little black',
+        face: 'a noble readable face of a man in his forties: a healthy ruddy tone on the cheeks and the nose with normal skin tone elsewhere, long phoenix eyes with clearly visible bright irises, heavy straight eyebrows, a broad straight nose, firm well drawn lips, a strong square jaw, a neat short moustache and a sparse thin beard of separate individual strands lying flat against the chin and upper chest with skin visible between the strands, the mouth and chin clearly visible',
     },
     h10002: {
         head: 'a tiger-head helmet, the roaring tiger face glaring above the brow',
@@ -232,6 +250,7 @@ const STARR_LOOK = {
         weapon: 'a long snake-headed spear with a broad leaf-shaped blade',
         bearing: 'a roaring warrior, fierce and hot-tempered',
         face: 'a heavy dark-bearded face with glaring tiger eyes and thick flared brows',
+        palette: 'black and dark gold with a little crimson',
     },
     h10003: {
         head: 'a white silver helmet with a smooth rounded crown, a short white horsehair plume at the front and neat cheek guards',
@@ -240,6 +259,7 @@ const STARR_LOOK = {
         hands: 'right',
         weapon: 'a yajiao spear — a serpent-headed spear whose wavy silver blade undulates like a snake — held upright',
         bearing: 'a noble and graceful young hero, poised and effortless',
+        palette: 'white and silver with pale gold trim',
         face: 'a beautiful young face of a man about twenty five years old: completely clean-shaven, absolutely no beard, no moustache and no stubble anywhere, smooth soft skin, clear bright eyes, a straight delicate nose, a slim clean jaw line, a handsome and youthful look',
     },
     H115: {
@@ -250,6 +270,7 @@ const STARR_LOOK = {
         weapon: 'a fangtian huaji — a long halberd with one great crescent blade and a heavy pointed head',
         bearing: 'a towering and arrogant warlord, overwhelming and cruel',
         face: 'a handsome but arrogant face, a narrow moustache and a short pointed beard',
+        palette: 'black and deep purple with gold trim',
     },
     H119: {
         head: 'a silver helmet with a white horsehair plume',
@@ -259,6 +280,7 @@ const STARR_LOOK = {
         weapon: 'a silver spear with a leaf-shaped blade held upright',
         bearing: 'a proud young warlord of the west, handsome and dashing',
         face: 'a handsome youthful face with sharp eyes and a determined jaw',
+        palette: 'white and silver with pale gold trim',
     },
     h10027: {
         head: 'a wide bamboo hat over tied-back hair with a patterned headscarf',
@@ -268,6 +290,7 @@ const STARR_LOOK = {
         weapon: 'a short curved sabre',
         bearing: 'a bronzed roguish river raider, bold and grinning',
         face: 'a swarthy laughing face with a rough stubble and one scarred cheek',
+        palette: 'dark teal and bronze with a little crimson',
     },
     H039: {
         head: 'a plain iron helmet with a heavy neck guard',
@@ -277,6 +300,7 @@ const STARR_LOOK = {
         weapon: 'a pair of long iron halberds — one in each hand, gripped upright',
         bearing: 'a hulking and ferocious bodyguard, brutal and loyal',
         face: 'a heavy-jawed brute of a face, small deep-set eyes under a heavy brow',
+        palette: 'dark iron grey and dull bronze',
     },
     h10006: {
         head: 'a heavy iron helmet with a black cloth eye patch covering the left eye',
@@ -286,6 +310,7 @@ const STARR_LOOK = {
         weapon: 'a broad sabre held low',
         bearing: 'a one-eyed veteran general, grim and unflinching',
         face: 'a hard weathered face, one eye hidden by the patch, a heavy stubbled jaw',
+        palette: 'dark iron grey and deep blue',
     },
     H110: {
         head: 'a marshal-general helmet with a tall black plume',
@@ -295,6 +320,7 @@ const STARR_LOOK = {
         weapon: 'a heavy iron mace held low',
         bearing: 'a gross and imposing warlord, heavy and cruel',
         face: 'a heavy-jowled face with small cruel eyes and a thick neck',
+        palette: 'black and heavy gold',
     },
     H112: {
         head: 'a white helmet with a white horsehair crest',
@@ -304,6 +330,7 @@ const STARR_LOOK = {
         weapon: 'a long spear held upright',
         bearing: 'a proud northern warlord, immaculate and commanding',
         face: 'a noble handsome face with a fine moustache',
+        palette: 'white and silver with pale gold trim',
     },
     h10022: {
         head: 'an old warrior helmet with a worn grey plume, greying temples showing',
@@ -313,6 +340,7 @@ const STARR_LOOK = {
         weapon: 'a large recurve bow held upright',
         bearing: 'a venerable grey-haired master archer, calm and proud',
         face: 'a deeply lined old face, heavy brows, long grey moustache and beard',
+        palette: 'worn yellow-brown and ochre',
     },
 };
 
@@ -417,30 +445,37 @@ function pick(list, seed, salt) {
     return list[(seed + salt * 2654435761) % list.length];
 }
 
+/**
+ * JSON 接口请求走 curl.exe。
+ *
+ * <p>为什么不用 node 自带的 http 客户端：服务高负载时它会把 2KB 以上的响应
+ * 截断成一个字节（status 还在 202，正文没了），curl 在同样条件下 100% 正常。
+ * 这个坑的表现是「任务已经进队列了，但脚本以为没提交成功」，于是反复重投，
+ * 队列被重复任务塞满，越跑越糟。
+ *
+ * <p>multipart 上传仍走 node：http 客户端只截断响应，上传的响应体很小，不受影响。
+ */
 function request(method, urlPath, body) {
-    return new Promise((resolve, reject) => {
-        const data = body ? JSON.stringify(body) : null;
-        const req = http.request(API + urlPath, {
-            method,
-            headers: data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {},
-            timeout: 120000,
-        }, (res) => {
-            const chunks = [];
-            res.on('data', (c) => chunks.push(c));
-            res.on('end', () => {
-                const text = Buffer.concat(chunks).toString('utf8');
-                try {
-                    resolve({ status: res.statusCode, json: text ? JSON.parse(text) : null });
-                } catch (e) {
-                    resolve({ status: res.statusCode, json: null, text: text.slice(0, 200) });
-                }
-            });
+    const args = ['-s', '-X', method, '-w', '\n__CODE__%{http_code}', API + urlPath];
+    if (body) args.push('-H', 'Content-Type: application/json', '--data-binary', '@-');
+    let out = '';
+    try {
+        out = execFileSync('curl.exe', args, {
+            input: body ? JSON.stringify(body) : '',
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
         });
-        req.on('timeout', () => req.destroy(new Error('请求超时')));
-        req.on('error', reject);
-        if (data) req.write(data);
-        req.end();
-    });
+    } catch (e) {
+        out = String(e.stdout || '') + String(e.stderr || '');
+    }
+    const mark = out.lastIndexOf('\n__CODE__');
+    const text = mark >= 0 ? out.slice(0, mark) : out;
+    const status = mark >= 0 ? Number(out.slice(mark + 8).trim()) : 0;
+    try {
+        return { status, json: text ? JSON.parse(text) : null, text };
+    } catch (e) {
+        return { status, json: null, text };
+    }
 }
 
 function sleep(ms) {
@@ -449,7 +484,7 @@ function sleep(ms) {
 
 async function uploadAsset(file) {
     const buf = fs.readFileSync(file);
-    const mime = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    const mime = file.endsWith('.png') ? 'image/png' : (file.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
     const boundary = '----sgcityfigure' + Date.now();
     const head = Buffer.from('--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="'
         + path.basename(file) + '\r\nContent-Type: ' + mime + '\r\n\r\n', 'utf8');
@@ -487,13 +522,56 @@ async function waitJob(id) {
     for (let i = 0; i < 900; i += 1) {
         const r = await request('GET', '/api/jobs/' + id);
         const job = r.json;
+        // 高负载时这个响应也可能被截断，解析不出来就继续轮询，别把任务判死。
+        if (!job) {
+            await sleep(2000);
+            continue;
+        }
         if (job.status === 'succeeded' || job.status === 'completed') return job;
-        if (job.status === 'failed' || job.status === 'cancelled') {
+        if (job.status === 'failed' || job.status === 'cancelled' || job.status === 'interrupted') {
             throw new Error('任务失败：' + (job.error || job.status));
         }
         await sleep(2000);
     }
     throw new Error('任务超时：' + id);
+}
+
+
+/**
+ * 提交出图任务，必要时认领已经进了队列的任务。
+ *
+ * <p>为什么需要认领：服务高负载时 /api/jobs 的 202 响应偶尔只回来一个字节，
+ * 解析失败——但任务其实已经进队列了。这时不能重投（会出两张一样的图），
+ * 只能回头按提示词在最近的任务里找到同一条，认领它的 id。
+ */
+async function submitJob(body) {
+    // 服务高负载时 POST /api/jobs 的 202 响应偶尔被截成一个字节，解析不了。
+    // 两种可能：任务其实已经入队（认领它），或者根本没进去（重投）。
+    // 重投不会出两张不同的图——种子由 heroId 派生，同一个人每次出图完全一致。
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+        const submitted = await request('POST', '/api/jobs', body);
+        if (submitted.json && submitted.json.id) return submitted.json.id;
+        if (submitted.status === 429) {
+            // 队列上限 4，等前面的任务出完再投。
+            await sleep(5000);
+            continue;
+        }
+        for (let i = 0; i < 8; i += 1) {
+            const list = await request('GET', '/api/jobs?limit=4');
+            // 必须整段提示词一致才算同一个任务：
+            // 同一个武将改过配色后，开头 80 个字是一样的，
+            // 只比开头会认领到旧任务，拿回一张过期的图。
+            const same = (list.json || []).filter((j) => j.request
+                && j.request.prompt === body.prompt);
+            if (same.length) {
+                console.log('响应体被截断，认领已入队任务：' + same[0].id);
+                return same[0].id;
+            }
+            await sleep(800);
+        }
+        await sleep(1500);
+    }
+    throw new Error('提交失败：响应体无法解析且任务未入队');
 }
 
 async function download(job, out) {
@@ -527,7 +605,14 @@ async function download(job, out) {
  * 这条对全部 180 张生效：头饰不遮眼鼻嘴，胡须不遮嘴。
  */
 function faceVisibleText() {
-    return 'The face must be clearly readable: the headwear must not cover the eyes, the nose or the mouth, and any facial hair must be neatly groomed so that it never hides the mouth or the jaw line.';
+    return [
+        'The face is the most carefully painted part of the picture and must read clearly at a small size:',
+        'clearly delineated individual eyebrows, visible eyelids and visible irises, a nose modelled with defined nostrils and bridge,',
+        'properly drawn lips with a defined mouth line, a clean jaw line, and subtle warm shading and blush on the cheeks;',
+        'the headwear must not cover the eyes, the nose or the mouth;',
+        'any facial hair is drawn as separate individual strands and never as a solid black mass, and it never hides the mouth, the chin or the jaw line;',
+        'no flat blank areas on the face, every feature is modelled with fine brush detail;',
+    ].join(' ');
 }
 
 function genderText(female) {
@@ -544,17 +629,29 @@ function genderText(female) {
  * 现在固定顺序：头 → 上装 → 下装 → 手持 → 气质，逐项一句，
  * 并由模板统一加排他句（只有这一件武器、另一只手空着）。
  */
-function outfitText(look, female, withFace) {
+/**
+ * 手持句。
+ *
+ * <p>为什么单独抽出来：全身立绘（参考图＝旧全身像）与「半身像→全身像」两条路子
+ * 要同一套排他句——「只有这一件武器、另一只手空着」，
+ * 但两条路子钉住的东西不同，句子的拼装位置也不同，抽出来免得改一处漏一处。
+ */
+function handsText(look, female) {
     const p = female ? 'her' : 'his';
+    if (look.hands === 'both') {
+        return 'Held in BOTH hands together: ' + look.weapon
+            + '. Both hands grip the one single shaft of that one weapon in front of the body, one hand above the other;'
+            + ' exactly one weapon in the whole picture and nothing else is held.';
+    }
+    return 'Held in the right hand: ' + look.weapon + '. The left hand is empty and rests at ' + p + ' side. There is no second weapon and no shield in the picture.';
+}
+
+function outfitText(look, female, withFace) {
     const parts = [];
     parts.push('Head: ' + look.head + '.');
     parts.push('Upper body: ' + look.body + '.');
     parts.push('Lower body and footwear: ' + look.lower + '.');
-    if (look.hands === 'both') {
-        parts.push('Held in both hands: ' + look.weapon + '. Both hands grip that one single weapon; exactly one weapon in the whole picture and nothing else is held.');
-    } else {
-        parts.push('Held in the right hand: ' + look.weapon + '. The left hand is empty and rests at ' + p + ' side. There is no second weapon and no shield in the picture.');
-    }
+    parts.push(handsText(look, female));
     parts.push('Overall bearing: ' + look.bearing + '.');
     if (withFace && look.face) parts.push('Face: ' + look.face + '.');
     return parts.join(' ');
@@ -572,9 +669,29 @@ function buildPrompt(hero, seed, mode) {
     const starr = STARR_LOOK[hero.id];
     // 名将专属整段替换职业基线，不叠加——叠加会让模型同时画出两件兵器。
     const look = starr || (identity ? IDENTITY_LOOK[identity] : (CLASS_LOOK[hero.classId] || CLASS_LOOK.guard));
+    // 名将专属配色优先：赵云该是白银全白，不能被「蜀＝绿」压成绿甲白裙。
+    const palette = look.palette || camp;
     const female = FEMALE.has(hero.id);
 
-    if (REF_MODE === 'figure') {
+    if (mode === 'portrait') {
+        // 参考图是半身像：脸是唯一要保住的东西，其余按穿戴描述重画。
+        return [
+            '<Picture 1> is a head-and-shoulders portrait of a Three Kingdoms character, painted as a Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
+            'Redraw the SAME character shown in <Picture 1> as a FULL BODY standing character illustration, in that IDENTICAL style:',
+            'keep exactly the same face, the same age, the same skin tone, the same facial hair, the same hairstyle, the same headwear and the same upper clothing as in <Picture 1>;',
+            genderText(female) + ' ' + faceVisibleText(),
+            'Lower body and footwear: ' + look.lower + '.',
+            handsText(look, female),
+            'Overall bearing: ' + look.bearing + '.',
+            'The whole outfit follows one coherent colour scheme: ' + palette + '.',
+            'Background: ' + pick(BACKDROPS, seed, 11) + '.',
+            'thick visible oil brush strokes, same muted grey-green and warm lantern palette, same soft misty light, same rendering of skin and cloth.',
+            'Full body visible from head to toe with margins on all sides, feet near the bottom edge.',
+            'No text, no signature, no border, no frame, no watermark.',
+        ].join(' ');
+    }
+
+    if (mode === 'figure') {
         const lock = look.face
             ? 'keep the same build, the same stance and the same background from <Picture 1>; the face should match the description below;'
             : 'keep exactly the same face as in <Picture 1> (same age, same facial hair, same skin tone), the same build, the same stance and the same background;';
@@ -587,7 +704,7 @@ function buildPrompt(hero, seed, mode) {
             // 参考图里若左右手各拿着东西（上一轮出错的那些），模型会照抄，
             // 所以明确命令：参考图左手拿的东西一律不要。
             'Ignore anything the left hand holds in <Picture 1>: in this picture the left hand must be empty, except for the weapons explicitly named above.',
-            'The whole outfit follows one coherent colour scheme: ' + camp + '.',
+            'The whole outfit follows one coherent colour scheme: ' + palette + '.',
             'thick visible oil brush strokes, same muted grey-green and warm lantern palette, same soft misty light, same rendering of skin and cloth.',
             'Full body visible from head to toe with margins on all sides, feet near the bottom edge.',
             'No text, no signature, no border, no frame, no watermark.',
@@ -614,7 +731,7 @@ function buildPrompt(hero, seed, mode) {
         '<Picture 1> is a Chinese national style thick impasto oil painting (visible brush strokes, muted grey-green mountains, warm orange lantern light, dark ink tiled roofs, soft misty atmosphere).',
         'Paint the Three Kingdoms ' + (female ? 'heroine' : 'general') + ' ' + hero.name + ' as a full body standing character illustration in that IDENTICAL style:',
         'Subject: ' + subject + '. ' + genderText(female) + ' ' + faceVisibleText() + ' ' + outfitText(look, female, false) + ' ',
-        'Colour scheme: ' + camp + '.',
+        'Colour scheme: ' + palette + '.',
         'Presence: ' + tier + '.',
         'Face: ' + face + '.',
         'Pose: ' + pose + '.',
@@ -649,8 +766,8 @@ async function main() {
     }
 
     let styleRefId = null;
-    if (REF_MODE === 'figure') {
-        console.log('参考图模式 figure：逐人用自己的旧立绘当参考，只改穿戴，保留长相');
+    if (REF_MODE === 'figure' || REF_MODE === 'portrait') {
+        console.log('参考图模式 ' + REF_MODE + '：逐人用自己的参考图当参考，保留长相');
     } else {
         styleRefId = await uploadAsset(STYLE_REF);
         console.log('画风参考图已上传：' + styleRefId);
@@ -667,17 +784,32 @@ async function main() {
             continue;
         }
         const seed = seedOf(hero.id);
-        // hybrid：有名将专属设定的重新生成（不锁旧脸），其余锁脸换装。
-        const mode = (REF_MODE === 'hybrid' && STARR_LOOK[hero.id]) ? 'style' : REF_MODE;
+        // 参考图优先级：外部素材参考图 → 半身像参考图 → 纯提示词。
+        const refPath = findRef(FIG_REF_DIR, hero.id);
+        const portraitPath = findRef(PORTRAIT_REF_DIR, hero.id);
+        let mode = REF_MODE;
+        let useRef = refPath;
+        if (REF_MODE === 'hybrid') {
+            if (refPath) {
+                mode = 'figure';
+            } else if (portraitPath) {
+                mode = 'portrait';
+                useRef = portraitPath;
+            } else {
+                mode = 'style';
+            }
+        } else if (REF_MODE === 'portrait') {
+            mode = 'portrait';
+            useRef = portraitPath;
+        }
         let refId = styleRefId;
-        if (mode === 'figure') {
-            const oldFigure = path.join(FIG_REF_DIR, hero.id + '.png');
-            if (!fs.existsSync(oldFigure)) {
-                console.log(hero.id + ' 缺旧立绘参考图，跳过：' + oldFigure);
+        if (mode === 'figure' || mode === 'portrait') {
+            if (!useRef) {
+                console.log(hero.id + ' 缺参考图，跳过：' + (mode === 'portrait' ? PORTRAIT_REF_DIR : FIG_REF_DIR));
                 continue;
             }
             try {
-                refId = await uploadAsset(oldFigure);
+                refId = await uploadAsset(useRef);
             } catch (e) {
                 console.log(hero.id + ' 参考图上传失败：' + e.message);
                 continue;
@@ -694,13 +826,15 @@ async function main() {
             conditions: [{ asset_id: refId }],
         };
         const started = Date.now();
-        const submitted = await request('POST', '/api/jobs', body);
-        if (!submitted.json || !submitted.json.id) {
-            console.log(hero.id + ' 提交失败：' + JSON.stringify(submitted.json || submitted.text));
+        let jobId;
+        try {
+            jobId = await submitJob(body);
+        } catch (e) {
+            console.log(hero.id + ' 提交失败：' + e.message);
             continue;
         }
         try {
-            const job = await waitJob(submitted.json.id);
+            const job = await waitJob(jobId);
             const bytes = await download(job, out);
             done += 1;
             console.log(hero.id + ' ' + hero.name + ' → ' + bytes + 'B，'
@@ -712,7 +846,31 @@ async function main() {
     console.log('本轮完成 ' + done + ' 张。');
 }
 
-main().catch((error) => {
-    console.error(error.stack || error.message);
-    process.exit(1);
-});
+// 形象分档与文案模板由半身像脚本共用——「改一处要改两处」的坑在这里堵上。
+module.exports = {
+    CLASS_LOOK,
+    IDENTITY,
+    IDENTITY_LOOK,
+    STARR_LOOK,
+    TIER_LOOK,
+    TIER_PRESENCE,
+    CAMP_LOOK,
+    BACKDROPS,
+    POSES,
+    FACES,
+    FEMALE_FACES,
+    FEMALE,
+    outfitText,
+    handsText,
+    genderText,
+    faceVisibleText,
+    seedOf,
+    pick,
+};
+
+if (require.main === module) {
+    main().catch((error) => {
+        console.error(error.stack || error.message);
+        process.exit(1);
+    });
+}
