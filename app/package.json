@@ -27,6 +27,8 @@
     "pack:remote": "node tools/pack-remote-images.cjs",
     "check:release": "node ../tools/asset-pipeline/check-sgcity-release.cjs build/wechatgame",
     "check:size": "node ../tools/asset-pipeline/check-sgcity-size.cjs build/wechatgame",
-    "build:android": "node tools/build-android.cjs"
+    "build:android": "node tools/build-android.cjs",
+    "pack:remote-portraits": "node tools/pack-remote-portraits.cjs",
+    "verify:remote-portraits": "node tools/verify-remote-portraits.cjs"
   }
 }

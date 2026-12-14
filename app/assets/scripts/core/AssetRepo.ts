@@ -26,6 +26,8 @@ import {
     roleStandPlan,
 } from './RoleAssetPlan';
 import type { RoleSlotPlan } from './RoleAssetPlan';
+import { parseRemotePortraits, remotePortraitUrl } from './RemotePortraits';
+import type { RemotePortraitManifest } from './RemotePortraits';
 
 /**
  * bundle 资源加载器：按清单/约定解析路径，失败自动落 `_fallback`，
@@ -40,6 +42,11 @@ export class AssetRepo {
     private frames = new Map<string, Promise<SpriteFrame | null>>();
     private manifest: AssetManifest | null = null;
     private manifestPromise: Promise<AssetManifest | null> | null = null;
+    /** 远程高清立绘清单：包里只有基础画像，512×768 大图在服务器上。 */
+    private remoteManifest: RemotePortraitManifest | null = null;
+    private remoteManifestPromise: Promise<RemotePortraitManifest | null> | null = null;
+    /** 远程帧缓存：URL → Promise<SpriteFrame|null>，同一张图不重复下载。 */
+    private remoteFrames = new Map<string, Promise<SpriteFrame | null>>();
     /** config bundle 的 `asset-manifest` JsonAsset 可选加载；没有就按约定路径。 */
     async loadManifest(): Promise<AssetManifest | null> {
         if (!this.manifestPromise) {
@@ -143,8 +150,60 @@ export class AssetRepo {
         return this.loadPlan('role', roleRecruitPortraitPlan(artId, heroId));
     }
 
+    /**
+     * 详情肖像：远程高清优先，取不到落回包内基础画像。
+     *
+     * <p>为什么这样排：高清大图 512×768 全进包会顶破 20MB 整包预算，
+     * 所以大图放服务器（清单见 core/RemotePortraits.ts），包里只留基础画像。
+     * 离线、域名没进白名单、404 都算取不到——落回基础画像，不白屏。
+     */
     roleDetailPortraitFrame(artId: string | number, heroId: string): Promise<SpriteFrame | null> {
-        return this.loadPlan('role', roleDetailPortraitPlan(artId, heroId));
+        return this.loadRemotePortrait(heroId)
+            .then(frame => frame ?? this.loadPlan('role', roleDetailPortraitPlan(artId, heroId)));
+    }
+
+    /** 读远程高清清单。清单不在包里或坏了就当没有高清，只用包内画像。 */
+    private async loadRemoteManifest(): Promise<RemotePortraitManifest | null> {
+        if (!this.remoteManifestPromise) {
+            this.remoteManifestPromise = this.doLoadRemoteManifest();
+        }
+        return this.remoteManifestPromise;
+    }
+
+    private async doLoadRemoteManifest(): Promise<RemotePortraitManifest | null> {
+        try {
+            const bundle = await this.bundle('config');
+            const asset = await new Promise<JsonAsset>((resolve, reject) => {
+                bundle.load('remote-portraits', JsonAsset, (err, a) => (err ? reject(err) : resolve(a)));
+            });
+            this.remoteManifest = parseRemotePortraits(asset.json);
+        } catch (e) {
+            console.log('[AssetRepo] 远程高清清单不可用，用包内画像', (e as Error)?.message ?? e);
+            this.remoteManifest = null;
+        }
+        return this.remoteManifest;
+    }
+
+    /** 取远程高清立绘；取不到返回 null，调用方落回包内基础画像。 */
+    private loadRemotePortrait(heroId: string): Promise<SpriteFrame | null> {
+        return this.loadRemoteManifest().then(manifest => {
+            const url = remotePortraitUrl(manifest, heroId);
+            if (!url) return null;
+            const cached = this.remoteFrames.get(url);
+            if (cached) return cached;
+            const pending = assetManager.loadRemote(url, { ext: '.jpg' })
+                .then(tex => {
+                    const sf = new SpriteFrame();
+                    sf.texture = tex;
+                    return sf;
+                })
+                .catch((e) => {
+                    console.warn('[AssetRepo] 远程高清立绘取不到，落回包内', url, (e as Error)?.message ?? e);
+                    return null;
+                });
+            this.remoteFrames.set(url, pending);
+            return pending;
+        });
     }
 
     private tryRoleFrame(path: string): Promise<SpriteFrame | null> {

@@ -9,6 +9,19 @@ const role = path.resolve(__dirname, '../../../app/assets/bundles/role');
 const source = process.argv[2];
 const template = fs.readFileSync(path.join(role, '10001/detail.jpg.meta'), 'utf8');
 
+// 这几张是人工审过的肖像，两段式重画也不能覆盖（见 pack-hero-portrait.cjs）。
+const corrected = new Set(['H070', 'H071', 'H136', 'H177']);
+
+function flag(name) {
+    const hit = process.argv.find(a => a.startsWith('--' + name + '='));
+    return hit ? hit.slice(name.length + 3) : '';
+}
+
+// --only=H003,H009 只处理这些人；--detail-target=remote 把高清大图写去远程目录，不进包。
+const only = flag('only').split(',').filter(Boolean);
+const detailTarget = flag('detail-target') || 'bundle';
+const remoteDir = path.resolve(flag('remote-dir') || path.join(__dirname, '../../../app/build/hd-src'));
+
 function save(dir, slot, bytes) {
     const target = path.join(role, dir, slot + '.jpg');
     if (!fs.existsSync(target + '.meta')) {
@@ -28,7 +41,9 @@ async function encode(img, maxBytes) {
 }
 async function pack() {
     const output = [];
+    const skipped = [];
     for (const {file, id, name, artId, face} of rows) {
+        if (only.length && !only.includes(id)) continue;
         const hero = heroes.find(h => h.id === id);
         if (!hero || hero.name !== name || String(hero.artId) !== artId) throw Error(id);
         const img = sharp(path.join(source, file));
@@ -44,12 +59,21 @@ async function pack() {
         const slot = fs.existsSync(path.join(role, id, 'portrait.jpg')) ? 'portrait' : 'icon';
         const dir = slot === 'portrait' ? id : artId;
         if (!fs.existsSync(path.join(role, dir, slot + '.jpg.meta'))) throw Error(name + ' 头像路径未登记');
-        output.push({ dir, slot, icon, detail });
+        if (corrected.has(id)) skipped.push(name + '（已审肖像，不覆盖基础画像）');
+        output.push({ dir, slot, icon, detail, id, keepPortrait: corrected.has(id) });
     }
-    for (const { dir, slot, icon, detail } of output) {
-        save(dir, slot, icon);
-        save(dir, 'detail', detail);
+    for (const { dir, slot, icon, detail, id, keepPortrait } of output) {
+        if (!keepPortrait) save(dir, slot, icon);
+        if (detailTarget === 'remote') {
+            const target = path.join(remoteDir, 'role', id, 'detail.jpg');
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, detail);
+        } else {
+            save(dir, 'detail', detail);
+        }
     }
-    console.log('装包武将', output.length, '总字节', output.reduce((s, x) => s+x.icon.length+x.detail.length, 0));
+    for (const note of skipped) console.log('保留已审肖像', note);
+    console.log('装包武将', output.length, '总字节', output.reduce((s, x) => s + x.icon.length + x.detail.length, 0));
+    if (detailTarget === 'remote') console.log('高清已写远程目录', remoteDir);
 }
 pack().catch(e => { console.error(e); process.exitCode = 1; });
