@@ -13,8 +13,8 @@ import { roleAsset } from './AssetPaths';
 import type { AssetManifest } from './AssetPaths';
 
 /**
- * 酒馆只显示「验过图」的肖像：这几个 artId 的头像已核对过本人形象，
- * 其余候选一律退回名字首字占位——宁可显示可辨身份的占位，也不显示错的图。
+ * 这些 artId 有单独的高清详情图和配套头像。
+ * 其余候选按武将 ID 加载本人方图，缺图才保留名字首字。
  */
 export const RECRUIT_PORTRAIT_ART_IDS: readonly string[] = [
     '10001', '10002', '10003', '10004', '10005', '10006', '10007',
@@ -22,6 +22,18 @@ export const RECRUIT_PORTRAIT_ART_IDS: readonly string[] = [
     '10016', '10019', '10020', '10021', '10022', '10024', '10025',
     '10026', '10027', '10028', '80016',
 ];
+
+// 画卷顺序独立于招募和发现状态。小图仍走头像，只有查看大图时才加载竖版。
+export const GALLERY_ART_IDS: readonly string[] = [
+    '107', '10017', '80016', '10003', '10019', '10001', '10008',
+    '10009', '10010', '10012', '104', '10002', '10022', '10004',
+    '10011', '10006', '10015', '10014', '10005', '10016', '10027',
+    '10020', '10021', '10024', '10025', '10026', '10028', '10007',
+];
+
+function detailPath(artId: string | number, heroId: string): string {
+    return (RECRUIT_PORTRAIT_ART_IDS.includes(String(artId)) ? artId : heroId) + '/detail';
+}
 
 /** 一个入口的取材计划：按顺序试这些路径，都不行再看兜底。 */
 export interface RoleSlotPlan {
@@ -31,10 +43,15 @@ export interface RoleSlotPlan {
     fallback: string | null;
 }
 
+// 既有高清详情组有配套头像，其余武将共享本人方形肖像，避免列表和详情出现两张脸。
+function facePaths(artId: string | number, assetKey?: string): string[] {
+    return assetKey && !RECRUIT_PORTRAIT_ART_IDS.includes(String(artId)) ? [`${assetKey}/portrait`] : [];
+}
+
 /** 头像（编队列表、酒馆候选卡、战斗头像条）。 */
 export function roleIconPlan(m: AssetManifest | null, artId: string | number, assetKey?: string): RoleSlotPlan {
     const a = roleAsset(m, artId, 'icon', assetKey);
-    return { candidates: [a.path], fallback: a.fallbackPath };
+    return { candidates: [...facePaths(artId, assetKey), a.path], fallback: a.fallbackPath };
 }
 
 /** 战斗立绘（没有骨架时垫底）。 */
@@ -64,7 +81,7 @@ function preferencePlan(
     slots: readonly ('card' | 'icon')[],
     assetKey?: string,
 ): RoleSlotPlan {
-    const candidates: string[] = [];
+    const candidates = facePaths(artId, assetKey);
     for (const slot of slots) {
         const paths = [roleAsset(m, artId, slot, assetKey).path, roleAsset(m, artId, slot).path];
         for (const path of new Set(paths)) {
@@ -75,9 +92,11 @@ function preferencePlan(
     return { candidates, fallback: `_fallback/${slots[0]}` };
 }
 
-/** 武将卡面（详情页大图）：优先卡面，其次头像。 */
+/** 武将卡面优先竖版画卷，再退回原卡面或头像。 */
 export function roleCardPlan(m: AssetManifest | null, artId: string | number, assetKey?: string): RoleSlotPlan {
-    return preferencePlan(m, artId, ['card', 'icon'], assetKey);
+    const plan = preferencePlan(m, artId, ['card', 'icon'], assetKey);
+    if (assetKey && GALLERY_ART_IDS.includes(String(artId))) plan.candidates.unshift(detailPath(artId, assetKey));
+    return plan;
 }
 
 /** 战斗头像条：优先小头像，缺图时可裁卡面。 */
@@ -98,7 +117,9 @@ export function roleRecruitPortraitPlan(artId: string | number, heroId: string):
 /** 武将详情肖像：先本人 detail，再退酒馆那一档。 */
 export function roleDetailPortraitPlan(artId: string | number, heroId: string): RoleSlotPlan {
     return {
-        candidates: [`${artId}/detail`, ...roleRecruitPortraitPlan(artId, heroId).candidates],
+        candidates: GALLERY_ART_IDS.includes(String(artId))
+            ? [detailPath(artId, heroId), ...roleRecruitPortraitPlan(artId, heroId).candidates]
+            : [`${heroId}/portrait`, `${artId}/detail`],
         fallback: null,
     };
 }

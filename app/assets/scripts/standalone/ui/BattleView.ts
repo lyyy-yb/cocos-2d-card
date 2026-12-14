@@ -1,6 +1,6 @@
 import { interruptBlock } from './actionHints';
 import { BlockInputEvents, Color, Component, EventTouch, Graphics, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
-import type { BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
+import type { BattleDamageEventData, BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
 import { battleEngine } from '../domain/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
@@ -802,15 +802,22 @@ export class BattleView extends UIBase {
                 // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
                 if (e.type === 'heal') this.audio?.sfx('heal');
                 const settings = this.sessionFacade?.state.settings;
-                if (settings?.damageNumbers === false) continue;
                 if (e.type === 'damage' || e.type === 'heal') {
                     // 飘字：打敌人金黄、我方挨打红、治疗绿。事件 data 的结构见契约 §8
                     const d = e.data as { target: string; amount: number };
                     if (this.unitBoxes.has(d.target) || this.allySlots.has(d.target)) {
                         const allyHit = e.type === 'damage' && this.allySlots.has(d.target);
-                        const text = e.type === 'heal' ? `+${d.amount}` : `-${d.amount}`;
+                        const hit = e.type === 'damage' ? e.data as BattleDamageEventData : null;
+                        const blocked = !!hit && hit.shieldAbsorbed > 0 && !hit.amount;
+                        const text = !hit ? `+${d.amount}` : hit.dodged ? '闪避' : blocked ? '格挡'
+                            : hit.kind === 'reflect' ? `反伤 ${hit.amount}` : `-${hit.amount}`;
                         const color = e.type === 'heal' ? FLOAT_HEAL : allyHit ? FLOAT_ALLY_DAMAGE : FLOAT_ENEMY_DAMAGE;
-                        this.floatText(d.target, text, color);
+                        if (!settings?.reduceMotion && !hit?.dodged) {
+                            this.impact(d.target, hit, blocked);
+                        }
+                        if (settings?.damageNumbers !== false) {
+                            this.floatText(d.target, text, blocked ? Palette.gold : color);
+                        }
                     }
                 }
             }
@@ -1026,11 +1033,6 @@ export class BattleView extends UIBase {
         const box = this.unitBoxes.get(unitUid);
         const slot = this.allySlots.get(unitUid);
         if (!box && !slot) return;
-        // 局部打击/治疗动效（不产生整屏位移，减少动态效果开关开启时自动跳过）。
-        if (!this.sessionFacade?.state.settings.reduceMotion) {
-            if (box && color === FLOAT_ENEMY_DAMAGE) this.spawnSlashFx(box.x, box.y + 18);
-            else if (slot && color === FLOAT_HEAL) this.spawnHealFx(slot.x, this.bottomBarY + 52);
-        }
         // 我方两路交错：相邻头像间距 116，飘字宽 104，再错一层高度就不糊成一排。
         const lane = slot ? (slot.index % 2) * 26 : 0;
         const floatW = box ? 120 : 104;
@@ -1061,6 +1063,49 @@ export class BattleView extends UIBase {
                 node.destroy();
             })
             .start();
+    }
+
+    // 同一目标多段伤害只播一次局部演出。数字开关与减少动态效果分别生效。
+    private impact(uid: string, hit: BattleDamageEventData | null, blocked: boolean): void {
+        const box = this.unitBoxes.get(uid);
+        const slot = this.allySlots.get(uid);
+        if (!box && !slot) return;
+        const key = 'impact:' + uid;
+        if (this.root.getChildByName(key)) return;
+        const x = box?.x ?? slot!.x;
+        const y = box ? box.y + 18 : this.bottomBarY + 52;
+        if (!hit) {
+            if (slot) this.spawnHealFx(x, y);
+            return;
+        }
+        if (!blocked && box && hit.kind === 'attack') {
+            this.spawnSlashFx(x, y);
+            return;
+        }
+        const fx = make(key, this.root, 108, 108, x, y);
+        const g = fx.addComponent(Graphics);
+        g.strokeColor = blocked ? new Color(120, 219, 255, 245)
+            : hit.kind === 'dot' ? new Color(195, 142, 245, 235)
+            : slot ? new Color(250, 96, 64, 240) : Palette.gold;
+        g.lineWidth = 4;
+        if (blocked) {
+            g.moveTo(0, 42); g.lineTo(35, 29); g.lineTo(29, -16);
+            g.lineTo(0, -41); g.lineTo(-29, -16); g.lineTo(-35, 29); g.close();
+        } else {
+            g.circle(0, 0, 29);
+            for (let i = 0; i < 8; i++) {
+                const a = i * Math.PI / 4;
+                g.moveTo(34 * Math.cos(a), 34 * Math.sin(a));
+                g.lineTo(46 * Math.cos(a), 46 * Math.sin(a));
+            }
+        }
+        g.stroke();
+        const opacity = fx.addComponent(UIOpacity);
+        const end = box ? 1.48 : 1;
+        fx.setScale(0.6, 0.6, 1);
+        tween(fx).to(0.22, { scale: new Vec3(end, end, 1) }).start();
+        tween(opacity).delay(0.08).to(0.18, { opacity: 0 })
+            .call(() => { if (fx.isValid) fx.destroy(); }).start();
     }
 
     /** 命中斩击弧光 + 火星：纯 Graphics 零贴图，仅作用于受击敌人位置，不震屏。 */

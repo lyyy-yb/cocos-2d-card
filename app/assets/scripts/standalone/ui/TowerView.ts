@@ -1,6 +1,6 @@
 import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, clear, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, clear, outline, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { wrapText } from './layout';
 
 /** P5 试炼塔主页 + 楼层页：固定 10 层小组、7×9 翻格与战后入口。 */
@@ -245,13 +245,16 @@ export class TowerView extends SgPage {
             labelLeft(parent, this.notice, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
         }
         const size = 64;
-        const startY = PAGE_TOP - (this.notice ? 114 : 96);
+        const startY = PAGE_TOP - (this.notice ? 132 : 102);
+        const board = rect(parent, size * 7 + 24, size * 9 + 24, new Color(18, 24, 30, 230), 0, startY - 4 * size);
+        outline(board, size * 7 + 24, size * 9 + 24, Palette.goldDim, 2);
         for (const cell of view.cells) {
             // 7 列（0..6）严格居中对齐，消除原硬编码 -180 造成的偏心。
             const x = (cell.x - 3) * size;
             const y = startY - cell.y * size;
             const visible = cell.state !== 'unknown';
-            const text = visible ? this.cellText(cell.type, cell.cleared) : '?';
+            const text = cell.state === 'current' ? '队' : !visible ? '·'
+                : cell.type === 'gate' && view.gateOpen ? '开' : this.cellText(cell.type, cell.cleared);
             const color = cell.state === 'current' ? Palette.gold
                 : cell.state === 'openable' ? Palette.heal
                     : visible ? Palette.text : Palette.dim;
@@ -288,7 +291,10 @@ export class TowerView extends SgPage {
                 }
                 this.render();
             }, color, 20);
-            this.skinNode(btn, cell.state === 'openable' ? 'btn-primary' : 'btn-normal');
+            this.skinNode(btn, cell.state === 'openable' ? 'btn-primary' : visible ? 'btn-normal' : 'btn-disabled');
+            if (cell.state === 'current' || cell.state === 'openable') {
+                outline(btn, size - 8, size - 8, cell.state === 'current' ? Palette.gold : Palette.heal, 3);
+            }
         }
         const footerY = startY - 9 * size - 24;
         if (pendingKey) {

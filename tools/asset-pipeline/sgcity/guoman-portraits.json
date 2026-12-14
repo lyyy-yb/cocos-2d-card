@@ -1,0 +1,410 @@
+[
+  {
+    "file": "01-孙尚香.png",
+    "id": "H107",
+    "artId": "107",
+    "name": "孙尚香",
+    "face": [
+      202,
+      105,
+      151,
+      336
+    ]
+  },
+  {
+    "file": "02-甄姬.png",
+    "id": "H067",
+    "artId": "10017",
+    "name": "甄姬",
+    "face": [
+      196,
+      111,
+      155,
+      336
+    ]
+  },
+  {
+    "file": "03-貂蝉.png",
+    "id": "H133",
+    "artId": "80016",
+    "name": "貂蝉",
+    "face": [
+      131,
+      116,
+      188,
+      336
+    ]
+  },
+  {
+    "file": "04-赵云-H3.png",
+    "id": "h10003",
+    "artId": "10003",
+    "name": "赵云",
+    "face": [
+      183,
+      110,
+      156,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 501003,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Zhao Yun (赵云) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One athletic youthful Chinese male general, age 25, noble brave calm expression, sharply defined straight eyebrows and attentive dark eyes looking to the right into the distance, clear cheekbones, clean shaven. Striking three quarter turn, windblown high black ponytail tied with a small engraved silver hair clasp. Brilliant bright silver overlapping lamellar armor of the late Han dynasty, silver dragon relief shoulder guards, white cross-collar robe edged in dark indigo, sweeping snowy white cape flowing to the left. His arms relaxed by his sides. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Misty mountain pass at dawn with blurry distant indigo banners, light snow drifting, icy pale blue ambient lighting, golden sliver of sunrise outlining his cheek, armor and hair, isolated silhouette. Replace the entire red robe and dark crown with silver armor and high ponytail, remove scroll and boats. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "05-周瑜.png",
+    "id": "H091",
+    "artId": "10019",
+    "name": "周瑜",
+    "face": [
+      160,
+      115,
+      192,
+      336
+    ]
+  },
+  {
+    "file": "06-关羽-H3.png",
+    "id": "h10001",
+    "artId": "10001",
+    "name": "关羽",
+    "face": [
+      165,
+      117,
+      190,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 520001,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Guan Yu 关羽 the peerless commander. A majestic mature male warrior age 42, distinctive warm russet complexion, long arched thick silkworm eyebrows, narrow phoenix eyes half lowered with a dignified stern expression, broad nose, a handsome long silky BLACK beard sweeping gently to one side all the way down his chest. Deep jade green tied cloth headwrap covering his crown, emerald green brocade war robe, burnished dark bronze dragon scale shoulder armor, dark leather belt. Standing in a misty bamboo pass, turns slightly to his right, one hand lightly strokes his magnificent beard. Pale green mist, distant pennants, warm shafts of morning light against the cool emerald palette. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "07-周仓-H3.png",
+    "id": "H001",
+    "artId": "10008",
+    "name": "周仓",
+    "face": [
+      178,
+      129,
+      211,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 520008,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Zhou Cang 周仓. A heavily built loyal late Han Chinese bodyguard in his late thirties, powerful thick neck and very broad shoulders, square chiseled face, weathered bronze skin, heavy low-set brows, wide dark eyes, short rugged bushy full black beard and mustache. Open, fearless, defiant gaze. A tied indigo fabric band around his forehead, high topknot, dark iron heavy lamellar pauldrons, blue-grey padded jacket and a russet scarf. Guarding a wooden mountain fort on a stormy afternoon. Turning his head towards the viewer from three-quarter view, golden backlight on his cheek and beard, wood palisades and smoke lost in blue-grey atmospheric depth. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "08-廖化-H3.png",
+    "id": "H008",
+    "artId": "10009",
+    "name": "廖化",
+    "face": [
+      160,
+      134,
+      199,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 520009,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Liao Hua 廖化. Athletic middle aged Chinese veteran in his early forties, lean angular handsome long face, deep intelligent eyes, small straight mustache and short neat black goatee with a few grey strands. Windswept black hair tied up with a faded ochre headscarf, weathered brown leather scales over dark red layered tunic with visible dark jade green collar. Turning to glance back over his shoulder with a determined wry smile. A dusty camp at sunset with soft ochre banners, a golden sun diffused through the haze. Edges of the cloth stream sideways, cinematic motion. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "09-王平-H3.png",
+    "id": "H014",
+    "artId": "10010",
+    "name": "王平",
+    "face": [
+      128,
+      142,
+      189,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 520010,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Wang Ping 王平, youthful but serious Chinese Shu officer aged 28, short swept brows, deep steady dark eyes, sun-kissed complexion, compact strong jawline, slight stubble, short black ponytail under a fitted Han dynasty dark iron lamellar helmet with a tiny deep green plume. Slim athletic form, forest green and black studded light leather armor over a muted ivory cross-collared robe, leather shoulder strap, visible grey arrow feathers behind the shoulder. He leans forward, vigilant and calculating, eyes turned to the far left. Deep blue mist and pale shafts of light filtering through the mountain pines. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "10-吴普-H3.png",
+    "id": "H140",
+    "artId": "10012",
+    "name": "吴普",
+    "face": [
+      173,
+      114,
+      155,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 520012,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Wu Pu 吴普, a gentle handsome male physician aged 31, slim oval face, delicate curved eyebrows, almond eyes with a warm expression, clean shaven, a hint of a compassionate smile. Hair gathered into a neat high bun by a simple wooden hairpin. Wearing simple flowing sage green and ivory crossed collar robes of a Han physician, a small herb pouch hangs from the sash. He holds a small fresh sprig of delicate green leaves just below his chest and looks down at it in the sunlit herbal garden of a Han dynasty infirmary, old timber eaves, bright warm hazy morning light dappling soft leaves. No armor, no military insignia, no court crown. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "11-小乔-H3.png",
+    "id": "H104",
+    "artId": "104",
+    "name": "小乔",
+    "face": [
+      184,
+      124,
+      163,
+      336
+    ],
+    "reference": "02-甄姬.png",
+    "seed": 510104,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Xiao Qiao 小乔, an enchanting adult Chinese woman age 22, soft rounded cheeks, happy crescent eyes with subtle rosy makeup, small dimples, playful natural smile, lively and tender. Her long black hair is half up in a double looped Han dynasty hair bun with tiny white blossoms and dangling gold beads. Pale apricot and pale peach cross-collared Han silk robe edged in warm ivory, delicate embroidered magnolia and flowing silk ribbons. She tilts her head, one hand touching a white blossom at her ear. Peach blossoms in a sunlit courtyard garden, sparkling river bokeh. Bright rim light, soft pink petals drifting through the air. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "12-张飞-H3.png",
+    "id": "h10002",
+    "artId": "10002",
+    "name": "张飞",
+    "face": [
+      116,
+      91,
+      160,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620002,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Zhang Fei 张飞, a fierce large muscular general aged 39, broad round face, wide luminous glaring eyes, unruly curly hair in topknot, thick wild fan-shaped curly black beard, dark lacquer armor with tiger-stripe edging, black and gold brocade and ruddy scarf. Mouth open shouting a challenge, leaning forward against wind at a misty bridge, dust billowing. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "13-黄忠-H3.png",
+    "id": "h10022",
+    "artId": "10022",
+    "name": "黄忠",
+    "face": [
+      112,
+      85,
+      150,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620022,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Huang Zhong 黄忠, heroic elderly archer aged 65, bronze skin, wise lively fierce eyes, silver hair tied up, white mustache and flowing snow white beard. Bronze gold helmet with short red plume, russet and bronze lamellar armor, dark red cloak. Quiver of white fletching over the far shoulder. Watching the mountain ridge intently at golden sunrise. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "14-诸葛亮-H3.png",
+    "id": "h10004",
+    "artId": "10004",
+    "name": "诸葛亮",
+    "face": [
+      112,
+      83,
+      126,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620004,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Zhuge Liang 诸葛亮, the elegant wise strategist, a handsome slender man aged 36. Long dark brows, gentle observant gaze, narrow mustache and elegant tapering short beard, classic high black folded silk scholar hat with two long silk ribbons, pale ivory crane robe, ink blue lapels and jade belt. Holds his iconic white feather fan in front of his chest. Bamboo and soft mist in the mountains, morning skylight. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "15-刘备-H3.png",
+    "id": "h10011",
+    "artId": "10011",
+    "name": "刘备",
+    "face": [
+      110,
+      99,
+      152,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620011,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Liu Bei 刘备, benevolent dignified leader aged 44, warm sincere eyes, broad forehead, prominent ears, groomed mustache and moderately long straight beard, restrained gentle smile. Simple dark golden high Han crown, rich forest green formal robes embroidered with understated gold clouds, white crossed collar. Palace terrace at dawn, soft light and distant rooftops. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "16-夏侯惇-H3.png",
+    "id": "h10006",
+    "artId": "10006",
+    "name": "夏侯惇",
+    "face": [
+      102,
+      79,
+      122,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620006,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Xiahou Dun 夏侯惇, imposing Chinese veteran general of Wei aged 41, black leather eyepatch covering his LEFT eye, strong brows, short dark beard, black hair tied high, storm-blue cape over dark steel lamellar armor with silver wolf details. Three quarter view stoic, battle camp and flags under moody rain. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "17-典韦-H3.png",
+    "id": "H039",
+    "artId": "10015",
+    "name": "典韦",
+    "face": [
+      112,
+      86,
+      139,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620015,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Dian Wei 典韦, towering extremely muscular Chinese bodyguard aged 35, broad muscular neck, dark bronze complexion, intimidating square jaw with short black stubble, shaved head, wide nose, bold straight brows, small scar across one eyebrow, leather straps and dark bronze scale armor, heavy fur mantle. Standing outside the guarded entrance to a torchlit army camp at night. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "18-张辽-H3.png",
+    "id": "h10014",
+    "artId": "10014",
+    "name": "张辽",
+    "face": [
+      117,
+      86,
+      140,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620014,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Zhang Liao 张辽, proud lean Chinese officer aged 36, striking angular face, eyes narrowed with determined focus, neat mustache and short pointed beard, ornate steel Han helmet with blue tassel, finely articulated dark steel scales, vivid blue scarf. Looking over his right shoulder towards an autumn lakeshore in the mist. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "19-曹操-H3.png",
+    "id": "h10005",
+    "artId": "10005",
+    "name": "曹操",
+    "face": [
+      111,
+      98,
+      149,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620005,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Cao Cao 曹操, powerful middle-aged Chinese chancellor aged 48, piercing shrewd eyes, broad cheekbones, faint knowing smirk, curled dark mustache and dense trimmed black beard with a few gray strands. Tall black silk Han court crown with golden hairpin. Imposing dark purple velvet cloak, black court robe with gold cloud embroidery, crimson collar. Looking down slightly from a high palace hall in firelight. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "20-郭嘉-H3.png",
+    "id": "H058",
+    "artId": "10016",
+    "name": "郭嘉",
+    "face": [
+      113,
+      86,
+      130,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620016,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Guo Jia 郭嘉, brilliant fragile young strategist aged 27, porcelain pale scholarly handsome face, playful knowing half-smile, fine long eyes, clean shaven, loosely tied black hair with loose strands around the temples. Deep blue scholar robes and white fur collar, fingers resting on a small jade wine cup. Snow on the eaves outside a lamplit study. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "21-甘宁-H3.png",
+    "id": "h10027",
+    "artId": "10027",
+    "name": "甘宁",
+    "face": [
+      108,
+      87,
+      130,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620027,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Gan Ning 甘宁, athletic fearless river raider aged 31, sun-kissed skin, angular face with a daring grin, a red cloth headband, a few dark braids, short chin beard. Wear a richly patterned turquoise brocade jacket under bronze armor, tiny brass bells on a belt across his chest. Spray and sunlight on a speeding river boat. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "22-陆逊-H3.png",
+    "id": "H092",
+    "artId": "10020",
+    "name": "陆逊",
+    "face": [
+      117,
+      87,
+      136,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620020,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Lu Xun 陆逊, elegant and thoughtful youthful commander aged 25. Clean shaven oval face, calm dark eyes, black hair neatly gathered in a white jade crown, pale ivory embroidered silk robes with vermilion lapels and simple lacquer shoulder armor. Standing beside a camp lantern watching distant orange lights flicker in the night mist. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "23-孙策-H3.png",
+    "id": "H097",
+    "artId": "10021",
+    "name": "孙策",
+    "face": [
+      110,
+      86,
+      113,
+      224
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620021,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Sun Ce 孙策, confident bold Chinese young conqueror age 24, dazzling athletic beauty, youthful broad smile showing teeth, raised eyebrows, high flowing black ponytail with red headband. Auburn leather scales and golden tiger pauldrons, red cape over ivory robe. Turning in the saddle on a grassy hillside in strong golden light. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "24-吕布-H3.png",
+    "id": "H115",
+    "artId": "10024",
+    "name": "吕布",
+    "face": [
+      105,
+      79,
+      133,
+      210
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620024,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Lu Bu 吕布, imposing exceptionally handsome and arrogant Chinese general aged 30. Sharp cheekbones, commanding cold gaze, clean-shaven, long raven hair, iconic golden crown with TWO long crimson pheasant feathers sweeping back, ornate dark charcoal armor with intricate antique gold beast pauldrons, brilliant crimson cape. Looking slightly down at the viewer through wind and sparks on a smoky battlefield. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "25-马超-H3.png",
+    "id": "H119",
+    "artId": "10025",
+    "name": "马超",
+    "face": [
+      99,
+      82,
+      133,
+      210
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620025,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Ma Chao 马超, gallant young Chinese cavalry prince aged 25, stern face and clear eyes, neatly shaved, iconic ornate silver lion helmet tipped with a pale white plume, white cloak, bright silver scale armor with royal blue silk lining and a small fur trim. Windblown sand across a distant sunlit desert pass, side lighting. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "26-张角-H3.png",
+    "id": "H127",
+    "artId": "10026",
+    "name": "张角",
+    "face": [
+      107,
+      82,
+      139,
+      210
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620026,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Zhang Jiao 张角, charismatic gaunt Chinese mystic age 54, long thin grey beard, furrowed brow, mesmerizing gaze. Tall wrapped ochre yellow turban with fluttering bands, layered yellow and charcoal Taoist robes, rough wooden beads around neck. Yellow banners rising in mist, amber and olive storm light. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "27-华佗-H3.png",
+    "id": "H139",
+    "artId": "10028",
+    "name": "华佗",
+    "face": [
+      110,
+      88,
+      140,
+      210
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620028,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Hua Tuo 华佗, kindly legendary Chinese physician aged 68. Smiling compassionate eyes, fine laugh lines, silver eyebrows, silver hair in a bun with wooden pin, neatly flowing white beard. Plain soft cream and light moss-green cotton robes with a woven herb basket on his back. Sunlit mountain herb fields, light breeze. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "28-司马懿-H3.png",
+    "id": "h10007",
+    "artId": "10007",
+    "name": "司马懿",
+    "face": [
+      117,
+      86,
+      137,
+      210
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 620007,
+    "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Sima Yi 司马懿, austere middle aged Chinese tactician aged 47, long narrow face, intense calculating eyes glancing sideways, sharp brows, narrow dark mustache and long thin pointed beard. Tall black silk court cap, silver grey embroidered black crossed collar robes, dark raven feather cloak. Looking back in the moonlight outside a Han dynasty observatory. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  }
+]

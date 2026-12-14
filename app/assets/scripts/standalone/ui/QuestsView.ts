@@ -1,3 +1,4 @@
+import { showPortraitGallery } from './portraitGallery';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
@@ -79,6 +80,10 @@ export class QuestsView extends SgPage {
         }
         const entries: Array<{ id: string; name: string; source: string }> = [];
         if (this.category === 'hero') {
+            const gallery = button(parent, '展开武将画卷', 320, 54, 0, y, () =>
+                showPortraitGallery(this.root, config, undefined, this.params.session.state.settings.reduceMotion), Palette.accent, 23);
+            this.skinNode(gallery, 'btn-primary');
+            y -= 68;
             for (const hero of config.heroes) {
                 entries.push({ id: hero.id, name: hero.name, source: hero.acquire === 'initial' ? '初始武将' : `${hero.requiredTavernLevel} 级酒馆` });
             }

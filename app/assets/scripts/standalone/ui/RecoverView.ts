@@ -1,3 +1,4 @@
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
@@ -27,8 +28,8 @@ export class RecoverView extends SgPage {
         const top = PAGE_TOP - 240;
         label(content, `草药 ${herb} 份 · 重伤 ${wounded.length} 人 · 需要 ${need} 份`, 26,
             wounded.length === 0 ? Palette.heal : (herb >= need ? Palette.gold : Palette.accent), 0, top);
-        label(content, '层数 = 本场被击倒次数（1~3 层）', 20, Palette.dim, 0, top - 34);
-        label(content, '恢复到 0 层要花同样份数的草药', 20, Palette.dim, 0, top - 62);
+        label(content, need > herb ? `还差 ${need - herb} 份草药 · 可先恢复出战武将` : '每层重伤消耗一份草药',
+            21, need > herb ? Palette.accent : Palette.dim, 0, top - 39);
 
         if (wounded.length === 0) {
             const panel = rect(content, 690, 160, Palette.panel, 0, top - 170, 'empty');
@@ -39,19 +40,19 @@ export class RecoverView extends SgPage {
             return;
         }
 
-        let y = top - 96;
+        let y = top - 124;
         // 先上阵的排前面：玩家要处理的是「这四个人能不能打」，不是全部家底
         const onField = state.formation.filter((u): u is string => u !== null);
         const ordered = [
             ...onField.map((uid) => state.heroes[uid]).filter((h): h is HeroState => !!h),
             ...heroes.filter((h) => onField.indexOf(h.uid) < 0),
         ];
-        for (const hero of ordered) {
+        for (const hero of ordered.filter(h => (h.injured ?? 0) > 0)) {
             this.renderRow(content, hero, config.heroes.find((h) => h.id === hero.heroId)?.name ?? hero.heroId, herb, y);
             y -= 96;
         }
 
-        this.renderFooter(content, need, herb, wounded.length === heroes.length);
+        this.renderFooter(content, need, herb, wounded.length === heroes.length, y - 8);
     }
 
     /** 一行：名字与等级、重伤层数、所需草药、恢复按钮。 */
@@ -59,12 +60,13 @@ export class RecoverView extends SgPage {
         const injured = hero.injured || 0;
         const row = rect(parent, 690, 86, injured > 0 ? Palette.panel : Palette.bg, 0, y, `hero:${hero.uid}`);
         this.skinNode(row, 'panel-main');
-        labelLeft(row, name, 245, 28, injured > 0 ? Palette.gold : Palette.dim, -320, 14);
-        labelLeft(row, `Lv ${hero.level}`, 245, 22, Palette.dim, -320, -20);
-        if (injured <= 0) {
-            label(row, '健康', 26, Palette.heal, 120, 0);
-            return;
-        }
+        const model = this.params.config.heroes.find(h => h.id === hero.heroId);
+        const face = rect(row, 72, 72, Palette.goldDim, -295, 0);
+        if (model?.artId) void assetRepo.roleIconFrame(model.artId, hero.heroId).then(frame => {
+            if (frame && face.isValid) attachSprite(face, frame, 68, 68);
+        });
+        labelLeft(row, name, 164, 25, Palette.gold, -246, 14);
+        labelLeft(row, `Lv ${hero.level}${this.params.session.state.formation.includes(hero.uid) ? ' · 出战' : ''}`, 164, 20, Palette.dim, -246, -20);
         label(row, `重伤 ${injured} 层`, 26, Palette.accent, 20, 14);
         label(row, `需草药 ${injured} 份`, 22, herb >= injured ? Palette.text : Palette.accent, 20, -20);
         const affordable = herb >= injured;
@@ -82,13 +84,13 @@ export class RecoverView extends SgPage {
     }
 
     /** 底部：应急救助与草药来源说明。只有「全员重伤且草药不够」时按钮才有效。 */
-    private renderFooter(content: Node, need: number, herb: number, allWounded: boolean): void {
+    private renderFooter(content: Node, need: number, herb: number, allWounded: boolean, y = -300): void {
         const { session } = this.params;
         const short = need - herb;
         const canRelief = allWounded && short > 0;
         const relief = button(content,
             canRelief ? `应急救助（补 ${short} 份草药）` : '应急救助（全队重伤且草药不足时可用）',
-            640, 60, 0, -300, () => {
+            640, 60, 0, y, () => {
                 const r = session.emergencyRelief();
                 this.params.audio.sfx(r.ok ? 'material' : 'click');
                 if (!r.ok) { this.failToast(r, '应急救助'); }
@@ -96,7 +98,7 @@ export class RecoverView extends SgPage {
             }, canRelief ? Palette.accent : Palette.panelLight, 24);
         this.skinNode(relief, canRelief ? 'btn-primary' : 'btn-disabled');
 
-        label(content, '草药来自地图上的草药节点与回城的产出。', 20, Palette.dim, 0, -348);
-        label(content, '全队重伤回城时，未入仓的收获会丢。', 20, Palette.dim, 0, -376);
+        label(content, '草药来自地图上的草药节点与回城的产出。', 20, Palette.dim, 0, y - 50);
+        label(content, '全队重伤回城时，未入仓的收获会丢。', 20, Palette.dim, 0, y - 80);
     }
 }

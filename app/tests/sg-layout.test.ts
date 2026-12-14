@@ -16,6 +16,7 @@ import {
     CAPSULE_FALLBACK_RATIO,
     capsuleSafeRightInset,
     cityLayout,
+    galleryLayout,
     computePageLayout,
     CONTENT_FRAME_HALF,
     FIRST_ROW_GAP,
@@ -140,6 +141,18 @@ describe('布局 · 安全区', () => {
         const l = computePageLayout(1334, { top: 40, bottom: 0 });
         expect(l.titleY).toBe(545);
     });
+});
+
+describe('武将画卷', () => {
+    it.each([[750, 1667, 152, 64], [750, 1334, 104, 24], [820, 1040, 82, 0]])(
+        '完整竖图和翻页按钮留在安全区 %i × %i', (w, h, capsuleBottom, bottom) => {
+            const frame = galleryLayout(w, h, { top: 50, capsuleBottom, bottom });
+            expect(frame.width / frame.height).toBeCloseTo(2 / 3);
+            expect(frame.center + frame.height / 2 + 56).toBeLessThan(h / 2 - capsuleBottom);
+            expect(frame.controls - 30).toBeGreaterThan(-h / 2 + bottom);
+            expect(frame.width).toBeLessThan(w);
+        },
+    );
 });
 
 describe('首页安全区', () => {

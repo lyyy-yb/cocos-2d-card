@@ -1,0 +1,49 @@
+import { portraitLight } from './portraitLight';
+import { BlockInputEvents, Color, Node } from 'cc';
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
+import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
+import { button, clear, label, make, outline, Palette, rect } from '../../ui/Ui';
+import type { DomainConfig } from '../domain';
+import { pageInsets, pageSize } from './kit';
+import { galleryLayout } from './layout';
+
+/** 只读画卷。不触发发现、招募或任何存档操作。 */
+export function showPortraitGallery(root: Node, config: DomainConfig, startId?: string, reduceMotion = false): void {
+    if (root.getChildByName('gallery-mask')) return;
+    const byArt = new Map(config.heroes.map(hero => [String(hero.artId), hero]));
+    const heroes = GALLERY_ART_IDS.flatMap(id => {
+        const hero = byArt.get(id);
+        return hero ? [hero] : [];
+    });
+    if (!heroes.length) return;
+    const { w, h } = pageSize(root);
+    const { width, height, center, controls } = galleryLayout(w, h, pageInsets());
+    const mask = rect(root, w, h, new Color(6, 10, 16, 249), 0, 0, 'gallery-mask');
+    mask.addComponent(BlockInputEvents);
+    const stage = make('portrait-stage', mask, width, height, 0, center);
+    const name = label(mask, '', 28, Palette.gold, 0, center + height / 2 + 34);
+    let index = Math.max(0, heroes.findIndex(hero => hero.id === startId));
+    let revision = 0;
+    const draw = (delta: number) => {
+        index = (index + delta + heroes.length) % heroes.length;
+        const hero = heroes[index];
+        const current = ++revision;
+        clear(stage);
+        name.string = `${hero.name}    ${index + 1} / ${heroes.length}`;
+        outline(stage, width, height, Palette.goldDim, 2);
+        const loading = label(stage, '展卷中…', 22, Palette.dim);
+        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id).then(frame => {
+            if (revision !== current || !stage.isValid || !loading.isValid) return;
+            if (!frame) { loading.string = '暂时无法显示画像'; return; }
+            loading.node.active = false;
+            const size = frame.originalSize;
+            const scale = Math.min(width / size.width, height / size.height);
+            attachSprite(stage, frame, size.width * scale, size.height * scale, 'gallery-art');
+            portraitLight(stage, size.width * scale, size.height * scale, reduceMotion);
+        });
+    };
+    button(mask, '上一幅', 174, 60, -201, controls, () => draw(-1), Palette.panelLight, 23);
+    button(mask, '收起画卷', 184, 60, 0, controls, () => { revision++; mask.destroy(); }, Palette.vermilion, 23);
+    button(mask, '下一幅', 174, 60, 201, controls, () => draw(1), Palette.panelLight, 23);
+    draw(0);
+}

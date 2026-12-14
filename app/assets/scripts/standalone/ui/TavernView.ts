@@ -1,3 +1,5 @@
+import { showPortraitGallery } from './portraitGallery';
+import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
 import { campName, classNameOf } from './components';
 import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
@@ -213,8 +215,14 @@ export class TavernView extends SgPage {
                 initial.node.active = false;
             });
         }
-        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, 540, 28, Palette.gold, -240, 22);
-        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, 540, 20, Palette.text, -240, -12);
+        const hasArt = GALLERY_ART_IDS.includes(String(pArtId));
+        if (hasArt) {
+            const artButton = button(header, '看立绘', 126, 50, 244, 0,
+                () => showPortraitGallery(this.root, this.params.config, p.heroId, this.params.session.state.settings.reduceMotion), Palette.panelLight, 20);
+            this.skinNode(artButton, 'btn-normal');
+        }
+        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, hasArt ? 400 : 540, 28, Palette.gold, -240, 22);
+        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, hasArt ? 400 : 540, 20, Palette.text, -240, -12);
         let y = sheetH / 2 - 132;
 
         labelLeft(sheet, `初始  生命 ${p.base.hp}  攻击 ${p.base.atk}  防御 ${p.base.def}  速度 ${p.base.spd}`,

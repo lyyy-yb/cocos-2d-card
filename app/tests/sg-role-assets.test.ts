@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import {
+    GALLERY_ART_IDS,
     RECRUIT_PORTRAIT_ART_IDS,
     roleBattlePlan,
     roleCardPlan,
@@ -185,8 +186,8 @@ describe('F06 · 取材规则（运行时顺序）', () => {
         expect(plan.fallback).toBe('_fallback/icon');
     });
 
-    it('卡面：卡面优先，再头像', () => {
-        expect(roleCardPlan(m, '10008', 'H001').candidates).toEqual(['10008/card', '10008/icon']);
+    it('卡面：画卷优先，再卡面和头像', () => {
+        expect(roleCardPlan(m, '10008', 'H001').candidates).toEqual(['10008/detail', '10008/card', '10008/icon']);
         expect(roleCardPlan(m, '10008', 'H001').fallback).toBe('_fallback/card');
     });
 
@@ -226,6 +227,25 @@ describe('F06 · 武将素材映射清点', () => {
         const bad = rows.filter((r) => r.mismatch.length > 0);
         expect(bad.map((r) => r.hero.id + ' ' + r.hero.name + '：' + r.mismatch.join('、')),
             '有武将显示了别人的图').toEqual([]);
+    });
+
+    it('每名武将的列表、卡面、战斗头像、酒馆与详情都能加载本人素材', () => {
+        const missing = buildRows().filter(row =>
+            [row.icon, row.card, row.portrait, row.recruit, row.detail].some(slot => !slot || slot.fallback));
+        expect(missing.map(row => row.hero.name)).toEqual([]);
+    });
+
+    it('画卷和武将详情指向同一张竖图，战斗和编队使用独立方图', () => {
+        const gallery = buildRows().filter(row => GALLERY_ART_IDS.includes(String(row.hero.artId)));
+        expect(gallery.length).toBe(GALLERY_ART_IDS.length);
+        expect(new Set(gallery.map(row => row.detail?.file)).size).toBe(gallery.length);
+        for (const row of gallery) {
+            expect(row.detail?.file).toMatch(/\/detail\.jpg$/);
+            expect(row.card?.file).toBe(row.detail?.file);
+            expect(row.icon?.file).toBe(row.portrait?.file);
+            expect(row.icon?.file).toBe(row.recruit?.file);
+            expect(row.icon?.file).not.toBe(row.detail?.file);
+        }
     });
 
     it('生成素材映射清单', () => {
