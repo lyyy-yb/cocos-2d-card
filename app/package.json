@@ -22,6 +22,9 @@
     "sync-config": "node tools/sync-config.cjs",
     "build:web": "node tools/creator-build.cjs web-mobile",
     "build:wechat": "node tools/creator-build.cjs wechatgame",
+    "build:wechat:remote": "npm run build:wechat && npm run pack:remote",
+    "verify:remote": "node tools/verify-remote-images.cjs",
+    "pack:remote": "node tools/pack-remote-images.cjs",
     "check:release": "node ../tools/asset-pipeline/check-sgcity-release.cjs build/wechatgame",
     "check:size": "node ../tools/asset-pipeline/check-sgcity-size.cjs build/wechatgame",
     "build:android": "node tools/build-android.cjs"
