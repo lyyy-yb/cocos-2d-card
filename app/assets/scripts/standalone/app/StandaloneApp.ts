@@ -103,7 +103,9 @@ export class StandaloneApp {
             this.audio?.pause();
         }));
         this.offs.push(this.onShow(() => {
-            this.session?.collectProduction();
+            const city = uiManager.getOpened(ROUTE.city);
+            if (city instanceof CityView) city.collectIncome();
+            else this.session?.collectProduction();
             this.audio?.resume();
         }));
 
@@ -247,7 +249,8 @@ export class StandaloneApp {
             this.audio?.setEnabled(s.bgm, s.sfx);
             this.audio?.setVolume(s.bgmVolume, s.sfxVolume);
             this.audio?.bgm('city');
-            await uiManager.open(ROUTE.city, this.pageParams());
+            const city = await uiManager.open(ROUTE.city, this.pageParams());
+            if (city instanceof CityView) city.collectIncome();
         } else {
             await uiManager.open(ROUTE.title, this.titleParams());
         }

@@ -118,6 +118,13 @@ export class WorkshopView extends SgPage {
                 }
                 this.params.audio.sfx(r.ok ? 'material' : 'click');
                 if (!r.ok) this.failToast(r, '打造');
+                if (r.ok && focused) {
+                    this.focusBlueprintId = '';
+                    this.tab = 'equip';
+                    this.render();
+                    this.params.nav.openEquipmentDetail({ itemUid: r.value.uid, from: 'workshop' });
+                    return;
+                }
                 this.render();
             }, locked ? Palette.panelLight : Palette.accent, 21);
             this.skinNode(btn, locked ? 'btn-disabled' : 'btn-primary');

@@ -302,6 +302,23 @@ describe('P5 · 收口门禁', () => {
         expect(world.session.state.tower.floors[10].mechanismTags).toContain('elite');
     });
 
+    it('读档后重复开始不能覆盖未结算守关战', () => {
+        const world = newWorld();
+        unlockToFloor(world, 2);
+        expect(world.session.startTowerFloor(1).ok).toBe(true);
+        expect(findBattle(world)).toBe(true);
+        const key = world.session.state.tower.pendingSettlementKey;
+        const pos = world.session.getTowerFloorView()?.pos;
+        world.session = reopen(world);
+        for (const floor of [1, 2]) {
+            expect(world.session.startTowerFloor(floor)).toMatchObject({ ok: false, code: 'TOWER_BATTLE_PENDING' });
+            expect(world.session.state.tower.pendingSettlementKey).toBe(key);
+            expect(world.session.getTowerFloorView()?.pos).toEqual(pos);
+        }
+        winPending(world);
+        expect(world.session.state.tower.pendingSettlementKey).toBeNull();
+    });
+
     it('连续扫荡停在首个未通关层并直接进入该层翻格', () => {
         const world = newWorld();
         unlockToFloor(world, 2);

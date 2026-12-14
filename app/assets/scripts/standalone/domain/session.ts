@@ -2822,7 +2822,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('TOWER_FLOOR_UNAVAILABLE', '该层尚未开放');
             }
             if (target > current.tower.maxUnlocked) return fail('TOWER_LOCKED', '该层尚未解锁');
-            if (current.tower.floorRun && current.tower.floorRun.floor === target && !current.tower.floorRun.pendingCell) {
+            if (current.tower.pendingSettlementKey || current.tower.floorRun?.pendingCell) {
+                return fail('TOWER_BATTLE_PENDING', '请先继续守关战');
+            }
+            if (current.tower.floorRun?.floor === target) {
                 const view = towerFloorView(current, config);
                 if (view) {
                     const next = clone<GameState>(current);

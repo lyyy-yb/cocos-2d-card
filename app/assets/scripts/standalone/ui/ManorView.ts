@@ -10,7 +10,7 @@ import { wrapText } from './layout';
  *
  * <p>原来直接把 JSON 甩给玩家（silver:36 这种），看不懂也不知道收了什么。
  */
-function gainText(gained: Record<string, number | undefined>): string {
+export function gainText(gained: Record<string, number | undefined>): string {
     const parts = Object.entries(gained)
         .filter(([, v]) => (v ?? 0) > 0)
         .map(([k, v]) => `${resourceName(k)} +${v}`);

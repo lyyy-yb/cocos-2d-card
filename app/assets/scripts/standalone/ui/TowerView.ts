@@ -179,6 +179,7 @@ export class TowerView extends SgPage {
         const sweepTarget = Math.max(1, view.maxCleared);
         const sweep = button(parent, canSweep ? `扫荡第 ${sweepTarget} 层` : '首通后可扫荡', 220, 56, 20, PAGE_TOP - 140, () => {
             if (!view.unlocked) { this.showGuide(); return; }
+            if (!canSweep) return;
             const result = this.params.session.sweepTower(sweepTarget);
             if (!this.failToast(result, '扫荡')) {
                 this.notice = `已扫荡第 ${sweepTarget} 层`;
@@ -191,9 +192,12 @@ export class TowerView extends SgPage {
                 this.showGuide();
                 return;
             }
+            if (!canSweep) return;
             const result = this.params.session.sweepTower(1, true);
             if (!this.failToast(result, '连续扫荡') && result.ok) {
-                this.notice = `已连续扫荡 ${result.value.floors.length} 层`;
+                const next = result.value.reason === 'next-uncleared' && this.params.session.getTowerFloorView();
+                this.inFloor = !!next;
+                this.notice = `已连续扫荡 ${result.value.floors.length} 层` + (next ? ` · 进入第 ${next.floor} 层` : '');
             }
             this.render();
         }, canSweep ? Palette.panelLight : Palette.panel, 21);
@@ -288,7 +292,7 @@ export class TowerView extends SgPage {
         }
         const footerY = startY - 9 * size - 24;
         if (pendingKey) {
-            const resumeBattle = button(parent, '继续守关战', 320, 54, 0, footerY + 58, () => {
+            const resumeBattle = button(parent, '继续守关战', 320, 54, 0, footerY, () => {
                 this.params.nav.openBattle({
                     settlementKey: pendingKey,
                     nodeLabel: `${view.floor} 层 · 守关战`,
@@ -298,6 +302,7 @@ export class TowerView extends SgPage {
                 });
             }, Palette.accent, 23);
             this.skinNode(resumeBattle, 'btn-primary');
+            return;
         }
         const back = button(parent, '返回塔页', 180, 52, -110, footerY, () => {
             this.inFloor = false;

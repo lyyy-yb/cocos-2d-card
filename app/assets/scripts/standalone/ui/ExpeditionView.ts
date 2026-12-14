@@ -1,3 +1,4 @@
+import { marchWarning } from './actionHints';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { bottomSheetCenterY, wrapText } from './layout';
@@ -80,7 +81,7 @@ export class ExpeditionView extends SgPage {
             return;
         }
         super.onShow(params);
-        this.delay(500, () => {
+        this.delay(1200, () => {
             if (this.marching !== march || !this.root.activeInHierarchy) return;
             this.marching = null;
             const run = session.state.expedition;
@@ -89,7 +90,15 @@ export class ExpeditionView extends SgPage {
                 return;
             }
             const preview = session.previewPath(march.x, march.y);
-            if (!preview?.steps || !preview.affordable || preview.rationCost > (run.rations ?? 0)
+            const warning = preview && marchWarning(preview.rationCost, run.rations ?? 0, preview.risks);
+            if (warning && preview) {
+                this.previewTarget = { x: march.x, y: march.y };
+                this.previewResult = preview;
+                this.notice = warning;
+                this.render();
+                return;
+            }
+            if (!preview?.steps || !preview.affordable
                 || this.confirmKnownThreat(preview, march.x, march.y)) {
                 this.notice = '已停止行军，请确认路线与粮草。';
                 this.render();
@@ -197,9 +206,9 @@ export class ExpeditionView extends SgPage {
             this.renderLinearRun(content, session.state.expedition!.mapId);
             return;
         }
-        // 每次重绘网格复位拖拽与长按标记，避免上一次拖图导致下一次点击格子无响应。
+        // 镜头拖动结束后重置。
         this.dragged = false;
-        this.longPressed = false;
+        // 长按中途可能重画预览，保留标记直到下一次 TOUCH_START，避免抬手再次移动。
         const expedition = session.state.expedition!;
         const map = config.maps.find((m) => m.id === expedition.mapId)!;
         const pendingBattle = !!expedition.pendingSettlementKey;
@@ -233,6 +242,7 @@ export class ExpeditionView extends SgPage {
 
         const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
+        const route = new Set(this.previewResult?.path ?? []);
         const { width, height } = map.grid!;
         const halfCols = Math.ceil(w / (2 * STEP)) + 1;
         const halfRows = Math.ceil(h / (2 * STEP)) + 1;
@@ -353,6 +363,11 @@ export class ExpeditionView extends SgPage {
                         label(node, reason, FontSize.XS, Palette.hpEnemy, 0, -28);
                     }
                 }
+                if (!fog && route.has(key)) {
+                    const target = x === this.previewTarget?.x && y === this.previewTarget?.y;
+                    outline(node, CELL - 6, CELL - 6, target ? Palette.heal : Palette.gold, target ? 5 : 3);
+                    roundRect(node, 12, 12, 6, Palette.gold, -CELL / 2 + 12, CELL / 2 - 12);
+                }
                 if (!canAct || fog) continue;
                 // 顶部 HUD 与圆徽操作区覆盖到的格子不绑定点击，避免误触。
                 if (cy + CELL / 2 > hudBottomY) continue;
@@ -406,10 +421,11 @@ export class ExpeditionView extends SgPage {
             const p = e.getUILocation();
             const dx = p.x - this.dragStartX;
             const dy = p.y - this.dragStartY;
-            if (Math.abs(dx) + Math.abs(dy) < 24) return;
+            if (Math.hypot(dx, dy) < 12) return;
             this.dragged = true;
             if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
             this.longPressTimer = null;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 36) return;
             this.freeCamera = true;
             const stepX = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? -1 : 1) : 0;
             const stepY = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 1 : -1) : 0;
@@ -500,7 +516,7 @@ export class ExpeditionView extends SgPage {
         else if (this.retreatConfirm && canAct) this.renderRetreatConfirm(content, view);
         else this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
         if (this.marching && !pendingBattle) {
-            button(content, '停止行军', 160, 52, 0, -h / 2 + insets.bottom + 70, () => {
+            button(content, '停止行军', 180, 56, 0, Math.max(-h / 2 + insets.bottom + 70, (this.guideTopY() ?? -h / 2) + 40), () => {
                 this.marching = null;
                 this.render();
             });
@@ -699,6 +715,14 @@ export class ExpeditionView extends SgPage {
                 this.longPressed = true;
                 const preview = this.params.session.previewPath(x, y);
                 if (!preview) return;
+                const warning = marchWarning(preview.rationCost, this.params.session.state.expedition?.rations ?? 0, preview.risks);
+                if (warning) {
+                    this.previewTarget = { x, y };
+                    this.previewResult = preview;
+                    this.notice = warning;
+                    this.render();
+                    return;
+                }
                 if (this.confirmKnownThreat(preview, x, y)) return;
                 this.params.audio.sfx('click');
                 this.notice = `快捷寻路 ${preview.steps} 步，约耗粮草 ${preview.rationCost}`;
@@ -828,7 +852,8 @@ export class ExpeditionView extends SgPage {
                     p.risks.length ? Palette.hpEnemy : Palette.dim, -310, 20);
                 labelLeft(panel, `预计负重 ${p.projectedLoad}/${view.capacity}`, 620, FontSize.XS,
                     p.projectedLoad >= view.capacity ? Palette.hpEnemy : Palette.dim, -310, -8);
-                if (p.stopReason) labelLeft(panel, p.stopReason, 620, FontSize.XS, Palette.dim, -310, -28);
+                const warning = marchWarning(p.rationCost, expedition.rations ?? 0, p.risks);
+                if (warning || p.stopReason) labelLeft(panel, warning || p.stopReason!, 620, FontSize.XS, Palette.dim, -310, -28);
                 this.skinNode(button(panel, '开始移动', 180, 52, -150, -76, () => {
                     const target = this.previewTarget!;
                     if (this.confirmKnownThreat(p, target.x, target.y)) return;
@@ -837,6 +862,7 @@ export class ExpeditionView extends SgPage {
                 this.skinNode(button(panel, '取消', 180, 52, 150, -76, () => {
                     this.previewTarget = null;
                     this.previewResult = null;
+                    this.notice = '';
                     this.render();
                 }, Palette.panelLight, 24), 'btn-normal');
             } else if (this.campOpen && canAct) {

@@ -1,3 +1,5 @@
+import { uiManager } from '../../ui/framework/UIManager';
+import { gainText } from './ManorView';
 import { assetManager, Color, EffectAsset, EventTouch, Material, Node, Sprite } from 'cc';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { clear, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
@@ -69,6 +71,18 @@ export class CityView extends SgPage {
         });
     }
 
+    collectIncome(manual = false): void {
+        const result = this.params.session.collectProduction();
+        if (!result.ok) { this.failToast(result, '领取产出'); return; }
+        const { gained, elapsedSeconds } = result.value;
+        if (Object.keys(gained).length) {
+            this.render();
+            if (manual || elapsedSeconds >= 60) uiManager.toast('城池入仓 · ' + gainText(gained));
+        } else if (manual) {
+            uiManager.toast('暂无新增产出，可到庄园查看产量和仓储');
+        }
+    }
+
     private renderTopBar(parent: Node, y: number): void {
         const { session, config, nav } = this.params;
         const { resources, heroes, maps } = session.state;
@@ -81,6 +95,9 @@ export class CityView extends SgPage {
             [resources.iron, 144], [resources.blueprint, 258],
         ] as const;
         for (const [value, x] of entries) labelLeft(bar, String(value), 84, 26, PAPER, x, -15);
+        const claim = roundRect(parent, 192, 44, 5, INK, 251, y - 65, 'claim-income');
+        label(claim, '领取产出', 22, PAPER);
+        this.onTap(claim, () => this.collectIncome(true));
         const cleared = config.maps.filter(map => maps[map.id]?.firstCleared).length;
         const current = config.maps.find(map => map.id === session.state.expedition?.mapId)
             ?? config.maps.find(map => maps[map.id]?.unlocked && !maps[map.id]?.firstCleared);
@@ -139,6 +156,34 @@ export class CityView extends SgPage {
             this.onTap(cell, open);
         });
         const goal = session.getTrackedGoalView();
+        const state = session.state;
+        const wounded = state.formation.filter(uid => uid && state.heroes[uid]?.injured).length;
+        const sealId = 'eq-01-se';
+        const seals = Object.values(state.items).filter(item => item.blueprintId === sealId);
+        const worn = seals.some(item => Object.values(state.heroes).some(hero =>
+            Object.values(hero.equipment).includes(item.uid)));
+        const map = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
+        let title = map ? '出征 · ' + map.name : '挑战试炼塔';
+        let action = map ? () => nav.openExpedition() : () => nav.openTower();
+        if (state.tower.pendingSettlementKey) {
+            title = '继续守关战';
+            action = () => nav.openTower();
+        } else if (state.expedition) {
+            title = state.expedition.pendingSettlementKey ? '继续遭遇战' : '继续探索';
+            action = () => nav.openExpedition();
+        } else if (wounded) {
+            title = `${wounded} 人重伤 · 前往医帐`;
+            action = () => nav.openRecover();
+        } else if (!worn && seals.length) {
+            title = '试穿行军印';
+            action = () => nav.openEquipmentDetail({ itemUid: seals[0].uid, from: 'workshop' });
+        } else if (!worn && state.knownBlueprintIds.includes(sealId)) {
+            title = '打造行军印';
+            action = () => nav.openWorkshop(sealId);
+        }
+        const order = roundRect(dock, 426, 66, 8, INK, 0, goal ? 187 : 108, 'city-order');
+        label(order, '军令   ' + title + '  ›', 25, PAPER);
+        this.onTap(order, action);
         if (goal) {
             const strip = roundRect(dock, 700, 74, 6, INK, 0, 108, 'tracked-goal');
             labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name, 672, 24, PAPER, -336, 16);
