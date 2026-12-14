@@ -188,6 +188,11 @@ export abstract class SgPage extends UIBase {
         }
     }
 
+    /** 切换内容分区时归顶，普通重绘保留偏移。 */
+    protected scrollToTop(): void {
+        this.page?.scroll.setOffset(0);
+    }
+
     /** 内容重画后重新量一次可滚动范围。 */
     protected syncScroll(): void {
         this.page?.scroll.refresh();
@@ -209,9 +214,9 @@ export abstract class SgPage extends UIBase {
      *
      * @param background 素材名。缺省铺暗色野地底；整层功能页用暗色，不抢内容。
      */
-    protected beginRender(title: string, background = 'bg-field'): Node {
+    protected beginRender(title: string, background = 'bg-field', fixedTop = 0): Node {
         if (!this.chromeBuilt) {
-            this.page = buildFullPage(this, title, () => this.params.nav.back());
+            this.page = buildFullPage(this, title, () => this.params.nav.back(), fixedTop);
             this.content = this.page.content;
             this.chromeBuilt = true;
             // 求存期功能页用暗色底；标题栏与返回按钮叠九宫格素材

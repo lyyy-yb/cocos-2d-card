@@ -145,7 +145,7 @@ export class CityView extends SgPage {
         const skin = make('city-nav-art', dock, w, 126);
         this.skin.onto(skin, 'city-navigation');
         const items = [
-            ['编队', () => nav.openFormation()],
+            ['武将', () => nav.openHeroRoster()],
             ['装备', () => nav.openWorkshop(undefined, 'equip')],
             ['任务', () => nav.openQuests()],
             ['探索', () => nav.openExpedition()],
@@ -153,6 +153,9 @@ export class CityView extends SgPage {
         ] as const;
         items.forEach(([name, open], i) => {
             const cell = make('nav:' + name, dock, w / items.length, 126, w * ((i + 0.5) / items.length - 0.5), 0);
+            // 用统一的底签覆盖旧图中的文字，让入口名始终取自路由按钮。
+            rect(cell, w / items.length - 6, 44, new Color(32, 30, 26), 0, -40);
+            label(cell, name, 25, PAPER, 0, -38);
             this.onTap(cell, open);
         });
         const goal = session.getTrackedGoalView();

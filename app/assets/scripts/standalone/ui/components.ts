@@ -270,11 +270,9 @@ export function equipmentCard(
         flags.push(`佩戴中·${model.wearer}`);
     }
     labelLeft(parent, flags.join(' · '), w - 160, 19, Palette.dim, textX, y + 6);
-    if (model.affixes.length > 0) {
-        affixRow(parent, model.affixes[0], { x, y: y - 22, width: w, skin: opts.skin });
-    }
-    if (model.affixes.length > 1) {
-        affixRow(parent, model.affixes[1], { x, y: y - 48, width: w, skin: opts.skin });
+    if (model.affixes.length) {
+        const summary = model.affixes.map(a => statName(a.stat) + ' +' + a.value).join('  ·  ');
+        labelLeft(parent, summary, w - 266, 20, Palette.text, textX, y - 30);
     }
     if (model.setId) {
         setRow(parent, model.setId, model.setPieces ?? 0, { x, y: y - 74, width: w });
@@ -307,7 +305,7 @@ export function skillCard(
     labelLeft(parent, `${model.name}${model.branch ? ' · 分支技' : ''}`, w - 60, 24,
         model.manual ? Palette.gold : Palette.text, x - w / 2 + 16, opts.y + 16);
     labelLeft(parent, `${kind} · 目标 ${target} · 消耗 ${model.energyCost}`
-        + (model.cooldownTicks > 0 ? ` · 冷却 ${model.cooldownTicks} tick` : ''),
+        + (model.cooldownTicks > 0 ? ` · 冷却 ${Math.round(model.cooldownTicks / 3) / 10} 秒` : ''),
     w - 60, 19, Palette.dim, x - w / 2 + 16, opts.y - 14);
     return row;
 }

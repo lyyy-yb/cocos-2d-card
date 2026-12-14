@@ -1,7 +1,7 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, FontSize, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
-import { slotName, equipmentIconName, equipmentQualityColor, equipmentQualityName } from './components';
+import { statName, slotName, equipmentIconName, equipmentQualityColor, equipmentQualityName } from './components';
 import type { EquipmentDetailPageParams } from '../contract/routes';
 import type { EquipmentSlot } from '../domain/config';
 import { uiManager } from '../../ui/framework/UIManager';
@@ -13,7 +13,7 @@ export class EquipmentDetailView extends SgPage {
 
     init(params: unknown): void {
         this.itemUid = (params as EquipmentDetailPageParams).itemUid ?? '';
-        this.previewHeroUid = '';
+        this.previewHeroUid = (params as EquipmentDetailPageParams).previewHeroUid ?? '';
         super.init(params);
     }
 
@@ -44,7 +44,7 @@ export class EquipmentDetailView extends SgPage {
         y -= 46;
         for (const affix of view.affixes) {
             rect(content, 690, 58, Palette.panel, 0, y);
-            labelLeft(content, `${affix.stat}  ${affix.value}  ·  ${affix.range}`, 640, 22, Palette.text, -320, y);
+            labelLeft(content, `${statName(affix.stat)}  +${affix.value}  ·  ${affix.range.replace(affix.stat, '范围')}`, 640, 22, Palette.text, -320, y);
             y -= 66;
         }
         labelLeft(content, view.affixRangeNote, 640, 19, Palette.dim, -320, y);

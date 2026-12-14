@@ -1,4 +1,10 @@
-import { BlockInputEvents, Color, Mask, Node } from 'cc';
+import { biographyLines, heroBiographies } from './heroBiographies';
+import { portraitLight } from './portraitLight';
+import type { HeroDetailView as Detail } from '../domain/types';
+import type { DomainHero, EquipmentSlot } from '../domain/config';
+import { showPortraitGallery } from './portraitGallery';
+import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
+import { BlockInputEvents, Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
@@ -17,7 +23,7 @@ import {
     setRow,
     skillCard,
     slotName,
-    statName,
+    SLOT_NAMES,
 } from './components';
 
 /**
@@ -32,13 +38,12 @@ const STORY_TEXTS: Record<string, string> = {
         + '击败华雄后，青龙偃月刀与青龙追风的剧情条件达成。',
 };
 
-/**
- * 独立武将详情页（M0-4）。
- *
- * 与旧版叠在编队内容容器上的详情不同：本页是整页路由，始终有固定返回，
- * 信息按「身份 → 属性 → 职业树 → 技能 → 装备 → 战术 → 编队占用」分区，可独立滚动。
- */
+const tabs = ['立绘·列传', '装备', '属性'] as const;
+
 export class HeroDetailView extends SgPage {
+    private tab: typeof tabs[number] = '立绘·列传';
+    private selectedSlot: EquipmentSlot | null = null;
+    private tabBar: Node | null = null;
     private heroUid = '';
     /** 专属剧情弹层节点（挂在页面根上，关闭时销毁）。 */
     private storyNode: Node | null = null;
@@ -102,42 +107,76 @@ export class HeroDetailView extends SgPage {
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('武将详情', 'bg-formation-tent');
-        const detail = this.params.session.getHeroDetail(this.heroUid);
-        if (!detail) {
+        const { config, session } = this.params;
+        const detail = session.getHeroDetail(this.heroUid);
+        const content = this.beginRender(detail?.name ?? '武将详情', 'bg-formation-tent', 90);
+        const hero = config.heroes.find(h => h.id === detail?.heroId);
+        if (!detail || !hero) {
             label(content, '未找到该武将', 28, Palette.dim, 0, PAGE_TOP);
             return;
         }
-        const { config } = this.params;
-        const heroRow = config.heroes.find((h) => h.id === detail.heroId);
-        let y = PAGE_TOP;
+        this.tabBar?.destroy();
+        this.tabBar = rect(this.root, 720, 84, Palette.ink, 0, this.pageLayout!.regionTop - 45, 'hero-tabs');
+        tabs.forEach((name, i) => {
+            const selected = this.tab === name;
+            const btn = button(this.tabBar!, name, 220, 62, (i - 1) * 234, 0, () => {
+                if (this.tab === name) return;
+                this.tab = name;
+                this.scrollToTop();
+                this.render();
+            }, selected ? Palette.accent : Palette.panelLight, 25);
+            this.skinNode(btn, selected ? 'btn-primary' : 'btn-normal');
+        });
+        if (this.tab === '立绘·列传') this.drawPortrait(content, hero, detail);
+        else if (this.tab === '装备') this.drawEquipment(content, detail);
+        else this.drawStats(content, hero, detail);
+    }
 
-        // 身份：等级与资质同时写文字，不只靠颜色（§3.5.7）。
-        const card = heroCardModel(config, {
-            uid: detail.uid, heroId: detail.heroId, level: detail.level, exp: detail.exp, promotion: 0,
-            equipment: {}, aptitudeTier: detail.aptitudeTier, injured: detail.injured,
-        }, { onField: detail.squadUsage.length > 0 });
-        const identity = panel(content, 690, 336, 0, y - 72, 'hero-identity');
-        const heroCard = rect(identity, 690, 336, Palette.bg, 0, 0, 'hero-art');
-        heroCard.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-        const fallback = label(identity, detail.name.slice(0, 1), 72, Palette.gold, 0, 46);
-        const artId = heroRow?.artId;
-        if (heroRow && artId) {
-            void assetRepo.roleDetailPortraitFrame(artId, heroRow.id).then((frame) => {
-                if (!heroCard.isValid || !frame) return;
-                const size = frame.originalSize;
-                const scale = Math.min(690 / Math.max(1, size.width), 450 / Math.max(1, size.height));
-                const height = size.height * scale;
-                attachSprite(heroCard, frame, size.width * scale, height, 'hero-card-art', 0, (336 - height) / 2);
-                fallback.node.active = false;
-            });
+    private drawPortrait(content: Node, hero: DomainHero, detail: Detail): void {
+        const { config, session } = this.params;
+        const card = heroCardModel(config, session.state.heroes[detail.uid]);
+        const tall = GALLERY_ART_IDS.includes(String(hero.artId));
+        const height = tall ? 570 : 380;
+        const top = PAGE_TOP + 67;
+        const identity = panel(content, 690, height + 28, 0, top - height / 2, 'hero-identity');
+        const art = rect(identity, 380, height, Palette.bg, -140, 0, 'hero-art');
+        outline(art, 380, height, Palette.goldDim, 2);
+        const fallback = label(art, hero.name[0], 72, Palette.gold);
+        const reduced = session.state.settings.reduceMotion;
+        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id).then(frame => {
+            if (!art.isValid || !frame) return;
+            const { width: w, height: h } = frame.originalSize;
+            const scale = Math.min(380 / w, height / h);
+            attachSprite(art, frame, w * scale, h * scale, 'hero-card-art');
+            fallback.node.active = false;
+            portraitLight(art, w * scale, h * scale, reduced);
+        });
+        const x = 195;
+        const y = tall ? 60 : 0;
+        label(identity, hero.name, 42, Palette.gold, x, y + 119);
+        label(identity, campName(hero.camp ?? '') + ' · ' + classNameOf(hero.classId), 24, Palette.text, x, y + 54);
+        rect(identity, 216, 2, Palette.goldDim, x, y + 11);
+        label(identity, 'Lv.' + detail.level + ' · ' + detail.aptitudeName, 23,
+            aptitudeColor(detail.aptitudeTier), x, y - 36);
+        label(identity, '战力 ' + card.power, 27, Palette.text, x, y - 101);
+        if (tall) {
+            const view = button(identity, '查看立绘', 212, 62, x, -188,
+                () => showPortraitGallery(this.root, config, hero.id, reduced), Palette.panelLight, 23);
+            this.skinNode(view, 'btn-normal');
         }
-        const identityBand = rect(identity, 690, 96, new Color(14, 19, 22, 226), 0, -120);
-        label(identityBand, detail.name, 34, Palette.gold, -164, 20);
-        label(identityBand, `Lv.${detail.level} · ${detail.aptitudeName}`, 24, aptitudeColor(detail.aptitudeTier), 170, 20);
-        label(identityBand, `${classNameOf(detail.classId)} · ${campName(heroRow?.camp ?? '')} · 战力 ${card.power}`,
-            22, Palette.text, 0, -20);
-        y -= 268;
+        const text = heroBiographies[hero.id] ?? '此将事迹尚待寻访。';
+        const lines = biographyLines(text);
+        const textTop = top - height - 50;
+        const boxH = 106 + lines.length * 42;
+        const book = panel(content, 690, boxH, 0, textTop - boxH / 2, 'biography');
+        labelLeft(book, '列 传', 160, 28, Palette.gold, -308, boxH / 2 - 45);
+        rect(book, 488, 2, Palette.goldDim, 62, boxH / 2 - 45);
+        lines.forEach((line, i) => labelLeft(book, line, 622, 26, Palette.text, -308, boxH / 2 - 102 - 42 * i));
+    }
+
+    private drawStats(content: Node, heroRow: DomainHero, detail: Detail): void {
+        const { config } = this.params;
+        let y = PAGE_TOP + 42;
         labelLeft(content, `经验 ${detail.exp}`, 280, 19, Palette.dim, -320, y);
         y -= 40;
 
@@ -148,17 +187,18 @@ export class HeroDetailView extends SgPage {
         y -= 110;
 
         // 成长与资质：固定成长系数来自配置；不显示伪造星级。
-        if (heroRow) {
-            labelLeft(content, '成长倾向', 420, 26, Palette.gold, -320, y);
-            y -= 50;
-            this.statStrip(content, [heroRow.growth.hp, heroRow.growth.atk, heroRow.growth.def, heroRow.growth.spd]
-                .map((value) => `+${value}`), y);
-            y -= 100;
-        }
+        labelLeft(content, '成长倾向', 420, 26, Palette.gold, -320, y);
+        y -= 50;
+        this.statStrip(content, [heroRow.growth.hp, heroRow.growth.atk, heroRow.growth.def, heroRow.growth.spd]
+            .map((value) => `+${value}`), y);
+        y -= 100;
 
+        const professionBtn = button(content, '转职', 158, 50, 243, y,
+            () => this.params.nav.openProfession({ heroUid: this.heroUid }), Palette.accent, 22);
+        this.skinNode(professionBtn, 'btn-primary');
         // 职业树：30/60/90 双分支，未达级也可预览，不要求查外部攻略。
         labelLeft(content, '职业与转职（30 / 60 / 90 级）', 420, 26, Palette.gold, -320, y);
-        y -= 68;
+        y -= 84;
         rect(content, 690, 96, Palette.panel, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
         labelLeft(content, `${classNameOf(detail.professionId)} · ${rankText}`, 632, 24, Palette.text, -316, y + 20);
@@ -166,73 +206,21 @@ export class HeroDetailView extends SgPage {
             632, 20, Palette.dim, -316, y - 20);
         y -= 130;
 
-        // 专属装备（彩色）：只有绝世/封神有；一流及以下不显示这一段（总表 §6.1）。
-        const colorGears = config.equipment.filter((e) => e.quality >= 6 && e.ownerHeroId === detail.heroId);
-        if (colorGears.length > 0) {
-            const state = this.params.session.state;
-            const cond = colorGears[0].unlockCondition ?? {};
-            const storyId = cond.signatureUnlockId;
-            const storyDone = !storyId || state.signatureUnlocks.indexOf(storyId) >= 0;
-            const storyName = storyId?.replace(/^story:/, '') ?? '';
-            const needWorkshop = cond.workshopLevel ?? 1;
-            const needRank = cond.professionRank ?? 1;
-            labelLeft(content, '专属装备（彩色，只能打造）', 420, 26, Palette.gold, -320, y);
-            // 专属剧情入口只做一个：剧情没完成时，从武将详情直接进对应内容。
-            if (!storyDone && storyId) {
-                const storyBtn = button(content, '专属剧情', 130, 48, 265, y, () => {
-                    this.openStory(storyId, storyName);
-                }, Palette.panelLight, 19);
-                this.skinNode(storyBtn, 'btn-normal');
-            }
-            y -= 88;
-            for (const gear of colorGears) {
-                const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
-                const workshopOk = state.buildings.workshop >= needWorkshop;
-                const rankOk = detail.professionRank >= needRank;
-                const card = rect(content, 690, 118, Palette.panel, 0, y);
-                this.skinNode(card, 'panel-main');
-                const iconBox = roundRect(content, 78, 78, Radius.avatar, Palette.ink, -294, y, `hero-sig:${gear.id}`);
-                outline(iconBox, 78, 78, equipmentQualityColor(gear.quality), 2);
-                this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
-                labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
-                    410, 23, equipmentQualityColor(gear.quality), -244, y + 32);
-                const status = owned
-                    ? '已拥有：同款彩色专属不可重复打造'
-                    : (!storyDone
-                        ? `专属剧情《${storyName}》未完成：点上方「专属剧情」`
-                        : (!workshopOk
-                        ? `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`
-                        : (!rankOk
-                            ? `还差：完成 ${needRank} 阶转职（当前 ${detail.professionRank} 阶）`
-                            : '条件齐备，去工坊打造')));
-                labelLeft(content, status, 410, 19, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -244, y - 6);
-                if (gear.description) labelLeft(content, gear.description, 410, 19, Palette.dim, -244, y - 34);
-                const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
-                    this.params.nav.openWorkshop();
-                }, owned ? Palette.panelLight : Palette.accent, 20);
-                this.skinNode(go, owned ? 'btn-normal' : 'btn-primary');
-                y -= 126;
-            }
-            y -= 20;
-        }
-
         // 技能：一流及以上有个人专属技，三流/二流明确写出「无个人专属技」。
         labelLeft(content, '技能', 420, 26, Palette.gold, -320, y);
         y -= 50;
-        const basicName = config.skills.find((s) => s.id === heroRow?.basicSkillId)?.name ?? heroRow?.basicSkillId ?? '基础攻击';
-        const basicSkill = config.skills.find((s) => s.id === heroRow?.basicSkillId);
+        const basicSkill = config.skills.find((s) => s.id === heroRow.basicSkillId);
         skillCard(content, {
             id: basicSkill?.id ?? 'basic',
-            name: `基础：${basicName}`,
+            name: `基础：${basicSkill?.name ?? '基础攻击'}`,
             manual: false,
             target: basicSkill?.target ?? 'currentTarget',
             energyCost: basicSkill?.energyCost ?? 0,
             cooldownTicks: basicSkill?.cooldownTicks ?? 0,
         }, { y, skin: (n, name) => this.skinNode(n, name) });
         y -= 82;
-        const manualName = config.skills.find((s) => s.id === heroRow?.manualSkillId)?.name ?? heroRow?.manualSkillId ?? '—';
-        const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualName}` : '无个人专属技（30 级获得首个职业主动技）';
-        const manualSkill = config.skills.find((s) => s.id === heroRow?.manualSkillId);
+        const manualSkill = config.skills.find((s) => s.id === heroRow.manualSkillId);
+        const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : '无个人专属技（30 级获得首个职业主动技）';
         if (detail.aptitudeTier >= 3 && manualSkill) {
             skillCard(content, {
                 id: manualSkill.id,
@@ -247,52 +235,6 @@ export class HeroDetailView extends SgPage {
             labelLeft(content, skillNote, 630, 23, Palette.dim, -320, y);
         }
         y -= 110;
-
-        // 装备：七槽来自 HeroState.equipment；未穿戴写空。
-        labelLeft(content, '装备', 420, 26, Palette.gold, -320, y);
-        y -= 50;
-        for (const [slot, itemUid] of Object.entries(detail.equipment)) {
-            if (!itemUid) continue;
-            const item = this.params.session.state.items[itemUid];
-            const bp = item && config.equipment.find((e) => e.id === item.blueprintId);
-            // 卸下走领域命令；七槽通用，失败原因直接提示。
-            const unequip = button(content, '卸下', 100, 48, 280, y, () => {
-                const r = this.params.session.unequipItem(this.heroUid, slot as import('../domain/config').EquipmentSlot);
-                uiManager.toast(r.ok ? `已卸下 ${slotName(slot)}` : `卸下失败：${r.message}`);
-                this.render();
-            }, Palette.panelLight, 20);
-            this.skinNode(unequip, 'btn-normal');
-            // 装备卡走共享组件：品质、词条、套装进度一个口径（§3.5.6）。
-            equipmentCard(content, {
-                itemUid,
-                name: bp?.name ?? item?.blueprintId ?? itemUid,
-                slot,
-                slotName: slotName(slot),
-                quality: bp?.quality ?? 1,
-                qualityName: equipmentQualityName(bp?.quality ?? 1),
-                enhanceLevel: item?.enhanceLevel ?? 0,
-                affixes: (item?.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
-                setId: bp?.setId,
-                wearer: detail.name,
-            }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
-            y -= 128;
-        }
-        if (y > PAGE_TOP - 900) {
-            emptyState(content, '尚未穿戴装备：去工坊打造，或在仓库点「详情」查看来源。', { y });
-            y -= 100;
-        }
-
-        // 套装：2/4 件进度与是否激活，全用文字写清楚。
-        const setBonuses = this.params.session.getSetBonus(detail.uid);
-        if (setBonuses.length > 0) {
-            labelLeft(content, '套装', 420, 26, Palette.gold, -320, y);
-            y -= 46;
-            for (const bonus of setBonuses) {
-                setRow(content, bonus.name, bonus.pieces, { y });
-                y -= 34;
-            }
-            y -= 20;
-        }
 
         // 战术与状态。
         rect(content, 690, 70, Palette.panel, 0, y);
@@ -315,15 +257,145 @@ export class HeroDetailView extends SgPage {
         }).join('  ');
         rect(content, 690, 60, Palette.panel, 0, y);
         labelLeft(content, usage || '未编入任何队伍', 630, 22, usage ? Palette.text : Palette.dim, -320, y);
-        y -= 90;
+    }
 
-        // 底部操作：转职入口与返回。
-        const professionBtn = button(content, '转职', 220, 56, -130, y, () => {
-            this.params.nav.openProfession({ heroUid: this.heroUid });
-        }, Palette.accent, 24);
-        this.skinNode(professionBtn, 'btn-normal');
-        const btn = button(content, '返回', 220, 56, 130, y, () => this.params.nav.back(), Palette.panelLight, 24);
-        this.skinNode(btn, 'btn-normal');
+    private drawEquipment(content: Node, detail: Detail): void {
+        const { config } = this.params;
+        let y = PAGE_TOP + 34;
+        const workshop = button(content, '前往工坊', 174, 54, 246, y,
+            () => this.params.nav.openWorkshop(undefined, 'equip'), Palette.accent, 22);
+        this.skinNode(workshop, 'btn-primary');
+        const slots = Object.keys(SLOT_NAMES) as EquipmentSlot[];
+        const worn = Object.values(detail.equipment).filter(Boolean).length;
+        labelLeft(content, '已穿戴  ' + worn + ' / ' + slots.length, 420, 26, Palette.gold, -320, y);
+        y -= 86;
+        slots.forEach((slot, i) => {
+            const x = (i - 3) * 99;
+            const selected = slot === this.selectedSlot;
+            button(content, slotName(slot), 90, 60, x, y, () => {
+                this.selectedSlot = selected ? null : slot;
+                this.render();
+            }, selected ? Palette.accent : Palette.panelLight, 22);
+            label(content, detail.equipment[slot] ? '已穿戴' : '空', 18,
+                detail.equipment[slot] ? Palette.heal : Palette.dim, x, y - 53);
+        });
+        y -= 106;
+        if (this.selectedSlot) {
+            const slot = this.selectedSlot;
+            const state = this.params.session.state;
+            const plans = new Map(config.equipment.filter(e => e.slot === slot &&
+                (!e.ownerHeroId || e.ownerHeroId === detail.heroId)).map(e => [e.id, e]));
+            const items = Object.values(state.items).filter(item =>
+                plans.has(item.blueprintId) && item.uid !== detail.equipment[slot]);
+            labelLeft(content, slotName(slot) + ' · 可试穿 ' + items.length + ' 件', 460, 23, Palette.gold, -320, y);
+            y -= 80;
+            for (const item of items) {
+                const bp = plans.get(item.blueprintId)!;
+                const row = panel(content, 690, 76, 0, y);
+                labelLeft(row, bp.name + '  +' + item.enhanceLevel, 460, 23, equipmentQualityColor(bp.quality), -316, 0);
+                button(row, '试穿', 138, 52, 250, 0, () => this.params.nav.openEquipmentDetail({
+                    itemUid: item.uid, previewHeroUid: detail.uid, from: 'heroDetail',
+                }), Palette.accent, 22);
+                y -= 90;
+            }
+            y -= 28;
+        } else {
+            labelLeft(content, '选择部位，查看可试穿的装备', 610, 21, Palette.dim, -320, y);
+            y -= 88;
+        }
+        for (const [slot, itemUid] of Object.entries(detail.equipment)) {
+            if (!itemUid || (this.selectedSlot && slot !== this.selectedSlot)) continue;
+            const item = this.params.session.state.items[itemUid];
+            const bp = item && config.equipment.find((e) => e.id === item.blueprintId);
+            // 装备卡走共享组件：品质、词条、套装进度一个口径（§3.5.6）。
+            equipmentCard(content, {
+                itemUid,
+                name: bp?.name ?? '未知装备',
+                slot,
+                slotName: slotName(slot),
+                quality: bp?.quality ?? 1,
+                qualityName: equipmentQualityName(bp?.quality ?? 1),
+                enhanceLevel: item?.enhanceLevel ?? 0,
+                affixes: (item?.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
+                wearer: detail.name,
+            }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
+            // 卸下走领域命令；七槽通用，失败原因直接提示。
+            const unequip = button(content, '卸下', 100, 48, 280, y, () => {
+                const r = this.params.session.unequipItem(this.heroUid, slot as EquipmentSlot);
+                uiManager.toast(r.ok ? `已卸下 ${slotName(slot)}` : `卸下失败：${r.message}`);
+                this.render();
+            }, Palette.panelLight, 20);
+            this.skinNode(unequip, 'btn-normal');
+            y -= 128;
+        }
+        if (!worn && !this.selectedSlot) {
+            emptyState(content, '尚未穿戴装备，可到工坊打造或在仓库查看装备。', { y: y - 40 });
+            y -= 154;
+        }
+
+        y -= 24;
+        // 套装：2/4 件进度与是否激活，全用文字写清楚。
+        const setBonuses = this.params.session.getSetBonus(detail.uid);
+        if (setBonuses.length > 0) {
+            labelLeft(content, '套装', 420, 26, Palette.gold, -320, y);
+            y -= 46;
+            for (const bonus of setBonuses) {
+                setRow(content, bonus.name, bonus.pieces, { y });
+                y -= 34;
+            }
+            y -= 20;
+        }
+
+        // 专属装备（彩色）：只有绝世/封神有；一流及以下不显示这一段（总表 §6.1）。
+        const colorGears = config.equipment.filter((e) => e.quality >= 6 && e.ownerHeroId === detail.heroId);
+        if (colorGears.length > 0) {
+            const state = this.params.session.state;
+            const cond = colorGears[0].unlockCondition ?? {};
+            const storyId = cond.signatureUnlockId;
+            const storyDone = !storyId || state.signatureUnlocks.indexOf(storyId) >= 0;
+            const storyName = storyId?.replace(/^story:/, '') ?? '';
+            const needWorkshop = cond.workshopLevel ?? 1;
+            const needRank = cond.professionRank ?? 1;
+            labelLeft(content, '专属装备 · 工坊打造', 420, 26, Palette.gold, -320, y);
+            // 专属剧情入口只做一个：剧情没完成时，从武将详情直接进对应内容。
+            if (!storyDone && storyId) {
+                const storyBtn = button(content, '专属剧情', 130, 48, 265, y, () => {
+                    this.openStory(storyId, storyName);
+                }, Palette.panelLight, 19);
+                this.skinNode(storyBtn, 'btn-normal');
+            }
+            y -= 88;
+            for (const gear of colorGears) {
+                const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
+                const workshopOk = state.buildings.workshop >= needWorkshop;
+                const rankOk = detail.professionRank >= needRank;
+                const card = rect(content, 690, 118, Palette.panel, 0, y);
+                this.skinNode(card, 'panel-main');
+                const iconBox = roundRect(content, 78, 78, Radius.avatar, Palette.ink, -294, y, `hero-sig:${gear.id}`);
+                outline(iconBox, 78, 78, equipmentQualityColor(gear.quality), 2);
+                this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
+                labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
+                    410, 23, equipmentQualityColor(gear.quality), -244, y + 32);
+                const status = owned
+                    ? '已拥有：同款彩色专属不可重复打造'
+                    : (!storyDone
+                        ? `待完成《${storyName}》`
+                        : (!workshopOk
+                        ? `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`
+                        : (!rankOk
+                            ? `还差：完成 ${needRank} 阶转职（当前 ${detail.professionRank} 阶）`
+                            : '条件齐备，去工坊打造')));
+                labelLeft(content, status, 410, 19, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -244, y - 6);
+                if (gear.description) labelLeft(content, gear.description, 410, 19, Palette.dim, -244, y - 34);
+                const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
+                    this.params.nav.openWorkshop(gear.id);
+                }, owned ? Palette.panelLight : Palette.accent, 20);
+                this.skinNode(go, owned ? 'btn-normal' : 'btn-primary');
+                y -= 126;
+            }
+            y -= 20;
+        }
+
     }
 
     private statStrip(parent: Node, values: string[], y: number): void {

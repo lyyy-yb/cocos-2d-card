@@ -8,6 +8,7 @@ import { EquipmentDetailView } from '../ui/EquipmentDetailView';
 import { WarehouseView } from '../ui/WarehouseView';
 import { ManorView } from '../ui/ManorView';
 import { QuestsView } from '../ui/QuestsView';
+import { HeroRosterView } from '../ui/HeroRosterView';
 import { FormationView } from '../ui/FormationView';
 import { HeroDetailView } from '../ui/HeroDetailView';
 import { ProfessionView } from '../ui/ProfessionView';
@@ -146,6 +147,7 @@ export class StandaloneApp {
         reg(ROUTE.title, TitleView);
         reg(ROUTE.city, CityView);
         reg(ROUTE.tavern, TavernView);
+        reg(ROUTE.heroRoster, HeroRosterView);
         reg(ROUTE.formation, FormationView);
         reg(ROUTE.heroDetail, HeroDetailView);
         reg(ROUTE.profession, ProfessionView);
@@ -180,6 +182,7 @@ export class StandaloneApp {
             // 新入口特征：城池常驻仓库/庄园/任务入口经本页签集中注册，发布检查会扫描这一标记。
             openCity: () => open(ROUTE.city),
             openTavern: () => open(ROUTE.tavern),
+            openHeroRoster: () => open(ROUTE.heroRoster),
             openFormation: () => open(ROUTE.formation),
             openHeroDetail: (params) => open(ROUTE.heroDetail, { ...this.pageParams(), ...params }),
             openProfession: (params) => open(ROUTE.profession, { ...this.pageParams(), ...params }),
@@ -234,7 +237,7 @@ export class StandaloneApp {
         }
 
         // 存档正常 → 城池；不可恢复 → 标题页（恢复引导）。重开时先关旧页面。
-        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.formation, ROUTE.heroDetail, ROUTE.profession, ROUTE.workshop,
+        for (const route of [ROUTE.city, ROUTE.tavern, ROUTE.heroRoster, ROUTE.formation, ROUTE.heroDetail, ROUTE.profession, ROUTE.workshop,
                 ROUTE.equipmentDetail,
                 ROUTE.warehouse,
                 ROUTE.manor,

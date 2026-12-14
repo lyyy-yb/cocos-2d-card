@@ -7,6 +7,7 @@ export const ROUTE = {
     title: 'title',
     city: 'city',
     tavern: 'tavern',
+    heroRoster: 'heroRoster',
     formation: 'formation',
     heroDetail: 'heroDetail',
     profession: 'profession',
@@ -47,7 +48,8 @@ export interface HeroDetailPageParams {
 /** 装备详情页参数：整页展示一件装备的词条、套装、来源与占用。 */
 export interface EquipmentDetailPageParams {
     itemUid: string;
-    from?: 'workshop' | 'warehouse';
+    from?: 'workshop' | 'warehouse' | 'heroDetail';
+    previewHeroUid?: string;
 }
 
 /** 转职页参数：展示该武将的两条职业分支与每一阶的技能、费用与缺口。 */
@@ -61,6 +63,7 @@ export interface ProfessionPageParams {
 export interface PageNav {
     openCity(): void;
     openTavern(): void;
+    openHeroRoster(): void;
     openFormation(): void;
     /** 打开工坊；从战后奖励入口进入时可传蓝图 id，工坊会把该蓝图排在最前并标出「已定位」。 */
     openWorkshop(focusBlueprintId?: string, tab?: 'equip'): void;

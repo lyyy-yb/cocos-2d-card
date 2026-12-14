@@ -359,6 +359,10 @@ export function button(parent: Node, text: string, w: number, h: number, x: numb
     const textColor = color === Palette.vermilion || color === Palette.accent
         ? Palette.text : Palette.gold;
     label(n, text, fontSize, textColor);
+    // 固定页签在滚动视窗外，复用手指编号时不能继承上次拖动的点击抑制。
+    n.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+        if (scrollGesture.suppressId === e.getID()) scrollGesture.suppressId = -1;
+    });
     // 吞掉事件：按钮放在可点的行上（如关卡行里的「扫荡」）时，点按钮不能同时触发行本身
     n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;

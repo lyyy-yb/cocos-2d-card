@@ -156,7 +156,7 @@ export function capsuleRightReserve(): number {
     return capsuleSafeRightInset({ windowWidthPx: 0, designWidth: design });
 }
 
-export function buildFullPage(view: UIBase, title: string, onBack: () => void): FullPage {
+export function buildFullPage(view: UIBase, title: string, onBack: () => void, fixedTop = 0): FullPage {
     const size = pageSize(view.root);
     const w = size.w;
     // 关键：根节点已铺满可视区（Boot 按 visibleSize 建 Root），布局按真实高度算。
@@ -169,10 +169,11 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
         0, layout.regionTop - layout.regionHeight / 2, 'page-shade');
     // 滚动视窗：矩形遮罩裁掉溢出部分，内容整体上下平移（基线 §3.5.3）。
     // 视窗节点不能挂自己的色块——遮罩会清空该节点上的 Graphics。
-    const viewport = make('viewport', view.root, w, layout.regionHeight);
-    viewport.setPosition(0, layout.regionTop - layout.regionHeight / 2);
+    const bodyHeight = layout.regionHeight - fixedTop;
+    const viewport = make('viewport', view.root, w, bodyHeight);
+    viewport.setPosition(0, layout.regionTop - fixedTop - bodyHeight / 2);
     // 内容帧仍是中心锚点，只是整体按布局偏移（contentBaseY），页面里的 PAGE_TOP 坐标不用改。
-    const content = make('content', viewport, w, layout.regionHeight, 0, layout.contentBaseY);
+    const content = make('content', viewport, w, bodyHeight, 0, layout.contentBaseY - fixedTop / 2);
     const scroll = new ScrollArea(viewport, content);
     const titleBar = rect(view.root, w, TITLE_H, Palette.ink, 0, layout.titleY, 'title-bg');
     // 圆形图标返回键：不再压在标题栏九宫格框线上。
@@ -191,7 +192,7 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void): 
     return {
         content, viewport, scroll, width: w - 60,
         background, contentShade, titleBar, backButton, titleLabel,
-        contentTop: layout.regionTop,
+        contentTop: layout.regionTop - fixedTop,
         layout,
     };
 }
