@@ -222,11 +222,12 @@ export class ExpeditionView extends SgPage {
         const groundLayer = make('ground-tiles', viewport, w, h, 0, 0);
         const offX = -(((centerX * STEP) % tileSize) + tileSize) % tileSize;
         const offY = -(((centerY * STEP) % tileSize) + tileSize) % tileSize;
+        const groundName = groundThemeForMap(map.id);
         for (let gx = -1; gx <= 2; gx += 1) {
             for (let gy = -2; gy <= 2; gy += 1) {
                 const tile = make(`ground:${gx}:${gy}`, groundLayer, tileSize, tileSize,
                     offX + gx * tileSize, offY + gy * tileSize);
-                this.skinNode(tile, 'bg-grid-ground');
+                this.skinNode(tile, groundName);
             }
         }
 
@@ -235,6 +236,34 @@ export class ExpeditionView extends SgPage {
         const { width, height } = map.grid!;
         const halfCols = Math.ceil(w / (2 * STEP)) + 1;
         const halfRows = Math.ceil(h / (2 * STEP)) + 1;
+
+        // 已探相邻格子间绘制暗石径连线，强化《地下城堡2》行军路径感。
+        const roadNode = make('road-links', viewport, w, h, 0, 0);
+        const roadG = roadNode.addComponent(Graphics);
+        roadG.lineWidth = 10;
+        roadG.strokeColor = new Color(172, 146, 96, 42);
+        for (let dy = -halfRows; dy <= halfRows; dy += 1) {
+            for (let dx = -halfCols; dx <= halfCols; dx += 1) {
+                const x = centerX + dx;
+                const y = centerY + dy;
+                if (x < 0 || y < 0 || x >= width || y >= height) continue;
+                const cur = cells.get(cellKey(x, y));
+                if (!cur || cur.state === 'unknown') continue;
+                const cx = dx * STEP;
+                const cy = dy * STEP - 18;
+                const right = cells.get(cellKey(x + 1, y));
+                if (right && right.state !== 'unknown') {
+                    roadG.moveTo(cx, cy);
+                    roadG.lineTo(cx + STEP, cy);
+                }
+                const up = cells.get(cellKey(x, y + 1));
+                if (up && up.state !== 'unknown') {
+                    roadG.moveTo(cx, cy);
+                    roadG.lineTo(cx, cy + STEP);
+                }
+            }
+        }
+        roadG.stroke();
 
         for (let dy = -halfRows; dy <= halfRows; dy += 1) {
             for (let dx = -halfCols; dx <= halfCols; dx += 1) {
@@ -361,6 +390,11 @@ export class ExpeditionView extends SgPage {
         // ---- 顶部右侧紧凑一排圆形旧铜徽操作栏（避让微信胶囊，释放整片地图空间） ----
         this.renderSideActions(content, canAct, barY + 6, w);
 
+        // ---- 右下角实时缩略小地图（点击展开全图总览） ----
+        if (canAct && !this.overviewOpen && !this.infoOpen && !this.crewOpen && !this.campOpen) {
+            this.renderMiniMap(content, view, width, height, w / 2 - 80, -h / 2 + insets.bottom + 148);
+        }
+
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
             this.dragged = false;
@@ -411,20 +445,27 @@ export class ExpeditionView extends SgPage {
             }
         }
         if (this.overviewOpen) {
-            const step = Math.floor(Math.min(620 / width, (h - 300) / height));
-            const sheet = rect(content, 680, height * step + 130, Palette.panel);
-            label(sheet, '已探索地图', 26, Palette.gold, 0, height * step / 2 + 34);
+            const step = Math.floor(Math.min(600 / width, (h - 340) / height));
+            const sheetH = height * step + 170;
+            const sheet = rect(content, 680, sheetH, Palette.panel, 0, 0, 'overview-sheet');
+            this.skinNode(sheet, 'panel-dialog');
+            outline(sheet, 680, sheetH, Palette.goldDim, 2);
+            const pct = obj ? obj.full.percent : Math.round((view.cellStates.filter((c) => c.state !== 'unknown').length / Math.max(1, width * height)) * 100);
+            label(sheet, `${map.name} · 已探 ${pct}%`, 26, Palette.gold, 0, height * step / 2 + 48);
             for (const cell of view.cellStates) {
                 if (cell.state === 'unknown') continue;
                 const x = (cell.x - (width - 1) / 2) * step;
-                const y = (cell.y - (height - 1) / 2) * step;
+                const y = (cell.y - (height - 1) / 2) * step + 6;
                 const tile = rect(sheet, step - 3, step - 3, cellColor(cell, cell.state), x, y);
-                label(tile, cell.state === 'current' ? '队' : cellGlyph(cell), 17, Palette.text);
+                if (cell.state === 'current') outline(tile, step - 3, step - 3, Palette.gold, 2);
+                label(tile, cell.state === 'current' ? '队' : cellGlyph(cell), 17,
+                    cell.state === 'current' ? Palette.gold : Palette.text);
             }
-            button(sheet, '返回探索', 166, 48, 0, -height * step / 2 - 34, () => {
+            label(sheet, '队:当前 · 帅:首领 · 菁:精英 · 宝:宝箱 · 营:据点', FontSize.XS, Palette.dim, 0, -height * step / 2 - 14);
+            this.skinNode(button(sheet, '返回探索', 180, 48, 0, -height * step / 2 - 52, () => {
                 this.overviewOpen = false;
                 this.render();
-            });
+            }, Palette.panelLight, 20), 'btn-normal');
         } else if (this.infoOpen) {
             const sheet = rect(content, 640, 210, Palette.panelLight);
             labelLeft(sheet, `携带 ${bagText(view.carried)}`, 592, 22, Palette.gold, -296, 55);
@@ -484,6 +525,50 @@ export class ExpeditionView extends SgPage {
         this.closeOverlays();
         this.campOpen = true;
         this.render();
+    }
+
+    /** 右下角实时缩略雷达小地图：显示已探区域、队伍金点与 Boss/精英红点，点击展开全图。 */
+    private renderMiniMap(
+        content: Node,
+        view: NonNullable<ReturnType<GameSession['gridView']>>,
+        width: number,
+        height: number,
+        cx: number,
+        cy: number,
+    ): void {
+        const boxW = 128;
+        const boxH = 128;
+        const mini = roundRect(content, boxW, boxH, Radius.card, new Color(10, 13, 18, 218), cx, cy, 'mini-map');
+        outline(mini, boxW, boxH, Palette.goldDim, 1.5);
+        const pad = 12;
+        const dot = Math.max(5, Math.floor(Math.min((boxW - pad * 2) / width, (boxH - pad * 2 - 14) / height)));
+        const g = make('mini-dots', mini, boxW, boxH, 0, 8).addComponent(Graphics);
+        for (const cell of view.cellStates) {
+            if (cell.state === 'unknown') continue;
+            const px = (cell.x - (width - 1) / 2) * dot;
+            const py = (cell.y - (height - 1) / 2) * dot;
+            if (cell.state === 'current') {
+                g.fillColor = Palette.gold;
+                g.rect(px - dot / 2, py - dot / 2, dot, dot);
+            } else if ((cell.type === 'boss' || cell.type === 'elite') && !cell.cleared) {
+                g.fillColor = Palette.hpEnemy;
+                g.rect(px - dot / 2 + 0.5, py - dot / 2 + 0.5, dot - 1, dot - 1);
+            } else if (cell.type === 'chest' && !cell.taken) {
+                g.fillColor = new Color(230, 178, 72, 230);
+                g.rect(px - dot / 2 + 0.5, py - dot / 2 + 0.5, dot - 1, dot - 1);
+            } else {
+                g.fillColor = cell.state === 'memory' ? new Color(74, 82, 92, 165) : new Color(138, 128, 106, 210);
+                g.rect(px - dot / 2 + 1, py - dot / 2 + 1, Math.max(2, dot - 2), Math.max(2, dot - 2));
+            }
+            g.fill();
+        }
+        label(mini, '缩略图', FontSize.XS, Palette.dim, 0, -boxH / 2 + 11);
+        mini.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.closeOverlays();
+            this.overviewOpen = true;
+            this.render();
+        });
     }
 
     private renderSideActions(content: Node, canAct: boolean, barY: number, pageW: number): void {
@@ -1028,4 +1113,12 @@ function bagText(bag: Record<string, number | undefined>): string {
 function kName(id: string): string {
     return ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', blueprint: '蓝图',
         herb: '草药', ingredient: '食材' } as Record<string, string>)[id] ?? id;
+}
+
+/** 按章节地貌切换四套探索俯视地表：泥石(1-2)/水寨湿地(3,6)/焦土火城(4-5)/南中苔石(7-8)。 */
+function groundThemeForMap(mapId: string): string {
+    if (mapId === 'map-03' || mapId === 'map-06') return 'bg-grid-ground-water';
+    if (mapId === 'map-04' || mapId === 'map-05') return 'bg-grid-ground-fire';
+    if (mapId === 'map-07' || mapId === 'map-08') return 'bg-grid-ground-jungle';
+    return 'bg-grid-ground';
 }

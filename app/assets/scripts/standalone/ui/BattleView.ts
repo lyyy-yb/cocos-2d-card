@@ -180,8 +180,9 @@ export class BattleView extends UIBase {
         // 战场底铺满根节点（根节点已按可见高度建，长屏不再露出画布底色）。
         const rootSize = pageSize(this.root);
         const bg = rect(this.root, rootSize.w, rootSize.h, Palette.bg);
-        // 战场底用野地图，暗色不抢单位框与飘字
-        this.skin.onto(bg, 'bg-battle-ground');
+        // 战场底按当前远征章节自动切换四套主题（寒雪 / 火城 / 水寨 / 毒林星台）。
+        const bgName = battleBgForMap(this.battleSource === 'tower' ? undefined : p.session.state.expedition?.mapId);
+        this.skin.onto(bg, bgName);
         rect(bg, rootSize.w, rootSize.h, new Color(12, 14, 17, 50));
         // 顶栏与其它页同一套位置规则：贴安全区下缘，避开状态栏与微信胶囊。
         const insets = pageInsets();
@@ -830,7 +831,11 @@ export class BattleView extends UIBase {
                 this.chargeKey = '';
                 const interrupted = this.chargeOutcome === 'interrupted';
                 this.chargeOutcome = '';
-                uiManager.toast(interrupted ? '已打断！蓄力被取消' : '招式已释放，打断窗口已关闭');
+                if (interrupted) {
+                    this.audio?.sfx('skill');
+                    this.spawnInterruptFx();
+                }
+                uiManager.toast(interrupted ? '破招成功！Boss 蓄力被打断' : '招式已释放，打断窗口已关闭');
             }
             return;
         }
@@ -1111,6 +1116,39 @@ export class BattleView extends UIBase {
         tween(op)
             .delay(0.14)
             .to(0.31, { opacity: 0 })
+            .call(() => { if (fx.isValid) fx.destroy(); })
+            .start();
+    }
+
+    /** 打断 Boss 蓄力时的金色破招环 + 居中大字提示（不震屏，遵循 reduceMotion）。 */
+    private spawnInterruptFx(): void {
+        if (!this.root || !this.root.isValid) return;
+        const fx = make('fx-interrupt', this.root, 360, 120, 0, 210);
+        const g = fx.addComponent(Graphics);
+        g.lineWidth = 4;
+        g.strokeColor = new Color(246, 206, 112, 235);
+        g.circle(0, 0, 56);
+        g.stroke();
+        g.lineWidth = 2;
+        g.strokeColor = new Color(255, 240, 186, 180);
+        g.circle(0, 0, 74);
+        g.stroke();
+        const banner = roundRect(fx, 290, 52, Radius.card, new Color(48, 22, 12, 238), 0, 0);
+        outline(banner, 290, 52, Palette.gold, 2);
+        label(banner, '破招 · 打断成功', 26, Palette.gold, 0, 0);
+
+        const op = fx.addComponent(UIOpacity);
+        op.opacity = 255;
+        if (!this.sessionFacade?.state.settings.reduceMotion) {
+            fx.setScale(0.76, 0.76, 1);
+            tween(fx)
+                .to(0.16, { scale: new Vec3(1.08, 1.08, 1) })
+                .to(0.12, { scale: new Vec3(1.0, 1.0, 1) })
+                .start();
+        }
+        tween(op)
+            .delay(0.55)
+            .to(0.28, { opacity: 0 })
             .call(() => { if (fx.isValid) fx.destroy(); })
             .start();
     }
@@ -1578,6 +1616,14 @@ function defeatDiagnosis(summary: BattleSummary, kind: 'battle' | 'elite' | 'bos
 /** 配置表里按英雄 id 查立绘键，头像条与单位卡共用。 */
 function configArtId(config: import('../domain').DomainConfig, heroId: string): string | undefined {
     return config.heroes.find((h) => h.id === heroId)?.artId;
+}
+
+/** 按章节地貌切换四套战斗背景：寒雪(1-2)/水寨(3,6)/火城(4-5)/毒林星台(7-8)。 */
+function battleBgForMap(mapId?: string): string {
+    if (mapId === 'map-03' || mapId === 'map-06') return 'bg-battle-water';
+    if (mapId === 'map-04' || mapId === 'map-05') return 'bg-battle-fire';
+    if (mapId === 'map-07' || mapId === 'map-08') return 'bg-battle-jungle';
+    return 'bg-battle-ground';
 }
 
 /** 每帧回调的挂具：UIBase 不是组件，借一个挂在 root 上的空组件拿 update。 */
