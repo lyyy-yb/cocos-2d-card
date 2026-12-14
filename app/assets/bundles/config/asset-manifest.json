@@ -3,1012 +3,1012 @@
   "contractVersion": "0.21.0-content",
   "roles": {
     "4": {
-      "icon": "role/4/icon.webp",
+      "icon": "role/4/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/4/icon.webp"
+      "iconLocal": "role/4/icon.jpg"
     },
     "5": {
-      "icon": "role/5/icon.webp",
+      "icon": "role/5/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/5/icon.webp"
+      "iconLocal": "role/5/icon.jpg"
     },
     "6": {
-      "icon": "role/6/icon.webp",
+      "icon": "role/6/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/6/icon.webp"
+      "iconLocal": "role/6/icon.jpg"
     },
     "11": {
-      "icon": "role/11/icon.webp",
+      "icon": "role/11/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/11/icon.webp"
+      "iconLocal": "role/11/icon.jpg"
     },
     "15": {
-      "icon": "role/15/icon.webp",
+      "icon": "role/15/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/15/icon.webp"
+      "iconLocal": "role/15/icon.jpg"
     },
     "16": {
-      "icon": "role/16/icon.webp",
+      "icon": "role/16/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/16/icon.webp"
+      "iconLocal": "role/16/icon.jpg"
     },
     "17": {
-      "icon": "role/17/icon.webp",
+      "icon": "role/17/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/17/icon.webp"
+      "iconLocal": "role/17/icon.jpg"
     },
     "18": {
-      "icon": "role/18/icon.webp",
+      "icon": "role/18/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/18/icon.webp"
+      "iconLocal": "role/18/icon.jpg"
     },
     "21": {
-      "icon": "role/21/icon.webp",
+      "icon": "role/21/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/21/icon.webp"
+      "iconLocal": "role/21/icon.jpg"
     },
     "22": {
-      "icon": "role/22/icon.webp",
+      "icon": "role/22/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/22/icon.webp"
+      "iconLocal": "role/22/icon.jpg"
     },
     "23": {
-      "icon": "role/23/icon.webp",
+      "icon": "role/23/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/23/icon.webp"
+      "iconLocal": "role/23/icon.jpg"
     },
     "24": {
-      "icon": "role/24/icon.webp",
+      "icon": "role/24/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/24/icon.webp"
+      "iconLocal": "role/24/icon.jpg"
     },
     "27": {
-      "icon": "role/27/icon.webp",
+      "icon": "role/27/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/27/icon.webp"
+      "iconLocal": "role/27/icon.jpg"
     },
     "28": {
-      "icon": "role/28/icon.webp",
+      "icon": "role/28/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/28/icon.webp"
+      "iconLocal": "role/28/icon.jpg"
     },
     "29": {
-      "icon": "role/29/icon.webp",
+      "icon": "role/29/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/29/icon.webp"
+      "iconLocal": "role/29/icon.jpg"
     },
     "30": {
-      "icon": "role/30/icon.webp",
+      "icon": "role/30/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/30/icon.webp"
+      "iconLocal": "role/30/icon.jpg"
     },
     "34": {
-      "icon": "role/34/icon.webp",
+      "icon": "role/34/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/34/icon.webp"
+      "iconLocal": "role/34/icon.jpg"
     },
     "35": {
-      "icon": "role/35/icon.webp",
+      "icon": "role/35/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/35/icon.webp"
+      "iconLocal": "role/35/icon.jpg"
     },
     "36": {
-      "icon": "role/36/icon.webp",
+      "icon": "role/36/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/36/icon.webp"
+      "iconLocal": "role/36/icon.jpg"
     },
     "41": {
-      "icon": "role/41/icon.webp",
+      "icon": "role/41/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/41/icon.webp"
+      "iconLocal": "role/41/icon.jpg"
     },
     "42": {
-      "icon": "role/42/icon.webp",
+      "icon": "role/42/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/42/icon.webp"
+      "iconLocal": "role/42/icon.jpg"
     },
     "44": {
-      "icon": "role/44/icon.webp",
+      "icon": "role/44/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/44/icon.webp"
+      "iconLocal": "role/44/icon.jpg"
     },
     "47": {
-      "icon": "role/47/icon.webp",
+      "icon": "role/47/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/47/icon.webp"
+      "iconLocal": "role/47/icon.jpg"
     },
     "48": {
-      "icon": "role/48/icon.webp",
+      "icon": "role/48/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/48/icon.webp"
+      "iconLocal": "role/48/icon.jpg"
     },
     "50": {
-      "icon": "role/50/icon.webp",
+      "icon": "role/50/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/50/icon.webp"
+      "iconLocal": "role/50/icon.jpg"
     },
     "51": {
-      "icon": "role/51/icon.webp",
+      "icon": "role/51/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/51/icon.webp"
+      "iconLocal": "role/51/icon.jpg"
     },
     "52": {
-      "icon": "role/52/icon.webp",
+      "icon": "role/52/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/52/icon.webp"
+      "iconLocal": "role/52/icon.jpg"
     },
     "53": {
-      "icon": "role/53/icon.webp",
+      "icon": "role/53/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/53/icon.webp"
+      "iconLocal": "role/53/icon.jpg"
     },
     "54": {
-      "icon": "role/54/icon.webp",
+      "icon": "role/54/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/54/icon.webp"
+      "iconLocal": "role/54/icon.jpg"
     },
     "56": {
-      "icon": "role/56/icon.webp",
+      "icon": "role/56/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/56/icon.webp"
+      "iconLocal": "role/56/icon.jpg"
     },
     "57": {
-      "icon": "role/57/icon.webp",
+      "icon": "role/57/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/57/icon.webp"
+      "iconLocal": "role/57/icon.jpg"
     },
     "59": {
-      "icon": "role/59/icon.webp",
+      "icon": "role/59/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/59/icon.webp"
+      "iconLocal": "role/59/icon.jpg"
     },
     "61": {
-      "icon": "role/61/icon.webp",
+      "icon": "role/61/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/61/icon.webp"
+      "iconLocal": "role/61/icon.jpg"
     },
     "62": {
-      "icon": "role/62/icon.webp",
+      "icon": "role/62/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/62/icon.webp"
+      "iconLocal": "role/62/icon.jpg"
     },
     "63": {
-      "icon": "role/63/icon.webp",
+      "icon": "role/63/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/63/icon.webp"
+      "iconLocal": "role/63/icon.jpg"
     },
     "64": {
-      "icon": "role/64/icon.webp",
+      "icon": "role/64/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/64/icon.webp"
+      "iconLocal": "role/64/icon.jpg"
     },
     "65": {
-      "icon": "role/65/icon.webp",
+      "icon": "role/65/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/65/icon.webp"
+      "iconLocal": "role/65/icon.jpg"
     },
     "66": {
-      "icon": "role/66/icon.webp",
+      "icon": "role/66/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/66/icon.webp"
+      "iconLocal": "role/66/icon.jpg"
     },
     "68": {
-      "icon": "role/68/icon.webp",
+      "icon": "role/68/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/68/icon.webp"
+      "iconLocal": "role/68/icon.jpg"
     },
     "69": {
-      "icon": "role/69/icon.webp",
+      "icon": "role/69/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/69/icon.webp"
+      "iconLocal": "role/69/icon.jpg"
     },
     "70": {
-      "icon": "role/70/icon.webp",
+      "icon": "role/70/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/70/icon.webp"
+      "iconLocal": "role/70/icon.jpg"
     },
     "71": {
-      "icon": "role/71/icon.webp",
+      "icon": "role/71/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/71/icon.webp"
+      "iconLocal": "role/71/icon.jpg"
     },
     "72": {
-      "icon": "role/72/icon.webp",
+      "icon": "role/72/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/72/icon.webp"
+      "iconLocal": "role/72/icon.jpg"
     },
     "75": {
-      "icon": "role/75/icon.webp",
+      "icon": "role/75/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/75/icon.webp"
+      "iconLocal": "role/75/icon.jpg"
     },
     "76": {
-      "icon": "role/76/icon.webp",
+      "icon": "role/76/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/76/icon.webp"
+      "iconLocal": "role/76/icon.jpg"
     },
     "77": {
-      "icon": "role/77/icon.webp",
+      "icon": "role/77/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/77/icon.webp"
+      "iconLocal": "role/77/icon.jpg"
     },
     "78": {
-      "icon": "role/78/icon.webp",
+      "icon": "role/78/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/78/icon.webp"
+      "iconLocal": "role/78/icon.jpg"
     },
     "81": {
-      "icon": "role/81/icon.webp",
+      "icon": "role/81/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/81/icon.webp"
+      "iconLocal": "role/81/icon.jpg"
     },
     "82": {
-      "icon": "role/82/icon.webp",
+      "icon": "role/82/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/82/icon.webp"
+      "iconLocal": "role/82/icon.jpg"
     },
     "83": {
-      "icon": "role/83/icon.webp",
+      "icon": "role/83/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/83/icon.webp"
+      "iconLocal": "role/83/icon.jpg"
     },
     "84": {
-      "icon": "role/84/icon.webp",
+      "icon": "role/84/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/84/icon.webp"
+      "iconLocal": "role/84/icon.jpg"
     },
     "87": {
-      "icon": "role/87/icon.webp",
+      "icon": "role/87/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/87/icon.webp"
+      "iconLocal": "role/87/icon.jpg"
     },
     "88": {
-      "icon": "role/88/icon.webp",
+      "icon": "role/88/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/88/icon.webp"
+      "iconLocal": "role/88/icon.jpg"
     },
     "89": {
-      "icon": "role/89/icon.webp",
+      "icon": "role/89/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/89/icon.webp"
+      "iconLocal": "role/89/icon.jpg"
     },
     "90": {
-      "icon": "role/90/icon.webp",
+      "icon": "role/90/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/90/icon.webp"
+      "iconLocal": "role/90/icon.jpg"
     },
     "95": {
-      "icon": "role/95/icon.webp",
+      "icon": "role/95/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/95/icon.webp"
+      "iconLocal": "role/95/icon.jpg"
     },
     "96": {
-      "icon": "role/96/icon.webp",
+      "icon": "role/96/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/96/icon.webp"
+      "iconLocal": "role/96/icon.jpg"
     },
     "99": {
-      "icon": "role/99/icon.webp",
+      "icon": "role/99/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/99/icon.webp"
+      "iconLocal": "role/99/icon.jpg"
     },
     "100": {
-      "icon": "role/100/icon.webp",
+      "icon": "role/100/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/100/icon.webp"
+      "iconLocal": "role/100/icon.jpg"
     },
     "101": {
-      "icon": "role/101/icon.webp",
+      "icon": "role/101/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/101/icon.webp"
+      "iconLocal": "role/101/icon.jpg"
     },
     "102": {
-      "icon": "role/102/icon.webp",
+      "icon": "role/102/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/102/icon.webp"
+      "iconLocal": "role/102/icon.jpg"
     },
     "104": {
-      "icon": "role/104/icon.webp",
+      "icon": "role/104/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/104/icon.webp"
+      "iconLocal": "role/104/icon.jpg"
     },
     "105": {
-      "icon": "role/105/icon.webp",
+      "icon": "role/105/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/105/icon.webp"
+      "iconLocal": "role/105/icon.jpg"
     },
     "107": {
-      "icon": "role/107/icon.webp",
+      "icon": "role/107/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/107/icon.webp"
+      "iconLocal": "role/107/icon.jpg"
     },
     "108": {
-      "icon": "role/108/icon.webp",
+      "icon": "role/108/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/108/icon.webp"
+      "iconLocal": "role/108/icon.jpg"
     },
     "111": {
-      "icon": "role/111/icon.webp",
+      "icon": "role/111/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/111/icon.webp"
+      "iconLocal": "role/111/icon.jpg"
     },
     "112": {
-      "icon": "role/112/icon.webp",
+      "icon": "role/112/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/112/icon.webp"
+      "iconLocal": "role/112/icon.jpg"
     },
     "113": {
-      "icon": "role/113/icon.webp",
+      "icon": "role/113/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/113/icon.webp"
+      "iconLocal": "role/113/icon.jpg"
     },
     "114": {
-      "icon": "role/114/icon.webp",
+      "icon": "role/114/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/114/icon.webp"
+      "iconLocal": "role/114/icon.jpg"
     },
     "116": {
-      "icon": "role/116/icon.webp",
+      "icon": "role/116/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/116/icon.webp"
+      "iconLocal": "role/116/icon.jpg"
     },
     "120": {
-      "icon": "role/120/icon.webp",
+      "icon": "role/120/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/120/icon.webp"
+      "iconLocal": "role/120/icon.jpg"
     },
     "121": {
-      "icon": "role/121/icon.webp",
+      "icon": "role/121/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/121/icon.webp"
+      "iconLocal": "role/121/icon.jpg"
     },
     "122": {
-      "icon": "role/122/icon.webp",
+      "icon": "role/122/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/122/icon.webp"
+      "iconLocal": "role/122/icon.jpg"
     },
     "123": {
-      "icon": "role/123/icon.webp",
+      "icon": "role/123/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/123/icon.webp"
+      "iconLocal": "role/123/icon.jpg"
     },
     "124": {
-      "icon": "role/124/icon.webp",
+      "icon": "role/124/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/124/icon.webp"
+      "iconLocal": "role/124/icon.jpg"
     },
     "125": {
-      "icon": "role/125/icon.webp",
+      "icon": "role/125/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/125/icon.webp"
+      "iconLocal": "role/125/icon.jpg"
     },
     "126": {
-      "icon": "role/126/icon.webp",
+      "icon": "role/126/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/126/icon.webp"
+      "iconLocal": "role/126/icon.jpg"
     },
     "128": {
-      "icon": "role/128/icon.webp",
+      "icon": "role/128/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/128/icon.webp"
+      "iconLocal": "role/128/icon.jpg"
     },
     "129": {
-      "icon": "role/129/icon.webp",
+      "icon": "role/129/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/129/icon.webp"
+      "iconLocal": "role/129/icon.jpg"
     },
     "130": {
-      "icon": "role/130/icon.webp",
+      "icon": "role/130/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/130/icon.webp"
+      "iconLocal": "role/130/icon.jpg"
     },
     "131": {
-      "icon": "role/131/icon.webp",
+      "icon": "role/131/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/131/icon.webp"
+      "iconLocal": "role/131/icon.jpg"
     },
     "132": {
-      "icon": "role/132/icon.webp",
+      "icon": "role/132/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/132/icon.webp"
+      "iconLocal": "role/132/icon.jpg"
     },
     "135": {
-      "icon": "role/135/icon.webp",
+      "icon": "role/135/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/135/icon.webp"
+      "iconLocal": "role/135/icon.jpg"
     },
     "137": {
-      "icon": "role/137/icon.webp",
+      "icon": "role/137/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/137/icon.webp"
+      "iconLocal": "role/137/icon.jpg"
     },
     "138": {
-      "icon": "role/138/icon.webp",
+      "icon": "role/138/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/138/icon.webp"
+      "iconLocal": "role/138/icon.jpg"
     },
     "141": {
-      "icon": "role/141/icon.webp",
+      "icon": "role/141/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/141/icon.webp"
+      "iconLocal": "role/141/icon.jpg"
     },
     "142": {
-      "icon": "role/142/icon.webp",
+      "icon": "role/142/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/142/icon.webp"
+      "iconLocal": "role/142/icon.jpg"
     },
     "143": {
-      "icon": "role/143/icon.webp",
+      "icon": "role/143/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/143/icon.webp"
+      "iconLocal": "role/143/icon.jpg"
     },
     "148": {
-      "icon": "role/148/icon.webp",
+      "icon": "role/148/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/148/icon.webp"
+      "iconLocal": "role/148/icon.jpg"
     },
     "149": {
-      "icon": "role/149/icon.webp",
+      "icon": "role/149/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/149/icon.webp"
+      "iconLocal": "role/149/icon.jpg"
     },
     "150": {
-      "icon": "role/150/icon.webp",
+      "icon": "role/150/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/150/icon.webp"
+      "iconLocal": "role/150/icon.jpg"
     },
     "154": {
-      "icon": "role/154/icon.webp",
+      "icon": "role/154/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/154/icon.webp"
+      "iconLocal": "role/154/icon.jpg"
     },
     "155": {
-      "icon": "role/155/icon.webp",
+      "icon": "role/155/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/155/icon.webp"
+      "iconLocal": "role/155/icon.jpg"
     },
     "156": {
-      "icon": "role/156/icon.webp",
+      "icon": "role/156/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/156/icon.webp"
+      "iconLocal": "role/156/icon.jpg"
     },
     "157": {
-      "icon": "role/157/icon.webp",
+      "icon": "role/157/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/157/icon.webp"
+      "iconLocal": "role/157/icon.jpg"
     },
     "158": {
-      "icon": "role/158/icon.webp",
+      "icon": "role/158/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/158/icon.webp"
+      "iconLocal": "role/158/icon.jpg"
     },
     "159": {
-      "icon": "role/159/icon.webp",
+      "icon": "role/159/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/159/icon.webp"
+      "iconLocal": "role/159/icon.jpg"
     },
     "160": {
-      "icon": "role/160/icon.webp",
+      "icon": "role/160/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/160/icon.webp"
+      "iconLocal": "role/160/icon.jpg"
     },
     "161": {
-      "icon": "role/161/icon.webp",
+      "icon": "role/161/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/161/icon.webp"
+      "iconLocal": "role/161/icon.jpg"
     },
     "162": {
-      "icon": "role/162/icon.webp",
+      "icon": "role/162/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/162/icon.webp"
+      "iconLocal": "role/162/icon.jpg"
     },
     "164": {
-      "icon": "role/164/icon.webp",
+      "icon": "role/164/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/164/icon.webp"
+      "iconLocal": "role/164/icon.jpg"
     },
     "166": {
-      "icon": "role/166/icon.webp",
+      "icon": "role/166/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/166/icon.webp"
+      "iconLocal": "role/166/icon.jpg"
     },
     "167": {
-      "icon": "role/167/icon.webp",
+      "icon": "role/167/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/167/icon.webp"
+      "iconLocal": "role/167/icon.jpg"
     },
     "168": {
-      "icon": "role/168/icon.webp",
+      "icon": "role/168/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/168/icon.webp"
+      "iconLocal": "role/168/icon.jpg"
     },
     "169": {
-      "icon": "role/169/icon.webp",
+      "icon": "role/169/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/169/icon.webp"
+      "iconLocal": "role/169/icon.jpg"
     },
     "170": {
-      "icon": "role/170/icon.webp",
+      "icon": "role/170/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/170/icon.webp"
+      "iconLocal": "role/170/icon.jpg"
     },
     "171": {
-      "icon": "role/171/icon.webp",
+      "icon": "role/171/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/171/icon.webp"
+      "iconLocal": "role/171/icon.jpg"
     },
     "172": {
-      "icon": "role/172/icon.webp",
+      "icon": "role/172/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/172/icon.webp"
+      "iconLocal": "role/172/icon.jpg"
     },
     "173": {
-      "icon": "role/173/icon.webp",
+      "icon": "role/173/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/173/icon.webp"
+      "iconLocal": "role/173/icon.jpg"
     },
     "174": {
-      "icon": "role/174/icon.webp",
+      "icon": "role/174/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/174/icon.webp"
+      "iconLocal": "role/174/icon.jpg"
     },
     "175": {
-      "icon": "role/175/icon.webp",
+      "icon": "role/175/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/175/icon.webp"
+      "iconLocal": "role/175/icon.jpg"
     },
     "177": {
-      "icon": "role/177/icon.webp",
+      "icon": "role/177/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/177/icon.webp"
+      "iconLocal": "role/177/icon.jpg"
     },
     "178": {
-      "icon": "role/178/icon.webp",
+      "icon": "role/178/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/178/icon.webp"
+      "iconLocal": "role/178/icon.jpg"
     },
     "179": {
-      "icon": "role/179/icon.webp",
+      "icon": "role/179/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/179/icon.webp"
+      "iconLocal": "role/179/icon.jpg"
     },
     "180": {
-      "icon": "role/180/icon.webp",
+      "icon": "role/180/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/180/icon.webp"
+      "iconLocal": "role/180/icon.jpg"
     },
     "10001": {
-      "icon": "role/10001/icon.webp",
+      "icon": "role/10001/icon.jpg",
       "card": "role/10001/card.png",
       "battle": "role/10001/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10001/icon.webp"
+      "iconLocal": "role/10001/icon.jpg"
     },
     "10002": {
-      "icon": "role/10002/icon.webp",
+      "icon": "role/10002/icon.jpg",
       "card": "role/10002/card.png",
       "battle": "role/10002/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10002/icon.webp"
+      "iconLocal": "role/10002/icon.jpg"
     },
     "10003": {
-      "icon": "role/10003/icon.webp",
+      "icon": "role/10003/icon.jpg",
       "card": "role/10003/card.png",
       "battle": "role/10003/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10003/icon.webp"
+      "iconLocal": "role/10003/icon.jpg"
     },
     "10004": {
-      "icon": "role/10004/icon.webp",
+      "icon": "role/10004/icon.jpg",
       "card": "role/10004/card.png",
       "battle": "role/10004/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10004/icon.webp"
+      "iconLocal": "role/10004/icon.jpg"
     },
     "10005": {
-      "icon": "role/10005/icon.webp",
+      "icon": "role/10005/icon.jpg",
       "card": "role/10005/card.png",
       "battle": "role/10005/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10005/icon.webp"
+      "iconLocal": "role/10005/icon.jpg"
     },
     "10006": {
-      "icon": "role/10006/icon.webp",
+      "icon": "role/10006/icon.jpg",
       "card": "role/10006/card.png",
       "battle": "role/10006/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10006/icon.webp"
+      "iconLocal": "role/10006/icon.jpg"
     },
     "10007": {
-      "icon": "role/10007/icon.webp",
+      "icon": "role/10007/icon.jpg",
       "card": "role/10007/card.png",
       "battle": "role/10007/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10007/icon.webp"
+      "iconLocal": "role/10007/icon.jpg"
     },
     "10008": {
-      "icon": "role/10008/icon.webp",
+      "icon": "role/10008/icon.jpg",
       "card": "role/10008/card.png",
       "battle": "role/10008/battle.png",
       "placeholder": false,
       "source": "ai"
     },
     "10009": {
-      "icon": "role/10009/icon.webp",
+      "icon": "role/10009/icon.jpg",
       "card": "role/10009/card.png",
       "battle": "role/10009/battle.png",
       "placeholder": false,
       "source": "ai"
     },
     "10010": {
-      "icon": "role/10010/icon.webp",
+      "icon": "role/10010/icon.jpg",
       "card": "role/10010/card.png",
       "battle": "role/10010/battle.png",
       "placeholder": false,
       "source": "ai"
     },
     "10011": {
-      "icon": "role/10011/icon.webp",
+      "icon": "role/10011/icon.jpg",
       "card": "role/10011/card.png",
       "battle": "role/10011/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10011/icon.webp"
+      "iconLocal": "role/10011/icon.jpg"
     },
     "10012": {
-      "icon": "role/10012/icon.webp",
+      "icon": "role/10012/icon.jpg",
       "card": "role/10012/card.png",
       "battle": "role/10012/battle.png",
       "placeholder": false,
@@ -1022,12 +1022,12 @@
       "source": "ai"
     },
     "10014": {
-      "icon": "role/10014/icon.webp",
+      "icon": "role/10014/icon.jpg",
       "card": "role/10014/card.png",
       "battle": "role/10014/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10014/icon.webp"
+      "iconLocal": "role/10014/icon.jpg"
     },
     "10015": {
       "icon": "role/10015/icon.png",
@@ -1079,12 +1079,12 @@
       "source": "ai"
     },
     "10022": {
-      "icon": "role/10022/icon.webp",
+      "icon": "role/10022/icon.jpg",
       "card": "role/10022/card.png",
       "battle": "role/10022/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10022/icon.webp"
+      "iconLocal": "role/10022/icon.jpg"
     },
     "10023": {
       "icon": "role/10023/icon.png",
@@ -1115,12 +1115,12 @@
       "source": "ai"
     },
     "10027": {
-      "icon": "role/10027/icon.webp",
+      "icon": "role/10027/icon.jpg",
       "card": "role/10027/card.png",
       "battle": "role/10027/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10027/icon.webp"
+      "iconLocal": "role/10027/icon.jpg"
     },
     "10028": {
       "icon": "role/10028/icon.png",
@@ -1144,12 +1144,12 @@
       "source": "ai"
     },
     "10031": {
-      "icon": "role/10031/icon.webp",
+      "icon": "role/10031/icon.jpg",
       "card": "role/10031/card.png",
       "battle": "role/10031/battle.png",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10031/icon.webp"
+      "iconLocal": "role/10031/icon.jpg"
     },
     "10032": {
       "icon": "role/10032/icon.png",
@@ -1215,28 +1215,28 @@
       "source": "ai"
     },
     "10091": {
-      "icon": "role/10091/icon.webp",
+      "icon": "role/10091/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10091/icon.webp"
+      "iconLocal": "role/10091/icon.jpg"
     },
     "10092": {
-      "icon": "role/10092/icon.webp",
+      "icon": "role/10092/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10092/icon.webp"
+      "iconLocal": "role/10092/icon.jpg"
     },
     "10093": {
-      "icon": "role/10093/icon.webp",
+      "icon": "role/10093/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10093/icon.webp"
+      "iconLocal": "role/10093/icon.jpg"
     },
     "80001": {
       "icon": "role/80001/icon.png",
@@ -1393,924 +1393,924 @@
       "source": "ai"
     },
     "H004": {
-      "icon": "role/H004/icon.webp",
+      "icon": "role/H004/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H004/icon.webp"
+      "iconLocal": "role/H004/icon.jpg"
     },
     "H005": {
-      "icon": "role/H005/icon.webp",
+      "icon": "role/H005/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H005/icon.webp"
+      "iconLocal": "role/H005/icon.jpg"
     },
     "H006": {
-      "icon": "role/H006/icon.webp",
+      "icon": "role/H006/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H006/icon.webp"
+      "iconLocal": "role/H006/icon.jpg"
     },
     "H011": {
-      "icon": "role/H011/icon.webp",
+      "icon": "role/H011/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H011/icon.webp"
+      "iconLocal": "role/H011/icon.jpg"
     },
     "H015": {
-      "icon": "role/H015/icon.webp",
+      "icon": "role/H015/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H015/icon.webp"
+      "iconLocal": "role/H015/icon.jpg"
     },
     "H016": {
-      "icon": "role/H016/icon.webp",
+      "icon": "role/H016/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H016/icon.webp"
+      "iconLocal": "role/H016/icon.jpg"
     },
     "H017": {
-      "icon": "role/H017/icon.webp",
+      "icon": "role/H017/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H017/icon.webp"
+      "iconLocal": "role/H017/icon.jpg"
     },
     "H018": {
-      "icon": "role/H018/icon.webp",
+      "icon": "role/H018/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H018/icon.webp"
+      "iconLocal": "role/H018/icon.jpg"
     },
     "H021": {
-      "icon": "role/H021/icon.webp",
+      "icon": "role/H021/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H021/icon.webp"
+      "iconLocal": "role/H021/icon.jpg"
     },
     "H022": {
-      "icon": "role/H022/icon.webp",
+      "icon": "role/H022/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H022/icon.webp"
+      "iconLocal": "role/H022/icon.jpg"
     },
     "H023": {
-      "icon": "role/H023/icon.webp",
+      "icon": "role/H023/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H023/icon.webp"
+      "iconLocal": "role/H023/icon.jpg"
     },
     "H024": {
-      "icon": "role/H024/icon.webp",
+      "icon": "role/H024/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H024/icon.webp"
+      "iconLocal": "role/H024/icon.jpg"
     },
     "H027": {
-      "icon": "role/H027/icon.webp",
+      "icon": "role/H027/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H027/icon.webp"
+      "iconLocal": "role/H027/icon.jpg"
     },
     "H028": {
-      "icon": "role/H028/icon.webp",
+      "icon": "role/H028/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H028/icon.webp"
+      "iconLocal": "role/H028/icon.jpg"
     },
     "H029": {
-      "icon": "role/H029/icon.webp",
+      "icon": "role/H029/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H029/icon.webp"
+      "iconLocal": "role/H029/icon.jpg"
     },
     "H030": {
-      "icon": "role/H030/icon.webp",
+      "icon": "role/H030/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H030/icon.webp"
+      "iconLocal": "role/H030/icon.jpg"
     },
     "H034": {
-      "icon": "role/H034/icon.webp",
+      "icon": "role/H034/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H034/icon.webp"
+      "iconLocal": "role/H034/icon.jpg"
     },
     "H035": {
-      "icon": "role/H035/icon.webp",
+      "icon": "role/H035/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H035/icon.webp"
+      "iconLocal": "role/H035/icon.jpg"
     },
     "H036": {
-      "icon": "role/H036/icon.webp",
+      "icon": "role/H036/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H036/icon.webp"
+      "iconLocal": "role/H036/icon.jpg"
     },
     "H041": {
-      "icon": "role/H041/icon.webp",
+      "icon": "role/H041/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H041/icon.webp"
+      "iconLocal": "role/H041/icon.jpg"
     },
     "H042": {
-      "icon": "role/H042/icon.webp",
+      "icon": "role/H042/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H042/icon.webp"
+      "iconLocal": "role/H042/icon.jpg"
     },
     "H044": {
-      "icon": "role/H044/icon.webp",
+      "icon": "role/H044/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H044/icon.webp"
+      "iconLocal": "role/H044/icon.jpg"
     },
     "H047": {
-      "icon": "role/H047/icon.webp",
+      "icon": "role/H047/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H047/icon.webp"
+      "iconLocal": "role/H047/icon.jpg"
     },
     "H048": {
-      "icon": "role/H048/icon.webp",
+      "icon": "role/H048/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H048/icon.webp"
+      "iconLocal": "role/H048/icon.jpg"
     },
     "H050": {
-      "icon": "role/H050/icon.webp",
+      "icon": "role/H050/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H050/icon.webp"
+      "iconLocal": "role/H050/icon.jpg"
     },
     "H051": {
-      "icon": "role/H051/icon.webp",
+      "icon": "role/H051/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H051/icon.webp"
+      "iconLocal": "role/H051/icon.jpg"
     },
     "H052": {
-      "icon": "role/H052/icon.webp",
+      "icon": "role/H052/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H052/icon.webp"
+      "iconLocal": "role/H052/icon.jpg"
     },
     "H053": {
-      "icon": "role/H053/icon.webp",
+      "icon": "role/H053/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H053/icon.webp"
+      "iconLocal": "role/H053/icon.jpg"
     },
     "H054": {
-      "icon": "role/H054/icon.webp",
+      "icon": "role/H054/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H054/icon.webp"
+      "iconLocal": "role/H054/icon.jpg"
     },
     "H056": {
-      "icon": "role/H056/icon.webp",
+      "icon": "role/H056/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H056/icon.webp"
+      "iconLocal": "role/H056/icon.jpg"
     },
     "H057": {
-      "icon": "role/H057/icon.webp",
+      "icon": "role/H057/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H057/icon.webp"
+      "iconLocal": "role/H057/icon.jpg"
     },
     "H059": {
-      "icon": "role/H059/icon.webp",
+      "icon": "role/H059/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H059/icon.webp"
+      "iconLocal": "role/H059/icon.jpg"
     },
     "H061": {
-      "icon": "role/H061/icon.webp",
+      "icon": "role/H061/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H061/icon.webp"
+      "iconLocal": "role/H061/icon.jpg"
     },
     "H062": {
-      "icon": "role/H062/icon.webp",
+      "icon": "role/H062/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H062/icon.webp"
+      "iconLocal": "role/H062/icon.jpg"
     },
     "H063": {
-      "icon": "role/H063/icon.webp",
+      "icon": "role/H063/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H063/icon.webp"
+      "iconLocal": "role/H063/icon.jpg"
     },
     "H064": {
-      "icon": "role/H064/icon.webp",
+      "icon": "role/H064/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H064/icon.webp"
+      "iconLocal": "role/H064/icon.jpg"
     },
     "H065": {
-      "icon": "role/H065/icon.webp",
+      "icon": "role/H065/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H065/icon.webp"
+      "iconLocal": "role/H065/icon.jpg"
     },
     "H066": {
-      "icon": "role/H066/icon.webp",
+      "icon": "role/H066/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H066/icon.webp"
+      "iconLocal": "role/H066/icon.jpg"
     },
     "H068": {
-      "icon": "role/H068/icon.webp",
+      "icon": "role/H068/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H068/icon.webp"
+      "iconLocal": "role/H068/icon.jpg"
     },
     "H069": {
-      "icon": "role/H069/icon.webp",
+      "icon": "role/H069/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H069/icon.webp"
+      "iconLocal": "role/H069/icon.jpg"
     },
     "H070": {
-      "icon": "role/H070/icon.webp",
+      "icon": "role/H070/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H070/icon.webp"
+      "iconLocal": "role/H070/icon.jpg"
     },
     "H071": {
-      "icon": "role/H071/icon.webp",
+      "icon": "role/H071/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H071/icon.webp"
+      "iconLocal": "role/H071/icon.jpg"
     },
     "H072": {
-      "icon": "role/H072/icon.webp",
+      "icon": "role/H072/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H072/icon.webp"
+      "iconLocal": "role/H072/icon.jpg"
     },
     "H075": {
-      "icon": "role/H075/icon.webp",
+      "icon": "role/H075/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H075/icon.webp"
+      "iconLocal": "role/H075/icon.jpg"
     },
     "H076": {
-      "icon": "role/H076/icon.webp",
+      "icon": "role/H076/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H076/icon.webp"
+      "iconLocal": "role/H076/icon.jpg"
     },
     "H077": {
-      "icon": "role/H077/icon.webp",
+      "icon": "role/H077/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H077/icon.webp"
+      "iconLocal": "role/H077/icon.jpg"
     },
     "H078": {
-      "icon": "role/H078/icon.webp",
+      "icon": "role/H078/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H078/icon.webp"
+      "iconLocal": "role/H078/icon.jpg"
     },
     "H081": {
-      "icon": "role/H081/icon.webp",
+      "icon": "role/H081/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H081/icon.webp"
+      "iconLocal": "role/H081/icon.jpg"
     },
     "H082": {
-      "icon": "role/H082/icon.webp",
+      "icon": "role/H082/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H082/icon.webp"
+      "iconLocal": "role/H082/icon.jpg"
     },
     "H083": {
-      "icon": "role/H083/icon.webp",
+      "icon": "role/H083/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H083/icon.webp"
+      "iconLocal": "role/H083/icon.jpg"
     },
     "H084": {
-      "icon": "role/H084/icon.webp",
+      "icon": "role/H084/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H084/icon.webp"
+      "iconLocal": "role/H084/icon.jpg"
     },
     "H087": {
-      "icon": "role/H087/icon.webp",
+      "icon": "role/H087/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H087/icon.webp"
+      "iconLocal": "role/H087/icon.jpg"
     },
     "H088": {
-      "icon": "role/H088/icon.webp",
+      "icon": "role/H088/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H088/icon.webp"
+      "iconLocal": "role/H088/icon.jpg"
     },
     "H089": {
-      "icon": "role/H089/icon.webp",
+      "icon": "role/H089/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H089/icon.webp"
+      "iconLocal": "role/H089/icon.jpg"
     },
     "H090": {
-      "icon": "role/H090/icon.webp",
+      "icon": "role/H090/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H090/icon.webp"
+      "iconLocal": "role/H090/icon.jpg"
     },
     "H095": {
-      "icon": "role/H095/icon.webp",
+      "icon": "role/H095/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H095/icon.webp"
+      "iconLocal": "role/H095/icon.jpg"
     },
     "H096": {
-      "icon": "role/H096/icon.webp",
+      "icon": "role/H096/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H096/icon.webp"
+      "iconLocal": "role/H096/icon.jpg"
     },
     "H099": {
-      "icon": "role/H099/icon.webp",
+      "icon": "role/H099/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H099/icon.webp"
+      "iconLocal": "role/H099/icon.jpg"
     },
     "H100": {
-      "icon": "role/H100/icon.webp",
+      "icon": "role/H100/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H100/icon.webp"
+      "iconLocal": "role/H100/icon.jpg"
     },
     "H101": {
-      "icon": "role/H101/icon.webp",
+      "icon": "role/H101/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H101/icon.webp"
+      "iconLocal": "role/H101/icon.jpg"
     },
     "H102": {
-      "icon": "role/H102/icon.webp",
+      "icon": "role/H102/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H102/icon.webp"
+      "iconLocal": "role/H102/icon.jpg"
     },
     "H104": {
-      "icon": "role/H104/icon.webp",
+      "icon": "role/H104/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H104/icon.webp"
+      "iconLocal": "role/H104/icon.jpg"
     },
     "H105": {
-      "icon": "role/H105/icon.webp",
+      "icon": "role/H105/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H105/icon.webp"
+      "iconLocal": "role/H105/icon.jpg"
     },
     "H107": {
-      "icon": "role/H107/icon.webp",
+      "icon": "role/H107/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H107/icon.webp"
+      "iconLocal": "role/H107/icon.jpg"
     },
     "H108": {
-      "icon": "role/H108/icon.webp",
+      "icon": "role/H108/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H108/icon.webp"
+      "iconLocal": "role/H108/icon.jpg"
     },
     "H111": {
-      "icon": "role/H111/icon.webp",
+      "icon": "role/H111/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H111/icon.webp"
+      "iconLocal": "role/H111/icon.jpg"
     },
     "H112": {
-      "icon": "role/H112/icon.webp",
+      "icon": "role/H112/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H112/icon.webp"
+      "iconLocal": "role/H112/icon.jpg"
     },
     "H113": {
-      "icon": "role/H113/icon.webp",
+      "icon": "role/H113/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H113/icon.webp"
+      "iconLocal": "role/H113/icon.jpg"
     },
     "H114": {
-      "icon": "role/H114/icon.webp",
+      "icon": "role/H114/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H114/icon.webp"
+      "iconLocal": "role/H114/icon.jpg"
     },
     "H116": {
-      "icon": "role/H116/icon.webp",
+      "icon": "role/H116/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H116/icon.webp"
+      "iconLocal": "role/H116/icon.jpg"
     },
     "H120": {
-      "icon": "role/H120/icon.webp",
+      "icon": "role/H120/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H120/icon.webp"
+      "iconLocal": "role/H120/icon.jpg"
     },
     "H121": {
-      "icon": "role/H121/icon.webp",
+      "icon": "role/H121/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H121/icon.webp"
+      "iconLocal": "role/H121/icon.jpg"
     },
     "H122": {
-      "icon": "role/H122/icon.webp",
+      "icon": "role/H122/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H122/icon.webp"
+      "iconLocal": "role/H122/icon.jpg"
     },
     "H123": {
-      "icon": "role/H123/icon.webp",
+      "icon": "role/H123/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H123/icon.webp"
+      "iconLocal": "role/H123/icon.jpg"
     },
     "H124": {
-      "icon": "role/H124/icon.webp",
+      "icon": "role/H124/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H124/icon.webp"
+      "iconLocal": "role/H124/icon.jpg"
     },
     "H125": {
-      "icon": "role/H125/icon.webp",
+      "icon": "role/H125/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H125/icon.webp"
+      "iconLocal": "role/H125/icon.jpg"
     },
     "H126": {
-      "icon": "role/H126/icon.webp",
+      "icon": "role/H126/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H126/icon.webp"
+      "iconLocal": "role/H126/icon.jpg"
     },
     "H128": {
-      "icon": "role/H128/icon.webp",
+      "icon": "role/H128/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H128/icon.webp"
+      "iconLocal": "role/H128/icon.jpg"
     },
     "H129": {
-      "icon": "role/H129/icon.webp",
+      "icon": "role/H129/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H129/icon.webp"
+      "iconLocal": "role/H129/icon.jpg"
     },
     "H130": {
-      "icon": "role/H130/icon.webp",
+      "icon": "role/H130/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H130/icon.webp"
+      "iconLocal": "role/H130/icon.jpg"
     },
     "H131": {
-      "icon": "role/H131/icon.webp",
+      "icon": "role/H131/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H131/icon.webp"
+      "iconLocal": "role/H131/icon.jpg"
     },
     "H132": {
-      "icon": "role/H132/icon.webp",
+      "icon": "role/H132/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H132/icon.webp"
+      "iconLocal": "role/H132/icon.jpg"
     },
     "H135": {
-      "icon": "role/H135/icon.webp",
+      "icon": "role/H135/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H135/icon.webp"
+      "iconLocal": "role/H135/icon.jpg"
     },
     "H137": {
-      "icon": "role/H137/icon.webp",
+      "icon": "role/H137/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H137/icon.webp"
+      "iconLocal": "role/H137/icon.jpg"
     },
     "H138": {
-      "icon": "role/H138/icon.webp",
+      "icon": "role/H138/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H138/icon.webp"
+      "iconLocal": "role/H138/icon.jpg"
     },
     "H141": {
-      "icon": "role/H141/icon.webp",
+      "icon": "role/H141/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H141/icon.webp"
+      "iconLocal": "role/H141/icon.jpg"
     },
     "H142": {
-      "icon": "role/H142/icon.webp",
+      "icon": "role/H142/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H142/icon.webp"
+      "iconLocal": "role/H142/icon.jpg"
     },
     "H143": {
-      "icon": "role/H143/icon.webp",
+      "icon": "role/H143/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H143/icon.webp"
+      "iconLocal": "role/H143/icon.jpg"
     },
     "H148": {
-      "icon": "role/H148/icon.webp",
+      "icon": "role/H148/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H148/icon.webp"
+      "iconLocal": "role/H148/icon.jpg"
     },
     "H149": {
-      "icon": "role/H149/icon.webp",
+      "icon": "role/H149/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H149/icon.webp"
+      "iconLocal": "role/H149/icon.jpg"
     },
     "H150": {
-      "icon": "role/H150/icon.webp",
+      "icon": "role/H150/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H150/icon.webp"
+      "iconLocal": "role/H150/icon.jpg"
     },
     "H154": {
-      "icon": "role/H154/icon.webp",
+      "icon": "role/H154/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H154/icon.webp"
+      "iconLocal": "role/H154/icon.jpg"
     },
     "H155": {
-      "icon": "role/H155/icon.webp",
+      "icon": "role/H155/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H155/icon.webp"
+      "iconLocal": "role/H155/icon.jpg"
     },
     "H156": {
-      "icon": "role/H156/icon.webp",
+      "icon": "role/H156/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H156/icon.webp"
+      "iconLocal": "role/H156/icon.jpg"
     },
     "H157": {
-      "icon": "role/H157/icon.webp",
+      "icon": "role/H157/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H157/icon.webp"
+      "iconLocal": "role/H157/icon.jpg"
     },
     "H158": {
-      "icon": "role/H158/icon.webp",
+      "icon": "role/H158/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H158/icon.webp"
+      "iconLocal": "role/H158/icon.jpg"
     },
     "H159": {
-      "icon": "role/H159/icon.webp",
+      "icon": "role/H159/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H159/icon.webp"
+      "iconLocal": "role/H159/icon.jpg"
     },
     "H160": {
-      "icon": "role/H160/icon.webp",
+      "icon": "role/H160/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H160/icon.webp"
+      "iconLocal": "role/H160/icon.jpg"
     },
     "H161": {
-      "icon": "role/H161/icon.webp",
+      "icon": "role/H161/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H161/icon.webp"
+      "iconLocal": "role/H161/icon.jpg"
     },
     "H162": {
-      "icon": "role/H162/icon.webp",
+      "icon": "role/H162/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H162/icon.webp"
+      "iconLocal": "role/H162/icon.jpg"
     },
     "H164": {
-      "icon": "role/H164/icon.webp",
+      "icon": "role/H164/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H164/icon.webp"
+      "iconLocal": "role/H164/icon.jpg"
     },
     "H166": {
-      "icon": "role/H166/icon.webp",
+      "icon": "role/H166/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H166/icon.webp"
+      "iconLocal": "role/H166/icon.jpg"
     },
     "H167": {
-      "icon": "role/H167/icon.webp",
+      "icon": "role/H167/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H167/icon.webp"
+      "iconLocal": "role/H167/icon.jpg"
     },
     "H168": {
-      "icon": "role/H168/icon.webp",
+      "icon": "role/H168/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H168/icon.webp"
+      "iconLocal": "role/H168/icon.jpg"
     },
     "H169": {
-      "icon": "role/H169/icon.webp",
+      "icon": "role/H169/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H169/icon.webp"
+      "iconLocal": "role/H169/icon.jpg"
     },
     "H170": {
-      "icon": "role/H170/icon.webp",
+      "icon": "role/H170/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H170/icon.webp"
+      "iconLocal": "role/H170/icon.jpg"
     },
     "H171": {
-      "icon": "role/H171/icon.webp",
+      "icon": "role/H171/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H171/icon.webp"
+      "iconLocal": "role/H171/icon.jpg"
     },
     "H172": {
-      "icon": "role/H172/icon.webp",
+      "icon": "role/H172/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H172/icon.webp"
+      "iconLocal": "role/H172/icon.jpg"
     },
     "H173": {
-      "icon": "role/H173/icon.webp",
+      "icon": "role/H173/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H173/icon.webp"
+      "iconLocal": "role/H173/icon.jpg"
     },
     "H174": {
-      "icon": "role/H174/icon.webp",
+      "icon": "role/H174/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H174/icon.webp"
+      "iconLocal": "role/H174/icon.jpg"
     },
     "H175": {
-      "icon": "role/H175/icon.webp",
+      "icon": "role/H175/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H175/icon.webp"
+      "iconLocal": "role/H175/icon.jpg"
     },
     "H177": {
-      "icon": "role/H177/icon.webp",
+      "icon": "role/H177/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H177/icon.webp"
+      "iconLocal": "role/H177/icon.jpg"
     },
     "H178": {
-      "icon": "role/H178/icon.webp",
+      "icon": "role/H178/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H178/icon.webp"
+      "iconLocal": "role/H178/icon.jpg"
     },
     "H179": {
-      "icon": "role/H179/icon.webp",
+      "icon": "role/H179/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H179/icon.webp"
+      "iconLocal": "role/H179/icon.jpg"
     },
     "H180": {
-      "icon": "role/H180/icon.webp",
+      "icon": "role/H180/icon.jpg",
       "card": null,
       "battle": null,
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H180/icon.webp"
+      "iconLocal": "role/H180/icon.jpg"
     }
   },
   "skills": {

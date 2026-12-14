@@ -1,6 +1,6 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP, type PageParams } from './page';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import type { ItemState } from '../domain';
 import {
     affixRow,
@@ -8,6 +8,7 @@ import {
     costRow,
     emptyState,
     equipmentCard,
+    equipmentIconName,
     equipmentQualityColor,
     equipmentQualityName,
     missingName,
@@ -35,12 +36,12 @@ export class WorkshopView extends SgPage {
     init(params: unknown): void {
         const p = params as PageParams;
         this.focusBlueprintId = p.focusBlueprintId ?? '';
-        if (this.focusBlueprintId) this.tab = 'forge';
+        this.tab = p.workshopTab ?? 'forge';
         super.init(params);
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('工坊');
+        const content = this.beginRender('工坊', 'bg-workshop-interior');
         const tabs: Array<[typeof this.tab, string]> = [
             ['forge', '打造'], ['equip', '装备'], ['enhance', '强化重铸'], ['items', '道具'],
         ];
@@ -95,34 +96,57 @@ export class WorkshopView extends SgPage {
             const missing = view.ok ? view.value.missing : {};
             const locked = Object.keys(missing).length > 0;
             const focused = blueprintId === this.focusBlueprintId;
-            rect(parent, 690, 82, focused ? Palette.panelLight : Palette.panel, 0, y);
+            const card = rect(parent, 690, 94, focused ? Palette.panelLight : Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
+            const iconBox = roundRect(parent, 70, 70, Radius.avatar, Palette.ink, -296, y, `bp-icon:${blueprintId}`);
+            outline(iconBox, 70, 70, equipmentQualityColor(row.quality), 2);
+            this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
             const setText = row.setId ? ' · 套装' : '';
             labelLeft(parent, `${focused ? '已定位 · ' : ''}${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
-                500, 23, focused ? Palette.gold : equipmentQualityColor(row.quality), -320, y + 18);
+                440, 22, focused ? Palette.gold : equipmentQualityColor(row.quality), -250, y + 20);
             // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
             if (locked) {
-                resourceGap(parent, missing, { y: y - 14 });
+                resourceGap(parent, missing, { x: 70, y: y - 16, width: 520 });
             } else {
-                costRow(parent, row.forgeCost, { y: y - 14 });
+                costRow(parent, row.forgeCost, { x: 70, y: y - 16, width: 520 });
             }
-            const btn = button(parent, locked ? '打造' : '详情', 110, 44, 250, y, () => {
-                if (locked) {
-                    const r = session.forge(blueprintId);
-                    if (r.ok) {
-                        // 新手引导「打造与套装」：真的打出来才算学会。
-                        session.ackGuide('workshop');
-                    }
-                    this.params.audio.sfx(r.ok ? 'material' : 'click');
-                    if (!r.ok) this.failToast(r, '打造');
-                    this.render();
-                } else {
-                    this.params.nav.openEquipmentDetail({ itemUid: this.firstItemOfBlueprint(blueprintId), from: 'workshop' });
+            const btn = button(parent, locked ? '缺材料' : '打造', 110, 44, 260, y, () => {
+                const r = session.forge(blueprintId);
+                if (r.ok) {
+                    // 新手引导「打造与套装」：真的打出来才算学会。
+                    session.ackGuide('workshop');
                 }
+                this.params.audio.sfx(r.ok ? 'material' : 'click');
+                if (!r.ok) this.failToast(r, '打造');
+                this.render();
             }, locked ? Palette.panelLight : Palette.accent, 21);
-            this.skinNode(btn, locked ? 'btn-normal' : 'btn-primary');
-            y -= 92;
+            this.skinNode(btn, locked ? 'btn-disabled' : 'btn-primary');
+            y -= 104;
         }
         y = this.renderColorGear(parent, y);
+        // 展示未解锁的常规蓝图预览（按七槽各取前排代表，方便玩家查看装备立绘与掉落来源）。
+        const knownSet = new Set(state.knownBlueprintIds);
+        const previews = config.equipment
+            .filter((e) => !knownSet.has(e.id) && e.quality < 6 && !e.ownerHeroId)
+            .slice(0, 8);
+        if (previews.length > 0) {
+            y -= 18;
+            labelLeft(parent, '待解锁蓝图预览（探索首通或试炼塔掉落）', 690, 21, Palette.gold, -345, y);
+            y -= 72;
+            for (const row of previews) {
+                const card = rect(parent, 690, 86, Palette.panel, 0, y);
+                this.skinNode(card, 'panel-main');
+                const iconBox = roundRect(parent, 66, 66, Radius.avatar, Palette.ink, -296, y, `prev-icon:${row.id}`);
+                outline(iconBox, 66, 66, equipmentQualityColor(row.quality), 2);
+                this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
+                labelLeft(parent, `${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}）`,
+                    460, 22, equipmentQualityColor(row.quality), -250, y + 18);
+                const srcName = config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId;
+                labelLeft(parent, `来源：${srcName}`, 460, 19, Palette.dim, -250, y - 16);
+                label(parent, '未解锁', 19, Palette.dim, 265, y);
+                y -= 96;
+            }
+        }
         return y;
     }
 
@@ -138,7 +162,7 @@ export class WorkshopView extends SgPage {
         if (colorGears.length === 0) return y0;
         let y = y0;
         labelLeft(parent, '彩色专属（绑定武将，只能打造）', 690, 21, Palette.gold, -345, y);
-        y -= 58;
+        y -= 78;
         const resourceIds = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb', 'essence'];
         for (const gear of colorGears) {
             const cond = gear.unlockCondition ?? {};
@@ -156,20 +180,24 @@ export class WorkshopView extends SgPage {
             const workshopOk = state.buildings.workshop >= needWorkshop;
             const rankOk = (owner?.professionRank ?? 0) >= needRank;
             const canForge = !owned && storyDone && workshopOk && rankOk && lack.length === 0;
-            rect(parent, 690, 104, Palette.panel, 0, y);
-            labelLeft(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`, 500, 23, equipmentQualityColor(gear.quality), -320, y + 30);
+            const card = rect(parent, 690, 112, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
+            const iconBox = roundRect(parent, 76, 76, Radius.avatar, Palette.ink, -294, y, `sig-icon:${gear.id}`);
+            outline(iconBox, 76, 76, equipmentQualityColor(gear.quality), 2);
+            this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
+            labelLeft(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`, 440, 22, equipmentQualityColor(gear.quality), -246, y + 32);
             if (gear.description) {
-                labelLeft(parent, gear.description, 660, 18, Palette.dim, -330, y + 2);
+                labelLeft(parent, gear.description, 440, 18, Palette.dim, -246, y + 4);
             }
             let status: string;
             let statusColor = Palette.dim;
             if (owned) status = '已拥有：同款彩色专属不可重复打造';
-            else if (!storyDone) status = `专属剧情《${storyName}》尚未解锁：完成对应剧情后解锁蓝图`;
+            else if (!storyDone) status = `专属剧情《${storyName}》尚未解锁`;
             else if (!workshopOk) status = `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`;
             else if (!rankOk) status = `还差：${ownerName} 完成 ${needRank} 阶转职（当前 ${owner?.professionRank ?? 0} 阶）`;
             else if (lack.length > 0) status = `材料不足：${lack.map((k) => missingName(k)).join('、')}`;
             else { status = '条件齐备，可以打造'; statusColor = Palette.heal; }
-            labelLeft(parent, status, 660, 19, statusColor, -330, y - 26);
+            labelLeft(parent, status, 440, 19, statusColor, -246, y - 26);
             const btn = button(parent, owned ? '已拥有' : (canForge ? '打造' : '未达成'), 110, 44, 250, y + 6, () => {
                 if (!canForge) {
                     this.failToast({ ok: false, message: status }, '打造');

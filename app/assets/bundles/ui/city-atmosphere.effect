@@ -1,0 +1,56 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: city-vs:vert
+      frag: city-fs:frag
+      rasterizerState: { cullMode: none }
+      depthStencilState: { depthTest: false, depthWrite: false }
+      properties:
+        motionMap: { value: black }
+}%
+
+CCProgram city-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  out vec2 uv;
+  vec4 vert () {
+    uv = a_texCoord;
+    vec4 p = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      p = cc_matWorld * p;
+    #endif
+    return cc_matViewProj * p;
+  }
+}%
+
+CCProgram city-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  uniform sampler2D motionMap;
+  in vec2 uv;
+  vec4 frag () {
+    vec3 mask = texture(motionMap, uv).rgb;
+    float t = cc_time.x;
+    float wave = sin(t * 2.6 - uv.x * 84.0 + uv.y * 33.0);
+    vec2 flag = mask.r * vec2(0.0023 * cos(t * 2.6 - uv.x * 84.0), 0.0036 * wave);
+    // 两股流相隔半个周期，淡入淡出使烟和云可以一直朝同一方向移动。
+    float chimney = smoothstep(0.35, 0.38, uv.y);
+    float a = fract(t * mix(0.085, 0.22, chimney));
+    float b = fract(a + 0.5);
+    vec2 flow = mix(vec2(-0.039, 0.003), vec2(0.009 * sin(t * 0.8 + uv.y * 27.0), 0.026), chimney) * mask.g;
+    vec3 base = texture(cc_spriteTexture, uv + flag + (a - 0.5) * flow).rgb;
+    vec3 other = texture(cc_spriteTexture, uv + flag + (b - 0.5) * flow).rgb;
+    base = mix(base, other, abs(2.0 * a - 1.0));
+    float phase = 33.0 * uv.x + 9.0 * uv.y;
+    float pulse = 0.63 * sin(t * 2.0 + phase) + 0.37 * sin(t * 3.9 - phase);
+    base = base * (1.0 + mask.b * pulse * 0.23) + vec3(0.13, 0.063, 0.008) * mask.b * pulse;
+    return vec4(base, 1.0);
+  }
+}%

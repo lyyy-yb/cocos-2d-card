@@ -1,7 +1,7 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { slotName, equipmentQualityName } from './components';
+import { button, FontSize, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { slotName, equipmentIconName, equipmentQualityColor, equipmentQualityName } from './components';
 import type { EquipmentDetailPageParams } from '../contract/routes';
 import type { EquipmentSlot } from '../domain/config';
 import { uiManager } from '../../ui/framework/UIManager';
@@ -18,18 +18,22 @@ export class EquipmentDetailView extends SgPage {
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('装备详情');
+        const content = this.beginRender('装备详情', 'bg-workshop-interior');
         const view = this.params.session.getEquipmentDetail(this.itemUid);
         if (!view) {
             label(content, '未找到该装备', 28, Palette.dim, 0, PAGE_TOP);
             return;
         }
         let y = PAGE_TOP;
-        rect(content, 690, 116, Palette.panelLight, 0, y);
-        labelLeft(content, `${view.name}  +${view.enhanceLevel}`, 640, 36, Palette.gold, -320, y + 32);
-        labelLeft(content, `槽位 ${slotName(view.slot)} · 品质 ${equipmentQualityName(view.quality)}${view.locked ? ' · 已锁定' : ''}`, 640, FontSize.H3, Palette.text, -320, y - 6);
-        labelLeft(content, `来源：${view.source}`, 640, FontSize.S, Palette.dim, -320, y - 38);
-        y -= 150;
+        const head = rect(content, 690, 136, Palette.panelLight, 0, y);
+        this.skinNode(head, 'panel-main');
+        const showcase = roundRect(content, 108, 108, Radius.avatar, Palette.ink, -274, y, 'equip-showcase');
+        outline(showcase, 108, 108, equipmentQualityColor(view.quality), 2);
+        this.skinNode(showcase, equipmentIconName(view.slot, view.name));
+        labelLeft(content, `${view.name}  +${view.enhanceLevel}`, 500, 34, equipmentQualityColor(view.quality), -204, y + 34);
+        labelLeft(content, `槽位 ${slotName(view.slot)} · 品质 ${equipmentQualityName(view.quality)}${view.locked ? ' · 已锁定' : ''}`, 500, FontSize.H3, Palette.text, -204, y - 4);
+        labelLeft(content, `来源：${view.source}`, 500, FontSize.S, Palette.dim, -204, y - 38);
+        y -= 160;
 
         labelLeft(content, `基础属性  生命 ${view.baseStats.hp} · 攻击 ${view.baseStats.atk} · 防御 ${view.baseStats.def} · 速度 ${view.baseStats.spd}`, 640, 22, Palette.text, -320, y);
         y -= 56;

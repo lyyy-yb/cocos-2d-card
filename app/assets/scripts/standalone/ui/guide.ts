@@ -9,26 +9,16 @@ import { wrapText } from './layout';
  *
  * <p>正文要折两行，所以比一条正文高 16：单行会被 SHRINK 压到 9~14 号字，手机上根本看不清。
  */
-export const GUIDE_BANNER_HEIGHT = 112;
+export const GUIDE_BANNER_HEIGHT = 124;
 
-/**
- * 新手引导条（基线 §6）。
- *
- * <p>贴在页面底部的一条窄横幅，**不遮内容、不制造点击穿透**：
- * 内容区会为它让出高度（见 {@link GUIDE_BANNER_HEIGHT}），
- * 所以「末项不可见」这条真机问题不会因为加了引导又回来。
- *
- * <p>只有一条、只有一个动作（知道了）。强制引导控制在少量必要步骤，
- * 详细规则都能从对应页面回看。
- */
 export function guideBanner(parent: Node, step: GuideStep, opts: { onDismiss: () => void; skin?: SkinFn }): Node {
     const panel = rect(parent, 690, GUIDE_BANNER_HEIGHT, Palette.panelLight, 0, 0, `guide:${step.id}`);
     opts.skin?.(panel, 'panel-dialog');
-    labelLeft(panel, `新手指引 · ${step.title}`, 660, 22, Palette.gold, -330, 34);
-    // 正文折行画，不靠 SHRINK 缩字号：缩到 9 号字在真机上是看不清的。
-    const lines = wrapText(step.text, 24).slice(0, 2);
+    labelLeft(panel, `新手指引 · ${step.title}`, 660, 21, Palette.gold, -330, 40);
+    // 正文最多折 3 行（每行 26 字），避免长指引在末尾被硬截断。
+    const lines = wrapText(step.text, 26).slice(0, 3);
     lines.forEach((line, i) => {
-        labelLeft(panel, line, 470, 19, Palette.text, -330, 2 - i * 26);
+        labelLeft(panel, line, 480, 18, Palette.text, -330, 12 - i * 24);
     });
     const dismiss = button(panel, '知道了', 150, 48, 250, 0, () => {
         opts.onDismiss();

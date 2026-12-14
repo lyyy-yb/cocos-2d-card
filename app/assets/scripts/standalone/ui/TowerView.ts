@@ -7,12 +7,30 @@ import { wrapText } from './layout';
 export class TowerView extends SgPage {
     private inFloor = false;
     private overlay: Node | null = null;
+    private notice = '';
+
+    init(params: unknown): void {
+        const p = params as { session: import('../domain').GameSession };
+        // 若存档或当前会话已有进行中的塔层，重进试炼塔直接回到该层，避免被踢回塔外主页。
+        this.inFloor = !!p?.session?.getTowerFloorView?.();
+        super.init(params);
+    }
+
+    onShow(params?: unknown): void {
+        // 从编队/战术/仓库/战斗返回时先清掉旧弹层，防止战前准备弹层卡在屏幕上。
+        this.hideGuide();
+        if (this.params?.session?.getTowerFloorView?.()) {
+            this.inFloor = true;
+        }
+        super.onShow(params);
+    }
 
     protected renderContent(): void {
-        const content = this.beginRender('试炼塔');
+        const content = this.beginRender('试炼塔', 'bg-tower-exterior');
         if (this.inFloor && this.params.session.getTowerFloorView()) {
             this.renderFloor(content);
         } else {
+            this.inFloor = false;
             this.renderHome(content);
         }
     }
@@ -87,30 +105,45 @@ export class TowerView extends SgPage {
     /** 战前准备：进层前先给换编队/战术/装备的入口，不把玩家直接丢进 7×9。 */
     private showPrep(floor: number, failed: boolean): void {
         this.hideGuide();
-        const overlay = rect(this.root, 720, 620, Palette.panel, 0, 0, 'tower-prep');
-        this.overlay = overlay;
-        label(overlay, `${floor} 层 · 战前准备`, 34, Palette.gold, 0, 246);
-        label(overlay, failed ? '上次挑战失败：可先换编队、装备与战术，再从本层开始。'
-            : '入塔要求出战武将无重伤；层内生命、能量与冷却在连续遭遇间保留。',
-            20, Palette.text, 0, 184);
-        const start = button(overlay, '开始挑战', 260, 58, 0, 90, () => {
+        const screenH = this.pageLayout?.height ?? 1334;
+        // 补齐整屏半透遮罩与 BlockInputEvents，避免点弹层外部穿透到底下棋盘或按钮。
+        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'tower-prep-mask');
+        mask.addComponent(BlockInputEvents);
+        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            this.hideGuide();
+        });
+        this.overlay = mask;
+
+        const overlay = rect(mask, 700, 560, Palette.panel, 0, 0, 'tower-prep');
+        this.skinNode(overlay, 'panel-dialog');
+        overlay.addComponent(BlockInputEvents);
+        label(overlay, `${floor} 层 · 战前准备`, 34, Palette.gold, 0, 216);
+        const hint = failed
+            ? '上次挑战失败：可先换编队、装备与战术，再从本层开始。'
+            : '入塔要求出战武将无重伤；层内生命、能量与冷却在连续遭遇间保留。';
+        wrapText(hint, 26).forEach((line, idx) => {
+            label(overlay, line, 20, Palette.text, 0, 158 - idx * 30);
+        });
+        const start = button(overlay, '开始挑战', 280, 58, 0, 62, () => {
             const result = this.params.session.startTowerFloor(floor);
             this.hideGuide();
             if (this.failToast(result, '进入试炼塔')) return;
             this.inFloor = true;
+            this.notice = '';
             this.render();
         }, Palette.accent, 25);
         this.skinNode(start, 'btn-primary');
         const entries: Array<[string, () => void]> = [
-            ['换编队', () => this.params.nav.openFormation()],
-            ['调整战术', () => this.params.nav.openTactics()],
-            ['查看装备', () => this.params.nav.openWarehouse()],
+            ['换编队', () => { this.hideGuide(); this.params.nav.openFormation(); }],
+            ['调整战术', () => { this.hideGuide(); this.params.nav.openTactics(); }],
+            ['查看装备', () => { this.hideGuide(); this.params.nav.openWarehouse(); }],
         ];
         entries.forEach(([text, action], index) => {
-            const btn = button(overlay, text, 200, 54, (index - 1) * 220, 0, action, Palette.panelLight, 21);
+            const btn = button(overlay, text, 196, 54, (index - 1) * 214, -36, action, Palette.panelLight, 21);
             this.skinNode(btn, 'btn-normal');
         });
-        const close = button(overlay, '返回塔页', 220, 52, 0, -230, () => this.hideGuide(), Palette.panelLight, 21);
+        const close = button(overlay, '返回塔页', 220, 52, 0, -196, () => this.hideGuide(), Palette.panelLight, 21);
         this.skinNode(close, 'btn-normal');
     }
 
@@ -121,8 +154,8 @@ export class TowerView extends SgPage {
 
     private renderHome(parent: Node): void {
         const view = this.params.session.getTowerView();
-        // 左对齐并给固定宽度：原来用居中标签，长文本从左侧被切掉。
-        labelLeft(parent, `${view.realm} · 第 ${view.realm} 重天（${view.realm}/15）`, 600, 26, Palette.gold, -320, PAGE_TOP);
+        // 左对齐并给固定宽度：去掉重复的境数前缀。
+        labelLeft(parent, `第 ${view.realm} 重天（${view.realm}/15）`, 600, 26, Palette.gold, -320, PAGE_TOP);
         labelLeft(parent, `最高解锁 ${view.maxUnlocked} / ${view.maxFloor} 层 · 最高通关 ${view.maxCleared} 层`, 600, 22, Palette.text, -320, PAGE_TOP - 42);
         const finished = view.maxCleared >= view.maxFloor;
         labelLeft(parent, finished ? '试炼塔已通关，可回看各层战绩' : view.unlocked ? view.nextMilestoneText : view.unlockText, 390, 20,
@@ -133,40 +166,54 @@ export class TowerView extends SgPage {
         const resumeFloor = view.lastFailedFloor ?? view.resumeFloor;
         const resume = finished ? '重挑战终层'
             : view.lastFailedFloor !== null ? `从第 ${view.lastFailedFloor} 层继续` : `从第 ${view.resumeFloor} 层继续`;
-        const start = button(parent, resume, 220, 56, -180, PAGE_TOP - 140, () => {
+        const start = button(parent, resume, 220, 56, -210, PAGE_TOP - 140, () => {
             if (!view.unlocked) {
                 this.showGuide();
                 return;
             }
             this.showPrep(finished ? view.maxFloor : resumeFloor, !finished && view.lastFailedFloor !== null);
-        }, Palette.accent, 24);
+        }, Palette.accent, 23);
         this.skinNode(start, 'btn-primary');
-        const sweep = button(parent, `扫荡第 ${view.resumeFloor} 层`, 220, 56, 40, PAGE_TOP - 140, () => {
-            const result = this.params.session.sweepTower(view.resumeFloor);
-            this.failToast(result, '扫荡');
+        // 扫荡必须指向已首通的最高层（maxCleared），不能传尚未通关的 resumeFloor。
+        const canSweep = view.unlocked && view.maxCleared >= 1;
+        const sweepTarget = Math.max(1, view.maxCleared);
+        const sweep = button(parent, canSweep ? `扫荡第 ${sweepTarget} 层` : '首通后可扫荡', 220, 56, 20, PAGE_TOP - 140, () => {
+            if (!view.unlocked) { this.showGuide(); return; }
+            const result = this.params.session.sweepTower(sweepTarget);
+            if (!this.failToast(result, '扫荡')) {
+                this.notice = `已扫荡第 ${sweepTarget} 层`;
+            }
             this.render();
-        }, Palette.panelLight, 22);
-        this.skinNode(sweep, 'btn-normal');
-        const continuous = button(parent, '连续扫荡', 180, 56, 240, PAGE_TOP - 140, () => {
+        }, canSweep ? Palette.panelLight : Palette.panel, 21);
+        this.skinNode(sweep, canSweep ? 'btn-normal' : 'btn-disabled');
+        const continuous = button(parent, '连续扫荡', 180, 56, 230, PAGE_TOP - 140, () => {
             if (!view.unlocked) {
                 this.showGuide();
                 return;
             }
-            const result = this.params.session.sweepTower(view.resumeFloor, true);
-            this.failToast(result, '连续扫荡');
+            const result = this.params.session.sweepTower(1, true);
+            if (!this.failToast(result, '连续扫荡') && result.ok) {
+                this.notice = `已连续扫荡 ${result.value.floors.length} 层`;
+            }
             this.render();
-        }, Palette.panelLight, 21);
-        this.skinNode(continuous, 'btn-normal');
+        }, canSweep ? Palette.panelLight : Palette.panel, 21);
+        this.skinNode(continuous, canSweep ? 'btn-normal' : 'btn-disabled');
 
+        let listTop = PAGE_TOP - 210;
+        if (this.notice) {
+            labelLeft(parent, this.notice, 640, 19, Palette.heal, -320, PAGE_TOP - 188);
+            listTop = PAGE_TOP - 224;
+        }
         // 用 labelLeft：居中标签放在 -320 会把文字左半截出屏（运行时体检报过这一条）。
-        labelLeft(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 300, 24, Palette.gold, -320, PAGE_TOP - 210);
-        let y = PAGE_TOP - 250;
+        labelLeft(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 300, 24, Palette.gold, -320, listTop);
+        let y = listTop - 52;
         for (const row of view.floors) {
             const text = `${String(row.floor).padStart(3, '0')} 层 · ${row.kind === 'boss' ? '首领' : row.kind === 'elite' ? '精英' : '普通'}`
                 + `${row.cleared ? ' · 已首通' : row.sweepable ? ' · 可扫荡' : ''}`
                 + `${row.chestTaken ? ' · 宝箱已取' : ' · 宝箱未取'}`
                 + `${row.bestRounds !== undefined ? ` · 最佳 ${row.bestRounds} 回合` : ''}`;
-            rect(parent, 690, 54, Palette.panel, 0, y);
+            const card = rect(parent, 690, 54, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             labelLeft(parent, text, 520, 20, row.available ? Palette.text : Palette.dim, -320, y);
             if (row.sweepable) {
                 const btn = button(parent, '扫荡', 120, 48, 260, y, () => {
@@ -184,13 +231,20 @@ export class TowerView extends SgPage {
 
     private renderFloor(parent: Node): void {
         const view = this.params.session.getTowerFloorView()!;
+        const pendingKey = this.params.session.state.tower.pendingSettlementKey
+            ?? this.params.session.state.tower.floorRun?.pendingCell
+            ?? null;
         labelLeft(parent, `第 ${view.floor} 层 · ${view.name}`, 600, 24, Palette.gold, -320, PAGE_TOP);
         labelLeft(parent, `出口 ${view.gateOpen ? '已开启' : '守门未破'} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
-            600, 19, Palette.text, -320, PAGE_TOP - 38);
-        const size = 58;
-        const startY = PAGE_TOP - 110;
+            640, 19, Palette.text, -320, PAGE_TOP - 36);
+        if (this.notice) {
+            labelLeft(parent, this.notice, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
+        }
+        const size = 64;
+        const startY = PAGE_TOP - (this.notice ? 114 : 96);
         for (const cell of view.cells) {
-            const x = -180 + cell.x * size;
+            // 7 列（0..6）严格居中对齐，消除原硬编码 -180 造成的偏心。
+            const x = (cell.x - 3) * size;
             const y = startY - cell.y * size;
             const visible = cell.state !== 'unknown';
             const text = visible ? this.cellText(cell.type, cell.cleared) : '?';
@@ -198,9 +252,21 @@ export class TowerView extends SgPage {
                 : cell.state === 'openable' ? Palette.heal
                     : visible ? Palette.text : Palette.dim;
             const btn = button(parent, text, size - 6, size - 6, x, y, () => {
-                if (cell.state !== 'openable') return;
+                if (pendingKey) {
+                    this.notice = '本层有未完成的守关战，请先点下方「继续守关战」';
+                    this.render();
+                    return;
+                }
+                if (cell.state !== 'openable') {
+                    this.notice = cell.type === 'gate' && !view.gateOpen
+                        ? '请先击败本层守关敌人再开启登塔门'
+                        : '只能翻开相邻高亮的格子';
+                    this.render();
+                    return;
+                }
                 const result = this.params.session.advanceTowerCell(`${cell.x},${cell.y}`);
                 if (this.failToast(result, '翻格')) return;
+                this.notice = '';
                 if (result.ok && result.value.settlementKey) {
                     this.params.nav.openBattle({
                         settlementKey: result.value.settlementKey,
@@ -214,17 +280,31 @@ export class TowerView extends SgPage {
                 }
                 if (result.ok && result.value.completed && !this.params.session.getTowerFloorView()) {
                     this.inFloor = false;
+                    this.notice = `第 ${view.floor} 层已通关`;
                 }
                 this.render();
-            }, color, 18);
+            }, color, 20);
             this.skinNode(btn, cell.state === 'openable' ? 'btn-primary' : 'btn-normal');
         }
-        const back = button(parent, '返回塔页', 180, 52, -110, startY - 9 * size - 34, () => {
+        const footerY = startY - 9 * size - 24;
+        if (pendingKey) {
+            const resumeBattle = button(parent, '继续守关战', 320, 54, 0, footerY + 58, () => {
+                this.params.nav.openBattle({
+                    settlementKey: pendingKey,
+                    nodeLabel: `${view.floor} 层 · 守关战`,
+                    source: 'tower',
+                    floor: view.floor,
+                    kind: view.kind === 'normal' ? 'battle' : view.kind,
+                });
+            }, Palette.accent, 23);
+            this.skinNode(resumeBattle, 'btn-primary');
+        }
+        const back = button(parent, '返回塔页', 180, 52, -110, footerY, () => {
             this.inFloor = false;
             this.render();
         }, Palette.panelLight, 21);
         this.skinNode(back, 'btn-normal');
-        const prep = button(parent, '战前准备', 180, 52, 110, startY - 9 * size - 34, () => {
+        const prep = button(parent, '战前准备', 180, 52, 110, footerY, () => {
             this.showPrep(view.floor, false);
         }, Palette.panelLight, 21);
         this.skinNode(prep, 'btn-normal');

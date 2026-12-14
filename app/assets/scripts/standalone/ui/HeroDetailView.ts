@@ -1,7 +1,7 @@
 import { BlockInputEvents, Color, Mask, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
-import { button, label, labelLeft, Palette, panel, rect } from '../../ui/Ui';
+import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
 import { wrapText } from './layout';
 import { campName, classNameOf } from './components';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
@@ -10,6 +10,7 @@ import {
     aptitudeColor,
     emptyState,
     equipmentCard,
+    equipmentIconName,
     equipmentQualityColor,
     equipmentQualityName,
     heroCardModel,
@@ -101,7 +102,7 @@ export class HeroDetailView extends SgPage {
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('武将详情');
+        const content = this.beginRender('武将详情', 'bg-formation-tent');
         const detail = this.params.session.getHeroDetail(this.heroUid);
         if (!detail) {
             label(content, '未找到该武将', 28, Palette.dim, 0, PAGE_TOP);
@@ -188,20 +189,24 @@ export class HeroDetailView extends SgPage {
                 const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
                 const workshopOk = state.buildings.workshop >= needWorkshop;
                 const rankOk = detail.professionRank >= needRank;
-                rect(content, 690, 112, Palette.panel, 0, y);
+                const card = rect(content, 690, 118, Palette.panel, 0, y);
+                this.skinNode(card, 'panel-main');
+                const iconBox = roundRect(content, 78, 78, Radius.avatar, Palette.ink, -294, y, `hero-sig:${gear.id}`);
+                outline(iconBox, 78, 78, equipmentQualityColor(gear.quality), 2);
+                this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
                 labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
-                    420, 24, equipmentQualityColor(gear.quality), -320, y + 32);
+                    410, 23, equipmentQualityColor(gear.quality), -244, y + 32);
                 const status = owned
                     ? '已拥有：同款彩色专属不可重复打造'
                     : (!storyDone
-                        ? `专属剧情《${storyName}》未完成：点右侧「专属剧情」进入`
+                        ? `专属剧情《${storyName}》未完成：点上方「专属剧情」`
                         : (!workshopOk
                         ? `还差：工坊 ${needWorkshop} 级（当前 ${state.buildings.workshop} 级）`
                         : (!rankOk
                             ? `还差：完成 ${needRank} 阶转职（当前 ${detail.professionRank} 阶）`
                             : '条件齐备，去工坊打造')));
-                labelLeft(content, status, 420, 20, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -320, y - 6);
-                if (gear.description) labelLeft(content, gear.description, 420, 19, Palette.dim, -320, y - 34);
+                labelLeft(content, status, 410, 19, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -244, y - 6);
+                if (gear.description) labelLeft(content, gear.description, 410, 19, Palette.dim, -244, y - 34);
                 const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
                     this.params.nav.openWorkshop();
                 }, owned ? Palette.panelLight : Palette.accent, 20);

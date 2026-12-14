@@ -22,7 +22,7 @@ export class ProfessionView extends SgPage {
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('转职');
+        const content = this.beginRender('转职', 'bg-formation-tent');
         const session = this.params.session;
         const preview = session.previewProfession(this.heroUid);
         if (!preview) {

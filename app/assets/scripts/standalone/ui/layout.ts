@@ -221,3 +221,11 @@ export function computePageLayout(height: number, insets: PageInsets): PageLayou
         contentBaseY: regionHeight / 2 - CONTENT_FRAME_HALF,
     };
 }
+
+/** 首页上下栏以安全区为边界，中间城图保留原建筑的相对坐标。 */
+export function cityLayout(width: number, height: number, safe: PageInsets) {
+    const scale = Math.min(width / 750, height / 1334);
+    const headerY = height / 2 - Math.max(safe.top, safe.capsuleBottom ?? 0) - 48 * scale;
+    const footerY = -height / 2 + safe.bottom + 63 * scale;
+    return { scale, headerY, footerY };
+}

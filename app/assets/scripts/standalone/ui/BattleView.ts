@@ -81,7 +81,7 @@ export class BattleView extends UIBase {
     private noManualSkill: Node | null = null;
     /** 我方头像格、选中环与「技能属于谁」的指向箭头。 */
     private allySlots = new Map<string, {
-        x: number; index: number; name: string; maxHp: number; hp: Node; energy: Node; status: Label;
+        x: number; index: number; name: string; maxHp: number; barW: number; hp: Node; energy: Node; status: Label;
         lastHp: number; lastEnergy: number;
     }>();
     private slotRings = new Map<string, Node>();
@@ -97,6 +97,8 @@ export class BattleView extends UIBase {
     private opsRowY = 0;
     private targetHint: Label | null = null;
     private focusLabel: Label | null = null;
+    private focusHpBar: Node | null = null;
+    private focusHpText: Label | null = null;
     /** 集火提示的暂停原因：目标名与原因分色，别再挤成一行被裁掉。 */
     private focusReason: Label | null = null;
     /** 技能行归属：明确写出当前给哪位武将下技能。 */
@@ -189,28 +191,34 @@ export class BattleView extends UIBase {
         this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 96;
         this.opsRowY = this.bottomBarY - 62;
 
-        const header = roundRect(this.root, 720, 68, Radius.card, new Color(20, 23, 28, 235), 0, topY);
-        labelLeft(header, p.nodeLabel, 350, 26, Palette.gold, -232, 0);
-        // 赤壁样板：战前准备直接写在战场顶栏，玩家能把地图上的选择和对面阵容对起来。
+        // 精简顶栏：左上「暂停」、右上「×1 / 跳过」，正中浮出当前集火敌人的高清红金大血条，释放天空与营栅视野。
+        const focusBanner = roundRect(this.root, 356, 66, Radius.card, new Color(16, 20, 26, 212), -46, topY, 'focus-chip');
+        outline(focusBanner, 356, 66, Palette.goldDim, 1.5);
+        this.focusLabel = labelLeft(focusBanner, p.nodeLabel, 210, 21, Palette.gold, -162, 16);
+        this.focusReason = labelLeft(focusBanner, '', 140, FontSize.XS, Palette.dim, 34, 16);
+        roundRect(focusBanner, 324, 12, Radius.chip, Palette.bg, 0, -6);
+        this.focusHpBar = rect(focusBanner, 320, 8, Palette.hpEnemy, 0, -6, 'focus-hp');
+        this.focusHpText = label(focusBanner, '', FontSize.XS, Palette.text, 0, -23);
+        // 赤壁样板：战前准备直接写在顶栏下方一行，玩家能把地图上的选择和对面阵容对起来。
         const prepExpedition = p.session.state.expedition;
         if (prepExpedition?.mapId === 'map-03' && this.battleKind === 'boss') {
             const prepFlags = new Set(prepExpedition.flags || []);
             const shipsCleared = ['fire-ship-1', 'fire-ship-2'].filter((id) => prepFlags.has(id)).length;
             const windText = prepFlags.has('wind-east') ? '东风·火势偏移'
                 : prepFlags.has('wind-west') ? '西风·火势顺势' : '无风·未准备';
-            labelLeft(header, `战前：${windText} · 火船剩 ${2 - shipsCleared}/2`,
-                350, 17, Palette.dim, -232, -20);
+            label(this.root, `战前：${windText} · 火船剩 ${2 - shipsCleared}/2`,
+                17, Palette.dim, -46, topY - 46);
         }
-        const speedNode = button(this.root, `×${this.speed}`, 100, 56, 194, topY, () => {
+        const speedNode = button(this.root, `×${this.speed}`, 94, 54, 198, topY, () => {
             this.cycleSpeed();
-        }, Palette.panelLight, 24);
+        }, Palette.panelLight, 23);
         this.speedLabel = speedNode.getChildByName('label')!.getComponent(Label)!;
         this.skin.onto(speedNode, 'btn-normal');
-        const skipNode = button(this.root, '跳过', 100, 56, 316, topY, () => {
+        const skipNode = button(this.root, '跳过', 94, 54, 306, topY, () => {
             this.skipBattle();
-        }, Palette.panelLight, 22);
+        }, Palette.panelLight, 21);
         this.skin.onto(skipNode, 'btn-normal');
-        const pauseNode = button(this.root, '暂停', 100, 56, -300, topY, () => {
+        const pauseNode = button(this.root, '暂停', 94, 54, -304, topY, () => {
             // 教学暂停只能由「继续（跳过引导）」解除，普通暂停按钮不覆盖它。
             if (this.tutorialPaused) {
                 uiManager.toast('请先选择「继续（跳过引导）」解除教学暂停');
@@ -234,13 +242,17 @@ export class BattleView extends UIBase {
         this.skipGuide = skipGuide;
         skipGuide.active = this.tutorialPaused;
 
-        // Boss 蓄力条：常驻显示技能名、剩余秒数与可打断状态。
-        const charge = rect(this.root, 520, 76, Palette.panel, 0, 350, 'boss-charge');
+        // Boss 蓄力条：暗朱流光铜框横幅 + 右侧「可打断」角标，对齐第四轮张角打断原型。
+        const charge = roundRect(this.root, 560, 74, Radius.card, new Color(42, 16, 14, 236), 0, 350, 'boss-charge');
+        outline(charge, 560, 74, Palette.gold, 2);
         charge.active = false;
         this.chargeNode = charge;
-        label(charge, '蓄力', FontSize.XS, Palette.dim, 0, 24);
-        this.chargeLabel = label(charge, '', FontSize.S, Palette.gold, 0, 0);
-        this.chargeBar = rect(charge, 480, 8, Palette.accent, 0, -26);
+        const chargeTag = roundRect(charge, 96, 30, Radius.chip, Palette.vermilion, 218, 12, 'charge-tag');
+        outline(chargeTag, 96, 30, Palette.gold, 2);
+        label(chargeTag, '可打断', FontSize.XS, Palette.gold, 0, 0);
+        this.chargeLabel = labelLeft(charge, '', 410, FontSize.S, Palette.text, -260, 12);
+        roundRect(charge, 520, 12, Radius.chip, new Color(14, 16, 20, 220), 0, -20);
+        this.chargeBar = rect(charge, 516, 8, Palette.crit, 0, -20);
 
         // 敌方（上）与我方（下）单位框
         // 站位用**队伍内下标**，不要从 uid 里抠序号：英雄 uid 是 `hero:h10001` 这种，
@@ -251,11 +263,22 @@ export class BattleView extends UIBase {
         // 写死坐标在 360×800 / 412×915 上会让人浮在雪路上方或陷进地里。
         const k = rootSize.h / 1334;
         const groundLine = -rootSize.h * GROUND_LINE_RATIO;
-        const enemyStage = stageEnemies(init.enemies, this.battleKind)
-            .map((place) => ({
-                ...place,
-                y: groundLine - STAND_GROUND_Y * place.scale + (place.y - ENEMY_STAGE_Y) * k,
-            }));
+        const rawStage = stageEnemies(init.enemies, this.battleKind);
+        const enemyStage = rawStage.map((place, idx) => {
+            // 普通多人战加前后错落纵深：中路近战略大靠前，两侧弓手略小靠后。
+            let depthScale = place.scale;
+            let depthDy = 0;
+            if (this.battleKind === 'battle' && rawStage.length >= 2) {
+                const isCenter = rawStage.length === 3 ? idx === 1 : idx === 0;
+                depthScale = isCenter ? 1.06 : 0.90;
+                depthDy = isCenter ? -16 : 24;
+            }
+            return {
+                x: place.x,
+                scale: depthScale,
+                y: groundLine - STAND_GROUND_Y * depthScale + (place.y - ENEMY_STAGE_Y + depthDy) * k,
+            };
+        });
         this.enemyStage = enemyStage;
         init.enemies.forEach((spec, i) => {
             const place = enemyStage[i];
@@ -277,12 +300,13 @@ export class BattleView extends UIBase {
             }
         });
 
-        // 底部合并状态栏：上排六人紧凑头像（姓名/血量/能量/重伤/选中态），
+        // 底部合并状态栏：上排 5~6 席连续旧铜细框武将肖像（放大头像、清晰血能条与姓名），
         // 下排是选中武将的自动手动与手动技。
-        // 原来头像条、提示行、技能区各占一条，战场画面被挤到中间（真机「太浮夸」）。
-        const barH = 192;
-        const bar = roundRect(this.root, 720, barH, Radius.card, new Color(25, 28, 34, 249), 0, this.bottomBarY, 'ally-bar');
-        const slotW = 116;
+        const barH = 204;
+        const bar = roundRect(this.root, 728, barH, Radius.card, new Color(18, 21, 27, 245), 0, this.bottomBarY, 'ally-bar');
+        outline(bar, 728, barH, Palette.goldDim, 2);
+        const slotW = init.allies.length >= 6 ? 116 : 132;
+        const cardW = slotW - 10;
         const config = this.sessionFacade!.config;
         const classOrder = (uid: string): number => {
             const heroId = this.sessionFacade!.state.heroes[uid]?.heroId;
@@ -295,45 +319,58 @@ export class BattleView extends UIBase {
             const x = -((init.allies.length - 1) * slotW) / 2 + i * slotW;
             const detail = this.sessionFacade?.getHeroDetail(ally.uid);
             const artId = detail ? configArtId(this.sessionFacade!.config, detail.heroId) : undefined;
-            const slot = roundRect(bar, slotW - 10, 100, Radius.avatar, Palette.panelLight, x, 52, `avatar:${ally.uid}`);
+            const slot = roundRect(bar, cardW, 112, Radius.avatar, Palette.panel, x, 46, `avatar:${ally.uid}`);
+            outline(slot, cardW, 112, Palette.goldDim, 1);
+            const portW = cardW - 10;
+            const portH = 64;
             if (artId !== undefined && detail) void assetRepo.rolePortraitFrame(artId, detail.heroId).then((frame) => {
                 if (!slot.isValid || !frame) return;
-                // 肖像放大到 52：底栏首先要认人，剩下才是血条与状态字。
-                const crop = make('avatar-window', slot, 52, 52, -26, 14);
+                // 大幅放大居中肖像，一眼认出出战武将（对齐第四轮张角战底栏原型）。
+                const crop = make('avatar-window', slot, portW, portH, 0, 18);
                 crop.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
                 const size = frame.originalSize;
-                const k = 52 / Math.max(1, size.width);
-                const height = Math.max(52, size.height * k);
-                attachSprite(crop, frame, 52, height, 'avatar-icon', 0, (52 - height) / 2);
+                const k = Math.max(portW / Math.max(1, size.width), portH / Math.max(1, size.height));
+                const w = size.width * k;
+                const height = size.height * k;
+                attachSprite(crop, frame, w, height, 'avatar-icon', 0, (portH - height) * 0.25);
+                crop.setSiblingIndex(1);
             });
-            label(slot, ally.name, FontSize.S, Palette.text, 0, -22);
-            rect(slot, 84, 6, Palette.bg, 0, -34);
-            rect(slot, 84, 4, Palette.bg, 0, -43);
-            const hp = rect(slot, 84, 6, Palette.hp, 0, -34, 'ally-hp');
-            const energy = rect(slot, 84, 4, Palette.gold, 0, -43, 'ally-energy');
-            const status = label(slot, '', FontSize.XS, Palette.crit, 28, 8);
-            const autoLbl = label(slot, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 28, 30);
+            // 头像下沿半透暗带承接姓名与血能条
+            rect(slot, cardW - 4, 42, new Color(12, 14, 18, 225), 0, -33);
+            label(slot, ally.name, FontSize.S, Palette.text, 0, -21);
+            const barInnerW = cardW - 18;
+            rect(slot, barInnerW, 7, Palette.bg, 0, -37);
+            rect(slot, barInnerW, 5, Palette.bg, 0, -47);
+            const hp = rect(slot, barInnerW, 7, Palette.hp, 0, -37, 'ally-hp');
+            const energy = rect(slot, barInnerW, 5, Palette.gold, 0, -47, 'ally-energy');
+            // 自动/手动放左上极小角标，重伤放右上暗红「伤」角标，彻底不遮武将五官与姓名。
+            const autoPill = roundRect(slot, 44, 22, Radius.chip, new Color(14, 16, 20, 215), -cardW / 2 + 24, 42);
+            const autoLbl = label(autoPill, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 0, 0);
+            const statusPill = roundRect(slot, 28, 22, Radius.chip, new Color(132, 30, 24, 230), cardW / 2 - 18, 42);
+            const status = label(statusPill, '', FontSize.XS, Palette.text, 0, 0);
+            statusPill.active = false;
             this.autoLabels.set(ally.uid, autoLbl);
             this.allySlots.set(ally.uid, {
-                x, index: i, name: ally.name, maxHp: Math.max(1, ally.stats.hp),
+                x, index: i, name: ally.name, maxHp: Math.max(1, ally.stats.hp), barW: barInnerW,
                 hp, energy, status, lastHp: -1, lastEnergy: -1,
             });
-            const ring = outline(bar, slotW - 6, 104, Palette.gold, 3, x, 52, `ring:${ally.uid}`);
+            const ring = outline(bar, cardW + 4, 116, Palette.gold, 3, x, 46, `ring:${ally.uid}`);
             ring.active = false;
             this.slotRings.set(ally.uid, ring);
             // 选中箭头：从头像下沿指向技能行，「这套技能属于谁」不再靠猜。
-            const caret = make(`caret:${ally.uid}`, bar, 18, 14, x, -10);
+            const caret = make(`caret:${ally.uid}`, bar, 18, 14, x, -16);
             const cg = caret.addComponent(Graphics);
             cg.fillColor = Palette.gold;
             cg.moveTo(-9, 7); cg.lineTo(9, 7); cg.lineTo(0, -7); cg.close(); cg.fill();
             caret.active = false;
             this.slotCarets.set(ally.uid, caret);
-            // 打断技角标：头像上方亮起技能名，技能、目标与头像同时可点或可读。
+            // 打断技角标：头像正上方亮起发光打断按钮，与顶部 Boss 蓄力横幅呼应。
             const interruptSkill = ally.skills.find((s) => s.manual && hasInterrupt(s));
             if (interruptSkill) {
-                const badge = roundRect(bar, slotW - 6, 28, Radius.chip, Palette.panel,
-                    x, 52 + 50 + 16, 'interrupt-badge');
-                const badgeText = label(badge, interruptSkill.name, 17, Palette.dim, 0, 0);
+                const badge = roundRect(bar, Math.max(122, cardW + 6), 34, Radius.button, Palette.vermilion,
+                    x, 46 + 56 + 22, 'interrupt-badge');
+                outline(badge, Math.max(122, cardW + 6), 34, Palette.gold, 2);
+                const badgeText = label(badge, interruptSkill.name, 17, Palette.gold, 0, 0);
                 badge.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                     e.propagationStopped = true;
                     this.selectAlly(ally.uid);
@@ -357,14 +394,8 @@ export class BattleView extends UIBase {
             this.toggleAuto(this.selectedUid);
         }, Palette.panelLight, 20);
         this.autoButton = autoBtn;
-        // 选目标提示挪到顶栏下方：原先与打断角标、伤害飘字共用一条 y，三样都看不清。
-        this.targetHint = label(this.root, '', 19, Palette.gold, 0, topY - 100);
-        // 集火提示改成有底的胶囊，目标名与暂停原因分色；固定宽度不再被左边界裁掉。
-        const focusBox = roundRect(this.root, 480, 48, Radius.chip,
-            new Color(20, 23, 28, 225), -80, topY - 52, 'focus-chip');
-        label(focusBox, '◎', 22, Palette.gold, -198, 0);
-        this.focusLabel = labelLeft(focusBox, '集火：自动目标', 140, 19, Palette.gold, -172, 0);
-        this.focusReason = labelLeft(focusBox, '', 180, FontSize.XS, Palette.dim, -24, 0);
+        // 选目标提示挪到顶栏下方，集火大血条已整合进顶栏正中。
+        this.targetHint = label(this.root, '', 19, Palette.gold, 0, topY - 58);
         this.rebuildSkillButtons(init);
         this.refreshAllAutoLabels();
         this.highlightSelected();
@@ -564,8 +595,12 @@ export class BattleView extends UIBase {
             this.pausePanel = null;
             return;
         }
-        const panel = rect(this.root, 720, 640, Palette.panel, 0, 20, 'pause-panel');
-        this.pausePanel = panel;
+        const mask = rect(this.root, 750, 1668, new Color(4, 6, 10, 195), 0, 0, 'pause-panel-mask');
+        mask.addComponent(BlockInputEvents);
+        this.pausePanel = mask;
+        const panel = rect(mask, 700, 620, Palette.panel, 0, 20, 'pause-panel');
+        this.skin.onto(panel, 'panel-dialog');
+        panel.addComponent(BlockInputEvents);
         const squadId = this.sessionFacade?.state.activeSquadId ?? '';
         const squad = this.sessionFacade?.state.squads.find((s) => s.id === squadId);
         const heroUid = this.selectedUid || (squad?.slots.find((uid): uid is string => !!uid) ?? '');
@@ -594,7 +629,7 @@ export class BattleView extends UIBase {
         label(panel, '同步编队写入当前方案，下一场生效；仅本场不写存档。',
             18, Palette.dim, 0, -120);
         const close = button(panel, '关闭面板', 260, 52, 0, -180, () => {
-            panel.destroy();
+            this.pausePanel?.destroy();
             this.pausePanel = null;
         }, Palette.panelLight, 22);
         this.skin.onto(close, 'btn-normal');
@@ -809,7 +844,7 @@ export class BattleView extends UIBase {
             this.chargeOutcome = '';
         }
         const ratio = Math.max(0, Math.min(1, charge.remainingTicks / this.chargeDuration));
-        fillRect(this.chargeBar, Palette.accent, 480 * ratio);
+        fillRect(this.chargeBar, Palette.crit, 516 * ratio);
         const canInterrupt = this.skillButtons.some((b) => hasInterrupt(b.skill));
         this.chargeLabel.string = `${this.unitBoxes.get(charging.uid)?.unitName ?? '敌将'} ${charge.skillName} · ${Math.ceil(charge.remainingTicks / 30)} 秒 · ${canInterrupt ? '可打断' : '无可打断技能'}`;
         this.chargeLabel.color = canInterrupt ? Palette.gold : Palette.hpEnemy;
@@ -864,19 +899,35 @@ export class BattleView extends UIBase {
             const health = Math.max(0, Math.min(1, unit.hp / slot.maxHp));
             const energy = Math.max(0, Math.min(1, unit.energy / 1000));
             if (slot.lastHp !== health) {
-                fillRect(slot.hp, health <= 0.25 ? Palette.crit : Palette.hp, 84 * health);
+                fillRect(slot.hp, health <= 0.25 ? Palette.crit : Palette.hp, slot.barW * health);
                 slot.lastHp = health;
             }
             if (slot.lastEnergy !== energy) {
-                fillRect(slot.energy, Palette.gold, 84 * energy);
+                fillRect(slot.energy, Palette.gold, slot.barW * energy);
                 slot.lastEnergy = energy;
             }
-            const status = unit.downed ? '重伤' : !unit.alive ? '倒地' : '';
+            const status = unit.downed ? '伤' : !unit.alive ? '倒' : '';
             if (slot.status.string !== status) slot.status.string = status;
+            if (slot.status.node.parent) slot.status.node.parent.active = status.length > 0;
         }
+        // 顶中集火大血条实时同步当前集火目标（若未手选则自动取血量最高的存活敌人）。
+        const focusTarget = (view.focusUid ? view.units.find((u) => u.uid === view.focusUid && u.alive && this.unitBoxes.has(u.uid)) : null)
+            ?? view.units.filter((u) => this.unitBoxes.has(u.uid) && u.alive).sort((a, b) => b.hp - a.hp)[0]
+            ?? null;
         if (this.focusLabel) {
-            const box = view.focusUid ? this.unitBoxes.get(view.focusUid) : null;
-            this.focusLabel.string = box ? `集火：${box.unitName}` : '集火：自动目标';
+            const box = focusTarget ? this.unitBoxes.get(focusTarget.uid) : null;
+            this.focusLabel.string = box ? `◎ ${box.unitName}` : '战场清剿中';
+        }
+        if (this.focusHpBar && this.focusHpText) {
+            if (focusTarget) {
+                const maxHp = Math.max(1, this.initData?.enemies.find((e) => e.uid === focusTarget.uid)?.stats.hp ?? focusTarget.hp);
+                const ratio = Math.max(0, Math.min(1, focusTarget.hp / maxHp));
+                fillRect(this.focusHpBar, Palette.hpEnemy, 320 * ratio);
+                this.focusHpText.string = `${focusTarget.hp} / ${maxHp}`;
+            } else {
+                fillRect(this.focusHpBar, Palette.hpEnemy, 0);
+                this.focusHpText.string = '0 / 0';
+            }
         }
         if (this.focusReason) {
             this.focusReason.string = this.pauseReason();
@@ -955,6 +1006,11 @@ export class BattleView extends UIBase {
         const box = this.unitBoxes.get(unitUid);
         const slot = this.allySlots.get(unitUid);
         if (!box && !slot) return;
+        // 局部打击/治疗动效（不产生整屏位移，减少动态效果开关开启时自动跳过）。
+        if (!this.sessionFacade?.state.settings.reduceMotion) {
+            if (box && color === FLOAT_ENEMY_DAMAGE) this.spawnSlashFx(box.x, box.y + 18);
+            else if (slot && color === FLOAT_HEAL) this.spawnHealFx(slot.x, this.bottomBarY + 52);
+        }
         // 我方两路交错：相邻头像间距 116，飘字宽 104，再错一层高度就不糊成一排。
         const lane = slot ? (slot.index % 2) * 26 : 0;
         const floatW = box ? 120 : 104;
@@ -984,6 +1040,78 @@ export class BattleView extends UIBase {
                 this.activeFloats -= 1;
                 node.destroy();
             })
+            .start();
+    }
+
+    /** 命中斩击弧光 + 火星：纯 Graphics 零贴图，仅作用于受击敌人位置，不震屏。 */
+    private spawnSlashFx(x: number, y: number): void {
+        if (!this.root || !this.root.isValid) return;
+        const fx = make('fx-slash', this.root, 150, 150, x, y);
+        const g = fx.addComponent(Graphics);
+        const flip = (Math.floor(Date.now() / 120) % 2 === 0) ? 1 : -1;
+        // 外层暖金弧光
+        g.lineWidth = 7;
+        g.strokeColor = new Color(245, 202, 108, 220);
+        g.moveTo(-54 * flip, -38);
+        g.quadraticCurveTo(6 * flip, 12, 58 * flip, 44);
+        g.stroke();
+        // 内层象牙白刃心
+        g.lineWidth = 3;
+        g.strokeColor = new Color(255, 248, 224, 245);
+        g.moveTo(-46 * flip, -32);
+        g.quadraticCurveTo(4 * flip, 10, 50 * flip, 38);
+        g.stroke();
+        // 受击火星短射线
+        g.lineWidth = 2.5;
+        g.strokeColor = new Color(255, 218, 128, 225);
+        const sparks: Array<[number, number, number, number]> = [
+            [-14, 18, -32, 34],
+            [18, -12, 38, -26],
+            [8, 22, 16, 42],
+            [-22, -10, -40, -18],
+        ];
+        for (const [x1, y1, x2, y2] of sparks) {
+            g.moveTo(x1 * flip, y1);
+            g.lineTo(x2 * flip, y2);
+        }
+        g.stroke();
+
+        fx.setScale(0.72, 0.72, 1);
+        const op = fx.addComponent(UIOpacity);
+        op.opacity = 240;
+        tween(fx).to(0.22, { scale: new Vec3(1.16, 1.16, 1) }).start();
+        tween(op)
+            .delay(0.06)
+            .to(0.18, { opacity: 0 })
+            .call(() => { if (fx.isValid) fx.destroy(); })
+            .start();
+    }
+
+    /** 治疗翠绿光柱 + 升腾环纹：贴在受治疗武将头像槽上方，0.45s 柔和淡出。 */
+    private spawnHealFx(x: number, y: number): void {
+        if (!this.root || !this.root.isValid) return;
+        const fx = make('fx-heal', this.root, 96, 110, x, y);
+        const g = fx.addComponent(Graphics);
+        g.fillColor = new Color(110, 230, 145, 58);
+        g.roundRect(-24, -36, 48, 72, 12);
+        g.fill();
+        g.lineWidth = 2.5;
+        g.strokeColor = new Color(152, 248, 178, 215);
+        g.circle(0, -4, 22);
+        g.stroke();
+        g.lineWidth = 3;
+        g.strokeColor = new Color(210, 255, 220, 235);
+        g.moveTo(-8, -4); g.lineTo(8, -4);
+        g.moveTo(0, -12); g.lineTo(0, 4);
+        g.stroke();
+
+        const op = fx.addComponent(UIOpacity);
+        op.opacity = 225;
+        tween(fx).by(0.45, { position: new Vec3(0, 26, 0) }).start();
+        tween(op)
+            .delay(0.14)
+            .to(0.31, { opacity: 0 })
+            .call(() => { if (fx.isValid) fx.destroy(); })
             .start();
     }
 
@@ -1169,6 +1297,8 @@ export class BattleView extends UIBase {
         this.chargeBar = null;
         this.targetHint = null;
         this.focusReason = null;
+        this.focusHpBar = null;
+        this.focusHpText = null;
         this.skillOwnerLabel = null;
         this.speedLabel = null;
         this.pauseLabel = null;
@@ -1235,28 +1365,35 @@ class UnitBox {
         if (place.scale !== 1) {
             this.node.setScale(place.scale, place.scale, 1);
         }
-        // 卡底压到很淡 + 脚下椭圆阴影：敌人要像站在雪地里，而不是浮在一张深色卡片上
-        // （第四轮原稿：敌人、矛尖、脚边雪尘与远处营栅画在同一纵深里）。
-        this.card = roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 110));
-        // 脚下阴影默认藏着：只有换成全身立绘才有「站在地上」这回事。
-        this.ground = make('ground-shadow', this.node, 168, 34, 0, STAND_GROUND_Y);
+        // 无卡片底，敌人直接站进雪地场景：椭圆脚底阴影 + 透视椭圆集火光环。
+        this.card = roundRect(this.node, 186, 176, Radius.card, new Color(20, 23, 28, 72));
+        this.ground = make('ground-shadow', this.node, 180, 42, 0, STAND_GROUND_Y);
         const gg = this.ground.addComponent(Graphics);
-        gg.fillColor = new Color(8, 10, 14, 130);
-        gg.ellipse(0, 0, 78, 15);
+        gg.fillColor = new Color(8, 10, 14, 145);
+        gg.ellipse(0, 0, 82, 16);
         gg.fill();
-        this.ground.active = false;
-        this.portrait = make('portrait-window', this.node, 168, 124, 0, 26);
-        this.portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-        // 不铺浅色底板：人物要直接落在雪地上，铺了就成了「卡片里的一张图」。
-        // 名字与血条挂在一块铭牌上：有卡片时贴在卡下沿，换全身立绘时整块挪到脚下。
-        this.plate = make('unit-plate', this.node, 186, 80, 0, PLATE_Y);
-        this.nameLabel = label(this.plate, name, FontSize.S, Palette.gold, 0, 32);
-        rect(this.plate, 150, 8, Palette.bg, 0, 11);
-        rect(this.plate, 150, 4, Palette.bg, 0, 1);
-        this.hpBar = rect(this.plate, 150, 8, Palette.hpEnemy, 0, 11);
-        this.energyBar = rect(this.plate, 150, 4, Palette.gold, 0, 1);
-        this.hpLabel = label(this.plate, `${maxHp}`, FontSize.XS, Palette.text, 0, -14);
-        this.focusRing = outline(this.node, 186, 176, Palette.gold, 3);
+        this.ground.active = true;
+        this.portrait = make('portrait-window', this.node, 196, 196, 0, 20);
+        // 铭牌紧贴脚底阴影下方，保持敌人上半身和兵器完整融入背景；底框包住血量数字与重伤状态。
+        this.plate = make('unit-plate', this.node, 186, 80, 0, PLATE_Y - 50);
+        roundRect(this.plate, 174, 76, Radius.chip, new Color(14, 16, 20, 196), 0, 0);
+        this.nameLabel = label(this.plate, name, FontSize.S, Palette.gold, 0, 22);
+        rect(this.plate, 146, 8, Palette.bg, 0, 3);
+        rect(this.plate, 146, 4, Palette.bg, 0, -7);
+        this.hpBar = rect(this.plate, 146, 8, Palette.hpEnemy, 0, 3);
+        this.energyBar = rect(this.plate, 146, 4, Palette.gold, 0, -7);
+        this.hpLabel = label(this.plate, `${maxHp}`, FontSize.XS, Palette.text, 0, -24);
+        // 透视椭圆集火光环（落在脚底地面线，告别丑陋方框）。
+        this.focusRing = make('focus-ring', this.node, 196, 52, 0, STAND_GROUND_Y);
+        const fg = this.focusRing.addComponent(Graphics);
+        fg.lineWidth = 3;
+        fg.strokeColor = Palette.gold;
+        fg.ellipse(0, 0, 88, 20);
+        fg.stroke();
+        fg.lineWidth = 1.5;
+        fg.strokeColor = new Color(238, 140, 88, 190);
+        fg.ellipse(0, 0, 74, 15);
+        fg.stroke();
         this.focusRing.active = false;
     }
 
@@ -1284,15 +1421,11 @@ class UnitBox {
                     0, STAND_GROUND_Y + h / 2);
                 this.artNode.setSiblingIndex(1);
                 this.baseScale = 1;
-                // 立绘接管：卡片与小图窗退场，铭牌挪到脚下，影子亮出来。
+                // 立绘接管：卡片退场，保留脚底阴影与透视椭圆集火环。
                 this.card.active = false;
                 this.portrait.active = false;
                 this.ground.active = true;
-                this.plate.setPosition(0, PLATE_Y - 62);
-                // 集火金框跟着铭牌走：框人物会像给腿套了个框，框脚下名牌才是「选中了他」。
-                this.focusRing.destroy();
-                this.focusRing = outline(this.plate, 170, 62, Palette.gold, 3);
-                this.focusRing.active = false;
+                this.plate.setPosition(0, PLATE_Y - 56);
                 this.standHeight = h;
                 this.onStand?.();
                 return;
@@ -1310,30 +1443,39 @@ class UnitBox {
                 const n = new Node('art-spine');
                 n.layer = this.node.layer;
                 n.addComponent(UITransform).setContentSize(96, 96);
-                // 骨架按原始像素渲染，contentSize 无效；固定缩放让立绘落在 180×118 的卡内。
-                n.setScale(0.28, 0.28, 1);
-                n.setPosition(0, -66, 0);
-                this.baseScale = 0.28;
+                // 去掉小方窗裁切，让 Spine 敌兵直接立于地面线之上（脚底与阴影对齐）。
+                n.setScale(0.38, 0.38, 1);
+                n.setPosition(0, STAND_GROUND_Y, 0);
+                this.baseScale = 0.38;
                 const sk = n.addComponent(sp.Skeleton);
-                // Spine 分包的 PNG 保存的是普通 alpha，透明像素的 RGB 仍可为白色。
-                // 配合普通 alpha 混合，透明像素才不会被默认的预乘模式画出白块。
                 sk.premultipliedAlpha = false;
                 sk.skeletonData = data;
                 sk.setSkin('default');
                 sk.setAnimation(0, SPINE_ACTIONS[0], true);
-                this.portrait.addChild(n);
+                this.node.addChild(n);
+                n.setSiblingIndex(2);
+                this.card.active = false;
+                this.portrait.active = false;
+                this.ground.active = true;
                 this.skeleton = sk;
                 this.artNode = n;
+                this.standHeight = 200;
+                this.onStand?.();
                 return;
             }
             void assets.roleBattleFrame(artId).then((frame) => {
                 if (!this.node.isValid || !frame) return;
                 const size = frame.originalSize;
-                const scale = Math.min(154 / Math.max(1, size.width), 150 / Math.max(1, size.height));
+                const scale = Math.min(200 / Math.max(1, size.width), 220 / Math.max(1, size.height));
                 const height = size.height * scale;
-                this.artNode = attachSprite(this.portrait, frame, size.width * scale, height, 'art-portrait',
-                    0, Math.min(0, (99 - height) / 2));
-                this.artNode.setSiblingIndex(1);
+                this.artNode = attachSprite(this.node, frame, size.width * scale, height, 'art-portrait',
+                    0, STAND_GROUND_Y + height / 2);
+                this.artNode.setSiblingIndex(2);
+                this.card.active = false;
+                this.portrait.active = false;
+                this.ground.active = true;
+                this.standHeight = height;
+                this.onStand?.();
             });
         });
     }
@@ -1343,11 +1485,11 @@ class UnitBox {
         const ratio = Math.max(0, Math.min(1, unit.hp / this.maxHp));
         const energy = Math.max(0, Math.min(1, unit.energy / 1000));
         if (ratio !== this.hpRatio) {
-            fillRect(this.hpBar, Palette.hpEnemy, 150 * ratio);
+            fillRect(this.hpBar, Palette.hpEnemy, 146 * ratio);
             this.hpRatio = ratio;
         }
         if (energy !== this.energyRatio) {
-            fillRect(this.energyBar, Palette.gold, 150 * energy);
+            fillRect(this.energyBar, Palette.gold, 146 * energy);
             this.energyRatio = energy;
         }
         if (eventType && eventType !== this.lastEvent) {
@@ -1361,20 +1503,25 @@ class UnitBox {
             this.lastEvent = '';
             this.play('idle');
         }
-        if (unit.downed) {
-            this.hpLabel.string = '重伤·无法行动';
-            this.hpLabel.color = Palette.accent;
-            this.nameLabel.color = Palette.accent;
-            if (this.artNode) this.artNode.setScale(this.baseScale, this.baseScale * 0.65, 1);
-        } else if (unit.alive) {
+        if (unit.downed || !unit.alive) {
+            this.hpLabel.string = unit.downed ? '重伤·无法行动' : '阵亡';
+            this.hpLabel.color = unit.downed ? Palette.accent : Palette.dead;
+            this.nameLabel.color = unit.downed ? Palette.accent : Palette.dead;
+            // 保持原比例淡灰半透，不再把倒地敌人压扁成矮胖子。
+            if (this.artNode) {
+                this.artNode.setScale(this.baseScale, this.baseScale, 1);
+                const op = this.artNode.getComponent(UIOpacity) ?? this.artNode.addComponent(UIOpacity);
+                op.opacity = 96;
+            }
+        } else {
             this.hpLabel.string = `${unit.hp}/${this.maxHp}`;
             this.hpLabel.color = Palette.dim;
             this.nameLabel.color = Palette.gold;
-            if (this.artNode) this.artNode.setScale(this.baseScale, this.baseScale, 1);
-        } else {
-            this.hpLabel.string = '阵亡';
-            this.hpLabel.color = Palette.dead;
-            this.nameLabel.color = Palette.dead;
+            if (this.artNode) {
+                this.artNode.setScale(this.baseScale, this.baseScale, 1);
+                const op = this.artNode.getComponent(UIOpacity);
+                if (op) op.opacity = 255;
+            }
         }
     }
 

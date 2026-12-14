@@ -22,7 +22,7 @@ export class ManorView extends SgPage {
     private notice = '';
 
     protected renderContent(): void {
-        const content = this.beginRender('庄园');
+        const content = this.beginRender('庄园', 'bg-manor-interior');
         const { session } = this.params;
         const view = session.getManorView();
         let y = PAGE_TOP;
@@ -37,7 +37,8 @@ export class ManorView extends SgPage {
             },
         });
         y -= 126;
-        rect(content, 690, 92, Palette.panelLight, 0, y);
+        const summary = rect(content, 690, 92, Palette.panelLight, 0, y);
+        this.skinNode(summary, 'panel-main');
         labelLeft(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 420, 30,
             Palette.gold, -300, y + 22);
         labelLeft(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 560, 20,
@@ -50,7 +51,8 @@ export class ManorView extends SgPage {
         }
 
         for (const line of view.lines) {
-            rect(content, 690, 104, Palette.panel, 0, y);
+            const card = rect(content, 690, 104, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             // 产线名左对齐并给固定宽度：原来居中标签，长名字从左侧被切掉。
             labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHour}/小时`, 460, 22,
                 line.guarantee ? Palette.heal : Palette.text, -320, y + 26);
@@ -68,7 +70,7 @@ export class ManorView extends SgPage {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = (next[line.key] ?? 0) + 1;
                     const r = session.assignManorWorkers(next);
-                    this.notice = r.ok ? `已调整分配，结算所得 ${JSON.stringify(r.value.gained)}` : `调整失败：${r.message}`;
+                    this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
                 }, Palette.panelLight, 24);
                 this.skinNode(minus, 'btn-normal');

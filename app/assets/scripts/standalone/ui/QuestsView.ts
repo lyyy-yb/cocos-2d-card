@@ -12,7 +12,7 @@ export class QuestsView extends SgPage {
     private notice = '';
 
     protected renderContent(): void {
-        const content = this.beginRender('任务与图鉴');
+        const content = this.beginRender('任务与图鉴', 'bg-quests-desk');
         const quest = button(content, '任务', 200, 50, -110, PAGE_TOP + 10, () => {
             this.group = 'quest'; this.render();
         }, this.group === 'quest' ? Palette.accent : Palette.panelLight, 22);
@@ -40,7 +40,8 @@ export class QuestsView extends SgPage {
         labelLeft(parent, `当前主目标：${goals.find((g) => !g.done)?.name ?? '全部完成，继续探索与养成'}`, 640, 24, Palette.gold, -320, y0);
         let y = y0 - 56;
         for (const goal of goals) {
-            rect(parent, 690, 92, Palette.panel, 0, y);
+            const card = rect(parent, 690, 92, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             const completed = state.quests.completed.includes(goal.id);
             const claimed = state.quests.claimed.includes(goal.id);
             labelLeft(parent, `${goal.name}`, 500, 22, completed ? Palette.heal : Palette.text, -320, y + 22);
@@ -93,7 +94,8 @@ export class QuestsView extends SgPage {
         for (const entry of entries) {
             const key = `${this.category}:${entry.id}`;
             const found = session.state.collection.discovered.includes(key);
-            rect(parent, 690, 62, Palette.panel, 0, y);
+            const card = rect(parent, 690, 62, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             labelLeft(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`, 640, 20, found ? Palette.heal : Palette.dim, -320, y);
             y -= 70;
         }

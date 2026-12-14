@@ -225,6 +225,23 @@ export function heroCard(
     return row;
 }
 
+/** 装备槽位/专武名对应的写实图标资源键（落在 ui/atlas/equip-*.jpg）。 */
+export function equipmentIconName(slot: string, itemName?: string): string {
+    if (itemName && itemName.includes('青龙偃月')) return 'equip-guanyu-blade';
+    const map: Record<string, string> = {
+        weapon: 'equip-weapon',
+        armor: 'equip-armor',
+        helmet: 'equip-helm',
+        helm: 'equip-helm',
+        leggings: 'equip-gauntlet',
+        gauntlet: 'equip-gauntlet',
+        boots: 'equip-boots',
+        trinket: 'equip-trinket',
+        mount: 'equip-mount',
+    };
+    return map[slot] ?? 'equip-weapon';
+}
+
 /**
  * 装备卡：名称、品质、槽位、强化等级、两条词条、套装进度与占用状态。
  */
@@ -239,8 +256,12 @@ export function equipmentCard(
     const row = rect(parent, w, 116, Palette.panel, x, y, `equip:${model.itemUid}`);
     opts.skin?.(row, 'panel-main');
     outline(parent, w + 4, 120, equipmentQualityColor(model.quality), 3, x, y, `quality:${model.quality}`);
+    const iconBox = roundRect(parent, 82, 82, Radius.avatar, Palette.ink, x - w / 2 + 54, y, `equip-icon:${model.itemUid}`);
+    outline(iconBox, 82, 82, equipmentQualityColor(model.quality), 2);
+    opts.skin?.(iconBox, equipmentIconName(model.slot, model.name));
+    const textX = x - w / 2 + 108;
     const title = `${model.name}${model.enhanceLevel > 0 ? ` +${model.enhanceLevel}` : ''}`;
-    labelLeft(parent, title, w - 60, 28, equipmentQualityColor(model.quality), x - w / 2 + 16, y + 34);
+    labelLeft(parent, title, w - 160, 28, equipmentQualityColor(model.quality), textX, y + 34);
     const flags: string[] = [model.qualityName, model.slotName];
     if (model.locked) {
         flags.push('已锁定');
@@ -248,7 +269,7 @@ export function equipmentCard(
     if (model.wearer) {
         flags.push(`佩戴中·${model.wearer}`);
     }
-    labelLeft(parent, flags.join(' · '), w - 60, 19, Palette.dim, x - w / 2 + 16, y + 6);
+    labelLeft(parent, flags.join(' · '), w - 160, 19, Palette.dim, textX, y + 6);
     if (model.affixes.length > 0) {
         affixRow(parent, model.affixes[0], { x, y: y - 22, width: w, skin: opts.skin });
     }

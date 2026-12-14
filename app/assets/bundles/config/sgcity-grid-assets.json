@@ -4,7 +4,7 @@
   "source": "local-h3-image",
   "assets": {
     "sgcity-grid-battle": {
-      "file": "grid/sgcity-grid-battle.webp",
+      "file": "grid/sgcity-grid-battle.png",
       "width": 96,
       "height": 96,
       "bytes": 2960,
@@ -14,7 +14,7 @@
       "sourceSha256": "9d40b5f16d2931ab0a24965ab7c9844e3af73f55d171ea0cca55b5ff67f1f7a6"
     },
     "sgcity-grid-elite": {
-      "file": "grid/sgcity-grid-elite.webp",
+      "file": "grid/sgcity-grid-elite.png",
       "width": 96,
       "height": 96,
       "bytes": 2522,
@@ -24,7 +24,7 @@
       "sourceSha256": "e9d18827a41aa4477bf88645673ec9778b84b3799625f3613ddbabaf8e9849b8"
     },
     "sgcity-grid-event": {
-      "file": "grid/sgcity-grid-event.webp",
+      "file": "grid/sgcity-grid-event.png",
       "width": 96,
       "height": 96,
       "bytes": 2308,
@@ -34,7 +34,7 @@
       "sourceSha256": "ef110ed8c31c59ce96843d246140cd76ebc29e99f0bb065a6137e521ae1491c2"
     },
     "sgcity-grid-chest": {
-      "file": "grid/sgcity-grid-chest.webp",
+      "file": "grid/sgcity-grid-chest.png",
       "width": 96,
       "height": 96,
       "bytes": 3014,
@@ -44,7 +44,7 @@
       "sourceSha256": "c98d3a312ccf0e16605b2efffd0ae2a933c8eed7aaca421c0e77ecba09398e52"
     },
     "sgcity-grid-mine": {
-      "file": "grid/sgcity-grid-mine.webp",
+      "file": "grid/sgcity-grid-mine.png",
       "width": 96,
       "height": 96,
       "bytes": 2434,
@@ -54,7 +54,7 @@
       "sourceSha256": "dc62a61d1bfbd6f89972b66ce8237eaed55de2945ec04ab223196cd25daed5f7"
     },
     "sgcity-grid-herb": {
-      "file": "grid/sgcity-grid-herb.webp",
+      "file": "grid/sgcity-grid-herb.png",
       "width": 96,
       "height": 96,
       "bytes": 2346,
@@ -64,7 +64,7 @@
       "sourceSha256": "4f06a31e8a5e16512f57870cee8263bfc6df8ae80bb7666e8f1f98c462ba3d1c"
     },
     "sgcity-grid-forage": {
-      "file": "grid/sgcity-grid-forage.webp",
+      "file": "grid/sgcity-grid-forage.png",
       "width": 96,
       "height": 96,
       "bytes": 2214,
@@ -74,7 +74,7 @@
       "sourceSha256": "c0b7bb407c4408c4d26e12959d3bca1d591dbccc71636dbbb744de627de21fd5"
     },
     "sgcity-grid-boss": {
-      "file": "grid/sgcity-grid-boss.webp",
+      "file": "grid/sgcity-grid-boss.png",
       "width": 128,
       "height": 128,
       "bytes": 5836,
@@ -84,7 +84,7 @@
       "sourceSha256": "5b69712f7a679ae6a1dc946f75740303e2e0efb66da2e85b4e053f6f2f367ab3"
     },
     "sgcity-grid-entry": {
-      "file": "grid/sgcity-grid-entry.webp",
+      "file": "grid/sgcity-grid-entry.png",
       "width": 96,
       "height": 96,
       "bytes": 3008,
@@ -94,7 +94,7 @@
       "sourceSha256": "4a690658e5faf9aebde4439c73e8ff866075e290305e0a5f457209f069a9a484"
     },
     "sgcity-fog": {
-      "file": "grid/sgcity-fog.webp",
+      "file": "grid/sgcity-fog.png",
       "width": 64,
       "height": 64,
       "bytes": 3354,
@@ -104,7 +104,7 @@
       "sourceSha256": "98c0d35a5ef3f3863e35ae1fa6b92fbb6877f3b67b1ee1ceca6db6bc50b62a7d"
     },
     "sgcity-item-torch": {
-      "file": "grid/sgcity-item-torch.webp",
+      "file": "grid/sgcity-item-torch.png",
       "width": 96,
       "height": 96,
       "bytes": 2160,
@@ -114,7 +114,7 @@
       "sourceSha256": "bc28be4218364b2dd34dec56e9416f049cd31c6ab65759437c57a3e99dddafc3"
     },
     "sgcity-item-scroll": {
-      "file": "grid/sgcity-item-scroll.webp",
+      "file": "grid/sgcity-item-scroll.png",
       "width": 96,
       "height": 96,
       "bytes": 2776,
@@ -124,7 +124,7 @@
       "sourceSha256": "63040da750321e70fce7f7506c2dc94ceb14dea9c3fb0c9dfb92951527725006"
     },
     "sgcity-item-tent": {
-      "file": "grid/sgcity-item-tent.webp",
+      "file": "grid/sgcity-item-tent.png",
       "width": 96,
       "height": 96,
       "bytes": 2284,

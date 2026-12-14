@@ -1,7 +1,7 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { emptyState, equipmentCard, equipmentQualityName, slotName } from './components';
+import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { emptyState, equipmentCard, equipmentIconName, equipmentQualityColor, equipmentQualityName, slotName } from './components';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 
 type Tab = 'resource' | 'equipment' | 'blueprint' | 'items';
@@ -11,7 +11,7 @@ export class WarehouseView extends SgPage {
     private tab: Tab = 'resource';
 
     protected renderContent(): void {
-        const content = this.beginRender('仓库');
+        const content = this.beginRender('仓库', 'bg-warehouse-interior');
         const tabs: Array<[Tab, string]> = [['resource', '资源'], ['equipment', '装备'], ['blueprint', '蓝图'], ['items', '道具']];
         // 四个页签居中排：原来从 -330 起排，第一个页签左缘到 -408，超出 750 设计宽 33 像素（左侧被切）。
         let x = -249;
@@ -23,10 +23,9 @@ export class WarehouseView extends SgPage {
             this.skinNode(btn, this.tab === key ? 'btn-primary' : 'btn-normal');
             x += 166;
         }
-        const y0 = PAGE_TOP - 60;
-        // 升级入口进建筑页（§4.1.2）。
+        // 升级条紧接页签下方，内容列表从升级条之下起排，避免银两/食物卡盖住升级条。
         buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'warehouse'), {
-            y: PAGE_TOP - 130,
+            y: PAGE_TOP - 78,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
                 const r = this.params.session.upgradeBuilding('warehouse');
@@ -34,6 +33,7 @@ export class WarehouseView extends SgPage {
                 this.render();
             },
         });
+        const y0 = PAGE_TOP - 166;
         if (this.tab === 'resource') this.renderResources(content, y0);
         else if (this.tab === 'equipment') this.renderEquipment(content, y0);
         else if (this.tab === 'blueprint') this.renderBlueprints(content, y0);
@@ -45,7 +45,8 @@ export class WarehouseView extends SgPage {
         labelLeft(parent, '城池库存容量（与探索携带负重是两套概念）', 600, 23, Palette.dim, -320, y);
         y -= 50;
         for (const row of this.params.session.getWarehouseView()) {
-            rect(parent, 690, 104, Palette.panel, 0, y);
+            const card = rect(parent, 690, 104, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             labelLeft(parent, `${row.name}  ${row.amount}/${row.capacity}${row.overflow ? ` · 保护性超仓 +${row.overflow}` : ''}`,
                 600, 23, row.overflow ? Palette.accent : Palette.gold, -320, y + 28);
             labelLeft(parent, `来源：${row.source}`, 600, 19, Palette.dim, -320, y);
@@ -97,15 +98,19 @@ export class WarehouseView extends SgPage {
             const unlocked = isTower
                 ? this.params.session.state.tower.maxCleared >= towerFloor
                 : !!this.params.session.state.maps[row.sourceMapId]?.firstCleared;
-            rect(parent, 690, 72, Palette.panel, 0, y);
-            label(parent, `${row.name} · ${unlocked ? '已解锁可打造' : '条件不足'}`, 22,
-                unlocked ? Palette.heal : Palette.dim, -320, y + 16);
+            const card = rect(parent, 690, 82, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
+            const iconBox = roundRect(parent, 62, 62, Radius.avatar, Palette.ink, -298, y, `wh-bp:${id}`);
+            outline(iconBox, 62, 62, equipmentQualityColor(row.quality), 2);
+            this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
+            labelLeft(parent, `${row.name} · ${unlocked ? '已解锁可打造' : '条件不足'}`, 520, 22,
+                unlocked ? Palette.heal : Palette.dim, -254, y + 16);
             const source = isTower
                 ? `试炼塔第 ${towerFloor} 层首通`
                 : this.params.config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId;
-            label(parent, `来源：${source}`,
-                19, Palette.dim, -320, y - 16);
-            y -= 82;
+            labelLeft(parent, `来源：${source}`,
+                520, 19, Palette.dim, -254, y - 16);
+            y -= 92;
         }
         if (this.params.session.state.knownBlueprintIds.length === 0) {
             emptyState(parent, '尚未发现装备蓝图：探索首通与试炼塔首通会掉落图纸残页。', { y });
@@ -122,7 +127,8 @@ export class WarehouseView extends SgPage {
         ];
         let y = y0;
         for (const line of lines) {
-            rect(parent, 690, 64, Palette.panel, 0, y);
+            const card = rect(parent, 690, 64, Palette.panel, 0, y);
+            this.skinNode(card, 'panel-main');
             labelLeft(parent, line, 600, 21, Palette.text, -320, y);
             y -= 72;
         }

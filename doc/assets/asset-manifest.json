@@ -28,1157 +28,1157 @@
   },
   "roles": {
     "4": {
-      "icon": "role/4/icon.webp",
+      "icon": "role/4/icon.jpg",
       "iconBytes": 1732,
       "iconSha256": "ec5cc088c87e883e24944ad4b4ce200ec087558119bd96d206b31b8b98f374cc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/4/icon.webp"
+      "iconLocal": "role/4/icon.jpg"
     },
     "5": {
-      "icon": "role/5/icon.webp",
+      "icon": "role/5/icon.jpg",
       "iconBytes": 766,
       "iconSha256": "7d66a578901911dca9d71e06cb9ac9990bdeaf6f4b0bc74a82653a76c37fd4e4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/5/icon.webp"
+      "iconLocal": "role/5/icon.jpg"
     },
     "6": {
-      "icon": "role/6/icon.webp",
+      "icon": "role/6/icon.jpg",
       "iconBytes": 1380,
       "iconSha256": "c36ef19ca99bf4364ed116c9d34342992112ac7b02ac752dc35a72751e4d6347",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/6/icon.webp"
+      "iconLocal": "role/6/icon.jpg"
     },
     "11": {
-      "icon": "role/11/icon.webp",
+      "icon": "role/11/icon.jpg",
       "iconBytes": 1430,
       "iconSha256": "c5c0041672d365d8acb0c0f93d3c38bb078a34df6411226052403d477b790288",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/11/icon.webp"
+      "iconLocal": "role/11/icon.jpg"
     },
     "15": {
-      "icon": "role/15/icon.webp",
+      "icon": "role/15/icon.jpg",
       "iconBytes": 2828,
       "iconSha256": "a8c318c4e4039706dddce9541be7fc29c3913ca47c419b19c6bef635428c50d7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/15/icon.webp"
+      "iconLocal": "role/15/icon.jpg"
     },
     "16": {
-      "icon": "role/16/icon.webp",
+      "icon": "role/16/icon.jpg",
       "iconBytes": 2472,
       "iconSha256": "44463942be69c4354c2489daed5072ea56a49e1f19ce1d3bc162a7fa61865d15",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/16/icon.webp"
+      "iconLocal": "role/16/icon.jpg"
     },
     "17": {
-      "icon": "role/17/icon.webp",
+      "icon": "role/17/icon.jpg",
       "iconBytes": 824,
       "iconSha256": "f11c885feb4356b7be8663881c85d7ac76f44eaf84032a4d725a0256e3f7dd26",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/17/icon.webp"
+      "iconLocal": "role/17/icon.jpg"
     },
     "18": {
-      "icon": "role/18/icon.webp",
+      "icon": "role/18/icon.jpg",
       "iconBytes": 2990,
       "iconSha256": "22c3284105c22155ec0ef5d0883dc205e58c94c2e87c411e65bb55016d10b58c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/18/icon.webp"
+      "iconLocal": "role/18/icon.jpg"
     },
     "21": {
-      "icon": "role/21/icon.webp",
+      "icon": "role/21/icon.jpg",
       "iconBytes": 2064,
       "iconSha256": "e7332286d84e5533be95df73b5f75875e897d786aff2d1311b15dcd91c83187e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/21/icon.webp"
+      "iconLocal": "role/21/icon.jpg"
     },
     "22": {
-      "icon": "role/22/icon.webp",
+      "icon": "role/22/icon.jpg",
       "iconBytes": 1282,
       "iconSha256": "50d554f1b0f42674c65d1ea0fe90ec0236d78549068bac645ed4689719bd23b6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/22/icon.webp"
+      "iconLocal": "role/22/icon.jpg"
     },
     "23": {
-      "icon": "role/23/icon.webp",
+      "icon": "role/23/icon.jpg",
       "iconBytes": 1886,
       "iconSha256": "82bcb835154860e998e31936300ef42e2c3a371b867d5ade2f9f2c72ddc00139",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/23/icon.webp"
+      "iconLocal": "role/23/icon.jpg"
     },
     "24": {
-      "icon": "role/24/icon.webp",
+      "icon": "role/24/icon.jpg",
       "iconBytes": 2846,
       "iconSha256": "dfe9e9a7d32d43b8640d82c80937c82cb3d4a31f7382ebb67f8b40d7db96a7a5",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/24/icon.webp"
+      "iconLocal": "role/24/icon.jpg"
     },
     "27": {
-      "icon": "role/27/icon.webp",
+      "icon": "role/27/icon.jpg",
       "iconBytes": 2898,
       "iconSha256": "e53643feb00f862ea7f9b8ea7a3184a757131188ef8f7d5e446bc6407c557616",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/27/icon.webp"
+      "iconLocal": "role/27/icon.jpg"
     },
     "28": {
-      "icon": "role/28/icon.webp",
+      "icon": "role/28/icon.jpg",
       "iconBytes": 2630,
       "iconSha256": "dd512b1140663df2c6066db3a2ba40e7e0e969df95a514d9c77a31160fad8d5f",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/28/icon.webp"
+      "iconLocal": "role/28/icon.jpg"
     },
     "29": {
-      "icon": "role/29/icon.webp",
+      "icon": "role/29/icon.jpg",
       "iconBytes": 2334,
       "iconSha256": "1ad9080a71a22d48608224ff0ca5e7fef8232c29571d8cbae494a54a8f4c7fe1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/29/icon.webp"
+      "iconLocal": "role/29/icon.jpg"
     },
     "30": {
-      "icon": "role/30/icon.webp",
+      "icon": "role/30/icon.jpg",
       "iconBytes": 2832,
       "iconSha256": "2ae754ad38131792fe3e4a240608fc50f15070f4b5538bb8d28850c0f4b20705",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/30/icon.webp"
+      "iconLocal": "role/30/icon.jpg"
     },
     "34": {
-      "icon": "role/34/icon.webp",
+      "icon": "role/34/icon.jpg",
       "iconBytes": 1954,
       "iconSha256": "7833e9ff69bf82aaf732d40f4bde6e23a4b7ce1a5e70c06f54c4306c34999cb0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/34/icon.webp"
+      "iconLocal": "role/34/icon.jpg"
     },
     "35": {
-      "icon": "role/35/icon.webp",
+      "icon": "role/35/icon.jpg",
       "iconBytes": 1822,
       "iconSha256": "5cd938400e33433980b77b19d608048d99c8977b80049fb6467aac01ebac1ab8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/35/icon.webp"
+      "iconLocal": "role/35/icon.jpg"
     },
     "36": {
-      "icon": "role/36/icon.webp",
+      "icon": "role/36/icon.jpg",
       "iconBytes": 2832,
       "iconSha256": "020e362fbabf5b9b5a4b062b0b8bcfdc42e315096321f9ba8083fa48a7040d57",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/36/icon.webp"
+      "iconLocal": "role/36/icon.jpg"
     },
     "41": {
-      "icon": "role/41/icon.webp",
+      "icon": "role/41/icon.jpg",
       "iconBytes": 2498,
       "iconSha256": "c8bb744ab7bac59fbdc2ec0cbb83b620c0ed59d85c8229f28137fe74f21b8780",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/41/icon.webp"
+      "iconLocal": "role/41/icon.jpg"
     },
     "42": {
-      "icon": "role/42/icon.webp",
+      "icon": "role/42/icon.jpg",
       "iconBytes": 2464,
       "iconSha256": "3222f765a70f7227bda26b80fbf9149046776f85465691a7039c99a5fbc7d333",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/42/icon.webp"
+      "iconLocal": "role/42/icon.jpg"
     },
     "44": {
-      "icon": "role/44/icon.webp",
+      "icon": "role/44/icon.jpg",
       "iconBytes": 1360,
       "iconSha256": "38e96782bd0a726cc57693d67dc7240703ebb4079db5090b84d59f713a5dca0d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/44/icon.webp"
+      "iconLocal": "role/44/icon.jpg"
     },
     "47": {
-      "icon": "role/47/icon.webp",
+      "icon": "role/47/icon.jpg",
       "iconBytes": 2748,
       "iconSha256": "f40d7ba20ac7a09fe140dad144e640685ec4a92680264638fa6d7a7c966809c3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/47/icon.webp"
+      "iconLocal": "role/47/icon.jpg"
     },
     "48": {
-      "icon": "role/48/icon.webp",
+      "icon": "role/48/icon.jpg",
       "iconBytes": 970,
       "iconSha256": "ad9f442a6fcda85d3213313b9f9cbb902da66965a6de0363cc3564f54c4446d6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/48/icon.webp"
+      "iconLocal": "role/48/icon.jpg"
     },
     "50": {
-      "icon": "role/50/icon.webp",
+      "icon": "role/50/icon.jpg",
       "iconBytes": 1814,
       "iconSha256": "0a4eeb52376bc728faf378bfc71ccb28a28b19b3d2d6a219a8cf8dd91474c96b",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/50/icon.webp"
+      "iconLocal": "role/50/icon.jpg"
     },
     "51": {
-      "icon": "role/51/icon.webp",
+      "icon": "role/51/icon.jpg",
       "iconBytes": 2268,
       "iconSha256": "7df9259b5b3a31aa7103db5ea27d5342fc5b1b930bbc7f6545501eebe42df8ee",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/51/icon.webp"
+      "iconLocal": "role/51/icon.jpg"
     },
     "52": {
-      "icon": "role/52/icon.webp",
+      "icon": "role/52/icon.jpg",
       "iconBytes": 2702,
       "iconSha256": "d3589358450461477b7f5b27d5a25f04bde2b8a4bf420ef0c2bf340241b6996a",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/52/icon.webp"
+      "iconLocal": "role/52/icon.jpg"
     },
     "53": {
-      "icon": "role/53/icon.webp",
+      "icon": "role/53/icon.jpg",
       "iconBytes": 1188,
       "iconSha256": "a67b0a1d760ee4b0698725d552c8d3f0368c6d8d520bf20193be35d9e03e89d7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/53/icon.webp"
+      "iconLocal": "role/53/icon.jpg"
     },
     "54": {
-      "icon": "role/54/icon.webp",
+      "icon": "role/54/icon.jpg",
       "iconBytes": 2526,
       "iconSha256": "3d21d3440f75a0646e962074fd811fbff4b236be569c326c76fd41a125c1bac3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/54/icon.webp"
+      "iconLocal": "role/54/icon.jpg"
     },
     "56": {
-      "icon": "role/56/icon.webp",
+      "icon": "role/56/icon.jpg",
       "iconBytes": 1978,
       "iconSha256": "7e3c64b22c052920d7a152ad68fdd5a38a748e8c1e1984201130d1fe1d22ec77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/56/icon.webp"
+      "iconLocal": "role/56/icon.jpg"
     },
     "57": {
-      "icon": "role/57/icon.webp",
+      "icon": "role/57/icon.jpg",
       "iconBytes": 862,
       "iconSha256": "246aa6c95635d193a6ac0fc0bf43f93d1d23337e495a3821f3fea49ffd58ef6c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/57/icon.webp"
+      "iconLocal": "role/57/icon.jpg"
     },
     "59": {
-      "icon": "role/59/icon.webp",
+      "icon": "role/59/icon.jpg",
       "iconBytes": 2858,
       "iconSha256": "8b2030ee5207315007f33b9eb18d9bc65fd1a57d01216f218367cd84b5f3dab1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/59/icon.webp"
+      "iconLocal": "role/59/icon.jpg"
     },
     "61": {
-      "icon": "role/61/icon.webp",
+      "icon": "role/61/icon.jpg",
       "iconBytes": 1556,
       "iconSha256": "77cab684c5b5d728f6cb664f02b0fea75106f81152fd21fbc26891ab76117147",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/61/icon.webp"
+      "iconLocal": "role/61/icon.jpg"
     },
     "62": {
-      "icon": "role/62/icon.webp",
+      "icon": "role/62/icon.jpg",
       "iconBytes": 1902,
       "iconSha256": "1a73c5081b7d46cca11a3bb1b6827bb851adf83c0b373a6d934371980b496a7d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/62/icon.webp"
+      "iconLocal": "role/62/icon.jpg"
     },
     "63": {
-      "icon": "role/63/icon.webp",
+      "icon": "role/63/icon.jpg",
       "iconBytes": 1824,
       "iconSha256": "0a15a43492fdc1dbabcbdd9258491b53040b856b6f6ae3457c13d32e88531000",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/63/icon.webp"
+      "iconLocal": "role/63/icon.jpg"
     },
     "64": {
-      "icon": "role/64/icon.webp",
+      "icon": "role/64/icon.jpg",
       "iconBytes": 1884,
       "iconSha256": "412c8d815de5a748a308f69090859dbe03e608ee755fe5345fe42af8d25835f7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/64/icon.webp"
+      "iconLocal": "role/64/icon.jpg"
     },
     "65": {
-      "icon": "role/65/icon.webp",
+      "icon": "role/65/icon.jpg",
       "iconBytes": 2652,
       "iconSha256": "ce10229d209c679ff112619d9e435dc7510f056a8e7033e2e524fe1759ddf36d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/65/icon.webp"
+      "iconLocal": "role/65/icon.jpg"
     },
     "66": {
-      "icon": "role/66/icon.webp",
+      "icon": "role/66/icon.jpg",
       "iconBytes": 1238,
       "iconSha256": "3282638d3dea476d578269a5eec9dc914a115fca14bba73338356b2df13903dc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/66/icon.webp"
+      "iconLocal": "role/66/icon.jpg"
     },
     "68": {
-      "icon": "role/68/icon.webp",
+      "icon": "role/68/icon.jpg",
       "iconBytes": 810,
       "iconSha256": "f044640089b6145d98b0cafef15d74e4e36806a8f780885f6ed855b3517ae7eb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/68/icon.webp"
+      "iconLocal": "role/68/icon.jpg"
     },
     "69": {
-      "icon": "role/69/icon.webp",
+      "icon": "role/69/icon.jpg",
       "iconBytes": 2654,
       "iconSha256": "0a6704735796d38cca8a80b6b7e845067821dca585af1262dac19822a51fe5a8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/69/icon.webp"
+      "iconLocal": "role/69/icon.jpg"
     },
     "70": {
-      "icon": "role/70/icon.webp",
+      "icon": "role/70/icon.jpg",
       "iconBytes": 2116,
       "iconSha256": "7bf73c03fba96411e4e8609ca7c84a4a976f2b3e0a41aa21d51fc3a20d530aff",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/70/icon.webp"
+      "iconLocal": "role/70/icon.jpg"
     },
     "71": {
-      "icon": "role/71/icon.webp",
+      "icon": "role/71/icon.jpg",
       "iconBytes": 1198,
       "iconSha256": "29563f3228b6f9a21d090818eaf7f32933267603953ee809bb63cadc3a2e29bc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/71/icon.webp"
+      "iconLocal": "role/71/icon.jpg"
     },
     "72": {
-      "icon": "role/72/icon.webp",
+      "icon": "role/72/icon.jpg",
       "iconBytes": 1932,
       "iconSha256": "8d7f96314dc48f684b28602d9033de13c353099e99bde9dd748fa2335a110b97",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/72/icon.webp"
+      "iconLocal": "role/72/icon.jpg"
     },
     "75": {
-      "icon": "role/75/icon.webp",
+      "icon": "role/75/icon.jpg",
       "iconBytes": 2590,
       "iconSha256": "8e879afdd58e79d7397e9f79e6da8f5439018ce44690d113ea32a3a64ee3f3f5",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/75/icon.webp"
+      "iconLocal": "role/75/icon.jpg"
     },
     "76": {
-      "icon": "role/76/icon.webp",
+      "icon": "role/76/icon.jpg",
       "iconBytes": 2750,
       "iconSha256": "89e3041faddc6fa5fa7c47373c7acfae88aabff8f7ff161286396c9edf424cc2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/76/icon.webp"
+      "iconLocal": "role/76/icon.jpg"
     },
     "77": {
-      "icon": "role/77/icon.webp",
+      "icon": "role/77/icon.jpg",
       "iconBytes": 622,
       "iconSha256": "1a710fbad9ae99a0bb2a842694dc19b160b130a9095d936f537fa1756802271d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/77/icon.webp"
+      "iconLocal": "role/77/icon.jpg"
     },
     "78": {
-      "icon": "role/78/icon.webp",
+      "icon": "role/78/icon.jpg",
       "iconBytes": 2356,
       "iconSha256": "14893ec77b7714871f5513489165ffb26f2f5556da2e797a856b1919585ebad3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/78/icon.webp"
+      "iconLocal": "role/78/icon.jpg"
     },
     "81": {
-      "icon": "role/81/icon.webp",
+      "icon": "role/81/icon.jpg",
       "iconBytes": 1626,
       "iconSha256": "2a154b5301ded35acbb608e79eb2f92b245aac322999248bd4e41a6807f3fdbe",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/81/icon.webp"
+      "iconLocal": "role/81/icon.jpg"
     },
     "82": {
-      "icon": "role/82/icon.webp",
+      "icon": "role/82/icon.jpg",
       "iconBytes": 3240,
       "iconSha256": "0766bf99029e73eb269d78a6dc88ab2c98332314c97a5e0b0d2890c90539d5d8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/82/icon.webp"
+      "iconLocal": "role/82/icon.jpg"
     },
     "83": {
-      "icon": "role/83/icon.webp",
+      "icon": "role/83/icon.jpg",
       "iconBytes": 2890,
       "iconSha256": "6e6687534b326b4dc00c1fc28705cd3fa31c480697b68b70fc4799037a3130b4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/83/icon.webp"
+      "iconLocal": "role/83/icon.jpg"
     },
     "84": {
-      "icon": "role/84/icon.webp",
+      "icon": "role/84/icon.jpg",
       "iconBytes": 1776,
       "iconSha256": "b44b92865c86868debd255e493cfd202f81cc3fc90c9f7065cf26f5a36ba8fe8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/84/icon.webp"
+      "iconLocal": "role/84/icon.jpg"
     },
     "87": {
-      "icon": "role/87/icon.webp",
+      "icon": "role/87/icon.jpg",
       "iconBytes": 1850,
       "iconSha256": "6dc098b7c0329ad05069a5a12f15f86e76f504058dc7ec5c92899c3b881f1104",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/87/icon.webp"
+      "iconLocal": "role/87/icon.jpg"
     },
     "88": {
-      "icon": "role/88/icon.webp",
+      "icon": "role/88/icon.jpg",
       "iconBytes": 2774,
       "iconSha256": "dce05e22c8a7a812a43a0417406c638210e0721e1c8e05cea2fd5a723336c779",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/88/icon.webp"
+      "iconLocal": "role/88/icon.jpg"
     },
     "89": {
-      "icon": "role/89/icon.webp",
+      "icon": "role/89/icon.jpg",
       "iconBytes": 1670,
       "iconSha256": "549bf4e9feef5e37efc6a09560a6eafde675fd209a06073acd1546c681f65550",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/89/icon.webp"
+      "iconLocal": "role/89/icon.jpg"
     },
     "90": {
-      "icon": "role/90/icon.webp",
+      "icon": "role/90/icon.jpg",
       "iconBytes": 2578,
       "iconSha256": "09e4bfb025565df11ac0142feefdc9e0797e03faad0e974a98d70861f04cdc8e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/90/icon.webp"
+      "iconLocal": "role/90/icon.jpg"
     },
     "95": {
-      "icon": "role/95/icon.webp",
+      "icon": "role/95/icon.jpg",
       "iconBytes": 1804,
       "iconSha256": "be61bae8ca260dcd646c1604c28fbea17c4a4e267bfa3697fc00b2eef853d228",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/95/icon.webp"
+      "iconLocal": "role/95/icon.jpg"
     },
     "96": {
-      "icon": "role/96/icon.webp",
+      "icon": "role/96/icon.jpg",
       "iconBytes": 730,
       "iconSha256": "7616c8af3f99d81e57a20edb708e868ebb2e16bddfca2a98d0ddbfbf429d326f",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/96/icon.webp"
+      "iconLocal": "role/96/icon.jpg"
     },
     "99": {
-      "icon": "role/99/icon.webp",
+      "icon": "role/99/icon.jpg",
       "iconBytes": 1802,
       "iconSha256": "c79b7e1210926a370e598f6db7163d131e8b595e1abfd7c011f28e524274dd77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/99/icon.webp"
+      "iconLocal": "role/99/icon.jpg"
     },
     "100": {
-      "icon": "role/100/icon.webp",
+      "icon": "role/100/icon.jpg",
       "iconBytes": 1440,
       "iconSha256": "3dcd300bc02b0b0cd5f2a2f4566ea8870ccaca4c2bc848702dc713efeea1eb34",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/100/icon.webp"
+      "iconLocal": "role/100/icon.jpg"
     },
     "101": {
-      "icon": "role/101/icon.webp",
+      "icon": "role/101/icon.jpg",
       "iconBytes": 1966,
       "iconSha256": "97466a76bd75aaabcc2a3331d0d443578cd6320a03b59a26f13ed4dc34895162",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/101/icon.webp"
+      "iconLocal": "role/101/icon.jpg"
     },
     "102": {
-      "icon": "role/102/icon.webp",
+      "icon": "role/102/icon.jpg",
       "iconBytes": 2028,
       "iconSha256": "00a048e37482d451c92a311a634376714e5152a55d468ddde86564ebbe7d8497",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/102/icon.webp"
+      "iconLocal": "role/102/icon.jpg"
     },
     "104": {
-      "icon": "role/104/icon.webp",
+      "icon": "role/104/icon.jpg",
       "iconBytes": 3934,
       "iconSha256": "0d4aacd32a98c8737783f2237effc342c6a0507be4011c55abc48b7b911c9ef2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/104/icon.webp"
+      "iconLocal": "role/104/icon.jpg"
     },
     "105": {
-      "icon": "role/105/icon.webp",
+      "icon": "role/105/icon.jpg",
       "iconBytes": 1118,
       "iconSha256": "d4dad8eea7eb7d08a46853a35b5559f63d5c20045cc9bd9b1e9d5c1e71c9b089",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/105/icon.webp"
+      "iconLocal": "role/105/icon.jpg"
     },
     "107": {
-      "icon": "role/107/icon.webp",
+      "icon": "role/107/icon.jpg",
       "iconBytes": 1470,
       "iconSha256": "9e1ac74f0ce80673cee01bbf8144eca0a0b3615c711bc5875ef845f983a1ed71",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/107/icon.webp"
+      "iconLocal": "role/107/icon.jpg"
     },
     "108": {
-      "icon": "role/108/icon.webp",
+      "icon": "role/108/icon.jpg",
       "iconBytes": 888,
       "iconSha256": "538ffb4e4c5e82622658ad8b4491789f74c1492265069121505084d94721e52d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/108/icon.webp"
+      "iconLocal": "role/108/icon.jpg"
     },
     "111": {
-      "icon": "role/111/icon.webp",
+      "icon": "role/111/icon.jpg",
       "iconBytes": 2438,
       "iconSha256": "647f713ed6578a97295ec9cdb92ff892ec01002248982728ffde194bbbfa6956",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/111/icon.webp"
+      "iconLocal": "role/111/icon.jpg"
     },
     "112": {
-      "icon": "role/112/icon.webp",
+      "icon": "role/112/icon.jpg",
       "iconBytes": 3000,
       "iconSha256": "f34cf61742760b0b11f4f2885ad058d1939eacfe84b9d814bfd6113d9f9c308e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/112/icon.webp"
+      "iconLocal": "role/112/icon.jpg"
     },
     "113": {
-      "icon": "role/113/icon.webp",
+      "icon": "role/113/icon.jpg",
       "iconBytes": 2348,
       "iconSha256": "fa5822e6ab8e2e81b4000cf3262ffbeb150d5a362f7006e5ecdb14c9ed207cd4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/113/icon.webp"
+      "iconLocal": "role/113/icon.jpg"
     },
     "114": {
-      "icon": "role/114/icon.webp",
+      "icon": "role/114/icon.jpg",
       "iconBytes": 2092,
       "iconSha256": "de8058acd67875da5276ee46d2b0935c26a594de8bf13d3d55c4b3f08827ac79",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/114/icon.webp"
+      "iconLocal": "role/114/icon.jpg"
     },
     "116": {
-      "icon": "role/116/icon.webp",
+      "icon": "role/116/icon.jpg",
       "iconBytes": 2200,
       "iconSha256": "aaf83f3ac0caa77b7d6e4a068ef6e6368e5e53ca95b78efc382ec3dadfff82e1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/116/icon.webp"
+      "iconLocal": "role/116/icon.jpg"
     },
     "120": {
-      "icon": "role/120/icon.webp",
+      "icon": "role/120/icon.jpg",
       "iconBytes": 2978,
       "iconSha256": "8630f3339129e3dbc85125945f56b48928b0035339772218ceed59ad79e131a6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/120/icon.webp"
+      "iconLocal": "role/120/icon.jpg"
     },
     "121": {
-      "icon": "role/121/icon.webp",
+      "icon": "role/121/icon.jpg",
       "iconBytes": 2808,
       "iconSha256": "53d47d6c757adafbbff39af968a1bcaae65092b94539652c06c0e4127f51e3d1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/121/icon.webp"
+      "iconLocal": "role/121/icon.jpg"
     },
     "122": {
-      "icon": "role/122/icon.webp",
+      "icon": "role/122/icon.jpg",
       "iconBytes": 2234,
       "iconSha256": "f7752fb4aa204b0dcc85491af4cac5fd54df79d537d562690e7e33c30c4f4612",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/122/icon.webp"
+      "iconLocal": "role/122/icon.jpg"
     },
     "123": {
-      "icon": "role/123/icon.webp",
+      "icon": "role/123/icon.jpg",
       "iconBytes": 2422,
       "iconSha256": "edd10f98db0b5e9d742a7d497619a34ccd5be3d1f8971e9d6b7acb09184ac3d2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/123/icon.webp"
+      "iconLocal": "role/123/icon.jpg"
     },
     "124": {
-      "icon": "role/124/icon.webp",
+      "icon": "role/124/icon.jpg",
       "iconBytes": 1408,
       "iconSha256": "cc9e6386feff3e6acf97962d04111cd3788d3807c3dccbe4f069c4bdb0a344d9",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/124/icon.webp"
+      "iconLocal": "role/124/icon.jpg"
     },
     "125": {
-      "icon": "role/125/icon.webp",
+      "icon": "role/125/icon.jpg",
       "iconBytes": 1872,
       "iconSha256": "6070f5dd4345dc574ea648612e8dbf3db928a64e51f4293bd928bb3c315460ea",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/125/icon.webp"
+      "iconLocal": "role/125/icon.jpg"
     },
     "126": {
-      "icon": "role/126/icon.webp",
+      "icon": "role/126/icon.jpg",
       "iconBytes": 3180,
       "iconSha256": "e5d559e2b9f1a95315d878acb9a9377c9c0cc6404f36f8b8e2af021cd50245a0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/126/icon.webp"
+      "iconLocal": "role/126/icon.jpg"
     },
     "128": {
-      "icon": "role/128/icon.webp",
+      "icon": "role/128/icon.jpg",
       "iconBytes": 674,
       "iconSha256": "eebb7d8edd7c930b1d77f77ff050377b1f32e5807ca8fb8f61339c50d5239e3c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/128/icon.webp"
+      "iconLocal": "role/128/icon.jpg"
     },
     "129": {
-      "icon": "role/129/icon.webp",
+      "icon": "role/129/icon.jpg",
       "iconBytes": 1452,
       "iconSha256": "e079c602b3e75102740e7b40f8cb67bbe4c194df78ea44409b1bcc999ec04f5c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/129/icon.webp"
+      "iconLocal": "role/129/icon.jpg"
     },
     "130": {
-      "icon": "role/130/icon.webp",
+      "icon": "role/130/icon.jpg",
       "iconBytes": 914,
       "iconSha256": "9da813d3f491a525bde940f42a612553b03a8f717936a9b5fb8d223e89f02e3c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/130/icon.webp"
+      "iconLocal": "role/130/icon.jpg"
     },
     "131": {
-      "icon": "role/131/icon.webp",
+      "icon": "role/131/icon.jpg",
       "iconBytes": 942,
       "iconSha256": "76b55e245824710105edfb9887921ade8d20708c79d736caf0ac7dcf62c87c77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/131/icon.webp"
+      "iconLocal": "role/131/icon.jpg"
     },
     "132": {
-      "icon": "role/132/icon.webp",
+      "icon": "role/132/icon.jpg",
       "iconBytes": 1308,
       "iconSha256": "ef3ac2836f755b57d23a397aea96d65ff3e1ad07172d215e7ca6995e511ad37d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/132/icon.webp"
+      "iconLocal": "role/132/icon.jpg"
     },
     "135": {
-      "icon": "role/135/icon.webp",
+      "icon": "role/135/icon.jpg",
       "iconBytes": 1386,
       "iconSha256": "f42cf0405b7a7f07233b931b28ee835ecb4f04a473174d7e56a93175ef786790",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/135/icon.webp"
+      "iconLocal": "role/135/icon.jpg"
     },
     "137": {
-      "icon": "role/137/icon.webp",
+      "icon": "role/137/icon.jpg",
       "iconBytes": 3076,
       "iconSha256": "22ec0bc1a2ad4b71106d1b1981a775f8d68a058fcb726aa3ca59929e694eb27a",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/137/icon.webp"
+      "iconLocal": "role/137/icon.jpg"
     },
     "138": {
-      "icon": "role/138/icon.webp",
+      "icon": "role/138/icon.jpg",
       "iconBytes": 1710,
       "iconSha256": "4e3724946afa2df85f36f7707c7eec6a7648cde98f0d1e35cdab9136affbb6c8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/138/icon.webp"
+      "iconLocal": "role/138/icon.jpg"
     },
     "141": {
-      "icon": "role/141/icon.webp",
+      "icon": "role/141/icon.jpg",
       "iconBytes": 962,
       "iconSha256": "51ff18b154bdf5fb607f0299a2f6d3f4482c012cb94467b67b761aaf0ea0e815",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/141/icon.webp"
+      "iconLocal": "role/141/icon.jpg"
     },
     "142": {
-      "icon": "role/142/icon.webp",
+      "icon": "role/142/icon.jpg",
       "iconBytes": 638,
       "iconSha256": "bacc356a9dc39deaa7fbc8d5788919805b41c118afb87b30c0af0c1f79a2c483",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/142/icon.webp"
+      "iconLocal": "role/142/icon.jpg"
     },
     "143": {
-      "icon": "role/143/icon.webp",
+      "icon": "role/143/icon.jpg",
       "iconBytes": 2750,
       "iconSha256": "a0ceab8ff9fb02df81737611d5e94c1e058d316c1071f06e81a290a62306e979",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/143/icon.webp"
+      "iconLocal": "role/143/icon.jpg"
     },
     "148": {
-      "icon": "role/148/icon.webp",
+      "icon": "role/148/icon.jpg",
       "iconBytes": 688,
       "iconSha256": "5643c01a9e7dd8c7b6e798e2d6318def758e5efd6d8d8aa190bb6179e56dace8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/148/icon.webp"
+      "iconLocal": "role/148/icon.jpg"
     },
     "149": {
-      "icon": "role/149/icon.webp",
+      "icon": "role/149/icon.jpg",
       "iconBytes": 1574,
       "iconSha256": "77fdb390bb438f2b5426b90b0f410e5e0887ffaffd638096a11b0df6df3bb3a1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/149/icon.webp"
+      "iconLocal": "role/149/icon.jpg"
     },
     "150": {
-      "icon": "role/150/icon.webp",
+      "icon": "role/150/icon.jpg",
       "iconBytes": 728,
       "iconSha256": "7bfdceaac1409183696530abd2f7eeab0151aa41b624db4a67a83752688bd853",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/150/icon.webp"
+      "iconLocal": "role/150/icon.jpg"
     },
     "154": {
-      "icon": "role/154/icon.webp",
+      "icon": "role/154/icon.jpg",
       "iconBytes": 2514,
       "iconSha256": "c038a524469821328043f642b5379ecb1f902ff891b2c6504d9d2165efcaafc4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/154/icon.webp"
+      "iconLocal": "role/154/icon.jpg"
     },
     "155": {
-      "icon": "role/155/icon.webp",
+      "icon": "role/155/icon.jpg",
       "iconBytes": 1374,
       "iconSha256": "045f058c2dc7fca16055eb7782bfbc206f51c511462ce039a741b57e2a2ef5df",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/155/icon.webp"
+      "iconLocal": "role/155/icon.jpg"
     },
     "156": {
-      "icon": "role/156/icon.webp",
+      "icon": "role/156/icon.jpg",
       "iconBytes": 1554,
       "iconSha256": "af138b6018ba32f27459dc66861c759a9e5b20ea99109adb817a9807578f79bb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/156/icon.webp"
+      "iconLocal": "role/156/icon.jpg"
     },
     "157": {
-      "icon": "role/157/icon.webp",
+      "icon": "role/157/icon.jpg",
       "iconBytes": 3230,
       "iconSha256": "ddcc18fbecb90683fe3b5ae8de318bc6502382cb8fe199c488d1687dd1d4d129",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/157/icon.webp"
+      "iconLocal": "role/157/icon.jpg"
     },
     "158": {
-      "icon": "role/158/icon.webp",
+      "icon": "role/158/icon.jpg",
       "iconBytes": 2366,
       "iconSha256": "d18e7d2e06cf362706f103fc4349083910c567c777b13b654204494192f7dcaf",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/158/icon.webp"
+      "iconLocal": "role/158/icon.jpg"
     },
     "159": {
-      "icon": "role/159/icon.webp",
+      "icon": "role/159/icon.jpg",
       "iconBytes": 694,
       "iconSha256": "3568494844014f3a51f47fa02293a74c8989de72136358406b2151538a537d2e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/159/icon.webp"
+      "iconLocal": "role/159/icon.jpg"
     },
     "160": {
-      "icon": "role/160/icon.webp",
+      "icon": "role/160/icon.jpg",
       "iconBytes": 1160,
       "iconSha256": "bf2d5fcb3d97e28eddad4d41838c4b8a0332816fe394ffc575adab689fe9a098",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/160/icon.webp"
+      "iconLocal": "role/160/icon.jpg"
     },
     "161": {
-      "icon": "role/161/icon.webp",
+      "icon": "role/161/icon.jpg",
       "iconBytes": 3684,
       "iconSha256": "5311c8720fcf8b6a9c7656047d500d56d2b52dbd55b564387479026ed99b4838",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/161/icon.webp"
+      "iconLocal": "role/161/icon.jpg"
     },
     "162": {
-      "icon": "role/162/icon.webp",
+      "icon": "role/162/icon.jpg",
       "iconBytes": 2254,
       "iconSha256": "915436ebebd28f501d6a6e07bd75f9f2f1946217993fa374e9feab0e4f7e91ce",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/162/icon.webp"
+      "iconLocal": "role/162/icon.jpg"
     },
     "164": {
-      "icon": "role/164/icon.webp",
+      "icon": "role/164/icon.jpg",
       "iconBytes": 1130,
       "iconSha256": "e2fb285a077974b7ecbeb63c3404b9c49e679867a9680e1fd461cde49a9d3974",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/164/icon.webp"
+      "iconLocal": "role/164/icon.jpg"
     },
     "166": {
-      "icon": "role/166/icon.webp",
+      "icon": "role/166/icon.jpg",
       "iconBytes": 2208,
       "iconSha256": "96e725c598d853cb85e0c3e31534a9ce2119a166ba5130ce23b40d715257c167",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/166/icon.webp"
+      "iconLocal": "role/166/icon.jpg"
     },
     "167": {
-      "icon": "role/167/icon.webp",
+      "icon": "role/167/icon.jpg",
       "iconBytes": 1602,
       "iconSha256": "b5515eae199adf442778c5c0fac4c703afcbec2742ccf0e4ae30d04264ccfa6b",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/167/icon.webp"
+      "iconLocal": "role/167/icon.jpg"
     },
     "168": {
-      "icon": "role/168/icon.webp",
+      "icon": "role/168/icon.jpg",
       "iconBytes": 716,
       "iconSha256": "afe85732a8c50d6b7ad65e1640bf09d88c2a62bf8ac3d955e84beb3c9575a0b0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/168/icon.webp"
+      "iconLocal": "role/168/icon.jpg"
     },
     "169": {
-      "icon": "role/169/icon.webp",
+      "icon": "role/169/icon.jpg",
       "iconBytes": 1594,
       "iconSha256": "e1920e0b2965fab94d940548856b6171aa2697f92ee79ff5d1b2e0573da995ad",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/169/icon.webp"
+      "iconLocal": "role/169/icon.jpg"
     },
     "170": {
-      "icon": "role/170/icon.webp",
+      "icon": "role/170/icon.jpg",
       "iconBytes": 1486,
       "iconSha256": "aa6ab9a7a6e426a26fdcb808856aebeed2dbc5ebabaca63452b61ff435060fda",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/170/icon.webp"
+      "iconLocal": "role/170/icon.jpg"
     },
     "171": {
-      "icon": "role/171/icon.webp",
+      "icon": "role/171/icon.jpg",
       "iconBytes": 2526,
       "iconSha256": "6f7f9623777f1cd79fb6bb27cef8e1903895eb35b7efb6cece5883a710c6fba1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/171/icon.webp"
+      "iconLocal": "role/171/icon.jpg"
     },
     "172": {
-      "icon": "role/172/icon.webp",
+      "icon": "role/172/icon.jpg",
       "iconBytes": 2846,
       "iconSha256": "e08336bde61bae6f564c1db6bb4b253cbdd8990c7753dff172ecef42cb0f3f99",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/172/icon.webp"
+      "iconLocal": "role/172/icon.jpg"
     },
     "173": {
-      "icon": "role/173/icon.webp",
+      "icon": "role/173/icon.jpg",
       "iconBytes": 2426,
       "iconSha256": "529071a53bf2f0515044b46fce22bd36b1d3f6e3a57491157afe2f38028bc4eb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/173/icon.webp"
+      "iconLocal": "role/173/icon.jpg"
     },
     "174": {
-      "icon": "role/174/icon.webp",
+      "icon": "role/174/icon.jpg",
       "iconBytes": 1952,
       "iconSha256": "053285e8985d91a1fe8a621037ac01c50ffbadf07282d2ffc89a94b4ce500f1d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/174/icon.webp"
+      "iconLocal": "role/174/icon.jpg"
     },
     "175": {
-      "icon": "role/175/icon.webp",
+      "icon": "role/175/icon.jpg",
       "iconBytes": 2334,
       "iconSha256": "07f4661fdf236022b3058cf358d832bf4ed37abf412553a82132769829c94178",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/175/icon.webp"
+      "iconLocal": "role/175/icon.jpg"
     },
     "177": {
-      "icon": "role/177/icon.webp",
+      "icon": "role/177/icon.jpg",
       "iconBytes": 1704,
       "iconSha256": "c18017fd2a6a748f00c3875ecade09a196b9dd327a937a31ac07d070a0f00667",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/177/icon.webp"
+      "iconLocal": "role/177/icon.jpg"
     },
     "178": {
-      "icon": "role/178/icon.webp",
+      "icon": "role/178/icon.jpg",
       "iconBytes": 1758,
       "iconSha256": "5c62987854de6dec3ae9a6212675e0277d8acc727e27e4e9d19fb8f293b55357",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/178/icon.webp"
+      "iconLocal": "role/178/icon.jpg"
     },
     "179": {
-      "icon": "role/179/icon.webp",
+      "icon": "role/179/icon.jpg",
       "iconBytes": 2590,
       "iconSha256": "2125e5c5ef0d2b59c967e27e5ab17fc416fda18124cbff55ed6b6b0057f8c053",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/179/icon.webp"
+      "iconLocal": "role/179/icon.jpg"
     },
     "180": {
-      "icon": "role/180/icon.webp",
+      "icon": "role/180/icon.jpg",
       "iconBytes": 2290,
       "iconSha256": "4f774fcde66974e3f6ac918377bf95e704838b5e469a2eca695f5872277501dc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/180/icon.webp"
+      "iconLocal": "role/180/icon.jpg"
     },
     "10001": {
-      "icon": "role/10001/icon.webp",
+      "icon": "role/10001/icon.jpg",
       "iconBytes": 3848,
       "iconSha256": "f171f0a8a3294d90b258c815eee986188343a57abd2b3c11ef1d8485dd3337be",
       "iconPlaceholder": false,
@@ -1197,10 +1197,10 @@
       "atlas": "role/10001/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10001/icon.webp"
+      "iconLocal": "role/10001/icon.jpg"
     },
     "10002": {
-      "icon": "role/10002/icon.webp",
+      "icon": "role/10002/icon.jpg",
       "iconBytes": 3984,
       "iconSha256": "841d6820228ad7c21e6b9b0ba240c3a2f400709b8477af78f060797781c8c852",
       "iconPlaceholder": false,
@@ -1219,10 +1219,10 @@
       "atlas": "role/10002/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10002/icon.webp"
+      "iconLocal": "role/10002/icon.jpg"
     },
     "10003": {
-      "icon": "role/10003/icon.webp",
+      "icon": "role/10003/icon.jpg",
       "iconBytes": 3576,
       "iconSha256": "376de65691721616a997498041d367baaec0eaa1d60ac168427a1e0abfb3905d",
       "iconPlaceholder": false,
@@ -1241,10 +1241,10 @@
       "atlas": "role/10003/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10003/icon.webp"
+      "iconLocal": "role/10003/icon.jpg"
     },
     "10004": {
-      "icon": "role/10004/icon.webp",
+      "icon": "role/10004/icon.jpg",
       "iconBytes": 4094,
       "iconSha256": "208e28805a1573fde84b09c28223000ef030e01481ea4e27328828301dba310c",
       "iconPlaceholder": false,
@@ -1263,10 +1263,10 @@
       "atlas": "role/10004/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10004/icon.webp"
+      "iconLocal": "role/10004/icon.jpg"
     },
     "10005": {
-      "icon": "role/10005/icon.webp",
+      "icon": "role/10005/icon.jpg",
       "iconBytes": 3208,
       "iconSha256": "b4ebc660fed33237f92b6dd21f58091b5514f28785769189aab4a8d6ef5f66c1",
       "iconPlaceholder": false,
@@ -1285,10 +1285,10 @@
       "atlas": "role/10005/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10005/icon.webp"
+      "iconLocal": "role/10005/icon.jpg"
     },
     "10006": {
-      "icon": "role/10006/icon.webp",
+      "icon": "role/10006/icon.jpg",
       "iconBytes": 3632,
       "iconSha256": "11fd781af1cc3797682233fc708c72bfabe8339e4981e0dd9275f16c4cb776f4",
       "iconPlaceholder": false,
@@ -1307,10 +1307,10 @@
       "atlas": "role/10006/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10006/icon.webp"
+      "iconLocal": "role/10006/icon.jpg"
     },
     "10007": {
-      "icon": "role/10007/icon.webp",
+      "icon": "role/10007/icon.jpg",
       "iconBytes": 2612,
       "iconSha256": "0ecde382f8ad46c33f4bc7a7ed96561592a2351a54c866384e1f2a7013687d60",
       "iconPlaceholder": false,
@@ -1329,7 +1329,7 @@
       "atlas": "role/10007/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10007/icon.webp"
+      "iconLocal": "role/10007/icon.jpg"
     },
     "10008": {
       "icon": "role/10008/icon.png",
@@ -1395,7 +1395,7 @@
       "source": "ai"
     },
     "10011": {
-      "icon": "role/10011/icon.webp",
+      "icon": "role/10011/icon.jpg",
       "iconBytes": 3496,
       "iconSha256": "839bdd5172d3103b01db48637b00b584dccbb400e68f383cea6a7dd0cee89378",
       "iconPlaceholder": false,
@@ -1414,7 +1414,7 @@
       "atlas": "role/10011/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10011/icon.webp"
+      "iconLocal": "role/10011/icon.jpg"
     },
     "10012": {
       "icon": "role/10012/icon.png",
@@ -1459,7 +1459,7 @@
       "source": "ai"
     },
     "10014": {
-      "icon": "role/10014/icon.webp",
+      "icon": "role/10014/icon.jpg",
       "iconBytes": 3872,
       "iconSha256": "5bc331dfc51e2c5360d8c5fed1e013f52e5f84a333bf653d21fe0cb7c87816c3",
       "iconPlaceholder": false,
@@ -1478,7 +1478,7 @@
       "atlas": "role/10014/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10014/icon.webp"
+      "iconLocal": "role/10014/icon.jpg"
     },
     "10015": {
       "icon": "role/10015/icon.png",
@@ -1628,7 +1628,7 @@
       "source": "ai"
     },
     "10022": {
-      "icon": "role/10022/icon.webp",
+      "icon": "role/10022/icon.jpg",
       "iconBytes": 4404,
       "iconSha256": "4f907616edacf960497c9bbae7386610d1613e4a30f0fa820743e3b47a141eae",
       "iconPlaceholder": false,
@@ -1647,7 +1647,7 @@
       "atlas": "role/10022/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10022/icon.webp"
+      "iconLocal": "role/10022/icon.jpg"
     },
     "10023": {
       "icon": "role/10023/icon.png",
@@ -1734,7 +1734,7 @@
       "source": "ai"
     },
     "10027": {
-      "icon": "role/10027/icon.webp",
+      "icon": "role/10027/icon.jpg",
       "iconBytes": 3630,
       "iconSha256": "01cd336257b0ff9a912ebe59f1b08621f392a09897fd9402295ed7c0c11946c7",
       "iconPlaceholder": false,
@@ -1753,7 +1753,7 @@
       "atlas": "role/10027/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10027/icon.webp"
+      "iconLocal": "role/10027/icon.jpg"
     },
     "10028": {
       "icon": "role/10028/icon.png",
@@ -1819,7 +1819,7 @@
       "source": "ai"
     },
     "10031": {
-      "icon": "role/10031/icon.webp",
+      "icon": "role/10031/icon.jpg",
       "iconBytes": 3050,
       "iconSha256": "8a36a7bdebc1327d7ebd316c9c46615ee1fcb3b959d5799a8e673ce4e2b97a15",
       "iconPlaceholder": false,
@@ -1838,7 +1838,7 @@
       "atlas": "role/10031/spine.atlas",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10031/icon.webp"
+      "iconLocal": "role/10031/icon.jpg"
     },
     "10032": {
       "icon": "role/10032/icon.png",
@@ -2030,34 +2030,34 @@
       "source": "ai"
     },
     "10091": {
-      "icon": "role/10091/icon.webp",
+      "icon": "role/10091/icon.jpg",
       "iconBytes": 2806,
       "iconSha256": "d753779f04860fdfcfbae2030a5f9f648da45b6b22fa5a3677aaf6d50f6fd46e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10091/icon.webp"
+      "iconLocal": "role/10091/icon.jpg"
     },
     "10092": {
-      "icon": "role/10092/icon.webp",
+      "icon": "role/10092/icon.jpg",
       "iconBytes": 590,
       "iconSha256": "722a5df119a2e84dfd9d66446f35687bab071e1d8ae859d9f57d46bcd6758eb6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10092/icon.webp"
+      "iconLocal": "role/10092/icon.jpg"
     },
     "10093": {
-      "icon": "role/10093/icon.webp",
+      "icon": "role/10093/icon.jpg",
       "iconBytes": 3248,
       "iconSha256": "c760b17030d97ae8af45e61f2f4e3f4bb7873df96079772c7cf731334def713f",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10093/icon.webp"
+      "iconLocal": "role/10093/icon.jpg"
     },
     "80001": {
       "icon": "role/80001/icon.png",
@@ -2522,1154 +2522,1154 @@
       "source": "ai"
     },
     "H004": {
-      "icon": "role/H004/icon.webp",
+      "icon": "role/H004/icon.jpg",
       "iconBytes": 1732,
       "iconSha256": "ec5cc088c87e883e24944ad4b4ce200ec087558119bd96d206b31b8b98f374cc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H004/icon.webp"
+      "iconLocal": "role/H004/icon.jpg"
     },
     "H005": {
-      "icon": "role/H005/icon.webp",
+      "icon": "role/H005/icon.jpg",
       "iconBytes": 766,
       "iconSha256": "7d66a578901911dca9d71e06cb9ac9990bdeaf6f4b0bc74a82653a76c37fd4e4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H005/icon.webp"
+      "iconLocal": "role/H005/icon.jpg"
     },
     "H006": {
-      "icon": "role/H006/icon.webp",
+      "icon": "role/H006/icon.jpg",
       "iconBytes": 1380,
       "iconSha256": "c36ef19ca99bf4364ed116c9d34342992112ac7b02ac752dc35a72751e4d6347",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H006/icon.webp"
+      "iconLocal": "role/H006/icon.jpg"
     },
     "H011": {
-      "icon": "role/H011/icon.webp",
+      "icon": "role/H011/icon.jpg",
       "iconBytes": 1430,
       "iconSha256": "c5c0041672d365d8acb0c0f93d3c38bb078a34df6411226052403d477b790288",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H011/icon.webp"
+      "iconLocal": "role/H011/icon.jpg"
     },
     "H015": {
-      "icon": "role/H015/icon.webp",
+      "icon": "role/H015/icon.jpg",
       "iconBytes": 2828,
       "iconSha256": "a8c318c4e4039706dddce9541be7fc29c3913ca47c419b19c6bef635428c50d7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H015/icon.webp"
+      "iconLocal": "role/H015/icon.jpg"
     },
     "H016": {
-      "icon": "role/H016/icon.webp",
+      "icon": "role/H016/icon.jpg",
       "iconBytes": 2472,
       "iconSha256": "44463942be69c4354c2489daed5072ea56a49e1f19ce1d3bc162a7fa61865d15",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H016/icon.webp"
+      "iconLocal": "role/H016/icon.jpg"
     },
     "H017": {
-      "icon": "role/H017/icon.webp",
+      "icon": "role/H017/icon.jpg",
       "iconBytes": 824,
       "iconSha256": "f11c885feb4356b7be8663881c85d7ac76f44eaf84032a4d725a0256e3f7dd26",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H017/icon.webp"
+      "iconLocal": "role/H017/icon.jpg"
     },
     "H018": {
-      "icon": "role/H018/icon.webp",
+      "icon": "role/H018/icon.jpg",
       "iconBytes": 2990,
       "iconSha256": "22c3284105c22155ec0ef5d0883dc205e58c94c2e87c411e65bb55016d10b58c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H018/icon.webp"
+      "iconLocal": "role/H018/icon.jpg"
     },
     "H021": {
-      "icon": "role/H021/icon.webp",
+      "icon": "role/H021/icon.jpg",
       "iconBytes": 2064,
       "iconSha256": "e7332286d84e5533be95df73b5f75875e897d786aff2d1311b15dcd91c83187e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H021/icon.webp"
+      "iconLocal": "role/H021/icon.jpg"
     },
     "H022": {
-      "icon": "role/H022/icon.webp",
+      "icon": "role/H022/icon.jpg",
       "iconBytes": 1282,
       "iconSha256": "50d554f1b0f42674c65d1ea0fe90ec0236d78549068bac645ed4689719bd23b6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H022/icon.webp"
+      "iconLocal": "role/H022/icon.jpg"
     },
     "H023": {
-      "icon": "role/H023/icon.webp",
+      "icon": "role/H023/icon.jpg",
       "iconBytes": 1886,
       "iconSha256": "82bcb835154860e998e31936300ef42e2c3a371b867d5ade2f9f2c72ddc00139",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H023/icon.webp"
+      "iconLocal": "role/H023/icon.jpg"
     },
     "H024": {
-      "icon": "role/H024/icon.webp",
+      "icon": "role/H024/icon.jpg",
       "iconBytes": 2846,
       "iconSha256": "dfe9e9a7d32d43b8640d82c80937c82cb3d4a31f7382ebb67f8b40d7db96a7a5",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H024/icon.webp"
+      "iconLocal": "role/H024/icon.jpg"
     },
     "H027": {
-      "icon": "role/H027/icon.webp",
+      "icon": "role/H027/icon.jpg",
       "iconBytes": 2898,
       "iconSha256": "e53643feb00f862ea7f9b8ea7a3184a757131188ef8f7d5e446bc6407c557616",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H027/icon.webp"
+      "iconLocal": "role/H027/icon.jpg"
     },
     "H028": {
-      "icon": "role/H028/icon.webp",
+      "icon": "role/H028/icon.jpg",
       "iconBytes": 2630,
       "iconSha256": "dd512b1140663df2c6066db3a2ba40e7e0e969df95a514d9c77a31160fad8d5f",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H028/icon.webp"
+      "iconLocal": "role/H028/icon.jpg"
     },
     "H029": {
-      "icon": "role/H029/icon.webp",
+      "icon": "role/H029/icon.jpg",
       "iconBytes": 2334,
       "iconSha256": "1ad9080a71a22d48608224ff0ca5e7fef8232c29571d8cbae494a54a8f4c7fe1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H029/icon.webp"
+      "iconLocal": "role/H029/icon.jpg"
     },
     "H030": {
-      "icon": "role/H030/icon.webp",
+      "icon": "role/H030/icon.jpg",
       "iconBytes": 2832,
       "iconSha256": "2ae754ad38131792fe3e4a240608fc50f15070f4b5538bb8d28850c0f4b20705",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H030/icon.webp"
+      "iconLocal": "role/H030/icon.jpg"
     },
     "H034": {
-      "icon": "role/H034/icon.webp",
+      "icon": "role/H034/icon.jpg",
       "iconBytes": 1954,
       "iconSha256": "7833e9ff69bf82aaf732d40f4bde6e23a4b7ce1a5e70c06f54c4306c34999cb0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H034/icon.webp"
+      "iconLocal": "role/H034/icon.jpg"
     },
     "H035": {
-      "icon": "role/H035/icon.webp",
+      "icon": "role/H035/icon.jpg",
       "iconBytes": 1822,
       "iconSha256": "5cd938400e33433980b77b19d608048d99c8977b80049fb6467aac01ebac1ab8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H035/icon.webp"
+      "iconLocal": "role/H035/icon.jpg"
     },
     "H036": {
-      "icon": "role/H036/icon.webp",
+      "icon": "role/H036/icon.jpg",
       "iconBytes": 2832,
       "iconSha256": "020e362fbabf5b9b5a4b062b0b8bcfdc42e315096321f9ba8083fa48a7040d57",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H036/icon.webp"
+      "iconLocal": "role/H036/icon.jpg"
     },
     "H041": {
-      "icon": "role/H041/icon.webp",
+      "icon": "role/H041/icon.jpg",
       "iconBytes": 2498,
       "iconSha256": "c8bb744ab7bac59fbdc2ec0cbb83b620c0ed59d85c8229f28137fe74f21b8780",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H041/icon.webp"
+      "iconLocal": "role/H041/icon.jpg"
     },
     "H042": {
-      "icon": "role/H042/icon.webp",
+      "icon": "role/H042/icon.jpg",
       "iconBytes": 2464,
       "iconSha256": "3222f765a70f7227bda26b80fbf9149046776f85465691a7039c99a5fbc7d333",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H042/icon.webp"
+      "iconLocal": "role/H042/icon.jpg"
     },
     "H044": {
-      "icon": "role/H044/icon.webp",
+      "icon": "role/H044/icon.jpg",
       "iconBytes": 1360,
       "iconSha256": "38e96782bd0a726cc57693d67dc7240703ebb4079db5090b84d59f713a5dca0d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H044/icon.webp"
+      "iconLocal": "role/H044/icon.jpg"
     },
     "H047": {
-      "icon": "role/H047/icon.webp",
+      "icon": "role/H047/icon.jpg",
       "iconBytes": 2748,
       "iconSha256": "f40d7ba20ac7a09fe140dad144e640685ec4a92680264638fa6d7a7c966809c3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H047/icon.webp"
+      "iconLocal": "role/H047/icon.jpg"
     },
     "H048": {
-      "icon": "role/H048/icon.webp",
+      "icon": "role/H048/icon.jpg",
       "iconBytes": 970,
       "iconSha256": "ad9f442a6fcda85d3213313b9f9cbb902da66965a6de0363cc3564f54c4446d6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H048/icon.webp"
+      "iconLocal": "role/H048/icon.jpg"
     },
     "H050": {
-      "icon": "role/H050/icon.webp",
+      "icon": "role/H050/icon.jpg",
       "iconBytes": 1814,
       "iconSha256": "0a4eeb52376bc728faf378bfc71ccb28a28b19b3d2d6a219a8cf8dd91474c96b",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H050/icon.webp"
+      "iconLocal": "role/H050/icon.jpg"
     },
     "H051": {
-      "icon": "role/H051/icon.webp",
+      "icon": "role/H051/icon.jpg",
       "iconBytes": 2268,
       "iconSha256": "7df9259b5b3a31aa7103db5ea27d5342fc5b1b930bbc7f6545501eebe42df8ee",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H051/icon.webp"
+      "iconLocal": "role/H051/icon.jpg"
     },
     "H052": {
-      "icon": "role/H052/icon.webp",
+      "icon": "role/H052/icon.jpg",
       "iconBytes": 2702,
       "iconSha256": "d3589358450461477b7f5b27d5a25f04bde2b8a4bf420ef0c2bf340241b6996a",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H052/icon.webp"
+      "iconLocal": "role/H052/icon.jpg"
     },
     "H053": {
-      "icon": "role/H053/icon.webp",
+      "icon": "role/H053/icon.jpg",
       "iconBytes": 1188,
       "iconSha256": "a67b0a1d760ee4b0698725d552c8d3f0368c6d8d520bf20193be35d9e03e89d7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H053/icon.webp"
+      "iconLocal": "role/H053/icon.jpg"
     },
     "H054": {
-      "icon": "role/H054/icon.webp",
+      "icon": "role/H054/icon.jpg",
       "iconBytes": 2526,
       "iconSha256": "3d21d3440f75a0646e962074fd811fbff4b236be569c326c76fd41a125c1bac3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H054/icon.webp"
+      "iconLocal": "role/H054/icon.jpg"
     },
     "H056": {
-      "icon": "role/H056/icon.webp",
+      "icon": "role/H056/icon.jpg",
       "iconBytes": 1978,
       "iconSha256": "7e3c64b22c052920d7a152ad68fdd5a38a748e8c1e1984201130d1fe1d22ec77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H056/icon.webp"
+      "iconLocal": "role/H056/icon.jpg"
     },
     "H057": {
-      "icon": "role/H057/icon.webp",
+      "icon": "role/H057/icon.jpg",
       "iconBytes": 862,
       "iconSha256": "246aa6c95635d193a6ac0fc0bf43f93d1d23337e495a3821f3fea49ffd58ef6c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H057/icon.webp"
+      "iconLocal": "role/H057/icon.jpg"
     },
     "H059": {
-      "icon": "role/H059/icon.webp",
+      "icon": "role/H059/icon.jpg",
       "iconBytes": 2858,
       "iconSha256": "8b2030ee5207315007f33b9eb18d9bc65fd1a57d01216f218367cd84b5f3dab1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H059/icon.webp"
+      "iconLocal": "role/H059/icon.jpg"
     },
     "H061": {
-      "icon": "role/H061/icon.webp",
+      "icon": "role/H061/icon.jpg",
       "iconBytes": 1556,
       "iconSha256": "77cab684c5b5d728f6cb664f02b0fea75106f81152fd21fbc26891ab76117147",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H061/icon.webp"
+      "iconLocal": "role/H061/icon.jpg"
     },
     "H062": {
-      "icon": "role/H062/icon.webp",
+      "icon": "role/H062/icon.jpg",
       "iconBytes": 1902,
       "iconSha256": "1a73c5081b7d46cca11a3bb1b6827bb851adf83c0b373a6d934371980b496a7d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H062/icon.webp"
+      "iconLocal": "role/H062/icon.jpg"
     },
     "H063": {
-      "icon": "role/H063/icon.webp",
+      "icon": "role/H063/icon.jpg",
       "iconBytes": 1824,
       "iconSha256": "0a15a43492fdc1dbabcbdd9258491b53040b856b6f6ae3457c13d32e88531000",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H063/icon.webp"
+      "iconLocal": "role/H063/icon.jpg"
     },
     "H064": {
-      "icon": "role/H064/icon.webp",
+      "icon": "role/H064/icon.jpg",
       "iconBytes": 1884,
       "iconSha256": "412c8d815de5a748a308f69090859dbe03e608ee755fe5345fe42af8d25835f7",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H064/icon.webp"
+      "iconLocal": "role/H064/icon.jpg"
     },
     "H065": {
-      "icon": "role/H065/icon.webp",
+      "icon": "role/H065/icon.jpg",
       "iconBytes": 2652,
       "iconSha256": "ce10229d209c679ff112619d9e435dc7510f056a8e7033e2e524fe1759ddf36d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H065/icon.webp"
+      "iconLocal": "role/H065/icon.jpg"
     },
     "H066": {
-      "icon": "role/H066/icon.webp",
+      "icon": "role/H066/icon.jpg",
       "iconBytes": 1238,
       "iconSha256": "3282638d3dea476d578269a5eec9dc914a115fca14bba73338356b2df13903dc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H066/icon.webp"
+      "iconLocal": "role/H066/icon.jpg"
     },
     "H068": {
-      "icon": "role/H068/icon.webp",
+      "icon": "role/H068/icon.jpg",
       "iconBytes": 810,
       "iconSha256": "f044640089b6145d98b0cafef15d74e4e36806a8f780885f6ed855b3517ae7eb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H068/icon.webp"
+      "iconLocal": "role/H068/icon.jpg"
     },
     "H069": {
-      "icon": "role/H069/icon.webp",
+      "icon": "role/H069/icon.jpg",
       "iconBytes": 2654,
       "iconSha256": "0a6704735796d38cca8a80b6b7e845067821dca585af1262dac19822a51fe5a8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H069/icon.webp"
+      "iconLocal": "role/H069/icon.jpg"
     },
     "H070": {
-      "icon": "role/H070/icon.webp",
+      "icon": "role/H070/icon.jpg",
       "iconBytes": 2116,
       "iconSha256": "7bf73c03fba96411e4e8609ca7c84a4a976f2b3e0a41aa21d51fc3a20d530aff",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H070/icon.webp"
+      "iconLocal": "role/H070/icon.jpg"
     },
     "H071": {
-      "icon": "role/H071/icon.webp",
+      "icon": "role/H071/icon.jpg",
       "iconBytes": 1198,
       "iconSha256": "29563f3228b6f9a21d090818eaf7f32933267603953ee809bb63cadc3a2e29bc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H071/icon.webp"
+      "iconLocal": "role/H071/icon.jpg"
     },
     "H072": {
-      "icon": "role/H072/icon.webp",
+      "icon": "role/H072/icon.jpg",
       "iconBytes": 1932,
       "iconSha256": "8d7f96314dc48f684b28602d9033de13c353099e99bde9dd748fa2335a110b97",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H072/icon.webp"
+      "iconLocal": "role/H072/icon.jpg"
     },
     "H075": {
-      "icon": "role/H075/icon.webp",
+      "icon": "role/H075/icon.jpg",
       "iconBytes": 2590,
       "iconSha256": "8e879afdd58e79d7397e9f79e6da8f5439018ce44690d113ea32a3a64ee3f3f5",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H075/icon.webp"
+      "iconLocal": "role/H075/icon.jpg"
     },
     "H076": {
-      "icon": "role/H076/icon.webp",
+      "icon": "role/H076/icon.jpg",
       "iconBytes": 2750,
       "iconSha256": "89e3041faddc6fa5fa7c47373c7acfae88aabff8f7ff161286396c9edf424cc2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H076/icon.webp"
+      "iconLocal": "role/H076/icon.jpg"
     },
     "H077": {
-      "icon": "role/H077/icon.webp",
+      "icon": "role/H077/icon.jpg",
       "iconBytes": 622,
       "iconSha256": "1a710fbad9ae99a0bb2a842694dc19b160b130a9095d936f537fa1756802271d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H077/icon.webp"
+      "iconLocal": "role/H077/icon.jpg"
     },
     "H078": {
-      "icon": "role/H078/icon.webp",
+      "icon": "role/H078/icon.jpg",
       "iconBytes": 2356,
       "iconSha256": "14893ec77b7714871f5513489165ffb26f2f5556da2e797a856b1919585ebad3",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H078/icon.webp"
+      "iconLocal": "role/H078/icon.jpg"
     },
     "H081": {
-      "icon": "role/H081/icon.webp",
+      "icon": "role/H081/icon.jpg",
       "iconBytes": 1626,
       "iconSha256": "2a154b5301ded35acbb608e79eb2f92b245aac322999248bd4e41a6807f3fdbe",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H081/icon.webp"
+      "iconLocal": "role/H081/icon.jpg"
     },
     "H082": {
-      "icon": "role/H082/icon.webp",
+      "icon": "role/H082/icon.jpg",
       "iconBytes": 3240,
       "iconSha256": "0766bf99029e73eb269d78a6dc88ab2c98332314c97a5e0b0d2890c90539d5d8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H082/icon.webp"
+      "iconLocal": "role/H082/icon.jpg"
     },
     "H083": {
-      "icon": "role/H083/icon.webp",
+      "icon": "role/H083/icon.jpg",
       "iconBytes": 2890,
       "iconSha256": "6e6687534b326b4dc00c1fc28705cd3fa31c480697b68b70fc4799037a3130b4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H083/icon.webp"
+      "iconLocal": "role/H083/icon.jpg"
     },
     "H084": {
-      "icon": "role/H084/icon.webp",
+      "icon": "role/H084/icon.jpg",
       "iconBytes": 1776,
       "iconSha256": "b44b92865c86868debd255e493cfd202f81cc3fc90c9f7065cf26f5a36ba8fe8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H084/icon.webp"
+      "iconLocal": "role/H084/icon.jpg"
     },
     "H087": {
-      "icon": "role/H087/icon.webp",
+      "icon": "role/H087/icon.jpg",
       "iconBytes": 1850,
       "iconSha256": "6dc098b7c0329ad05069a5a12f15f86e76f504058dc7ec5c92899c3b881f1104",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H087/icon.webp"
+      "iconLocal": "role/H087/icon.jpg"
     },
     "H088": {
-      "icon": "role/H088/icon.webp",
+      "icon": "role/H088/icon.jpg",
       "iconBytes": 2774,
       "iconSha256": "dce05e22c8a7a812a43a0417406c638210e0721e1c8e05cea2fd5a723336c779",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H088/icon.webp"
+      "iconLocal": "role/H088/icon.jpg"
     },
     "H089": {
-      "icon": "role/H089/icon.webp",
+      "icon": "role/H089/icon.jpg",
       "iconBytes": 1670,
       "iconSha256": "549bf4e9feef5e37efc6a09560a6eafde675fd209a06073acd1546c681f65550",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H089/icon.webp"
+      "iconLocal": "role/H089/icon.jpg"
     },
     "H090": {
-      "icon": "role/H090/icon.webp",
+      "icon": "role/H090/icon.jpg",
       "iconBytes": 2578,
       "iconSha256": "09e4bfb025565df11ac0142feefdc9e0797e03faad0e974a98d70861f04cdc8e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H090/icon.webp"
+      "iconLocal": "role/H090/icon.jpg"
     },
     "H095": {
-      "icon": "role/H095/icon.webp",
+      "icon": "role/H095/icon.jpg",
       "iconBytes": 1804,
       "iconSha256": "be61bae8ca260dcd646c1604c28fbea17c4a4e267bfa3697fc00b2eef853d228",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H095/icon.webp"
+      "iconLocal": "role/H095/icon.jpg"
     },
     "H096": {
-      "icon": "role/H096/icon.webp",
+      "icon": "role/H096/icon.jpg",
       "iconBytes": 730,
       "iconSha256": "7616c8af3f99d81e57a20edb708e868ebb2e16bddfca2a98d0ddbfbf429d326f",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H096/icon.webp"
+      "iconLocal": "role/H096/icon.jpg"
     },
     "H099": {
-      "icon": "role/H099/icon.webp",
+      "icon": "role/H099/icon.jpg",
       "iconBytes": 1802,
       "iconSha256": "c79b7e1210926a370e598f6db7163d131e8b595e1abfd7c011f28e524274dd77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H099/icon.webp"
+      "iconLocal": "role/H099/icon.jpg"
     },
     "H100": {
-      "icon": "role/H100/icon.webp",
+      "icon": "role/H100/icon.jpg",
       "iconBytes": 1440,
       "iconSha256": "3dcd300bc02b0b0cd5f2a2f4566ea8870ccaca4c2bc848702dc713efeea1eb34",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H100/icon.webp"
+      "iconLocal": "role/H100/icon.jpg"
     },
     "H101": {
-      "icon": "role/H101/icon.webp",
+      "icon": "role/H101/icon.jpg",
       "iconBytes": 1966,
       "iconSha256": "97466a76bd75aaabcc2a3331d0d443578cd6320a03b59a26f13ed4dc34895162",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H101/icon.webp"
+      "iconLocal": "role/H101/icon.jpg"
     },
     "H102": {
-      "icon": "role/H102/icon.webp",
+      "icon": "role/H102/icon.jpg",
       "iconBytes": 2028,
       "iconSha256": "00a048e37482d451c92a311a634376714e5152a55d468ddde86564ebbe7d8497",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H102/icon.webp"
+      "iconLocal": "role/H102/icon.jpg"
     },
     "H104": {
-      "icon": "role/H104/icon.webp",
+      "icon": "role/H104/icon.jpg",
       "iconBytes": 3934,
       "iconSha256": "0d4aacd32a98c8737783f2237effc342c6a0507be4011c55abc48b7b911c9ef2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H104/icon.webp"
+      "iconLocal": "role/H104/icon.jpg"
     },
     "H105": {
-      "icon": "role/H105/icon.webp",
+      "icon": "role/H105/icon.jpg",
       "iconBytes": 1118,
       "iconSha256": "d4dad8eea7eb7d08a46853a35b5559f63d5c20045cc9bd9b1e9d5c1e71c9b089",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H105/icon.webp"
+      "iconLocal": "role/H105/icon.jpg"
     },
     "H107": {
-      "icon": "role/H107/icon.webp",
+      "icon": "role/H107/icon.jpg",
       "iconBytes": 1470,
       "iconSha256": "9e1ac74f0ce80673cee01bbf8144eca0a0b3615c711bc5875ef845f983a1ed71",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H107/icon.webp"
+      "iconLocal": "role/H107/icon.jpg"
     },
     "H108": {
-      "icon": "role/H108/icon.webp",
+      "icon": "role/H108/icon.jpg",
       "iconBytes": 888,
       "iconSha256": "538ffb4e4c5e82622658ad8b4491789f74c1492265069121505084d94721e52d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H108/icon.webp"
+      "iconLocal": "role/H108/icon.jpg"
     },
     "H111": {
-      "icon": "role/H111/icon.webp",
+      "icon": "role/H111/icon.jpg",
       "iconBytes": 2438,
       "iconSha256": "647f713ed6578a97295ec9cdb92ff892ec01002248982728ffde194bbbfa6956",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H111/icon.webp"
+      "iconLocal": "role/H111/icon.jpg"
     },
     "H112": {
-      "icon": "role/H112/icon.webp",
+      "icon": "role/H112/icon.jpg",
       "iconBytes": 3000,
       "iconSha256": "f34cf61742760b0b11f4f2885ad058d1939eacfe84b9d814bfd6113d9f9c308e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H112/icon.webp"
+      "iconLocal": "role/H112/icon.jpg"
     },
     "H113": {
-      "icon": "role/H113/icon.webp",
+      "icon": "role/H113/icon.jpg",
       "iconBytes": 2348,
       "iconSha256": "fa5822e6ab8e2e81b4000cf3262ffbeb150d5a362f7006e5ecdb14c9ed207cd4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H113/icon.webp"
+      "iconLocal": "role/H113/icon.jpg"
     },
     "H114": {
-      "icon": "role/H114/icon.webp",
+      "icon": "role/H114/icon.jpg",
       "iconBytes": 2092,
       "iconSha256": "de8058acd67875da5276ee46d2b0935c26a594de8bf13d3d55c4b3f08827ac79",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H114/icon.webp"
+      "iconLocal": "role/H114/icon.jpg"
     },
     "H116": {
-      "icon": "role/H116/icon.webp",
+      "icon": "role/H116/icon.jpg",
       "iconBytes": 2200,
       "iconSha256": "aaf83f3ac0caa77b7d6e4a068ef6e6368e5e53ca95b78efc382ec3dadfff82e1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H116/icon.webp"
+      "iconLocal": "role/H116/icon.jpg"
     },
     "H120": {
-      "icon": "role/H120/icon.webp",
+      "icon": "role/H120/icon.jpg",
       "iconBytes": 2978,
       "iconSha256": "8630f3339129e3dbc85125945f56b48928b0035339772218ceed59ad79e131a6",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H120/icon.webp"
+      "iconLocal": "role/H120/icon.jpg"
     },
     "H121": {
-      "icon": "role/H121/icon.webp",
+      "icon": "role/H121/icon.jpg",
       "iconBytes": 2808,
       "iconSha256": "53d47d6c757adafbbff39af968a1bcaae65092b94539652c06c0e4127f51e3d1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H121/icon.webp"
+      "iconLocal": "role/H121/icon.jpg"
     },
     "H122": {
-      "icon": "role/H122/icon.webp",
+      "icon": "role/H122/icon.jpg",
       "iconBytes": 2234,
       "iconSha256": "f7752fb4aa204b0dcc85491af4cac5fd54df79d537d562690e7e33c30c4f4612",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H122/icon.webp"
+      "iconLocal": "role/H122/icon.jpg"
     },
     "H123": {
-      "icon": "role/H123/icon.webp",
+      "icon": "role/H123/icon.jpg",
       "iconBytes": 2422,
       "iconSha256": "edd10f98db0b5e9d742a7d497619a34ccd5be3d1f8971e9d6b7acb09184ac3d2",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H123/icon.webp"
+      "iconLocal": "role/H123/icon.jpg"
     },
     "H124": {
-      "icon": "role/H124/icon.webp",
+      "icon": "role/H124/icon.jpg",
       "iconBytes": 1408,
       "iconSha256": "cc9e6386feff3e6acf97962d04111cd3788d3807c3dccbe4f069c4bdb0a344d9",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H124/icon.webp"
+      "iconLocal": "role/H124/icon.jpg"
     },
     "H125": {
-      "icon": "role/H125/icon.webp",
+      "icon": "role/H125/icon.jpg",
       "iconBytes": 1872,
       "iconSha256": "6070f5dd4345dc574ea648612e8dbf3db928a64e51f4293bd928bb3c315460ea",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H125/icon.webp"
+      "iconLocal": "role/H125/icon.jpg"
     },
     "H126": {
-      "icon": "role/H126/icon.webp",
+      "icon": "role/H126/icon.jpg",
       "iconBytes": 3180,
       "iconSha256": "e5d559e2b9f1a95315d878acb9a9377c9c0cc6404f36f8b8e2af021cd50245a0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H126/icon.webp"
+      "iconLocal": "role/H126/icon.jpg"
     },
     "H128": {
-      "icon": "role/H128/icon.webp",
+      "icon": "role/H128/icon.jpg",
       "iconBytes": 674,
       "iconSha256": "eebb7d8edd7c930b1d77f77ff050377b1f32e5807ca8fb8f61339c50d5239e3c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H128/icon.webp"
+      "iconLocal": "role/H128/icon.jpg"
     },
     "H129": {
-      "icon": "role/H129/icon.webp",
+      "icon": "role/H129/icon.jpg",
       "iconBytes": 1452,
       "iconSha256": "e079c602b3e75102740e7b40f8cb67bbe4c194df78ea44409b1bcc999ec04f5c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H129/icon.webp"
+      "iconLocal": "role/H129/icon.jpg"
     },
     "H130": {
-      "icon": "role/H130/icon.webp",
+      "icon": "role/H130/icon.jpg",
       "iconBytes": 914,
       "iconSha256": "9da813d3f491a525bde940f42a612553b03a8f717936a9b5fb8d223e89f02e3c",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H130/icon.webp"
+      "iconLocal": "role/H130/icon.jpg"
     },
     "H131": {
-      "icon": "role/H131/icon.webp",
+      "icon": "role/H131/icon.jpg",
       "iconBytes": 942,
       "iconSha256": "76b55e245824710105edfb9887921ade8d20708c79d736caf0ac7dcf62c87c77",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H131/icon.webp"
+      "iconLocal": "role/H131/icon.jpg"
     },
     "H132": {
-      "icon": "role/H132/icon.webp",
+      "icon": "role/H132/icon.jpg",
       "iconBytes": 1308,
       "iconSha256": "ef3ac2836f755b57d23a397aea96d65ff3e1ad07172d215e7ca6995e511ad37d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H132/icon.webp"
+      "iconLocal": "role/H132/icon.jpg"
     },
     "H135": {
-      "icon": "role/H135/icon.webp",
+      "icon": "role/H135/icon.jpg",
       "iconBytes": 1386,
       "iconSha256": "f42cf0405b7a7f07233b931b28ee835ecb4f04a473174d7e56a93175ef786790",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H135/icon.webp"
+      "iconLocal": "role/H135/icon.jpg"
     },
     "H137": {
-      "icon": "role/H137/icon.webp",
+      "icon": "role/H137/icon.jpg",
       "iconBytes": 3076,
       "iconSha256": "22ec0bc1a2ad4b71106d1b1981a775f8d68a058fcb726aa3ca59929e694eb27a",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H137/icon.webp"
+      "iconLocal": "role/H137/icon.jpg"
     },
     "H138": {
-      "icon": "role/H138/icon.webp",
+      "icon": "role/H138/icon.jpg",
       "iconBytes": 1710,
       "iconSha256": "4e3724946afa2df85f36f7707c7eec6a7648cde98f0d1e35cdab9136affbb6c8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H138/icon.webp"
+      "iconLocal": "role/H138/icon.jpg"
     },
     "H141": {
-      "icon": "role/H141/icon.webp",
+      "icon": "role/H141/icon.jpg",
       "iconBytes": 962,
       "iconSha256": "51ff18b154bdf5fb607f0299a2f6d3f4482c012cb94467b67b761aaf0ea0e815",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H141/icon.webp"
+      "iconLocal": "role/H141/icon.jpg"
     },
     "H142": {
-      "icon": "role/H142/icon.webp",
+      "icon": "role/H142/icon.jpg",
       "iconBytes": 638,
       "iconSha256": "bacc356a9dc39deaa7fbc8d5788919805b41c118afb87b30c0af0c1f79a2c483",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H142/icon.webp"
+      "iconLocal": "role/H142/icon.jpg"
     },
     "H143": {
-      "icon": "role/H143/icon.webp",
+      "icon": "role/H143/icon.jpg",
       "iconBytes": 2750,
       "iconSha256": "a0ceab8ff9fb02df81737611d5e94c1e058d316c1071f06e81a290a62306e979",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H143/icon.webp"
+      "iconLocal": "role/H143/icon.jpg"
     },
     "H148": {
-      "icon": "role/H148/icon.webp",
+      "icon": "role/H148/icon.jpg",
       "iconBytes": 688,
       "iconSha256": "5643c01a9e7dd8c7b6e798e2d6318def758e5efd6d8d8aa190bb6179e56dace8",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H148/icon.webp"
+      "iconLocal": "role/H148/icon.jpg"
     },
     "H149": {
-      "icon": "role/H149/icon.webp",
+      "icon": "role/H149/icon.jpg",
       "iconBytes": 1574,
       "iconSha256": "77fdb390bb438f2b5426b90b0f410e5e0887ffaffd638096a11b0df6df3bb3a1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H149/icon.webp"
+      "iconLocal": "role/H149/icon.jpg"
     },
     "H150": {
-      "icon": "role/H150/icon.webp",
+      "icon": "role/H150/icon.jpg",
       "iconBytes": 728,
       "iconSha256": "7bfdceaac1409183696530abd2f7eeab0151aa41b624db4a67a83752688bd853",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H150/icon.webp"
+      "iconLocal": "role/H150/icon.jpg"
     },
     "H154": {
-      "icon": "role/H154/icon.webp",
+      "icon": "role/H154/icon.jpg",
       "iconBytes": 2514,
       "iconSha256": "c038a524469821328043f642b5379ecb1f902ff891b2c6504d9d2165efcaafc4",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H154/icon.webp"
+      "iconLocal": "role/H154/icon.jpg"
     },
     "H155": {
-      "icon": "role/H155/icon.webp",
+      "icon": "role/H155/icon.jpg",
       "iconBytes": 1374,
       "iconSha256": "045f058c2dc7fca16055eb7782bfbc206f51c511462ce039a741b57e2a2ef5df",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H155/icon.webp"
+      "iconLocal": "role/H155/icon.jpg"
     },
     "H156": {
-      "icon": "role/H156/icon.webp",
+      "icon": "role/H156/icon.jpg",
       "iconBytes": 1554,
       "iconSha256": "af138b6018ba32f27459dc66861c759a9e5b20ea99109adb817a9807578f79bb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H156/icon.webp"
+      "iconLocal": "role/H156/icon.jpg"
     },
     "H157": {
-      "icon": "role/H157/icon.webp",
+      "icon": "role/H157/icon.jpg",
       "iconBytes": 3230,
       "iconSha256": "ddcc18fbecb90683fe3b5ae8de318bc6502382cb8fe199c488d1687dd1d4d129",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H157/icon.webp"
+      "iconLocal": "role/H157/icon.jpg"
     },
     "H158": {
-      "icon": "role/H158/icon.webp",
+      "icon": "role/H158/icon.jpg",
       "iconBytes": 2366,
       "iconSha256": "d18e7d2e06cf362706f103fc4349083910c567c777b13b654204494192f7dcaf",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H158/icon.webp"
+      "iconLocal": "role/H158/icon.jpg"
     },
     "H159": {
-      "icon": "role/H159/icon.webp",
+      "icon": "role/H159/icon.jpg",
       "iconBytes": 694,
       "iconSha256": "3568494844014f3a51f47fa02293a74c8989de72136358406b2151538a537d2e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H159/icon.webp"
+      "iconLocal": "role/H159/icon.jpg"
     },
     "H160": {
-      "icon": "role/H160/icon.webp",
+      "icon": "role/H160/icon.jpg",
       "iconBytes": 1160,
       "iconSha256": "bf2d5fcb3d97e28eddad4d41838c4b8a0332816fe394ffc575adab689fe9a098",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H160/icon.webp"
+      "iconLocal": "role/H160/icon.jpg"
     },
     "H161": {
-      "icon": "role/H161/icon.webp",
+      "icon": "role/H161/icon.jpg",
       "iconBytes": 3684,
       "iconSha256": "5311c8720fcf8b6a9c7656047d500d56d2b52dbd55b564387479026ed99b4838",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H161/icon.webp"
+      "iconLocal": "role/H161/icon.jpg"
     },
     "H162": {
-      "icon": "role/H162/icon.webp",
+      "icon": "role/H162/icon.jpg",
       "iconBytes": 2254,
       "iconSha256": "915436ebebd28f501d6a6e07bd75f9f2f1946217993fa374e9feab0e4f7e91ce",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H162/icon.webp"
+      "iconLocal": "role/H162/icon.jpg"
     },
     "H164": {
-      "icon": "role/H164/icon.webp",
+      "icon": "role/H164/icon.jpg",
       "iconBytes": 1130,
       "iconSha256": "e2fb285a077974b7ecbeb63c3404b9c49e679867a9680e1fd461cde49a9d3974",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H164/icon.webp"
+      "iconLocal": "role/H164/icon.jpg"
     },
     "H166": {
-      "icon": "role/H166/icon.webp",
+      "icon": "role/H166/icon.jpg",
       "iconBytes": 2208,
       "iconSha256": "96e725c598d853cb85e0c3e31534a9ce2119a166ba5130ce23b40d715257c167",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H166/icon.webp"
+      "iconLocal": "role/H166/icon.jpg"
     },
     "H167": {
-      "icon": "role/H167/icon.webp",
+      "icon": "role/H167/icon.jpg",
       "iconBytes": 1602,
       "iconSha256": "b5515eae199adf442778c5c0fac4c703afcbec2742ccf0e4ae30d04264ccfa6b",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H167/icon.webp"
+      "iconLocal": "role/H167/icon.jpg"
     },
     "H168": {
-      "icon": "role/H168/icon.webp",
+      "icon": "role/H168/icon.jpg",
       "iconBytes": 716,
       "iconSha256": "afe85732a8c50d6b7ad65e1640bf09d88c2a62bf8ac3d955e84beb3c9575a0b0",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H168/icon.webp"
+      "iconLocal": "role/H168/icon.jpg"
     },
     "H169": {
-      "icon": "role/H169/icon.webp",
+      "icon": "role/H169/icon.jpg",
       "iconBytes": 1594,
       "iconSha256": "e1920e0b2965fab94d940548856b6171aa2697f92ee79ff5d1b2e0573da995ad",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H169/icon.webp"
+      "iconLocal": "role/H169/icon.jpg"
     },
     "H170": {
-      "icon": "role/H170/icon.webp",
+      "icon": "role/H170/icon.jpg",
       "iconBytes": 1486,
       "iconSha256": "aa6ab9a7a6e426a26fdcb808856aebeed2dbc5ebabaca63452b61ff435060fda",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H170/icon.webp"
+      "iconLocal": "role/H170/icon.jpg"
     },
     "H171": {
-      "icon": "role/H171/icon.webp",
+      "icon": "role/H171/icon.jpg",
       "iconBytes": 2526,
       "iconSha256": "6f7f9623777f1cd79fb6bb27cef8e1903895eb35b7efb6cece5883a710c6fba1",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H171/icon.webp"
+      "iconLocal": "role/H171/icon.jpg"
     },
     "H172": {
-      "icon": "role/H172/icon.webp",
+      "icon": "role/H172/icon.jpg",
       "iconBytes": 2846,
       "iconSha256": "e08336bde61bae6f564c1db6bb4b253cbdd8990c7753dff172ecef42cb0f3f99",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H172/icon.webp"
+      "iconLocal": "role/H172/icon.jpg"
     },
     "H173": {
-      "icon": "role/H173/icon.webp",
+      "icon": "role/H173/icon.jpg",
       "iconBytes": 2426,
       "iconSha256": "529071a53bf2f0515044b46fce22bd36b1d3f6e3a57491157afe2f38028bc4eb",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H173/icon.webp"
+      "iconLocal": "role/H173/icon.jpg"
     },
     "H174": {
-      "icon": "role/H174/icon.webp",
+      "icon": "role/H174/icon.jpg",
       "iconBytes": 1952,
       "iconSha256": "053285e8985d91a1fe8a621037ac01c50ffbadf07282d2ffc89a94b4ce500f1d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H174/icon.webp"
+      "iconLocal": "role/H174/icon.jpg"
     },
     "H175": {
-      "icon": "role/H175/icon.webp",
+      "icon": "role/H175/icon.jpg",
       "iconBytes": 2334,
       "iconSha256": "07f4661fdf236022b3058cf358d832bf4ed37abf412553a82132769829c94178",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H175/icon.webp"
+      "iconLocal": "role/H175/icon.jpg"
     },
     "H177": {
-      "icon": "role/H177/icon.webp",
+      "icon": "role/H177/icon.jpg",
       "iconBytes": 1704,
       "iconSha256": "c18017fd2a6a748f00c3875ecade09a196b9dd327a937a31ac07d070a0f00667",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H177/icon.webp"
+      "iconLocal": "role/H177/icon.jpg"
     },
     "H178": {
-      "icon": "role/H178/icon.webp",
+      "icon": "role/H178/icon.jpg",
       "iconBytes": 1758,
       "iconSha256": "5c62987854de6dec3ae9a6212675e0277d8acc727e27e4e9d19fb8f293b55357",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H178/icon.webp"
+      "iconLocal": "role/H178/icon.jpg"
     },
     "H179": {
-      "icon": "role/H179/icon.webp",
+      "icon": "role/H179/icon.jpg",
       "iconBytes": 2590,
       "iconSha256": "2125e5c5ef0d2b59c967e27e5ab17fc416fda18124cbff55ed6b6b0057f8c053",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H179/icon.webp"
+      "iconLocal": "role/H179/icon.jpg"
     },
     "H180": {
-      "icon": "role/H180/icon.webp",
+      "icon": "role/H180/icon.jpg",
       "iconBytes": 2290,
       "iconSha256": "4f774fcde66974e3f6ac918377bf95e704838b5e469a2eca695f5872277501dc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H180/icon.webp"
+      "iconLocal": "role/H180/icon.jpg"
     }
   },
   "skills": {

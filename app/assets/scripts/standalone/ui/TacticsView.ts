@@ -16,7 +16,7 @@ export class TacticsView extends SgPage {
     private notice = '';
 
     protected renderContent(): void {
-        const content = this.beginRender('战术', 'bg-field');
+        const content = this.beginRender('战术', 'bg-formation-tent');
         const { session, config } = this.params;
         const state = session.state;
         const squad = state.squads.find((s) => s.id === state.activeSquadId)!;

@@ -1,8 +1,8 @@
-import { BlockInputEvents, Color, EventTouch, Graphics, Label, Node } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { bottomSheetCenterY, sideActionColumn, wrapText } from './layout';
-import { capsuleRightReserve, menuBottomInset, pageInsets, pageSize } from './kit';
-import { button, FontSize, iconGlyph, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
+import { bottomSheetCenterY, wrapText } from './layout';
+import { menuBottomInset, pageInsets, pageSize } from './kit';
+import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
@@ -11,10 +11,10 @@ import { onAppHide, onAppShow } from '../platform/lifecycle';
 /**
  * 网格交互保持固定步进，根据可见高度和地图大小计算视窗。
  */
-/** 未知区的雾色：半透明，行军地形从雾里透出来。 */
-const FOG_COLOR = new Color(12, 16, 22, 120);
-const CELL = 68;
-const STEP = 72;
+/** 未知区的深墨浓雾（对齐《地下城堡2》：未探区压进黑雾，火光才显得强烈）。 */
+const FOG_COLOR = new Color(6, 9, 13, 242);
+const CELL = 82;
+const STEP = 84;
 const WINDOW_Y = 0;
 const LONG_PRESS_MS = 600;
 
@@ -67,6 +67,9 @@ export class ExpeditionView extends SgPage {
     }
 
     onShow(params?: unknown): void {
+        // 从战斗或编队返回时先清理挂起的过场锁和旧拖拽状态，避免待战底栏被藏住或首次点击被吞。
+        this.pendingTransition = '';
+        this.dragged = false;
         const march = this.marching;
         if (!march) { super.onShow(params); return; }
         const { session } = this.params;
@@ -194,6 +197,9 @@ export class ExpeditionView extends SgPage {
             this.renderLinearRun(content, session.state.expedition!.mapId);
             return;
         }
+        // 每次重绘网格复位拖拽与长按标记，避免上一次拖图导致下一次点击格子无响应。
+        this.dragged = false;
+        this.longPressed = false;
         const expedition = session.state.expedition!;
         const map = config.maps.find((m) => m.id === expedition.mapId)!;
         const pendingBattle = !!expedition.pendingSettlementKey;
@@ -206,62 +212,84 @@ export class ExpeditionView extends SgPage {
         const { w, h } = pageSize(this.root);
         const insets = pageInsets();
         const top = h / 2 - Math.max(122, insets.top + 62);
-        // 操作列悬浮在地图之上，被它盖住的格子玩家点不到。先算出它的覆盖矩形，
-        // 循环里跳过这些格子的点击绑定——既避免点格子误触 HUD，也免得体检报重叠。
-        const sideTop = Math.min(top, h / 2 - menuBottomInset() - 32);
-        const sideColumnX = sideActionColumn({
-            contentWidth: w, capsuleReserve: capsuleRightReserve(), buttonWidth: 120,
-        });
-        // 按钮数：全图/行囊/队伍/目标常驻 4 个，可行动时加回卷/撤退 2 个，
-        // 自由镜头时再加「回到队伍」1 个。按最坏 7 个覆盖，避免漏掉底部按钮。
-        const sideBox = {
-            x0: sideColumnX - 60, x1: sideColumnX + 60,
-            y0: sideTop - 7 * 56 - 24, y1: sideTop + 24,
-        };
-        const viewport = rect(content, w, h, new Color(10, 16, 18, 48), 0, 0, 'map-viewport');
+        // 顶部紧凑 HUD 与圆形铜徽操作栏共占屏幕最上方，中下整屏 100% 让给居中探索世界。
+        const barY = Math.min(top - 34, h / 2 - menuBottomInset() - 48);
+        const hudBottomY = barY - 62;
+
+        // 全屏深墨底 + 随镜头滚动的俯视暗土石地貌平铺层（火炬永远居中，世界跟着人物走）。
+        const viewport = rect(content, w, h, new Color(5, 7, 10, 255), 0, 0, 'map-viewport');
+        const tileSize = 512;
+        const groundLayer = make('ground-tiles', viewport, w, h, 0, 0);
+        const offX = -(((centerX * STEP) % tileSize) + tileSize) % tileSize;
+        const offY = -(((centerY * STEP) % tileSize) + tileSize) % tileSize;
+        for (let gx = -1; gx <= 2; gx += 1) {
+            for (let gy = -2; gy <= 2; gy += 1) {
+                const tile = make(`ground:${gx}:${gy}`, groundLayer, tileSize, tileSize,
+                    offX + gx * tileSize, offY + gy * tileSize);
+                this.skinNode(tile, 'bg-grid-ground');
+            }
+        }
+
         const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
         const { width, height } = map.grid!;
-        const cols = Math.min(width, Math.floor(w / STEP));
-        const rows = Math.min(height, Math.max(1, Math.floor((h - 290 - insets.bottom) / STEP)));
-        const startX = Math.max(0, Math.min(width - cols, centerX - Math.floor(cols / 2)));
-        const startY = Math.min(height - 1, Math.max(rows - 1, centerY + Math.floor(rows / 2)));
+        const halfCols = Math.ceil(w / (2 * STEP)) + 1;
+        const halfRows = Math.ceil(h / (2 * STEP)) + 1;
 
-        for (let row = 0; row < rows; row += 1) {
-            for (let col = 0; col < cols; col += 1) {
-                const x = startX + col;
-                const y = startY - row;
-                if (x < 0 || y < 0 || x >= map.grid!.width || y >= map.grid!.height) continue;
+        for (let dy = -halfRows; dy <= halfRows; dy += 1) {
+            for (let dx = -halfCols; dx <= halfCols; dx += 1) {
+                const x = centerX + dx;
+                const y = centerY + dy;
+                const cx = dx * STEP;
+                const cy = dy * STEP - 18;
+                // 越出地图边界的区域铺纯黑渊雾，无缝融入屏幕边缘（彻底告别贴纸大方块）。
+                if (x < 0 || y < 0 || x >= width || y >= height) {
+                    rect(viewport, STEP + 2, STEP + 2, new Color(5, 7, 10, 246), cx, cy, 'oob');
+                    continue;
+                }
                 const key = cellKey(x, y);
                 const cell = cells.get(key);
-                const cx = (col - (cols - 1) / 2) * STEP;
-                const cy = ((rows - 1) / 2 - row) * STEP - 42;
                 const state = cell?.state ?? 'unknown';
-                // 可翻开格先铺金色外框，再叠色块，玩家不必读说明就知道下一步点哪。
-                if (state === 'openable') {
-                    const edge = make(`frame:${key}`, viewport, CELL + 4, CELL + 4, cx, cy);
-                    const g = edge.addComponent(Graphics);
-                    g.lineWidth = 2;
-                    g.strokeColor = new Color(224, 176, 92, 195);
-                    g.rect(-CELL / 2 - 1, -CELL / 2 - 1, CELL + 2, CELL + 2);
-                    g.stroke();
-                }
-                // 未知格按格距铺满：按格宽铺会留下 4px 的缝，整张地图看起来像棋盘格。
-                // 雾块连成一片后，地形仍能从雾里透出来。
                 const fog = state === 'unknown';
                 const node = rect(viewport, fog ? STEP : CELL, fog ? STEP : CELL,
                     cellColor(cell, state), cx, cy, `cell:${key}`);
+                if (state === 'openable') {
+                    const edge = make(`frame:${key}`, node, CELL + 2, CELL + 2, 0, 0);
+                    const g = edge.addComponent(Graphics);
+                    g.lineWidth = 2;
+                    g.strokeColor = new Color(230, 184, 98, 215);
+                    g.rect(-CELL / 2 - 1, -CELL / 2 - 1, CELL + 2, CELL + 2);
+                    g.stroke();
+                } else if (!fog) {
+                    const gridLine = make(`grid:${key}`, node, CELL, CELL, 0, 0);
+                    const g = gridLine.addComponent(Graphics);
+                    g.lineWidth = 1;
+                    g.strokeColor = new Color(156, 134, 88, 38);
+                    g.rect(-CELL / 2, -CELL / 2, CELL, CELL);
+                    g.stroke();
+                }
+
                 const distance = Math.hypot(x - view.pos.x, y - view.pos.y);
-                if (state !== 'unknown' && distance < 2) {
+                if (!fog && distance < 2.6) {
                     const light = make('torch-light', node, CELL, CELL);
                     const glow = light.addComponent(Graphics);
-                    glow.fillColor = new Color(235, 163, 70, Math.round(35 * (2 - distance)));
+                    glow.fillColor = new Color(242, 168, 62, Math.round(36 * (2.6 - distance)));
                     glow.rect(-CELL / 2, -CELL / 2, CELL, CELL);
                     glow.fill();
                 }
                 if (state === 'current') {
-                    const fire = make('party-torch', node, 48, 52);
-                    drawPartyToken(fire, 0, 0);
+                    // 居中火炬多层径向暖光晕（还原地堡2举火探黑雾的视觉锚点）。
+                    const fire = make('party-torch', node, 58, 64);
+                    const halo = fire.addComponent(Graphics);
+                    halo.fillColor = new Color(238, 152, 46, 26);
+                    halo.circle(0, 2, 136);
+                    halo.fill();
+                    halo.fillColor = new Color(246, 176, 64, 48);
+                    halo.circle(0, 2, 74);
+                    halo.fill();
+                    halo.fillColor = new Color(255, 212, 118, 78);
+                    halo.circle(0, 4, 30);
+                    halo.fill();
                     this.skinGridIcon(fire, 'sgcity-item-torch');
                     if (canAct) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                         if (this.dragged) return;
@@ -270,13 +298,24 @@ export class ExpeditionView extends SgPage {
                     });
                     continue;
                 }
-                if (state === 'memory') rect(node, CELL, CELL, new Color(4, 6, 10, 80));
+                if (state === 'memory') rect(node, CELL, CELL, new Color(5, 8, 12, 136));
 
-                if (cell && state !== 'unknown') {
+                if (cell && !fog) {
                     const icon = gridIconOf(cell.type, cell.taken, cell.cleared);
-                    const art = make('icon', node, 26, 26, 0, 6);
-                    this.skinGridIcon(art, icon);
-                    label(node, cellGlyph(cell), 19, state === 'memory' ? Palette.dim : Palette.text, 0, -10);
+                    if (icon) {
+                        const art = make('icon', node, 50, 50, 0, 8);
+                        this.skinGridIcon(art, icon);
+                    }
+                    const mark = landmarkName(cell);
+                    if (mark) {
+                        const isThreat = cell.danger || cell.type === 'boss' || cell.type === 'elite' || cell.type === 'battle';
+                        const markColor = state === 'memory'
+                            ? Palette.dim
+                            : isThreat ? new Color(232, 112, 86, 255) : Palette.gold;
+                        const pillW = Math.max(42, mark.length * 17 + 12);
+                        const pill = roundRect(node, pillW, 22, Radius.chip, new Color(8, 10, 14, 212), 0, -27);
+                        label(pill, mark, FontSize.XS, markColor, 0, 0);
+                    }
                     const gateBlocked = cell.gate
                         && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required);
                     if (cell.gate && gateBlocked) {
@@ -285,30 +324,42 @@ export class ExpeditionView extends SgPage {
                         label(node, reason, FontSize.XS, Palette.hpEnemy, 0, -28);
                     }
                 }
-                if (!canAct || state === 'unknown') continue;
-                // 格子被右上操作列盖住时不绑定点击：玩家点不到，绑定了只会误触 HUD。
-                const half = CELL / 2;
-                if (cx + half > sideBox.x0 && cx - half < sideBox.x1
-                    && cy + half > sideBox.y0 && cy - half < sideBox.y1) continue;
+                if (!canAct || fog) continue;
+                // 顶部 HUD 与圆徽操作区覆盖到的格子不绑定点击，避免误触。
+                if (cy + CELL / 2 > hudBottomY) continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
         }
 
+        // 顶部暗渐变承托条（让左上坐标/粮草与右上圆形铜徽像地堡2一样通透可读，不切屏幕）。
+        rect(content, w, 178, new Color(6, 9, 13, 216), 0, top - 16, 'top-hud-shade');
         const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
-        const hudY = top - 28;
-        labelLeft(content, clip(`${this.freeCamera ? '自由查看 · ' : ''}${map.name}（${view.pos.x},${view.pos.y}）`, 22),
-            420, 22, Palette.gold, -342, hudY + 26);
-        labelLeft(content, `负重 ${view.load}/${view.capacity} · ${rationText}`,
-            420, 19, view.rations === 0 ? Palette.hpEnemy : Palette.text, -342, hudY - 2);
         const obj = view.objective;
+        const hudBox = make('hud-left', content, 360, 100, -175, barY + 2);
         if (obj) {
-            labelLeft(content, clip(`目标：${obj.main.done ? '主目标达成' : obj.main.text}`, 26),
-                420, 19, obj.main.done ? Palette.heal : Palette.dim, -342, hudY - 30);
+            hudBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                e.propagationStopped = true;
+                this.closeOverlays();
+                this.objectiveOpen = true;
+                this.render();
+            });
         }
-        if (this.notice) labelLeft(content, clip(this.notice, 22), 420, 19, Palette.hpEnemy, -342, hudY - 58);
+        labelLeft(hudBox, clip(`${this.freeCamera ? '自由查看 · ' : ''}${map.name}（${view.pos.x},${view.pos.y}）`, 18),
+            346, 22, Palette.gold, -172, 32);
+        labelLeft(hudBox, `负重 ${view.load}/${view.capacity} · ${rationText}`,
+            346, 19, view.rations === 0 ? Palette.hpEnemy : Palette.text, -172, 2);
+        if (obj) {
+            labelLeft(hudBox, clip(`目标：${obj.main.done ? '主目标达成' : obj.main.text}`, 18),
+                346, 18, obj.main.done ? Palette.heal : Palette.dim, -172, -26);
+        }
+        if (this.notice) {
+            const noticePill = roundRect(content, 440, 34, Radius.chip, new Color(36, 16, 14, 225), 0, hudBottomY - 12, 'expedition-notice');
+            outline(noticePill, 440, 34, Palette.hpEnemy, 1);
+            label(noticePill, clip(this.notice, 24), 19, Palette.text, 0, 0);
+        }
 
-        // ---- 右上角悬浮操作：扎营 / 回卷 / 撤退 / 信息 / 目标，竖向排列 ----
-        this.renderSideActions(content, canAct, sideTop, sideColumnX);
+        // ---- 顶部右侧紧凑一排圆形旧铜徽操作栏（避让微信胶囊，释放整片地图空间） ----
+        this.renderSideActions(content, canAct, barY + 6, w);
 
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
         viewport.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
@@ -336,16 +387,28 @@ export class ExpeditionView extends SgPage {
             };
         });
         viewport.on(Node.EventType.TOUCH_END, () => {
-            if (this.dragged) this.render();
+            const wasDragged = this.dragged;
+            this.dragged = false;
+            if (wasDragged) this.render();
         });
         viewport.on(Node.EventType.TOUCH_CANCEL, () => {
-            if (this.dragged) this.render();
+            const wasDragged = this.dragged;
+            this.dragged = false;
+            if (wasDragged) this.render();
         });
         const pending = pendingBattle || pendingEvent;
-        if (this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm || this.objectiveOpen || this.battleConfirm
-            || this.retreatConfirm || this.campOpen || this.previewResult || (pending && !this.pendingTransition)) {
+        const hasDismissibleOverlay = this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm
+            || this.objectiveOpen || !!this.battleConfirm || this.retreatConfirm || this.campOpen || !!this.previewResult;
+        if (hasDismissibleOverlay || (pending && !this.pendingTransition)) {
             const mask = rect(content, w, h, new Color(0, 0, 0, 160), 0, 0, 'explore-mask');
             mask.addComponent(BlockInputEvents);
+            if (hasDismissibleOverlay && !(pending && !this.pendingTransition)) {
+                mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                    e.propagationStopped = true;
+                    this.closeOverlays();
+                    this.render();
+                });
+            }
         }
         if (this.overviewOpen) {
             const step = Math.floor(Math.min(620 / width, (h - 300) / height));
@@ -403,60 +466,61 @@ export class ExpeditionView extends SgPage {
         }
     }
 
-    private openCamp(): void {
-        this.campOpen = true;
+    /** 关闭全部可互关的地图浮层，确保右侧悬浮栏与火炬扎营之间不会叠层。 */
+    private closeOverlays(): void {
+        this.overviewOpen = false;
+        this.infoOpen = false;
+        this.crewOpen = false;
+        this.scrollConfirm = false;
+        this.objectiveOpen = false;
+        this.battleConfirm = null;
+        this.retreatConfirm = false;
+        this.campOpen = false;
         this.previewTarget = null;
         this.previewResult = null;
+    }
+
+    private openCamp(): void {
+        this.closeOverlays();
+        this.campOpen = true;
         this.render();
     }
 
-    private renderSideActions(content: Node, canAct: boolean, top: number, columnX: number): void {
-        const actions: Array<[string, () => void]> = [
-            ['全图', () => { this.overviewOpen = true; this.render(); }],
-            ['行囊', () => { this.infoOpen = true; this.render(); }],
-            ['队伍', () => { this.crewOpen = true; this.render(); }],
+    private renderSideActions(content: Node, canAct: boolean, barY: number, pageW: number): void {
+        const actions: Array<[string, string, () => void, boolean?]> = [
+            ['全图', 'explore', () => { this.closeOverlays(); this.overviewOpen = true; this.render(); }],
+            ['行囊', 'warehouse', () => { this.closeOverlays(); this.infoOpen = true; this.render(); }],
+            ['队伍', 'formation', () => { this.closeOverlays(); this.crewOpen = true; this.render(); }],
         ];
-        if (canAct) actions.push(
-            ['回城卷轴', () => { this.scrollConfirm = true; this.render(); }],
-            ['撤退回城', () => { this.retreatConfirm = true; this.render(); }],
-        );
-        actions.push(
-            ['目标', () => {
-                if (!this.params.session.gridView()?.objective) return;
-                this.objectiveOpen = true;
-                this.render();
-            }],
-        );
-        if (this.freeCamera) actions.push(['回到队伍', () => {
-            this.freeCamera = false;
-            this.cameraPos = null;
-            this.render();
-        }]);
-        // columnX 由调用方按胶囊预留算出，与格子点击避让共用同一坐标，避免两处漂移。
-        // 图标语义：纯文字列读不出「全图/行囊/撤退」的差别，尤其两个「回城」挨着。
-        // 撤退会丢未入仓物资，单独用红色警示，和安全的回城卷轴区分开。
-        const glyphOf: Record<string, { icon: string; danger?: boolean }> = {
-            '全图': { icon: 'explore' },
-            '行囊': { icon: 'warehouse' },
-            '队伍': { icon: 'formation' },
-            '回城卷轴': { icon: 'blueprint' },
-            '撤退回城': { icon: 'back', danger: true },
-            '目标': { icon: 'quest' },
-            '回到队伍': { icon: 'back' },
-        };
-        actions.forEach(([text, run], i) => {
-            const meta = glyphOf[text] ?? { icon: 'explore' };
-            const control = button(content, text, 120, 48, columnX, top - i * 56, run, Palette.panelLight, 19);
-            this.skinNode(control, 'btn-normal');
-            // 文字右移给图标让位；默认 label 居中，直接叠图标会盖住字。
-            const lab = control.children.find((c) => !!c.getComponent(Label));
-            if (lab) lab.setPosition(12, 0);
-            const tint = meta.danger ? new Color(226, 106, 92, 255) : Palette.gold;
-            iconGlyph(control, meta.icon, -36, 0, 22, tint);
-            if (lab && meta.danger) {
-                const labelComp = lab.getComponent(Label);
-                if (labelComp) labelComp.color = tint;
-            }
+        if (canAct) {
+            actions.push(['回卷', 'blueprint', () => { this.closeOverlays(); this.scrollConfirm = true; this.render(); }]);
+            actions.push(['撤退', 'back', () => { this.closeOverlays(); this.retreatConfirm = true; this.render(); }, true]);
+        }
+        if (this.freeCamera) {
+            actions.push(['回队', 'explore', () => { this.freeCamera = false; this.cameraPos = null; this.render(); }]);
+        }
+        // 顶部右侧单排圆形旧铜徽（对齐《地下城堡2》顶栏，彻底释放地图视野）。
+        const stepX = 66;
+        const rightEdge = pageW / 2 - 42;
+        const startX = rightEdge - (actions.length - 1) * stepX;
+        actions.forEach(([text, icon, run, danger], i) => {
+            const x = startX + i * stepX;
+            const holder = make(`hud-act:${text}`, content, 58, 76, x, barY);
+            const g = holder.addComponent(Graphics);
+            g.fillColor = danger ? new Color(46, 18, 16, 236) : new Color(18, 22, 29, 236);
+            g.circle(0, 10, 26);
+            g.fill();
+            g.lineWidth = 2;
+            g.strokeColor = danger ? new Color(214, 86, 74, 230) : Palette.gold;
+            g.circle(0, 10, 26);
+            g.stroke();
+            const tint = danger ? new Color(236, 118, 104, 255) : Palette.gold;
+            iconGlyph(holder, icon, 0, 10, 24, tint);
+            label(holder, text, FontSize.XS, danger ? tint : Palette.text, 0, -28);
+            holder.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                e.propagationStopped = true;
+                run();
+            });
         });
     }
 
@@ -746,7 +810,8 @@ export class ExpeditionView extends SgPage {
                     const row = Math.floor(index / 2);
                     const x = -170 + col * 340;
                     const yy = -18 - row * 64;
-                    this.skinNode(button(panel, `${option.label}${cost ? ` (${cost})` : ''}${reward ? `→${reward}` : ''}`,
+                    const optText = clip(`${option.label}${cost ? ` (${cost})` : ''}${reward ? `→${reward}` : ''}`, 17);
+                    this.skinNode(button(panel, optText,
                         320, 54, x, yy, () => {
                             const r = session.chooseEventOption(option.id);
                             this.params.audio.sfx(r.ok ? 'material' : 'click');
@@ -854,50 +919,26 @@ export class ExpeditionView extends SgPage {
     }
 }
 
-/**
- * 队伍小人：底座 + 头 + 身，一眼看出"我在这一格"。
- * 纯 Graphics 绘制，不依赖图片资源；相对格子中心摆放在上半部，不挡格子字符。
- */
-function drawPartyToken(parent: Node, cx: number, cy: number): void {
-    const n = make('party-token', parent, 44, 52, cx, cy + 8);
-    const g = n.addComponent(Graphics);
-    // 脚下椭圆底座
-    g.fillColor = new Color(20, 22, 28, 190);
-    g.ellipse(-15, -22, 30, 10);
-    g.fill();
-    // 身体：深红披风
-    g.fillColor = new Color(214, 86, 74, 255);
-    g.moveTo(0, 12);
-    g.lineTo(-13, -18);
-    g.lineTo(13, -18);
-    g.close();
-    g.fill();
-    // 头：金色
-    g.fillColor = new Color(238, 190, 88, 255);
-    g.circle(0, 20, 9);
-    g.fill();
-}
-
-/** 六态格子配色：未知/可翻开/可见/记忆/当前/受阻。 */
+/** 六态格子配色：空白已探路格极淡透出荒道底图，特殊格/危险格给语义底色。 */
 function cellColor(cell: GridCellView | undefined, state: GridCellView['state']): Color {
     if (!cell || state === 'unknown') return FOG_COLOR;
-    if (state === 'current') return new Color(126, 80, 37, 92);
+    if (state === 'current') return new Color(138, 88, 36, 78);
     if (cell.type === 'gate' && cell.gate
         && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required)) return Palette.accent;
     // 赤壁样板：风向台偏冷、未清火船偏暖，关掉粒子也能在地图上认出来。
     if (cell.type === 'wind') return new Color(38, 72, 88, 96);
     if (cell.type === 'fireShip' && !cell.taken) return new Color(96, 48, 32, 96);
     // 伏兵预警（契约 §19）：偏暗红与火船同族，字形「伏」兜底，色弱也能靠字形区分。
-    if (cell.danger) return new Color(86, 42, 38, 100);
-    if (state === 'openable') return new Color(104, 86, 58, 62);
-    if (state === 'memory') return new Color(12, 21, 24, 100);
-    return new Color(22, 33, 37, 58);
+    if (cell.danger) return new Color(96, 36, 32, 110);
+    if (state === 'openable') return new Color(118, 94, 56, 48);
+    if (state === 'memory') return new Color(10, 16, 20, 82);
+    return new Color(16, 22, 26, 26);
 }
 
-/** 某个格子适合的图标名（缺失时 Skin 保留色块与字符）。 */
-function gridIconOf(type: string, taken: boolean, cleared: boolean): string {
-    if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(type) >= 0) return 'sgcity-grid-entry';
-    if (cleared && ['battle', 'elite', 'boss'].indexOf(type) >= 0) return 'sgcity-grid-entry';
+/** 特殊格才返回手绘图标名；普通空地与已清/已取格返回 null，把荒道风景完整留出来。 */
+function gridIconOf(type: string, taken: boolean, cleared: boolean): string | null {
+    if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(type) >= 0) return null;
+    if (cleared && ['battle', 'elite', 'boss'].indexOf(type) >= 0) return null;
     const names: Record<string, string> = {
         battle: 'sgcity-grid-battle', elite: 'sgcity-grid-elite', boss: 'sgcity-grid-boss',
         event: 'sgcity-grid-event', chest: 'sgcity-grid-chest', mine: 'sgcity-grid-mine',
@@ -905,19 +946,29 @@ function gridIconOf(type: string, taken: boolean, cleared: boolean): string {
         entry: 'sgcity-grid-entry', gate: 'sgcity-grid-entry', quest: 'sgcity-grid-event',
         wind: 'sgcity-grid-event', fireShip: 'sgcity-grid-battle',
     };
-    return names[type] ?? 'sgcity-fog';
+    return names[type] ?? null;
 }
 
-/** 格子中心标记：图标加载失败也能读出这是什么格。 */
+/** 格子地标名（对齐《地下城堡2》：重要节点直接亮出短地标，普通已清格留白）。 */
+function landmarkName(cell: GridCellView): string {
+    if (cell.danger) return '伏兵';
+    if (cell.label && (cell.label.indexOf('已取') >= 0 || cell.label.indexOf('已清') >= 0)) return '';
+    const names: Record<string, string> = {
+        battle: '敌军', elite: '精英', boss: '首领', event: '奇遇', chest: '宝箱', mine: '铁矿',
+        herb: '药草', forage: '粮袋', quest: '线索', entry: '营门', wind: '风台', fireShip: '火船', gate: '关隘',
+    };
+    return names[cell.type] ?? '';
+}
+
+/** 格子底部微标（全图缩略使用）。 */
 function cellGlyph(cell: GridCellView): string {
     const glyphs: Record<string, string> = {
-        battle: '战', elite: '精', boss: '王', event: '?', chest: '宝', mine: '矿',
-        herb: '药', forage: '食', quest: '任', entry: '入', wind: '风', fireShip: '船',
+        battle: '战', elite: '精', boss: '王', event: '奇', chest: '宝', mine: '矿',
+        herb: '药', forage: '粮', quest: '任', entry: '入', wind: '风', fireShip: '船',
     };
     if (cell.danger) return '伏';
-    if (cell.label && cell.label.indexOf('已取') >= 0) return '✓';
-    if (cell.label && cell.label.indexOf('已清') >= 0) return '✓';
-    return glyphs[cell.type] ?? (cell.type === 'gate' ? '关' : '·');
+    if (cell.label && (cell.label.indexOf('已取') >= 0 || cell.label.indexOf('已清') >= 0)) return '';
+    return glyphs[cell.type] ?? (cell.type === 'gate' ? '关' : '');
 }
 
 function lockText(unlock: { bossMapId?: string; buildingId?: string; buildingLevel?: number }): string {
