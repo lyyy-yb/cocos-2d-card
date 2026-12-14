@@ -406,5 +406,125 @@
     "reference": "05-周瑜.png",
     "seed": 620007,
     "prompt": "Redesign the image as a different historical character. Use the input ONLY as a visual style guide for the fine facial rendering and cinematic quality. Change identity, silhouette, colors, pose, clothing, setting and hair. Sima Yi 司马懿, austere middle aged Chinese tactician aged 47, long narrow face, intense calculating eyes glancing sideways, sharp brows, narrow dark mustache and long thin pointed beard. Tall black silk court cap, silver grey embroidered black crossed collar robes, dark raven feather cloak. Looking back in the moonlight outside a Han dynasty observatory. Exquisite high budget Chinese 3D donghua animation film still, stylized semi-realistic oriental fantasy with recognizable late Eastern Han Three Kingdoms aesthetics. Expressive idealized features, translucent soft skin, catchlights, fine individual hair strands, detailed textiles, rich atmospheric depth and nuanced cinematic color grading. One person, unobstructed face, portrait from head to waist with full top of head, large recognizable face near upper third of the frame. No scroll, no text, no watermark, no typography or UI. No photography, no oil paint texture."
+  },
+  {
+    "file": "29-黄月英-H3.png",
+    "id": "H033",
+    "artId": "10013",
+    "name": "黄月英",
+    "face": [
+      170,
+      105,
+      134,
+      336
+    ],
+    "reference": "02-甄姬.png",
+    "seed": 710013,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Huang Yueying (黄月英) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized delicate feminine facial proportions, luminous eyes with soft catchlights, translucent skin, fine layered eyelashes, delicate silk and brocade fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese woman of the Three Kingdoms era, about thirty years old, an ingenious artisan and strategist of Shu, calm and quick minded. Oval face with fine clear features, gentle dark eyes with a spark of curiosity, thin straight brows, hair pinned in a neat high bun with a small jade hairpin and two loose strands by the ear. She wears a deep jade green and warm bronze cross collar silk robe of the late Han with a narrow leather tool belt, plain wide sleeves. She holds one small wooden geared bird mechanism in both hands at chest height, bamboo slips on the table beside her. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Her workshop at dusk: warm oil lamp light on one side, cool blue window light on the other, blurred wooden gears and bamboo strips on the table, dark beams behind. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "30-孙坚-H3.png",
+    "id": "H079",
+    "artId": "10018",
+    "name": "孙坚",
+    "face": [
+      172,
+      96,
+      142,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 710018,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Sun Jian (孙坚) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese male general of the Three Kingdoms era, about thirty five years old, the fierce Tiger of Jiangdong, powerful and fearless. Broad square face with high cheekbones, deep set bright eyes under heavy brows, a short neat moustache and a close cropped beard drawn as separate strands, weathered ruddy skin. He wears dark crimson and bronze scale armour of the late Han with a tiger head shoulder guard and a heavy red cloak flaring behind the shoulders, a broad belt with a jade buckle. He grips one heavy broad bladed dao upright in both hands, the blade resting on the ground before him, his other hand empty. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Riverbank battlefield at dusk, blurred war banners and a burning torch far behind, dusty orange fire light and cool blue evening sky. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "31-步练师-H3.png",
+    "id": "H106",
+    "artId": "10023",
+    "name": "步练师",
+    "face": [
+      170,
+      103,
+      134,
+      336
+    ],
+    "reference": "03-貂蝉.png",
+    "seed": 710023,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Bu Lianshi (步练师) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized delicate feminine facial proportions, luminous eyes with soft catchlights, translucent skin, fine layered eyelashes, delicate silk and brocade fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese noblewoman of the Three Kingdoms era, about twenty six years old, daughter of the Wu court, gentle on the surface and resolute inside. Delicate oval face, soft dark eyes, fine arched brows, small straight mouth, hair in a high court bun with a slender gold phoenix hairpin and a single hanging pearl. She wears a pale ivory and faint rose wide sleeved cross collar dress of the late Han with a light blue silk shawl over her shoulders and a long beaded belt. She holds one round silk fan at chest height in her right hand, her left hand resting at her side. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Warm lamplit corridor of a Wu palace at night, gauzy curtains and blurred bronze lamps behind, amber light on one cheek and cool night blue on the other. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "32-于吉-H3.png",
+    "id": "H144",
+    "artId": "10029",
+    "name": "于吉",
+    "face": [
+      170,
+      94,
+      142,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 710029,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Yu Ji (于吉) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese old sage of the Three Kingdoms era, about sixty years old, a wandering taoist of the Way of Peace. Weathered lined face, deep calm eyes with a kindly mysterious glint, long white brows, a full white beard drawn as many separate fine strands over his chest, a sparse white moustache. He wears an undyed grey brown coarse cloth taoist robe of the late Han with wide sleeves tied at the wrist and a hemp cord belt, a small lotus motif crown over a loose grey topknot. He holds one gnarled wooden staff with three paper talismans tied to it in his right hand, his left hand hidden in his sleeve. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A rural village of the Yellow Turban at dusk, blurred mud walls, a clay stove with thin smoke and distant torchlight, muted ochre and olive palette. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "33-文鸯-H3.png",
+    "id": "H151",
+    "artId": "10030",
+    "name": "文鸯",
+    "face": [
+      170,
+      104,
+      134,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 710030,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Wen Yang (文鸯) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese young general of the Three Kingdoms era, about twenty four years old, the White Horse General, brave and gallant. Sharp handsome youthful face, completely clean shaven, bright dark eyes with a fierce spark, straight brows, hair tied high in a black ponytail with a silver clasp. He wears brilliant white and silver overlapping lamellar armour of the late Han over a white robe with a pale gold dragon shoulder guard and a short white cloak behind the shoulders. He holds one long spear with a leaf shaped blade upright in his right hand, his left hand empty at his side. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Open steppe at dawn with low white mist, a distant riderless white horse silhouette and blurred banners, cold blue grey light with a thin gold sunrise rim on his cheek. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "34-邓艾-H3.png",
+    "id": "H152",
+    "artId": "10032",
+    "name": "邓艾",
+    "face": [
+      170,
+      103,
+      136,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 710032,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Deng Ai (邓艾) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese general of the Three Kingdoms era, about forty five years old, a scholar who won battles by planning, steady and severe. Long lean face with high cheekbones, tired but burning dark eyes under straight heavy brows, a short trimmed beard drawn as separate strands, deep lines around the mouth. He wears a plain dark violet and charcoal brocade general robe of the late Han over light lamellar armour at the shoulders, a simple belt and worn boots. He holds one folded coarse cloth war map in both hands, slightly unrolled and completely blank. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A narrow plank road cut into a steep mountain cliff, misty pine ravine behind, grey blue dusk light with a cold hard edge on his brow. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "35-钟会-H3.png",
+    "id": "H165",
+    "artId": "10033",
+    "name": "钟会",
+    "face": [
+      170,
+      104,
+      134,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 710033,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Zhong Hui (钟会) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese man of the Three Kingdoms era, about thirty years old, a handsome and ambitious strategist, refined and self assured. Long clear oval face, fine brows, elegant long eyes with a calculating glint, thin straight nose, a short neat moustache, hair bound with a dark jade crown over a neat topknot. He wears a white and silver broad sleeved robe of the late Han with a deep violet sash and a thin silver belt, a light scale shoulder guard under the robe. He holds one half rolled plain silk war chart in his right hand, the silk blank without any writing, his left hand resting on the table. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Interior of a campaign tent at night, blurred map table and a single bronze lamp, warm amber light from the lamp and cold blue night light from the tent opening, his face between the two. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "36-王元姬-H3.png",
+    "id": "H176",
+    "artId": "10034",
+    "name": "王元姬",
+    "face": [
+      170,
+      98,
+      140,
+      336
+    ],
+    "reference": "02-甄姬.png",
+    "seed": 710034,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Wang Yuanji (王元姬) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized delicate feminine facial proportions, luminous eyes with soft catchlights, translucent skin, fine layered eyelashes, delicate silk and brocade fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese noblewoman of the Three Kingdoms era, about thirty two years old, of the Jin court, dignified and quietly authoritative. Mature oval face with fine composed features, calm dark eyes that read others well, thin straight brows, small firm mouth, hair in a high court bun with a slender gold phoenix crown and a drop of dark jade at her temple. She wears a deep violet and wine red wide sleeved court robe of the late Han with pale gold trim and a dark shawl over her shoulders, a jade belt. She holds one folded plain silk document in both hands at her waist, her gaze calm and direct. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Interior of a Jin palace hall at dusk, blurred silk screens and a bronze lamp behind, warm lamp light on one side and cool window light on the other, deep muted palette. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
   }
 ]

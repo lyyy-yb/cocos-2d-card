@@ -63,7 +63,7 @@
 | H030 | 刘封 | 30 | tavern | H030/portrait.jpg | H030/portrait.jpg | 通用剪影 | H030/portrait.jpg | H030/portrait.jpg |  |
 | h10011 | 刘备 | 10011 | tavern | 10011/icon.jpg | 10011/detail.jpg | 10011/battle.png | 10011/icon.jpg | 10011/detail.jpg |  |
 | H032 | 法正 | 10039 | tavern | H032/portrait.jpg | H032/portrait.jpg | 通用剪影 | H032/portrait.jpg | H032/portrait.jpg |  |
-| H033 | 黄月英 | 10013 | tavern | H033/portrait.jpg | H033/portrait.jpg | 通用剪影 | H033/portrait.jpg | H033/portrait.jpg |  |
+| H033 | 黄月英 | 10013 | tavern | H033/portrait.jpg | H033/detail.jpg | 通用剪影 | H033/portrait.jpg | H033/detail.jpg |  |
 | H034 | 糜竺 | 34 | tavern | H034/portrait.jpg | H034/portrait.jpg | 通用剪影 | H034/portrait.jpg | H034/portrait.jpg |  |
 | H035 | 孙乾 | 35 | tavern | H035/portrait.jpg | H035/portrait.jpg | 通用剪影 | H035/portrait.jpg | H035/portrait.jpg |  |
 | H036 | 简雍 | 36 | tavern | H036/portrait.jpg | H036/portrait.jpg | 通用剪影 | H036/portrait.jpg | H036/portrait.jpg |  |
@@ -109,7 +109,7 @@
 | H076 | 朱然 | 76 | tavern | H076/portrait.jpg | H076/portrait.jpg | 通用剪影 | H076/portrait.jpg | H076/portrait.jpg |  |
 | H077 | 朱桓 | 77 | tavern | H077/portrait.jpg | H077/portrait.jpg | 通用剪影 | H077/portrait.jpg | H077/portrait.jpg |  |
 | H078 | 丁奉 | 78 | tavern | H078/portrait.jpg | H078/portrait.jpg | 通用剪影 | H078/portrait.jpg | H078/portrait.jpg |  |
-| H079 | 孙坚 | 10018 | tavern | H079/portrait.jpg | H079/portrait.jpg | 通用剪影 | H079/portrait.jpg | H079/portrait.jpg |  |
+| H079 | 孙坚 | 10018 | tavern | H079/portrait.jpg | H079/detail.jpg | 通用剪影 | H079/portrait.jpg | H079/detail.jpg |  |
 | h10027 | 甘宁 | 10027 | tavern | 10027/icon.jpg | 10027/detail.jpg | 10027/battle.png | 10027/icon.jpg | 10027/detail.jpg |  |
 | H081 | 凌操 | 81 | tavern | H081/portrait.jpg | H081/portrait.jpg | 通用剪影 | H081/portrait.jpg | H081/portrait.jpg |  |
 | H082 | 潘璋 | 82 | tavern | H082/portrait.jpg | H082/portrait.jpg | 通用剪影 | H082/portrait.jpg | H082/portrait.jpg |  |
@@ -136,7 +136,7 @@
 | h10031 | 大乔 | 10031 | tavern | h10031/portrait.jpg | h10031/portrait.jpg | 10031/battle.png | h10031/portrait.jpg | h10031/portrait.jpg |  |
 | H104 | 小乔 | 104 | tavern | H104/portrait.jpg | H104/detail.jpg | 通用剪影 | H104/portrait.jpg | H104/detail.jpg |  |
 | H105 | 吴国太 | 105 | tavern | H105/portrait.jpg | H105/portrait.jpg | 通用剪影 | H105/portrait.jpg | H105/portrait.jpg |  |
-| H106 | 步练师 | 10023 | tavern | H106/portrait.jpg | H106/portrait.jpg | 通用剪影 | H106/portrait.jpg | H106/portrait.jpg |  |
+| H106 | 步练师 | 10023 | tavern | H106/portrait.jpg | H106/detail.jpg | 通用剪影 | H106/portrait.jpg | H106/detail.jpg |  |
 | H107 | 孙尚香 | 107 | tavern | H107/portrait.jpg | H107/detail.jpg | 通用剪影 | H107/portrait.jpg | H107/detail.jpg |  |
 | H108 | 虞翻 | 108 | tavern | H108/portrait.jpg | H108/portrait.jpg | 通用剪影 | H108/portrait.jpg | H108/portrait.jpg |  |
 | H109 | 高顺 | 80012 | tavern | H109/portrait.jpg | H109/portrait.jpg | 通用剪影 | H109/portrait.jpg | H109/portrait.jpg |  |
@@ -174,15 +174,15 @@
 | H141 | 樊阿 | 141 | tavern | H141/portrait.jpg | H141/portrait.jpg | 通用剪影 | H141/portrait.jpg | H141/portrait.jpg |  |
 | H142 | 张机 | 142 | tavern | H142/portrait.jpg | H142/portrait.jpg | 通用剪影 | H142/portrait.jpg | H142/portrait.jpg |  |
 | H143 | 吉平 | 143 | tavern | H143/portrait.jpg | H143/portrait.jpg | 通用剪影 | H143/portrait.jpg | H143/portrait.jpg |  |
-| H144 | 于吉 | 10029 | tavern | H144/portrait.jpg | H144/portrait.jpg | 通用剪影 | H144/portrait.jpg | H144/portrait.jpg |  |
+| H144 | 于吉 | 10029 | tavern | H144/portrait.jpg | H144/detail.jpg | 通用剪影 | H144/portrait.jpg | H144/detail.jpg |  |
 | H145 | 司马师 | 90001 | tavern | H145/portrait.jpg | H145/portrait.jpg | 通用剪影 | H145/portrait.jpg | H145/portrait.jpg |  |
 | H146 | 羊祜 | 90002 | tavern | H146/portrait.jpg | H146/portrait.jpg | 通用剪影 | H146/portrait.jpg | H146/portrait.jpg |  |
 | H147 | 杜预 | 90003 | tavern | H147/portrait.jpg | H147/portrait.jpg | 通用剪影 | H147/portrait.jpg | H147/portrait.jpg |  |
 | H148 | 王濬 | 148 | tavern | H148/portrait.jpg | H148/portrait.jpg | 通用剪影 | H148/portrait.jpg | H148/portrait.jpg |  |
 | H149 | 胡奋 | 149 | tavern | H149/portrait.jpg | H149/portrait.jpg | 通用剪影 | H149/portrait.jpg | H149/portrait.jpg |  |
 | H150 | 文虎 | 150 | tavern | H150/portrait.jpg | H150/portrait.jpg | 通用剪影 | H150/portrait.jpg | H150/portrait.jpg |  |
-| H151 | 文鸯 | 10030 | tavern | H151/portrait.jpg | H151/portrait.jpg | 通用剪影 | H151/portrait.jpg | H151/portrait.jpg |  |
-| H152 | 邓艾 | 10032 | tavern | H152/portrait.jpg | H152/portrait.jpg | 通用剪影 | H152/portrait.jpg | H152/portrait.jpg |  |
+| H151 | 文鸯 | 10030 | tavern | H151/portrait.jpg | H151/detail.jpg | 通用剪影 | H151/portrait.jpg | H151/detail.jpg |  |
+| H152 | 邓艾 | 10032 | tavern | H152/portrait.jpg | H152/detail.jpg | 通用剪影 | H152/portrait.jpg | H152/detail.jpg |  |
 | H153 | 陈泰 | 90004 | tavern | H153/portrait.jpg | H153/portrait.jpg | 通用剪影 | H153/portrait.jpg | H153/portrait.jpg |  |
 | H154 | 郭淮 | 154 | tavern | H154/portrait.jpg | H154/portrait.jpg | 通用剪影 | H154/portrait.jpg | H154/portrait.jpg |  |
 | H155 | 胡烈 | 155 | tavern | H155/portrait.jpg | H155/portrait.jpg | 通用剪影 | H155/portrait.jpg | H155/portrait.jpg |  |
@@ -195,7 +195,7 @@
 | H162 | 夏侯霸 | 162 | tavern | H162/portrait.jpg | H162/portrait.jpg | 通用剪影 | H162/portrait.jpg | H162/portrait.jpg |  |
 | h10007 | 司马懿 | 10007 | tavern | 10007/icon.jpg | 10007/detail.jpg | 10007/battle.png | 10007/icon.jpg | 10007/detail.jpg |  |
 | H164 | 司马昭 | 164 | tavern | H164/portrait.jpg | H164/portrait.jpg | 通用剪影 | H164/portrait.jpg | H164/portrait.jpg |  |
-| H165 | 钟会 | 10033 | tavern | H165/portrait.jpg | H165/portrait.jpg | 通用剪影 | H165/portrait.jpg | H165/portrait.jpg |  |
+| H165 | 钟会 | 10033 | tavern | H165/portrait.jpg | H165/detail.jpg | 通用剪影 | H165/portrait.jpg | H165/detail.jpg |  |
 | H166 | 贾充 | 166 | tavern | H166/portrait.jpg | H166/portrait.jpg | 通用剪影 | H166/portrait.jpg | H166/portrait.jpg |  |
 | H167 | 卫瓘 | 167 | tavern | H167/portrait.jpg | H167/portrait.jpg | 通用剪影 | H167/portrait.jpg | H167/portrait.jpg |  |
 | H168 | 裴秀 | 168 | tavern | H168/portrait.jpg | H168/portrait.jpg | 通用剪影 | H168/portrait.jpg | H168/portrait.jpg |  |
@@ -206,7 +206,7 @@
 | H173 | 马隆 | 173 | tavern | H173/portrait.jpg | H173/portrait.jpg | 通用剪影 | H173/portrait.jpg | H173/portrait.jpg |  |
 | H174 | 孟观 | 174 | tavern | H174/portrait.jpg | H174/portrait.jpg | 通用剪影 | H174/portrait.jpg | H174/portrait.jpg |  |
 | H175 | 张春华 | 175 | tavern | H175/portrait.jpg | H175/portrait.jpg | 通用剪影 | H175/portrait.jpg | H175/portrait.jpg |  |
-| H176 | 王元姬 | 10034 | tavern | H176/portrait.jpg | H176/portrait.jpg | 通用剪影 | H176/portrait.jpg | H176/portrait.jpg |  |
+| H176 | 王元姬 | 10034 | tavern | H176/portrait.jpg | H176/detail.jpg | 通用剪影 | H176/portrait.jpg | H176/detail.jpg |  |
 | H177 | 羊徽瑜 | 177 | tavern | H177/portrait.jpg | H177/portrait.jpg | 通用剪影 | H177/portrait.jpg | H177/portrait.jpg |  |
 | H178 | 辛宪英 | 178 | tavern | H178/portrait.jpg | H178/portrait.jpg | 通用剪影 | H178/portrait.jpg | H178/portrait.jpg |  |
 | H179 | 阮籍 | 179 | tavern | H179/portrait.jpg | H179/portrait.jpg | 通用剪影 | H179/portrait.jpg | H179/portrait.jpg |  |
