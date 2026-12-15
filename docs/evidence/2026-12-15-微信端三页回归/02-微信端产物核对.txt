@@ -1,0 +1,7 @@
+﻿键位置 258659
+画卷名单条数 60
+让位四人在画卷: 70=true 71=true 177=true 80018=true
+扩容二十人: 20/20
+含 loadRemote: true | 含 createWithImage: true | 含 yebinceshi.top: false
+包内清单版本 ae79ce5f3bf5ff9c | 条目数 41
+清单里含让位四人: H070=true H071=true H136=true H177=true

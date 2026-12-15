@@ -1,0 +1,11 @@
+﻿产物文件总数 1055
+清单文件: E:\youxiworkspace\game-sg\.worktrees\huajuan-batch1\app\build\wechatgame\subpackages\config\import\dd\ddc839b9-5c9d-49de-be05-184810fa614e.json
+  版本 undefined | 条目 0 | 字节 0 | base undefined
+  让位四人登记: H070=缺 H071=缺 H136=缺 H177=缺
+   H070 portrait.jpg 7210B → 包内 fb247716-0fb0-4823-a35c-6c8040648246.jpg
+   H070 icon.jpg 7210B → 包内 fb247716-0fb0-4823-a35c-6c8040648246.jpg
+   H071 portrait.jpg 8130B → 包内 9aca5b71-0658-4673-a6c3-8114aa5ef69e.jpg
+   H071 icon.jpg 8130B → 包内 9aca5b71-0658-4673-a6c3-8114aa5ef69e.jpg
+   H136 portrait.jpg 8755B → 包内 b354f7a0-4e3d-4da2-aed0-a78309179d90.jpg
+   H177 portrait.jpg 7542B → 包内 2b83f0e4-0ea1-4f0e-904d-15699db76481.jpg
+   H177 icon.jpg 7542B → 包内 2b83f0e4-0ea1-4f0e-904d-15699db76481.jpg
