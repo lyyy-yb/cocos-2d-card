@@ -1,5 +1,5 @@
 {
-  "version": "4c65d5a7df36ee84",
+  "version": "5e0522134d0fdc18",
   "base": "https://yebinceshi.top/sgcity/",
   "entries": {
     "H003": {
@@ -147,10 +147,40 @@
       "sha256": "700268ee4e0edc795fa8a4951a532d90493ee412ca9998bd5e0df52f169da0cb",
       "bytes": 64960
     },
+    "H075": {
+      "path": "role/H075/detail.jpg",
+      "sha256": "8fa31ba43dc250397f298815d4efcbbf4a8858f49780b9a687a129f4c1174811",
+      "bytes": 69804
+    },
+    "H076": {
+      "path": "role/H076/detail.jpg",
+      "sha256": "693eaa355fed58e1c80f6e0a30624663e7e36c2209eb4be0ac86036d3937ecb7",
+      "bytes": 67321
+    },
+    "H078": {
+      "path": "role/H078/detail.jpg",
+      "sha256": "dc31bd5106dd6fe64a5f472222bb7c3a91f58b46ddaadabd721975aad787ef5a",
+      "bytes": 69552
+    },
+    "H082": {
+      "path": "role/H082/detail.jpg",
+      "sha256": "075a784395b7b0a42312efac22e0b84eedd61f794d498f8c74a4564030633caa",
+      "bytes": 65384
+    },
+    "H083": {
+      "path": "role/H083/detail.jpg",
+      "sha256": "d0aa0270827550a4345710c88dc1b5768260bb9678507f9ee30e16620e8f3c8d",
+      "bytes": 65671
+    },
     "H085": {
       "path": "role/H085/detail.jpg",
       "sha256": "809dee606684bb24ad1c617bca4b61559a52a2043f48a0f1478384df77c7ab2b",
       "bytes": 69928
+    },
+    "H087": {
+      "path": "role/H087/detail.jpg",
+      "sha256": "f51c827ba62bcc4c5d74eedaac5bbcf27b6ccb083b44b13a80f4efbc7266cc46",
+      "bytes": 68077
     },
     "H093": {
       "path": "role/H093/detail.jpg",
@@ -161,6 +191,11 @@
       "path": "role/H094/detail.jpg",
       "sha256": "8676d6fc87bd918237c6d12844c971d9ce4d69f615e668bd25075fbb93b52105",
       "bytes": 62138
+    },
+    "H095": {
+      "path": "role/H095/detail.jpg",
+      "sha256": "81cd711fbf8860a090afe66379391588d10c8e310ae399e1cb6f35c49bbfda6c",
+      "bytes": 57651
     },
     "H098": {
       "path": "role/H098/detail.jpg",
@@ -176,6 +211,11 @@
       "path": "role/H110/detail.jpg",
       "sha256": "6e61ef0b51d9e962691a9e31d48e50768c17babb1bc1c3ab91de8b789cd6274e",
       "bytes": 69931
+    },
+    "H116": {
+      "path": "role/H116/detail.jpg",
+      "sha256": "6beefbee12390a7975f5783f59a47b89daf4c60ec55866e22c2519051064699f",
+      "bytes": 69120
     },
     "H117": {
       "path": "role/H117/detail.jpg",
