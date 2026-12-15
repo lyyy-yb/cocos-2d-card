@@ -85,3 +85,75 @@ export function remotePortraitUrl(manifest: RemotePortraitManifest | null, heroI
 export function remotePortraitIds(manifest: RemotePortraitManifest | null): string[] {
     return manifest ? Object.keys(manifest.entries) : [];
 }
+
+/** 远程帧缓存的最小接口（Map 就够，测试里也能用假缓存）。 */
+export interface RemoteFrameCache<T> {
+    get(key: string): Promise<T | null> | undefined;
+    set(key: string, value: Promise<T | null>): void;
+    delete(key: string): void;
+}
+
+/**
+ * 发起（或复用）一次远程取图。
+ *
+ * <p>缓存的是「取图本身」而不是取图结果：同一地址的并发调用共用一次请求；
+ * 取图失败会把缓存清掉，下次调用能重新发起——一次网络抖动不该把这个人永久降级。
+ *
+ * @param cache 取图结果缓存，键一般是图片地址
+ * @param key 缓存键
+ * @param fetchFrame 真正发起取图
+ */
+export function remoteFrameRequest<T>(
+    cache: RemoteFrameCache<T>,
+    key: string,
+    fetchFrame: () => Promise<T | null>,
+): Promise<T | null> {
+    let pending = cache.get(key);
+    if (!pending) {
+        pending = fetchFrame().then((frame) => {
+            // 取图失败不留缓存：下次调用要能重新发起
+            if (!frame) cache.delete(key);
+            return frame;
+        });
+        cache.set(key, pending);
+    }
+    return pending;
+}
+
+/**
+ * 取一张远程高清图，带超时兜底。
+ *
+ * <p>为什么超时不能写进长期缓存：之前把「取图 + 超时」的结果直接缓存，
+ * 连点翻页时一次并发八张图，只要有一张超时就被记成「这个人没有高清」，
+ * 整个会话里这个武将都只能看包内方图——一次网络抖动变成永久降级。
+ *
+ * <p>现在的口径：缓存的是取图本身，不是超时结果。
+ * 超时只让<b>本次</b>调用落回包内基础画像，取图仍在后台跑，回来后缓存里就是可用的帧；
+ * 取图失败会把缓存清掉，下次调用重新发起，不吃一次抖动就永久降级。
+ * 同一地址的并发调用共用一次请求，不重复下载。
+ *
+ * @param cache 取图结果缓存，键一般是图片地址
+ * @param key 缓存键
+ * @param fetchFrame 真正发起取图
+ * @param timeoutMs 超时毫秒
+ * @param setTimer 注入计时器：纯逻辑层不直接碰平台 API
+ * @param clearTimer 取消计时器
+ */
+export function remoteFrameWithFallback<T>(
+    cache: RemoteFrameCache<T>,
+    key: string,
+    fetchFrame: () => Promise<T | null>,
+    timeoutMs: number,
+    setTimer: (fn: () => void, ms: number) => unknown,
+    clearTimer: (handle: unknown) => void,
+): Promise<T | null> {
+    const request = remoteFrameRequest(cache, key, fetchFrame);
+    return new Promise<T | null>((resolve) => {
+        const handle = setTimer(() => resolve(null), timeoutMs);
+        request.then((frame) => {
+            clearTimer(handle);
+            resolve(frame);
+        });
+    });
+}
+

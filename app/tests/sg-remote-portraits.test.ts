@@ -9,6 +9,8 @@ import { join, resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import {
     parseRemotePortraits,
+    remoteFrameRequest,
+    remoteFrameWithFallback,
     remotePortraitIds,
     remotePortraitUrl,
 } from '../assets/scripts/core/RemotePortraits';
@@ -86,6 +88,68 @@ describe('远程高清立绘清单 · 包内那份', () => {
         for (const id of remotePortraitIds(m)) {
             expect(m?.entries[id].path, id + ' 路径不合规').toMatch(/^role\/[\w-]+\/detail\.jpg$/);
         }
+    });
+});
+
+describe('远程高清立绘 · 取图缓存口径', () => {
+    it('同一地址共用一次请求，失败后清缓存能重试', async () => {
+        const cache = new Map<string, Promise<string | null>>();
+        let calls = 0;
+        let fail = true;
+        const fetchFrame = () => { calls += 1; return Promise.resolve(fail ? null : 'frame'); };
+        expect(await remoteFrameRequest(cache, 'u1', fetchFrame)).toBeNull();
+        expect(calls).toBe(1);
+        // 失败已清掉缓存：再取一次会重新发起
+        fail = false;
+        expect(await remoteFrameRequest(cache, 'u1', fetchFrame)).toBe('frame');
+        expect(calls).toBe(2);
+        // 成功的结果留在缓存里，不再发请求
+        expect(await remoteFrameRequest(cache, 'u1', fetchFrame)).toBe('frame');
+        expect(calls).toBe(2);
+    });
+
+    it('超时只让本次调用落回包内，取图回来后缓存里就是可用的帧', async () => {
+        const cache = new Map<string, Promise<string | null>>();
+        let fire: (() => void) | null = null;
+        let resolveFetch: ((v: string | null) => void) | null = null;
+        const fetchFrame = () => new Promise<string | null>((res) => { resolveFetch = res; });
+        const setTimer = (fn: () => void) => { fire = fn; return 1; };
+        const clearTimer = () => { fire = null; };
+        const first = remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer);
+        expect(fire, '定时器没有挂上').toBeTruthy();
+        fire!();                       // 超时
+        expect(await first).toBeNull();
+        const pending = cache.get('u1');
+        expect(pending, '超时的结果不该被写进长期缓存').toBeTruthy();
+        resolveFetch!('frame');        // 取图后来到
+        expect(await pending).toBe('frame');
+        const again = remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer);
+        expect(await again, '取图回来后应直接命中缓存').toBe('frame');
+    });
+
+    it('取图失败会清掉缓存，下次调用重新发起', async () => {
+        const cache = new Map<string, Promise<string | null>>();
+        let calls = 0;
+        const fetchFrame = async () => { calls += 1; return null; };
+        const setTimer = () => 1;
+        const clearTimer = () => { /* 不需要真的计时 */ };
+        expect(await remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer)).toBeNull();
+        expect(await remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer)).toBeNull();
+        expect(calls, '失败后应该重新发起取图').toBe(2);
+    });
+
+    it('同一地址并发只发一次请求', async () => {
+        const cache = new Map<string, Promise<string | null>>();
+        let calls = 0;
+        const fetchFrame = () => { calls += 1; return Promise.resolve('frame'); };
+        const setTimer = () => 1;
+        const clearTimer = () => { /* 不需要真的计时 */ };
+        const [a, b] = await Promise.all([
+            remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer),
+            remoteFrameWithFallback(cache, 'u1', fetchFrame, 100, setTimer, clearTimer),
+        ]);
+        expect([a, b]).toEqual(['frame', 'frame']);
+        expect(calls, '并发请求应共用一次取图').toBe(1);
     });
 });
 

@@ -1,5 +1,5 @@
 import { portraitLight } from './portraitLight';
-import { BlockInputEvents, Color, Node } from 'cc';
+import { BlockInputEvents, Color, Node, SpriteFrame } from 'cc';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
 import { button, clear, label, make, outline, Palette, rect } from '../../ui/Ui';
@@ -23,27 +23,42 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
     const stage = make('portrait-stage', mask, width, height, 0, center);
     const name = label(mask, '', 28, Palette.gold, 0, center + height / 2 + 34);
     let index = Math.max(0, heroes.findIndex(hero => hero.id === startId));
-    let revision = 0;
+    // 当前画面上是哪一幅：迟到的远程高清只要还是这幅就补挂上去
+    let shownHeroId = '';
+    // 已经挂在画面上的帧：迟到的远程高清到了，要能把包内方图换掉
+    let attachedFrame: SpriteFrame | null = null;
     const draw = (delta: number) => {
         index = (index + delta + heroes.length) % heroes.length;
         const hero = heroes[index];
-        const current = ++revision;
+        shownHeroId = hero.id;
+        attachedFrame = null;
         clear(stage);
         name.string = `${hero.name}    ${index + 1} / ${heroes.length}`;
         outline(stage, width, height, Palette.goldDim, 2);
         const loading = label(stage, '展卷中…', 22, Palette.dim);
-        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id).then(frame => {
-            if (revision !== current || !stage.isValid || !loading.isValid) return;
+        const attach = (frame: SpriteFrame | null): void => {
+            // 认「画面上是不是这一幅」，不认「第几次翻页」：服务器慢时图会迟到，
+            // 只认翻页次数会让这一幅永远停在展卷中。
+            if (shownHeroId !== hero.id || !stage.isValid || !loading.isValid) return;
             if (!frame) { loading.string = '暂时无法显示画像'; return; }
+            if (attachedFrame === frame) return;
             loading.node.active = false;
+            for (const c of (stage.children || []).slice()) {
+                if (c.name === 'gallery-art') c.destroy();
+            }
+            attachedFrame = frame;
             const size = frame.originalSize;
             const scale = Math.min(width / size.width, height / size.height);
             attachSprite(stage, frame, size.width * scale, size.height * scale, 'gallery-art');
             portraitLight(stage, size.width * scale, size.height * scale, reduceMotion);
-        });
+        };
+        // 迟到的远程高清到了就换上去：服务器慢、或首帧超过兜底窗口落回方图时，
+        // 不该让这一幅在方图上停一整个会话。
+        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, attach).then(attach);
     };
     button(mask, '上一幅', 174, 60, -201, controls, () => draw(-1), Palette.panelLight, 23);
-    button(mask, '收起画卷', 184, 60, 0, controls, () => { revision++; mask.destroy(); }, Palette.vermilion, 23);
+    // 收起画卷：销毁遮罩后 stage.isValid 为 false，迟到的回调不会再挂图。
+    button(mask, '收起画卷', 184, 60, 0, controls, () => { mask.destroy(); }, Palette.vermilion, 23);
     button(mask, '下一幅', 174, 60, 201, controls, () => draw(1), Palette.panelLight, 23);
     draw(0);
 }

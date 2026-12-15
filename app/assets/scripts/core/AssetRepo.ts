@@ -27,7 +27,7 @@ import {
     roleStandPlan,
 } from './RoleAssetPlan';
 import type { RoleSlotPlan } from './RoleAssetPlan';
-import { parseRemotePortraits, remotePortraitUrl } from './RemotePortraits';
+import { parseRemotePortraits, remoteFrameRequest, remoteFrameWithFallback, remotePortraitUrl } from './RemotePortraits';
 import type { RemotePortraitManifest } from './RemotePortraits';
 
 /**
@@ -158,8 +158,12 @@ export class AssetRepo {
      * 所以大图放服务器（清单见 core/RemotePortraits.ts），包里只留基础画像。
      * 离线、域名没进白名单、404 都算取不到——落回基础画像，不白屏。
      */
-    roleDetailPortraitFrame(artId: string | number, heroId: string): Promise<SpriteFrame | null> {
-        return this.loadRemotePortrait(heroId)
+    roleDetailPortraitFrame(
+        artId: string | number,
+        heroId: string,
+        onRemote?: (frame: SpriteFrame) => void,
+    ): Promise<SpriteFrame | null> {
+        return this.loadRemotePortrait(heroId, onRemote)
             .then(frame => frame ?? this.loadPlan('role', roleDetailPortraitPlan(artId, heroId)));
     }
 
@@ -185,20 +189,32 @@ export class AssetRepo {
         return this.remoteManifest;
     }
 
-    /** 取远程高清立绘；取不到返回 null，调用方落回包内基础画像。 */
-    private loadRemotePortrait(heroId: string): Promise<SpriteFrame | null> {
+    /**
+     * 取远程高清立绘；取不到返回 null，调用方落回包内基础画像。
+     *
+     * <p>onRemote：服务器慢、或首帧在兜底窗口里没回来时，画面先落回包内方图；
+     * 迟到的远程高清到了会再回调一次，调用方可以据此把方图换成高清。
+     */
+    private loadRemotePortrait(heroId: string, onRemote?: (frame: SpriteFrame) => void): Promise<SpriteFrame | null> {
         return this.loadRemoteManifest().then(manifest => {
             const url = remotePortraitUrl(manifest, heroId);
             if (!url) return null;
-            const cached = this.remoteFrames.get(url);
-            if (cached) return cached;
+            const request = remoteFrameRequest<SpriteFrame>(
+                this.remoteFrames,
+                url,
+                () => this.fetchRemoteFrame(url),
+            );
+            if (onRemote) void request.then((frame) => { if (frame) onRemote(frame); });
             // 超时兜底：服务器不回就当没有高清，不能让详情页一直等下去。
-            const pending = Promise.race([
-                this.fetchRemoteFrame(url),
-                new Promise<SpriteFrame | null>(resolve => setTimeout(() => resolve(null), 15000)),
-            ]);
-            this.remoteFrames.set(url, pending);
-            return pending;
+            // 但超时只对本次调用生效，不写进长期缓存（口径见 RemotePortraits）。
+            return remoteFrameWithFallback<SpriteFrame>(
+                this.remoteFrames,
+                url,
+                () => this.fetchRemoteFrame(url),
+                15000,
+                (fn, ms) => setTimeout(fn, ms),
+                (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+            );
         });
     }
 
