@@ -1,0 +1,40 @@
+### 服务器版本目录（历史版本保留给存量客户端）
+total 20
+drwxr-xr-x   5 root  root  4096 Dec 15 14:16 .
+drwxr-xr-x 259 nginx nginx 4096 Dec 14 23:25 ..
+drwxr-xr-x   3 root  root  4096 Dec 14 23:24 4f3b06d06dfa609e
+drwxr-xr-x   3 root  root  4096 Dec 15 14:16 ae79ce5f3bf5ff9c
+drwxr-xr-x   3 root  root  4096 Dec 15 14:12 b72ae554f731b896
+
+### 远端 sha256sum -c 末五行
+role/H164/detail.jpg: OK
+role/H175/detail.jpg: OK
+role/H177/detail.jpg: OK
+role/h10091/detail.jpg: OK
+role/h10092/detail.jpg: OK
+通过行数: 41
+
+### 四个让位人的远端高清文件
+/opt/sgcity-assets/sgcity/ae79ce5f3bf5ff9c/role/H070:
+total 68
+drwxr-xr-x  2 root root  4096 Dec 15 14:16 .
+drwxr-xr-x 43 root root  4096 Dec 15 14:16 ..
+-rw-r--r--  1 root root 61102 Dec 15 14:16 detail.jpg
+
+/opt/sgcity-assets/sgcity/ae79ce5f3bf5ff9c/role/H071:
+total 76
+drwxr-xr-x  2 root root  4096 Dec 15 14:16 .
+drwxr-xr-x 43 root root  4096 Dec 15 14:16 ..
+-rw-r--r--  1 root root 68101 Dec 15 14:16 detail.jpg
+
+/opt/sgcity-assets/sgcity/ae79ce5f3bf5ff9c/role/H136:
+total 76
+drwxr-xr-x  2 root root  4096 Dec 15 14:16 .
+drwxr-xr-x 43 root root  4096 Dec 15 14:16 ..
+-rw-r--r--  1 root root 69349 Dec 15 14:16 detail.jpg
+
+/opt/sgcity-assets/sgcity/ae79ce5f3bf5ff9c/role/H177:
+total 72
+drwxr-xr-x  2 root root  4096 Dec 15 14:16 .
+drwxr-xr-x 43 root root  4096 Dec 15 14:16 ..
+-rw-r--r--  1 root root 63638 Dec 15 14:16 detail.jpg
