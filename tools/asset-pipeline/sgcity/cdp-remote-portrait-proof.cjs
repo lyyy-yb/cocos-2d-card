@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // 远程高清立绘 · 视觉取证（测试脚手架，仓库外，不进 git）
 //
-// 事实前提：服务器还没上传凭据，所以用 CDP 的 Fetch 域把
-// https://yebinceshi.top/sgcity/<version>/<path> 回源到本地待上传目录。
-// URL、清单内容、字节都与将来上服务器完全一致，客户端代码路径不变。
+// 默认直接走公网真链路：https://yebinceshi.top/sgcity/<version>/<path>
+// 由服务器自己供图，客户端代码路径与线上完全一致。
+// 服务器还没上传该版本时，用 SGCITY_INTERCEPT=1 让 CDP 的 Fetch 域把同一个地址
+// 回源到本地待上传目录——URL、清单内容、字节都与将来上服务器完全一致。
 //
 // 另外为了能在测试档里看到「清单内但尚未招募」的武将，
 // 临时把构建产物里 GALLERY_ART_IDS 的队首插一位（只改构建产物，不改仓库源码）。
@@ -125,7 +126,9 @@ async function main() {
     await cdp.send('Log.enable');
 
     const served = [];
-    cdp.on('Fetch.requestPaused', (p) => {
+    // 默认不回源：服务器上就有这一版，直接走公网才是线上真链路。
+    const INTERCEPT = process.env.SGCITY_INTERCEPT === '1';
+    if (INTERCEPT) cdp.on('Fetch.requestPaused', (p) => {
         const url = p.request.url;
         const m = url.match(/\/sgcity\/([^/]+)\/(.+)$/);
         let file = null;
@@ -153,7 +156,7 @@ async function main() {
             body: fs.readFileSync(file).toString('base64'),
         });
     });
-    await cdp.send('Fetch.enable', { patterns: [{ urlPattern: 'https://yebinceshi.top/sgcity/*', requestStage: 'Request' }] });
+    if (INTERCEPT) await cdp.send('Fetch.enable', { patterns: [{ urlPattern: 'https://yebinceshi.top/sgcity/*', requestStage: 'Request' }] });
 
     const consoleLines = [];
     cdp.on('Runtime.consoleAPICalled', (p) => {

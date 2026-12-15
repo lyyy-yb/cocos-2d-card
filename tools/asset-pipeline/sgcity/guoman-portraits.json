@@ -1096,5 +1096,50 @@
     "reference": "05-周瑜.png",
     "seed": 690032,
     "prompt": "Change the image to a DIFFERENT Chinese hero, Wu Yi (吴懿) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese a loud generous general of the Cao Wei army of the Three Kingdoms era, forty five years old, a cheerful general whose good humour wins every soldier over. A broad round face with small lively eyes, a thick moustache and full beard, ruddy cheeks, deep laugh lines. He wears dark crimson scale armour with plain iron plates, a fur lined cloak over one shoulder, a heavy iron cap. He rests a heavy mace on his shoulder with one hand. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A northern army camp in the snow at dusk, stacked shields and tents, warm firelight on the snow. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "75-曹节-H3.png",
+    "id": "H070",
+    "artId": "70",
+    "name": "曹节",
+    "face": [
+      168,
+      125,
+      150,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 690033,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Cao Jie (曹节) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese a young noble general defending a walled city of the Three Kingdoms era, twenty four years old, a brave and loyal son of a great house who holds his city gate with stubborn courage. A round youthful face with soft handsome features, neat brows, clear calm eyes, a faint moustache and smooth fair skin. He wears a dark blue lamellar half armour over a deep purple robe, a plain silver circlet with a short black plume, a jade belt. He holds a long spear upright in front of him with both hands, shoulders squared. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A grey walled city gate at dusk, torch light on the ramparts, blurred soldiers on the wall, dusty orange glow. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "76-曹宪-H3.png",
+    "id": "H071",
+    "artId": "71",
+    "name": "曹宪",
+    "face": [
+      168,
+      125,
+      150,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 690034,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Cao Xian (曹宪) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese a composed prince of the Cao family of the Three Kingdoms era, thirty two years old, a dignified young noble who carries his royal blood with quiet courtesy and no fuss. An elegant long face with calm narrow eyes, straight brows, a thin moustache and a small pointed beard, fair handsome skin. He wears a deep crimson brocade robe over light scale armour, a black jade crown with hanging beads, a wide sash. He holds a folded war report in one hand, the other hand resting on the hilt of his sword. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A grand hall of a noble residence, bronze lamps and silk banners, a map table, warm amber light. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+  },
+  {
+    "file": "77-羊徽瑜-H3.png",
+    "id": "H177",
+    "artId": "177",
+    "name": "羊徽瑜",
+    "face": [
+      168,
+      125,
+      150,
+      336
+    ],
+    "reference": "05-周瑜.png",
+    "seed": 690035,
+    "prompt": "Change the image to a DIFFERENT Chinese hero, Yang Huiyu (羊徽瑜) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One Chinese a steadfast general of a famous military family of the Three Kingdoms era, thirty six years old, a calm loyal commander who holds a frontier fortress with patience and quiet resolve. A square handsome face with steady deep eyes, thick straight brows, a neat moustache and short beard, sun weathered skin. He wears a pale steel lamellar armour over a slate robe, a dark blue cloak with a white wolf fur collar, a teal sash. He holds a long spear planted in the ground with one hand, the other hand on his hip. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. A great stone city wall above a wide river at dawn, mist over the water, banners, cold clear light. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
   }
 ]

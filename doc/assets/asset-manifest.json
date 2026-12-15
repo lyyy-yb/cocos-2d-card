@@ -2923,8 +2923,8 @@
     },
     "H070": {
       "icon": "role/H070/icon.jpg",
-      "iconBytes": 2116,
-      "iconSha256": "7bf73c03fba96411e4e8609ca7c84a4a976f2b3e0a41aa21d51fc3a20d530aff",
+      "iconBytes": 7210,
+      "iconSha256": "d73a6cf17cc9b0f53603e4483d56f3a8395cfac1b76e0eb6add0ecd1fbb4e94e",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
@@ -2933,8 +2933,8 @@
     },
     "H071": {
       "icon": "role/H071/icon.jpg",
-      "iconBytes": 1198,
-      "iconSha256": "29563f3228b6f9a21d090818eaf7f32933267603953ee809bb63cadc3a2e29bc",
+      "iconBytes": 8130,
+      "iconSha256": "1a17297adb517a00bb49b53d36ad8ecada103222830dc7a152404da0cb66a1dc",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,
@@ -3633,8 +3633,8 @@
     },
     "H177": {
       "icon": "role/H177/icon.jpg",
-      "iconBytes": 1704,
-      "iconSha256": "c18017fd2a6a748f00c3875ecade09a196b9dd327a937a31ac07d070a0f00667",
+      "iconBytes": 7542,
+      "iconSha256": "1bcb39eba49da28b7d15f8b3115acea4a5bd7e742d8a851872a1cfab3225e42d",
       "iconPlaceholder": false,
       "iconSource": "ai-webp",
       "placeholder": false,

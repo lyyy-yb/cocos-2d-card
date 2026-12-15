@@ -1,5 +1,5 @@
 {
-  "version": "cf2a090b4894e65c",
+  "version": "ae79ce5f3bf5ff9c",
   "base": "https://yebinceshi.top/sgcity/",
   "entries": {
     "H003": {
@@ -12,15 +12,45 @@
       "sha256": "45ccf8407f8c8bca16258747d8573ba36a86bd63ec0bfe41622e6fea18b88b2c",
       "bytes": 63532
     },
+    "H011": {
+      "path": "role/H011/detail.jpg",
+      "sha256": "ec0d13710b9eb9ac247f1aeb4809e3aa2aab32defb79b1db954b2ae0fd1046b4",
+      "bytes": 62639
+    },
     "H020": {
       "path": "role/H020/detail.jpg",
       "sha256": "aad897a016aab2883e8577b60d6affe98a8e504203023915d4730bba86d678c3",
       "bytes": 66198
     },
+    "H021": {
+      "path": "role/H021/detail.jpg",
+      "sha256": "5a0a35303ed80041b871bd370179180e9a102465b8a8584b569bc4a10d9d5db1",
+      "bytes": 62902
+    },
+    "H022": {
+      "path": "role/H022/detail.jpg",
+      "sha256": "1453e52861dfaf164445977ae4cc4afcd3ae60d2850a04817a01b5932983879d",
+      "bytes": 61955
+    },
+    "H024": {
+      "path": "role/H024/detail.jpg",
+      "sha256": "3b0716b1199c22fba1d7a1ab5de26709ec366b9ac5e7405c9b46c1706f7616a4",
+      "bytes": 66260
+    },
     "H026": {
       "path": "role/H026/detail.jpg",
       "sha256": "ace67696445860747e9369a7d50715a2696721fffe6937c7e09e3a754978a5f6",
       "bytes": 65848
+    },
+    "H027": {
+      "path": "role/H027/detail.jpg",
+      "sha256": "f3561c704d6bd69ef09713d86d966dc16c34b1da9999bd5c3f2f96d5f832f89c",
+      "bytes": 60569
+    },
+    "H029": {
+      "path": "role/H029/detail.jpg",
+      "sha256": "81501b768fd373f5e60cf9baf9a18d21716e810ca748e3ea0ab1096340677e13",
+      "bytes": 62506
     },
     "H032": {
       "path": "role/H032/detail.jpg",
@@ -56,6 +86,16 @@
       "path": "role/H060/detail.jpg",
       "sha256": "72c505d9437e04630a40b603a2b89c601ccac2aca7c874eff235cf525d4fb3fe",
       "bytes": 51287
+    },
+    "H070": {
+      "path": "role/H070/detail.jpg",
+      "sha256": "d537cbe573c5533cabaacd68891ad3d5ae64cd557d3b306039240859bb8c047b",
+      "bytes": 61102
+    },
+    "H071": {
+      "path": "role/H071/detail.jpg",
+      "sha256": "f18be2850fccedce6959a0cb9660936fa88964a5985803e8279e0d12514dabda",
+      "bytes": 68101
     },
     "H073": {
       "path": "role/H073/detail.jpg",
@@ -151,6 +191,21 @@
       "path": "role/H175/detail.jpg",
       "sha256": "808d9b3d3056980464c0fd29e76aead31e5a04176302a14f8d4430c60535ac48",
       "bytes": 62099
+    },
+    "H177": {
+      "path": "role/H177/detail.jpg",
+      "sha256": "58370bc15cfd5375a68bc76e2a715759c80f056e3ad623a1c001c8ef8cfda3d1",
+      "bytes": 63638
+    },
+    "h10091": {
+      "path": "role/h10091/detail.jpg",
+      "sha256": "4d6fcecaa11f44c78ef535cbafbdb27a4afc7a0f34130952dfa41640753354e4",
+      "bytes": 69055
+    },
+    "h10092": {
+      "path": "role/h10092/detail.jpg",
+      "sha256": "c419f2abe99ede3d70f8449bec3662fa9f02866b5be7b8bc7141e34554fb79ff",
+      "bytes": 64562
     }
   }
 }
