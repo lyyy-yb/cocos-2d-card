@@ -1,5 +1,5 @@
 {
-  "version": "e6503ff749bbfc90",
+  "version": "5ab6dc644286a2a0",
   "base": "https://yebinceshi.top/sgcity/",
   "entries": {
     "H003": {
@@ -81,6 +81,46 @@
       "path": "role/H094/detail.jpg",
       "sha256": "8676d6fc87bd918237c6d12844c971d9ce4d69f615e668bd25075fbb93b52105",
       "bytes": 62138
+    },
+    "H098": {
+      "path": "role/H098/detail.jpg",
+      "sha256": "51308a5932000c18b3b6113599ec46435d94e711044dc0139001c21fe4f4b28e",
+      "bytes": 65259
+    },
+    "H109": {
+      "path": "role/H109/detail.jpg",
+      "sha256": "02715557de4a1bc03ea54240084ef4c80434c66cc8150ec7df5e132d2c7599fc",
+      "bytes": 62773
+    },
+    "H110": {
+      "path": "role/H110/detail.jpg",
+      "sha256": "6e61ef0b51d9e962691a9e31d48e50768c17babb1bc1c3ab91de8b789cd6274e",
+      "bytes": 69931
+    },
+    "H117": {
+      "path": "role/H117/detail.jpg",
+      "sha256": "970dec7464093cb0f1c9071a781c9295f90881e107d9be08111dfc1f14d2d9e4",
+      "bytes": 67726
+    },
+    "H118": {
+      "path": "role/H118/detail.jpg",
+      "sha256": "b2992039fd46ad08cccd4aa8f25b40c9b5004fdefece3614cac8346419ccb15a",
+      "bytes": 65197
+    },
+    "H134": {
+      "path": "role/H134/detail.jpg",
+      "sha256": "785ee97d2030fe0ddbd651c180d7871dfcc50bc14f2b9ee908bec671aa712866",
+      "bytes": 64976
+    },
+    "H136": {
+      "path": "role/H136/detail.jpg",
+      "sha256": "24b467de82e67abad08dc57d2c11cb9142e7ec4942c9f2aefa1cb080065db9f9",
+      "bytes": 69349
+    },
+    "H145": {
+      "path": "role/H145/detail.jpg",
+      "sha256": "14b699dcf6280a60332735e9aa9f4372a290dfeaf694a7d89fc6c479a59078b3",
+      "bytes": 65533
     }
   }
 }

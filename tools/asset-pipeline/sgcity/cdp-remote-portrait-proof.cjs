@@ -91,7 +91,8 @@ async function main() {
     const outDir = process.argv[2];
     fs.mkdirSync(outDir, { recursive: true });
     const manifest = patchBuiltManifest();
-    console.log('清单版本', manifest.version, '条目', Object.keys(manifest.entries).length, '画廊补丁', patchGalleryHead('10035'));
+    const galleryArtId = process.env.SGCITY_GALLERY_ART_ID || '10035';
+    console.log('清单版本', manifest.version, '条目', Object.keys(manifest.entries).length, '画廊补丁', patchGalleryHead(galleryArtId));
 
     const profile = process.env.SGCITY_CHROME_PROFILE || (process.env.TEMP || 'E:/youxiworkspace/_tmp') + '/sgcity-hd-proof-profile';
     const chrome = spawn(CHROME, [
