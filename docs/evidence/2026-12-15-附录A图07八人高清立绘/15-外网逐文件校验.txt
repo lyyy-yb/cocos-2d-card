@@ -1,0 +1,20 @@
+===== npm run verify:remote-portraits（外网逐文件 SHA-256 + 字节数核对） =====
+
+> verify:remote-portraits
+> node tools/verify-remote-portraits.cjs
+
+4c65d5a7df36ee84 49 张远程高清立绘校验通过，共 3158757 字节
+
+===== 客户端清单前 12 行 =====
+{
+  "version": "4c65d5a7df36ee84",
+  "base": "https://yebinceshi.top/sgcity/",
+  "entries": {
+    "H003": {
+      "path": "role/H003/detail.jpg",
+      "sha256": "67e8ecbf9f9683dc0c9f4d57939bb9f904ba689159ea2949e11bd215c193442d",
+      "bytes": 68934
+    },
+    "H009": {
+      "path": "role/H009/detail.jpg",
+      "sha256": "45ccf8407f8c8bca16258747d8573ba36a86bd63ec0bfe41622e6fea18b88b2c",
