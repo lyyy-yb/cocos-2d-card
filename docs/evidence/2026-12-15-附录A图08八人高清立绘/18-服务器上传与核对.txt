@@ -1,0 +1,49 @@
+服务器端核对记录（8.145.55.171）
+===== 版本目录 =====
+total 28
+drwxr-xr-x   7 root  root  4096 Dec 15 21:52 .
+drwxr-xr-x 259 nginx nginx 4096 Dec 14 23:25 ..
+drwxr-xr-x   3 root  root  4096 Dec 15 17:26 4c65d5a7df36ee84
+drwxr-xr-x   3 root  root  4096 Dec 14 23:24 4f3b06d06dfa609e
+drwxr-xr-x   3 root  root  4096 Dec 15 21:52 5e0522134d0fdc18
+drwxr-xr-x   3 root  root  4096 Dec 15 14:16 ae79ce5f3bf5ff9c
+drwxr-xr-x   3 root  root  4096 Dec 15 14:12 b72ae554f731b896
+--- 远端自检（末 3 行）---
+role/H177/detail.jpg: OK
+role/h10091/detail.jpg: OK
+role/h10092/detail.jpg: OK
+--- 校验 OK 行数 ---
+57
+--- 本批八人远端文件 ---
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H075:
+total 72
+-rw-r--r-- 1 root root 69804 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H076:
+total 68
+-rw-r--r-- 1 root root 67321 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H078:
+total 68
+-rw-r--r-- 1 root root 69552 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H082:
+total 64
+-rw-r--r-- 1 root root 65384 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H083:
+total 68
+-rw-r--r-- 1 root root 65671 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H087:
+total 68
+-rw-r--r-- 1 root root 68077 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H095:
+total 60
+-rw-r--r-- 1 root root 57651 Dec 15 21:52 detail.jpg
+
+/opt/sgcity-assets/sgcity/5e0522134d0fdc18/role/H116:
+total 68
+-rw-r--r-- 1 root root 69120 Dec 15 21:52 detail.jpg
+
