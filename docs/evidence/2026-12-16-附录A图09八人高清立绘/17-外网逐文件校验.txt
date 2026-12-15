@@ -1,0 +1,6 @@
+﻿
+> verify:remote-portraits
+> node tools/verify-remote-portraits.cjs
+
+6aeff5536801afa8 65 张远程高清立绘校验通过，共 4182694 字节
+exit=0

@@ -1,0 +1,33 @@
+﻿total 32
+drwxr-xr-x   8 root  root  4096 Dec 16 07:12 .
+drwxr-xr-x 259 nginx nginx 4096 Dec 14 23:25 ..
+drwxr-xr-x   3 root  root  4096 Dec 15 17:26 4c65d5a7df36ee84
+drwxr-xr-x   3 root  root  4096 Dec 14 23:24 4f3b06d06dfa609e
+drwxr-xr-x   3 root  root  4096 Dec 15 21:52 5e0522134d0fdc18
+drwxr-xr-x   3 root  root  4096 Dec 16 07:12 6aeff5536801afa8
+drwxr-xr-x   3 root  root  4096 Dec 15 14:16 ae79ce5f3bf5ff9c
+drwxr-xr-x   3 root  root  4096 Dec 15 14:12 b72ae554f731b896
+---SHA-SUM-CHECK---
+65
+---NEW-8-MANIFEST---
+cd2445a59cab750f952d9e97b032c72e425b9982844c1079bcac0fb387a58aa8  role/H121/detail.jpg
+cce790432b78cb6d09a49f42db81a5e47a54179c6fce71bb879deb1bcbe0cf83  role/H123/detail.jpg
+50ce1eeddd1ba7314649def757415c5555644f4df91ca8c1ec658d7f0b72c59b  role/H128/detail.jpg
+fd60e8a664fe1add70842631b48a6fb58b93bc8fce6f9c132f994d15adc52789  role/H129/detail.jpg
+dee6924f94df8ed1a6670c624af23beb160e838980f178bb9bcdc12c5b03fda9  role/H130/detail.jpg
+98c04262ba223621322016dab88c3f895297e71231c344f643cfafb900bce7d0  role/H131/detail.jpg
+3c7e3a590c7bfa97cc0e9e5f3608e8b16254d4397679a35e946763f4ac641d9f  role/H142/detail.jpg
+fb360a8af9cac18cbf257bd2e053e9817a029b251c1862d7d3c43d97cdeb9cd7  role/H157/detail.jpg
+---NEW-8-FILES---
+-rw-r--r-- 1 root root 62115 Dec 16 07:12 role/H121/detail.jpg
+-rw-r--r-- 1 root root 69620 Dec 16 07:12 role/H123/detail.jpg
+-rw-r--r-- 1 root root 50617 Dec 16 07:12 role/H128/detail.jpg
+-rw-r--r-- 1 root root 44771 Dec 16 07:12 role/H129/detail.jpg
+-rw-r--r-- 1 root root 61892 Dec 16 07:12 role/H130/detail.jpg
+-rw-r--r-- 1 root root 67247 Dec 16 07:12 role/H131/detail.jpg
+-rw-r--r-- 1 root root 67783 Dec 16 07:12 role/H142/detail.jpg
+-rw-r--r-- 1 root root 67312 Dec 16 07:12 role/H157/detail.jpg
+---TOTAL---
+4188353	.
+65
+
