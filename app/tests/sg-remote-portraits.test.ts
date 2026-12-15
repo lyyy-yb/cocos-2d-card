@@ -89,3 +89,12 @@ describe('远程高清立绘清单 · 包内那份', () => {
     });
 });
 
+describe(`远程高清立绘 · 运行时建帧`, () => {
+    it(`loadRemote 回调给的是 ImageAsset，不能当 Texture2D 塞进 SpriteFrame`, () => {
+        // 为什么用源码断言兜住：这条链路要 import `cc`，纯 TS 单测碰不到，
+        // 而写错的后果不是「图取不到」而是渲染循环每帧抛错、整个游戏冻住。
+        const src = readFileSync(join(APP, `assets`, `scripts`, `core`, `AssetRepo.ts`), `utf8`);
+        expect(src, 'loadRemote 回调是 ImageAsset，标成 Texture2D 会让 _texture.getHash 缺失、渲染循环断链').not.toMatch(/loadRemote<Texture2D>/);
+        expect(src, '远程立绘必须用引擎的 createWithImage 转成合规 SpriteFrame').toMatch(/SpriteFrame\.createWithImage\(/);
+    });
+});

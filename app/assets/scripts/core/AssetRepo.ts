@@ -1,6 +1,7 @@
 import {
     assetManager,
     AssetManager,
+    ImageAsset,
     JsonAsset,
     Layers,
     Node,
@@ -206,22 +207,31 @@ export class AssetRepo {
      *
      * <p>引擎 3.8 的 `assetManager.loadRemote` 只有回调式（返回 void），
      * 这里自己包成 Promise；URL 带扩展名就不用再传 ext。
+     *
+     * <p>为什么必须用 `SpriteFrame.createWithImage`：loadRemote 回调拿到的是
+     * ImageAsset（不是 Texture2D）。把 ImageAsset 直接塞进 `SpriteFrame.texture`，
+     * 渲染时 `_texture.getHash` 不存在，每帧抛错把 Cocos 的 rAF 链打断——
+     * 画面停在最后一帧、整个游戏冻住。createWithImage 内部会补出合规的纹理与 UV，
+     * 实测帧数正常推进。
      */
     private fetchRemoteFrame(url: string): Promise<SpriteFrame | null> {
         return new Promise<SpriteFrame | null>((resolve) => {
             const dot = url.lastIndexOf('.');
             const ext = dot >= 0 ? url.slice(dot).toLowerCase() : '.jpg';
             console.log('[AssetRepo] 远程高清开始取图', url, ext);
-            assetManager.loadRemote<Texture2D>(url, { ext }, (err, tex) => {
-                console.log('[AssetRepo] 远程高清回调', url, err ? ('失败 ' + err.message) : ('成功 ' + tex?.width + 'x' + tex?.height));
-                if (err || !tex) {
+            assetManager.loadRemote<ImageAsset>(url, { ext }, (err, image) => {
+                console.log('[AssetRepo] 远程高清回调', url, err ? ('失败 ' + err.message) : ('成功 ' + image?.width + 'x' + image?.height));
+                if (err || !image) {
                     console.warn('[AssetRepo] 远程高清立绘取不到，落回包内', url, err?.message ?? '');
                     resolve(null);
                     return;
                 }
-                const sf = new SpriteFrame();
-                sf.texture = tex;
-                resolve(sf);
+                try {
+                    resolve(SpriteFrame.createWithImage(image));
+                } catch (e) {
+                    console.warn('[AssetRepo] 远程高清立绘建帧失败，落回包内', url, (e as Error)?.message ?? e);
+                    resolve(null);
+                }
             });
         });
     }
