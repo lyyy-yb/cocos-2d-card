@@ -1,5 +1,5 @@
 {
-  "version": "ae79ce5f3bf5ff9c",
+  "version": "4c65d5a7df36ee84",
   "base": "https://yebinceshi.top/sgcity/",
   "entries": {
     "H003": {
@@ -67,6 +67,16 @@
       "sha256": "992baa14ff7e1dded9df226b28b753c3b3bd50e90a4b6f355795d9abe9711af8",
       "bytes": 65712
     },
+    "H041": {
+      "path": "role/H041/detail.jpg",
+      "sha256": "28f27cf78bed0e7e359b88a61d39dbb5b81a2d04535b41a84e65d121def5451e",
+      "bytes": 63435
+    },
+    "H044": {
+      "path": "role/H044/detail.jpg",
+      "sha256": "613ce47a7d53dbc21bf7c3d7dd76fd2d233200ffc78190960d0dbb31749dc1a2",
+      "bytes": 66836
+    },
     "H045": {
       "path": "role/H045/detail.jpg",
       "sha256": "58ebe45ac2126eb9ffbb4d285e6963a391d0d2574024d09627350efa40491b67",
@@ -82,10 +92,40 @@
       "sha256": "47e75038b65df10da0d0ae2ce84f0e687be7e20cae3e003d3bf64b857101f485",
       "bytes": 63166
     },
+    "H050": {
+      "path": "role/H050/detail.jpg",
+      "sha256": "c02b2b2d47aac670fab028db8e836c30e98670c7e1bf5b44517e1ac0d18275b7",
+      "bytes": 67381
+    },
+    "H051": {
+      "path": "role/H051/detail.jpg",
+      "sha256": "15e6311c58652daed18a052538ca6bf8e1d22fdc8a7fabd9cadf90d56afdcf88",
+      "bytes": 67080
+    },
+    "H056": {
+      "path": "role/H056/detail.jpg",
+      "sha256": "edf47b6bc8c8f27affea5984eb43d17264e3787e3dd26c160492c0cc924537c3",
+      "bytes": 59919
+    },
+    "H057": {
+      "path": "role/H057/detail.jpg",
+      "sha256": "b88d7d159c1db164238325e11440b696823412c177b7d9706e9bb78be6bc34f9",
+      "bytes": 54777
+    },
+    "H059": {
+      "path": "role/H059/detail.jpg",
+      "sha256": "0c0bfb4262a4da7d2a383de83fa661825ca5c8a2f9eea640ae9731a574d68903",
+      "bytes": 68404
+    },
     "H060": {
       "path": "role/H060/detail.jpg",
       "sha256": "72c505d9437e04630a40b603a2b89c601ccac2aca7c874eff235cf525d4fb3fe",
       "bytes": 51287
+    },
+    "H065": {
+      "path": "role/H065/detail.jpg",
+      "sha256": "0e307467c86054f585082b85165a16a943663e134c8f7da997c47c8f2fec962f",
+      "bytes": 64023
     },
     "H070": {
       "path": "role/H070/detail.jpg",
