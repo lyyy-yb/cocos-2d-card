@@ -29,6 +29,7 @@ const APP = resolve(__dirname, '..');
 const ROOT = resolve(APP, '..');
 const ROLE_DIR = join(APP, 'assets', 'bundles', 'role');
 const MANIFEST_PATH = join(APP, 'assets', 'bundles', 'config', 'asset-manifest.json');
+const REMOTE_PATH = join(APP, 'assets', 'bundles', 'config', 'remote-portraits.json');
 const OUT_PATH = join(ROOT, 'doc', 'assets', 'role-asset-inventory.md');
 const EXTS = ['.png', '.webp', '.jpg', '.jpeg'];
 
@@ -74,6 +75,7 @@ function resolvePlan(plan: { candidates: string[]; fallback: string | null }): H
 }
 
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+const remoteEntries = JSON.parse(readFileSync(REMOTE_PATH, 'utf8')).entries as Record<string, { path: string }>;
 const heroes = heroRows as unknown as HeroRow[];
 const balance = (balanceRows as unknown as Array<{ id: string; initialHeroIds: string[] }>);
 const initialIds = new Set(balance.find((b) => b.id === 'global')?.initialHeroIds ?? []);
@@ -240,11 +242,21 @@ describe('F06 · 武将素材映射清点', () => {
         expect(gallery.length).toBe(GALLERY_ART_IDS.length);
         expect(new Set(gallery.map(row => row.detail?.file)).size).toBe(gallery.length);
         for (const row of gallery) {
-            expect(row.detail?.file).toMatch(/\/detail\.jpg$/);
-            expect(row.card?.file).toBe(row.detail?.file);
-            expect(row.icon?.file).toBe(row.portrait?.file);
-            expect(row.icon?.file).toBe(row.recruit?.file);
-            expect(row.icon?.file).not.toBe(row.detail?.file);
+            if (row.detail?.file?.endsWith('/detail.jpg')) {
+                // 包内就有高清竖图：画卷与详情用同一张大图，列表与战斗用独立方图。
+                expect(row.card?.file).toBe(row.detail?.file);
+                expect(row.icon?.file).toBe(row.portrait?.file);
+                expect(row.icon?.file).toBe(row.recruit?.file);
+                expect(row.icon?.file).not.toBe(row.detail?.file);
+                continue;
+            }
+            // 高清只在服务器上（口径见 doc/contracts/sgcity-seams.md「2026-12-15 远程高清立绘」）：
+            // 离线时所有入口落回同一张 192×192 基础画像，在线时画卷与详情取远程同一张高清。
+            expect(row.detail?.file, row.hero.name + ' 离线没有基础画像兜底').toBe(row.icon?.file);
+            expect(row.card?.file).toBe(row.icon?.file);
+            const entry = remoteEntries[row.hero.id];
+            expect(entry, row.hero.name + ' 画卷里但远程清单没有登记高清').toBeTruthy();
+            expect(entry.path).toBe('role/' + row.hero.id + '/detail.jpg');
         }
     });
 
