@@ -37,6 +37,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * 远程路径只允许落在武将资源目录里。
+ *
+ * <p>两种布局都认：`role/<武将 id>/detail.jpg`（高清立绘自己的目录），
+ * 以及 `subpackages/role/...`（分包原生图片的目录，远程图片包按这套布局走）。
+ * 其余一律作废——清单是服务器给的，不能让它指到别的目录去。
+ */
+function isRolePath(path: string): boolean {
+    if (path.includes('..')) return false;
+    return path.startsWith('role/') || path.startsWith('subpackages/role/');
+}
+
+/**
  * 解析清单。任何一条不合规就整份作废（返回 null）——
  * 清单错了宁可退回包内基础画像，也不要把错图当真高清用。
  */
@@ -53,7 +65,7 @@ export function parseRemotePortraits(json: unknown): RemotePortraitManifest | nu
         const raw = entries[heroId];
         if (!heroId || !isRecord(raw)) return null;
         const { path, sha256, bytes } = raw;
-        if (typeof path !== 'string' || !path.startsWith('role/') || path.includes('..')) return null;
+        if (typeof path !== 'string' || !isRolePath(path)) return null;
         if (typeof sha256 !== 'string' || !HEX64.test(sha256)) return null;
         if (typeof bytes !== 'number' || !Number.isInteger(bytes) || bytes <= 0) return null;
         parsed[heroId] = { path, sha256, bytes };

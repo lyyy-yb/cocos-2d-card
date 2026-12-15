@@ -191,18 +191,38 @@ export class AssetRepo {
             if (!url) return null;
             const cached = this.remoteFrames.get(url);
             if (cached) return cached;
-            const pending = assetManager.loadRemote(url, { ext: '.jpg' })
-                .then(tex => {
-                    const sf = new SpriteFrame();
-                    sf.texture = tex;
-                    return sf;
-                })
-                .catch((e) => {
-                    console.warn('[AssetRepo] 远程高清立绘取不到，落回包内', url, (e as Error)?.message ?? e);
-                    return null;
-                });
+            // 超时兜底：服务器不回就当没有高清，不能让详情页一直等下去。
+            const pending = Promise.race([
+                this.fetchRemoteFrame(url),
+                new Promise<SpriteFrame | null>(resolve => setTimeout(() => resolve(null), 15000)),
+            ]);
             this.remoteFrames.set(url, pending);
             return pending;
+        });
+    }
+
+    /**
+     * 拉一张远程立绘。
+     *
+     * <p>引擎 3.8 的 `assetManager.loadRemote` 只有回调式（返回 void），
+     * 这里自己包成 Promise；URL 带扩展名就不用再传 ext。
+     */
+    private fetchRemoteFrame(url: string): Promise<SpriteFrame | null> {
+        return new Promise<SpriteFrame | null>((resolve) => {
+            const dot = url.lastIndexOf('.');
+            const ext = dot >= 0 ? url.slice(dot).toLowerCase() : '.jpg';
+            console.log('[AssetRepo] 远程高清开始取图', url, ext);
+            assetManager.loadRemote<Texture2D>(url, { ext }, (err, tex) => {
+                console.log('[AssetRepo] 远程高清回调', url, err ? ('失败 ' + err.message) : ('成功 ' + tex?.width + 'x' + tex?.height));
+                if (err || !tex) {
+                    console.warn('[AssetRepo] 远程高清立绘取不到，落回包内', url, err?.message ?? '');
+                    resolve(null);
+                    return;
+                }
+                const sf = new SpriteFrame();
+                sf.texture = tex;
+                resolve(sf);
+            });
         });
     }
 

@@ -38,6 +38,7 @@ describe('远程高清立绘清单 · 解析', () => {
         expect(parseRemotePortraits({ ...VALID, version: 'XYZ' })).toBeNull();
         expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, path: '../secret.jpg' } } })).toBeNull();
         expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, path: 'role/../../x.jpg' } } })).toBeNull();
+        expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, path: 'config/secret.json' } } })).toBeNull();
         expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, sha256: 'short' } } })).toBeNull();
         expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, bytes: 0 } } })).toBeNull();
         expect(parseRemotePortraits({ ...VALID, entries: { H003: { ...VALID.entries.H003, bytes: 1.5 } } })).toBeNull();
@@ -51,6 +52,16 @@ describe('远程高清立绘清单 · 取址', () => {
         const m = parseRemotePortraits(VALID);
         expect(remotePortraitUrl(m, 'H003')).toBe(
             'https://yebinceshi.top/sgcity/0123456789abcdef/role/H003/detail.jpg',
+        );
+    });
+
+    it('分包原生图片布局（subpackages/role/…）也认，其余目录不认', () => {
+        const m = parseRemotePortraits({
+            ...VALID,
+            entries: { H003: { path: 'subpackages/role/native/01/01e83f3c.png', sha256: 'a'.repeat(64), bytes: 25844 } },
+        });
+        expect(remotePortraitUrl(m, 'H003')).toBe(
+            'https://yebinceshi.top/sgcity/0123456789abcdef/subpackages/role/native/01/01e83f3c.png',
         );
     });
 
@@ -77,3 +88,4 @@ describe('远程高清立绘清单 · 包内那份', () => {
         }
     });
 });
+

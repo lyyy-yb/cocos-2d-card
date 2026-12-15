@@ -1,0 +1,86 @@
+{
+  "version": "e6503ff749bbfc90",
+  "base": "https://yebinceshi.top/sgcity/",
+  "entries": {
+    "H003": {
+      "path": "role/H003/detail.jpg",
+      "sha256": "67e8ecbf9f9683dc0c9f4d57939bb9f904ba689159ea2949e11bd215c193442d",
+      "bytes": 68934
+    },
+    "H009": {
+      "path": "role/H009/detail.jpg",
+      "sha256": "45ccf8407f8c8bca16258747d8573ba36a86bd63ec0bfe41622e6fea18b88b2c",
+      "bytes": 63532
+    },
+    "H020": {
+      "path": "role/H020/detail.jpg",
+      "sha256": "aad897a016aab2883e8577b60d6affe98a8e504203023915d4730bba86d678c3",
+      "bytes": 66198
+    },
+    "H026": {
+      "path": "role/H026/detail.jpg",
+      "sha256": "ace67696445860747e9369a7d50715a2696721fffe6937c7e09e3a754978a5f6",
+      "bytes": 65848
+    },
+    "H032": {
+      "path": "role/H032/detail.jpg",
+      "sha256": "bbd86b311810d18f4b2d9fabcb80fe021ece9151236b600f11068edb67c5f121",
+      "bytes": 54274
+    },
+    "H037": {
+      "path": "role/H037/detail.jpg",
+      "sha256": "c294826adc122bcf26d91548e3ee79a7884b042ffac7b67e0522c6930f7e6f1c",
+      "bytes": 66370
+    },
+    "H040": {
+      "path": "role/H040/detail.jpg",
+      "sha256": "992baa14ff7e1dded9df226b28b753c3b3bd50e90a4b6f355795d9abe9711af8",
+      "bytes": 65712
+    },
+    "H045": {
+      "path": "role/H045/detail.jpg",
+      "sha256": "58ebe45ac2126eb9ffbb4d285e6963a391d0d2574024d09627350efa40491b67",
+      "bytes": 68268
+    },
+    "H046": {
+      "path": "role/H046/detail.jpg",
+      "sha256": "6b1f568d40afd50180b9a79caf9447e33aa327983f70b87b17da743e5e8027a5",
+      "bytes": 68292
+    },
+    "H049": {
+      "path": "role/H049/detail.jpg",
+      "sha256": "47e75038b65df10da0d0ae2ce84f0e687be7e20cae3e003d3bf64b857101f485",
+      "bytes": 63166
+    },
+    "H060": {
+      "path": "role/H060/detail.jpg",
+      "sha256": "72c505d9437e04630a40b603a2b89c601ccac2aca7c874eff235cf525d4fb3fe",
+      "bytes": 51287
+    },
+    "H073": {
+      "path": "role/H073/detail.jpg",
+      "sha256": "be16cb9d1c4b2988717af4415775b079dae7b8bddec217ec711046784c950b20",
+      "bytes": 66619
+    },
+    "H074": {
+      "path": "role/H074/detail.jpg",
+      "sha256": "700268ee4e0edc795fa8a4951a532d90493ee412ca9998bd5e0df52f169da0cb",
+      "bytes": 64960
+    },
+    "H085": {
+      "path": "role/H085/detail.jpg",
+      "sha256": "809dee606684bb24ad1c617bca4b61559a52a2043f48a0f1478384df77c7ab2b",
+      "bytes": 69928
+    },
+    "H093": {
+      "path": "role/H093/detail.jpg",
+      "sha256": "566fc4c29dcd940909800ad750db6af4e551c42252cfb3fabd0fb7da7e91241b",
+      "bytes": 64479
+    },
+    "H094": {
+      "path": "role/H094/detail.jpg",
+      "sha256": "8676d6fc87bd918237c6d12844c971d9ce4d69f615e668bd25075fbb93b52105",
+      "bytes": 62138
+    }
+  }
+}
