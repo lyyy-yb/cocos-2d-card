@@ -243,3 +243,4 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 - 运行时：详情肖像先取远程高清，失败（离线、域名未白名单、404、超时）落回包内基础画像，不白屏。取图只涉及图片静态资源，战斗、配置、养成与存档仍全部本地。
 - 发布口径：远程目录上传到暂存目录后按 `sha256sum -c SHA256SUMS` 核对，通过再移入正式目录。微信 downloadFile 合法域名需含 `https://yebinceshi.top`；Web 端依赖服务器的 CORS 响应头。
 - 体积口径：整包预算 20MB。每张高清约 52KB，离线入包 144 张就要 +7.5MB，因此高清一律不进包；基础画像从 288² 降到 192² 时包体反而变小。
+- 建帧口径：远程图必须用 `SpriteFrame.createWithImage(imageAsset)` 转成合规 SpriteFrame。引擎 3.8 的 `assetManager.loadRemote` 回调给的是 ImageAsset、不是 Texture2D；直接把它塞进 `SpriteFrame.texture` 会让 `_texture.getHash` 缺失，渲染循环每帧抛错把 rAF 链打断——画面停在最后一帧、整个游戏冻住（真机同症）。回归用例见 `app/tests/sg-remote-portraits.test.ts`。

@@ -1,0 +1,12 @@
+﻿EXCEPTION TypeError: this._texture.getHash is not a function
+    at i.getHash (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:801736)
+    at i.updateRenderData (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:845463)
+    at e.updateRenderData (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:994887)
+    at i.updateRenderer (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:865465)
+    at e.updateAllDirtyRenderers (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:696957)
+    at i.tick (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:707809)
+    at r._updateCallback (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:758783)
+    at t.i [as _ccprivate$_callback] (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:711975)
+    at _handleRAF (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:710955)
+EXCEPTION TypeError: this._texture.getHash is not a function
+    at i.getHash (http://127.0.0.1:8900/cocos-js/_virtual_cc-Co0FopoR.js:1:801736)
