@@ -257,6 +257,12 @@ export abstract class SgPage extends UIBase {
         return this.page?.layout ?? null;
     }
 
+    /** 骨架只建一次，标题需要在同一页切换内容时同步更新。 */
+    protected setTitle(title: string): void {
+        const label = this.page?.titleLabel.getComponent(Label);
+        if (label) label.string = title;
+    }
+
     /**
      * 内容帧原点在页面根坐标系里的 y。
      *
