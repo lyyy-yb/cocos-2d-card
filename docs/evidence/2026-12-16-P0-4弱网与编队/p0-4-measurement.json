@@ -1,0 +1,46 @@
+{
+  "task": "P0-4 弱网与编队",
+  "date": "2026-12-16",
+  "branch": "feature/sgcity-all",
+  "testFiles": [
+    "tests/sg-p04-weak-network.test.ts",
+    "tests/sg-p04-gallery.test.ts",
+    "tests/sg-p04-formation.test.ts"
+  ],
+  "testCases": 10,
+  "allPassed": true,
+  "weakNetwork": {
+    "slowRequest": "通过：先画基础图，迟到高清落缓存，再次进页补挂，calls=1 不重复下载",
+    "notFound404": "通过：落回基础图、缓存清除，恢复后重试成功 calls=3",
+    "firstOfflineNoCache": "通过：两张图都取不到仍回调 null，文字读模型完整，操作可调用",
+    "reconnect": "通过：重试升级高清，迟到的基础图不倒退"
+  },
+  "gallery": {
+    "flips": 20,
+    "requests": 21,
+    "attachedFrames": 1,
+    "crossImage": false,
+    "nameLabel": "甘宁 21 / 101"
+  },
+  "formation": {
+    "rosters": [
+      5,
+      180
+    ],
+    "covered": [
+      "候选首尾页",
+      "前后排筛选",
+      "满队换人",
+      "二队切换自动",
+      "应用出征编队后重开",
+      "主队未改动"
+    ],
+    "mainSquadUnchanged": true
+  },
+  "realDefectsFound": 0,
+  "untested": [
+    "浏览器",
+    "微信真机",
+    "真人首玩"
+  ]
+}
