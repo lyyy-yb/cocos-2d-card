@@ -1,0 +1,28 @@
+{
+  "live": [
+    "story:火烧赤壁",
+    "story:闭月离间"
+  ],
+  "zhouyu": {
+    "heroId": "H091",
+    "mapId": "map-03",
+    "entryEventId": "event-03-intel",
+    "triggerChoice": "read",
+    "flag": "chibi-fire-plan",
+    "equipment": [
+      "sig-H091-mount",
+      "sig-H091-weapon"
+    ]
+  },
+  "diaocan": {
+    "heroId": "H133",
+    "mapId": "map-04",
+    "entryEventId": "event-04-intel",
+    "triggerChoice": "sow",
+    "flag": "lianhuan-intel",
+    "equipment": [
+      "sig-H133-mount",
+      "sig-H133-weapon"
+    ]
+  }
+}

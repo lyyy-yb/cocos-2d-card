@@ -1,0 +1,21 @@
+{
+  "sameLineupSeed": 20261216,
+  "withIntel": {
+    "flag": "lianhuan-intel",
+    "dongSkills": [
+      "skill-e0490-basic",
+      "skill-e0490-phase"
+    ],
+    "enemyCount": 1
+  },
+  "withoutIntel": {
+    "flag": null,
+    "dongSkills": [
+      "skill-e0490-basic",
+      "skill-e0490-taunt",
+      "skill-e0490-phase"
+    ],
+    "enemyCount": 1
+  },
+  "observableChange": "董卓移除 skill-e0490-taunt（嘲讽聚兵），其余不变"
+}

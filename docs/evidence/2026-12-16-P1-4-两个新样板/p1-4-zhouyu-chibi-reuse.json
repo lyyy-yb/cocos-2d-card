@@ -1,0 +1,53 @@
+{
+  "noPrep": {
+    "enemies": [
+      {
+        "name": "周瑜",
+        "skills": [
+          "skill-e0390-basic",
+          "skill-e0390-phase",
+          "skill-e0390-fire"
+        ]
+      },
+      {
+        "name": "火油舟师",
+        "skills": [
+          "skill-e0303-basic",
+          "skill-e0303-burn"
+        ]
+      },
+      {
+        "name": "火油舟师",
+        "skills": [
+          "skill-e0303-basic",
+          "skill-e0303-burn"
+        ]
+      },
+      {
+        "name": "赤壁弩手",
+        "skills": [
+          "skill-e0302-basic"
+        ]
+      }
+    ]
+  },
+  "prepared": {
+    "enemies": [
+      {
+        "name": "周瑜",
+        "skills": [
+          "skill-e0390-basic",
+          "skill-e0390-phase-cleared"
+        ]
+      },
+      {
+        "name": "赤壁弩手",
+        "skills": [
+          "skill-e0302-basic"
+        ]
+      }
+    ]
+  },
+  "fireShipTroopsNoPrep": 2,
+  "fireShipTroopsPrepared": 0
+}

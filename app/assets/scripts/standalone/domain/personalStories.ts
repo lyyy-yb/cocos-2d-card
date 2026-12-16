@@ -58,8 +58,14 @@ export interface StoryRegistration {
 export const RESCUE_STORY = 'story:长坂救主';
 export const RESCUE_FLAG = 'changban-rescue';
 export const GUAN_YU_STORY = 'story:千里走单骑';
+export const ZHOUYU_STORY = 'story:火烧赤壁';
+export const DIAOCHAN_STORY = 'story:闭月离间';
+export const CHIBI_PLAN_FLAG = 'chibi-fire-plan';
+export const LIANHUAN_FLAG = 'lianhuan-intel';
 export const RESCUE_MAP_ID = 'map-06';
 export const GUAN_YU_MAP_ID = 'map-02';
+export const ZHOUYU_MAP_ID = 'map-03';
+export const DIAOCHAN_MAP_ID = 'map-04';
 
 /** 60 篇剧情的唯一登记处。key 为剧情 id，与 signatureUnlocks 的凭证一致。 */
 export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Object.freeze({
@@ -649,15 +655,21 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         heroId: "H091",
         heroName: "周瑜",
         name: "火烧赤壁",
-        mapId: null,
-        entryEventId: null,
-        triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:火烧赤壁（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「火烧赤壁」后解锁专属蓝图",
-        progressHint: "完成专属剧情以解锁蓝图",
+        mapId: "map-03",
+        entryEventId: "event-03-intel",
+        triggerChoice: "read",
+        victory: "赤壁水寨读火攻图立火攻之计，借东风焚火船后于 boss 格亲破据水的同名守将周瑜(e0390)；我方周瑜(H091)与敌方周瑜为镜像敌手，凭证 story:火烧赤壁 永久写入 signatureUnlocks",
+        eventProgress: "event-03-intel 选 read 写 chibi-fire-plan；东风台/火船仅作战前准备，守关胜利读该 flag 后解锁",
+        goalText: "带周瑜在赤壁水寨读火攻图，再于本次出征击败守将周瑜",
+        progressHint: "火攻图已读 · 去赤壁水寨击败守将解锁",
         equipmentIds: ["sig-H091-mount","sig-H091-weapon"],
-        status: "transition"
+        status: "live",
+        requireGridMode: true,
+        requireBossCell: true,
+        requireObjectiveNotDone: true,
+        requireFormationHeroId: "H091",
+        requireHealthyHero: true,
+        requireProgressFlag: "chibi-fire-plan"
     },
     "story:火烧连营": {
         id: "story:火烧连营",
@@ -889,15 +901,21 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         heroId: "H133",
         heroName: "貂蝉",
         name: "闭月离间",
-        mapId: null,
-        entryEventId: null,
-        triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:闭月离间（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「闭月离间」后解锁专属蓝图",
-        progressHint: "完成专属剧情以解锁蓝图",
+        mapId: "map-04",
+        entryEventId: "event-04-intel",
+        triggerChoice: "sow",
+        victory: "洛阳斥候处散布离间情报，连环计离间董卓军心（Boss 战移除 skill-e0490-taunt），于 boss 格击败董卓(e0490)；凭证 story:闭月离间 永久写入 signatureUnlocks",
+        eventProgress: "event-04-intel 选 sow 写 lianhuan-intel；守关胜利读该 flag 后解锁，且该 flag 只改一处可观察战斗变化",
+        goalText: "带貂蝉在洛阳散布离间情报，再于本次出征击败董卓",
+        progressHint: "离间情报已布 · 去洛阳击败董卓解锁",
         equipmentIds: ["sig-H133-mount","sig-H133-weapon"],
-        status: "transition"
+        status: "live",
+        requireGridMode: true,
+        requireBossCell: true,
+        requireObjectiveNotDone: true,
+        requireFormationHeroId: "H133",
+        requireHealthyHero: true,
+        requireProgressFlag: "lianhuan-intel"
     },
     "story:陷阵之志": {
         id: "story:陷阵之志",
@@ -1039,6 +1057,18 @@ export function rescueEvent(state: Readonly<GameState>): boolean {
     const s = STORY_REGISTRY[RESCUE_STORY]!;
     return canRescue(state) && state.expedition?.pendingEventId === s.entryEventId
         && !state.expedition?.flags?.includes(s.requireProgressFlag!);
+}
+
+/** 事件选项若为已实装剧情的触发选择，返回应写进 expedition.flags 的进度 flag；否则 null。 */
+export function storyChoiceFlag(eventId: string, optionId: string): string | null {
+    for (const s of liveStories()) {
+        // 赵云救援有独立的前置判定（缺席/重伤不落标记）在 session 的 aid 分支里，这里不重复写。
+        if (s.id === RESCUE_STORY) continue;
+        if (s.entryEventId === eventId && s.triggerChoice === optionId && s.requireProgressFlag) {
+            return s.requireProgressFlag;
+        }
+    }
+    return null;
 }
 
 /**

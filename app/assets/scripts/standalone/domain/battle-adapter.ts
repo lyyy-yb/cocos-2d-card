@@ -5,6 +5,7 @@ import { buildGrid } from './grid';
 import { heroStats } from './state';
 import { towerCellAt, towerSeed } from './tower';
 import { clone, hash32 } from './utils';
+import { LIANHUAN_FLAG } from './personalStories';
 
 /**
  * 把技能表的一行整份深拷贝成引擎技能。必须整份带过去：auto / target / intervalTicks /
@@ -284,6 +285,9 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         (spec) => spec.effects.some((effect) => effect.type === 'interruptCharge')));
     const preparation = expedition.mode === 'grid' && node.kind === 'boss' ? BOSS_PREPARATION[map.id] : undefined;
     const flags = expedition.flags || [];
+    // 貂蝉《闭月离间》：连环计离间董卓军心，带 flag 的 Boss 战只移除嘲讽聚兵技。
+    const lianhuaIntel = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
+        && flags.indexOf(LIANHUAN_FLAG) >= 0;
     const preparedCount = preparation
         ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
     const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
@@ -305,7 +309,11 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             const { stat, reduction } = preparation;
             stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
         }
-        const enemySkillIds = chibi?.skillIds[row.id] ?? row.skillIds;
+        const baseSkillIds = chibi?.skillIds[row.id] ?? row.skillIds;
+        // 连环计只改一处可观察变化：带 flag 时董卓不再聚兵（移除 taunt），其余技能与阵容不变。
+        const enemySkillIds = lianhuaIntel && row.id === map.bossEnemyId
+            ? baseSkillIds.filter((id) => id !== 'skill-e0490-taunt')
+            : baseSkillIds;
         // 官渡粮营全破 = 断掉袁绍的援军/护盾（契约 §16）：只摘掉护盾技，
         // 普攻、蓄力与变阵照常；防御削弱仍按粮营数量叠加。
         const skillIds = campCount >= 2 && row.id === map.bossEnemyId

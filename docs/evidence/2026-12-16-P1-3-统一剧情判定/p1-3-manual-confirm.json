@@ -1,7 +1,9 @@
 {
   "liveBlocked": [
     "story:长坂救主",
-    "story:千里走单骑"
+    "story:千里走单骑",
+    "story:火烧赤壁",
+    "story:闭月离间"
   ],
   "transitionAllowed": "story:据水断桥",
   "unknownBlocked": true,

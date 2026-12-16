@@ -1,4 +1,4 @@
-import { GUAN_YU_STORY, RESCUE_STORY } from '../domain';
+import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY } from '../domain';
 import type { GapSourceTarget } from '../domain';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
@@ -44,6 +44,12 @@ const STORY_TEXTS: Record<string, string> = {
     [GUAN_YU_STORY]:
         '挂印封金，一程一关。带关羽到虎牢古道重演过关：可取令从正门进，也可沿侧路直取守将。'
         + '击败华雄后，青龙偃月刀与青龙追风的剧情条件达成。',
+    [ZHOUYU_STORY]:
+        '江风入帐，赤壁火起。带周瑜到赤壁水寨，先读火攻图定计，再借东风、焚火船。'
+        + '敌阵中那位据水守寨的周瑜正是我方的镜像敌手，亲手破之，方坐实火烧赤壁之名，赤焰火羽扇与赤壁赤骥的条件达成。',
+    [DIAOCHAN_STORY]:
+        '闭月之姿，离间之计。带貂蝉到洛阳，在斥候处散布连环情报；离间既成，董卓军心涣散、不复聚兵。'
+        + '再于阵前击败董卓，闭月流云扇与闭月胭脂的条件达成。',
 };
 
 const tabs = ['立绘·列传', '装备', '属性'] as const;
@@ -108,7 +114,8 @@ export class HeroDetailView extends SgPage {
             labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
             y -= 30;
         }
-        const battleStory = storyId === GUAN_YU_STORY || storyId === RESCUE_STORY;
+        const battleStory = storyId === GUAN_YU_STORY || storyId === RESCUE_STORY
+            || storyId === ZHOUYU_STORY || storyId === DIAOCHAN_STORY;
         const finish = button(sheet, battleStory ? '前往出征' : '完成剧情', 220, 52, 60, -150, () => {
             if (battleStory) {
                 this.closeStory();

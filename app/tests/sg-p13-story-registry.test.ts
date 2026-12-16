@@ -11,7 +11,8 @@ import { join, resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../assets/scripts/standalone/domain';
 import {
-  GUAN_YU_STORY, RESCUE_STORY, STORY_REGISTRY, STORY_SOURCE_MAP,
+  DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, STORY_REGISTRY, STORY_SOURCE_MAP,
+  ZHOUYU_STORY,
   canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf,
   rescueEvent, storyIds, storyOfEquipment, storyVictories,
 } from '../assets/scripts/standalone/domain/personalStories';
@@ -97,13 +98,13 @@ function richWorld(): World {
 }
 
 describe('P1-3 · 统一剧情判定', () => {
-  it("登记表 60 篇齐全：2 篇 live、58 篇过渡，每篇两件装备与配置对齐", () => {
+  it("登记表 60 篇齐全：4 篇 live、56 篇过渡，每篇两件装备与配置对齐", () => {
     const ids = storyIds();
     expect(ids).toHaveLength(60);
     expect(new Set(ids).size).toBe(60);
     const live = liveStories().map((s) => s.id).sort();
-    expect(live).toEqual([GUAN_YU_STORY, RESCUE_STORY].sort());
-    expect(ids.filter((id) => getStory(id)!.status === 'transition')).toHaveLength(58);
+    expect(live).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY].sort());
+    expect(ids.filter((id) => getStory(id)!.status === 'transition')).toHaveLength(56);
     for (const id of ids) {
       const s = getStory(id)!;
       expect(s.id).toBe(id);
@@ -125,11 +126,13 @@ describe('P1-3 · 统一剧情判定', () => {
     expect(isLiveStory(RESCUE_STORY)).toBe(true);
     expect(isLiveStory(GUAN_YU_STORY)).toBe(true);
     expect(isLiveStory(TRANSITION_STORY)).toBe(false);
-    expect(Object.keys(STORY_SOURCE_MAP).sort()).toEqual([GUAN_YU_STORY, RESCUE_STORY].sort());
+    expect(Object.keys(STORY_SOURCE_MAP).sort()).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY].sort());
     expect(STORY_SOURCE_MAP[RESCUE_STORY]).toBe('map-06');
     expect(STORY_SOURCE_MAP[GUAN_YU_STORY]).toBe('map-02');
+    expect(STORY_SOURCE_MAP[ZHOUYU_STORY]).toBe('map-03');
+    expect(STORY_SOURCE_MAP[DIAOCHAN_STORY]).toBe('map-04');
     writeEvidence("p1-3-registry-summary.json", {
-      total: ids.length, live, transition: 58, configAligned: true,
+      total: ids.length, live, transition: 56, configAligned: true,
       liveDetail: liveStories().map((s) => ({
         id: s.id, heroId: s.heroId, mapId: s.mapId,
         entryEventId: s.entryEventId, triggerChoice: s.triggerChoice,
@@ -251,6 +254,11 @@ describe('P1-3 · 统一剧情判定', () => {
     const r2 = s.unlockSignature(GUAN_YU_STORY);
     expect(r2.ok).toBe(false);
     if (!r2.ok) expect(r2.message).toBe(getStory(GUAN_YU_STORY)!.goalText);
+    for (const liveId of [ZHOUYU_STORY, DIAOCHAN_STORY]) {
+      const r = s.unlockSignature(liveId);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.message).toBe(getStory(liveId)!.goalText);
+    }
     const r3 = s.unlockSignature("story:不存在");
     expect(r3.ok).toBe(false);
     if (!r3.ok) expect(r3.message).toContain("不存在");
@@ -261,7 +269,7 @@ describe('P1-3 · 统一剧情判定', () => {
     expectOk(s.forge(T_MOUNT), '过渡篇手动确认后可打造');
     expect(reopen(world).state.signatureUnlocks).toContain(TRANSITION_STORY);
     writeEvidence("p1-3-manual-confirm.json", {
-      liveBlocked: [RESCUE_STORY, GUAN_YU_STORY], transitionAllowed: TRANSITION_STORY,
+      liveBlocked: [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY], transitionAllowed: TRANSITION_STORY,
       unknownBlocked: true, rewardForgeable: true, survivesReopen: true,
     });
   });

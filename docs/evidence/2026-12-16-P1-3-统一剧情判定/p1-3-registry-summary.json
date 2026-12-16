@@ -2,9 +2,11 @@
   "total": 60,
   "live": [
     "story:千里走单骑",
-    "story:长坂救主"
+    "story:火烧赤壁",
+    "story:长坂救主",
+    "story:闭月离间"
   ],
-  "transition": 58,
+  "transition": 56,
   "configAligned": true,
   "liveDetail": [
     {
@@ -34,6 +36,36 @@
       "equipmentIds": [
         "sig-h10001-mount",
         "sig-h10001-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:火烧赤壁",
+      "heroId": "H091",
+      "mapId": "map-03",
+      "entryEventId": "event-03-intel",
+      "triggerChoice": "read",
+      "eventProgress": "event-03-intel 选 read 写 chibi-fire-plan；东风台/火船仅作战前准备，守关胜利读该 flag 后解锁",
+      "goalText": "带周瑜在赤壁水寨读火攻图，再于本次出征击败守将周瑜",
+      "credential": "story:火烧赤壁",
+      "equipmentIds": [
+        "sig-H091-mount",
+        "sig-H091-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:闭月离间",
+      "heroId": "H133",
+      "mapId": "map-04",
+      "entryEventId": "event-04-intel",
+      "triggerChoice": "sow",
+      "eventProgress": "event-04-intel 选 sow 写 lianhuan-intel；守关胜利读该 flag 后解锁，且该 flag 只改一处可观察战斗变化",
+      "goalText": "带貂蝉在洛阳散布离间情报，再于本次出征击败董卓",
+      "credential": "story:闭月离间",
+      "equipmentIds": [
+        "sig-H133-mount",
+        "sig-H133-weapon"
       ],
       "status": "live"
     }

@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": "sig-H091-mount",
+      "name": "赤壁赤骥"
+    },
+    {
+      "id": "sig-H091-weapon",
+      "name": "赤焰火羽扇"
+    }
+  ],
+  "beforeUnlock": "storyLocked=1",
+  "afterUnlock": "各一件且唯一",
+  "survivesReopen": true
+}

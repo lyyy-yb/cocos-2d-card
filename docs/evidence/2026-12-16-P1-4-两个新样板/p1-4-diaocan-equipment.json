@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "id": "sig-H133-mount",
+      "name": "闭月胭脂"
+    },
+    {
+      "id": "sig-H133-weapon",
+      "name": "闭月流云扇"
+    }
+  ],
+  "beforeUnlock": "storyLocked=1",
+  "afterUnlock": "各一件且唯一",
+  "survivesReopen": true
+}

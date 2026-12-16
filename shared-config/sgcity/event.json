@@ -864,6 +864,14 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 100
+      },
+      {
+        "id": "sow",
+        "label": "散布离间（连环计）",
+        "cost": {},
+        "reward": {},
+        "blueprintIds": [],
+        "exp": 120
       }
     ]
   },
