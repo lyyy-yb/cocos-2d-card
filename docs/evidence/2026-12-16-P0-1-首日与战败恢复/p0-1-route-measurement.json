@@ -1,0 +1,57 @@
+{
+  "route": [
+    "city",
+    "heroRoster",
+    "formation",
+    "expedition",
+    "battle",
+    "city",
+    "workshop",
+    "heroDetail",
+    "expedition"
+  ],
+  "bossInterruptTicks": [
+    112,
+    532
+  ],
+  "bossOutcome": "win",
+  "chargeReleases": 0,
+  "materialsBefore": {
+    "resources": {
+      "silver": 1200,
+      "food": 80,
+      "wood": 240,
+      "iron": 100,
+      "blueprint": 1,
+      "herb": 3
+    },
+    "itemCount": 0,
+    "blueprints": [],
+    "firstCleared": false
+  },
+  "materialsAfterFirstWin": {
+    "resources": {
+      "silver": 1290,
+      "food": 61,
+      "wood": 240,
+      "iron": 108,
+      "blueprint": 1,
+      "herb": 3
+    },
+    "itemCount": 1,
+    "blueprints": [
+      "eq-01-se"
+    ],
+    "firstCleared": true
+  },
+  "sealUid": "item:2",
+  "wearerUid": "hero:H001",
+  "equipDelta": {
+    "hp": 60,
+    "atk": 8,
+    "def": 9,
+    "spd": 8
+  },
+  "towerUnlocked": true,
+  "map02Unlocked": true
+}
