@@ -1,24 +1,26 @@
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { aptitudeColor, campName, classNameOf, heroCardModel } from './components';
+import { aptitudeColor, aptitudeName, campName, classNameOf, heroCardModel, textField } from './components';
+import {
+    clampRosterPage, filterRosterHeroes, resetRosterUi, rosterCampOptions, rosterClassOptions,
+    ROSTER_PAGE_SIZE, rosterUiState,
+} from './heroRoster';
 import { PAGE_TOP, SgPage } from './page';
 import { showPortraitGallery } from './portraitGallery';
 
-const PAGE_SIZE = 8;
-
 /** 只取本页头像，避免第一次进入就下载全部武将素材。 */
 export class HeroRosterView extends SgPage {
-    private pageIndex = 0;
-
     protected renderContent(): void {
         const content = this.beginRender('武将', 'bg-formation-tent');
         const { session, config, nav } = this.params;
-        const { heroes, formation, settings } = session.state;
-        const owned = Object.values(heroes).sort((a, b) => {
-            const first = formation.indexOf(a.uid);
-            const second = formation.indexOf(b.uid);
-            return (first < 0 ? Infinity : first) - (second < 0 ? Infinity : second) || b.level - a.level;
-        });
+        const ui = rosterUiState(session);
+        const filter = ui.filter;
+        const entries = filterRosterHeroes(config, session.state, filter);
+        const uids = entries.map((e) => e.uid);
+        const page = clampRosterPage(ui, entries.length);
+        const from = page * ROSTER_PAGE_SIZE;
+        const { settings } = session.state;
+
         const actions = [
             ['编辑队伍', () => nav.openFormation()],
             ['前往酒馆', () => nav.openTavern()],
@@ -29,28 +31,88 @@ export class HeroRosterView extends SgPage {
                 i ? Palette.panelLight : Palette.accent, 25);
             this.skinNode(btn, i ? 'btn-normal' : 'btn-primary');
         });
-        const count = Math.max(1, Math.ceil(owned.length / PAGE_SIZE));
-        this.pageIndex = Math.min(this.pageIndex, count - 1);
-        const from = this.pageIndex * PAGE_SIZE;
-        const row = PAGE_TOP - 69;
-        labelLeft(content, '麾下武将  ·  ' + owned.length, 318, 26, Palette.gold, -340, row);
+
+        // 姓名先写草稿，点「查找」才应用：逐字重画会打断中文输入法。
+        const searchY = PAGE_TOP - 52;
+        textField(content, {
+            name: 'roster-search', x: -115, y: searchY, width: 460, height: 62,
+            placeholder: '按姓名查找', value: ui.nameDraft, maxLength: 12,
+            onChange: (value) => { ui.nameDraft = value; },
+        });
+        const search = button(content, '查找', 180, 62, 235, searchY, () => {
+            filter.name = ui.nameDraft;
+            ui.pageIndex = 0;
+            this.scrollToTop();
+            this.render();
+        }, Palette.accent, 23);
+        this.skinNode(search, 'btn-primary');
+
+        const campOptions = rosterCampOptions(config);
+        const classOptions = rosterClassOptions(config);
+        const aptitudeOptions = [0, 1, 2, 3, 4, 5];
+        const fieldOptions = ['all', 'yes', 'no'] as const;
+        const cycle = <T>(options: readonly T[], current: T): T => {
+            const index = options.indexOf(current);
+            return options[(index + 1) % options.length];
+        };
+        const filters = [
+            {
+                text: '阵营：' + (filter.camp ? campName(filter.camp) : '全部'),
+                apply: () => { filter.camp = cycle(campOptions, filter.camp); },
+            },
+            {
+                text: '职业：' + (filter.classId ? classNameOf(filter.classId) : '全部'),
+                apply: () => { filter.classId = cycle(classOptions, filter.classId); },
+            },
+            {
+                text: '资质：' + (filter.aptitude ? aptitudeName(filter.aptitude) : '全部'),
+                apply: () => { filter.aptitude = cycle(aptitudeOptions, filter.aptitude); },
+            },
+            {
+                text: '出战：' + (filter.onField === 'yes' ? '出战' : filter.onField === 'no' ? '待命' : '全部'),
+                apply: () => { filter.onField = cycle(fieldOptions, filter.onField); },
+            },
+            {
+                text: '重置筛选',
+                apply: () => resetRosterUi(session),
+            },
+        ];
+        filters.forEach((item, i) => {
+            const btn = button(content, item.text, 118, 54, (i - 2) * 144, PAGE_TOP - 126, () => {
+                item.apply();
+                ui.pageIndex = 0;
+                this.scrollToTop();
+                this.render();
+            }, Palette.panelLight, 18);
+            this.skinNode(btn, 'btn-normal');
+        });
+
+        const count = Math.max(1, Math.ceil(entries.length / ROSTER_PAGE_SIZE));
+        const row = PAGE_TOP - 196;
+        labelLeft(content, '麾下武将  ·  ' + entries.length, 318, 26, Palette.gold, -340, row);
         if (count > 1) {
-            label(content, (this.pageIndex + 1) + ' / ' + count, 21, Palette.text, 145, row);
+            label(content, (page + 1) + ' / ' + count, 21, Palette.text, 145, row);
             for (const delta of [-1, 1]) {
                 button(content, delta < 0 ? '上一页' : '下一页', 128, 54, 145 + delta * 134, row, () => {
-                    this.pageIndex = (this.pageIndex + delta + count) % count;
+                    ui.pageIndex = (ui.pageIndex + delta + count) % count;
                     this.scrollToTop();
                     this.render();
                 }, Palette.panelLight, 21);
             }
         }
-        if (!owned.length) label(content, '前往酒馆，招募第一位武将', 24, Palette.text, 0, row - 124);
-        owned.slice(from, from + PAGE_SIZE).forEach((hero, i) => {
-            const h = config.heroes.find(v => v.id === hero.heroId);
+        if (!entries.length) {
+            label(content, '没有符合条件的武将，可点「重置筛选」', 22, Palette.dim, 0, row - 110);
+        }
+        entries.slice(from, from + ROSTER_PAGE_SIZE).forEach((entry, i) => {
+            const h = config.heroes.find((v) => v.id === entry.heroId);
             if (!h) return;
-            const model = heroCardModel(config, hero, { onField: formation.includes(hero.uid) });
+            const hero = session.state.heroes[entry.uid];
+            const model = heroCardModel(config, hero, { onField: entry.onField });
             const cell = button(content, '', 336, 190, i % 2 ? 177 : -177, row - 154 - Math.floor(i / 2) * 208,
-                () => nav.openHeroDetail({ heroUid: hero.uid }), Palette.panel, 22);
+                () => nav.openHeroDetail({
+                    heroUid: entry.uid,
+                    rosterContext: { uids, index: from + i },
+                }), Palette.panel, 22);
             cell.name = 'btn:' + h.name;
             const avatar = rect(cell, 116, 116, Palette.ink, -92, 16);
             const seal = label(avatar, h.name[0], 42, Palette.goldDim);

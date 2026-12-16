@@ -670,6 +670,18 @@ export function textField(
     edit.placeholderLabel = placeholder;
     edit.placeholder = opts.placeholder;
     edit.string = opts.value ?? '';
+    // Cocos 的 EditBox 会自建 PLACEHOLDER_LABEL / TEXT_LABEL，默认文案是 "label"。
+    // 它们不在我们替换的标签节点上，真机里会从输入框左上角露出半截；清空并隐藏。
+    const silenceEngineLabels = (): void => {
+        for (const name of ['PLACEHOLDER_LABEL', 'TEXT_LABEL']) {
+            const node = box.getChildByName(name);
+            if (!node) continue;
+            node.active = false;
+            const builtIn = node.getComponent(Label);
+            if (builtIn) builtIn.string = '';
+        }
+    };
+    silenceEngineLabels();
     edit.maxLength = opts.maxLength ?? (opts.multiline ? 100000 : 24);
     edit.inputMode = opts.multiline ? EditBox.InputMode.ANY : EditBox.InputMode.SINGLE_LINE;
     edit.returnType = EditBox.KeyboardReturnType.DONE;
@@ -678,6 +690,7 @@ export function textField(
         latest = edit.string;
         textLabel.string = latest;
         placeholder.node.active = !latest;
+        silenceEngineLabels();
         opts.onChange?.(latest);
     }, edit);
     if (opts.onFocus) edit.node.on(EditBox.EventType.EDITING_DID_BEGAN, opts.onFocus, edit);
@@ -693,6 +706,7 @@ export function textField(
             edit.string = value;
             textLabel.string = value;
             placeholder.node.active = !value;
+            silenceEngineLabels();
         },
         focus: () => edit.focus(),
         blur: () => edit.blur(),
@@ -701,6 +715,7 @@ export function textField(
             edit.string = '';
             textLabel.string = '';
             placeholder.node.active = true;
+            silenceEngineLabels();
         },
     };
 }

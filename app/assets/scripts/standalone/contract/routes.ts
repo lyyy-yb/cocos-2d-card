@@ -40,9 +40,17 @@ export interface BattlePageParams {
     kind?: 'battle' | 'elite' | 'boss';
 }
 
+/** 名册详情切换上下文：同一筛选结果的 uid 顺序与当前位置，不写存档、不参与结算。 */
+export interface HeroDetailRosterContext {
+    uids: string[];
+    index: number;
+}
+
 /** 武将详情页参数：从任意来源打开，返回时由 UIManager 回到来源页。 */
 export interface HeroDetailPageParams {
     heroUid: string;
+    /** 仅从武将名册进入时携带，用于在同一筛选结果内切换上一位/下一位。 */
+    rosterContext?: HeroDetailRosterContext;
 }
 
 /** 装备详情页参数：整页展示一件装备的词条、套装、来源与占用。 */

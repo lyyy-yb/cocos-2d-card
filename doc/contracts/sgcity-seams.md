@@ -246,3 +246,10 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 - 体积口径：整包预算 20MB。每张高清约 52KB，离线入包 144 张就要 +7.5MB，因此高清一律不进包；基础画像从 288² 降到 192² 时包体反而变小。
 - 画卷扩容口径：画卷成员的高清立绘可以只存在服务器上（包内没有 `detail.jpg`）。这类人不核对包内 detail，改为核对远程清单里有没有本人 id 的登记；离线时画卷与详情页落回同一张 192×192 基础画像，在线时两处都取远程同一张高清图——两个入口走同一个取图函数，不会出现「画卷是高清、详情是旧脸」。已审肖像让位给新高清脸时，包内基础画像要同步换成新脸（`pack-guoman.cjs --replace-faces=`），否则离线旧脸、在线新脸会对不上。
 - 建帧口径：远程图必须用 `SpriteFrame.createWithImage(imageAsset)` 转成合规 SpriteFrame。引擎 3.8 的 `assetManager.loadRemote` 回调给的是 ImageAsset、不是 Texture2D；直接把它塞进 `SpriteFrame.texture` 会让 `_texture.getHash` 缺失，渲染循环每帧抛错把 rAF 链打断——画面停在最后一帧、整个游戏冻住（真机同症）。回归用例见 `app/tests/sg-remote-portraits.test.ts`。
+
+## 变更申请 CA-07（2026-12-15，对应 H1/H2；集成方自评通过）
+
+- `contract/routes.ts` 的 `HeroDetailPageParams` 新增可选 `rosterContext: { uids: string[]; index: number }`。它只描述**打开详情时同一筛选结果的武将 uid 顺序与当前位置**，供上一位/下一位切换；不写存档、不参与结算。从编队、酒馆等来源打开时不带该字段，详情不显示切换按钮。
+- 名册的筛选、姓名草稿、页码属于页面会话状态，放在 `standalone/ui/heroRoster.ts` 的按 `GameSession` 弱引用表里；切后台、进详情再返回要保留，重开会话自动失效。详情切人时同步页码，使返回名册后仍能看到当前武将。
+- 筛选维度为姓名、阵营、职业、资质、出战状态；姓名通过输入后点「查找」应用，避免逐字重画打断输入法。详情切人保留当前页签，并把装备试穿对象（选中槽位）清空，防止把上一人的试穿状态带到下一人。
+- 新增纯函数 `filterRosterHeroes(config, state, filter)` 与分页/选中同步函数，配单测覆盖空结果、重置、跨页与 180 人全量；UI 门禁仍由原脚本负责。

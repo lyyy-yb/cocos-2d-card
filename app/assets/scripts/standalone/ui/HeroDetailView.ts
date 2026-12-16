@@ -11,7 +11,8 @@ import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundR
 import { wrapText } from './layout';
 import { campName, classNameOf } from './components';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
-import type { HeroDetailPageParams } from '../contract/routes';
+import type { HeroDetailPageParams, HeroDetailRosterContext } from '../contract/routes';
+import { syncRosterPageToUid } from './heroRoster';
 import {
     aptitudeColor,
     emptyState,
@@ -44,13 +45,41 @@ export class HeroDetailView extends SgPage {
     private tab: typeof tabs[number] = '立绘·列传';
     private selectedSlot: EquipmentSlot | null = null;
     private tabBar: Node | null = null;
+    private rosterNav: Node | null = null;
     private heroUid = '';
+    /** 从名册进入时携带的同一筛选结果上下文；其他来源为空。 */
+    private rosterContext: HeroDetailRosterContext | null = null;
     /** 专属剧情弹层节点（挂在页面根上，关闭时销毁）。 */
     private storyNode: Node | null = null;
 
     init(params: unknown): void {
-        this.heroUid = (params as HeroDetailPageParams).heroUid ?? '';
+        const pageParams = params as HeroDetailPageParams;
+        this.heroUid = pageParams.heroUid ?? '';
+        this.rosterContext = pageParams.rosterContext ?? null;
         super.init(params);
+    }
+
+    /** 在同一筛选结果内切换武将：保留页签，清空上一位的装备试穿状态。 */
+    private showNeighbour(delta: number): void {
+        const ctx = this.rosterContext;
+        if (!ctx) return;
+        const next = ctx.index + delta;
+        if (next < 0 || next >= ctx.uids.length) {
+            uiManager.toast(delta < 0 ? '已是第一位武将' : '已是最后一位武将');
+            return;
+        }
+        const uid = ctx.uids[next];
+        if (!this.params.session.state.heroes[uid]) {
+            uiManager.toast('该武将已不在名册');
+            return;
+        }
+        ctx.index = next;
+        this.heroUid = uid;
+        this.selectedSlot = null;
+        this.closeStory();
+        syncRosterPageToUid(this.params.session, uid, ctx.uids);
+        this.scrollToTop();
+        this.render();
     }
 
     /**
@@ -103,6 +132,8 @@ export class HeroDetailView extends SgPage {
 
     destroy(): void {
         this.closeStory();
+        this.rosterNav?.destroy();
+        this.rosterNav = null;
         super.destroy();
     }
 
@@ -110,6 +141,7 @@ export class HeroDetailView extends SgPage {
         const { config, session } = this.params;
         const detail = session.getHeroDetail(this.heroUid);
         const content = this.beginRender(detail?.name ?? '武将详情', 'bg-formation-tent', 90);
+        this.setTitle(detail?.name ?? '武将详情');
         const hero = config.heroes.find(h => h.id === detail?.heroId);
         if (!detail || !hero) {
             label(content, '未找到该武将', 28, Palette.dim, 0, PAGE_TOP);
@@ -117,6 +149,20 @@ export class HeroDetailView extends SgPage {
         }
         this.tabBar?.destroy();
         this.tabBar = rect(this.root, 720, 84, Palette.ink, 0, this.pageLayout!.regionTop - 45, 'hero-tabs');
+        this.rosterNav?.destroy();
+        this.rosterNav = null;
+        const ctx = this.rosterContext;
+        if (ctx && ctx.uids.length > 1) {
+            this.rosterNav = rect(this.root, 720, 64, Palette.ink, 0,
+                this.pageLayout!.regionTop - 118, 'hero-roster-nav');
+            const prev = button(this.rosterNav, '上一位', 150, 52, -255, 0,
+                () => this.showNeighbour(-1), Palette.panelLight, 21);
+            this.skinNode(prev, 'btn-normal');
+            label(this.rosterNav, `${ctx.index + 1} / ${ctx.uids.length}`, 22, Palette.text, 0, 0);
+            const next = button(this.rosterNav, '下一位', 150, 52, 255, 0,
+                () => this.showNeighbour(1), Palette.panelLight, 21);
+            this.skinNode(next, 'btn-normal');
+        }
         tabs.forEach((name, i) => {
             const selected = this.tab === name;
             const btn = button(this.tabBar!, name, 220, 62, (i - 1) * 234, 0, () => {
