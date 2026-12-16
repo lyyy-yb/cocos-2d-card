@@ -6,4 +6,5 @@ export type { GuideState, GuideStep, GuideStepId } from './guide';
 export { SaveUnrecoverableError, SaveWriteError } from './errors';
 export * from './types';
 export type { DomainConfig } from './config';
-export { GUAN_YU_STORY, RESCUE_STORY, rescueEvent } from './personalStories';
+export { GUAN_YU_STORY, RESCUE_STORY, RESCUE_FLAG, STORY_REGISTRY, STORY_SOURCE_MAP, canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf, rescueEvent, storyIds, storyOfEquipment, storyVictories } from './personalStories';
+export type { StoryRegistration, StoryStatus } from './personalStories';

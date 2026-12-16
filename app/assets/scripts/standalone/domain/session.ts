@@ -1,4 +1,4 @@
-import { canRescue, GUAN_YU_STORY, RESCUE_FLAG, RESCUE_STORY, STORY_SOURCE_MAP, rescueEvent } from './personalStories';
+import { RESCUE_FLAG, RESCUE_STORY, getStory, primaryEquipmentOf, rescueEvent, storyVictories } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -151,10 +151,10 @@ function guideContextOf(state: GameState, config: DomainConfig): GuideContext {
 /** P1 追踪目标的“去哪里找”短文案：地图名或试炼塔层，找不到来源不报错。 */
 function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEquipment): string {
     const id = row.sourceMapId;
-    // 绑定专属装备的来源写成 'hero:<id>' 占位；真正要去的地图由剧情决定。
-    const storyId = row.unlockCondition?.signatureUnlockId;
-    if (id && id.indexOf('hero:') === 0 && storyId && STORY_SOURCE_MAP[storyId]) {
-        const storyMap = config.maps.find((m) => m.id === STORY_SOURCE_MAP[storyId]);
+    // 绑定专属装备的来源写成 'hero:<id>' 占位；真正要去的地图由剧情登记表决定。
+    const story = getStory(row.unlockCondition?.signatureUnlockId);
+    if (id && id.indexOf('hero:') === 0 && story?.mapId) {
+        const storyMap = config.maps.find((m) => m.id === story.mapId);
         if (storyMap) return storyMap.name;
     }
     if (!id) return '来源未知';
@@ -1418,12 +1418,11 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (option.id === 'aid' && rescueEvent(current)) {
                     target.flags = target.flags || [];
                     addUnique(target.flags, [RESCUE_FLAG]);
-                    // 救援后常驻目标：挂上赵云专属装备的追踪，重开后城门仍提示下一步。
+                    // 救援后常驻目标：按登记表挂上赵云主装备的追踪，重开后城门仍提示下一步。
                     // 只在玩家尚未手动追踪时设置，不覆盖已选目标；救援只会成功一次，flag 已去重。
                     if (!current.trackedGoal) {
-                        const gear = config.equipment.find((row) =>
-                            row.quality >= 6 && row.ownerHeroId === 'h10003'
-                            && row.unlockCondition?.signatureUnlockId === RESCUE_STORY);
+                        const gearId = primaryEquipmentOf(RESCUE_STORY);
+                        const gear = gearId ? config.equipment.find((row) => row.id === gearId) : undefined;
                         if (gear) {
                             next.trackedGoal = {
                                 blueprintId: gear.id,
@@ -2101,13 +2100,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (node.kind === 'boss') {
                     const mapState = next.maps[map.id];
                     mapState.firstCleared = true;
-                    if (map.id === 'map-02' && gridCell?.type === 'boss'
-                        && current.formation.some((uid) => uid && current.heroes[uid]?.heroId === 'h10001')) {
-                        addUnique(next.signatureUnlocks, [GUAN_YU_STORY]);
-                    }
-                    if (gridCell?.type === 'boss' && canRescue(current) && expedition.flags?.includes(RESCUE_FLAG)) {
-                        addUnique(next.signatureUnlocks, [RESCUE_STORY]);
-                    }
+                    // 守关胜利：按登记表统一判定已实装剧情的胜利凭证，旧档已有凭证不会被回收。
+                    addUnique(next.signatureUnlocks, storyVictories(current, map.id, gridCell?.type));
                     score = Math.max(0,
                         map.order * config.balance.bossScoreBasePerMap
                         + summary.allyHpPermille * config.balance.bossScoreHpWeight
@@ -2431,12 +2425,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 .filter((id): id is string => !!id);
             if (known.indexOf(storyId) < 0) return fail('UNKNOWN_ID', '专属剧情不存在');
             if (current.signatureUnlocks.indexOf(storyId) >= 0) return ok(current.signatureUnlocks);
-            if (storyId === RESCUE_STORY) {
-                return fail('INVALID_STATE', '带赵云在荆州迷阵接济流民，再于本次出征击败守将');
-            }
-            if (storyId === GUAN_YU_STORY) {
-                return fail('INVALID_STATE', '带关羽出征虎牢古道，击败华雄后完成重演');
-            }
+            const story = getStory(storyId);
+            // 已实装篇走实战判定，手动确认入口保持原样但只放过渡篇通过。
+            if (story?.status === 'live') return fail('INVALID_STATE', story.goalText);
             const next = clone<GameState>(current);
             next.signatureUnlocks.push(storyId);
             return committed(next, next.signatureUnlocks);
@@ -2713,9 +2704,7 @@ export function createSession(deps: SessionDeps): GameSession {
             if (row.quality >= 6 && storyId && current.signatureUnlocks.indexOf(storyId) < 0) {
                 return {
                     blueprintId: row.id, name, done: false,
-                    missingText: storyId === RESCUE_STORY
-                        ? '接济流民已成 · 去荆州迷阵击败守将解锁'
-                        : '完成专属剧情以解锁蓝图',
+                    missingText: getStory(storyId)?.progressHint ?? '完成专属剧情以解锁蓝图',
                     whereText,
                 };
             }

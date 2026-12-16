@@ -1,0 +1,10 @@
+{
+  "liveBlocked": [
+    "story:长坂救主",
+    "story:千里走单骑"
+  ],
+  "transitionAllowed": "story:据水断桥",
+  "unknownBlocked": true,
+  "rewardForgeable": true,
+  "survivesReopen": true
+}
