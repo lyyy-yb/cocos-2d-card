@@ -26,6 +26,7 @@ import {
     validateStateReferences,
 } from './state';
 import { SaveUnrecoverableError, SaveWriteError } from './errors';
+import { resourceSourceHints } from './resource-sources';
 import {
     createGuideState,
     GUIDE_STEPS,
@@ -47,6 +48,9 @@ import {
 import type {
     CostView,
     EquipmentDetailView,
+    EquipmentGapView,
+    EquipmentGapEntry,
+    GapSourceTarget,
     GameState,
     SavePreview,
     ExpeditionObjective,
@@ -2569,6 +2573,105 @@ export function createSession(deps: SessionDeps): GameSession {
                 locked: !!item.locked,
             };
             return view;
+        },
+
+        /**
+         * P1-2 装备缺口直达：从武将详情的空槽/缺件出发，把「蓝图去哪找、材料去哪拿」
+         * 定位到具体页面。纯读不写档；门槛复用 costOf('forge')，缺料出处复用
+         * resource-sources 的产线短语，避免和工坊/转职页各写一份来源知识。
+         */
+        getEquipmentGapView(heroUid, slot): EquipmentGapView {
+            const hero = current.heroes[heroUid];
+            if (!hero) return { heroUid, heroName: heroUid, entries: [] };
+            const heroName = config.heroes.find((h) => h.id === hero.heroId)?.name ?? hero.heroId;
+            const RES_NAME: Record<string, string> = {
+                silver: '银两', food: '食物', wood: '木材', iron: '精铁',
+                blueprint: '图纸残页', herb: '草药', essence: '精髓',
+            };
+            const RES_KEYS = Object.keys(RES_NAME);
+            const slots: import('./config').EquipmentSlot[] = slot
+                ? [slot]
+                : ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket'];
+            const entries: EquipmentGapEntry[] = [];
+            for (const s of slots) {
+                const wearing = hero.equipment[s];
+                const candidates = config.equipment.filter((row) => {
+                    if (row.slot !== s) return false;
+                    if (row.ownerHeroId && row.ownerHeroId !== hero.heroId) return false;
+                    // 已穿着同款蓝图的不算缺口。
+                    if (wearing && current.items[wearing]?.blueprintId === row.id) return false;
+                    // 唯一专属已拥有后不再是缺口（同款不可重复打造）。
+                    const equipId = row.equipmentId ?? row.id;
+                    if (row.unique && current.ownedUniqueEquipment.indexOf(equipId) >= 0) return false;
+                    return true;
+                }).sort((a, b) => {
+                    // 绑定专属优先：武将详情页先看自己的招牌装备，再列通用件。
+                    const ab = a.ownerHeroId === hero.heroId ? 0 : 1;
+                    const bb = b.ownerHeroId === hero.heroId ? 0 : 1;
+                    return ab - bb;
+                });
+                for (const row of candidates) {
+                    const view = this.costOf('forge', row.id);
+                    const missing = view.ok ? view.value.missing : {};
+                    const resKeys = RES_KEYS.filter((k) => (missing[k] ?? 0) > 0);
+                    // 材料出处给全部打造用料（不只当前缺的），玩家点开就能看清每样去哪拿。
+                    const costKeys = RES_KEYS.filter((k) => (row.forgeCost[k as keyof typeof row.forgeCost] ?? 0) > 0);
+                    const materialSources = resourceSourceHints(current, config, costKeys);
+                    const sourceText = goalSourceLabel(config, row);
+                    const costText = resourceSummary(row.forgeCost);
+                    let sourceTarget: GapSourceTarget = { kind: 'workshop' };
+                    let sourceActionText = '去工坊';
+                    let hintText = costText ? `条件齐备 · 需 ${costText}` : '条件齐备 · 可打造';
+                    // 按最深一层的锁给出路：剧情 > 绑定武将 > 转职 > 工坊 > 蓝图来源 > 图纸残页 > 材料。
+                    if (missing.storyLocked) {
+                        sourceTarget = { kind: 'expedition' };
+                        sourceActionText = '去专属剧情';
+                        hintText = '完成专属剧情以解锁蓝图';
+                    } else if (missing.ownerHeroLocked) {
+                        sourceTarget = { kind: 'expedition' };
+                        sourceActionText = '去招募武将';
+                        hintText = '尚未拥有绑定武将';
+                    } else if (missing.professionRankLocked) {
+                        sourceTarget = { kind: 'profession', heroUid };
+                        sourceActionText = '去转职';
+                        hintText = `还需 ${missing.professionRankLocked} 阶转职`;
+                    } else if (missing.workshopLevelLocked || missing.qualityLocked) {
+                        sourceTarget = { kind: 'workshop' };
+                        sourceActionText = '去升级工坊';
+                        hintText = missing.workshopLevelLocked
+                            ? `工坊还需 ${missing.workshopLevelLocked} 级`
+                            : '工坊品质等级不足';
+                    } else if (missing.blueprintLocked || missing.sourceMapLocked) {
+                        const tower = (row.sourceMapId || '').indexOf('tower-') === 0;
+                        sourceTarget = tower ? { kind: 'tower' } : { kind: 'expedition' };
+                        sourceActionText = tower ? '去试炼塔' : '去探索出处';
+                        hintText = missing.blueprintLocked ? '蓝图未解锁 · 去出处找' : '来源地图尚未首通';
+                    } else if (resKeys.indexOf('blueprint') >= 0) {
+                        sourceTarget = { kind: 'expedition' };
+                        sourceActionText = '去探索图纸残页';
+                        hintText = `还缺图纸残页 ${missing.blueprint}`;
+                    } else if (resKeys.length > 0) {
+                        sourceTarget = { kind: 'manor' };
+                        sourceActionText = '去庄园产线';
+                        hintText = `还缺 ${resKeys.map((k) => `${RES_NAME[k]} ${missing[k]}`).join('、')}`;
+                    }
+                    entries.push({
+                        blueprintId: row.id,
+                        name: row.name,
+                        slot: s,
+                        quality: row.quality,
+                        sourceText,
+                        materialSources,
+                        missing,
+                        costText,
+                        hintText,
+                        workshopTarget: { blueprintId: row.id },
+                        sourceTarget,
+                        sourceActionText,
+                    });
+                }
+            }
+            return { heroUid, heroName, entries };
         },
 
         trackGoal(blueprintId) {

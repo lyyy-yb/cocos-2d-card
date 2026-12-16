@@ -1,0 +1,17 @@
+{
+  "normal": {
+    "blueprintId": "eq-01-ar",
+    "source": "涿郡近郊",
+    "sourceTarget": "expedition"
+  },
+  "mount": {
+    "blueprintId": "sig-h10003-mount",
+    "lockedSource": "荆州迷阵",
+    "gatedSourceTarget": "profession"
+  },
+  "weapon": {
+    "blueprintId": "sig-h10003-weapon",
+    "lockedSource": "荆州迷阵",
+    "gatedSourceTarget": "profession"
+  }
+}

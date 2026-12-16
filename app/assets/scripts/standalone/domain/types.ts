@@ -345,6 +345,47 @@ export interface TrackedGoalView {
     whereText: string;
 }
 
+/**
+ * P1-2 装备缺口直达读模型：从武将详情的空槽/缺件出发，把蓝图来源与缺料出处
+ * 定位到具体页面。全部由状态与配置派生，不写存档；页面只管照它画按钮。
+ */
+export interface EquipmentGapView {
+    heroUid: string;
+    heroName: string;
+    entries: EquipmentGapEntry[];
+}
+
+/** 一键直达的出处目标；与 PageNav 的四个入口一一对应，不新增路由。 */
+export type GapSourceTarget =
+    | { kind: 'workshop' }
+    | { kind: 'manor' }
+    | { kind: 'expedition' }
+    | { kind: 'tower' }
+    | { kind: 'profession'; heroUid: string };
+
+export interface EquipmentGapEntry {
+    blueprintId: string;
+    name: string;
+    slot: EquipmentSlot;
+    quality: number;
+    /** 蓝图/装备出处：地图名 / 「试炼塔第 N 层」/ 专属剧情所在地图名。 */
+    sourceText: string;
+    /** 缺料资源 id → 来源短语（庄园·XX生产线（时速 N）或探索来源）。 */
+    materialSources: Record<string, string>;
+    /** 打造门槛与资源缺口（costOf('forge') 的 missing，含工坊/转职/剧情/唯一/首通等锁）。 */
+    missing: Record<string, number>;
+    /** 打造费用摘要（中文资源名）。 */
+    costText: string;
+    /** 一句话缺口提示，按最底层的锁优先。 */
+    hintText: string;
+    /** 直达蓝图：工坊按 blueprintId 定位该蓝图。 */
+    workshopTarget: { blueprintId: string };
+    /** 直达出处：庄园产线 / 来源地图 / 塔层 / 职业页。 */
+    sourceTarget: GapSourceTarget;
+    /** 出处按钮文案。 */
+    sourceActionText: string;
+}
+
 /** 本地验收记录条目：每次移动、资源变化、回城原因、配置变更、战斗结果都记一条。 */
 export interface GridLogEntry {
     seq: number;
@@ -733,6 +774,8 @@ export interface GameSession {
     trackGoal(blueprintId: string): Result<TrackedGoal>;
     clearTrackedGoal(): Result<boolean>;
     getTrackedGoalView(): TrackedGoalView | null;
+    /** P1-2 装备缺口直达：蓝图来源、缺料出处与一键定位；返回同一武详情由页栈负责。 */
+    getEquipmentGapView(heroUid: string, slot?: EquipmentSlot): EquipmentGapView;
     /** P3-3 仓库读模型：资源数量、容量与来源。 */
     getWarehouseView(): WarehouseResourceView[];
     /** P3-4 庄园读模型：生产线、工人与离线约束。 */

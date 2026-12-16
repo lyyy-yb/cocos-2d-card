@@ -1,4 +1,5 @@
 import { GUAN_YU_STORY, RESCUE_STORY } from '../domain';
+import type { GapSourceTarget } from '../domain';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
 import type { HeroDetailView as Detail } from '../domain/types';
@@ -24,6 +25,7 @@ import {
     equipmentQualityColor,
     equipmentQualityName,
     heroCardModel,
+    resourceName,
     setRow,
     slotName,
     SLOT_NAMES,
@@ -310,6 +312,18 @@ export class HeroDetailView extends SgPage {
         labelLeft(content, usage || '未编入任何队伍', 630, 22, usage ? Palette.text : Palette.dim, -320, y);
     }
 
+    /**
+     * P1-2 装备缺口的「看出处」：按读模型给的 target 落到现有四个入口，不新增路由。
+     * 打开工坊/庄园/探索/塔都是 full 层压栈，详情不关闭；返回时 heroUid 与 tab 原样保留。
+     */
+    private openGapSource(target: GapSourceTarget): void {
+        const nav = this.params.nav;
+        if (target.kind === 'workshop') nav.openWorkshop();
+        else if (target.kind === 'manor') nav.openManor();
+        else if (target.kind === 'expedition') nav.openExpedition();
+        else if (target.kind === 'tower') nav.openTower();
+        else nav.openProfession({ heroUid: target.heroUid });
+    }
     private drawEquipment(content: Node, detail: Detail): void {
         const { config } = this.params;
         let y = PAGE_TOP + 34;
@@ -331,6 +345,39 @@ export class HeroDetailView extends SgPage {
                 detail.equipment[slot] ? Palette.heal : Palette.dim, x, y - 53);
         });
         y -= 106;
+        // P1-2 装备缺口直达：空槽（或所选槽）的可打造蓝图直接给出蓝图定位与材料出处。
+        // 打开这些页面都是压栈，返回由 UIManager 回到本页，heroUid/tab/selectedSlot 原样保留。
+        const gapSlots: EquipmentSlot[] = this.selectedSlot
+            ? [this.selectedSlot]
+            : (Object.keys(SLOT_NAMES) as EquipmentSlot[]).filter((s) => !detail.equipment[s]);
+        const gaps = this.params.session.getEquipmentGapView(this.heroUid).entries
+            .filter((e) => gapSlots.indexOf(e.slot) >= 0)
+            .slice(0, 3);
+        if (gaps.length > 0) {
+            labelLeft(content, '装备缺口 · 直达蓝图 / 材料出处', 620, 22, Palette.gold, -320, y);
+            y -= 48;
+            for (const gap of gaps) {
+                const card = rect(content, 690, 126, Palette.panel, 0, y);
+                this.skinNode(card, 'panel-main');
+                labelLeft(content, `${gap.name}（${slotName(gap.slot)} · ${equipmentQualityName(gap.quality)}）`,
+                    660, 20, equipmentQualityColor(gap.quality), -330, y + 42);
+                labelLeft(content, `来源：${gap.sourceText} · ${gap.hintText}`, 660, 18, Palette.text, -330, y + 18);
+                const hints = Object.entries(gap.materialSources)
+                    .map(([k, v]) => `${resourceName(k)} ${v}`).join('；');
+                labelLeft(content, hints ? `材料出处：${hints}` : `打造需：${gap.costText}`,
+                    660, 17, Palette.dim, -330, y - 6);
+                const toBlueprint = button(content, '直达蓝图', 150, 44, -84, y - 38, () => {
+                    this.params.nav.openWorkshop(gap.workshopTarget.blueprintId);
+                }, Palette.accent, 18);
+                this.skinNode(toBlueprint, 'btn-primary');
+                const toSource = button(content, gap.sourceActionText, 150, 44, 84, y - 38, () => {
+                    this.openGapSource(gap.sourceTarget);
+                }, Palette.panelLight, 18);
+                this.skinNode(toSource, 'btn-normal');
+                y -= 134;
+            }
+            y -= 16;
+        }
         if (this.selectedSlot) {
             const slot = this.selectedSlot;
             const state = this.params.session.state;
