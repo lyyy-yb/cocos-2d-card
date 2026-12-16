@@ -4,17 +4,34 @@
 
 ## 1. 从源码到微信包
 
+### 12 月 16 日复核 · 先核实构建来源
+
+本轮源码为 `ce308b0d`。原工作区 09:57 的微信包缺少下午的过渡领取和貂蝉情报逻辑，副本已重新构建。即使图片版本相同，也应按源码提交号重新出包。见[本次构建和测试记录](evidence/2026-12-16-开发质量复核/README.md)。
+
+[错版测试](../app/tests/sg-remote-verify.test.ts)当前写死分包图版本 `89b136bfca09fee4` 和旧版本 `4f3b06d06dfa609e`。无构建时 4 例失败，只生成新包仍缺 2 例所需的旧版资源。已有两版且与当前源码相符时先跑 `npm run check`。新副本可先生成测试依赖，随后重跑全量检查。缺少旧目录时从留存的同版资源恢复到 `app/build/sgcity/4f3b06d06dfa609e/`，核对清单及文件。不要把新图改名冒充旧版。消除该依赖列入 Q5。
+
+从仓库根目录执行以下命令。若已进入 `app/`，跳过第一行。
+
 ```powershell
 cd app
+npm run build:wechat:remote
 npm run check
-npm run build:wechat
-npm run check:size
-npm run check:release
+npm run check:remote
 ```
 
-每步成功后再执行下一步。微信产物在 `app/build/wechatgame/`。浏览器自检用 `npm run build:web`，产物在 `app/build/web-mobile/`。
+每项独立确认成功。构建先同步配置，普通表进入 resources，塔层大表进入 config 分包，再由 Creator 生成完整包、拆出远程版。只需完整包时可用 `npm run build:wechat`，配合 `npm run check:size` 和 `npm run check:release`。Creator 退出码 36 代表构建成功，仍须检查产物。本次构建结束后恢复窗口时报告本机 `window.json` 无法解析，未影响产物校验。
 
-两个构建命令都先同步 `shared-config/sgcity/`，再调用 Creator，最后核对产物完整性。普通配置进入 resources，塔层大表进入 config 分包。不要改同步副本。Creator 返回 36 表示构建流程成功，仍须通过脚本的完整性检查。若设置文件变动，先查看差异，保留原有手改。
+统一检查对完整包执行体积与发布扫描，再核对派生包、分包图、独立高清图及本地历史资源。图片有变更时，先核对服务器对应独立版本已就绪。检查输出 `app/build/remote-version-record.json`，需另记 Git 提交、实际包路径，以及旧版是否真实存在并可回退。
+
+| 12 月 16 日晚副本 | 实测 | 说明 |
+|---|---:|---|
+| 主包 | 2.16 MB | 项目检查上限 4 MB |
+| 启动包 | 2.92 MB | 距 3 MB 预算约余 0.08 MB |
+| 完整包 | 19.78 MB | 距 20 MB 预算约余 0.22 MB |
+| 远程派生目录 | 约 6.13 MB | 目录大小，实际下载量待微信端测量 |
+| HTTPS 图片 | 464 + 65 张 | 分包图 `89b136bfca09fee4` 与高清图 `6aeff5536801afa8` 逐张校验通过 |
+
+新增高清与动效优先评估可选远程加载，重新测两种包。域名请求成功不能替代冷启动、断网、缓存和恢复测试。
 
 ## 2. 检查范围
 
@@ -27,11 +44,11 @@ npm run check:release
 
 主包是分包目录之外的文件，启动包还包括启动必需的分包，整包包括所有分包。查体积用对应包的日志，见[12 月 5 日样本](evidence/testable-v1/release-gates/2026-12-05_size.txt)。脚本预算与平台后台的实时审核要求分别核对。
 
-微信构建参数通过 `configPath` 读取，分包配置见 [builder.json](../app/settings/v2/packages/builder.json)。不要用不完整的 `bundleConfigs` 列表覆盖项目设置，未列出的资源包可能被静默丢弃。角色素材从本地 bundle 读取，缺图规则见[素材清单](../doc/assets/role-asset-inventory.md)。
+微信构建参数通过 `configPath` 读取，分包配置见 [builder.json](../app/settings/v2/packages/builder.json)。不要用不完整的 `bundleConfigs` 列表覆盖项目设置，未列出的资源包可能被静默丢弃。完整包保留基础画像，独立高清图可联网升级。远程派生包还会改写分包原生图片路径，缺图规则见[素材清单](../doc/assets/role-asset-inventory.md)。
 
 ## 3. 微信开发者工具
 
-打开本次构建的 `app/build/wechatgame/`，核对 AppID、产物和版本，生成新的预览码。预览会上传构建产物。旧二维码不能用于确认新包。
+完整包打开 `app/build/wechatgame/`，远程版打开 `app/build/wechatgame-remote/`。核对 AppID、产物和版本，生成新的预览码。预览会上传构建产物。旧二维码不能用于确认新包。
 
 本机曾使用开发者工具的服务端口调用 `/v2/open`、`/v2/autopreview`，参数 `project` 是经过 URL 编码的产物绝对路径。端口、登录状态和访问权限以当前开发者工具为准。CLI 报端口关闭时，先检查实际实例的安全设置及用户目录中的 `Default/.cli`。
 

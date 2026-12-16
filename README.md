@@ -4,8 +4,9 @@
 
 ## 从这里开始
 
-- **接着开发** → [12 月 16 日后续开发计划](docs/三国模拟城池-后续开发计划-2026-12-16.md)。从首日与次日回访、弱网和赵云剧情开始。附录列出待补的 79 位竖图与 60 篇专属剧情的武将、获取条件和装备。
-- **最近验收** → [合并修复与赵云样稿](docs/三国模拟城池-合并修复与赵云样稿-2026-12-16.md) · [浏览器实测截图](docs/evidence/2026-12-16-合并修复与赵云/README.md)。
+- **当前质量** → [12 月 16 日晚复核报告](docs/三国模拟城池-开发进度与质量复核-2026-12-16.md) · [复现步骤与两轮长程模拟](docs/evidence/2026-12-16-开发质量复核/README.md)。当前适合内部试玩，先处理重伤参战、目标追踪和装备提示。
+- **接着开发** → [下一轮任务与验收](docs/三国模拟城池-后续开发计划-2026-12-16.md) · [按时期新地图草案](docs/三国模拟城池-新地图规划-按时期-2026-12-16.md)。周瑜、貂蝉两篇已接实战，含赵云和关羽在内的 58 篇处于过渡领取阶段。
+- **上午样稿与验收** → [合并修复与赵云样稿](docs/三国模拟城池-合并修复与赵云样稿-2026-12-16.md) · [浏览器实测截图](docs/evidence/2026-12-16-合并修复与赵云/README.md)。
 - **查历史依据** → [逐页原型与验收项](docs/三国模拟城池-后续开发与优化执行计划-合并版.md#ui-tasks) · [12 月 14 日任务书](docs/三国模拟城池-下一阶段开发任务书-2026-12-14.md)。
 - **查看进度** → [阶段 0–1 实测与复核](docs/三国模拟城池-阶段0-1-基线与问题清单.md) · [证据索引](docs/evidence/testable-v1/index.md)。自动化、浏览器、微信真机和首玩分别记录。
 - **改代码或出包** → [开发约定](AGENTS.md) · [模块契约](doc/contracts/sgcity-seams.md) · [构建与预览](docs/sgcity-发布构建.md)。
@@ -20,7 +21,7 @@
 | 页面设计与行为 | [第四轮五张玩家原稿](docs/三国模拟城池-第四轮美术与UI优化计划.md) · [12 月 5 日八张原型及总览](docs/三国模拟城池-第四轮美术与UI优化计划.md#prototypes) · [页面与流程验收手册](docs/三国模拟城池-可测试版本UI收口与整改计划-v1.md) |
 | 接口与迁移 | [战斗](doc/contracts/sgcity-battle.md) · [数据](doc/contracts/sgcity-data.md) · [网格](doc/contracts/sgcity-grid.md) · [会话](doc/contracts/sgcity-session.md) · [存档](doc/contracts/sgcity-save.md) |
 | 素材覆盖与来源 | [武将素材清单](doc/assets/role-asset-inventory.md) · [美术登记](doc/assets/art-registry.json) · [早期角色风格](doc/assets/ART-STYLE.md) · [原件及量化记录](doc/assets/sg2c-3-quantize.md) · [音频台账](doc/assets/sgcity-audio-ledger.md) |
-| 真机与发布 | [26 项回归清单](docs/sgcity-真机回归清单.md) · [提审草稿](docs/sgcity-提审材料.md) |
+| 真机与发布 | [真机回归清单](docs/sgcity-真机回归清单.md) · [提审草稿](docs/sgcity-提审材料.md) |
 
 ## 资料有分歧时
 
