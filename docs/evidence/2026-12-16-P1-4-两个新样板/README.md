@@ -97,4 +97,4 @@
 | 长屏 Android | 待测 |
 | iPhone 安全区 | 待测 |
 
-提交号：待本地提交后回填。
+提交号：546fca97（本地 feature/sgcity-all，未推送）。
