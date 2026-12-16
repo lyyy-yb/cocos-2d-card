@@ -1,23 +1,31 @@
 # P1-3 统一剧情判定 · 证据与验收
 
-> 日期 2026-12-16 · 分支 `feature/sgcity-all` · 实现提交 `3a316a9f` · 依据 `docs/三国模拟城池-后续开发计划-2026-12-16.md` P1-3
+> 日期 2026-12-16 · 分支 `feature/sgcity-all`
+> 前半段提交 `3a316a9f`（实现）+ `7ace77ca`（证据 README）：60 篇集中登记、关羽/赵云查表
+> 后半段提交 `1df894f1`（实现 + 证据）：过渡领取与收回手动确认（本轮）
+> 依据 `docs/三国模拟城池-后续开发计划-2026-12-16.md` P1-3；P1-4 两篇样板提交 `546fca97` / `319b89bf` 已在其间合入，现为 4 篇 live / 56 篇 transition
 
-## 本次结论
+## 本次结论（后半段）
 
-把 60 篇剧情的条件、事件进度、目标文案、胜利凭证与两件装备关系集中到一份登记表，关羽、赵云两篇实战判定改为查表；旧档已解锁凭证不回收、行为不变；未实装 58 篇标过渡态，手动确认入口按用户决定前原样保留，列传阅读保持独立。
+56 篇未实装（transition）剧情的专属装备改为过渡领取：酒馆等级达标即可在列传页直接领该篇两件专属蓝图，一次性；同时收回“手动确认剧情完成”入口。领取写的是该篇剧情凭证（与剧情解锁同一 `signatureUnlocks` 记录），所以实装后旧档无需迁移、口径一致；两件专属随后照旧走工坊等级/转职/材料的打造路径。列传阅读保持独立，4 篇 live 判定未动。
 
-## 完成标准对照
+## 设计上替用户做的选择
+
+- 采用“写剧情凭证、不直接发道具”：过渡领取只把剧情 id 写入 `signatureUnlocks`，两件专属继续按原打造链路产出。理由：与 live 篇同一凭证、同一打造门槛，剧情实装后无需迁移存档；若改为直接发两件成品，则要另立一次性领取索引并与唯一装备索引对齐，容易与打造路径分叉。若你更希望直接发成品，请告知，我可另派一版。
+- 过渡领取的酒馆等级取自各武将配置的 `requiredTavernLevel`，登记在表的 `transitionClaim.tavernLevel`；不在会话代码里写死武将或等级分支。
+
+## 完成标准对照（含后半段）
 
 | 完成标准 | 结果 | 证据 |
 |---|---|---|
-| 条件/事件进度/目标文案/胜利凭证/装备关系集中登记，关羽赵云查表 | 通过 | `app/assets/scripts/standalone/domain/personalStories.ts` 的 `STORY_REGISTRY`；`sg-p13-story-registry.test.ts` 登记表/判例两例 |
+| 条件/事件进度/目标文案/胜利凭证/装备关系集中登记，关羽赵云查表 | 通过 | `personalStories.ts` 的 `STORY_REGISTRY`；`sg-p13-story-registry.test.ts` 登记表/判定期 |
 | 已完成旧档不回收、行为不变；列传阅读独立 | 通过 | `sg-p13-story-registry.test.ts` 旧档不回收、列传独立两例 |
-| 未实装 58 篇标过渡态；手动确认入口保持原样 | 通过 | 登记表 58 篇 `status: transition`；`sg-p13-story-registry.test.ts` 手动确认入口一例 |
-| P1-1、P1-2 等既有测试继续通过 | 通过 | `sg-p1-1-zhaoyun.test.ts`、`sg-p12-equipment-feedback.test.ts` 在整轮全绿 |
-| npm run check 通过 | 通过 | 见下方门禁记录 |
-| 本地提交并附提交号 | 通过 | 实现提交 `3a316a9f` |
+| 未实装篇标过渡；手动确认入口已收回，改为酒馆等级过渡领取 | 通过 | 登记表 56 篇 `transitionClaim`；`sg-p13b-transition-claim-ui.test.ts` 按钮断言；`sg-p13-story-registry.test.ts` 入口收回与领取三例 |
+| 领取只一次、未达条件不可领、领后读档保留、live 四篇不受影响 | 通过 | `sg-p13-story-registry.test.ts` 过渡领取/入口收回/不串三例；`sg-domain-color-gear.test.ts` 过渡领取后打造 |
+| P1-1、P1-2、P1-4 既有测试继续通过；npm run check | 通过 | 整轮全绿，见下方门禁 |
+| 本地提交并附提交号 | 通过 | `1df894f1`（后半段实现 + 证据）、`7ace77ca`（前半段证据） |
 
-## 门禁与测试记录
+## 门禁与测试记录（后半段提交时）
 
 ```text
 cd app && npm run check
@@ -27,40 +35,45 @@ check:types      contract|domain|save|data tsc --noEmit 0 错
 check:ui-types   客户端 UI 层 0 错
 check:ui-copy    UI 层无内部键直出
 check:ui-layout  触控目标/字号/固定位置 0 处豁免
-test             87 文件 / 614 用例全绿（上一基线 86/607，本项 +1 文件 +7 用例）
+test             89 文件 / 631 用例全绿
 ```
 
-新测试文件 `app/tests/sg-p13-story-registry.test.ts` 共 7 例，全部通过。
+后半段新增 `sg-p13b-transition-claim-ui.test.ts` 2 例；`sg-p13-story-registry.test.ts` 由 7 例增至 9 例（替换旧的“手动确认保持原样”用例为入口收回/过渡领取/不串三例）；`sg-domain-color-gear.test.ts` 的解锁用例改指向过渡领取命令（断言强度不变）。
 
 ## 产物与证据文件
 
-- 登记表：`app/assets/scripts/standalone/domain/personalStories.ts`（`STORY_REGISTRY`，60 项，2 live / 58 transition）
-- 会话接线：`app/assets/scripts/standalone/domain/session.ts`（6 处写死分支改查表）
-- 领域出口：`app/assets/scripts/standalone/domain/index.ts`（导出登记表与判定函数）
-- 测试：`app/tests/sg-p13-story-registry.test.ts`
+- 登记表：`app/assets/scripts/standalone/domain/personalStories.ts`（`STORY_REGISTRY`，60 项，4 live / 56 transition，过渡篇带 `transitionClaim.tavernLevel`）
+- 会话命令：`app/assets/scripts/standalone/domain/session.ts`（`claimTransitionStory`；`unlockSignature` 全部拒绝）
+- 领域出口：`app/assets/scripts/standalone/domain/index.ts`、`types.ts`（新增命令签名）
+- 列传页：`app/assets/scripts/standalone/ui/HeroDetailView.ts`（过渡篇“过渡领取”入口；标注“过渡领取，剧情实装后转为剧情条件”；去掉“完成剧情”按钮）
+- 测试：`app/tests/sg-p13-story-registry.test.ts`、`sg-p13b-transition-claim-ui.test.ts`、`sg-domain-color-gear.test.ts`
 - 证据 JSON（本目录）：
-  - `p1-3-registry-summary.json`：60 篇登记表汇总与两篇实战详情
+  - `p1-3-registry-summary.json`：60 篇登记表汇总与四篇实战详情
   - `p1-3-guan-yu-verdict.json`：关羽查表判定的五种情况
-  - `p1-3-old-save.json`：旧档凭证不回收、幂等、读档不变
-  - `p1-3-manual-confirm.json`：手动确认入口现状钉住
+  - `p1-3-old-save.json`：旧档凭证不回收、手动确认被拒、读档不变
+  - `p1-3-manual-confirm.json`：前半段手动确认入口现状（历史留档）
+  - `p1-3b-manual-removed.json`：后半段手动确认入口已收回
+  - `p1-3b-transition-claim.json`：后半段过渡领取条件/一次性/读档保留
 
 ## 未实测设备（保留空框，待真机回归时补）
 
 | 设备 / 场景 | 短屏 Android | 长屏 Android | iPhone 安全区 | 备注 |
 |---|---|---|---|---|
-| 城门追踪目标文案（救援后提示） |  |  |  | 未实测 |
-| 专属蓝图解锁提示与打造入口 |  |  |  | 未实测 |
+| 列传页“过渡领取”入口与说明排版 |  |  |  | 未实测 |
+| 酒馆不足时领取被拒的提示排版 |  |  |  | 未实测 |
+| 城门追踪目标文案（救援后提示） |  |  |  | 前半段未实测 |
+| 专属蓝图解锁提示与打造入口 |  |  |  | 前半段未实测 |
 
-## 未做 / 待用户决定
+## 未做 / 不在本轮范围
 
-- 未实装 58 篇的“临时领取方式”：按任务约定本轮不定方案，仅标过渡态；待用户决定后另派。
-- 收回手动完成入口：用户定临时领取方式前不动，避免装备突然无法取得；本轮用测试钉住现状。
-- P1-4 两个新样板、P1-5 逐批接入 56 篇、美术项 A1-A3：均不在本轮范围，未改动。
+- P1-5 逐批接入其余 56 篇（现已有过渡领取，但仍是“先领蓝图、剧情实装后转条件”，不做实战判定）。
+- 美术项 A1-A3、P2 逐页体验与真机回归：未改动。
+- 若你决定改为直接发两件成品，另派实现。
 
 ## 复现命令
 
 ```text
 cd E:/youxiworkspace/game-sg/app
-npx vitest run tests/sg-p13-story-registry.test.ts
+npx vitest run tests/sg-p13-story-registry.test.ts tests/sg-p13b-transition-claim-ui.test.ts tests/sg-domain-color-gear.test.ts
 npm run check
 ```
