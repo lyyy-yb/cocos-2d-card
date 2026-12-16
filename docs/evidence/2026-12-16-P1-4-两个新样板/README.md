@@ -80,7 +80,7 @@
 - [x] p1-4-zhouyu-absent-injured.json / p1-4-diaocan-absent-injured.json：缺席、重伤边界（重开续行与重复结算在 full-flow 内）
 - [x] p1-4-diaocan-sow-formation.json / p1-4-zhouyu-read-formation.json：没招/缺席/重伤选 sow 不落 flag 且董卓保留焚城令，周瑜缺席读图不落 flag
 - npm run check：通过（88 文件 / 627 用例；基线 87/614，本项累计新增 1 文件 / 13 用例。六门禁全绿）
-- 浏览器 / 微信真机：未实测（留空框）——Cocos 像素层 Node 渲染不了，沿用会话命令 + 读模型。
+- 浏览器：已实测（2026-12-16，四条情报路线真实点击均通过，见回归汇总）；微信真机：未实测（留空框）——Cocos 像素层 Node 渲染不了的部分沿用会话命令 + 读模型。
 
 
 ## 实现要点（与设计差异）
