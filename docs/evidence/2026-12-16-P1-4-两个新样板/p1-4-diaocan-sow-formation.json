@@ -1,0 +1,14 @@
+{
+  "没招貂蝉": {
+    "flagWritten": false,
+    "dongKeepsTaunt": true
+  },
+  "貂蝉缺席": {
+    "flagWritten": false,
+    "dongKeepsTaunt": true
+  },
+  "貂蝉重伤": {
+    "flagWritten": false,
+    "dongKeepsTaunt": true
+  }
+}

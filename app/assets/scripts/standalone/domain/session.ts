@@ -1433,7 +1433,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     }
                 }
                 // 两篇样板剧情：事件选项命中登记表触发选择时写进度 flag；赵云救援在上面已写同名 flag，addUnique 幂等。
-                const storyFlag = storyChoiceFlag(event.id, optionId);
+                const storyFlag = storyChoiceFlag(current, event.id, optionId);
                 if (storyFlag) {
                     target.flags = target.flags || [];
                     addUnique(target.flags, [storyFlag]);

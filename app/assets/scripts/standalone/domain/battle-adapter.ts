@@ -285,7 +285,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         (spec) => spec.effects.some((effect) => effect.type === 'interruptCharge')));
     const preparation = expedition.mode === 'grid' && node.kind === 'boss' ? BOSS_PREPARATION[map.id] : undefined;
     const flags = expedition.flags || [];
-    // 貂蝉《闭月离间》：连环计离间董卓军心，带 flag 的 Boss 战只移除嘲讽聚兵技。
+    // 貂蝉《闭月离间》：连环计离间董卓军心，带 flag 的 Boss 战只移除其焚城令蓄力群伤技。
     const lianhuaIntel = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
         && flags.indexOf(LIANHUAN_FLAG) >= 0;
     const preparedCount = preparation
@@ -310,7 +310,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
         }
         const baseSkillIds = chibi?.skillIds[row.id] ?? row.skillIds;
-        // 连环计只改一处可观察变化：带 flag 时董卓不再聚兵（移除 taunt），其余技能与阵容不变。
+        // 连环计只改一处可观察变化：带 flag 时董卓不再施放焚城令（移除 taunt），其余技能与阵容不变。
         const enemySkillIds = lianhuaIntel && row.id === map.bossEnemyId
             ? baseSkillIds.filter((id) => id !== 'skill-e0490-taunt')
             : baseSkillIds;

@@ -265,7 +265,7 @@ describe('P1-4 · 周瑜《火烧赤壁》', () => {
 });
 
 describe('P1-4 · 貂蝉《闭月离间》', () => {
-    it('情报选择的可观察变化：带 lianhuan-intel 时董卓少一个嘲讽聚兵技', () => {
+    it('情报选择的可观察变化：带 lianhuan-intel 时董卓少一个焚城令蓄力群伤技', () => {
         const withIntel = lianhuanBossInit([LIANHUAN_FLAG]);
         const withoutIntel = lianhuanBossInit([]);
         const dong = (init: BattleInit) => init.enemies.find((e) => e.name === '董卓')!;
@@ -280,7 +280,7 @@ describe('P1-4 · 貂蝉《闭月离间》', () => {
             sameLineupSeed: SEED,
             withIntel: { flag: LIANHUAN_FLAG, dongSkills: skillsOf(withIntel), enemyCount: withIntel.enemies.length },
             withoutIntel: { flag: null, dongSkills: skillsOf(withoutIntel), enemyCount: withoutIntel.enemies.length },
-            observableChange: '董卓移除 skill-e0490-taunt（嘲讽聚兵），其余不变',
+            observableChange: '董卓移除 skill-e0490-taunt（焚城令·蓄力群伤），其余不变',
         });
     });
 
@@ -311,7 +311,7 @@ describe('P1-4 · 貂蝉《闭月离间》', () => {
         });
     }, 30000);
 
-    it('不走条件（听他说完）：同阵容同种子打赢也不解锁，且董卓保留嘲讽', () => {
+    it('不走条件（听他说完）：同阵容同种子打赢也不解锁，且董卓保留焚城令', () => {
         const world = storyWorld('H133', 4);
         fieldAndStart(world, DIAOCHAN_UID, DIAO_MAP);
         chooseIntel(world, 'event-04-intel', 'free');
@@ -363,6 +363,58 @@ describe('P1-4 · 貂蝉《闭月离间》', () => {
             beforeUnlock: 'storyLocked=1', afterUnlock: '各一件且唯一', survivesReopen: true,
         });
     });
+});
+
+
+/** 构造一个「触发武将不具备资格」的档：没招 / 缺席 / 重伤 三种，供阵容前置测试复用。 */
+function worldForIntel(mapId: string, opts: { heroId?: string; heroUid?: string; tavern?: number; missing?: boolean; injured?: boolean }): World {
+    let world: World;
+    if (!opts.heroId) {
+        // 没招：初始队升级进图，hero 根本不在 heroes 表里。
+        world = newWorld({ unlockAllMaps: true });
+        const env = envelopeOf(world);
+        for (const uid of env.state.formation) {
+            if (uid && env.state.heroes[uid]) env.state.heroes[uid].level = 45;
+        }
+        commit(world, env);
+        expectOk(world.session.startExpedition(mapId), '进图 ' + mapId);
+    } else {
+        world = storyWorld(opts.heroId, opts.tavern!);
+        fieldAndStart(world, opts.heroUid!, mapId, { missing: opts.missing, injured: opts.injured });
+    }
+    const env = envelopeOf(world);
+    env.state.expedition.seed = SEED;
+    env.state.expedition.rations = 300;
+    commit(world, env);
+    return world;
+}
+
+describe('P1-4 · 触发选择的阵容前置（与赵云 aid 同口径）', () => {
+    it('貂蝉没招/缺席/重伤选 sow：都不落 lianhuan-intel，董卓保留焚城令', () => {
+        const cases = [
+            { name: '没招貂蝉', opts: {} },
+            { name: '貂蝉缺席', opts: { heroId: 'H133', heroUid: DIAOCHAN_UID, tavern: 4, missing: true } },
+            { name: '貂蝉重伤', opts: { heroId: 'H133', heroUid: DIAOCHAN_UID, tavern: 4, injured: true } },
+        ];
+        const result: Record<string, unknown> = {};
+        for (const c of cases) {
+            const world = worldForIntel(DIAO_MAP, c.opts);
+            chooseIntel(world, 'event-04-intel', 'sow');
+            expect(envelopeOf(world).state.expedition.flags || [], c.name + ' 不该落 lianhuan-intel').not.toContain(LIANHUAN_FLAG);
+            positionAtBoss(world, DIAO_MAP);
+            const dong = initAtBoss(world).enemies.find((e) => e.name === '董卓')!;
+            expect(dong.skills.map((s) => s.id), c.name + ' 董卓应保留焚城令').toContain('skill-e0490-taunt');
+            result[c.name] = { flagWritten: false, dongKeepsTaunt: true };
+        }
+        writeEvidence('p1-4-diaocan-sow-formation.json', result);
+    }, 30000);
+
+    it('周瑜缺席选 read：不落 chibi-fire-plan（周瑜的 flag 同样只在健康在队时写）', () => {
+        const world = worldForIntel(ZHOU_MAP, { heroId: 'H091', heroUid: ZHOUYU_UID, tavern: 5, missing: true });
+        chooseIntel(world, 'event-03-intel', 'read');
+        expect(envelopeOf(world).state.expedition.flags || [], '周瑜缺席不该落 chibi-fire-plan').not.toContain(CHIBI_PLAN_FLAG);
+        writeEvidence('p1-4-zhouyu-read-formation.json', { absent: true, flagWritten: false });
+    }, 30000);
 });
 
 /** 赤壁 Boss 初始态：招募队、固定种子，只改 flags。 */

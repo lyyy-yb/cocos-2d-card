@@ -904,7 +904,7 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: "map-04",
         entryEventId: "event-04-intel",
         triggerChoice: "sow",
-        victory: "洛阳斥候处散布离间情报，连环计离间董卓军心（Boss 战移除 skill-e0490-taunt），于 boss 格击败董卓(e0490)；凭证 story:闭月离间 永久写入 signatureUnlocks",
+        victory: "洛阳斥候处散布离间情报，连环计离间董卓军心（Boss 战移除其焚城令蓄力群伤技 skill-e0490-taunt），于 boss 格击败董卓(e0490)；凭证 story:闭月离间 永久写入 signatureUnlocks",
         eventProgress: "event-04-intel 选 sow 写 lianhuan-intel；守关胜利读该 flag 后解锁，且该 flag 只改一处可观察战斗变化",
         goalText: "带貂蝉在洛阳散布离间情报，再于本次出征击败董卓",
         progressHint: "离间情报已布 · 去洛阳击败董卓解锁",
@@ -1059,14 +1059,21 @@ export function rescueEvent(state: Readonly<GameState>): boolean {
         && !state.expedition?.flags?.includes(s.requireProgressFlag!);
 }
 
-/** 事件选项若为已实装剧情的触发选择，返回应写进 expedition.flags 的进度 flag；否则 null。 */
-export function storyChoiceFlag(eventId: string, optionId: string): string | null {
+/** 事件选项命中已实装剧情触发选择时写进度 flag；前置与赵云救援同口径：武将健康在队、目标未达、凭证未落。 */
+export function storyChoiceFlag(state: Readonly<GameState>, eventId: string, optionId: string): string | null {
+    const run = state.expedition;
+    if (!run) return null;
     for (const s of liveStories()) {
         // 赵云救援有独立的前置判定（缺席/重伤不落标记）在 session 的 aid 分支里，这里不重复写。
         if (s.id === RESCUE_STORY) continue;
-        if (s.entryEventId === eventId && s.triggerChoice === optionId && s.requireProgressFlag) {
-            return s.requireProgressFlag;
-        }
+        if (s.entryEventId !== eventId || s.triggerChoice !== optionId || !s.requireProgressFlag) continue;
+        if (s.mapId && run.mapId !== s.mapId) continue;
+        if (s.requireGridMode && run.mode !== 'grid') continue;
+        if (s.requireObjectiveNotDone && run.objectiveDone) continue;
+        if (state.signatureUnlocks.indexOf(s.id) >= 0) continue;
+        // 缺席/重伤一律不落标记：由 formationHasHero 统一判定，与 canRescue 共用同一函数。
+        if (!formationHasHero(state, s)) continue;
+        return s.requireProgressFlag;
     }
     return null;
 }

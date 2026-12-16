@@ -54,7 +54,7 @@
 ### 情报选择造成的可观察变化（定稿，仅一处）
 
 范围仅一处、复用现有战斗装配：在 map-04 Boss 战，若带 lianhuan-intel，
-从董卓(e0490)的技能表里移除 skill-e0490-taunt（嘲讽/聚兵技）——叙事为连环计离间其军心，董卓不再能聚兵。
+从董卓(e0490)的技能表里移除 skill-e0490-taunt（董卓·焚城令：蓄力 60 tick 的全体群伤技，附带 150 tick 嘲讽）——叙事为连环计离间其军心，董卓不再施放焚城令。
 不带该 flag 时阵容与技能完全不变。可观察点为 nodeBattle() 里 e0490 的技能列表差异，
 用同阵容同种子的两条路线直接对照；不新增事件分支之外的系统，不改地图格、不改数值表。
 
@@ -68,7 +68,7 @@
 
 ## 替用户做的设计选择（待确认）
 
-1. 貂蝉入口定在 map-04 洛阳、把「离间」表现为 Boss 少一个嘲讽技（而非改敌人数/加新事件分支）——选它是因为复用现有装配、范围最小、可观察且不碰数值表。
+1. 貂蝉入口定在 map-04 洛阳、把「离间」表现为 Boss 少一招蓄力群伤技「董卓·焚城令」（而非改敌人数/加新事件分支）——选它是因为复用现有装配、范围最小、可观察且不碰数值表。
 2. 周瑜的解锁只以「研究火攻图」flag 为准，东风/火船继续作为既有战前准备机制影响 Boss 编制，不作为硬性解锁条件，避免出现找不到火船的死墙。
 3. 两篇都要求武将健康在队、未达主目标；injured/缺席一律不解锁，与赵云口径一致。
 
@@ -78,16 +78,25 @@
 - [x] p1-4-zhouyu-full-flow.json / p1-4-zhouyu-skip-route.json：周瑜 A/B 路线解锁结果
 - [x] p1-4-diaocan-contrast.json / p1-4-diaocan-skip-route.json：貂蝉 A/B 路线技能列表与解锁结果
 - [x] p1-4-zhouyu-absent-injured.json / p1-4-diaocan-absent-injured.json：缺席、重伤边界（重开续行与重复结算在 full-flow 内）
-- npm run check：通过（88 文件 / 625 用例；基线 87/614，本项新增 1 文件 / 11 用例。六门禁全绿）
+- [x] p1-4-diaocan-sow-formation.json / p1-4-zhouyu-read-formation.json：没招/缺席/重伤选 sow 不落 flag 且董卓保留焚城令，周瑜缺席读图不落 flag
+- npm run check：通过（88 文件 / 627 用例；基线 87/614，本项累计新增 1 文件 / 13 用例。六门禁全绿）
 - 浏览器 / 微信真机：未实测（留空框）——Cocos 像素层 Node 渲染不了，沿用会话命令 + 读模型。
 
 
 ## 实现要点（与设计差异）
 
-- 事件选项写 flag 用统一的 storyChoiceFlag 查表函数（personalStories.ts），赵云救援仍保留 aid 分支的前置判定，避免缺席/重伤也落标记。
-- 貂蝉 sow 选项加在既有 event-04-intel 上；未改地图格、未改数值表。周瑜 read 选项为 event-03-intel 既有项。
+- 事件选项写 flag 用统一的 storyChoiceFlag(state, ...) 查表函数（personalStories.ts），复用 formationHasHero 做阵容健康前置：没招/缺席/重伤一律不落标记，与赵云 aid 同口径；赵云救援仍保留 aid 分支独立判定。
+- 貂蝉 sow 选项加在既有 event-04-intel 上；未改地图格、未改数值表。周瑜 read 选项为 event-03-intel 既有项，按钮文案由「研究变阵」改为「研究火攻图」，与登记表目标文案、列传文案统一。
 - 测试驱动真实会话命令与真实战斗引擎，不注入战斗摘要；Boss 战固定高于推荐的等级以保证两条路线必胜，差异只在剧情 flag。
 - docs/evidence/testable-v1/mechanism-contrast.json 为跑测试自动重生成的时间戳，一并提交；P1-3 两份证据因实时篇数 2→4 自动重生成。
+
+## 复核后修正（同日追加）
+
+主对话核对发现三处，已按下列方式改定（设计方向不变）：
+
+1. **阵容前置**：storyChoiceFlag 现接收 state，写 flag 前检查触发武将健康在队（没招/缺席/重伤都不写）——与赵云 aid 同口径。补测：没招貂蝉/貂蝉缺席/貂蝉重伤选 sow，nodeBattle 里董卓仍保留 skill-e0490-taunt；周瑜缺席选 read 不落 chibi-fire-plan。
+2. **被移除技能正名**：skill-e0490-taunt 实为「董卓·焚城令」（蓄力 60 tick、群伤 380、嘲讽 150 tick），不是聚兵技，也没有聚兵机制。README、登记表 victory、列传文案、战斗注释与测试说明里的「嘲讽聚兵/聚兵/嘲讽技」统一改为「蓄力群伤技「董卓·焚城令」」；技能本身未动。
+3. **按钮文案统一**：event-03-intel 的 read 按钮由「研究变阵」改为「研究火攻图」，与登记表目标文案「读火攻图」、列传「先读火攻图定计」一致；确认无其他地图或测试引用旧按钮文案。
 
 ## 真机验收（未实测，留空框）
 
@@ -97,4 +106,4 @@
 | 长屏 Android | 待测 |
 | iPhone 安全区 | 待测 |
 
-提交号：546fca97（本地 feature/sgcity-all，未推送）。
+提交号：见本节末（本地 feature/sgcity-all，未推送）。
