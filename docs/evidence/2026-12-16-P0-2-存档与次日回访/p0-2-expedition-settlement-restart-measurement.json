@@ -1,0 +1,8 @@
+{
+  "settlementKey": "battle:expedition:1:n07:1",
+  "outcome": "win",
+  "restartBeforeSettleStable": true,
+  "restartAfterSettleStable": true,
+  "duplicateSettle": true,
+  "firstCleared": true
+}

@@ -1,0 +1,8 @@
+{
+  "settlementKey": "tower:1:0,3:1764547200000:1:1",
+  "outcome": "win",
+  "restartBeforeSettleStable": true,
+  "restartAfterSettleStable": true,
+  "secondSettleRejected": true,
+  "maxUnlockedAfter": 2
+}

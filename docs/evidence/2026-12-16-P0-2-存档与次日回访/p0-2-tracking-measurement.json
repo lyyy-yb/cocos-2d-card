@@ -1,0 +1,25 @@
+{
+  "ownedEquipment": {
+    "blueprintId": "eq-01-se",
+    "done": true,
+    "whereText": "涿郡近郊",
+    "locatedItemUid": "item:1"
+  },
+  "knownBlueprint": {
+    "blueprintId": "eq-01-ar",
+    "done": false,
+    "missingText": "可打造 · 需 银两 100 · 精铁 18",
+    "whereText": "涿郡近郊"
+  },
+  "map": {
+    "blueprintId": "eq-01-ar",
+    "whereText": "涿郡近郊",
+    "mapId": "map-01",
+    "mapName": "涿郡近郊"
+  },
+  "tower": {
+    "blueprintId": "set-fentian-armor",
+    "whereText": "试炼塔第 200 层"
+  },
+  "trackPersistsAcrossRestart": true
+}

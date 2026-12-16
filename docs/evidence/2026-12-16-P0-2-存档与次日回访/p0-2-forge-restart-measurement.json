@@ -1,0 +1,10 @@
+{
+  "blueprintId": "eq-01-se",
+  "itemUid": "item:1",
+  "itemCountBefore": 0,
+  "itemCountAfter": 1,
+  "silverBefore": 5000,
+  "silverAfter": 4880,
+  "restartBeforeForgeStable": true,
+  "restartAfterForgeStable": true
+}

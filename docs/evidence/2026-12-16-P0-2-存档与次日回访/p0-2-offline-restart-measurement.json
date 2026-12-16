@@ -1,0 +1,29 @@
+{
+  "elapsedSeconds": 10800,
+  "gained": {
+    "silver": 150,
+    "food": 108,
+    "wood": 42,
+    "iron": 24,
+    "herb": 6
+  },
+  "resourcesBefore": {
+    "silver": 1200,
+    "food": 80,
+    "wood": 240,
+    "iron": 100,
+    "blueprint": 1,
+    "herb": 3
+  },
+  "resourcesAfter": {
+    "silver": 1350,
+    "food": 188,
+    "wood": 282,
+    "iron": 124,
+    "blueprint": 1,
+    "herb": 9
+  },
+  "restartBeforeCollectStable": true,
+  "restartAfterCollectStable": true,
+  "samePeriodRecollectEmpty": true
+}

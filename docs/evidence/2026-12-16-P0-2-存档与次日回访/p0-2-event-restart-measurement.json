@@ -1,0 +1,11 @@
+{
+  "pendingBeforeRestart": "event-01-refugees",
+  "foodBefore": 100,
+  "foodAfter": 94,
+  "foodDelta": -6,
+  "silverBefore": 0,
+  "silverAfter": 100,
+  "restartBeforeChoiceStable": true,
+  "restartAfterChoiceStable": true,
+  "secondChoiceRejected": true
+}

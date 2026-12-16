@@ -1,0 +1,12 @@
+{
+  "filterAfterTrackAndBack": {
+    "name": "关羽",
+    "camp": "蜀",
+    "classId": "",
+    "aptitude": 0,
+    "onField": "all",
+    "pageIndex": 2
+  },
+  "sameSession": true,
+  "otherSessionFresh": true
+}

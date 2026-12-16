@@ -1,0 +1,15 @@
+{
+  "foodBefore": 80,
+  "foodAfterStart": 20,
+  "foodSpent": 60,
+  "rationsAtStart": 60,
+  "rationsAfterWalk": 58,
+  "rationBeforeRetreat": 58,
+  "foodBeforeRetreat": 20,
+  "foodAfterRetreat": 78,
+  "restartBeforeWalkStable": true,
+  "restartMidMarchStable": true,
+  "previewIsReadOnly": true,
+  "secondStartRejected": true,
+  "secondRetreatRejected": true
+}
