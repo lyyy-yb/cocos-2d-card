@@ -281,3 +281,25 @@ export function cityLayout(width: number, height: number, safe: PageInsets) {
     const footerY = -height / 2 + safe.bottom + 63 * scale;
     return { scale, headerY, footerY };
 }
+
+/** 主城头部「领取产出」行：距信息条中心的间距 / 行半高（CityView 渲染同口径）。 */
+export const CITY_CLAIM_ROW_OFFSET = 65;
+export const CITY_CLAIM_ROW_HALF = 22;
+/** 场景最高匾额（试炼塔）与头部行下缘之间的安全间隔（设计单位）。 */
+export const CITY_PLACE_CLEARANCE = 12;
+/** 试炼塔匾额在城图（1530×2720）上的锚点 y 与热区半高。 */
+const TOWER_ANCHOR_Y = 577;
+const TOWER_HIT_HALF = 41;
+
+/**
+ * Q4（2026-12-16 复核）：设计高度不足的屏（360×640 这类），头部「领取产出」行会压进
+ * 场景最高处匾额（试炼塔）的热区——实测重叠 26 设计单位，__sgAudit 报可点区 overlap。
+ * 返回场景画与全部匾额需要的整体下移量：塔匾上缘恰好让到「行下缘 - 12」。
+ * 浏览器/真机的胶囊兜底（约屏高 10%）会压低头部行，短屏必触发；匾额跟着画走不脱锚。
+ * 实测校准：360×640 位移 ≈ 39；390×844 ≈ 6、412×915 ≈ 1（均 <4px，肉眼不可见）。
+ */
+export function citySceneShift(scale: number, headerY: number, sceneH: number): number {
+    const headerBottom = headerY / scale - CITY_CLAIM_ROW_OFFSET - CITY_CLAIM_ROW_HALF;
+    const towerTop = sceneH * (0.5 - TOWER_ANCHOR_Y / 2720) + TOWER_HIT_HALF;
+    return Math.max(0, towerTop + CITY_PLACE_CLEARANCE - headerBottom);
+}

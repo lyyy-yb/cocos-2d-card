@@ -4,7 +4,7 @@ import { assetManager, Color, EffectAsset, EventTouch, Material, Node, Sprite } 
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { clear, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
 import { pageInsets, pageSize } from './kit';
-import { cityLayout } from './layout';
+import { cityLayout, citySceneShift } from './layout';
 import { SgPage } from './page';
 
 const INK = new Color(47, 43, 35, 249);
@@ -14,6 +14,10 @@ export class CityView extends SgPage {
     private stage: Node | null = null;
     private sceneSprite: Sprite | null = null;
     private atmosphere: Material | null = null;
+    /** 场景与匾额的整体下移量（HUD 设计单位）；长屏为 0，布局与原版一致。 */
+    private placeShift = 0;
+    /** 当前 hud 的适配缩放：画与匾额同移时，画在设计空间的位移要乘上它才等屏距。 */
+    private hudScale = 1;
 
     protected renderContent(): void {
         const { w, h } = pageSize(this.root);
@@ -29,6 +33,12 @@ export class CityView extends SgPage {
         clear(this.stage);
         const hud = make('city-hud', this.stage, w / scale, h / scale);
         hud.setScale(scale, scale, 1);
+        // Q4（2026-12-16 复核）：短屏（含浏览器胶囊兜底）时头部「领取产出」行会压进
+        // 场景最高处匾额（试炼塔）的热区。位移量由纯函数 citySceneShift 统一算
+        // （layout.test.ts 有三视口回归）；场景画与全部匾额一起下移，匾额不脱锚。
+        const hudH = h / scale;
+        this.placeShift = citySceneShift(scale, headerY, hudH);
+        this.hudScale = scale;
         this.renderTopBar(hud, headerY / scale);
         this.renderPlaces(hud, w / scale, h / scale);
         this.renderFooter(hud, footerY / scale, w / scale, safe.bottom / scale);
@@ -39,7 +49,14 @@ export class CityView extends SgPage {
         const frame = await assetRepo.uiFrame('bg-city-round4');
         if (!frame || !parent.isValid || this.isDestroyed) return;
         frame.packable = false;
+        // 场景画与匾额同移（Q4）：两边的坐标同在设计空间，各下移 placeShift 后
+        // 匾额仍贴在画面原位；画顶部露出底色带（正好垫在头部信息条下），底部等量裁切。
         this.sceneSprite = attachSprite(parent, frame, w, h, 'city-painting').getComponent(Sprite);
+        if (this.sceneSprite?.isValid && this.placeShift > 0) {
+            const spriteNode = this.sceneSprite.node;
+            // 画在设计空间、匾额在 hud（乘 hudScale）里：同屏距下画要乘 hudScale。
+            spriteNode.setPosition(spriteNode.position.x, spriteNode.position.y - this.placeShift * this.hudScale, spriteNode.position.z);
+        }
         const motion = await assetRepo.uiFrame('city-motion');
         const bundle = assetManager.getBundle('ui');
         if (!motion || !bundle || this.isDestroyed) return;
@@ -125,8 +142,10 @@ export class CityView extends SgPage {
             ['医帐', 1177, 1522, wounded, () => nav.openRecover()],
             ['仓库', 1307, 1772, false, () => nav.openWarehouse()],
         ] as const;
+        // Q4：匾额容器随场景画整体下移（placeShift 由 renderContent 算好）。
+        const container = make('city-places', parent, w, h, 0, -this.placeShift);
         for (const [name, x, y, attention, open] of places) {
-            const hit = make('place:' + name, parent, 134, 82, w * (x / 1530 - 0.5), h * (0.5 - y / 2720));
+            const hit = make('place:' + name, container, 134, 82, w * (x / 1530 - 0.5), h * (0.5 - y / 2720));
             const sign = roundRect(hit, 124, 44, 4, INK);
             this.skin.onto(sign, 'city-sign');
             label(sign, name, 27, PAPER);

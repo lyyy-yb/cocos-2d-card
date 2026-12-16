@@ -15,7 +15,10 @@ import {
     BOTTOM_SHEET_BOTTOM_GAP,
     CAPSULE_FALLBACK_RATIO,
     capsuleSafeRightInset,
+    CITY_CLAIM_ROW_HALF,
+    CITY_CLAIM_ROW_OFFSET,
     cityLayout,
+    citySceneShift,
     galleryLayout,
     computePageLayout,
     CONTENT_FRAME_HALF,
@@ -165,5 +168,34 @@ describe('首页安全区', () => {
             expect(towerTop).toBeLessThan(headerY - 38 * scale);
             const warehouseBottom = height * (0.5 - 1772 / 2720) - 44 * scale;
             expect(warehouseBottom).toBeGreaterThan(footerY + 145 * scale);
+        });
+});
+
+describe('主城 · 头部「领取产出」行与试炼塔匾额的让位（Q4 回归）', () => {
+    const CAPSULE_RATIO = 0.1; // kit.pageInsets 浏览器兜底：约屏高 10% 的胶囊下沿
+
+    it('360×640：塔匾让位后与头部行下缘恰好留出安全间隔（实机测量校准：重叠原为 26）', () => {
+        // 浏览器 360×640 → FIXED_WIDTH 下可视设计区 750×1333，胶囊兜底 ≈133。
+        const height = Math.round(750 * (640 / 360));
+        const capsuleBottom = Math.round(height * CAPSULE_RATIO);
+        const { scale, headerY } = cityLayout(750, height, { top: 0, bottom: 0, capsuleBottom });
+        const shift = citySceneShift(scale, headerY, height / scale);
+        expect(shift, '短屏必须触发让位').toBeGreaterThan(20);
+        const headerBottom = headerY / scale - CITY_CLAIM_ROW_OFFSET - CITY_CLAIM_ROW_HALF;
+        const towerTop = (height / scale) * (0.5 - 577 / 2720) + 41;
+        // 让位量正好把塔匾上缘压到「行下缘 - 12」：不多让、不少让。
+        expect(towerTop - shift).toBeCloseTo(headerBottom - 12, 5);
+    });
+
+    it.each([[390, 844], [412, 915]])(
+        '%i×%i：长屏位移不超过 10 设计单位（<5px，肉眼不可见），塔匾不与头部行重叠', (w, h) => {
+            const height = Math.round(750 * (h / w));
+            const capsuleBottom = Math.round(height * CAPSULE_RATIO);
+            const { scale, headerY } = cityLayout(750, height, { top: 0, bottom: 0, capsuleBottom });
+            const shift = citySceneShift(scale, headerY, height / scale);
+            expect(shift).toBeLessThan(10);
+            const headerBottom = headerY / scale - CITY_CLAIM_ROW_OFFSET - CITY_CLAIM_ROW_HALF;
+            const towerTop = (height / scale) * (0.5 - 577 / 2720) + 41;
+            expect(towerTop - shift, '让位后不得再有重叠').toBeLessThanOrEqual(headerBottom - 12 + 1e-6);
         });
 });

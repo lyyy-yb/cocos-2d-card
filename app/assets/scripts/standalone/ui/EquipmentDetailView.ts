@@ -167,10 +167,13 @@ export class EquipmentDetailView extends SgPage {
                 this.render();
             }, 'btn-normal']);
         }
-        const gap = 220;
+        // Q4（2026-12-16 复核）：4 个操作按钮按 200 宽 + 220 间距排开共 860，超出 750 设计宽。
+        // 4 个及以上收紧为 160 宽 + 172 间距（4×160+3×172=676 ≤ 750），1~3 个保持原尺寸。
+        const gap = ops.length >= 4 ? 172 : 220;
+        const opW = ops.length >= 4 ? 160 : 200;
         ops.forEach(([text, action, skin], i) => {
             const x = -((ops.length - 1) * gap) / 2 + i * gap;
-            const btn = button(content, text, 200, 52, x, y, action, Palette.panelLight, FontSize.H3);
+            const btn = button(content, text, opW, 52, x, y, action, Palette.panelLight, FontSize.H3);
             this.skinNode(btn, skin);
         });
         y -= 70;
