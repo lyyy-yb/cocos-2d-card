@@ -1,0 +1,51 @@
+{
+  "baseline": "9651d09c",
+  "date": "2026-12-17",
+  "method": "6000 步无头模拟；真实表 + 真实领域会话 + 真实战斗引擎；沙盒在内存覆盖配置并用改存档重开模拟未实现规则；base/bot/new 三个变体共用同一寻路器，只差规则与策略",
+  "currentRulesFlow": {
+    "income": { "silver": 20935, "wood": 3595, "iron": 2162, "food": 8415, "herb": 630, "blueprint": 0, "essence": 0 },
+    "spend": {
+      "buildings": { "silver": 8430, "wood": 3010, "iron": 230 },
+      "enhance": { "silver": 8400, "iron": 1050 },
+      "recruit": { "silver": 1200 },
+      "promote": { "silver": 720, "iron": 240 },
+      "forge": { "silver": 120, "iron": 14, "blueprint": 1 },
+      "herbHeal": { "herb": 632 }
+    },
+    "outcome": { "knownRecipes": 3, "forged": 1, "worn": "1/91", "tavernHeroes": "8/8", "newInjuryLayers": 565, "firstClears": { "map-01": 21, "map-02": 647, "map-03": 1129, "map-04": 1144 } }
+  },
+  "structuralProbes": {
+    "S1_orange_set": "forge m8-bumie-armor @工坊5级 → QUALITY_LOCKED（工坊 4/5 级 forgeQuality 仍为 3）",
+    "S2_tower_set": "forge set-fentian-armor @工坊5级+配方已知 → SOURCE_MAP_LOCKED（tower-N 来源永远查不到地图）",
+    "S3_workers": "银两线派 2 名工人，1 小时产量 50 → 50",
+    "S4_roster_cap": "酒馆 1 级连招第三人 → BUILDING_LOCKED 酒馆招募位已满（recruitHero 与 recruitCandidate 两条路径都拒）"
+  },
+  "sandbox": {
+    "base": { "allClearStep": 1961, "hours": 287, "battles": 824, "losses": 283, "forged": 5, "worn": "5/91", "knownRecipes": 5 },
+    "bot": { "allClearStep": 1170, "hours": 168, "battles": 2836, "losses": 164, "forged": 22, "worn": "22/91", "knownRecipes": 5 },
+    "newCandidate": {
+      "allClearStep": 612, "hours": 108, "battles": 2853, "losses": 104, "forged": 42, "worn": "42/140", "knownRecipes": 61,
+      "perMap": {
+        "map-01": { "steps": 25, "hours": 2.5, "battles": 6, "losses": 2, "waits": 3 },
+        "map-02": { "steps": 64, "hours": 8.5, "battles": 14, "losses": 8, "waits": 9 },
+        "map-03": { "steps": 59, "hours": 6.5, "battles": 23, "losses": 6, "waits": 7 },
+        "map-04": { "steps": 9, "hours": 0.5, "battles": 4, "losses": 0, "waits": 1 },
+        "map-05": { "steps": 6, "hours": 0.5, "battles": 2, "losses": 0, "waits": 1 },
+        "map-06": { "steps": 47, "hours": 5.5, "battles": 19, "losses": 5, "waits": 6 },
+        "map-07": { "steps": 604, "hours": 83.5, "battles": 298, "losses": 83, "waits": 84 },
+        "map-08": { "steps": 8, "hours": 0.5, "battles": 4, "losses": 0, "waits": 1 }
+      },
+      "campaignFlow": {
+        "production": { "silver": 24993, "food": 2154, "wood": 6028, "iron": 1992, "herb": 81 },
+        "buildings": { "silver": -20380, "wood": -6310, "iron": -870 },
+        "forge": { "silver": -2530, "iron": -425 },
+        "promote": { "silver": -6360, "iron": -600 },
+        "recruit": { "silver": -900 },
+        "herbHeal": { "herb": -4 }
+      }
+    },
+    "sensitivity_map07Hours": {
+      "natural30min": 53.5, "natural60min": 56.5, "noNatural": 48.5, "winInjuryCapOff": 53.5, "herbLine2x": 53.5, "productionCurrent": 74.5
+    }
+  }
+}
