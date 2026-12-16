@@ -106,4 +106,4 @@
 | 长屏 Android | 待测 |
 | iPhone 安全区 | 待测 |
 
-提交号：见本节末（本地 feature/sgcity-all，未推送）。
+提交号：546fca97（主实现）、c68531a3（回填提交号）、319b89bf（复核修正：阵容前置/技能正名/按钮文案）。均在本地 feature/sgcity-all，未推送。
