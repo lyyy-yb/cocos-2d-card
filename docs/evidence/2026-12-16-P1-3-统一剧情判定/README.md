@@ -82,3 +82,16 @@ cd E:/youxiworkspace/game-sg/app
 npx vitest run tests/sg-p13-story-registry.test.ts tests/sg-p13b-transition-claim-ui.test.ts tests/sg-domain-color-gear.test.ts
 npm run check
 ```
+
+## 2026-12-16 退回过渡（赵云长坂救主、关羽千里走单骑）
+
+用户否决了“把剧情硬套到时期对不上的现有地图”这一做法。P1-5 首批 8 篇已整体撤回（分支回到 `4236bd06` 的内容）；同时赵云《长坂救主》（原接荆州迷阵打诸葛亮）与关羽《千里走单骑》（原接虎牢打华雄）也被判定为硬套，一起退回过渡，等按时期规划的新地图做出来再接回。
+
+- 登记表：`story:长坂救主` / `story:千里走单骑` 改为 `status: transition`，分别加 `transitionClaim.tavernLevel = 5 / 1`（取各自武将 `requiredTavernLevel`，与其他过渡篇一致）；live 判定字段保留在条目里备将来用，但 `storyVictories` / `storyChoiceFlag` 只遍历 `liveStories()`，两篇不再生效。`STORY_SOURCE_MAP` 自动收敛为只剩周瑜、貂蝉两篇。
+- `live` 篇现只剩周瑜《火烧赤壁》、貂蝉《闭月离间》；`transition` 篇由 56 增至 58。
+- 会话与 UI：撤掉救援后自动追踪照夜玉狮子；救援 aid 选项作为地图既有内容不动，仍落标记。手动追踪专属的文案改为“酒馆 N 级达标后列传页过渡领取”。列传弹层对两篇自动走“过渡领取”，列传文案改为过渡口径。
+- 旧档：靠实战已拿到这两篇凭证的读档后照旧可打造专属，不回收、不重复领取；测试钉住。
+- 测试改指向：`sg-p13-story-registry.test.ts` 与 `sg-p13b-transition-claim-ui.test.ts` 中拿这两篇当 live 样本的用例改用周瑜/貂蝉；`sg-m4-exploration.test.ts` 关羽用例改为“守将不落凭证、过渡领取才落一次”；`sg-p1-1-zhaoyun.test.ts` 全流程改为过渡领取。
+- 门禁：`npm run check` 全绿（89 文件 / 633 用例）。
+- 历史留档：本目录前半段、后半段各节及 `p1-3-manual-confirm.json` 等保持原样，作为当时结论的证据；本节为最新口径。
+- 提交号：实现与证据 JSON 见 `bba57c2c`（本地 `feature/sgcity-all`）；本 README 回填见后续 docs 提交。
