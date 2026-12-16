@@ -1,0 +1,22 @@
+﻿
+2026-12-16 15:07:08 - debug: runtime-bridge:(onAfterBuild) in 627 ms ✓, progress: 69%
+
+2026-12-16 15:07:08 - log: Asset DB is resume!
+
+2026-12-16 15:07:08 - debug: builder:build-project-total (21386ms)
+
+2026-12-16 15:07:08 - debug: build task(wechatgame) in 21386!
+
+2026-12-16 15:07:08 - debug: [Build Memory track]: builder:build-project-total start:234.95MB, end 283.41MB, increase: 48.46MB
+
+2026-12-16 15:07:08 - debug: ================================ build Task (wechatgame) Finished in (21 s)ms ================================
+
+libpng warning: iCCP: cHRM chunk does not match sRGB
+[build] 构建完成 exit=36，用时 54s，产物在 app/build/wechatgame
+[产物][OK] wechatgame：15 张配置表齐全且导入文件在、启动场景在 main、分包登记一致、AppID 合法
+
+> pack:remote
+> node tools/pack-remote-images.cjs
+
+464 张图片 E:\youxiworkspace\game-sg\.worktrees\sgcity-all\app\build\sgcity\89b136bfca09fee4 → https://yebinceshi.top/sgcity/89b136bfca09fee4/ 
+微信工程 E:\youxiworkspace\game-sg\.worktrees\sgcity-all\app\build\wechatgame-remote

@@ -1,0 +1,61 @@
+
+> check
+> npm run check:parse && npm run check:deps && npm run check:types && npm run check:ui-types && npm run check:ui-copy && npm run check:ui-layout && npm run test
+
+
+> check:parse
+> node tools/check-ts-parse.cjs
+
+[check-ts-parse] 96 个文件，0 条解析诊断
+
+> check:deps
+> node tools/check-standalone-deps.cjs
+
+依赖方向门禁通过：96 个文件，0 违规
+
+> check:types
+> node tools/check-standalone-types.cjs
+
+类型门禁通过（standalone/contract|domain|save|data：tsc --noEmit 0 错）
+
+> check:ui-types
+> node tools/check-ui-types.cjs
+
+类型门禁通过（客户端 UI 层：assets/scripts/ui|standalone/ui|core|reddot）
+
+> check:ui-copy
+> node tools/check-ui-copy.cjs
+
+文案门禁通过（UI 层无内部键直出）
+
+> check:ui-layout
+> node tools/check-ui-layout.cjs
+
+布局门禁通过（触控目标/字号/固定位置静态检查；0 处显式豁免）
+
+> test
+> vitest run
+
+node.exe : [33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned t
+o become the default in a future major version of Vite:
+所在位置 行:1 字符: 1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of Vite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in
+ the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 E:/youxiworkspace/game-sg/.worktrees/sgcity-all/app
+
+
+ Test Files  89 passed (89)
+      Tests  631 passed (631)
+   Start at  15:08:38
+   Duration  19.02s (tests 48%, import 42%, transform 9%, worker 1%)
+
+    Isolate  89 workers spawned · ~364ms startup each (spawn + environment, per file)
+             at least ~1.79s faster with isolate: false — reuses workers across files instead of one per file
+
