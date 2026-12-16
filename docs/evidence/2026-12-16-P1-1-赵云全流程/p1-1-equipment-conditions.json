@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "sig-h10003-mount",
+      "name": "照夜玉狮子",
+      "ownerHeroId": "h10003",
+      "professionRank": 3,
+      "workshopLevel": 5,
+      "story": "story:长坂救主"
+    },
+    {
+      "id": "sig-h10003-weapon",
+      "name": "龙胆亮银枪",
+      "ownerHeroId": "h10003",
+      "professionRank": 3,
+      "workshopLevel": 5,
+      "story": "story:长坂救主"
+    }
+  ],
+  "beforeUnlock": "storyLocked=1 且工坊/转职不足，打造被拒",
+  "afterUnlock": "剧情已解锁，补齐工坊5/转职3后可各打造一件，同款唯一"
+}

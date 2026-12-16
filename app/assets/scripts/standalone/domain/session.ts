@@ -1,4 +1,4 @@
-import { canRescue, GUAN_YU_STORY, RESCUE_FLAG, RESCUE_STORY, rescueEvent } from './personalStories';
+import { canRescue, GUAN_YU_STORY, RESCUE_FLAG, RESCUE_STORY, STORY_SOURCE_MAP, rescueEvent } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -147,6 +147,12 @@ function guideContextOf(state: GameState, config: DomainConfig): GuideContext {
 /** P1 追踪目标的“去哪里找”短文案：地图名或试炼塔层，找不到来源不报错。 */
 function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEquipment): string {
     const id = row.sourceMapId;
+    // 绑定专属装备的来源写成 'hero:<id>' 占位；真正要去的地图由剧情决定。
+    const storyId = row.unlockCondition?.signatureUnlockId;
+    if (id && id.indexOf('hero:') === 0 && storyId && STORY_SOURCE_MAP[storyId]) {
+        const storyMap = config.maps.find((m) => m.id === STORY_SOURCE_MAP[storyId]);
+        if (storyMap) return storyMap.name;
+    }
     if (!id) return '来源未知';
     if (id.indexOf('tower-') === 0) return `试炼塔第 ${id.slice(6)} 层`;
     const map = config.maps.find((m) => m.id === id);
@@ -1408,6 +1414,20 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (option.id === 'aid' && rescueEvent(current)) {
                     target.flags = target.flags || [];
                     addUnique(target.flags, [RESCUE_FLAG]);
+                    // 救援后常驻目标：挂上赵云专属装备的追踪，重开后城门仍提示下一步。
+                    // 只在玩家尚未手动追踪时设置，不覆盖已选目标；救援只会成功一次，flag 已去重。
+                    if (!current.trackedGoal) {
+                        const gear = config.equipment.find((row) =>
+                            row.quality >= 6 && row.ownerHeroId === 'h10003'
+                            && row.unlockCondition?.signatureUnlockId === RESCUE_STORY);
+                        if (gear) {
+                            next.trackedGoal = {
+                                blueprintId: gear.id,
+                                name: gear.name,
+                                sourceLabel: goalSourceLabel(config, gear),
+                            };
+                        }
+                    }
                 }
                 // 网格事件：食材进 carried（未入仓），其余资源按城池容量入仓。
                 const carried = target.carried || {};
@@ -2584,6 +2604,26 @@ export function createSession(deps: SessionDeps): GameSession {
                 : Object.values(current.items).some((it) => it.blueprintId === row.id);
             if (owned) {
                 return { blueprintId: row.id, name, done: true, missingText: '已拥有 · 目标完成', whereText };
+            }
+            // 绑定专属且剧情未完成：常驻提示把「下一步」写清楚，救援后重开也看得见。
+            const storyId = row.unlockCondition?.signatureUnlockId;
+            if (row.quality >= 6 && storyId && current.signatureUnlocks.indexOf(storyId) < 0) {
+                return {
+                    blueprintId: row.id, name, done: false,
+                    missingText: storyId === RESCUE_STORY
+                        ? '接济流民已成 · 去荆州迷阵击败守将解锁'
+                        : '完成专属剧情以解锁蓝图',
+                    whereText,
+                };
+            }
+            // 剧情已解锁的绑定专属：提示可打造与费用，不再误报「固定来源」。
+            if (row.unique && row.quality >= 6) {
+                const cost = resourceSummary(row.forgeCost);
+                return {
+                    blueprintId: row.id, name, done: false,
+                    missingText: cost ? `剧情已解锁 · 可打造 · 需 ${cost}` : '剧情已解锁 · 可打造',
+                    whereText,
+                };
             }
             if (row.unique) {
                 return {

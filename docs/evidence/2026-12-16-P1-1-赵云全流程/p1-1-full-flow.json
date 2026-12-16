@@ -1,0 +1,21 @@
+{
+  "route": [
+    "tavern-5",
+    "recruit-h10003",
+    "map-06",
+    "refugee-aid",
+    "reopen",
+    "march",
+    "boss-real-battle"
+  ],
+  "aidFoodCost": 6,
+  "trackedAfterRescue": {
+    "blueprintId": "sig-h10003-mount",
+    "whereText": "荆州迷阵",
+    "missingText": "接济流民已成 · 去荆州迷阵击败守将解锁"
+  },
+  "bossOutcome": "win",
+  "bossTicks": 1270,
+  "storyUnlocked": true,
+  "hintAfterUnlock": "剧情已解锁 · 可打造 · 需 银两 1800 · 精铁 220 · blueprint 2"
+}
