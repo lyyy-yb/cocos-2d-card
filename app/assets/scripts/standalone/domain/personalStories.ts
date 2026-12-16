@@ -1,8 +1,8 @@
 /**
  * P1-3 统一剧情判定：60 篇个人剧情的集中登记表。
  *
- * 为什么集中：关羽、赵云两篇已接实战，判定原先散在 session.ts 的事件选择、
- * 守关结算、目标文案、装备来源四处；其余 56 篇过渡期按酒馆等级在列传页过渡领取。这里把条件、
+ * 为什么集中：周瑜、貂蝉两篇已接实战，判定原先散在 session.ts 的事件选择、
+ * 守关结算、目标文案、装备来源四处；其余 58 篇过渡期按酒馆等级在列传页过渡领取。这里把条件、
  * 事件进度、目标文案、胜利凭证与两件专属装备登记在一处，实战两篇改为查表，
  * 过渡篇的酒馆等级与两件专属也登记在表内，手动确认入口已收回。列传阅读是演义文案，
  * 与本表完全独立，既不登记也不读写 signatureUnlocks。
@@ -79,12 +79,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: "map-06",
         entryEventId: "event-06-refugees",
         triggerChoice: "aid",
-        victory: "荆州迷阵流民格交粮后，于本次出征击败守将；胜利凭证 story:长坂救主 永久写入 signatureUnlocks",
-        eventProgress: "expedition.flags 增 changban-rescue；守关胜利读取该进度后解锁",
-        goalText: "带赵云在荆州迷阵接济流民，再于本次出征击败守将",
-        progressHint: "接济流民已成 · 去荆州迷阵击败守将解锁",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《长坂救主》，写入凭证 story:长坂救主；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《长坂救主》",
+        progressHint: "酒馆 5 级达标后列传页过渡领取",
         equipmentIds: ["sig-h10003-mount","sig-h10003-weapon"],
-        status: "live",
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
         requireGridMode: true,
         requireBossCell: true,
         requireObjectiveNotDone: true,
@@ -100,12 +101,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: "map-02",
         entryEventId: null,
         triggerChoice: null,
-        victory: "带关羽在虎牢古道击败守将华雄；胜利凭证 story:千里走单骑 永久写入 signatureUnlocks",
-        eventProgress: "守关胜利即落凭证，无前置 flag",
-        goalText: "带关羽出征虎牢古道，击败华雄后完成重演",
-        progressHint: "完成专属剧情以解锁蓝图",
+        victory: "过渡领取：酒馆 1 级达标后在列传页领《千里走单骑》，写入凭证 story:千里走单骑；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 1 级达标即可领取",
+        goalText: "过渡领取：酒馆 1 级达标后在列传页领取《千里走单骑》",
+        progressHint: "酒馆 1 级达标后列传页过渡领取",
         equipmentIds: ["sig-h10001-mount","sig-h10001-weapon"],
-        status: "live",
+        status: "transition",
+        transitionClaim: { tavernLevel: 1 },
         requireGridMode: true,
         requireBossCell: true,
         requireObjectiveNotDone: false,

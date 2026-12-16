@@ -430,7 +430,7 @@ describe('M4 · 探索交互契约', () => {
         expect(after.visible).toContain('2,5');
     });
 
-    it('关羽个人篇在关羽随队击败华雄后落档，重复结算不再写入', () => {
+    it('关羽个人篇已退回过渡：击败华雄不落凭证，过渡领取才落且只落一次', () => {
         const world = newWorld({ unlockAllMaps: true });
         const w = makeWorld();
         bossBattleInit('map-02', world, 'initial');
@@ -441,7 +441,10 @@ describe('M4 · 探索交互契约', () => {
         expect(session.unlockSignature(story).ok).toBe(false);
         expect(session.settleBattle(key, p6Summary(true), []).ok).toBe(true);
         expect(session.settleBattle(key, p6Summary(true), [])).toMatchObject({ value: { duplicate: true } });
+        expect(w.setRaw(w.raw()).state.signatureUnlocks.filter((id) => id === story)).toHaveLength(0);
+        expect(session.claimTransitionStory(story).ok, '关羽过渡领取').toBe(true);
         expect(w.setRaw(w.raw()).state.signatureUnlocks.filter((id) => id === story)).toHaveLength(1);
+        expect(session.claimTransitionStory(story).ok).toBe(false);
     });
 });
 

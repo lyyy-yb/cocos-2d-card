@@ -222,8 +222,8 @@ function snapshot(session: GameSession) {
     };
 }
 
-describe('P1-1 · 赵云全流程', () => {
-    it('五级酒馆招募赵云→荆州迷阵→流民格交粮→重开→继续行军→真实引擎打完守将', () => {
+describe('P1-1 · 赵云全流程（长坂救主已退回过渡）', () => {
+    it('五级酒馆招募赵云→荆州迷阵→流民格交粮→重开→真实引擎打完守将：救援与守将均不解锁专属，过渡领取才解锁', () => {
         const world = zhaoyunWorld();
         fieldZhaoYun(world); // 带健康的赵云进荆州
         expectOk(world.session.startExpedition('map-06'), '进入荆州迷阵');
@@ -236,35 +236,41 @@ describe('P1-1 · 赵云全流程', () => {
         expect(world.session.state.resources.food, '交粮应扣食物').toBeLessThan(foodBefore);
         expect(envelopeOf(world).state.expedition.flags).toContain(RESCUE_FLAG);
 
-        // 重开 = 切后台/杀进程冷启动：追踪目标和救援标记都要从存档读回。
+        // 重开 = 切后台/杀进程冷启动：救援标记从存档读回，但不再自动追踪专属。
         const fresh = reopen(world);
-        const hint = fresh.getTrackedGoalView()!;
-        expect(hint.blueprintId).toBe(MOUNT);
-        expect(hint.whereText).toContain('荆州');
-        expect(hint.missingText, '重开后要看得见下一步').toContain('击败守将');
+        expect(fresh.getTrackedGoalView(), '救援不再自动追踪专属').toBeNull();
         expect(fresh.state.signatureUnlocks).not.toContain(STORY);
 
         prepareBossMarch(world);
         marchTo(world, BOSS);
         const bossFight = playBoss(world, 'manual');
         expect(bossFight.summary.outcome, '守将必须由真实引擎打完').toBe('win');
-        expect(world.session.state.signatureUnlocks).toContain(STORY);
+        expect(world.session.state.signatureUnlocks, '退回过渡后守将不再解锁剧情').not.toContain(STORY);
         expect(world.session.state.maps['map-06'].firstCleared).toBe(true);
-        const afterHint = world.session.getTrackedGoalView()!;
-        expect(afterHint.missingText, '解锁后提示应变为可打造').toContain('可打造');
+
+        // 过渡领取：酒馆 5 级达标，写同一剧情凭证，两件专属照旧打造。
+        expectOk(world.session.claimTransitionStory(STORY), '长坂救主过渡领取');
+        expect(world.session.state.signatureUnlocks).toContain(STORY);
+        expectOk(world.session.trackGoal(MOUNT), '手动追踪照夜玉狮子');
+        const hint = world.session.getTrackedGoalView()!;
+        expect(hint.blueprintId).toBe(MOUNT);
+        expect(hint.missingText, '领凭证后提示可打造').toContain('可打造');
+        unlockForge(world);
+        expectOk(world.session.forge(MOUNT), '过渡领取后可打造照夜玉狮子');
 
         writeEvidence('p1-1-full-flow.json', {
-            route: ['tavern-5', 'recruit-h10003', 'map-06', 'refugee-aid', 'reopen', 'march', 'boss-real-battle'],
+            route: ['tavern-5', 'recruit-h10003', 'map-06', 'refugee-aid', 'reopen', 'march', 'boss-real-battle', 'transition-claim'],
             aidFoodCost,
-            trackedAfterRescue: { blueprintId: hint.blueprintId, whereText: hint.whereText, missingText: hint.missingText },
+            autoTrackedAfterRescue: false,
             bossOutcome: bossFight.summary.outcome,
             bossTicks: bossFight.summary.ticks,
-            storyUnlocked: world.session.state.signatureUnlocks.includes(STORY),
-            hintAfterUnlock: afterHint.missingText,
+            storyUnlockedByBoss: world.session.state.signatureUnlocks.includes(STORY),
+            storyUnlockedByClaim: true,
+            trackingHintAfterClaim: hint.missingText,
         });
     }, 30000);
 
-    it('缺席：赵云不在队，交粮也不落救援标记、不解锁剧情', () => {
+    it('缺席：赵云不在队，交粮不落救援标记、守将不解锁、过渡领取与战斗无关', () => {
         const world = zhaoyunWorld();
         startJingzhou(world, 60); // 赵云缺席时把其余四人练高，确保「赢了也不解锁」
         setupAtRefugee(world, { inFormation: false });
@@ -277,7 +283,7 @@ describe('P1-1 · 赵云全流程', () => {
         expect(world.session.forge(MOUNT).ok, '剧情未解锁不该能打造专属').toBe(false);
     }, 30000);
 
-    it('重伤：赵云带伤在队，交粮不落救援标记、不解锁剧情', () => {
+    it('重伤：赵云带伤在队，交粮不落救援标记、守将也不解锁剧情', () => {
         const world = zhaoyunWorld();
         startJingzhou(world);
         setupAtRefugee(world, { injured: true });
@@ -313,7 +319,7 @@ describe('P1-1 · 赵云全流程', () => {
         expect(world.session.state.signatureUnlocks).not.toContain(STORY);
     }, 30000);
 
-    it('战败重试：先真败，回城治愈后重做救援，再战只解锁一次', () => {
+    it('战败重试：先真败，回城治愈后重做救援再战仍不解锁，过渡领取只一次', () => {
         const world = zhaoyunWorld();
         startJingzhou(world, 1); // 低等级保证真败
         setupAtRefugee(world);
@@ -334,10 +340,13 @@ describe('P1-1 · 赵云全流程', () => {
         expectOk(world.session.chooseEventOption('aid'), '重做救援交粮');
         positionAtBoss(world);
         expect(playBoss(world, 'manual').summary.outcome).toBe('win');
+        expect(world.session.state.signatureUnlocks).not.toContain(STORY);
+        expectOk(world.session.claimTransitionStory(STORY), '过渡领取');
         expect(world.session.state.signatureUnlocks.filter((s) => s === STORY)).toHaveLength(1);
+        expect(world.session.claimTransitionStory(STORY).ok).toBe(false);
     }, 30000);
 
-    it('重复结算：同一结算键再交一次走幂等，不重复发奖', () => {
+    it('重复结算：同一结算键再交一次走幂等，不重复发奖也不解锁', () => {
         const world = zhaoyunWorld();
         startJingzhou(world);
         setupAtRefugee(world);
@@ -350,10 +359,10 @@ describe('P1-1 · 赵云全流程', () => {
         expect(dup.ok).toBe(true);
         if (dup.ok) expect((dup.value as any).duplicate, '重复结算应命中幂等分支').toBe(true);
         expect(snapshot(world.session)).toEqual(before);
-        expect(world.session.state.signatureUnlocks.filter((s) => s === STORY)).toHaveLength(1);
+        expect(world.session.state.signatureUnlocks).not.toContain(STORY);
     }, 30000);
 
-    it('旧档已解锁：剧情凭证已在旧档，两件专属可直接打造且不重复', () => {
+    it('旧档靠实战拿到凭证不回收：读档后照旧打造且不重复', () => {
         const world = zhaoyunWorld();
         fieldZhaoYun(world);
         const env = envelopeOf(world);
@@ -366,25 +375,24 @@ describe('P1-1 · 赵云全流程', () => {
             expect(world.session.forge(id).ok, '同款唯一不可重复打造').toBe(false);
         }
         expect(world.session.state.signatureUnlocks.filter((s) => s === STORY)).toHaveLength(1);
+        expect(world.session.claimTransitionStory(STORY).ok, '旧档凭证仍在，不重复领取').toBe(false);
         expect(envelopeOf(world).state.ownedUniqueEquipment).toEqual(expect.arrayContaining([MOUNT, WEAPON]));
     });
 
-    it('两件专属装备的剧情条件：未解锁 storyLocked，解锁后仍需工坊5/转职3', () => {
+    it('两件专属装备的过渡条件：未领凭证 storyLocked，领后仍需工坊5/转职3', () => {
         const world = zhaoyunWorld();
         fieldZhaoYun(world);
         for (const id of [MOUNT, WEAPON]) {
             const cost = expectOk(world.session.costOf('forge', id), '费用视图 ' + id);
-            expect(cost.missing.storyLocked, '剧情未解锁').toBe(1);
+            expect(cost.missing.storyLocked, '凭证未领').toBe(1);
             expect(cost.missing.workshopLevelLocked).toBeGreaterThan(0);
             expect(cost.missing.professionRankLocked).toBeGreaterThan(0);
             expect(world.session.forge(id).ok).toBe(false);
         }
-        const env = envelopeOf(world);
-        env.state.signatureUnlocks = [STORY];
-        commit(world, env);
+        expectOk(world.session.claimTransitionStory(STORY), '过渡领取');
         for (const id of [MOUNT, WEAPON]) {
             const cost = expectOk(world.session.costOf('forge', id), '费用视图 ' + id);
-            expect(cost.missing.storyLocked, '剧情已解锁').toBeUndefined();
+            expect(cost.missing.storyLocked, '凭证已领').toBeUndefined();
             expect(cost.missing.workshopLevelLocked).toBeGreaterThan(0);
             expect(cost.missing.professionRankLocked).toBeGreaterThan(0);
         }
@@ -399,25 +407,24 @@ describe('P1-1 · 赵云全流程', () => {
                 { id: MOUNT, name: '照夜玉狮子', ownerHeroId: 'h10003', professionRank: 3, workshopLevel: 5, story: STORY },
                 { id: WEAPON, name: '龙胆亮银枪', ownerHeroId: 'h10003', professionRank: 3, workshopLevel: 5, story: STORY },
             ],
-            beforeUnlock: 'storyLocked=1 且工坊/转职不足，打造被拒',
-            afterUnlock: '剧情已解锁，补齐工坊5/转职3后可各打造一件，同款唯一',
+            beforeClaim: 'storyLocked=1 且工坊/转职不足，打造被拒',
+            afterClaim: '过渡领取写入凭证，补齐工坊5/转职3后可各打造一件，同款唯一',
         });
     });
 
-    it('救援后常驻目标提示重开仍在，且不覆盖玩家已选追踪', () => {
+    it('救援后不再自动追踪专属；手动追踪时提示改为过渡领取', () => {
         const world = zhaoyunWorld();
         startJingzhou(world);
         setupAtRefugee(world);
         expectOk(world.session.chooseEventOption('aid'), '交粮');
-        const hint = world.session.getTrackedGoalView()!;
-        expect(hint.blueprintId).toBe(MOUNT);
-        expect(hint.whereText).toBe('荆州迷阵');
-        expect(hint.missingText).toContain('击败守将');
+        expect(world.session.getTrackedGoalView(), '救援不再自动追踪').toBeNull();
         const reopened = reopen(world);
-        const hint2 = reopened.getTrackedGoalView()!;
-        expect(hint2.blueprintId).toBe(MOUNT);
-        expect(hint2.whereText).toBe('荆州迷阵');
-        expect(hint2.missingText).toContain('击败守将');
+        expect(reopened.getTrackedGoalView(), '重开后也不自动追踪').toBeNull();
+
+        expectOk(reopened.trackGoal(MOUNT), '手动追踪照夜玉狮子');
+        const hint = reopened.getTrackedGoalView()!;
+        expect(hint.blueprintId).toBe(MOUNT);
+        expect(hint.missingText, '追踪文案改为过渡领取').toContain('过渡领取');
 
         const world2 = zhaoyunWorld();
         expectOk(world2.session.trackGoal('eq-01-ar'), '先手动追踪皮甲');
@@ -427,10 +434,9 @@ describe('P1-1 · 赵云全流程', () => {
         expect(world2.session.state.trackedGoal?.blueprintId, '救援不该覆盖已选目标').toBe('eq-01-ar');
 
         writeEvidence('p1-1-persistent-goal.json', {
-            autoTrackedBlueprint: hint.blueprintId,
-            whereText: hint.whereText,
-            missingText: hint.missingText,
-            survivesReopen: hint2.blueprintId === hint.blueprintId,
+            autoTrackedAfterRescue: false,
+            survivesReopen: reopened.getTrackedGoalView() === null,
+            manualTrackingHint: hint.missingText,
             manualGoalPreserved: world2.session.state.trackedGoal?.blueprintId,
         });
     });

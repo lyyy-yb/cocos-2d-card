@@ -1,4 +1,4 @@
-import { RESCUE_FLAG, RESCUE_STORY, canClaimTransition, getStory, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyVictories, transitionClaimOf } from './personalStories';
+import { RESCUE_FLAG, canClaimTransition, getStory, rescueEvent, storyChoiceFlag, storyVictories, transitionClaimOf } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -1418,21 +1418,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 if (option.id === 'aid' && rescueEvent(current)) {
                     target.flags = target.flags || [];
                     addUnique(target.flags, [RESCUE_FLAG]);
-                    // 救援后常驻目标：按登记表挂上赵云主装备的追踪，重开后城门仍提示下一步。
-                    // 只在玩家尚未手动追踪时设置，不覆盖已选目标；救援只会成功一次，flag 已去重。
-                    if (!current.trackedGoal) {
-                        const gearId = primaryEquipmentOf(RESCUE_STORY);
-                        const gear = gearId ? config.equipment.find((row) => row.id === gearId) : undefined;
-                        if (gear) {
-                            next.trackedGoal = {
-                                blueprintId: gear.id,
-                                name: gear.name,
-                                sourceLabel: goalSourceLabel(config, gear),
-                            };
-                        }
-                    }
                 }
-                // 两篇样板剧情：事件选项命中登记表触发选择时写进度 flag；赵云救援在上面已写同名 flag，addUnique 幂等。
+                // live 剧情：事件选项命中登记表触发选择时写进度 flag（现仅周瑜《火烧赤壁》）；赵云救援是地图既有内容，单独落 flag。
                 const storyFlag = storyChoiceFlag(current, event.id, optionId);
                 if (storyFlag) {
                     target.flags = target.flags || [];

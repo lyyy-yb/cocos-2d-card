@@ -1,44 +1,12 @@
 {
   "total": 60,
   "live": [
-    "story:千里走单骑",
     "story:火烧赤壁",
-    "story:长坂救主",
     "story:闭月离间"
   ],
-  "transition": 56,
+  "transition": 58,
   "configAligned": true,
   "liveDetail": [
-    {
-      "id": "story:长坂救主",
-      "heroId": "h10003",
-      "mapId": "map-06",
-      "entryEventId": "event-06-refugees",
-      "triggerChoice": "aid",
-      "eventProgress": "expedition.flags 增 changban-rescue；守关胜利读取该进度后解锁",
-      "goalText": "带赵云在荆州迷阵接济流民，再于本次出征击败守将",
-      "credential": "story:长坂救主",
-      "equipmentIds": [
-        "sig-h10003-mount",
-        "sig-h10003-weapon"
-      ],
-      "status": "live"
-    },
-    {
-      "id": "story:千里走单骑",
-      "heroId": "h10001",
-      "mapId": "map-02",
-      "entryEventId": null,
-      "triggerChoice": null,
-      "eventProgress": "守关胜利即落凭证，无前置 flag",
-      "goalText": "带关羽出征虎牢古道，击败华雄后完成重演",
-      "credential": "story:千里走单骑",
-      "equipmentIds": [
-        "sig-h10001-mount",
-        "sig-h10001-weapon"
-      ],
-      "status": "live"
-    },
     {
       "id": "story:火烧赤壁",
       "heroId": "H091",

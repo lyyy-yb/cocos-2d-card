@@ -1,11 +1,16 @@
 {
-  "withHero": [
+  "retiredStories": [
+    "story:长坂救主",
     "story:千里走单骑"
+  ],
+  "note": "历史文件名保留，内容改为退回过渡后的判定证据",
+  "withHero": [
+    "story:火烧赤壁"
   ],
   "nonBoss": [],
   "wrongMap": [],
   "absent": [],
   "oldCredentialKept": [
-    "story:千里走单骑"
+    "story:火烧赤壁"
   ]
 }

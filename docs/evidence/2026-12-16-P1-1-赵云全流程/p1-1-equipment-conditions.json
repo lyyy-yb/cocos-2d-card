@@ -17,6 +17,6 @@
       "story": "story:长坂救主"
     }
   ],
-  "beforeUnlock": "storyLocked=1 且工坊/转职不足，打造被拒",
-  "afterUnlock": "剧情已解锁，补齐工坊5/转职3后可各打造一件，同款唯一"
+  "beforeClaim": "storyLocked=1 且工坊/转职不足，打造被拒",
+  "afterClaim": "过渡领取写入凭证，补齐工坊5/转职3后可各打造一件，同款唯一"
 }

@@ -59,7 +59,7 @@ const ROOT = resolve(__dirname, '..', '..');
 const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-16-P1-3-统一剧情判定');
 const MAIN = 'sgcity.save.main';
 const TRANSITION_STORY = 'story:据水断桥';
-const LIVE_STORY = 'story:长坂救主';
+const LIVE_STORY = 'story:火烧赤壁';
 
 function envelopeOf(world: World): Record<string, any> {
   return JSON.parse(world.storage.get(MAIN)!) as Record<string, any>;
@@ -115,6 +115,15 @@ describe('P1-3 后半段 · 列传页过渡领取入口', () => {
     expect(view.heroUid).toBe("hero:h10002");
   });
 
+  it("赵云/关羽退回过渡后，列传弹层也走过渡领取", () => {
+    for (const storyId of ["story:长坂救主", "story:千里走单骑"]) {
+      const world = claimWorld();
+      popup(world, storyId, storyId.replace("story:", ""));
+      expect(pageActions.has('过渡领取'), storyId + ' 应有过渡领取按钮').toBe(true);
+      expect(pageActions.has('前往出征'), storyId + ' 不应再去出征').toBe(false);
+      expect(texts.some((t) => t.indexOf('过渡领取，剧情实装后转为剧情条件') >= 0)).toBe(true);
+    }
+  });
   it("实装篇弹层只有前往出征，不走过渡领取", () => {
     const world = claimWorld();
     popup(world, LIVE_STORY, "长坂救主");

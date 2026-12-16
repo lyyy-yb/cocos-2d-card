@@ -1,7 +1,6 @@
 {
-  "autoTrackedBlueprint": "sig-h10003-mount",
-  "whereText": "荆州迷阵",
-  "missingText": "接济流民已成 · 去荆州迷阵击败守将解锁",
-  "survivesReopen": true,
+  "autoTrackedAfterRescue": false,
+  "survivesReopen": false,
+  "manualTrackingHint": "酒馆 5 级达标后列传页过渡领取",
   "manualGoalPreserved": "eq-01-ar"
 }

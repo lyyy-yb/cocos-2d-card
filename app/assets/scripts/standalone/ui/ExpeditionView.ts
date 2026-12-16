@@ -929,7 +929,7 @@ export class ExpeditionView extends SgPage {
                             const r = session.chooseEventOption(option.id);
                             this.params.audio.sfx(r.ok ? 'material' : 'click');
                             if (!r.ok) this.notice = r.message;
-                            else if (rescue && option.id === 'aid') this.notice = '赵云已救下幼主，带他击败守将后再回城。';
+                            else if (rescue && option.id === 'aid') this.notice = '赵云已救下幼主 · 专属改为列传页过渡领取，剧情待按时期接入。';
                             this.render();
                         }, Palette.panelLight, 19), 'btn-normal');
                 });

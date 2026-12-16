@@ -6,16 +6,14 @@
     "refugee-aid",
     "reopen",
     "march",
-    "boss-real-battle"
+    "boss-real-battle",
+    "transition-claim"
   ],
   "aidFoodCost": 6,
-  "trackedAfterRescue": {
-    "blueprintId": "sig-h10003-mount",
-    "whereText": "荆州迷阵",
-    "missingText": "接济流民已成 · 去荆州迷阵击败守将解锁"
-  },
+  "autoTrackedAfterRescue": false,
   "bossOutcome": "win",
   "bossTicks": 1270,
-  "storyUnlocked": true,
-  "hintAfterUnlock": "剧情已解锁 · 可打造 · 需 银两 1800 · 精铁 220 · blueprint 2"
+  "storyUnlockedByBoss": true,
+  "storyUnlockedByClaim": true,
+  "trackingHintAfterClaim": "剧情已解锁 · 可打造 · 需 银两 1800 · 精铁 220 · blueprint 2"
 }
