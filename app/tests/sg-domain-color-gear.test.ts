@@ -28,6 +28,7 @@ function readyWorld(opts: { workshop?: number; professionRank?: number; withOwne
     const world = newWorld();
     const raw = JSON.parse(world.session.exportSaveText());
     raw.state.buildings.workshop = opts.workshop ?? cond.workshopLevel ?? 5;
+    raw.state.buildings.tavern = 5;
     raw.state.resources.silver = 999999;
     raw.state.resources.iron = 99999;
     raw.state.resources.blueprint = 99;
@@ -107,7 +108,7 @@ describe('彩色专属装备 · 打造链路', () => {
         if (!r.ok) expect(r.message).toContain('奇物');
     });
 
-    it('专属剧情未完成时蓝图锁定：unlockSignature 后解锁且永久记录', () => {
+    it('专属剧情未完成时蓝图锁定：列传页过渡领取后解锁且永久记录', () => {
         const world = readyWorld({ story: false });
         const session = reopen(world);
         const before = session.forge(colorGear.id);
@@ -116,7 +117,7 @@ describe('彩色专属装备 · 打造链路', () => {
         expect(session.state.resources.silver).toBe(999999);
 
         const storyId = cond.signatureUnlockId!;
-        const unlock = session.unlockSignature(storyId);
+        const unlock = session.claimTransitionStory(storyId);
         expect(unlock.ok).toBe(true);
         expect(session.state.signatureUnlocks).toContain(storyId);
         expect(session.forge(colorGear.id).ok).toBe(true);

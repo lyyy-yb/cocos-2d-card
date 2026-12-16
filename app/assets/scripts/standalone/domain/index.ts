@@ -6,5 +6,5 @@ export type { GuideState, GuideStep, GuideStepId } from './guide';
 export { SaveUnrecoverableError, SaveWriteError } from './errors';
 export * from './types';
 export type { DomainConfig } from './config';
-export { GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, RESCUE_STORY, RESCUE_FLAG, CHIBI_PLAN_FLAG, LIANHUAN_FLAG, STORY_REGISTRY, STORY_SOURCE_MAP, ZHOUYU_MAP_ID, DIAOCHAN_MAP_ID, canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyIds, storyOfEquipment, storyVictories } from './personalStories';
+export { GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, RESCUE_STORY, RESCUE_FLAG, CHIBI_PLAN_FLAG, LIANHUAN_FLAG, STORY_REGISTRY, STORY_SOURCE_MAP, ZHOUYU_MAP_ID, DIAOCHAN_MAP_ID, canClaimTransition, canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyIds, storyOfEquipment, storyVictories, transitionClaimOf, transitionStories } from './personalStories';
 export type { StoryRegistration, StoryStatus } from './personalStories';

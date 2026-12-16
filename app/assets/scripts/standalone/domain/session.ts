@@ -1,4 +1,4 @@
-import { RESCUE_FLAG, RESCUE_STORY, getStory, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyVictories } from './personalStories';
+import { RESCUE_FLAG, RESCUE_STORY, canClaimTransition, getStory, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyVictories, transitionClaimOf } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -2425,15 +2425,20 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         unlockSignature(storyId: string) {
-            const known = config.equipment
-                .filter((row) => row.quality >= 6)
-                .map((row) => row.unlockCondition?.signatureUnlockId)
-                .filter((id): id is string => !!id);
-            if (known.indexOf(storyId) < 0) return fail('UNKNOWN_ID', '专属剧情不存在');
-            if (current.signatureUnlocks.indexOf(storyId) >= 0) return ok(current.signatureUnlocks);
             const story = getStory(storyId);
-            // 已实装篇走实战判定，手动确认入口保持原样但只放过渡篇通过。
-            if (story?.status === 'live') return fail('INVALID_STATE', story.goalText);
+            if (!story) return fail('UNKNOWN_ID', '专属剧情不存在');
+            // 手动确认入口已收回：实装篇走实战判定、过渡篇改走列传页过渡领取；旧档凭证只读不回收。
+            if (story.status === 'live') return fail('INVALID_STATE', story.goalText);
+            return fail('INVALID_STATE', '手动确认入口已收回 · 请在列传页过渡领取');
+        },
+
+        claimTransitionStory(storyId) {
+            const claim = transitionClaimOf(storyId);
+            if (!claim) return fail('UNKNOWN_ID', '过渡领取剧情不存在');
+            if (!canClaimTransition(current, storyId)) {
+                if (current.signatureUnlocks.indexOf(storyId) >= 0) return fail('ALREADY_CLAIMED', '该剧情凭证已领取');
+                return fail('TAVERN_LEVEL_LOCKED', `需要酒馆 ${claim.tavernLevel} 级`);
+            }
             const next = clone<GameState>(current);
             next.signatureUnlocks.push(storyId);
             return committed(next, next.signatureUnlocks);

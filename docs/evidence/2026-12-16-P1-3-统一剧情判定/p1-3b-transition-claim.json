@@ -1,0 +1,9 @@
+{
+  "story": "story:据水断桥",
+  "tavernRequired": 5,
+  "lockedBelowTavern": true,
+  "onceOnly": true,
+  "credentialWritten": true,
+  "forgeAfterClaim": true,
+  "survivesReopen": true
+}

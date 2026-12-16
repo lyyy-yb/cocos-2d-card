@@ -16,6 +16,6 @@
     "sig-h10001-weapon",
     "sig-h10002-mount"
   ],
-  "idempotentUnlock": true,
+  "manualConfirmRemoved": true,
   "unchangedAfterReopen": true
 }

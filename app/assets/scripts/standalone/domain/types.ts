@@ -799,8 +799,10 @@ export interface GameSession {
     setNumericSetting(key: 'bgmVolume' | 'sfxVolume' | 'mapSpeed' | 'defaultBattleSpeed', value: number): Result<number>;
     /** 新手引导：标记一步已完成（落档，幂等）。 */
     ackGuide(stepId: string): Result<import('./guide').GuideState>;
-    /** 彩色专属剧情完成后由玩家显式确认，永久记录 signatureUnlockId（总表 §6.1）。 */
+    /** 手动确认剧情完成入口已收回：所有剧情一律拒绝，仅保留旧档凭证不回收。 */
     unlockSignature(storyId: string): Result<string[]>;
+    /** 过渡领取：酒馆等级达标即可在列传页领过渡篇两件专属，写同一剧情凭证，一次性。 */
+    claimTransitionStory(storyId: string): Result<string[]>;
     /** 当前页要显示的引导步骤；没有则 null。 */
     getGuideStep(route: string): import('./guide').GuideStep | null;
     /** 重新开始新手引导：只清引导进度，不动养成内容。 */

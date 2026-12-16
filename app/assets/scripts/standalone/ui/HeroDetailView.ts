@@ -1,4 +1,4 @@
-import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY } from '../domain';
+import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, isLiveStory, transitionClaimOf } from '../domain';
 import type { GapSourceTarget } from '../domain';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
@@ -108,28 +108,35 @@ export class HeroDetailView extends SgPage {
         this.storyNode = mask;
         const sheet = panel(mask, 620, 430, 0, -20);
         label(sheet, `《${storyName}》`, 28, Palette.gold, 0, 158);
-        const text = STORY_TEXTS[storyId] ?? `专属剧情《${storyName}》：内容完成后在此记录进度。`;
+        const live = isLiveStory(storyId);
+        const claim = transitionClaimOf(storyId);
+        const text = STORY_TEXTS[storyId] ?? (claim
+            ? `专属剧情《${storyName}》：酒馆 ${claim.tavernLevel} 级达标后可在列传页过渡领取两件专属，剧情实装后转为剧情条件。`
+            : `专属剧情《${storyName}》：内容完成后在此记录进度。`);
         let y = 100;
         for (const line of wrapText(text, 22)) {
             labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
             y -= 30;
         }
-        const battleStory = storyId === GUAN_YU_STORY || storyId === RESCUE_STORY
-            || storyId === ZHOUYU_STORY || storyId === DIAOCHAN_STORY;
-        const finish = button(sheet, battleStory ? '前往出征' : '完成剧情', 220, 52, 60, -150, () => {
-            if (battleStory) {
+        if (claim) labelLeft(sheet, '过渡领取，剧情实装后转为剧情条件', 540, 18, Palette.dim, -270, y - 16);
+        const finish = button(sheet, live ? '前往出征' : (claim ? '过渡领取' : '完成剧情'), 220, 52, 60, -150, () => {
+            if (live) {
                 this.closeStory();
                 this.params.nav.openExpedition();
                 return;
             }
-            const r = this.params.session.unlockSignature(storyId);
-            if (!r.ok) {
-                uiManager.toast(`剧情未完成：${r.message}`);
+            if (claim) {
+                const r = this.params.session.claimTransitionStory(storyId);
+                if (!r.ok) {
+                    uiManager.toast(`过渡领取未达成：${r.message}`);
+                    return;
+                }
+                this.closeStory();
+                uiManager.toast(`《${storyName}》过渡领取成功：两件专属蓝图已点亮`);
+                this.render();
                 return;
             }
-            this.closeStory();
-            uiManager.toast(`《${storyName}》已完成，专属蓝图已点亮`);
-            this.render();
+            uiManager.toast('该剧情暂未开放');
         }, Palette.accent, 20);
         this.skinNode(finish, 'btn-primary');
         const close = button(sheet, '关闭', 160, 52, -190, -150, () => this.closeStory(), Palette.panelLight, 20);
@@ -464,7 +471,8 @@ export class HeroDetailView extends SgPage {
             labelLeft(content, '专属装备 · 工坊打造', 420, 26, Palette.gold, -320, y);
             // 专属剧情入口只做一个：剧情没完成时，从武将详情直接进对应内容。
             if (!storyDone && storyId) {
-                const storyBtn = button(content, '专属剧情', 130, 48, 265, y, () => {
+                const entryLabel = transitionClaimOf(storyId) ? '过渡领取' : '专属剧情';
+                const storyBtn = button(content, entryLabel, 130, 48, 265, y, () => {
                     this.openStory(storyId, storyName);
                 }, Palette.panelLight, 19);
                 this.skinNode(storyBtn, 'btn-normal');

@@ -2,14 +2,14 @@
  * P1-3 统一剧情判定：60 篇个人剧情的集中登记表。
  *
  * 为什么集中：关羽、赵云两篇已接实战，判定原先散在 session.ts 的事件选择、
- * 守关结算、目标文案、装备来源四处；其余 58 篇仍靠手动确认领取。这里把条件、
+ * 守关结算、目标文案、装备来源四处；其余 56 篇过渡期按酒馆等级在列传页过渡领取。这里把条件、
  * 事件进度、目标文案、胜利凭证与两件专属装备登记在一处，实战两篇改为查表，
- * 过渡篇保留手动确认入口（用户定临时领取方式前不回收）。列传阅读是演义文案，
+ * 过渡篇的酒馆等级与两件专属也登记在表内，手动确认入口已收回。列传阅读是演义文案，
  * 与本表完全独立，既不登记也不读写 signatureUnlocks。
  */
 import type { GameState } from './types';
 
-/** 剧情状态：live=已接实战判定；transition=过渡（手动确认领取，待接入实战）。 */
+/** 剧情状态：live=已接实战判定；transition=过渡（酒馆等级达标在列传页过渡领取）。 */
 export type StoryStatus = 'live' | 'transition';
 
 /** 一篇剧情在登记表里的全部判定依据。 */
@@ -40,6 +40,8 @@ export interface StoryRegistration {
     readonly equipmentIds: readonly [string, string];
     /** 是否已接实战。 */
     readonly status: StoryStatus;
+    /** 过渡篇的领取条件：酒馆等级达标即可在列传页领两件专属蓝图；live 篇无此项。 */
+    readonly transitionClaim?: { tavernLevel: number };
     // ── 以下仅 live 篇填写，供统一判定使用（缺省即“不要求”） ──
     /** 必须处于网格远征。 */
     readonly requireGridMode?: boolean;
@@ -118,12 +120,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:三陈平吴（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「三陈平吴」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《三陈平吴》，写入凭证 story:三陈平吴；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《三陈平吴》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H147-mount","sig-H147-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:乱武奇谋": {
         id: "story:乱武奇谋",
@@ -133,12 +136,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:乱武奇谋（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「乱武奇谋」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《乱武奇谋》，写入凭证 story:乱武奇谋；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《乱武奇谋》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H060-mount","sig-H060-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:仁德入蜀": {
         id: "story:仁德入蜀",
@@ -148,12 +152,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:仁德入蜀（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「仁德入蜀」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《仁德入蜀》，写入凭证 story:仁德入蜀；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《仁德入蜀》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10011-mount","sig-h10011-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:以德服人": {
         id: "story:以德服人",
@@ -163,12 +168,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:以德服人（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「以德服人」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《以德服人》，写入凭证 story:以德服人；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《以德服人》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H146-mount","sig-H146-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:偷渡阴平": {
         id: "story:偷渡阴平",
@@ -178,12 +184,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:偷渡阴平（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「偷渡阴平」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《偷渡阴平》，写入凭证 story:偷渡阴平；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《偷渡阴平》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H152-mount","sig-H152-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:出师北伐": {
         id: "story:出师北伐",
@@ -193,12 +200,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:出师北伐（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「出师北伐」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《出师北伐》，写入凭证 story:出师北伐；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《出师北伐》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10004-mount","sig-h10004-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:北地枪王": {
         id: "story:北地枪王",
@@ -208,12 +216,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:北地枪王（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「北地枪王」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《北地枪王》，写入凭证 story:北地枪王；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《北地枪王》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H134-mount","sig-H134-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:十胜十败": {
         id: "story:十胜十败",
@@ -223,12 +232,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:十胜十败（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「十胜十败」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《十胜十败》，写入凭证 story:十胜十败；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《十胜十败》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H058-mount","sig-H058-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:单骑退雄兵": {
         id: "story:单骑退雄兵",
@@ -238,12 +248,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:单骑退雄兵（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「单骑退雄兵」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《单骑退雄兵》，写入凭证 story:单骑退雄兵；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《单骑退雄兵》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H151-mount","sig-H151-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:南蛮飞焰": {
         id: "story:南蛮飞焰",
@@ -253,12 +264,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:南蛮飞焰（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「南蛮飞焰」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《南蛮飞焰》，写入凭证 story:南蛮飞焰；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《南蛮飞焰》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H136-mount","sig-H136-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:国士烈战": {
         id: "story:国士烈战",
@@ -268,12 +280,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:国士烈战（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「国士烈战」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《国士烈战》，写入凭证 story:国士烈战；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《国士烈战》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H098-mount","sig-H098-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:太平清领": {
         id: "story:太平清领",
@@ -283,12 +296,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:太平清领（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「太平清领」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《太平清领》，写入凭证 story:太平清领；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《太平清领》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H144-mount","sig-H144-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:威震逍遥津": {
         id: "story:威震逍遥津",
@@ -298,12 +312,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:威震逍遥津（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「威震逍遥津」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《威震逍遥津》，写入凭证 story:威震逍遥津；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《威震逍遥津》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10014-mount","sig-h10014-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:子午谷奇谋": {
         id: "story:子午谷奇谋",
@@ -313,12 +328,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:子午谷奇谋（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「子午谷奇谋」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《子午谷奇谋》，写入凭证 story:子午谷奇谋；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《子午谷奇谋》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H009-mount","sig-H009-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:安国宁家": {
         id: "story:安国宁家",
@@ -328,12 +344,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:安国宁家（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「安国宁家」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《安国宁家》，写入凭证 story:安国宁家；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《安国宁家》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H106-mount","sig-H106-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:定军扬威": {
         id: "story:定军扬威",
@@ -343,12 +360,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:定军扬威（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「定军扬威」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《定军扬威》，写入凭证 story:定军扬威；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《定军扬威》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10022-mount","sig-h10022-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:宛城死战": {
         id: "story:宛城死战",
@@ -358,12 +376,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:宛城死战（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「宛城死战」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《宛城死战》，写入凭证 story:宛城死战；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《宛城死战》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H039-mount","sig-H039-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:宣穆镇内": {
         id: "story:宣穆镇内",
@@ -373,12 +392,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:宣穆镇内（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「宣穆镇内」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《宣穆镇内》，写入凭证 story:宣穆镇内；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《宣穆镇内》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H175-mount","sig-H175-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:巧变破敌": {
         id: "story:巧变破敌",
@@ -388,12 +408,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:巧变破敌（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「巧变破敌」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《巧变破敌》，写入凭证 story:巧变破敌；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《巧变破敌》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H046-mount","sig-H046-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:平定江东": {
         id: "story:平定江东",
@@ -403,12 +424,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:平定江东（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「平定江东」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《平定江东》，写入凭证 story:平定江东；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《平定江东》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H097-mount","sig-H097-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:延津怒击": {
         id: "story:延津怒击",
@@ -418,12 +440,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:延津怒击（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「延津怒击」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《延津怒击》，写入凭证 story:延津怒击；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《延津怒击》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H118-mount","sig-H118-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:抬棺决死": {
         id: "story:抬棺决死",
@@ -433,12 +456,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:抬棺决死（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「抬棺决死」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《抬棺决死》，写入凭证 story:抬棺决死；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《抬棺决死》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H045-mount","sig-H045-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:拔矢啖睛": {
         id: "story:拔矢啖睛",
@@ -448,12 +472,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:拔矢啖睛（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「拔矢啖睛」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《拔矢啖睛》，写入凭证 story:拔矢啖睛；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《拔矢啖睛》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10006-mount","sig-h10006-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:据水断桥": {
         id: "story:据水断桥",
@@ -463,12 +488,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:据水断桥（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「据水断桥」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《据水断桥》，写入凭证 story:据水断桥；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《据水断桥》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10002-mount","sig-h10002-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:文明辅政": {
         id: "story:文明辅政",
@@ -478,12 +504,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:文明辅政（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「文明辅政」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《文明辅政》，写入凭证 story:文明辅政；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《文明辅政》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H176-mount","sig-H176-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:方策精坚": {
         id: "story:方策精坚",
@@ -493,12 +520,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:方策精坚（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「方策精坚」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《方策精坚》，写入凭证 story:方策精坚；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《方策精坚》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H154-mount","sig-H154-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:景王镇军": {
         id: "story:景王镇军",
@@ -508,12 +536,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:景王镇军（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「景王镇军」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《景王镇军》，写入凭证 story:景王镇军；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《景王镇军》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H145-mount","sig-H145-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:机关巧城": {
         id: "story:机关巧城",
@@ -523,12 +552,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:机关巧城（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「机关巧城」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《机关巧城》，写入凭证 story:机关巧城；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《机关巧城》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H033-mount","sig-H033-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:榻上对策": {
         id: "story:榻上对策",
@@ -538,12 +568,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:榻上对策（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「榻上对策」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《榻上对策》，写入凭证 story:榻上对策；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《榻上对策》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H093-mount","sig-H093-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:樊城固守": {
         id: "story:樊城固守",
@@ -553,12 +584,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:樊城固守（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「樊城固守」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《樊城固守》，写入凭证 story:樊城固守；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《樊城固守》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H037-mount","sig-H037-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:汉中奇策": {
         id: "story:汉中奇策",
@@ -568,12 +600,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:汉中奇策（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「汉中奇策」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《汉中奇策》，写入凭证 story:汉中奇策；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《汉中奇策》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H032-mount","sig-H032-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:江东猛虎": {
         id: "story:江东猛虎",
@@ -583,12 +616,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:江东猛虎（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「江东猛虎」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《江东猛虎》，写入凭证 story:江东猛虎；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《江东猛虎》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H079-mount","sig-H079-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:洛神惊鸿": {
         id: "story:洛神惊鸿",
@@ -598,12 +632,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:洛神惊鸿（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「洛神惊鸿」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《洛神惊鸿》，写入凭证 story:洛神惊鸿；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《洛神惊鸿》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H067-mount","sig-H067-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:洛阳暴主": {
         id: "story:洛阳暴主",
@@ -613,12 +648,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:洛阳暴主（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「洛阳暴主」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《洛阳暴主》，写入凭证 story:洛阳暴主；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《洛阳暴主》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H110-mount","sig-H110-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:潼关神威": {
         id: "story:潼关神威",
@@ -628,12 +664,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:潼关神威（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「潼关神威」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《潼关神威》，写入凭证 story:潼关神威；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《潼关神威》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H119-mount","sig-H119-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:濡须不屈": {
         id: "story:濡须不屈",
@@ -643,12 +680,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:濡须不屈（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「濡须不屈」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《濡须不屈》，写入凭证 story:濡须不屈；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《濡须不屈》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H074-mount","sig-H074-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:火烧赤壁": {
         id: "story:火烧赤壁",
@@ -679,12 +717,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:火烧连营（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「火烧连营」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《火烧连营》，写入凭证 story:火烧连营；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《火烧连营》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H092-mount","sig-H092-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:玄伯镇军": {
         id: "story:玄伯镇军",
@@ -694,12 +733,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:玄伯镇军（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「玄伯镇军」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《玄伯镇军》，写入凭证 story:玄伯镇军；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《玄伯镇军》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H153-mount","sig-H153-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:疾行奔袭": {
         id: "story:疾行奔袭",
@@ -709,12 +749,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:疾行奔袭（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「疾行奔袭」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《疾行奔袭》，写入凭证 story:疾行奔袭；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《疾行奔袭》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H049-mount","sig-H049-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:白毦卫主": {
         id: "story:白毦卫主",
@@ -724,12 +765,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:白毦卫主（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「白毦卫主」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《白毦卫主》，写入凭证 story:白毦卫主；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《白毦卫主》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H003-mount","sig-H003-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:白衣渡江": {
         id: "story:白衣渡江",
@@ -739,12 +781,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:白衣渡江（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「白衣渡江」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《白衣渡江》，写入凭证 story:白衣渡江；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《白衣渡江》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H094-mount","sig-H094-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:白马斩将": {
         id: "story:白马斩将",
@@ -754,12 +797,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:白马斩将（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「白马斩将」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《白马斩将》，写入凭证 story:白马斩将；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《白马斩将》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H117-mount","sig-H117-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:百骑劫营": {
         id: "story:百骑劫营",
@@ -769,12 +813,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:百骑劫营（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「百骑劫营」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《百骑劫营》，写入凭证 story:百骑劫营；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《百骑劫营》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10027-mount","sig-h10027-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:神亭酣战": {
         id: "story:神亭酣战",
@@ -784,12 +829,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:神亭酣战（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「神亭酣战」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《神亭酣战》，写入凭证 story:神亭酣战；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《神亭酣战》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H085-mount","sig-H085-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:继志北伐": {
         id: "story:继志北伐",
@@ -799,12 +845,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:继志北伐（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「继志北伐」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《继志北伐》，写入凭证 story:继志北伐；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《继志北伐》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H026-mount","sig-H026-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:自立西南": {
         id: "story:自立西南",
@@ -814,12 +861,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:自立西南（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「自立西南」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《自立西南》，写入凭证 story:自立西南；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《自立西南》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H165-mount","sig-H165-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:苦肉焚舟": {
         id: "story:苦肉焚舟",
@@ -829,12 +877,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:苦肉焚舟（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「苦肉焚舟」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《苦肉焚舟》，写入凭证 story:苦肉焚舟；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《苦肉焚舟》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H073-mount","sig-H073-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:落凤连环": {
         id: "story:落凤连环",
@@ -844,12 +893,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:落凤连环（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「落凤连环」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《落凤连环》，写入凭证 story:落凤连环；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《落凤连环》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H020-mount","sig-H020-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:虎牢无双": {
         id: "story:虎牢无双",
@@ -859,12 +909,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:虎牢无双（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「虎牢无双」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《虎牢无双》，写入凭证 story:虎牢无双；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《虎牢无双》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H115-mount","sig-H115-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:虎痴护主": {
         id: "story:虎痴护主",
@@ -874,12 +925,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:虎痴护主（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「虎痴护主」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《虎痴护主》，写入凭证 story:虎痴护主；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《虎痴护主》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H040-mount","sig-H040-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:路人皆知": {
         id: "story:路人皆知",
@@ -889,12 +941,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:路人皆知（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「路人皆知」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《路人皆知》，写入凭证 story:路人皆知；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《路人皆知》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H164-mount","sig-H164-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:闭月离间": {
         id: "story:闭月离间",
@@ -925,12 +978,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:陷阵之志（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「陷阵之志」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 4 级达标后在列传页领《陷阵之志》，写入凭证 story:陷阵之志；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 4 级达标即可领取",
+        goalText: "过渡领取：酒馆 4 级达标后在列传页领取《陷阵之志》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H109-mount","sig-H109-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 4 },
     },
     "story:青囊济世": {
         id: "story:青囊济世",
@@ -940,12 +994,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:青囊济世（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「青囊济世」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《青囊济世》，写入凭证 story:青囊济世；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《青囊济世》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H139-mount","sig-H139-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:魏武挥鞭": {
         id: "story:魏武挥鞭",
@@ -955,12 +1010,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:魏武挥鞭（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「魏武挥鞭」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《魏武挥鞭》，写入凭证 story:魏武挥鞭；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《魏武挥鞭》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10005-mount","sig-h10005-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:鹰视狼顾": {
         id: "story:鹰视狼顾",
@@ -970,12 +1026,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:鹰视狼顾（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「鹰视狼顾」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《鹰视狼顾》，写入凭证 story:鹰视狼顾；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《鹰视狼顾》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-h10007-mount","sig-h10007-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
     "story:黄巾天公": {
         id: "story:黄巾天公",
@@ -985,12 +1042,13 @@ export const STORY_REGISTRY: Readonly<Record<string, StoryRegistration>> = Objec
         mapId: null,
         entryEventId: null,
         triggerChoice: null,
-        victory: "过渡：由 unlockSignature 手动确认写入胜利凭证 story:黄巾天公（临时领取方式待用户决定）",
-        eventProgress: "过渡：暂无实战进度",
-        goalText: "过渡：手动确认「黄巾天公」后解锁专属蓝图",
+        victory: "过渡领取：酒馆 5 级达标后在列传页领《黄巾天公》，写入凭证 story:黄巾天公；剧情实装后转为剧情条件",
+        eventProgress: "过渡：无事件进度，酒馆 5 级达标即可领取",
+        goalText: "过渡领取：酒馆 5 级达标后在列传页领取《黄巾天公》",
         progressHint: "完成专属剧情以解锁蓝图",
         equipmentIds: ["sig-H127-mount","sig-H127-weapon"],
-        status: "transition"
+        status: "transition",
+        transitionClaim: { tavernLevel: 5 },
     },
 });
 
@@ -1097,4 +1155,22 @@ export function storyVictories(
         out.push(s.id);
     }
     return out;
+}
+
+/** 过渡篇列表：未接实战、按酒馆等级在列传页过渡领取两件专属。 */
+export function transitionStories(): StoryRegistration[] {
+    return Object.values(STORY_REGISTRY).filter((s) => s.status === 'transition');
+}
+
+/** 过渡领取条件：只有 transition 篇有；live 篇与未知篇返回 undefined。 */
+export function transitionClaimOf(storyId: string | undefined | null): { tavernLevel: number } | undefined {
+    const s = getStory(storyId);
+    return s && s.status === 'transition' ? s.transitionClaim : undefined;
+}
+
+/** 是否可过渡领取：过渡篇、酒馆等级达标、凭证尚未写入。 */
+export function canClaimTransition(state: Readonly<GameState>, storyId: string): boolean {
+    const claim = transitionClaimOf(storyId);
+    if (!claim || state.signatureUnlocks.indexOf(storyId) >= 0) return false;
+    return (state.buildings.tavern || 1) >= claim.tavernLevel;
 }

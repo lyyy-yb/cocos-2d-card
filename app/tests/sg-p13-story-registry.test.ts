@@ -3,8 +3,8 @@
  *
  * 为什么这样写：60 篇剧情的条件原先散在 session.ts 的四处写死分支，本次集中到
  * personalStories.ts 的 STORY_REGISTRY。这里钉住三件事：①登记表与配置一致、
- * 关羽/赵云两篇查表判定；②旧档已解锁凭证不回收、行为不变；③未实装 58 篇标过渡、
- * 手动确认入口在用户定临时领取方式前保持原样；列传阅读独立、不读写剧情凭证。
+ * 关羽/赵云两篇查表判定；②旧档已解锁凭证不回收、行为不变；③56 篇过渡篇按酒馆等级
+ * 在列传页过渡领取、手动确认入口已收回；列传阅读独立、不读写剧情凭证。
  */
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
@@ -110,6 +110,13 @@ describe('P1-3 · 统一剧情判定', () => {
       expect(s.id).toBe(id);
       expect(s.name).toBe(id.replace('story:', ''));
       expect(s.heroId).toBeTruthy();
+      if (s.status === 'transition') {
+        expect(s.transitionClaim, id + ' 应有过渡领取条件').toBeTruthy();
+        const heroRow = config.heroes.find((h) => h.id === s.heroId);
+        expect(s.transitionClaim!.tavernLevel).toBe(heroRow?.requiredTavernLevel ?? 1);
+      } else {
+        expect(s.transitionClaim).toBeUndefined();
+      }
       expect(s.equipmentIds).toHaveLength(2);
       for (const eqId of s.equipmentIds) {
         const row = config.equipment.find((e) => e.id === eqId);
@@ -228,52 +235,84 @@ describe('P1-3 · 统一剧情判定', () => {
     expect(before.filter((x) => x === RESCUE_STORY)).toHaveLength(1);
     expect(before.filter((x) => x === GUAN_YU_STORY)).toHaveLength(1);
     expect(before.filter((x) => x === TRANSITION_STORY)).toHaveLength(1);
-    // 幂等：已解锁篇再点手动确认返回成功但不改凭证。
-    expect(s.unlockSignature(RESCUE_STORY).ok).toBe(true);
-    expect(s.unlockSignature(TRANSITION_STORY).ok).toBe(true);
+    // 手动确认入口已收回：再点一律拒绝，旧档凭证只读不回收。
+    expect(s.unlockSignature(RESCUE_STORY).ok).toBe(false);
+    expect(s.unlockSignature(TRANSITION_STORY).ok).toBe(false);
+    expect(s.claimTransitionStory(TRANSITION_STORY).ok).toBe(false);
     expect(s.state.signatureUnlocks).toEqual(before);
     expect(reopen(world).state.signatureUnlocks).toEqual(before);
     writeEvidence("p1-3-old-save.json", {
       signature: before, forged: [MOUNT, WEAPON, G_MOUNT, G_WEAPON, T_MOUNT],
-      idempotentUnlock: true, unchangedAfterReopen: true,
+      manualConfirmRemoved: true, unchangedAfterReopen: true,
     });
   });
 
-  it("未实装篇标过渡且手动确认入口保持原样：只放过渡篇通过，实战篇仍被拒", () => {
+  it("手动确认入口已收回：所有剧情一律拒绝，未知剧情仍报不存在", () => {
     const world = richWorld();
     const env = envelopeOf(world);
     ensureHero(env, "h10002");
     commit(world, env);
     const s = world.session;
-    expect(getStory(TRANSITION_STORY)!.status).toBe('transition');
-    expect(getStory(TRANSITION_STORY)!.goalText).toContain('手动确认');
-    const liveBefore = s.state.signatureUnlocks.slice();
-    const r1 = s.unlockSignature(RESCUE_STORY);
-    expect(r1.ok).toBe(false);
-    if (!r1.ok) expect(r1.message).toBe(getStory(RESCUE_STORY)!.goalText);
-    const r2 = s.unlockSignature(GUAN_YU_STORY);
-    expect(r2.ok).toBe(false);
-    if (!r2.ok) expect(r2.message).toBe(getStory(GUAN_YU_STORY)!.goalText);
-    for (const liveId of [ZHOUYU_STORY, DIAOCHAN_STORY]) {
-      const r = s.unlockSignature(liveId);
-      expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.message).toBe(getStory(liveId)!.goalText);
+    const before = s.state.signatureUnlocks.slice();
+    for (const id of [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, TRANSITION_STORY]) {
+      expect(s.unlockSignature(id).ok, id).toBe(false);
     }
-    const r3 = s.unlockSignature("story:不存在");
-    expect(r3.ok).toBe(false);
-    if (!r3.ok) expect(r3.message).toContain("不存在");
-    expect(s.state.signatureUnlocks).toEqual(liveBefore);
-    expectOk(s.unlockSignature(TRANSITION_STORY), "过渡篇手动确认");
-    expect(s.state.signatureUnlocks).toContain(TRANSITION_STORY);
-    expect(expectOk(s.costOf('forge', T_MOUNT), '过渡篇费用视图').missing.storyLocked).toBeUndefined();
-    expectOk(s.forge(T_MOUNT), '过渡篇手动确认后可打造');
-    expect(reopen(world).state.signatureUnlocks).toContain(TRANSITION_STORY);
-    writeEvidence("p1-3-manual-confirm.json", {
-      liveBlocked: [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY], transitionAllowed: TRANSITION_STORY,
-      unknownBlocked: true, rewardForgeable: true, survivesReopen: true,
+    const live = s.unlockSignature(RESCUE_STORY);
+    if (!live.ok) expect(live.message).toBe(getStory(RESCUE_STORY)!.goalText);
+    const trans = s.unlockSignature(TRANSITION_STORY);
+    if (!trans.ok) expect(trans.message).toContain('入口已收回');
+    const unknown = s.unlockSignature("story:不存在");
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.message).toContain('不存在');
+    expect(s.state.signatureUnlocks).toEqual(before);
+    writeEvidence("p1-3b-manual-removed.json", {
+      blocked: [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, TRANSITION_STORY],
+      unknownBlocked: true, stateUnchanged: true,
     });
   });
 
+  it("过渡领取：酒馆等级达标才可取、只领一次、写同一凭证、两件专属照旧打造、读档保留", () => {
+    const world = richWorld();
+    const env = envelopeOf(world);
+    ensureHero(env, "h10002");
+    env.state.buildings.tavern = 1;
+    commit(world, env);
+    let s = world.session;
+    const need = getStory(TRANSITION_STORY)!.transitionClaim!.tavernLevel;
+    expect(need).toBeGreaterThan(1);
+    const locked = s.claimTransitionStory(TRANSITION_STORY);
+    expect(locked.ok).toBe(false);
+    if (!locked.ok) expect(locked.message).toContain('酒馆');
+    expect(s.state.signatureUnlocks).not.toContain(TRANSITION_STORY);
+    const env2 = envelopeOf(world);
+    env2.state.buildings.tavern = need;
+    commit(world, env2);
+    s = world.session;
+    expectOk(s.claimTransitionStory(TRANSITION_STORY), "过渡领取");
+    expect(s.state.signatureUnlocks).toContain(TRANSITION_STORY);
+    const again = s.claimTransitionStory(TRANSITION_STORY);
+    expect(again.ok).toBe(false);
+    if (!again.ok) expect(again.message).toContain('已领取');
+    expect(expectOk(s.costOf('forge', T_MOUNT), '费用视图').missing.storyLocked).toBeUndefined();
+    expectOk(s.forge(T_MOUNT), '过渡领取后可打造');
+    expect(reopen(world).state.signatureUnlocks).toContain(TRANSITION_STORY);
+    writeEvidence("p1-3b-transition-claim.json", {
+      story: TRANSITION_STORY, tavernRequired: need,
+      lockedBelowTavern: true, onceOnly: true, credentialWritten: true,
+      forgeAfterClaim: true, survivesReopen: true,
+    });
+  });
+
+  it("live 四篇不走过渡领取；过渡领取篇与实装篇互不串", () => {
+    const world = richWorld();
+    const s = world.session;
+    for (const id of [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY]) {
+      const r = s.claimTransitionStory(id);
+      expect(r.ok, id).toBe(false);
+      if (!r.ok) expect(r.message).toContain('不存在');
+    }
+    expect(s.state.signatureUnlocks).toEqual([]);
+  });
   it("列传阅读独立：演义文案不读写剧情登记与凭证", () => {
     const world = newWorld();
     const before = JSON.stringify(world.session.state);
