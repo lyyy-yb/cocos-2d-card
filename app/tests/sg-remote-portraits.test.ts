@@ -9,6 +9,7 @@ import { join, resolve } from 'path';
 import { describe, expect, it } from 'vitest';
 import {
     parseRemotePortraits,
+    presentPortrait,
     remoteFrameRequest,
     remoteFrameWithFallback,
     remotePortraitIds,
@@ -161,4 +162,26 @@ describe(`远程高清立绘 · 运行时建帧`, () => {
         expect(src, 'loadRemote 回调是 ImageAsset，标成 Texture2D 会让 _texture.getHash 缺失、渲染循环断链').not.toMatch(/loadRemote<Texture2D>/);
         expect(src, '远程立绘必须用引擎的 createWithImage 转成合规 SpriteFrame').toMatch(/SpriteFrame\.createWithImage\(/);
     });
+});
+
+it('弱网先画基础图，高清返回后升级；高清先到时不会倒退', async () => {
+    const frames: (string | null)[] = [];
+    let finish!: (v: string) => void;
+    const delayed = new Promise<string>(resolve => { finish = resolve; });
+    presentPortrait(Promise.resolve('基础'), delayed, f => frames.push(f));
+    await Promise.resolve();
+    expect(frames).toEqual(['基础']);
+    finish('高清');
+    await delayed;
+    expect(frames).toEqual(['基础', '高清']);
+    frames.length = 0;
+    presentPortrait(Promise.resolve('基础'), Promise.resolve('高清'), f => frames.push(f));
+    await Promise.resolve();
+    expect(frames).toEqual(['高清']);
+});
+
+it('请求抛错后清除缓存并允许重试', async () => {
+    const cache = new Map<string, Promise<string | null>>();
+    expect(await remoteFrameRequest(cache, 'url', async () => { throw Error('断网'); })).toBeNull();
+    expect(await remoteFrameRequest(cache, 'url', async () => '恢复')).toBe('恢复');
 });

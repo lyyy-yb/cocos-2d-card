@@ -13,7 +13,35 @@ async function verify() {
     const manifest = fs.readFileSync(path.join(build, 'sgcity', version, 'SHA256SUMS'), 'utf8');
     const hash = data => createHash('sha256').update(data).digest('hex');
     assert.equal(hash(manifest).slice(0, 16), version);
+    // 同时核对本次 Creator 构建，避免拿旧派生包的全绿结果验收新代码和新图。
+    const source = path.join(build, 'wechatgame');
+    const remote = path.join(build, 'wechatgame-remote');
     const rows = manifest.trim().split('\n');
+    const removed = new Set();
+    for (const line of rows) {
+        const [expected, key] = line.split('  ');
+        assert(/^subpackages\/[\w-]+\/native\/[\w./@-]+\.(png|jpe?g|webp)$/i.test(key) && !key.includes('..'));
+        assert.equal(hash(fs.readFileSync(path.join(source, key))), expected, '分包图片已变化，请重新拆包 ' + key);
+        assert(!fs.existsSync(path.join(remote, key)), '派生包仍含远程图片 ' + key);
+        removed.add(key);
+    }
+    for (const file of fs.readdirSync(source, { recursive: true, withFileTypes: true })) {
+        if (!file.isFile()) continue;
+        const local = path.join(file.parentPath, file.name);
+        const key = path.relative(source, local).split(path.sep).join('/');
+        if (removed.has(key)) continue;
+        if (key === 'game.js') {
+            const marker = "require('./engine-adapter');";
+            const { installImages } = require('./pack-remote-images.cjs');
+            const expected = fs.readFileSync(local, 'utf8').replace(marker, () =>
+                marker + '\n        /* sgcity remote images */ (' + installImages.toString() + ")(cc, '" + base + "');");
+            assert(entry === expected, '启动脚本与当前构建不一致，请重新拆包');
+        } else {
+            assert.equal(hash(fs.readFileSync(path.join(remote, key))), hash(fs.readFileSync(local)),
+                '派生包与本次构建不一致 ' + key);
+        }
+    }
+    console.log('完整包、派生包及图片清单一致');
     let size = 0;
     async function worker() {
         while (rows.length) {

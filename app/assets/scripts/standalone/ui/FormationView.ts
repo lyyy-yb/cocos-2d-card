@@ -2,7 +2,6 @@ import { Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { label, labelLeft, outline, rect, roundRect } from '../../ui/Ui';
 import { classNameOf, confirmOverlay, heroPower, textField } from './components';
-import { GUIDE_BANNER_HEIGHT } from './guide';
 import { assetRepo } from '../../core/AssetRepo';
 import type { HeroState, SquadPreset } from '../domain';
 import { Ink, inkButton, inkFigure, inkPanel, inkTab } from './inkstyle';
@@ -16,13 +15,14 @@ import { Ink, inkButton, inkFigure, inkPanel, inkTab } from './inkstyle';
  *
  * <p>换人链路保持不变：满队时先点要被换下的队员（写入 swapUid），再从候选里挑
  * 替补点「替换」，确认框显示「关羽 → 张飞」与两侧职业人数，确认后写回原槽位。
- * 候选改为两列紧凑网格，按可用空间动态显示行数，避免长列表把底部按钮顶出安全区。
+ * 候选改为两列紧凑网格，每页八人，短屏沿用页面滚动。
  */
 export class FormationView extends SgPage {
     /** 当前查看的方案（未应用时可切到别套查看，不改 activeSquadId）。 */
     private squadId = '';
     /** 当前选中的队员 uid。 */
     private pickedUid = '';
+    private candidatePage = 0;
     /** 候选筛选：'all' / 'front' / 'back'。 */
     private filterSlot: 'all' | 'front' | 'back' = 'all';
     /** 满队换人时，被换下的队员 uid。 */
@@ -58,31 +58,10 @@ export class FormationView extends SgPage {
         this.renderSlotGrid(content, squad, y);
         y -= 287;
         y = this.renderSelected(content, squad, y);
-        y = this.renderFilterRow(content, y);
-
-        // 底部锚点：确认按钮在引导条上方；候选夹在筛选行与管理行之间，行数自适应。
-        const applyY = this.bottomAnchorY();
-        const manageY = applyY + 72;
-        // 候选在管理行上方：管理行高 48（上沿 manageY+24），候选卡高 60（半高 30），
-        // 再留 12 呼吸 → 候选行中心最低只能到 manageY+66。方向写反会把候选压到按钮下。
-        this.renderCandidates(content, squad, y, manageY + 66);
+        // 让页内滚动容器量取真实高度，短屏和引导条都不能裁掉候选。
+        const manageY = this.renderCandidates(content, squad, y);
         this.renderManagement(content, squad, manageY);
-        this.renderActions(content, squad, applyY);
-    }
-
-    /** 底部「确认编队」按钮中心在内容帧里的 y（有引导时抬到引导条上方）。 */
-    private bottomAnchorY(): number {
-        // 内容帧半高 567，按钮高 56：无引导时下沿留在帧底上方 46。
-        let bottomEdge = -567 + 46;
-        const layout = this.pageLayout;
-        const hasGuide = !!this.params.session.getGuideStep(this.routeName);
-        if (layout && hasGuide) {
-            // 与酒馆页同款公式：引导条上沿（root）换算到内容帧坐标。
-            const guideTopRoot = layout.regionTop - layout.regionHeight + GUIDE_BANNER_HEIGHT;
-            const guideTop = guideTopRoot - this.contentOriginY;
-            bottomEdge = Math.max(bottomEdge, guideTop + 34);
-        }
-        return bottomEdge + 28;
+        this.renderActions(content, squad, manageY - 72);
     }
 
     // ---------------------------------------------------------------- 方案页签
@@ -100,6 +79,7 @@ export class FormationView extends SgPage {
                 this.pickedUid = '';
                 this.swapUid = '';
                 this.filterSlot = 'all';
+                this.candidatePage = 0;
                 this.render();
             }, 20);
             x += 220;
@@ -171,6 +151,7 @@ export class FormationView extends SgPage {
             label(card, '＋', 52, Ink.goldDim, 0, 20);
             label(card, '空位', 20, Ink.dim, 0, -42);
             card.on(Node.EventType.TOUCH_END, () => {
+                this.candidatePage = 0;
                 this.filterSlot = index < 3 ? 'front' : 'back';
                 this.pickedUid = '';
                 this.swapUid = '';
@@ -214,7 +195,7 @@ export class FormationView extends SgPage {
     private renderSelected(parent: Node, squad: SquadPreset, y: number): number {
         const picked = this.pickedUid ? squad.slots.includes(this.pickedUid) : false;
         if (!picked || !this.pickedUid) {
-            label(parent, '点卡片选队员；满队先点要换下的人再点「替换」；候选多时用前排/后排筛选。',
+            label(parent, '点卡片选队员；满队先点要换下的人再点「替换」；候选可翻页。',
                 19, Ink.dim, 0, y);
             return y - 60;
         }
@@ -234,7 +215,7 @@ export class FormationView extends SgPage {
         });
         const auto = squad.autoMode[hero.uid] !== false;
         inkButton(parent, auto ? '自动' : '手动', 124, 46, -76, by, () => {
-            const r = this.params.session.setHeroAutoMode(hero.uid, !auto);
+            const r = this.params.session.setHeroAutoMode(hero.uid, !auto, squad.id);
             this.failToast(r, '设置自动模式');
             if (r.ok) this.render();
         });
@@ -262,74 +243,58 @@ export class FormationView extends SgPage {
 
     // ---------------------------------------------------------------- 候选筛选
 
-    /** 三页签：全部 / 前排 / 后排（按职业默认站位筛候选）。 */
-    private renderFilterRow(parent: Node, y: number): number {
-        const tabs: Array<[string, string]> = [['all', '全部'], ['front', '前排'], ['back', '后排']];
-        const tabW = 180;
-        const gap = 12;
-        const total = tabs.length * tabW + (tabs.length - 1) * gap;
-        let x = -total / 2 + tabW / 2;
-        for (const [id, text] of tabs) {
-            const active = this.filterSlot === id;
-            inkTab(parent, text, active, tabW, 44, x, y, () => {
-                this.filterSlot = id as 'all' | 'front' | 'back';
+    private renderCandidates(parent: Node, squad: SquadPreset, y: number): number {
+        const { session, config } = this.params;
+        const onField = new Set(squad.slots.filter((uid): uid is string => !!uid));
+        const full = onField.size >= config.balance.maxFormation;
+        const candidates = Object.values(session.state.heroes)
+            .filter(hero => {
+                if (onField.has(hero.uid)) return false;
+                if (this.filterSlot === 'all') return true;
+                const row = config.heroes.find(h => h.id === hero.heroId);
+                return config.classes.find(c => c.id === row?.classId)?.defaultSlot === this.filterSlot;
+            })
+            .map(hero => ({ hero, power: heroPower(config, hero) }))
+            .sort((a, b) => Number(!!a.hero.injured) - Number(!!b.hero.injured) || b.power - a.power);
+        const size = 8;
+        const pages = Math.max(1, Math.ceil(candidates.length / size));
+        this.candidatePage = Math.min(this.candidatePage, pages - 1);
+        const tabs = [['all', '全部'], ['front', '前排'], ['back', '后排']] as const;
+        tabs.forEach(([key, title], i) => {
+            inkTab(parent, title, this.filterSlot === key, 104, 46, -288 + i * 114, y, () => {
+                this.filterSlot = key;
+                this.candidatePage = 0;
                 this.render();
             }, 20);
-            x += tabW + gap;
-        }
-        // 页签高 44（下沿 y-22），候选卡高 60（上沿 = 返回值 + 30）：
-        // 返回 y-60 让两者留出 8 单位呼吸，不再贴边。
-        return y - 60;
-    }
-
-    // ---------------------------------------------------------------- 候选列表
-
-    /**
-     * 两列候选网格：头像 + 姓名·兵种 + 战力 + 状态按钮；按可用空间裁行数，
-     * 多出来的在末行提示用筛选查看。满队时「替换」沿用换人链路。
-     */
-    private renderCandidates(parent: Node, squad: SquadPreset, topY: number, bottomLimit: number): void {
-        const state = this.params.session.state;
-        const max = this.params.config.balance.maxFormation;
-        const onField = squad.slots.filter((uid): uid is string => !!uid);
-        const full = onField.length >= max;
-        const candidates = Object.values(state.heroes)
-            .filter((hero) => {
-                if (this.filterSlot === 'all') return true;
-                const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-                return this.params.config.classes.find((c) => c.id === row?.classId)?.defaultSlot === this.filterSlot;
-            })
-            .sort((a, b) => heroPower(this.params.config, b) - heroPower(this.params.config, a));
-
-        if (candidates.length === 0) {
-            label(parent, '没有符合筛选的候选武将。', 20, Ink.dim, 0, topY);
-            return;
-        }
-        const rowStep = 72;
-        // 行数可以为 0：选中队员时纵向预算不够，就不画候选行
-        // （画了就会被底部的管理行压住，反而点不到）。
-        const maxRows = Math.max(0, Math.floor((topY - bottomLimit) / rowStep) + 1);
-        if (maxRows === 0) {
-            return;
-        }
-        const shown = candidates.slice(0, maxRows * 2);
-        const colX = [-172, 172];
-        shown.forEach((hero, i) => {
-            const col = i % 2;
-            const row = Math.floor(i / 2);
-            const cx = colX[col];
-            const cy = topY - row * rowStep;
-            this.renderCandidateCard(parent, squad, hero, cx, cy, full, onField);
         });
-        // 候选按空间裁剪；「更多候选」的用法已写在候选区上方的常驻说明行里，
-        // 这里不再画动态提示，避免不同屏高下提示行与管理行抢位置。
+        if (pages > 1) {
+            for (const delta of [-1, 1]) {
+                inkButton(parent, delta < 0 ? '上一页' : '下一页', 104, 46, 176 + delta * 114, y, () => {
+                    this.candidatePage = (this.candidatePage + delta + pages) % pages;
+                    this.render();
+                }, 'normal', 19);
+            }
+            label(parent, (this.candidatePage + 1) + ' / ' + pages, 20, Ink.paper, 176, y);
+        } else {
+            label(parent, '可选 ' + candidates.length + ' 人', 20, Ink.dim, 224, y);
+        }
+        const start = this.candidatePage * size;
+        const top = y - 64;
+        if (!candidates.length) {
+            label(parent, this.filterSlot === 'all' ? '暂无候选，可去酒馆招募武将' : '该排暂无候选，试试「全部」',
+                20, Ink.dim, 0, top);
+        }
+        candidates.slice(start, start + size).forEach(({ hero }, i) => {
+            this.renderCandidateCard(parent, squad, hero, i % 2 ? 172 : -172, top - Math.floor(i / 2) * 74, full);
+        });
+        // 末页保持同样行高，翻页时按钮位置稳定。
+        return top - (Math.max(1, Math.ceil(Math.min(size, candidates.length) / 2)) - 1) * 74 - 76;
     }
 
     /** 单张候选卡。 */
     private renderCandidateCard(parent: Node, squad: SquadPreset, hero: HeroState,
-        cx: number, cy: number, full: boolean, onField: string[]): void {
+        cx: number, cy: number, full: boolean): void {
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-        const already = onField.includes(hero.uid);
         const injured = (hero.injured ?? 0) > 0;
         const strip = inkPanel(parent, 330, 64, cx, cy, 'candidate');
         this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
@@ -337,9 +302,7 @@ export class FormationView extends SgPage {
             146, 18, Ink.paper, -96, 16);
         labelLeft(strip, '战力 ' + heroPower(this.params.config, hero),
             146, 17, Ink.gold, -96, -14);
-        if (already) {
-            label(strip, '在阵', 19, Ink.dim, 112, 0);
-        } else if (injured) {
+        if (injured) {
             label(strip, '重伤', 19, new Color(192, 57, 43, 255), 112, 0);
         } else if (!full) {
             inkButton(strip, '上阵', 104, 44, 112, 0, () => {
@@ -548,9 +511,10 @@ export class FormationView extends SgPage {
         const row = this.params.config.heroes.find((h) => h.id === heroId);
         if (!row) return;
         const seal = label(node, row.name.slice(0, 1), 24, Ink.goldDim, x, y);
-        void assetRepo.roleDetailPortraitFrame(row.artId, heroId).then((frame) => {
+        assetRepo.roleDetailPortraitFrame(row.artId, heroId, frame => {
             if (!frame || !node.isValid) return;
             seal.node.active = false;
+            node.getChildByName('hero-figure')?.destroy();
             inkFigure(node, frame, boxW, boxH, x, y, 'hero-figure');
         });
     }

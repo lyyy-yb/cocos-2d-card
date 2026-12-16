@@ -189,13 +189,14 @@ export class HeroDetailView extends SgPage {
         outline(art, 380, height, Palette.goldDim, 2);
         const fallback = label(art, hero.name[0], 72, Palette.gold);
         const reduced = session.state.settings.reduceMotion;
-        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id).then(frame => {
+        assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, frame => {
             if (!art.isValid || !frame) return;
             const { width: w, height: h } = frame.originalSize;
             const scale = Math.min(380 / w, height / h);
-            attachSprite(art, frame, w * scale, h * scale, 'hero-card-art');
+            art.getChildByName('hero-card-art')?.destroy();
+            const picture = attachSprite(art, frame, w * scale, h * scale, 'hero-card-art');
             fallback.node.active = false;
-            portraitLight(art, w * scale, h * scale, reduced);
+            portraitLight(picture, w * scale, h * scale, reduced);
         });
         const x = 195;
         const y = tall ? 60 : 0;

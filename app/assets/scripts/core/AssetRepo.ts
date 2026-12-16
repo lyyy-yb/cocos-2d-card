@@ -27,7 +27,7 @@ import {
     roleStandPlan,
 } from './RoleAssetPlan';
 import type { RoleSlotPlan } from './RoleAssetPlan';
-import { parseRemotePortraits, remoteFrameRequest, remoteFrameWithFallback, remotePortraitUrl } from './RemotePortraits';
+import { parseRemotePortraits, presentPortrait, remoteFrameRequest, remotePortraitUrl } from './RemotePortraits';
 import type { RemotePortraitManifest } from './RemotePortraits';
 
 /**
@@ -151,20 +151,19 @@ export class AssetRepo {
         return this.loadPlan('role', roleRecruitPortraitPlan(artId, heroId));
     }
 
-    /**
-     * 详情肖像：远程高清优先，取不到落回包内基础画像。
-     *
-     * <p>为什么这样排：高清大图 512×768 全进包会顶破 20MB 整包预算，
-     * 所以大图放服务器（清单见 core/RemotePortraits.ts），包里只留基础画像。
-     * 离线、域名没进白名单、404 都算取不到——落回基础画像，不白屏。
-     */
+    /** 先显示可用的本人画像，高清就绪后升级。回调由页面检查节点及翻页状态。 */
     roleDetailPortraitFrame(
         artId: string | number,
         heroId: string,
-        onRemote?: (frame: SpriteFrame) => void,
-    ): Promise<SpriteFrame | null> {
-        return this.loadRemotePortrait(heroId, onRemote)
-            .then(frame => frame ?? this.loadPlan('role', roleDetailPortraitPlan(artId, heroId)));
+        present: (frame: SpriteFrame | null) => void,
+    ): void {
+        const local = this.loadPlan('role', roleDetailPortraitPlan(artId, heroId));
+        const hd = this.loadRemoteManifest().then(manifest => {
+            const url = remotePortraitUrl(manifest, heroId);
+            if (!url) return null;
+            return remoteFrameRequest(this.remoteFrames, url, () => this.fetchRemoteFrame(url));
+        });
+        presentPortrait(local, hd, present);
     }
 
     /** 读远程高清清单。清单不在包里或坏了就当没有高清，只用包内画像。 */
@@ -190,35 +189,6 @@ export class AssetRepo {
     }
 
     /**
-     * 取远程高清立绘；取不到返回 null，调用方落回包内基础画像。
-     *
-     * <p>onRemote：服务器慢、或首帧在兜底窗口里没回来时，画面先落回包内方图；
-     * 迟到的远程高清到了会再回调一次，调用方可以据此把方图换成高清。
-     */
-    private loadRemotePortrait(heroId: string, onRemote?: (frame: SpriteFrame) => void): Promise<SpriteFrame | null> {
-        return this.loadRemoteManifest().then(manifest => {
-            const url = remotePortraitUrl(manifest, heroId);
-            if (!url) return null;
-            const request = remoteFrameRequest<SpriteFrame>(
-                this.remoteFrames,
-                url,
-                () => this.fetchRemoteFrame(url),
-            );
-            if (onRemote) void request.then((frame) => { if (frame) onRemote(frame); });
-            // 超时兜底：服务器不回就当没有高清，不能让详情页一直等下去。
-            // 但超时只对本次调用生效，不写进长期缓存（口径见 RemotePortraits）。
-            return remoteFrameWithFallback<SpriteFrame>(
-                this.remoteFrames,
-                url,
-                () => this.fetchRemoteFrame(url),
-                15000,
-                (fn, ms) => setTimeout(fn, ms),
-                (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-            );
-        });
-    }
-
-    /**
      * 拉一张远程立绘。
      *
      * <p>引擎 3.8 的 `assetManager.loadRemote` 只有回调式（返回 void），
@@ -234,9 +204,12 @@ export class AssetRepo {
         return new Promise<SpriteFrame | null>((resolve) => {
             const dot = url.lastIndexOf('.');
             const ext = dot >= 0 ? url.slice(dot).toLowerCase() : '.jpg';
-            console.log('[AssetRepo] 远程高清开始取图', url, ext);
+            // 微信弱网可能没有回调，释放这次请求后再次进页可重新取图。
+            let expired = false;
+            const timeout = setTimeout(() => { expired = true; resolve(null); }, 30000);
             assetManager.loadRemote<ImageAsset>(url, { ext }, (err, image) => {
-                console.log('[AssetRepo] 远程高清回调', url, err ? ('失败 ' + err.message) : ('成功 ' + image?.width + 'x' + image?.height));
+                if (expired) return;
+                clearTimeout(timeout);
                 if (err || !image) {
                     console.warn('[AssetRepo] 远程高清立绘取不到，落回包内', url, err?.message ?? '');
                     resolve(null);
@@ -256,7 +229,10 @@ export class AssetRepo {
         const key = `role:exact:${path}`;
         let pending = this.frames.get(key);
         if (!pending) {
-            pending = this.loadFrame('role', path).catch(() => null);
+            pending = this.loadFrame('role', path).catch(() => {
+                this.frames.delete(key);
+                return null;
+            });
             this.frames.set(key, pending);
         }
         return pending;

@@ -39,7 +39,7 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
         const attach = (frame: SpriteFrame | null): void => {
             // 认「画面上是不是这一幅」，不认「第几次翻页」：服务器慢时图会迟到，
             // 只认翻页次数会让这一幅永远停在展卷中。
-            if (shownHeroId !== hero.id || !stage.isValid || !loading.isValid) return;
+            if (shownHeroId !== hero.id || !stage.isValid || !loading.isValid || loading.node.parent !== stage) return;
             if (!frame) { loading.string = '暂时无法显示画像'; return; }
             if (attachedFrame === frame) return;
             loading.node.active = false;
@@ -49,12 +49,12 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
             attachedFrame = frame;
             const size = frame.originalSize;
             const scale = Math.min(width / size.width, height / size.height);
-            attachSprite(stage, frame, size.width * scale, size.height * scale, 'gallery-art');
-            portraitLight(stage, size.width * scale, size.height * scale, reduceMotion);
+            const art = attachSprite(stage, frame, size.width * scale, size.height * scale, 'gallery-art');
+            portraitLight(art, size.width * scale, size.height * scale, reduceMotion);
         };
         // 迟到的远程高清到了就换上去：服务器慢、或首帧超过兜底窗口落回方图时，
         // 不该让这一幅在方图上停一整个会话。
-        void assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, attach).then(attach);
+        assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, attach);
     };
     button(mask, '上一幅', 174, 60, -201, controls, () => draw(-1), Palette.panelLight, 23);
     // 收起画卷：销毁遮罩后 stage.isValid 为 false，迟到的回调不会再挂图。

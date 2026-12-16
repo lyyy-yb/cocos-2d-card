@@ -686,7 +686,7 @@ export interface GameSession {
     /** CA-03：战术保存范围。preset = 写当前编队方案；battle-only = 只影响本场，需有进行中的战斗。 */
     setSquadTactics(squadId: string, heroUid: string, rules: TacticsRules, scope: 'preset' | 'battle-only'): Result<TacticsRules>;
     getHeroDetail(heroUid: string): HeroDetailView | null;
-    setHeroAutoMode(heroUid: string, auto: boolean): Result<boolean>;
+    setHeroAutoMode(heroUid: string, auto: boolean, squadId?: string): Result<boolean>;
     equipItem(heroUid: string, itemUid: string): Result<HeroState>;
     /** 换装差值读模型（契约 session §11）：双方四维差值、被顶装备、奇物技能变化。 */
     previewEquipDelta(itemUid: string, heroUid: string): EquipDeltaPreview | null;

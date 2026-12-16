@@ -1132,12 +1132,12 @@ export function createSession(deps: SessionDeps): GameSession {
             };
         },
 
-        setHeroAutoMode(heroUid, auto) {
+        setHeroAutoMode(heroUid, auto, squadId = current.activeSquadId) {
             if (!current.heroes[heroUid]) return fail('UNKNOWN_ID', '武将不存在');
             if (typeof auto !== 'boolean') return fail('INVALID_ARGUMENT', '自动标记非法');
             const next = clone<GameState>(current);
-            const squad = next.squads.find((s) => s.id === next.activeSquadId);
-            if (!squad) return fail('UNKNOWN_ID', '活动编队不存在');
+            const squad = next.squads.find((s) => s.id === squadId);
+            if (!squad) return fail('UNKNOWN_ID', '编队不存在');
             squad.autoMode[heroUid] = auto;
             next.heroes[heroUid].tactics = next.heroes[heroUid].tactics ?? {};
             return committed(next, auto);

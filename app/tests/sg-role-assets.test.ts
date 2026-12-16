@@ -240,6 +240,8 @@ describe('F06 · 武将素材映射清点', () => {
     it('画卷和武将详情指向同一张竖图，战斗和编队使用独立方图', () => {
         const gallery = buildRows().filter(row => GALLERY_ART_IDS.includes(String(row.hero.artId)));
         expect(gallery.length).toBe(GALLERY_ART_IDS.length);
+        expect(gallery.filter(row => !row.detail?.file?.endsWith('/detail.jpg')).map(row => row.hero.id).sort())
+            .toEqual(Object.keys(remoteEntries).sort());
         expect(new Set(gallery.map(row => row.detail?.file)).size).toBe(gallery.length);
         for (const row of gallery) {
             if (row.detail?.file?.endsWith('/detail.jpg')) {

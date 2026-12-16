@@ -24,7 +24,7 @@ export const RECRUIT_PORTRAIT_ART_IDS: readonly string[] = [
 ];
 
 // 画卷顺序独立于招募和发现状态。小图仍走头像，只有查看大图时才加载竖版。
-export const GALLERY_ART_IDS: readonly string[] = [
+const LOCAL_DETAIL_IDS: readonly string[] = [
     '107', '10017', '80016', '10003', '10019', '10001', '10008',
     '10009', '10010', '10012', '104', '10002', '10022', '10004',
     '10011', '10006', '10015', '10014', '10005', '10016', '10027',
@@ -32,6 +32,10 @@ export const GALLERY_ART_IDS: readonly string[] = [
     // 附录 A 图 01（封神档第一批八人）：黄月英、孙坚、步练师、于吉、
     // 文鸯、邓艾、钟会、王元姬。进画卷即用本地 H3 出的大图。
     '10013', '10018', '10023', '10029', '10030', '10032', '10033', '10034',
+];
+
+export const GALLERY_ART_IDS: readonly string[] = [
+    ...LOCAL_DETAIL_IDS,
     // 附录 A 图 02 + 图 03 + 图 04 前四（20 人）：陈到、魏延、庞统、姜维、法正、曹仁、许褚、庞德、
     // 张郃、夏侯渊、贾诩、黄盖、周泰、太史慈、鲁肃、吕蒙、凌统、高顺、董卓、颜良。
     // 高清立绘在服务器上（清单见 core/RemotePortraits.ts），离线时落回包内 192×192 基础画像。
@@ -51,6 +55,9 @@ export const GALLERY_ART_IDS: readonly string[] = [
     // 附录 A 图 09（8 人）：张任、麴义、陈宫、李儒、田丰、沮授、张机、王基。
     // 张任/麴义/王基是武将（戴盔），陈宫/李儒/田丰/沮授是谋士（进贤冠），张机是方士（道冠）。
     '121', '123', '128', '129', '130', '131', '142', '157',
+    // 图 04–06 中已上线但从未进入画卷的 17 人，追加以保持原有翻页顺序。
+    '80015', '80017', '90001', '90002', '90003', '90004', '154', '164', '175',
+    '10091', '11', '10092', '21', '22', '24', '27', '29',
 ];
 
 function detailPath(artId: string | number, heroId: string): string {
@@ -117,7 +124,7 @@ function preferencePlan(
 /** 武将卡面优先竖版画卷，再退回原卡面或头像。 */
 export function roleCardPlan(m: AssetManifest | null, artId: string | number, assetKey?: string): RoleSlotPlan {
     const plan = preferencePlan(m, artId, ['card', 'icon'], assetKey);
-    if (assetKey && GALLERY_ART_IDS.includes(String(artId))) plan.candidates.unshift(detailPath(artId, assetKey));
+    if (assetKey && LOCAL_DETAIL_IDS.includes(String(artId))) plan.candidates.unshift(detailPath(artId, assetKey));
     return plan;
 }
 
@@ -139,9 +146,9 @@ export function roleRecruitPortraitPlan(artId: string | number, heroId: string):
 /** 武将详情肖像：先本人 detail，再退酒馆那一档。 */
 export function roleDetailPortraitPlan(artId: string | number, heroId: string): RoleSlotPlan {
     return {
-        candidates: GALLERY_ART_IDS.includes(String(artId))
+        candidates: LOCAL_DETAIL_IDS.includes(String(artId))
             ? [detailPath(artId, heroId), ...roleRecruitPortraitPlan(artId, heroId).candidates]
-            : [`${heroId}/portrait`, `${artId}/detail`],
+            : roleRecruitPortraitPlan(artId, heroId).candidates,
         fallback: null,
     };
 }

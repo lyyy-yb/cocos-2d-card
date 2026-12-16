@@ -110,9 +110,9 @@ export function remoteFrameRequest<T>(
 ): Promise<T | null> {
     let pending = cache.get(key);
     if (!pending) {
-        pending = fetchFrame().then((frame) => {
+        pending = fetchFrame().catch(() => null).then((frame) => {
             // 取图失败不留缓存：下次调用要能重新发起
-            if (!frame) cache.delete(key);
+            if (!frame && cache.get(key) === pending) cache.delete(key);
             return frame;
         });
         cache.set(key, pending);
@@ -157,3 +157,19 @@ export function remoteFrameWithFallback<T>(
     });
 }
 
+
+/** 本地与高清并行。高清先返回时，迟到的基础图不得覆盖它。 */
+export function presentPortrait<T>(
+    local: Promise<T | null>, hd: Promise<T | null>, present: (frame: T | null) => void,
+): void {
+    let upgraded = false;
+    void hd.then(frame => {
+        if (frame) {
+            upgraded = true;
+            present(frame);
+        }
+    });
+    void local.then(frame => {
+        if (!upgraded) present(frame);
+    });
+}
