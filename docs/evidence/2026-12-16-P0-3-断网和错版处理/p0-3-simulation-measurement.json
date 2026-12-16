@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "branch": "feature/sgcity-all",
+  "scope": "P0-3 断网和错版处理",
+  "mode": "临时副本离线模拟：不改 build/wechatgame 与 build/wechatgame-remote 正式产物，不改图片版本号，不上传、不发布；公网校验只读",
+  "versions": {
+    "subpackage": "89b136bfca09fee4",
+    "portraits": "6aeff5536801afa8",
+    "previousSubpackage": "4f3b06d06dfa609e"
+  },
+  "cases": {
+    "缺图": {
+      "key": "subpackages/config/native/66/66726be8-50c3-4c37-a1d3-9887f148351f.png",
+      "passed": false,
+      "message": "缺图 subpackages/config/native/66/66726be8-50c3-4c37-a1d3-9887f148351f.png：HTTP 404 https://yebinceshi.top/sgcity/89b136bfca09fee4/subpackages/config/native/66/66726be8-50c3-4c37-a1d3-9887f148351f.png"
+    },
+    "单图哈希错误": {
+      "key": "subpackages/config/native/68/6896706d-f77c-490f-a734-d1c4c37f1c78.png",
+      "passed": false,
+      "message": "哈希不一致 subpackages/config/native/68/6896706d-f77c-490f-a734-d1c4c37f1c78.png（actual d03a896b... 与 expected 49b5867a... 不符）"
+    },
+    "旧派生包混用新完整包": {
+      "version": "4f3b06d06dfa609e",
+      "passed": false,
+      "message": "分包图片已变化，请重新拆包 subpackages/role/native/04/04dcacbb-3606-4215-b4e3-4358d178832e.jpg（actual d73a6cf1... 与 expected 27462ca1... 不符）"
+    },
+    "旧包回退": {
+      "passed": true,
+      "preservedVersions": ["4f3b06d06dfa609e", "89b136bfca09fee4"],
+      "payloadCounts": { "4f3b06d06dfa609e": 452, "89b136bfca09fee4": 464 }
+    }
+  }
+}

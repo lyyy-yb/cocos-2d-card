@@ -1,0 +1,89 @@
+{
+  "game": "三国模拟城池",
+  "generatedAt": "2026-12-16T03:44:05.092Z",
+  "buildDir": "app/build",
+  "checks": [
+    "size",
+    "release",
+    "verify:remote",
+    "verify:remote-portraits",
+    "payload-versions"
+  ],
+  "subpackage": {
+    "version": "89b136bfca09fee4",
+    "verifiedImageCount": 464,
+    "verifiedBytes": 14306386,
+    "preservedPayloadVersions": [
+      "4f3b06d06dfa609e",
+      "89b136bfca09fee4"
+    ],
+    "payloads": [
+      {
+        "version": "4f3b06d06dfa609e",
+        "count": 452
+      },
+      {
+        "version": "89b136bfca09fee4",
+        "count": 464
+      }
+    ]
+  },
+  "portraits": {
+    "version": "6aeff5536801afa8",
+    "count": 65,
+    "bytes": 4182694
+  },
+  "size": {
+    "layout": "subpackages",
+    "mainBytes": 2266799,
+    "launchBytes": 3019726,
+    "totalBytes": 20691507,
+    "packages": {
+      "audio": {
+        "bytes": 772575,
+        "files": 25
+      },
+      "common": {
+        "bytes": 1140,
+        "files": 3
+      },
+      "config": {
+        "bytes": 2684004,
+        "files": 34
+      },
+      "internal": {
+        "bytes": 167644,
+        "files": 16
+      },
+      "main": {
+        "bytes": 585283,
+        "files": 5
+      },
+      "preload": {
+        "bytes": 1144,
+        "files": 3
+      },
+      "role": {
+        "bytes": 8355653,
+        "files": 744
+      },
+      "skill": {
+        "bytes": 4319,
+        "files": 8
+      },
+      "spine-demo": {
+        "bytes": 1566952,
+        "files": 63
+      },
+      "stage": {
+        "bytes": 1136,
+        "files": 3
+      },
+      "ui": {
+        "bytes": 4284858,
+        "files": 121
+      }
+    }
+  },
+  "ok": true
+}
