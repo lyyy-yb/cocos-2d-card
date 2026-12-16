@@ -63,3 +63,6 @@ __pycache__/
 
 # 仓库内的任务工作树（git worktree add .worktrees/<名字>）
 .worktrees/
+
+# 部署暂存目录：shared-config 的运行时拷贝，不入仓库
+_deploy/
