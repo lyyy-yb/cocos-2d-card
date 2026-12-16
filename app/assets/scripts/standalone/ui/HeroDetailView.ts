@@ -8,7 +8,9 @@ import { BlockInputEvents, Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
-import { wrapText } from './layout';
+import { inkSectionTitle, inkTab, Ink } from './inkstyle';
+import { inkSkillCard } from './inkcomponents';
+import { inkNextTitleY, inkSectionContentY, wrapText } from './layout';
 import { campName, classNameOf } from './components';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import type { HeroDetailPageParams, HeroDetailRosterContext } from '../contract/routes';
@@ -22,7 +24,6 @@ import {
     equipmentQualityName,
     heroCardModel,
     setRow,
-    skillCard,
     slotName,
     SLOT_NAMES,
 } from './components';
@@ -140,7 +141,7 @@ export class HeroDetailView extends SgPage {
     protected renderContent(): void {
         const { config, session } = this.params;
         const detail = session.getHeroDetail(this.heroUid);
-        const content = this.beginRender(detail?.name ?? '武将详情', 'bg-formation-tent', 90);
+        const content = this.beginInkRender(detail?.name ?? '武将详情', 'bg-war-room', this.rosterContext && this.rosterContext.uids.length > 1 ? 156 : 90);
         this.setTitle(detail?.name ?? '武将详情');
         const hero = config.heroes.find(h => h.id === detail?.heroId);
         if (!detail || !hero) {
@@ -148,12 +149,12 @@ export class HeroDetailView extends SgPage {
             return;
         }
         this.tabBar?.destroy();
-        this.tabBar = rect(this.root, 720, 84, Palette.ink, 0, this.pageLayout!.regionTop - 45, 'hero-tabs');
+        this.tabBar = rect(this.root, 720, 84, Ink.deep, 0, this.pageLayout!.regionTop - 45, 'hero-tabs');
         this.rosterNav?.destroy();
         this.rosterNav = null;
         const ctx = this.rosterContext;
         if (ctx && ctx.uids.length > 1) {
-            this.rosterNav = rect(this.root, 720, 64, Palette.ink, 0,
+            this.rosterNav = rect(this.root, 720, 64, Ink.deep, 0,
                 this.pageLayout!.regionTop - 118, 'hero-roster-nav');
             const prev = button(this.rosterNav, '上一位', 150, 52, -255, 0,
                 () => this.showNeighbour(-1), Palette.panelLight, 21);
@@ -165,13 +166,12 @@ export class HeroDetailView extends SgPage {
         }
         tabs.forEach((name, i) => {
             const selected = this.tab === name;
-            const btn = button(this.tabBar!, name, 220, 62, (i - 1) * 234, 0, () => {
+            inkTab(this.tabBar!, name, selected, 220, 62, (i - 1) * 234, 0, () => {
                 if (this.tab === name) return;
                 this.tab = name;
                 this.scrollToTop();
                 this.render();
-            }, selected ? Palette.accent : Palette.panelLight, 25);
-            this.skinNode(btn, selected ? 'btn-primary' : 'btn-normal');
+            }, 25);
         });
         if (this.tab === '立绘·列传') this.drawPortrait(content, hero, detail);
         else if (this.tab === '装备') this.drawEquipment(content, detail);
@@ -227,55 +227,55 @@ export class HeroDetailView extends SgPage {
         y -= 40;
 
         // 属性：完整四项战斗读数。
-        labelLeft(content, '基础属性（含装备与进阶）', 420, 26, Palette.gold, -320, y);
-        y -= 54;
+        inkSectionTitle(content, '基础属性（含装备与进阶）', -320, y);
+        y = inkSectionContentY(y, 76);
         this.statStrip(content, [detail.stats.hp, detail.stats.atk, detail.stats.def, detail.stats.spd].map(String), y);
-        y -= 110;
+        y = inkNextTitleY(y - 38);
 
         // 成长与资质：固定成长系数来自配置；不显示伪造星级。
-        labelLeft(content, '成长倾向', 420, 26, Palette.gold, -320, y);
-        y -= 50;
+        inkSectionTitle(content, '成长倾向', -320, y);
+        y = inkSectionContentY(y, 76);
         this.statStrip(content, [heroRow.growth.hp, heroRow.growth.atk, heroRow.growth.def, heroRow.growth.spd]
             .map((value) => `+${value}`), y);
-        y -= 100;
+        y = inkNextTitleY(y - 38);
 
         const professionBtn = button(content, '转职', 158, 50, 243, y,
             () => this.params.nav.openProfession({ heroUid: this.heroUid }), Palette.accent, 22);
         this.skinNode(professionBtn, 'btn-primary');
         // 职业树：30/60/90 双分支，未达级也可预览，不要求查外部攻略。
-        labelLeft(content, '职业与转职（30 / 60 / 90 级）', 420, 26, Palette.gold, -320, y);
-        y -= 84;
+        inkSectionTitle(content, '职业与转职（30 / 60 / 90 级）', -320, y);
+        y = inkSectionContentY(y, 96);
         rect(content, 690, 96, Palette.panel, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
         labelLeft(content, `${classNameOf(detail.professionId)} · ${rankText}`, 632, 24, Palette.text, -316, y + 20);
         labelLeft(content, '30 级选职业分支，60 / 90 级沿该分支进阶。',
             632, 20, Palette.dim, -316, y - 20);
-        y -= 130;
+        y = inkNextTitleY(y - 48);
 
         // 技能：一流及以上有个人专属技，三流/二流明确写出「无个人专属技」。
-        labelLeft(content, '技能', 420, 26, Palette.gold, -320, y);
-        y -= 50;
+        inkSectionTitle(content, '技能', -320, y);
+        y = inkSectionContentY(y, 76);
         const basicSkill = config.skills.find((s) => s.id === heroRow.basicSkillId);
-        skillCard(content, {
+        inkSkillCard(content, {
             id: basicSkill?.id ?? 'basic',
             name: `基础：${basicSkill?.name ?? '基础攻击'}`,
             manual: false,
             target: basicSkill?.target ?? 'currentTarget',
             energyCost: basicSkill?.energyCost ?? 0,
             cooldownTicks: basicSkill?.cooldownTicks ?? 0,
-        }, { y, skin: (n, name) => this.skinNode(n, name) });
-        y -= 82;
+        }, { y });
+        y -= 90;
         const manualSkill = config.skills.find((s) => s.id === heroRow.manualSkillId);
         const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : '无个人专属技（30 级获得首个职业主动技）';
         if (detail.aptitudeTier >= 3 && manualSkill) {
-            skillCard(content, {
+            inkSkillCard(content, {
                 id: manualSkill.id,
                 name: skillNote,
                 manual: manualSkill.manual,
                 target: manualSkill.target,
                 energyCost: manualSkill.energyCost,
                 cooldownTicks: manualSkill.cooldownTicks,
-            }, { y, skin: (n, name) => this.skinNode(n, name) });
+            }, { y });
         } else {
             rect(content, 690, 68, Palette.panel, 0, y);
             labelLeft(content, skillNote, 630, 23, Palette.dim, -320, y);
@@ -292,11 +292,11 @@ export class HeroDetailView extends SgPage {
             this.render();
         }, Palette.panelLight, 20);
         this.skinNode(autoBtn, 'btn-normal');
-        y -= 100;
+        y = inkNextTitleY(y - 35);
 
         // 编队占用：说明该武将在哪几套方案中，避免“切换后找不到人”。
-        labelLeft(content, '所在编队', 420, 26, Palette.gold, -320, y);
-        y -= 48;
+        inkSectionTitle(content, '所在编队', -320, y);
+        y = inkSectionContentY(y, 60);
         const usage = detail.squadUsage.map((u) => {
             const squad = this.params.session.state.squads.find((s) => s.id === u.squadId);
             return `${squad?.name ?? u.squadId}·${u.slotIndex < 3 ? '前' : '后'}${u.slotIndex % 3 + 1}`;

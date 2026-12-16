@@ -60,7 +60,7 @@ F04 口径（2026-12-07 拍板）= 首关教学战「不打断就过不了」：
 
 ## PR & commit conventions
 
-- 集成分支 `standalone-wechat-sgcity`（工作树 `E:\youxiworkspace\game-sg`）只由集成方提交
+- 集成分支 `feature/sgcity-all`（工作树 `E:\youxiworkspace\game-sg`）只由集成方提交
 - 任务分支只提交到本地：不推送、不合并、不改写历史；合入集成分支只由集成方做
 - 提交信息：中文 Conventional Commits（`feat:` / `fix:` / `docs:` / `chore:`），一个提交一件事
 - 草稿与中间产物放仓库外 `E:\youxiworkspace\_tmp\`，不进 git

@@ -1,5 +1,6 @@
 import { Node } from 'cc';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
+import { Ink, inkButton, inkPanel } from './inkstyle';
 import type { DomainConfig } from '../domain';
 import { resourceName, SkinFn } from './components';
 import { wrapText } from './layout';
@@ -78,16 +79,22 @@ export function buildingUpgradeModel(
 export function buildingUpgradeRow(
     parent: Node,
     model: BuildingUpgradeModel,
-    opts: { y: number; width?: number; skin?: SkinFn; onUpgrade: () => void },
+    opts: { y: number; width?: number; skin?: SkinFn; onUpgrade: () => void; ink?: boolean },
 ): void {
     const w = opts.width ?? 690;
-    const row = rect(parent, w, 96, Palette.panel, 0, opts.y, `building:${model.id}`);
-    opts.skin?.(row, 'panel-main');
-    labelLeft(parent, `${model.name} Lv ${model.level}`, 170, 24, Palette.gold, -w / 2 + 16, opts.y + 22);
+    // 暖墨页（酒馆）用暖墨版升级行；其余页仍是原来的冷色版。
+    const ink = opts.ink === true;
+    const row = ink
+        ? inkPanel(parent, w, 96, 0, opts.y, `building:${model.id}`)
+        : rect(parent, w, 96, Palette.panel, 0, opts.y, `building:${model.id}`);
+    if (!ink) {
+        opts.skin?.(row, 'panel-main');
+    }
+    labelLeft(parent, `${model.name} Lv ${model.level}`, 170, 24, ink ? Ink.gold : Palette.gold, -w / 2 + 16, opts.y + 22);
     // 效果摘要可能很长（产量 + 容量清单）：折两行画，别靠 SHRINK 压到 15 号字。
     const effectLines = wrapText(model.hasNext ? model.effect : '已满级', 32);
     effectLines.slice(0, 2).forEach((line, i) => {
-        labelLeft(parent, line, w - 60, 19, model.hasNext ? Palette.dim : Palette.heal,
+        labelLeft(parent, line, w - 60, 19, model.hasNext ? (ink ? Ink.dim : Palette.dim) : (ink ? Ink.jade : Palette.heal),
             -w / 2 + 16, opts.y - 8 - i * 26);
     });
     if (!model.hasNext) {
@@ -98,8 +105,12 @@ export function buildingUpgradeRow(
         .map(([k, v]) => `${resourceName(k)} ${v}`)
         .join('　');
     // 费用挪到标题那一行（名称与按钮之间的空档），给效果摘要腾出两行。
-    labelLeft(parent, costText ? `费用 · ${costText}` : '费用 · 免费', 310, 19, Palette.text,
+    labelLeft(parent, costText ? `费用 · ${costText}` : '费用 · 免费', 310, 19, ink ? Ink.paper : Palette.text,
         -w / 2 + 200, opts.y + 22);
+    if (ink) {
+        inkButton(parent, '升级', 130, 48, 250, opts.y, opts.onUpgrade, 'primary', 22);
+        return;
+    }
     const btn = button(parent, '升级', 130, 48, 250, opts.y, opts.onUpgrade, Palette.accent, 22);
     opts.skin?.(btn, 'btn-primary');
 }

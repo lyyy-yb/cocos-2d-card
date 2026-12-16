@@ -5,13 +5,15 @@ import {
     clampRosterPage, filterRosterHeroes, resetRosterUi, rosterCampOptions, rosterClassOptions,
     ROSTER_PAGE_SIZE, rosterUiState,
 } from './heroRoster';
+import { inkButton, inkSectionTitle } from './inkstyle';
+import { inkSectionContentY } from './layout';
 import { PAGE_TOP, SgPage } from './page';
 import { showPortraitGallery } from './portraitGallery';
 
 /** 只取本页头像，避免第一次进入就下载全部武将素材。 */
 export class HeroRosterView extends SgPage {
     protected renderContent(): void {
-        const content = this.beginRender('武将', 'bg-formation-tent');
+        const content = this.beginInkRender('武将', 'bg-hero-hall');
         const { session, config, nav } = this.params;
         const ui = rosterUiState(session);
         const filter = ui.filter;
@@ -27,9 +29,8 @@ export class HeroRosterView extends SgPage {
             ['武将画卷', () => showPortraitGallery(this.root, config, undefined, settings.reduceMotion)],
         ] as const;
         actions.forEach(([name, run], i) => {
-            const btn = button(content, name, 218, 68, (i - 1) * 235, PAGE_TOP + 31, run,
-                i ? Palette.panelLight : Palette.accent, 25);
-            this.skinNode(btn, i ? 'btn-normal' : 'btn-primary');
+            inkButton(content, name, 218, 68, (i - 1) * 235, PAGE_TOP + 31, run,
+                i ? 'normal' : 'primary', 25);
         });
 
         // 姓名先写草稿，点「查找」才应用：逐字重画会打断中文输入法。
@@ -89,7 +90,8 @@ export class HeroRosterView extends SgPage {
 
         const count = Math.max(1, Math.ceil(entries.length / ROSTER_PAGE_SIZE));
         const row = PAGE_TOP - 196;
-        labelLeft(content, '麾下武将  ·  ' + entries.length, 318, 26, Palette.gold, -340, row);
+        inkSectionTitle(content, '麾下武将  ·  ' + entries.length, -340, row);
+        const firstRowY = inkSectionContentY(row, 190);
         if (count > 1) {
             label(content, (page + 1) + ' / ' + count, 21, Palette.text, 145, row);
             for (const delta of [-1, 1]) {
@@ -108,7 +110,7 @@ export class HeroRosterView extends SgPage {
             if (!h) return;
             const hero = session.state.heroes[entry.uid];
             const model = heroCardModel(config, hero, { onField: entry.onField });
-            const cell = button(content, '', 336, 190, i % 2 ? 177 : -177, row - 154 - Math.floor(i / 2) * 208,
+            const cell = button(content, '', 336, 190, i % 2 ? 177 : -177, firstRowY - Math.floor(i / 2) * 208,
                 () => nav.openHeroDetail({
                     heroUid: entry.uid,
                     rosterContext: { uids, index: from + i },

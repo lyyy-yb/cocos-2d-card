@@ -60,3 +60,6 @@ lab/reports/history/
 # 正式产物在 app/assets/bundles 与 docs/evidence；仓库外草稿区见 E:\youxiworkspace\_tmp
 _tmp/
 __pycache__/
+
+# 仓库内的任务工作树（git worktree add .worktrees/<名字>）
+.worktrees/

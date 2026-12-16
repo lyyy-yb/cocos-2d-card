@@ -1,6 +1,6 @@
 # 模拟城池大冒险
 
-仓库内项目名为《三国模拟城池》。当前集成分支为 `standalone-wechat-sgcity`，工程在 `app/`，使用 Cocos Creator 3.8.8 和 TypeScript。微信单机版的业务与存档在本地运行。
+仓库内项目名为《三国模拟城池》。当前集成分支为 `feature/sgcity-all`，工程在 `app/`，使用 Cocos Creator 3.8.8 和 TypeScript。微信单机版的业务与存档在本地运行。
 
 ## 从这里开始
 

@@ -1,7 +1,7 @@
 # 《三国模拟城池》接缝契约（sgcity-seams）
 
 > 2026-12-06 对齐现行分支、检查命令和配置清单。文末保留各次接缝变更。
-> 适用分支 `standalone-wechat-sgcity` 及从它切出的全部任务分支  
+> 适用分支 `feature/sgcity-all` 及从它切出的全部任务分支
 > 产品结构见[可玩性基线](../../docs/三国模拟城池-可玩性重构计划-v2.md)，当前任务见[项目入口](../../README.md)。
 > 规则：**先改文档，评审通过，再改代码**。接缝的类型文件在 `app/assets/scripts/standalone/contract/`，由集成方维护，其他线只读。
 
@@ -32,12 +32,12 @@
 
 | 用途 | 分支 | 工作树 |
 |---|---|---|
-| 集成分支，只由集成方提交 | `standalone-wechat-sgcity` | `E:\youxiworkspace\game-sg` |
+| 集成分支，只由集成方提交 | `feature/sgcity-all` | `E:\youxiworkspace\game-sg` |
 
 早期任务分支仅供追溯。当前工作树用 `git worktree list` 确认。
 
 - 任务分支只提交到本地：不推送、不合并、不改写历史。合入集成分支只由集成方做。
-- 集成分支有新提交时，在自己的工作树里执行 `git merge standalone-wechat-sgcity`。
+- 集成分支有新提交时，在自己的工作树里执行 `git merge feature/sgcity-all`。
 
 ## 3. 提交前门禁
 
@@ -253,3 +253,9 @@ type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: st
 - 名册的筛选、姓名草稿、页码属于页面会话状态，放在 `standalone/ui/heroRoster.ts` 的按 `GameSession` 弱引用表里；切后台、进详情再返回要保留，重开会话自动失效。详情切人时同步页码，使返回名册后仍能看到当前武将。
 - 筛选维度为姓名、阵营、职业、资质、出战状态；姓名通过输入后点「查找」应用，避免逐字重画打断输入法。详情切人保留当前页签，并把装备试穿对象（选中槽位）清空，防止把上一人的试穿状态带到下一人。
 - 新增纯函数 `filterRosterHeroes(config, state, filter)` 与分页/选中同步函数，配单测覆盖空结果、重置、跨页与 180 人全量；UI 门禁仍由原脚本负责。
+
+### 2026-12-16 分支合并与武将取图
+
+- 主城沿用武将入口和出征军令，背景动效使用旗帜、炊烟、灯火、云雾四通道遮罩。编队通过 `openHeroRoster()` 返回武将名册。
+- 名册保留筛选、分页和画卷入口。名册格子、编队候选和酒馆用 `roleIconFrame`。编队站位与详情、画卷共用 `roleDetailPortraitFrame`，远程高清不可用时取包内本人画像。旧版 180 张独立 figure 素材保留在合并历史中，不重复装包。
+- 冻结联网分支保留提交历史，单机版不恢复旧协议、业务服务器或旧表。

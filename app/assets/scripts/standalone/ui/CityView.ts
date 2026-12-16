@@ -34,7 +34,7 @@ export class CityView extends SgPage {
         this.renderFooter(hud, footerY / scale, w / scale, safe.bottom / scale);
     }
 
-    /** 动效图的红、绿、蓝通道分别限定旗布、烟云和灯火，和底图共用 UV。 */
+    /** 动效图的红、绿、蓝、透明通道分别限定旗布、炊烟、灯火和云雾，和底图共用 UV。 */
     private async mountScene(parent: Node, w: number, h: number): Promise<void> {
         const frame = await assetRepo.uiFrame('bg-city-round4');
         if (!frame || !parent.isValid || this.isDestroyed) return;
@@ -152,7 +152,7 @@ export class CityView extends SgPage {
             ['城务', () => nav.openManor()],
         ] as const;
         items.forEach(([name, open], i) => {
-            const cell = make('nav:' + name, dock, w / items.length, 126, w * ((i + 0.5) / items.length - 0.5), 0);
+            const cell = make('nav:' + name, dock, w / items.length - 4, 126, w * ((i + 0.5) / items.length - 0.5), 0);
             // 用统一的底签覆盖旧图中的文字，让入口名始终取自路由按钮。
             rect(cell, w / items.length - 6, 44, new Color(32, 30, 26), 0, -40);
             label(cell, name, 25, PAPER, 0, -38);
