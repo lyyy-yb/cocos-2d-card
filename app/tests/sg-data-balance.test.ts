@@ -174,13 +174,31 @@ function mechanisms(mapId: string, policy: ManualPolicy) {
 }
 
 describe('sg2c-2 · 数值测量表', () => {
-    it('涿郡网格首通时，默认五将可用一次及时打断拿下张角', () => {
+    /**
+     * Q1 后伤员不再参战：路上倒地的人先用草药治（关羽优先，一次打断靠他），
+     * 治不起就带伤停战——阈值如实反映涿郡一路的恢复经济。
+     */
+    function healBestEffort(session: ReturnType<typeof newWorld>['session'], priorityUid: string): void {
+        for (const uid of [priorityUid, ...Object.keys(session.state.heroes).filter((k) => k !== priorityUid)]) {
+            const layers = session.state.heroes[uid]?.injured || 0;
+            for (let k = 0; k < layers; k += 1) {
+                // recoverHero 成功会替换 session.state，每轮重读当前状态，别拿旧引用循环。
+                if (!session.recoverHero(uid).ok) return;
+            }
+        }
+    }
+
+    it('涿郡网格首通：默认五将沿绕行路线一次打断拿下张角（Q1 后口径）', () => {
+        // Q1 后默认五将每场仗约放倒 2 人，旧路线硬闯 (4,7)（3 敌遭遇战）的草药消耗
+        // 恢复经济补不上（20/20 种子全灭）。改走绕行路线直取 (6,7) 草药格；
+        // 20 种子实测 17 个能健康走到张角并完成打断，阈值留 1 种子缓冲，
+        // 再往下掉说明首图恢复经济被调坏（2026-12-16 Q1 复测数据）。
         const route = [
-            [0, 10], [0, 9], [1, 9], [2, 9], [3, 9], [3, 10], [4, 10],
-            [4, 9], [4, 8], [4, 7], [5, 7], [6, 7], [6, 6], [6, 5],
-            [6, 4], [7, 4], [7, 3], [7, 2], [7, 1], [8, 1], [8, 0],
+            [0, 10], [0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [4, 8], [5, 8], [5, 7],
+            [6, 7], [6, 6], [6, 5], [6, 4], [7, 4], [7, 3], [7, 2], [7, 1], [8, 1], [8, 0],
         ];
         let wins = 0;
+        let reached = 0;
         for (let i = 0; i < 20; i += 1) {
             const { session } = newWorld({ startNow: 1764547200000 + 1000 * i });
             expect(session.startExpedition('map-01').ok).toBe(true);
@@ -195,11 +213,16 @@ describe('sg2c-2 · 数值测量表', () => {
                 if (!step.value.settlementKey) continue;
                 const init = session.nodeBattle()!;
                 if (step.value.kind !== 'boss') {
-                    const { summary, timeline } = playBattle(init, 'auto');
+                    const { summary, timeline } = playBattle(init, 'manual');
                     expect(summary.outcome).toBe('win');
                     expect(session.settleBattle(step.value.settlementKey, summary, timeline).ok).toBe(true);
+                    healBestEffort(session, 'hero:h10001');
                     continue;
                 }
+                // Boss 战只有关羽健康才测打断契约；治不起的种子如实计失败，由阈值暴露恢复经济。
+                const guanyuState = session.state.heroes['hero:h10001'];
+                if (!guanyuState || (guanyuState.injured || 0) > 0) break;
+                reached += 1;
                 const battle = battleEngine.createSession(init);
                 const guanyu = init.allies.find((unit) => unit.name === '关羽')!;
                 const zhangjiao = init.enemies.find((unit) => unit.name === '张角')!;
@@ -217,7 +240,8 @@ describe('sg2c-2 · 数值测量表', () => {
                 if (battle.summary?.outcome === 'win') wins += 1;
             }
         }
-        expect(wins).toBeGreaterThanOrEqual(18);
+        expect(reached).toBeGreaterThanOrEqual(16);
+        expect(wins).toBeGreaterThanOrEqual(16);
     });
 
     it('推荐等级下每个战斗节点的时长与操作次数', () => {

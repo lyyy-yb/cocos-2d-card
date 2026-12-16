@@ -5,11 +5,11 @@
  * 这里直接测有字段时结算正确、缺字段时不误伤，以及恢复原子性、战术落档形状校验。
  */
 import { describe, expect, it } from 'vitest';
-import type { BattleEngine, BattleSummary } from '../assets/scripts/standalone/contract/battle';
+import type { BattleEngine, BattleInit, BattleSummary } from '../assets/scripts/standalone/contract/battle';
 import type { StatePersistence } from '../assets/scripts/standalone/contract/persistence';
 import type { GameState, SessionDeps } from '../assets/scripts/standalone/domain';
 import { createSession } from '../assets/scripts/standalone/domain/session';
-import { config } from './sg-testkit';
+import { bossBattleInit, config, newWorld, playBattle, reopen, expectOk } from './sg-testkit';
 
 function memoryPersistence(stateRef: { value: GameState | null }): StatePersistence<GameState> {
     return {
@@ -155,5 +155,69 @@ describe('sg4c-3 · 战后重伤结算（防御式读取）', () => {
         expect(injured.get('ally1')).toBe(3);
         expect(injured.get('ally3')).toBe(2);
         expect(injured.has('ally2')).toBe(false);
+    });
+});
+
+/**
+ * Q1（2026-12-16 复核）回归：重伤武将不参战，用真实引擎播放。
+ *
+ * 'initial' 档 = 零进度首发五人，关羽（hero:h10001）是唯一打断源：他受伤被装配摘掉后，
+ * squadCanInterrupt=false → 教学蓄力不再加 flat 130（打断能力按实际参战者推导）；
+ * 治疗清零后装配恢复五人、教学加成回归。口径与复现数据见
+ * docs/evidence/2026-12-16-开发质量复核/README.md §Q1。
+ */
+describe('Q1 · 重伤武将不参战', () => {
+    const KEY = 'sgcity.save.main';
+    /** 新档把关羽设为 layers 层重伤并重开；其他四名首发保持健康。 */
+    function worldWithInjuredGuanYu(layers: number): ReturnType<typeof newWorld> {
+        const world = newWorld({ unlockAllMaps: true });
+        const envelope = JSON.parse(world.storage.get(KEY)!) as {
+            state: { formation: Array<string | null>; heroes: Record<string, { injured?: number }> };
+        };
+        expect(envelope.state.formation).toContain('hero:h10001');
+        envelope.state.heroes['hero:h10001'].injured = layers;
+        world.storage.set(KEY, JSON.stringify(envelope));
+        world.session = reopen(world);
+        return world;
+    }
+    /** Boss 蓄力技「太平道·呼风」的 aoeDamage flat（教学加成只加在它身上）。 */
+    function bossChargeFlat(init: BattleInit): number {
+        const map = config.maps.find((m) => m.id === 'map-01')!;
+        const boss = init.enemies.find((u) => u.uid === `${map.bossEnemyId}:0`);
+        const charge = boss?.skills.find((s) => s.charge && s.effects.some((e) => e.type === 'aoeDamage'));
+        const effect = charge?.effects.find((e) => e.type === 'aoeDamage') as { flat?: number } | undefined;
+        return effect?.flat ?? 0;
+    }
+
+    it('装配即排除：两层重伤的关羽不进张角战，打断教学按实际参战者判定', () => {
+        const world = worldWithInjuredGuanYu(2);
+        const init = bossBattleInit('map-01', world, 'initial');
+        // 装配即排除：编队五人里关羽两层重伤，只有四人参战；他本人仍留在编队占位。
+        expect(init.allies.map((u) => u.uid)).not.toContain('hero:h10001');
+        expect(init.allies).toHaveLength(4);
+        expect(world.session.state.formation).toContain('hero:h10001');
+        // 打断能力按实际参战者判定：关羽是首发五人唯一打断源，缺席 → 教学蓄力不加 flat 130。
+        const worldHealthy = worldWithInjuredGuanYu(0);
+        const initHealthy = bossBattleInit('map-01', worldHealthy, 'initial');
+        expect(initHealthy.allies).toHaveLength(5);
+        expect(bossChargeFlat(initHealthy)).toBe(130);
+        expect(bossChargeFlat(init)).toBe(0);
+        // 播放：关羽全程不出手；胜负属 F04 平衡范畴，这里只验证参战与出手权。
+        const played = playBattle(init, 'manual');
+        expect(played.summary.ticks).toBeGreaterThan(0);
+        expect(played.timeline.every((c) => c.uid !== 'hero:h10001')).toBe(true);
+    });
+
+    it('治疗后恢复参战，教学蓄力加成随之回归', () => {
+        const world = worldWithInjuredGuanYu(1);
+        expectOk(world.session.recoverHero('hero:h10001'), '1 份草药恢复一层重伤');
+        expect(world.session.state.resources.herb).toBe(2);
+        const init = bossBattleInit('map-01', world, 'initial');
+        expect(init.allies).toHaveLength(5);
+        expect(init.allies.map((u) => u.uid)).toContain('hero:h10001');
+        // 打断源回归 → 教学蓄力加成回到 130（F04 契约：打断 20/20 的前提重新成立）。
+        expect(bossChargeFlat(init)).toBe(130);
+        const played = playBattle(init, 'manual');
+        expect(played.summary.outcome).toBe('win');
     });
 });

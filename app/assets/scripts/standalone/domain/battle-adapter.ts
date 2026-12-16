@@ -240,6 +240,12 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const uid = state.formation[slot];
         if (!uid) continue;
         const hero = state.heroes[uid];
+        // sg4c-3（Q1）：重伤武将不出战。出征校验允许「带健康成员」出征（伤员留在编队占位，
+        // 玩家用替补换人），但战斗装配必须把伤员摘掉——否则两层重伤的武将照样满血参战
+        // （2026-12-16 复核 Q1：injured=2 的关羽进张角战还放了三轮手动技）。
+        // 打断能力（squadCanInterrupt）、教学蓄力加成等都按 allies 实际参战者推导，
+        // 在这里摘掉后自然跟着正确。
+        if (!hero || (hero.injured || 0) > 0) continue;
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
         const tactics = tacticsOf(state, hero, row.basicSkillId);
@@ -389,6 +395,9 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         if (!uid) continue;
         const hero = state.heroes[uid];
         if (!hero) continue;
+        // 与主线同口径（Q1）：塔战装配同样排除重伤武将；入场校验（validateSlots）已挡
+        // 「编队带伤员进塔」，这里是装配侧兜底，两处口径保持一致。
+        if ((hero.injured || 0) > 0) continue;
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
         const tactics = tacticsOf(state, hero, row.basicSkillId);

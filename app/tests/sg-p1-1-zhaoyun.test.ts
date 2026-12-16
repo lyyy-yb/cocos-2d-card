@@ -285,12 +285,15 @@ describe('P1-1 · 赵云全流程（长坂救主已退回过渡）', () => {
 
     it('重伤：赵云带伤在队，交粮不落救援标记、守将也不解锁剧情', () => {
         const world = zhaoyunWorld();
-        startJingzhou(world);
+        startJingzhou(world, 60); // Q1 后重伤不出战：把其余四人练高，与缺席档同口径保证「赢了也不解锁」
         setupAtRefugee(world, { injured: true });
         expectOk(world.session.chooseEventOption('aid'), '交粮');
         expect(envelopeOf(world).state.expedition.flags).not.toContain(RESCUE_FLAG);
         positionAtBoss(world);
-        expect(playBoss(world, 'manual').summary.outcome).toBe('win');
+        const boss = playBoss(world, 'manual');
+        // Q1：带伤的赵云不参战（timeline 无他的指令），胜利也不解锁剧情。
+        expect(boss.summary.outcome).toBe('win');
+        expect(boss.timeline.every((c: { uid: string }) => c.uid !== ZHAOYUN_UID)).toBe(true);
         expect(world.session.state.signatureUnlocks).not.toContain(STORY);
     }, 30000);
 
