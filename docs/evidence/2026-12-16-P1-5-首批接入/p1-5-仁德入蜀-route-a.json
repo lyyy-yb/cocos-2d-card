@@ -1,0 +1,12 @@
+{
+  "story": "story:仁德入蜀",
+  "mapId": "map-07",
+  "eventId": "event-07-ambush",
+  "choice": "mercy",
+  "flag": "rende-inshu",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 1531,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

@@ -58,8 +58,20 @@ import { HeroDetailView } from '../assets/scripts/standalone/ui/HeroDetailView';
 const ROOT = resolve(__dirname, '..', '..');
 const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-16-P1-3-统一剧情判定');
 const MAIN = 'sgcity.save.main';
-const TRANSITION_STORY = 'story:据水断桥';
+// P1-5 首批八篇接成 live 后，过渡篇另选仍为 transition 的一篇做样本。
+const TRANSITION_STORY = 'story:三陈平吴';
 const LIVE_STORY = 'story:长坂救主';
+/** P1-5 首批接成 live 的八篇：列传页一律走「前往出征」。 */
+const P1_5_LIVE: Array<[string, string]> = [
+  ['story:白毦卫主', '白毦卫主'],
+  ['story:子午谷奇谋', '子午谷奇谋'],
+  ['story:落凤连环', '落凤连环'],
+  ['story:继志北伐', '继志北伐'],
+  ['story:据水断桥', '据水断桥'],
+  ['story:出师北伐', '出师北伐'],
+  ['story:仁德入蜀', '仁德入蜀'],
+  ['story:定军扬威', '定军扬威'],
+];
 
 function envelopeOf(world: World): Record<string, any> {
   return JSON.parse(world.storage.get(MAIN)!) as Record<string, any>;
@@ -72,9 +84,9 @@ function claimWorld(): World {
   env.state.resources.silver = 999999;
   env.state.resources.iron = 999999;
   env.state.resources.blueprint = 99;
-  const uid = 'hero:h10002';
+  const uid = 'hero:H147';
   if (!env.state.heroes[uid]) {
-    env.state.heroes[uid] = { uid, heroId: 'h10002', level: 60, exp: 0, promotion: 0, equipment: {}, professionRank: 3 };
+    env.state.heroes[uid] = { uid, heroId: 'H147', level: 60, exp: 0, promotion: 0, equipment: {}, professionRank: 3 };
     env.state.squads[0].slots[0] = uid;
     env.state.formation = env.state.squads[0].slots.slice();
   } else {
@@ -104,13 +116,13 @@ function popup(world: World, storyId: string, storyName: string): HeroDetailView
 describe('P1-3 后半段 · 列传页过渡领取入口', () => {
   it("过渡篇弹层有过渡领取按钮与说明，点它写凭证且不出现手动确认按钮", () => {
     const world = claimWorld();
-    const view = popup(world, TRANSITION_STORY, "据水断桥");
+    const view = popup(world, TRANSITION_STORY, "三陈平吴");
     expect(pageActions.has('过渡领取'), '过渡篇应有过渡领取按钮').toBe(true);
     expect(pageActions.has('完成剧情'), '手动确认按钮应已移除').toBe(false);
     expect(texts.some((t) => t.indexOf('过渡领取，剧情实装后转为剧情条件') >= 0), '应有过渡领取说明').toBe(true);
     pageActions.get("过渡领取")![0]!();
     expect(world.session.state.signatureUnlocks).toContain(TRANSITION_STORY);
-    expectOk(world.session.forge('sig-h10002-mount'), '过渡领取后可打造');
+    expectOk(world.session.forge('sig-H147-mount'), '过渡领取后可打造');
     expect(reopen(world).state.signatureUnlocks).toContain(TRANSITION_STORY);
     expect(view.heroUid).toBe("hero:h10002");
   });
@@ -122,5 +134,16 @@ describe('P1-3 后半段 · 列传页过渡领取入口', () => {
     expect(pageActions.has('过渡领取'), '实装篇不应有过渡领取').toBe(false);
     expect(pageActions.has('完成剧情'), '手动确认按钮应已移除').toBe(false);
     expect(texts.some((t) => t.indexOf('过渡领取，剧情实装后转为剧情条件') >= 0)).toBe(false);
+  });
+
+  it("P1-5 首批八篇：列传页不再出现过渡领取，一律走前往出征", () => {
+    const world = claimWorld();
+    for (const [storyId, storyName] of P1_5_LIVE) {
+      popup(world, storyId, storyName);
+      expect(pageActions.has('前往出征'), storyId + ' 应去出征').toBe(true);
+      expect(pageActions.has('过渡领取'), storyId + ' 不应再有过渡领取').toBe(false);
+      expect(pageActions.has('完成剧情'), storyId + ' 不应有手动确认').toBe(false);
+      expect(texts.some((t) => t.indexOf('过渡领取，剧情实装后转为剧情条件') >= 0), storyId + ' 不应有过渡领取说明').toBe(false);
+    }
   });
 });

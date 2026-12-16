@@ -1,0 +1,12 @@
+{
+  "story": "story:出师北伐",
+  "mapId": "map-08",
+  "eventId": "event-08-intel",
+  "choice": "march",
+  "flag": "chushi-beifa",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 616,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

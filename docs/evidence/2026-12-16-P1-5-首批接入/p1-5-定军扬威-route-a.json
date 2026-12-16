@@ -1,0 +1,12 @@
+{
+  "story": "story:定军扬威",
+  "mapId": "map-05",
+  "eventId": "event-05-ambush",
+  "choice": "aim",
+  "flag": "dingjun-shot",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 226,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

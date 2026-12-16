@@ -1,0 +1,14 @@
+{
+  "story": "story:白毦卫主",
+  "observableChange": "带 baidai-guard 时 华雄 移除 skill-e0290-execute",
+  "withFlag": [
+    "skill-e0290-basic",
+    "skill-e0290-mark"
+  ],
+  "withoutFlag": [
+    "skill-e0290-basic",
+    "skill-e0290-mark",
+    "skill-e0290-execute"
+  ],
+  "enemyCount": 2
+}

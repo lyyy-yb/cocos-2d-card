@@ -1,12 +1,20 @@
 {
   "total": 60,
   "live": [
+    "story:仁德入蜀",
+    "story:出师北伐",
     "story:千里走单骑",
+    "story:子午谷奇谋",
+    "story:定军扬威",
+    "story:据水断桥",
     "story:火烧赤壁",
+    "story:白毦卫主",
+    "story:继志北伐",
+    "story:落凤连环",
     "story:长坂救主",
     "story:闭月离间"
   ],
-  "transition": 56,
+  "transition": 48,
   "configAligned": true,
   "liveDetail": [
     {
@@ -40,6 +48,81 @@
       "status": "live"
     },
     {
+      "id": "story:仁德入蜀",
+      "heroId": "h10011",
+      "mapId": "map-07",
+      "entryEventId": "event-07-ambush",
+      "triggerChoice": "mercy",
+      "eventProgress": "event-07-ambush 选 mercy 写 rende-inshu；守关胜利读该 flag 后解锁",
+      "goalText": "带刘备在南中毒林以仁德退敌，再于本次出征击败守将祝融",
+      "credential": "story:仁德入蜀",
+      "equipmentIds": [
+        "sig-h10011-mount",
+        "sig-h10011-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:出师北伐",
+      "heroId": "h10004",
+      "mapId": "map-08",
+      "entryEventId": "event-08-intel",
+      "triggerChoice": "march",
+      "eventProgress": "event-08-intel 选 march 写 chushi-beifa；守关胜利读该 flag 后解锁",
+      "goalText": "带诸葛亮在五丈原星台出师北伐，再于本次出征击败守将司马懿",
+      "credential": "story:出师北伐",
+      "equipmentIds": [
+        "sig-h10004-mount",
+        "sig-h10004-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:子午谷奇谋",
+      "heroId": "H009",
+      "mapId": "map-05",
+      "entryEventId": "event-05-intel",
+      "triggerChoice": "gorge",
+      "eventProgress": "event-05-intel 选 gorge 写 ziwu-gorge；守关胜利读该 flag 后解锁",
+      "goalText": "带魏延在官渡古战场定下子午谷奇谋，再于本次出征击败守将袁绍",
+      "credential": "story:子午谷奇谋",
+      "equipmentIds": [
+        "sig-H009-mount",
+        "sig-H009-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:定军扬威",
+      "heroId": "h10022",
+      "mapId": "map-05",
+      "entryEventId": "event-05-ambush",
+      "triggerChoice": "aim",
+      "eventProgress": "event-05-ambush 选 aim 写 dingjun-shot；守关胜利读该 flag 后解锁",
+      "goalText": "带黄忠在官渡古战场登高定军，再于本次出征击败守将袁绍",
+      "credential": "story:定军扬威",
+      "equipmentIds": [
+        "sig-h10022-mount",
+        "sig-h10022-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:据水断桥",
+      "heroId": "h10002",
+      "mapId": "map-06",
+      "entryEventId": "event-06-intel",
+      "triggerChoice": "bridge",
+      "eventProgress": "event-06-intel 选 bridge 写 changban-bridge；守关胜利读该 flag 后解锁",
+      "goalText": "带张飞在荆州迷阵据水断桥，再于本次出征击败守将诸葛亮",
+      "credential": "story:据水断桥",
+      "equipmentIds": [
+        "sig-h10002-mount",
+        "sig-h10002-weapon"
+      ],
+      "status": "live"
+    },
+    {
       "id": "story:火烧赤壁",
       "heroId": "H091",
       "mapId": "map-03",
@@ -51,6 +134,51 @@
       "equipmentIds": [
         "sig-H091-mount",
         "sig-H091-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:白毦卫主",
+      "heroId": "H003",
+      "mapId": "map-02",
+      "entryEventId": "event-02-intel",
+      "triggerChoice": "guard",
+      "eventProgress": "event-02-intel 选 guard 写 baidai-guard；守关胜利读该 flag 后解锁",
+      "goalText": "带陈到在虎牢古道列白毦阵，再于本次出征击败守将华雄",
+      "credential": "story:白毦卫主",
+      "equipmentIds": [
+        "sig-H003-mount",
+        "sig-H003-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:继志北伐",
+      "heroId": "H026",
+      "mapId": "map-08",
+      "entryEventId": "event-08-ambush",
+      "triggerChoice": "inherit",
+      "eventProgress": "event-08-ambush 选 inherit 写 jizhi-beifa；守关胜利读该 flag 后解锁",
+      "goalText": "带姜维在五丈原星台继志北伐，再于本次出征击败守将司马懿",
+      "credential": "story:继志北伐",
+      "equipmentIds": [
+        "sig-H026-mount",
+        "sig-H026-weapon"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "story:落凤连环",
+      "heroId": "H020",
+      "mapId": "map-07",
+      "entryEventId": "event-07-intel",
+      "triggerChoice": "chain",
+      "eventProgress": "event-07-intel 选 chain 写 luofeng-chain；守关胜利读该 flag 后解锁",
+      "goalText": "带庞统在南中毒林摆落凤连环，再于本次出征击败守将孟获",
+      "credential": "story:落凤连环",
+      "equipmentIds": [
+        "sig-H020-mount",
+        "sig-H020-weapon"
       ],
       "status": "live"
     },

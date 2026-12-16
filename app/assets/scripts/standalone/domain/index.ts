@@ -6,5 +6,5 @@ export type { GuideState, GuideStep, GuideStepId } from './guide';
 export { SaveUnrecoverableError, SaveWriteError } from './errors';
 export * from './types';
 export type { DomainConfig } from './config';
-export { GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, RESCUE_STORY, RESCUE_FLAG, CHIBI_PLAN_FLAG, LIANHUAN_FLAG, STORY_REGISTRY, STORY_SOURCE_MAP, ZHOUYU_MAP_ID, DIAOCHAN_MAP_ID, canClaimTransition, canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyIds, storyOfEquipment, storyVictories, transitionClaimOf, transitionStories } from './personalStories';
+export { GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, RESCUE_STORY, RESCUE_FLAG, CHIBI_PLAN_FLAG, LIANHUAN_FLAG, BAIDAI_GUARD_FLAG, ZIWU_GORGE_FLAG, LUOFENG_CHAIN_FLAG, JIZHI_BEIFA_FLAG, CHANGBAN_BRIDGE_FLAG, CHUSHI_BEIFA_FLAG, RENDE_INSHU_FLAG, DINGJUN_SHOT_FLAG, CHENDAO_STORY, WEIYAN_STORY, PANGTONG_STORY, JIANGWEI_STORY, ZHANGFEI_STORY, ZHUGE_LIANG_STORY, LIUBEI_STORY, HUANGZHONG_STORY, STORY_REGISTRY, STORY_SOURCE_MAP, ZHOUYU_MAP_ID, DIAOCHAN_MAP_ID, canClaimTransition, canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf, rescueEvent, storyChoiceFlag, storyIds, storyOfEquipment, storyVictories, transitionClaimOf, transitionStories } from './personalStories';
 export type { StoryRegistration, StoryStatus } from './personalStories';

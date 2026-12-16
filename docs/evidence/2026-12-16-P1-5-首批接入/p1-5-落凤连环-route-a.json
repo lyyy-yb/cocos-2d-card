@@ -1,0 +1,12 @@
+{
+  "story": "story:落凤连环",
+  "mapId": "map-07",
+  "eventId": "event-07-intel",
+  "choice": "chain",
+  "flag": "luofeng-chain",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 1576,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

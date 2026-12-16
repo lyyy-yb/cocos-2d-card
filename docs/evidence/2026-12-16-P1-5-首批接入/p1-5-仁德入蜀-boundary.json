@@ -1,0 +1,13 @@
+{
+  "story": "story:仁德入蜀",
+  "absent": {
+    "flagWritten": false,
+    "bossOutcome": "lose",
+    "unlocked": false
+  },
+  "injured": {
+    "flagWritten": false,
+    "bossOutcome": "win",
+    "unlocked": false
+  }
+}

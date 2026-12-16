@@ -1,0 +1,14 @@
+{
+  "story": "story:落凤连环",
+  "observableChange": "带 luofeng-chain 时 孟获 移除 skill-e0790-beast",
+  "withFlag": [
+    "skill-e0790-basic",
+    "skill-e0790-phase"
+  ],
+  "withoutFlag": [
+    "skill-e0790-basic",
+    "skill-e0790-beast",
+    "skill-e0790-phase"
+  ],
+  "enemyCount": 2
+}

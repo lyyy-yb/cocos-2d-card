@@ -1,0 +1,13 @@
+{
+  "story": "story:出师北伐",
+  "absent": {
+    "flagWritten": false,
+    "bossOutcome": "win",
+    "unlocked": false
+  },
+  "injured": {
+    "flagWritten": false,
+    "bossOutcome": "win",
+    "unlocked": false
+  }
+}

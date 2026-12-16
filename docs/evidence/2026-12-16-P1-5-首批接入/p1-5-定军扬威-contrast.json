@@ -1,0 +1,14 @@
+{
+  "story": "story:定军扬威",
+  "observableChange": "带 dingjun-shot 时 袁绍 移除 skill-e0590-shield",
+  "withFlag": [
+    "skill-e0590-basic",
+    "skill-e0590-phase"
+  ],
+  "withoutFlag": [
+    "skill-e0590-basic",
+    "skill-e0590-shield",
+    "skill-e0590-phase"
+  ],
+  "enemyCount": 1
+}

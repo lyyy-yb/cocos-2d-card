@@ -1,0 +1,12 @@
+{
+  "story": "story:白毦卫主",
+  "mapId": "map-02",
+  "eventId": "event-02-intel",
+  "choice": "guard",
+  "flag": "baidai-guard",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 256,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

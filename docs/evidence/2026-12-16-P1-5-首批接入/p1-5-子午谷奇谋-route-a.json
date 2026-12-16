@@ -1,0 +1,12 @@
+{
+  "story": "story:子午谷奇谋",
+  "mapId": "map-05",
+  "eventId": "event-05-intel",
+  "choice": "gorge",
+  "flag": "ziwu-gorge",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 271,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

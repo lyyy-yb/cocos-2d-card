@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { config, newWorld, reopen } from './sg-testkit';
 import type { World } from './sg-testkit';
+import { transitionClaimOf } from '../assets/scripts/standalone/domain/personalStories';
 
 const MAIN = 'sgcity.save.main';
 
@@ -16,10 +17,16 @@ interface ColorGear {
     name: string;
     ownerHeroId?: string;
     equipmentId?: string;
-    unlockCondition?: { professionRank?: number; workshopLevel?: number };
+    unlockCondition?: { professionRank?: number; workshopLevel?: number; signatureUnlockId?: string };
 }
 
-const colorGear = config.equipment.find((e) => e.quality >= 6) as ColorGear;
+/**
+ * 彩色专属里挑一件「仍为过渡篇」的：P1-5 首批八篇接成 live 后，
+ * 「列传页过渡领取」这条路只对剩下的过渡篇有效，样本不能再取已实装篇。
+ */
+const colorGear = (config.equipment.find((e) => e.quality >= 6
+    && !!transitionClaimOf(e.unlockCondition?.signatureUnlockId))
+    ?? config.equipment.find((e) => e.quality >= 6)) as ColorGear;
 const ownerRow = config.heroes.find((h) => h.id === colorGear.ownerHeroId)!;
 const cond = colorGear.unlockCondition ?? { professionRank: 2, workshopLevel: 5 };
 

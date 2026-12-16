@@ -13,6 +13,7 @@ import type { GameState } from '../assets/scripts/standalone/domain';
 import {
   DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, STORY_REGISTRY, STORY_SOURCE_MAP,
   ZHOUYU_STORY,
+  CHENDAO_STORY, WEIYAN_STORY, PANGTONG_STORY, JIANGWEI_STORY, ZHANGFEI_STORY, ZHUGE_LIANG_STORY, LIUBEI_STORY, HUANGZHONG_STORY,
   canRescue, getStory, isLiveStory, liveStories, primaryEquipmentOf,
   rescueEvent, storyIds, storyOfEquipment, storyVictories,
 } from '../assets/scripts/standalone/domain/personalStories';
@@ -29,8 +30,14 @@ const MOUNT = 'sig-h10003-mount';
 const WEAPON = 'sig-h10003-weapon';
 const G_MOUNT = 'sig-h10001-mount';
 const G_WEAPON = 'sig-h10001-weapon';
-const TRANSITION_STORY = 'story:据水断桥';
-const T_MOUNT = 'sig-h10002-mount';
+// P1-5 首批八篇接成 live 后，过渡篇另选仍为 transition 的一篇做样本。
+const TRANSITION_STORY = 'story:三陈平吴';
+const T_MOUNT = 'sig-H147-mount';
+/** P1-5 首批接成 live 的八篇。 */
+const P1_5_LIVE = [
+  CHENDAO_STORY, WEIYAN_STORY, PANGTONG_STORY, JIANGWEI_STORY,
+  ZHANGFEI_STORY, ZHUGE_LIANG_STORY, LIUBEI_STORY, HUANGZHONG_STORY,
+];
 
 function writeEvidence(name: string, payload: unknown): void {
   mkdirSync(EVIDENCE_DIR, { recursive: true });
@@ -98,13 +105,15 @@ function richWorld(): World {
 }
 
 describe('P1-3 · 统一剧情判定', () => {
-  it("登记表 60 篇齐全：4 篇 live、56 篇过渡，每篇两件装备与配置对齐", () => {
+  it("登记表 60 篇齐全：12 篇 live、48 篇过渡，每篇两件装备与配置对齐", () => {
     const ids = storyIds();
     expect(ids).toHaveLength(60);
     expect(new Set(ids).size).toBe(60);
     const live = liveStories().map((s) => s.id).sort();
-    expect(live).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY].sort());
-    expect(ids.filter((id) => getStory(id)!.status === 'transition')).toHaveLength(56);
+    expect(live).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY,
+      ...P1_5_LIVE,
+    ].sort());
+    expect(ids.filter((id) => getStory(id)!.status === 'transition')).toHaveLength(48);
     for (const id of ids) {
       const s = getStory(id)!;
       expect(s.id).toBe(id);
@@ -133,13 +142,16 @@ describe('P1-3 · 统一剧情判定', () => {
     expect(isLiveStory(RESCUE_STORY)).toBe(true);
     expect(isLiveStory(GUAN_YU_STORY)).toBe(true);
     expect(isLiveStory(TRANSITION_STORY)).toBe(false);
-    expect(Object.keys(STORY_SOURCE_MAP).sort()).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY].sort());
+    expect(isLiveStory('story:据水断桥'), 'P1-5 首批已接成 live').toBe(true);
+    expect(Object.keys(STORY_SOURCE_MAP).sort()).toEqual([GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, DIAOCHAN_STORY,
+      ...P1_5_LIVE,
+    ].sort());
     expect(STORY_SOURCE_MAP[RESCUE_STORY]).toBe('map-06');
     expect(STORY_SOURCE_MAP[GUAN_YU_STORY]).toBe('map-02');
     expect(STORY_SOURCE_MAP[ZHOUYU_STORY]).toBe('map-03');
     expect(STORY_SOURCE_MAP[DIAOCHAN_STORY]).toBe('map-04');
     writeEvidence("p1-3-registry-summary.json", {
-      total: ids.length, live, transition: 56, configAligned: true,
+      total: ids.length, live, transition: 48, configAligned: true,
       liveDetail: liveStories().map((s) => ({
         id: s.id, heroId: s.heroId, mapId: s.mapId,
         entryEventId: s.entryEventId, triggerChoice: s.triggerChoice,
@@ -223,7 +235,9 @@ describe('P1-3 · 统一剧情判定', () => {
     const env = envelopeOf(world);
     ensureHero(env, "h10003");
     ensureHero(env, "h10001");
-    ensureHero(env, "h10002");
+    ensureHero(env, "h10003");
+    ensureHero(env, "h10001");
+    ensureHero(env, "H147");
     env.state.signatureUnlocks = [RESCUE_STORY, GUAN_YU_STORY, TRANSITION_STORY];
     commit(world, env);
     const s = world.session;
@@ -250,7 +264,7 @@ describe('P1-3 · 统一剧情判定', () => {
   it("手动确认入口已收回：所有剧情一律拒绝，未知剧情仍报不存在", () => {
     const world = richWorld();
     const env = envelopeOf(world);
-    ensureHero(env, "h10002");
+    ensureHero(env, "H147");
     commit(world, env);
     const s = world.session;
     const before = s.state.signatureUnlocks.slice();
@@ -274,7 +288,7 @@ describe('P1-3 · 统一剧情判定', () => {
   it("过渡领取：酒馆等级达标才可取、只领一次、写同一凭证、两件专属照旧打造、读档保留", () => {
     const world = richWorld();
     const env = envelopeOf(world);
-    ensureHero(env, "h10002");
+    ensureHero(env, "H147");
     env.state.buildings.tavern = 1;
     commit(world, env);
     let s = world.session;
@@ -303,10 +317,10 @@ describe('P1-3 · 统一剧情判定', () => {
     });
   });
 
-  it("live 四篇不走过渡领取；过渡领取篇与实装篇互不串", () => {
+  it("live 篇不走过渡领取；过渡领取篇与实装篇互不串", () => {
     const world = richWorld();
     const s = world.session;
-    for (const id of [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY]) {
+    for (const id of [RESCUE_STORY, GUAN_YU_STORY, ZHOUYU_STORY, DIAOCHAN_STORY, ...P1_5_LIVE]) {
       const r = s.claimTransitionStory(id);
       expect(r.ok, id).toBe(false);
       if (!r.ok) expect(r.message).toContain('不存在');
