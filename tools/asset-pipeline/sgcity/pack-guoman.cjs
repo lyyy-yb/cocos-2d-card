@@ -44,11 +44,11 @@ async function encode(img, maxBytes) {
 async function pack() {
     const output = [];
     const skipped = [];
-    for (const {file, id, name, artId, face} of rows) {
+    for (const {file, id, name, artId, face, retouched} of rows) {
         if (only.length && !only.includes(id)) continue;
         const hero = heroes.find(h => h.id === id);
         if (!hero || hero.name !== name || String(hero.artId) !== artId) throw Error(id);
-        const img = sharp(path.join(source, file));
+        const img = sharp(path.join(source, retouched?.output || file));
         const {width, height} = await img.metadata();
         if (width < 512 || width * 3 !== height * 2) throw Error(file);
         const [x, y, side, base] = face;

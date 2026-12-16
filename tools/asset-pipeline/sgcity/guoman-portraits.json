@@ -36,19 +36,41 @@
     ]
   },
   {
-    "file": "04-赵云-H3.png",
+    "file": "赵云-长坂突围-H3.png",
     "id": "h10003",
     "artId": "10003",
     "name": "赵云",
     "face": [
-      183,
-      110,
-      156,
-      336
+      393,
+      233,
+      172,
+      740
     ],
     "reference": "05-周瑜.png",
-    "seed": 501003,
-    "prompt": "Change the image to a DIFFERENT Chinese hero, Zhao Yun (赵云) of the Three Kingdoms. Preserve only the exquisite stylized semi-realistic Chinese 3D donghua cinematic render, the idealized handsome facial proportions, cool luminous eyes, delicate skin shading, thin wispy strands of hair, precise fabric details, high-end Chinese animation quality. NEW FACE, POSE, COSTUME AND ENVIRONMENT. One athletic youthful Chinese male general, age 25, noble brave calm expression, sharply defined straight eyebrows and attentive dark eyes looking to the right into the distance, clear cheekbones, clean shaven. Striking three quarter turn, windblown high black ponytail tied with a small engraved silver hair clasp. Brilliant bright silver overlapping lamellar armor of the late Han dynasty, silver dragon relief shoulder guards, white cross-collar robe edged in dark indigo, sweeping snowy white cape flowing to the left. His arms relaxed by his sides. Waist-up vertical cinematic portrait, head fully inside the shot, eyes near upper third. Misty mountain pass at dawn with blurry distant indigo banners, light snow drifting, icy pale blue ambient lighting, golden sliver of sunrise outlining his cheek, armor and hair, isolated silhouette. Replace the entire red robe and dark crown with silver armor and high ponytail, remove scroll and boats. Face is the brightest focal point. No text, logos, watermarks or borders. Beautiful polished CGI film still, not live action, no brushstrokes."
+    "seed": 6121617,
+    "prompt": "Create a NEW powerful full-body mounted action portrait of Zhao Yun from the Three Kingdoms in high-budget Chinese 3D guoman animation movie style. Reference ONE is the precise art direction for the facial modelling and rendering. Reference TWO is only for costume and horse identity. COMPLETELY CHANGE POSE and CAMERA, pull camera BACK, wide heroic full figure, a dynamic three-quarter view, from silver helmet and white plume to armored boots in stirrups, show the magnificent white horse with its raised muscular forelegs and galloping hooves. Horse charging across a shallow stream toward viewer and slightly to the right, head turned to the right, beautiful spray of water droplets under hooves. Rider leans forward twisting his shoulders, looking fiercely and calmly back to viewer's left, broad strong clean shaven Chinese male face about 30 years old, confident piercing dark eyes under dense straight black sword brows, wide defined angular jaw and firm square chin, heroic adult proportions, cheekbones, strong straight nose, closed firm lips, a few black windswept strands, delicately shaped Chinese donghua facial features with masculine strength. Tall, athletic. Iconic flowing white plume on a beautifully sculpted silver dragon wing helmet, exquisite Chinese silver dragon pauldrons and silver lamellar skirt with dark navy trim, flowing white robes, deep blue girdle, flying vermilion silk cords. One hand holds dark reins and the other carries a very long spear diagonally with a red tassel streaming. Wind blows huge white silk cape to the left. A panoramic storytelling background: distant wooden bridge over the river, small distant riders with tattered battle banners, a burning village in valley with orange embers, billowing ink-blue smoke, towering dark mountains in mist. Golden slanting sunrise rimlight, cold silver blues and ethereal white contrasted against deep blue. Crisp detailed hero. Clear readable silhouette. Extremely polished Chinese animated series key art 3D CGI. No photorealistic actor, no painting, no writing or logo.",
+    "refs": [
+      "赵云-常山龙胆-H3.png"
+    ],
+    "jobId": "036a7b843fd4439894420eae2d1d610f",
+    "retouched": {
+      "file": "子龙-面部精修.png",
+      "reference": "长坂突围-头肩.png",
+      "refs": [
+        "神态参考.png",
+        "05-周瑜.png"
+      ],
+      "seed": 6121636,
+      "prompt": "Edit the FIRST image only. Keep exactly the same framing, silver helmet and white plume, hair, same orientation and size of the head, pose looking slightly RIGHT as in image one, identical body, armor, composition, lighting and background. The ONLY change is to make the face stunningly handsome and distinctly Chinese like the second reference with the sophisticated 3D Chinese donghua CGI skin and character art of the third reference. An original 26 year old Zhao Yun. Handsome noble youthful male general with an expression of quiet courage. Balanced elegant East Asian bone structure, clean sculpted athletic jawline narrowing gently into a strong chin, smooth youthful cheeks, high straight and refined nose with proportionate tip, perfect well-shaped natural lips, long black straight sword eyebrows sweeping gracefully upwards at their ends, clear deep dark brown almond phoenix eyes with distinct bright catchlights, fierce yet warm intelligent gaze into the distance, beautifully detailed eyelids. The brows are relaxed and smooth between them. No angry frown, no beard, no wrinkles, no harsh cheek hollows, no makeup. Black loose silky wisps near temples. Masculine, dignified, calm and resolute. Cool luminous soft light across his handsome face, warm golden rim to the right. Top quality Chinese animated fantasy historical drama cinematic 3D render, impeccably polished CG, not live action. Retain every pixel outside the face in image 1.",
+      "region": {
+        "left": 600,
+        "top": 225,
+        "width": 576,
+        "height": 864
+      },
+      "output": "赵云-长坂突围-精修-H3.png",
+      "jobId": "770cc2c3aecf43f284494fff65b7eed9"
+    }
   },
   {
     "file": "05-周瑜.png",

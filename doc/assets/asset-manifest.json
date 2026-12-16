@@ -1223,10 +1223,10 @@
     },
     "10003": {
       "icon": "role/10003/icon.jpg",
-      "iconBytes": 3576,
-      "iconSha256": "376de65691721616a997498041d367baaec0eaa1d60ac168427a1e0abfb3905d",
+      "iconBytes": 10660,
+      "iconSha256": "f3b22a0415751935eb8f56b24ffc3230923f5ddf45317e37379b17692db216ad",
       "iconPlaceholder": false,
-      "iconSource": "ai-webp",
+      "iconSource": "local-h3",
       "card": "role/10003/card.png",
       "cardBytes": 18915,
       "cardSha256": "1152733b09d715400104293e0d484bfb91a9092cd3f8589d642b9c4dfba4342e",

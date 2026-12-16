@@ -12,6 +12,28 @@ async function request(route, options) {
 }
 
 async function generate(row, dir) {
+    if (row.retouched) {
+        const sharp = require('sharp');
+        const patch = row.retouched;
+        const base = path.join(dir, row.file);
+        const final = path.join(dir, patch.output);
+        if (fs.existsSync(final)) return;
+        await generate({ ...row, retouched: undefined }, dir);
+        const crop = path.join(dir, patch.reference);
+        if (!fs.existsSync(crop)) {
+            await sharp(base).extract(patch.region).resize(1664, 2496).png().toFile(crop);
+        }
+        await generate({ ...patch, name: row.name }, dir);
+        // H3 在原图局部上重绘，椭圆边缘羽化，只保留脸部和鬓角。
+        const { left, top, width, height } = patch.region;
+        const mask = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height
+            + '"><ellipse cx="277" cy="338" rx="129" ry="127" fill="white"/></svg>');
+        const alpha = await sharp(mask).blur(10).png().toBuffer();
+        const face = await sharp(path.join(dir, patch.file)).resize(width, height)
+            .composite([{ input: alpha, blend: 'dest-in' }]).png().toBuffer();
+        await sharp(base).composite([{ input: face, left, top }]).removeAlpha().png().toFile(final);
+        return;
+    }
     const target = path.join(dir, row.file);
     if (fs.existsSync(target)) return;
     const jobPath = target + '.job.json';
@@ -19,13 +41,17 @@ async function generate(row, dir) {
     if (fs.existsSync(jobPath)) {
         job = JSON.parse(fs.readFileSync(jobPath, 'utf8'));
     } else {
-        const form = new FormData();
-        const ref = fs.readFileSync(path.join(dir, row.reference));
-        form.append('file', new Blob([ref], { type: 'image/png' }), 'reference.png');
-        const asset = await (await request('/api/assets', { method: 'POST', body: form })).json();
+        const conditions = [];
+        for (const name of [row.reference, ...(row.refs || [])]) {
+            const form = new FormData();
+            const ref = fs.readFileSync(path.join(dir, name));
+            form.append('file', new Blob([ref], { type: 'image/png' }), 'reference.png');
+            const asset = await (await request('/api/assets', { method: 'POST', body: form })).json();
+            conditions.push({ asset_id: asset.id });
+        }
         const body = {
             mode: 'edit', width: 1664, height: 2496, steps: 6, generation_area: 'native',
-            seed: row.seed, prompt: row.prompt, conditions: [{ asset_id: asset.id }],
+            seed: row.seed, prompt: row.prompt, conditions,
         };
         const result = await (await request('/api/jobs', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
