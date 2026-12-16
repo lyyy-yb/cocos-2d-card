@@ -336,6 +336,7 @@ export class HeroDetailView extends SgPage {
         else if (target.kind === 'manor') nav.openManor();
         else if (target.kind === 'expedition') nav.openExpedition();
         else if (target.kind === 'tower') nav.openTower();
+        else if (target.kind === 'story') this.openStory(target.storyId, target.storyName);
         else nav.openProfession({ heroUid: target.heroUid });
     }
     private drawEquipment(content: Node, detail: Detail): void {
@@ -380,11 +381,24 @@ export class HeroDetailView extends SgPage {
                     .map(([k, v]) => `${resourceName(k)} ${v}`).join('；');
                 labelLeft(content, hints ? `材料出处：${hints}` : `打造需：${gap.costText}`,
                     660, 17, Palette.dim, -330, y - 6);
-                const toBlueprint = button(content, '直达蓝图', 150, 44, -84, y - 38, () => {
+                // Q2（2026-12-16 复核）：新档也能把「未获得的蓝图」挂成次日目标——
+                // 追踪入口不再只有装备详情一页（那页必须已有物品才能进）。
+                const tracked = this.params.session.state.trackedGoal?.blueprintId === gap.blueprintId;
+                const toTrack = button(content, tracked ? '取消追踪' : '追踪目标', 132, 44, -160, y - 38, () => {
+                    const r = tracked
+                        ? this.params.session.clearTrackedGoal()
+                        : this.params.session.trackGoal(gap.blueprintId);
+                    uiManager.toast(r.ok
+                        ? (tracked ? '已取消追踪目标' : '已挂到城门，回城可看还差什么')
+                        : `追踪失败：${r.message}`);
+                    if (r.ok) this.render();
+                }, Palette.panelLight, 18);
+                this.skinNode(toTrack, 'btn-normal');
+                const toBlueprint = button(content, '直达蓝图', 132, 44, 0, y - 38, () => {
                     this.params.nav.openWorkshop(gap.workshopTarget.blueprintId);
                 }, Palette.accent, 18);
                 this.skinNode(toBlueprint, 'btn-primary');
-                const toSource = button(content, gap.sourceActionText, 150, 44, 84, y - 38, () => {
+                const toSource = button(content, gap.sourceActionText, 132, 44, 160, y - 38, () => {
                     this.openGapSource(gap.sourceTarget);
                 }, Palette.panelLight, 18);
                 this.skinNode(toSource, 'btn-normal');

@@ -355,13 +355,14 @@ export interface EquipmentGapView {
     entries: EquipmentGapEntry[];
 }
 
-/** 一键直达的出处目标；与 PageNav 的四个入口一一对应，不新增路由。 */
+/** 一键直达的出处目标；前四个对应 PageNav 入口，story 由武将详情页自己开剧情弹层（Q3）。 */
 export type GapSourceTarget =
     | { kind: 'workshop' }
     | { kind: 'manor' }
     | { kind: 'expedition' }
     | { kind: 'tower' }
-    | { kind: 'profession'; heroUid: string };
+    | { kind: 'profession'; heroUid: string }
+    | { kind: 'story'; heroUid: string; storyId: string; storyName: string };
 
 export interface EquipmentGapEntry {
     blueprintId: string;

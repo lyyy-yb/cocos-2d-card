@@ -1,4 +1,4 @@
-import { RESCUE_FLAG, canClaimTransition, getStory, rescueEvent, storyChoiceFlag, storyVictories, transitionClaimOf } from './personalStories';
+import { RESCUE_FLAG, canClaimTransition, getStory, isLiveStory, rescueEvent, storyChoiceFlag, storyVictories, transitionClaimOf } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -148,6 +148,12 @@ function guideContextOf(state: GameState, config: DomainConfig): GuideContext {
     return { mainCleared, towerUnlocked, warehouseOverflow, setPieces3 };
 }
 
+/** 中文资源名（Q3）：追踪/缺口/打造文案统一用它，运行时不直出内部键。 */
+const RESOURCE_NAMES: Record<string, string> = {
+    silver: '银两', food: '食物', wood: '木材', iron: '精铁', herb: '草药',
+    blueprint: '图纸残页', essence: '精髓',
+};
+
 /** P1 追踪目标的“去哪里找”短文案：地图名或试炼塔层，找不到来源不报错。 */
 function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEquipment): string {
     const id = row.sourceMapId;
@@ -157,6 +163,12 @@ function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEqu
         const storyMap = config.maps.find((m) => m.id === story.mapId);
         if (storyMap) return storyMap.name;
     }
+    // Q3：过渡篇没有挂地图，来源不能再直出 'hero:H127' 这类内部键；
+    // 对玩家的真实语义是「这件装备要拥有该武将才能（过渡）领取」。
+    if (id && id.indexOf('hero:') === 0) {
+        const hero = config.heroes.find((h) => h.id === id.slice(5));
+        return hero ? `需拥有武将「${hero.name}」` : '来源未知';
+    }
     if (!id) return '来源未知';
     if (id.indexOf('tower-') === 0) return `试炼塔第 ${id.slice(6)} 层`;
     const map = config.maps.find((m) => m.id === id);
@@ -165,11 +177,10 @@ function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEqu
 
 /** P1 追踪目标的可打造费用摘要，用中文资源名，避免空费用显示空白。 */
 function resourceSummary(cost: ResourceBag): string {
-    const names: Record<string, string> = { silver: '银两', food: '食物', wood: '木材', iron: '精铁', herb: '草药' };
     const parts: string[] = [];
     for (const [key, amount] of Object.entries(cost)) {
         if (!amount || amount <= 0) continue;
-        parts.push(`${names[key] ?? key} ${amount}`);
+        parts.push(`${RESOURCE_NAMES[key] ?? key} ${amount}`);
     }
     return parts.join(' · ');
 }
@@ -2613,9 +2624,19 @@ export function createSession(deps: SessionDeps): GameSession {
                     let hintText = costText ? `条件齐备 · 需 ${costText}` : '条件齐备 · 可打造';
                     // 按最深一层的锁给出路：剧情 > 绑定武将 > 转职 > 工坊 > 蓝图来源 > 图纸残页 > 材料。
                     if (missing.storyLocked) {
-                        sourceTarget = { kind: 'expedition' };
-                        sourceActionText = '去专属剧情';
-                        hintText = '完成专属剧情以解锁蓝图';
+                        const story = getStory(row.unlockCondition?.signatureUnlockId);
+                        const claim = story ? transitionClaimOf(story.id) : undefined;
+                        if (story && !isLiveStory(story.id) && claim) {
+                            // Q3：过渡篇未领取时引导到本页剧情弹层过渡领取，不再误跳出征；
+                            // 实战篇（live）仍指出征——领取条件本来就是打完那场仗。
+                            sourceTarget = { kind: 'story', heroUid, storyId: story.id, storyName: story.name };
+                            sourceActionText = '过渡领取';
+                            hintText = `酒馆 ${claim.tavernLevel} 级达标后过渡领取`;
+                        } else {
+                            sourceTarget = { kind: 'expedition' };
+                            sourceActionText = '去专属剧情';
+                            hintText = '完成专属剧情以解锁蓝图';
+                        }
                     } else if (missing.ownerHeroLocked) {
                         sourceTarget = { kind: 'expedition' };
                         sourceActionText = '去招募武将';
@@ -2706,12 +2727,25 @@ export function createSession(deps: SessionDeps): GameSession {
                     whereText,
                 };
             }
-            // 剧情已解锁的绑定专属：提示可打造与费用，不再误报「固定来源」。
+            // 剧情已解锁的绑定专属：按真实打造条件分层提示（Q3）。
+            // 领取后工坊等级/转职阶/材料不足时不得再报「可打造」，也不得直出内部键。
             if (row.unique && row.quality >= 6) {
+                const forge = this.costOf('forge', row.id);
+                const miss = (forge.ok ? forge.value.missing : {}) as Record<string, number | undefined>;
+                const locks: string[] = [];
+                if (miss.ownerHeroLocked) locks.push('需拥有绑定武将');
+                if (miss.workshopLevelLocked) locks.push(`工坊 ${miss.workshopLevelLocked} 级`);
+                if (miss.professionRankLocked) locks.push(`转职 ${miss.professionRankLocked} 阶`);
+                const shortRes = Object.entries(row.forgeCost)
+                    .filter(([key, amount]) => (amount ?? 0) > 0 && (miss[key] ?? 0) > 0)
+                    .map(([key, amount]) => `${RESOURCE_NAMES[key] ?? key} ${miss[key]}/${amount}`);
+                const parts = [...locks, ...shortRes];
                 const cost = resourceSummary(row.forgeCost);
                 return {
                     blueprintId: row.id, name, done: false,
-                    missingText: cost ? `剧情已解锁 · 可打造 · 需 ${cost}` : '剧情已解锁 · 可打造',
+                    missingText: parts.length > 0
+                        ? `剧情已解锁 · 打造还差 ${parts.join('、')}`
+                        : `剧情已解锁 · 可打造${cost ? ` · 需 ${cost}` : ''}`,
                     whereText,
                 };
             }

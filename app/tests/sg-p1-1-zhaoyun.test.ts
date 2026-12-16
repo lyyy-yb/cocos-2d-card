@@ -254,7 +254,10 @@ describe('P1-1 · 赵云全流程（长坂救主已退回过渡）', () => {
         expectOk(world.session.trackGoal(MOUNT), '手动追踪照夜玉狮子');
         const hint = world.session.getTrackedGoalView()!;
         expect(hint.blueprintId).toBe(MOUNT);
-        expect(hint.missingText, '领凭证后提示可打造').toContain('可打造');
+        // Q3（2026-12-16 复核）：领取后工坊/转职未达标要如实报缺口，不再误报「可打造」。
+        expect(hint.missingText, '领凭证后如实提示还差工坊与转职').toContain('工坊');
+        expect(hint.missingText).toContain('转职');
+        expect(hint.missingText).not.toContain('可打造');
         unlockForge(world);
         expectOk(world.session.forge(MOUNT), '过渡领取后可打造照夜玉狮子');
 

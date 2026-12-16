@@ -164,7 +164,11 @@ describe('P1-2 · 装备缺口直达与返回（读模型 + 替身页面）', ()
             expect(entry, id + ' 缺口').toBeTruthy();
             expect(entry.sourceText).toContain('荆州');
             expect(entry.missing.storyLocked).toBe(1);
-            expect(entry.sourceTarget.kind).toBe('expedition');
+            // Q3（2026-12-16 复核）：过渡篇未领取时缺口直达本页剧情弹层（过渡领取），
+            // 不再误跳出征——领取条件是酒馆等级，出征到不了领取入口。
+            expect(entry.sourceTarget.kind).toBe('story');
+            expect(entry.sourceActionText).toBe('过渡领取');
+            expect(entry.hintText).toContain('酒馆 5 级');
         }
         // 只解锁剧情、工坊与转职不足：指向工坊/转职。
         const half = zhaoWorld(true);
