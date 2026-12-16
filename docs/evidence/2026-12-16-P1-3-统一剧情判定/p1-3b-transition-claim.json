@@ -1,6 +1,6 @@
 {
-  "story": "story:三陈平吴",
-  "tavernRequired": 4,
+  "story": "story:据水断桥",
+  "tavernRequired": 5,
   "lockedBelowTavern": true,
   "onceOnly": true,
   "credentialWritten": true,

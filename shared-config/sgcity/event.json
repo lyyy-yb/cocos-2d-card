@@ -354,14 +354,6 @@
         },
         "blueprintIds": [],
         "exp": 0
-      },
-      {
-        "id": "guard",
-        "label": "列白毦阵护主",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 75
       }
     ]
   },
@@ -1047,14 +1039,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 96
-      },
-      {
-        "id": "aim",
-        "label": "登高定军，先破敌阵",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 60
       }
     ]
   },
@@ -1109,14 +1093,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 100
-      },
-      {
-        "id": "gorge",
-        "label": "请分兵走子午谷，奇袭敌后",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 80
       }
     ]
   },
@@ -1338,14 +1314,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 100
-      },
-      {
-        "id": "bridge",
-        "label": "据水断桥，护军过江",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 80
       }
     ]
   },
@@ -1513,14 +1481,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 232
-      },
-      {
-        "id": "mercy",
-        "label": "以仁德谕之，不战而退敌",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 60
       }
     ]
   },
@@ -1575,14 +1535,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 100
-      },
-      {
-        "id": "chain",
-        "label": "落凤连环，以连环锁其兽群",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 80
       }
     ]
   },
@@ -1750,14 +1702,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 288
-      },
-      {
-        "id": "inherit",
-        "label": "继先主遗志，破围再北进",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 60
       }
     ]
   },
@@ -1812,14 +1756,6 @@
         "reward": {},
         "blueprintIds": [],
         "exp": 100
-      },
-      {
-        "id": "march",
-        "label": "出师北伐，整军北进",
-        "cost": {},
-        "reward": {},
-        "blueprintIds": [],
-        "exp": 80
       }
     ]
   },

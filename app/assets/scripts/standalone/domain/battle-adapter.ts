@@ -5,10 +5,7 @@ import { buildGrid } from './grid';
 import { heroStats } from './state';
 import { towerCellAt, towerSeed } from './tower';
 import { clone, hash32 } from './utils';
-import {
-    BAIDAI_GUARD_FLAG, CHANGBAN_BRIDGE_FLAG, CHUSHI_BEIFA_FLAG, DINGJUN_SHOT_FLAG,
-    JIZHI_BEIFA_FLAG, LIANHUAN_FLAG, LUOFENG_CHAIN_FLAG, RENDE_INSHU_FLAG, ZIWU_GORGE_FLAG,
-} from './personalStories';
+import { LIANHUAN_FLAG } from './personalStories';
 
 /**
  * 把技能表的一行整份深拷贝成引擎技能。必须整份带过去：auto / target / intervalTicks /
@@ -182,24 +179,6 @@ function chibiPreparation(
     return { enemyIds: nextEnemyIds, skillIds };
 }
 
-/**
- * P1-5 首批八篇的「选择后可观察变化」：带该篇 flag 打的 Boss 战里，这一行指定的守将少这一招。
- *
- * <p>口径与 P1-4 貂蝉一致：只换技能 id，不改 BattleInit 形状、不改战斗引擎、不改武将属性，
- * 不改数值表与地图格；每篇只有一处变化，便于同阵容同种子的两条路线直接对照。
- * 貂蝉那一支仍走原来的专属分支（已 live 四篇按「不动」的约定原样保留）。
- */
-const STORY_BOSS_SKILL_DROP: ReadonlyArray<{ mapId: string; bossId: string; flag: string; skillId: string }> = [
-    { mapId: 'map-02', bossId: 'e0290', flag: BAIDAI_GUARD_FLAG, skillId: 'skill-e0290-execute' },
-    { mapId: 'map-05', bossId: 'e0590', flag: ZIWU_GORGE_FLAG, skillId: 'skill-e0590-phase' },
-    { mapId: 'map-06', bossId: 'e0690', flag: CHANGBAN_BRIDGE_FLAG, skillId: 'skill-e0690-array' },
-    { mapId: 'map-05', bossId: 'e0590', flag: DINGJUN_SHOT_FLAG, skillId: 'skill-e0590-shield' },
-    { mapId: 'map-07', bossId: 'e0790', flag: LUOFENG_CHAIN_FLAG, skillId: 'skill-e0790-beast' },
-    { mapId: 'map-08', bossId: 'e0890', flag: CHUSHI_BEIFA_FLAG, skillId: 'skill-e0890-oracle' },
-    { mapId: 'map-08', bossId: 'e0890', flag: JIZHI_BEIFA_FLAG, skillId: 'skill-e0890-oracle-2' },
-    { mapId: 'map-07', bossId: 'e0791', flag: RENDE_INSHU_FLAG, skillId: 'skill-e0791-flame' },
-];
-
 const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | 'spd'; reduction: number }> = {
     'map-04': { prefix: 'luoyang-canal-', stat: 'atk', reduction: 12 },
     'map-05': { prefix: 'guandu-camp-', stat: 'def', reduction: 9 },
@@ -335,19 +314,11 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const enemySkillIds = lianhuaIntel && row.id === map.bossEnemyId
             ? baseSkillIds.filter((id) => id !== 'skill-e0490-taunt')
             : baseSkillIds;
-        // P1-5 首批八篇：同样只改一处——带该篇 flag 时该图守将少这一招（表驱动，数值表不动）。
-        const storyDrop = node.kind === 'boss'
-            ? STORY_BOSS_SKILL_DROP.find((d) => d.mapId === map.id && d.bossId === row.id
-                && flags.indexOf(d.flag) >= 0)
-            : undefined;
-        const storySkillIds = storyDrop
-            ? enemySkillIds.filter((id) => id !== storyDrop.skillId)
-            : enemySkillIds;
         // 官渡粮营全破 = 断掉袁绍的援军/护盾（契约 §16）：只摘掉护盾技，
         // 普攻、蓄力与变阵照常；防御削弱仍按粮营数量叠加。
         const skillIds = campCount >= 2 && row.id === map.bossEnemyId
-            ? storySkillIds.filter((id) => id !== 'skill-e0590-shield')
-            : storySkillIds;
+            ? enemySkillIds.filter((id) => id !== 'skill-e0590-shield')
+            : enemySkillIds;
         const skills = [
             skill(config, row.basicSkillId),
             ...skillIds.map((id) => skill(config, id)),

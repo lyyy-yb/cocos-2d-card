@@ -2,19 +2,19 @@
   "signature": [
     "story:长坂救主",
     "story:千里走单骑",
-    "story:三陈平吴",
+    "story:据水断桥",
     "sig-h10003-mount",
     "sig-h10003-weapon",
     "sig-h10001-mount",
     "sig-h10001-weapon",
-    "sig-H147-mount"
+    "sig-h10002-mount"
   ],
   "forged": [
     "sig-h10003-mount",
     "sig-h10003-weapon",
     "sig-h10001-mount",
     "sig-h10001-weapon",
-    "sig-H147-mount"
+    "sig-h10002-mount"
   ],
   "manualConfirmRemoved": true,
   "unchangedAfterReopen": true

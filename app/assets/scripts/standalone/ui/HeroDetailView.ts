@@ -1,4 +1,4 @@
-import { CHENDAO_STORY, DIAOCHAN_STORY, GUAN_YU_STORY, HUANGZHONG_STORY, JIANGWEI_STORY, LIUBEI_STORY, PANGTONG_STORY, RESCUE_STORY, WEIYAN_STORY, ZHANGFEI_STORY, ZHOUYU_STORY, ZHUGE_LIANG_STORY, isLiveStory, transitionClaimOf } from '../domain';
+import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, isLiveStory, transitionClaimOf } from '../domain';
 import type { GapSourceTarget } from '../domain';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
@@ -50,30 +50,6 @@ const STORY_TEXTS: Record<string, string> = {
     [DIAOCHAN_STORY]:
         '闭月之姿，离间之计。带貂蝉到洛阳，在斥候处散布连环情报；离间既成，董卓军心涣散、焚城令不再及于我军。'
         + '再于阵前击败董卓，闭月流云扇与闭月胭脂的条件达成。',
-    [CHENDAO_STORY]:
-        '白毦劲旅，护主不争。带陈到到虎牢古道，在军情处列白毦阵；阵既成，敌将不敢再专斩我军。'
-        + '再于阵前击败华雄，白毦骏与白毦精兵枪的条件达成。',
-    [WEIYAN_STORY]:
-        '险路奇谋，众以为不可行。带魏延到官渡古战场，在斥候回报处定下子午谷奇袭；敌势不聚，敌阵不成变阵。'
-        + '再于阵前击败袁绍，子午黑鬃与子午断岳刀的条件达成。',
-    [PANGTONG_STORY]:
-        '落凤坡前，连环锁阵。带庞统到南中毒林，在斥候回报处设下落凤连环；连环既锁，兽群不得出。'
-        + '再于阵前击败孟获，凤雏白骢与凤雏连环扇的条件达成。',
-    [JIANGWEI_STORY]:
-        '先主未竟之志，后辈承之。带姜维到五丈原星台，在伏兵处继先主遗志破围北进；星坠无功，贼势可破。'
-        + '再于阵前击败司马懿，麒麟驹与麒麟天命枪的条件达成。',
-    [ZHANGFEI_STORY]:
-        '长坂桥头，一骑当关。带张飞到荆州迷阵，在斥候回报处据水断桥；桥头一立，敌阵自乱。'
-        + '再于阵前击败据守迷阵的诸葛亮，乌骓与丈八蛇矛的条件达成。',
-    [ZHUGE_LIANG_STORY]:
-        '出师表上，纸未干而兵已行。带诸葛亮到五丈原星台，在斥候回报处整军北伐；星象既乱，敌势自疑。'
-        + '再于阵前击败司马懿，卧龙白骢与卧龙羽扇的条件达成。',
-    [LIUBEI_STORY]:
-        '以德服人，不以兵威。带刘备到南中毒林，在伏兵处以仁德谕之；敌将收刃，南中归心。'
-        + '再于阵前击败祝融，的卢与雌雄双股剑的条件达成。',
-    [HUANGZHONG_STORY]:
-        '老将挽弓，定军之上。带黄忠到官渡古战场，在伏兵处登高定军；一箭破敌严阵，锋镝始入。'
-        + '再于阵前击败袁绍，定军黄骠与定军神弓的条件达成。',
 };
 
 const tabs = ['立绘·列传', '装备', '属性'] as const;
