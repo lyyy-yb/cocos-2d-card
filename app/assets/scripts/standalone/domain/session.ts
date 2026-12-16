@@ -1,3 +1,4 @@
+import { canRescue, GUAN_YU_STORY, RESCUE_FLAG, RESCUE_STORY, rescueEvent } from './personalStories';
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
@@ -1403,8 +1404,12 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             spend(next.resources, option.cost);
             if (expedition.mode === 'grid') {
-                // 网格事件：食材进 carried（未入仓），其余资源按城池容量入仓。
                 const target = next.expedition!;
+                if (option.id === 'aid' && rescueEvent(current)) {
+                    target.flags = target.flags || [];
+                    addUnique(target.flags, [RESCUE_FLAG]);
+                }
+                // 网格事件：食材进 carried（未入仓），其余资源按城池容量入仓。
                 const carried = target.carried || {};
                 let load = target.load || 0;
                 for (const [key, amount] of Object.entries(option.reward)) {
@@ -2074,7 +2079,10 @@ export function createSession(deps: SessionDeps): GameSession {
                     mapState.firstCleared = true;
                     if (map.id === 'map-02' && gridCell?.type === 'boss'
                         && current.formation.some((uid) => uid && current.heroes[uid]?.heroId === 'h10001')) {
-                        addUnique(next.signatureUnlocks, ['story:千里走单骑']);
+                        addUnique(next.signatureUnlocks, [GUAN_YU_STORY]);
+                    }
+                    if (gridCell?.type === 'boss' && canRescue(current) && expedition.flags?.includes(RESCUE_FLAG)) {
+                        addUnique(next.signatureUnlocks, [RESCUE_STORY]);
                     }
                     score = Math.max(0,
                         map.order * config.balance.bossScoreBasePerMap
@@ -2399,7 +2407,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 .filter((id): id is string => !!id);
             if (known.indexOf(storyId) < 0) return fail('UNKNOWN_ID', '专属剧情不存在');
             if (current.signatureUnlocks.indexOf(storyId) >= 0) return ok(current.signatureUnlocks);
-            if (storyId === 'story:千里走单骑') {
+            if (storyId === RESCUE_STORY) {
+                return fail('INVALID_STATE', '带赵云在荆州迷阵接济流民，再于本次出征击败守将');
+            }
+            if (storyId === GUAN_YU_STORY) {
                 return fail('INVALID_STATE', '带关羽出征虎牢古道，击败华雄后完成重演');
             }
             const next = clone<GameState>(current);

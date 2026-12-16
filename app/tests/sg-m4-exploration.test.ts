@@ -444,3 +444,44 @@ describe('M4 · 探索交互契约', () => {
         expect(w.setRaw(w.raw()).state.signatureUnlocks.filter((id) => id === story)).toHaveLength(1);
     });
 });
+
+describe('赵云个人篇 · 长坂救主', () => {
+    const story = 'story:长坂救主';
+    for (const choice of ['aid', 'leave', 'absent', 'defeat', 'retreat']) {
+        it('同一次远征救援和破阵才完成 · ' + choice, () => {
+            const world = newWorld({ unlockAllMaps: true });
+            const w = makeWorld();
+            bossBattleInit('map-06', world, 'initial');
+            const raw = JSON.parse(world.storage.get(MAIN_KEY)!).state;
+            const pending = { ...raw.expedition };
+            const key = pending.pendingSettlementKey;
+            const uid = 'hero:h10003';
+            raw.heroes[uid] = { uid, heroId: 'h10003', level: 20, exp: 0, promotion: 0, equipment: {}, injured: 0 };
+            if (choice !== 'absent') raw.formation[0] = raw.squads[0].slots[0] = uid;
+            Object.assign(raw.expedition, { pendingSettlementKey: null, pendingGridCell: null,
+                pendingNodeId: null, pos: { x: 1, y: 5 }, visible: ['1,5', '1,4'] });
+            raw.resources.food = 500;
+            const session = w.setRaw(raw);
+            expect(session.unlockSignature(story).ok).toBe(false);
+            expect(session.moveTo(1, 4).ok).toBe(true);
+            expect(session.state.expedition?.pendingEventId).toBe('event-06-refugees');
+            expect(session.chooseEventOption(choice === 'leave' ? 'leave' : 'aid').ok).toBe(true);
+            expect(session.state.signatureUnlocks).not.toContain(story);
+            if (choice === 'retreat') {
+                expect(session.retreat().ok).toBe(true);
+                expect(session.startExpedition('map-06').ok).toBe(true);
+                expect(session.state.expedition?.flags ?? []).not.toContain('changban-rescue');
+                return;
+            }
+            const after = w.raw();
+            // 只跳过到守将的路程。救援标记必须来自真实事件并经过存读档。
+            after.expedition = { ...pending, flags: after.expedition.flags };
+            const battle = w.setRaw(after);
+            const result = p6Summary(choice !== 'defeat');
+            expect(battle.settleBattle(key, result, []).ok).toBe(true);
+            expect(battle.settleBattle(key, result, [])).toMatchObject({ value: { duplicate: true } });
+            expect(w.setRaw(w.raw()).state.signatureUnlocks.filter(id => id === story))
+                .toHaveLength(choice === 'aid' ? 1 : 0);
+        });
+    }
+});

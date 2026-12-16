@@ -1,3 +1,4 @@
+import { GUAN_YU_STORY, RESCUE_STORY } from '../domain';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
 import type { HeroDetailView as Detail } from '../domain/types';
@@ -35,7 +36,10 @@ import {
  * 其余专属剧情先用通用文案占位，后续按同口径把正文补进配置。
  */
 const STORY_TEXTS: Record<string, string> = {
-    'story:千里走单骑':
+    [RESCUE_STORY]:
+        '长坂烟尘中，子龙勒马回望。桥边有婴儿啼哭，流民却已断粮。'
+        + '带赵云出征荆州迷阵，先在任一流民处交粮救主，再随队击败守将。中途回城需重新救援。',
+    [GUAN_YU_STORY]:
         '挂印封金，一程一关。带关羽到虎牢古道重演过关：可取令从正门进，也可沿侧路直取守将。'
         + '击败华雄后，青龙偃月刀与青龙追风的剧情条件达成。',
 };
@@ -84,7 +88,7 @@ export class HeroDetailView extends SgPage {
     }
 
     /**
-     * 专属剧情弹层：读完点「完成」才写进度；退出或失败维持原进度。
+     * 专属剧情弹层。实战篇只指引出征，胜利结算时记录进度。
      *
      * <p>完成后由领域层记录 signatureUnlockId，对应彩色蓝图随即点亮（总表 §6.1）。
      */
@@ -102,9 +106,9 @@ export class HeroDetailView extends SgPage {
             labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
             y -= 30;
         }
-        const isGuanYuStory = storyId === 'story:千里走单骑';
-        const finish = button(sheet, isGuanYuStory ? '前往出征' : '完成剧情', 220, 52, 60, -150, () => {
-            if (isGuanYuStory) {
+        const battleStory = storyId === GUAN_YU_STORY || storyId === RESCUE_STORY;
+        const finish = button(sheet, battleStory ? '前往出征' : '完成剧情', 220, 52, 60, -150, () => {
+            if (battleStory) {
                 this.closeStory();
                 this.params.nav.openExpedition();
                 return;

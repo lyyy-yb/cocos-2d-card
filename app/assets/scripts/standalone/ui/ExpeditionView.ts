@@ -1,3 +1,4 @@
+import { rescueEvent } from '../domain';
 import { marchWarning } from './actionHints';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
@@ -911,8 +912,9 @@ export class ExpeditionView extends SgPage {
                 }, Palette.accent, 26), 'btn-primary');
             } else if (pendingEvent) {
                 const event = config.events.find((e) => e.id === expedition.pendingEventId)!;
-                label(panel, event.title, 24, Palette.gold, 0, 70);
-                label(panel, clip(event.text, 40), FontSize.XS, Palette.text, 0, 36);
+                const rescue = rescueEvent(session.state);
+                label(panel, rescue ? '长坂救主 · 流民求粮' : event.title, 24, Palette.gold, 0, 70);
+                label(panel, rescue ? '桥下传来啼哭。交付粮草，护送幼主穿过迷阵。' : clip(event.text, 40), FontSize.XS, Palette.text, 0, 36);
                 // 事件选项全量展示：至少两行，超过两个自动换行，末项不被 slice 截断。
                 event.options.forEach((option, index) => {
                     const cost = bagText(option.cost as Record<string, number>);
@@ -927,6 +929,7 @@ export class ExpeditionView extends SgPage {
                             const r = session.chooseEventOption(option.id);
                             this.params.audio.sfx(r.ok ? 'material' : 'click');
                             if (!r.ok) this.notice = r.message;
+                            else if (rescue && option.id === 'aid') this.notice = '赵云已救下幼主，带他击败守将后再回城。';
                             this.render();
                         }, Palette.panelLight, 19), 'btn-normal');
                 });

@@ -1219,6 +1219,7 @@ export class BattleView extends UIBase {
         const summary = result ?? this.session!.summary!;
         this.ticker?.stop();
         this.audio?.sfx(summary.outcome === 'win' ? 'victory' : 'defeat');
+        const previousStories = this.sessionFacade!.state.signatureUnlocks;
         const settled = this.battleSource === 'tower'
             ? { ok: true as const, value: { duplicate: false, score: undefined } }
             : this.sessionFacade!.settleBattle(this.settlementKey, summary, this.timeline);
@@ -1226,6 +1227,8 @@ export class BattleView extends UIBase {
             ? this.sessionFacade!.settleTowerBattle(this.settlementKey, summary, this.timeline)
             : null;
         const win = summary.outcome === 'win';
+        const completed = this.sessionFacade!.state.signatureUnlocks.find(id => !previousStories.includes(id));
+        if (completed) uiManager.toast('《' + completed.replace(/^story:/, '') + '》完成 · 专属装备剧情条件已达成');
         const mainObjectiveDone = win && settled.ok && settled.value.objectiveDone === true;
         const returnedToCity = this.battleSource !== 'tower' && !this.sessionFacade!.state.expedition;
         const leave = () => {
