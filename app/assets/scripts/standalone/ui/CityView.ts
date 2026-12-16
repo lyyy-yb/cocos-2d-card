@@ -189,8 +189,17 @@ export class CityView extends SgPage {
         this.onTap(order, action);
         if (goal) {
             const strip = roundRect(dock, 700, 74, 6, INK, 0, 108, 'tracked-goal');
-            labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name, 672, 24, PAPER, -336, 16);
+            labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name + '  ›', 672, 24, PAPER, -336, 16);
             labelLeft(strip, goal.missingText + ' ｜ ' + goal.whereText, 672, 20, PAPER, -336, -16);
+            this.onTap(strip, () => {
+                const item = Object.values(state.items).find(it => it.blueprintId === goal.blueprintId);
+                const recipe = this.params.config.equipment.find(row => row.id === goal.blueprintId);
+                if (item) nav.openEquipmentDetail({ itemUid: item.uid, from: 'workshop' });
+                else if (goal.done) nav.openWorkshop(undefined, 'equip');
+                else if (state.knownBlueprintIds.includes(goal.blueprintId)) nav.openWorkshop(goal.blueprintId);
+                else if (recipe?.sourceMapId?.startsWith('tower-')) nav.openTower();
+                else nav.openExpedition();
+            });
         }
     }
 }
