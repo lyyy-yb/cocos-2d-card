@@ -1,4 +1,4 @@
-import { rescueEvent } from '../domain';
+import { rescueEvent, springCount, trainingLimit } from '../domain';
 import { marchWarning } from './actionHints';
 import { offerRewardReturn } from './components';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
@@ -173,13 +173,16 @@ export class ExpeditionView extends SgPage {
             const surface = rect(card, 690, 150, mapState.unlocked ? Palette.panelLight : Palette.panel);
             if (mapState.unlocked) this.skinNode(surface, 'panel-main');
             const bossRow = this.params.config.enemies.find((e) => e.id === map.bossEnemyId);
+            const guards = map.id === 'map-07' ? '孟获、祝融' : bossRow?.name ?? '';
+            const limit = mapState.unlocked && !mapState.firstCleared ? trainingLimit(map.id) : 0;
             labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
             labelLeft(card, mapState.unlocked
                 ? `推荐战力 ${map.recommendedPower} · 食物 ${map.foodCost}`
                 : lockText(map.unlock), 450, 21, Palette.dim, -320, 2);
             labelLeft(card, mapState.firstCleared
-                ? `已首通 · ${bossRow?.name ?? ''} 最高分 ${mapState.bestScore}`
-                : `守将　${bossRow?.name ?? ''}`, 450, 21, mapState.firstCleared ? Palette.heal : Palette.text, -320, -36);
+                ? `已首通 · ${guards} 最高分 ${mapState.bestScore}`
+                : `守将 ${guards}` + (limit ? ` · 普通与精英战4倍经验至${limit}级` : ''), 480, limit ? 18 : 21,
+                mapState.firstCleared ? Palette.heal : Palette.text, -320, -36);
             if (mapState.unlocked) {
                 const go = button(card, mapState.firstCleared ? '再战' : '出征', 150, 60, 250, 0, () => {
                     const r = session.startExpedition(map.id);
@@ -668,16 +671,24 @@ export class ExpeditionView extends SgPage {
     /** 精英/Boss 先确认，不因误触高难战斗而把玩家丢进战场。 */
     private renderBattleConfirm(content: Node): void {
         const target = this.battleConfirm!;
-        const sheet = rect(content, 620, 230, Palette.panelLight, 0, WINDOW_Y, 'battle-confirm');
+        const exp = this.params.session.state.expedition;
+        const south = exp?.mapId === 'map-07' && target.kind === 'boss';
+        const sheet = rect(content, 620, south ? 320 : 230, Palette.panelLight, 0, WINDOW_Y, 'battle-confirm');
         this.skinNode(sheet, 'panel-dialog');
-        const title = target.kind === 'boss' ? '强敌守关' : '精英伏兵';
-        label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, 76);
-        label(sheet, '进入后将锁定当前格，打赢才能继续前进；可先取消并整备。', FontSize.S, Palette.text, 0, 34);
-        this.skinNode(button(sheet, '进入战斗', 220, 54, -130, -40, () => {
+        const title = south ? '孟获、祝融' : target.kind === 'boss' ? '强敌守关' : '精英伏兵';
+        label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, south ? 121 : 76);
+        if (south) {
+            const wells = springCount(exp?.flags);
+            label(sheet, `药泉 ${wells}/2 · 双将攻击各减 ${20 * wells} · 持续伤害威力减 ${30 * wells}%`, 21, Palette.heal, 0, 74);
+            label(sheet, '一人倒下，另一人攻击提高 25%。祝融会连击并持续伤害全队。', 18, Palette.gold, 0, 33);
+        }
+        label(sheet, '进入后将锁定当前格，打赢才能继续前进。', FontSize.S, Palette.text, 0, south ? -12 : 34);
+        const buttonY = south ? -90 : -40;
+        this.skinNode(button(sheet, '进入战斗', 220, 54, -130, buttonY, () => {
             this.battleConfirm = null;
             this.moveOnMap(target.x, target.y);
         }, Palette.accent, 22), 'btn-primary');
-        this.skinNode(button(sheet, '先不挑战', 220, 54, 130, -40, () => {
+        this.skinNode(button(sheet, '先不挑战', 220, 54, 130, buttonY, () => {
             this.battleConfirm = null;
             this.render();
         }, Palette.panelLight, 22), 'btn-normal');

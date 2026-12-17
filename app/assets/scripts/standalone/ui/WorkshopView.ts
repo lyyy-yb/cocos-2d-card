@@ -2,6 +2,7 @@ import { Node } from 'cc';
 import { SgPage, PAGE_TOP, type PageParams } from './page';
 import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import type { ItemState } from '../domain';
+import { equipmentSet } from '../domain';
 import {
     affixRow,
     confirmOverlay,
@@ -122,7 +123,7 @@ export class WorkshopView extends SgPage {
             const iconBox = roundRect(parent, 70, 70, Radius.avatar, Palette.ink, -296, y, `bp-icon:${blueprintId}`);
             outline(iconBox, 70, 70, equipmentQualityColor(row.quality), 2);
             this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
-            const setText = row.setId ? ' · 套装' : '';
+            const setText = row.setId ? ' · ' + equipmentSet(row.setId)[0] : '';
             labelLeft(parent, `${focused ? '已定位 · ' : ''}${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
                 440, 22, focused ? Palette.gold : equipmentQualityColor(row.quality), -250, y + 20);
             // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
@@ -274,9 +275,10 @@ export class WorkshopView extends SgPage {
                 qualityName: equipmentQualityName(row.quality),
                 enhanceLevel: wearer && row.quality ? state.heroes[wearer].slotLevels?.[row.slot] ?? 0 : 0,
                 affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
-                setId: row.setId,
+                setId: row.setId && equipmentSet(row.setId)[0],
+                setPieces: wearer && row.setId ? session.getSetBonus(wearer).find(b => b.setId === row.setId)?.pieces : undefined,
                 locked: item.locked,
-                wearer: wearer ?? undefined,
+                wearer: wearer ? config.heroes.find(h => h.id === state.heroes[wearer].heroId)?.name : undefined,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
             this.itemDetailButton(parent, item.uid, 140, y);
             const check = button(parent, protectedReason ? '保护' : (this.checked.has(item.uid) ? '✓ 已选' : '□ 分解'),
@@ -287,7 +289,7 @@ export class WorkshopView extends SgPage {
                     this.render();
                 }, protectedReason ? Palette.dim : Palette.panelLight, 19);
             this.skinNode(check, 'btn-normal');
-            y -= 128;
+            y -= row.setId ? 164 : 128;
         }
         const count = this.checked.size;
         const confirm = button(parent, count > 0 ? `批量分解（${count} 件）` : '批量分解', 640, 52, 0, y - 6, () => {

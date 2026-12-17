@@ -1,7 +1,7 @@
 /**
  * 虎牢「取令 vs 绕行」与赤壁「准备 vs 不准备」的真实引擎对照记录。
  *
- * <p>输出 docs/evidence/testable-v1/mechanism-contrast.json：
+ * <p>输出 docs/evidence/2026-12-17-S6-南中/mechanism-contrast.json：
  * 同一份表、同一个固定种子、同一支队伍，只改战前选择，把路线与战斗差异记进证据目录。
  * 断言只钉方向性性质（令牌改变路线、准备改变敌方阵容），具体数字以 JSON 为准。
  * 这不是真人首玩的替代品：它只能证明规则真的接上了，不能证明玩家看得懂。
@@ -13,7 +13,7 @@ import type { BattleInit } from '../assets/scripts/standalone/contract/battle';
 import { bossBattleInit, config, expectOk, newWorld, playBattleTraced, reopen } from './sg-testkit';
 
 const ROOT = resolve(__dirname, '..', '..');
-const OUT_PATH = join(ROOT, 'docs', 'evidence', 'testable-v1', 'mechanism-contrast.json');
+const OUT_PATH = join(ROOT, 'docs', 'evidence', '2026-12-17-S6-南中', 'mechanism-contrast.json');
 const MAIN = 'sgcity.save.main';
 const SEED = 777;
 
@@ -109,6 +109,23 @@ function bossInitAt(mapId: string, flags: string[]): BattleInit {
     write(world, envelope);
     return world.session.nodeBattle()!;
 }
+
+it('南中只计两处真实药泉，持续伤害按原值扣减，直接伤害和怒吼不变', () => {
+    const west = 'nanzhong-spring-west';
+    const east = 'nanzhong-spring-east';
+    const sample = (flags:string[]) => bossInitAt('map-07',flags).enemies.map(e => ({
+        hp:e.stats.hp, atk:e.stats.atk, rage:e.enrageOnBossDowned?.atkPermille,
+        dot:e.skills.flatMap(s=>s.effects).find(f=>f.type==='dot')?.power,
+        hit:e.skills[0].effects[0],
+    }));
+    const plain = sample([]);
+    expect(plain).toMatchObject([{hp:45800,atk:259,dot:160,rage:250},{hp:39000,atk:252,dot:320,rage:250}]);
+    expect(sample([west,west,'nanzhong-spring-unknown'])).toEqual(sample([east]));
+    for (const [n, flags] of [[1,[east]],[2,[east,west]]] as const) {
+        expect(sample([...flags])).toEqual(plain.map(e=>({...e, atk:e.atk - 20*n, dot:e.dot! * (100-30*n)/100})));
+    }
+    expect(sample([])).toEqual(plain);
+});
 
 function bossPhaseTable(init: BattleInit, bossName: string) {
     const boss = init.enemies.find((e) => e.name === bossName)!;

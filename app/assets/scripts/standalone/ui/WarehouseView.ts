@@ -60,10 +60,11 @@ export class WarehouseView extends SgPage {
         const items = Object.values(session.state.items);
         let y = y0;
         if (items.length === 0) {
-            emptyState(parent, '仓库里还没有装备：去工坊用图纸残页打造一件。', { y });
+            emptyState(parent, '仓库里还没有装备，去工坊用银两和精铁打造一件。', { y });
             return;
         }
         for (const item of items) {
+            const detail = session.getEquipmentDetail(item.uid);
             const row = this.params.config.equipment.find((e) => e.id === item.blueprintId);
             const wearer = Object.values(session.state.heroes).find((h) => Object.values(h.equipment).indexOf(item.uid) >= 0);
             // 装备卡走共享组件：品质、词条、锁定、穿戴状态全站一个口径（§3.5.6）。
@@ -74,9 +75,10 @@ export class WarehouseView extends SgPage {
                 slotName: slotName(row?.slot ?? ''),
                 quality: row?.quality ?? 1,
                 qualityName: equipmentQualityName(row?.quality ?? 1),
-                enhanceLevel: session.getEquipmentDetail(item.uid)?.enhanceLevel ?? 0,
+                enhanceLevel: detail?.enhanceLevel ?? 0,
                 affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
-                setId: row?.setId,
+                setId: detail?.setName,
+                setPieces: detail?.setPieces,
                 locked: item.locked,
                 wearer: wearer ? this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
@@ -84,7 +86,7 @@ export class WarehouseView extends SgPage {
                 this.params.nav.openEquipmentDetail({ itemUid: item.uid, from: 'warehouse' });
             }, Palette.panelLight, 20);
             this.skinNode(btn, 'btn-normal');
-            y -= 128;
+            y -= row?.setId ? 164 : 128;
         }
     }
 

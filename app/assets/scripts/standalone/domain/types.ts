@@ -737,7 +737,7 @@ export interface GameSession {
     recruitCandidate(candidateId: string): Result<import('./types').RecruitCandidateResult>;
     getCandidatePreview(candidateId: string): CandidatePreview | null;
     setFormation(slots: Array<string | null>): Result<Array<string | null>>;
-    autoFormation(squadId?: string): Result<Array<string | null>>;
+    autoFormation(squadId?: string, keepHealer?: boolean): Result<Array<string | null>>;
     /** v4 编队：三套方案管理，指定位置替换/交换/下阵，切换时原子保存冲突清单。 */
     renameSquad(squadId: string, name: string): Result<SquadPreset>;
     replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
@@ -940,6 +940,7 @@ export interface EquipDeltaPreview {
     target: {
         name: string;
         squadUsage: string[];
+        setChanges?: string[];
         before: { hp: number; atk: number; def: number; spd: number };
         after: { hp: number; atk: number; def: number; spd: number };
         delta: { hp: number; atk: number; def: number; spd: number };
@@ -947,6 +948,7 @@ export interface EquipDeltaPreview {
     /** 装备当前在别人身上时：那人会被卸下，差值如实列出。 */
     displaced?: {
         name: string;
+        setChanges?: string[];
         before: { hp: number; atk: number; def: number; spd: number };
         after: { hp: number; atk: number; def: number; spd: number };
         delta: { hp: number; atk: number; def: number; spd: number };

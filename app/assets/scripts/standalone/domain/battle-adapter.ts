@@ -2,7 +2,7 @@ import type { BattleEffectSpec, BattleInit, BattleSkillRule, BattleSkillSpec, Ba
 import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
 import { buildGrid } from './grid';
-import { heroStats } from './state';
+import { armorCounts, heroStats } from './state';
 import { towerCellAt, towerSeed } from './tower';
 import { clone, hash32 } from './utils';
 import { LIANHUAN_FLAG } from './personalStories';
@@ -186,33 +186,51 @@ const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | '
     'map-07': { prefix: 'nanzhong-spring-', stat: 'atk', reduction: 20 },
 };
 
-/**
- * 收集该武将穿戴中的奇物所带的固定效果技能。
- *
- * <p>奇物无品质、不可打造强化分解，但按产品基线 §4.7 E 有一款固定效果（兵书、医书、
- * 宝玉、印玺方向）。效果走 skill.json 的技能条目，装配层只按 id 取，不写死系数。
- *
- * <p>同一槽位只能穿一件，所以一个武将最多带一款奇物效果；重复穿戴同款奇物也不会
- * 产生第二份（奇物本身唯一，grantUnique 保证只入账一次）。
- */
+export function springCount(flags: readonly string[] = []): number {
+    return Number(flags.includes('nanzhong-spring-west')) + Number(flags.includes('nanzhong-spring-east'));
+}
+
+/** 只重建双首领受药泉影响的数值，从配置原值起算，重复对照不叠乘。 */
+export function southPairUnit(config: DomainConfig, unit: BattleUnitSpec, wells: number): BattleUnitSpec {
+    const base = config.enemies.find(e => e.id === unit.uid.split(':')[0])!.stats;
+    const stats = {...unit.stats, hp: Math.max(1, Math.floor(base.hp / 2)),
+        atk: Math.max(1, Math.floor(base.atk * 70 / 100) - wells * BOSS_PREPARATION['map-07'].reduction)};
+    const skills = unit.skills.map(s => {
+        const original = skill(config, s.id);
+        return {...s, effects:original.effects.map(f => f.type === 'dot'
+            ? {...f, power:Math.floor(f.power * (100 - wells * 30) / 100)} : f)};
+    });
+    return {...unit, stats, skills};
+}
+
+const roles: Record<string, BattleUnitSpec['roleAction']> = {
+    H001: 'cover', H008: 'pursue', H014: 'suppress', H140: 'aid',
+    H004: 'guard', h10093: 'finish', H035: 'recover',
+};
+
+export function canHealTeam(state: GameState, config: DomainConfig, hero: HeroState): boolean {
+    const role = roles[hero.heroId];
+    if (role === 'aid' || role === 'recover') return true;
+    const row = config.heroes.find(h => h.id === hero.heroId);
+    if (!row) return false;
+    const prof = professionSkills(config, hero);
+    const skills = [skill(config, row.basicSkillId), optionalSkill(config, row.manualSkillId),
+        ...prof.active, ...uniqueFixedSkills(state, config, hero)];
+    return skills.some(s => s?.effects.some(f => (f.type === 'heal' || f.type === 'hot')
+        && ['lowestHpAlly', 'allAllies'].includes(f.target ?? s.target ?? '')));
+}
+
 function traits(state: GameState, config: DomainConfig, hero: HeroState): Partial<BattleUnitSpec> {
-    const roles: Record<string, BattleUnitSpec['roleAction']> = {
-        H001: 'cover', H008: 'pursue', H014: 'suppress', H140: 'aid',
-        H004: 'guard', h10093: 'finish', H035: 'recover',
-    };
-    const counts: Record<string, number> = {};
-    for (const slot of ['helmet', 'armor', 'leggings', 'boots'] as const) {
-        const uid = hero.equipment[slot];
-        if (!uid) continue;
-        const id = config.equipment.find(row => row.id === state.items[uid]?.blueprintId && row.slot === slot)?.setId;
-        if (id) counts[id] = (counts[id] ?? 0) + 1;
-    }
-    return {roleAction: roles[hero.heroId], whiteSets: {
+    const counts = armorCounts(state, config, hero);
+    const blueSet = counts['SET-POZHEN'] === 4 ? 'break' : counts['SET-JIANSHOU'] === 4 ? 'fortify'
+        : counts['SET-JIFENG'] === 4 ? 'swift' : undefined;
+    return {roleAction: roles[hero.heroId], blueSet, whiteSets: {
         mercy: counts['SET-RENXIN'] >= 2, cleanse: counts['SET-RENXIN'] === 4,
         shield: counts['SET-YIYONG'] === 4, follow: counts['SET-YOULIE'] === 4,
     }};
 }
 
+/** 仅实穿奇物提供固定技能，卸下时随下一次装配移除。 */
 function uniqueFixedSkills(state: GameState, config: DomainConfig, hero: HeroState): BattleSkillSpec[] {
     const out: BattleSkillSpec[] = [];
     for (const itemUid of Object.values(hero.equipment)) {
@@ -313,7 +331,8 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     // 貂蝉《闭月离间》：连环计离间董卓军心，带 flag 的 Boss 战只移除其焚城令蓄力群伤技。
     const lianhuaIntel = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
         && flags.indexOf(LIANHUAN_FLAG) >= 0;
-    const preparedCount = preparation
+    const southPair = preparation && map.id === 'map-07' && enemyIds.includes('e0790') && enemyIds.includes('e0791');
+    const preparedCount = map.id === 'map-07' ? springCount(flags) : preparation
         ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
     const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
         ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
@@ -335,7 +354,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             && node.kind !== 'boss' && node.firstClearHpPermille !== undefined) {
             stats.hp = Math.max(1, Math.floor(stats.hp * node.firstClearHpPermille / 1000));
         }
-        if (preparation && (row.id === map.bossEnemyId || row.id === 'e0791')) {
+        if (preparation && !southPair && (row.id === map.bossEnemyId || row.id === 'e0791')) {
             const { stat, reduction } = preparation;
             stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
         }
@@ -366,7 +385,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
                 hpPermille: Math.max(100, entry.hpPermille - 100 * canalCount),
             } : entry),
         } : spec);
-        return {
+        const unit: BattleUnitSpec = {
             uid: `${enemyId}:${index}`,
             ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
             side: 'enemy',
@@ -383,6 +402,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             // 同侧 Boss 倒下的怒吼联动（契约 §21）：配置了才传，缺省引擎行为不变
             ...(row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),
         };
+        return southPair && (row.id === 'e0790' || row.id === 'e0791') ? southPairUnit(config, unit, preparedCount) : unit;
     });
     const init: BattleInit = {
         seed: hash32(`${expedition.seed}:${node.id}:${expedition.attempt}`),

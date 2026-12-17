@@ -69,6 +69,7 @@ export interface BattleUnitSpec {
     roleAction?: 'cover' | 'pursue' | 'suppress' | 'aid' | 'guard' | 'finish' | 'recover';
     ranged?: boolean;
     whiteSets?: { mercy?: boolean; cleanse?: boolean; shield?: boolean; follow?: boolean };
+    blueSet?: 'break' | 'fortify' | 'swift';
     /** 一场战斗内唯一 */
     uid: string;
     side: Side;

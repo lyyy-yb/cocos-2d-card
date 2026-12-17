@@ -26,6 +26,7 @@ import type {
 import { DEFAULT_TARGET_RULE } from './constants';
 import {
     applyEffects,
+    applyShield,
     createEffectContext,
     dealDamage,
     healUnit,
@@ -628,11 +629,18 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     if (targets.length === 0) {
         return;
     }
+    const focused = rt.focus[unit.side] === targets[0].uid;
     updateFocus(rt, unit, targets);
     unit.actions += 1;
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
     // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
-    applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
+    const hit = createEffectContext();
+    applyEffects(rt, unit, cadence.effects, targets, cadence.id, hit, 'attack');
+    if (unit.spec.blueSet === 'break' && focused && hit.damageDealt > 0
+        && targets[0].side !== unit.side && canAct(unit) && canAct(targets[0])) {
+        dealDamage(rt, unit, targets[0], mitigate(targets[0], Math.floor(currentAtk(unit) * 35 / 100)),
+            'skill', 'set-pozhen', null);
+    }
     if (unit.spec.whiteSets?.follow && !unit.followed && canAct(unit)) {
         unit.followed = true;
         const next = canAct(targets[0]) ? targets[0] : resolveByRule(rt, unit, attackRule)[0];
@@ -848,6 +856,11 @@ function startBattle(rt: BattleRuntime): void {
         allies: rt.allies.map((u) => ({ uid: u.uid, side: u.side, slot: u.slot, name: u.name })),
         enemies: rt.enemies.map((u) => ({ uid: u.uid, side: u.side, slot: u.slot, name: u.name })),
     });
+    for (const unit of rt.units) {
+        if (unit.spec.blueSet === 'fortify' && canAct(unit)) {
+            applyShield(rt, unit, unit, Math.floor(unit.maxHp / 5), 180);
+        }
+    }
 }
 
 /** 推进一个 tick。顺序即 doc/contracts/sgcity-battle.md 第 6 节的全序。 */
@@ -869,7 +882,9 @@ function stepTick(rt: BattleRuntime, commands: readonly TimedCommand[]): void {
         }
     }
     resolveDue(rt);
-    const order = rt.units.filter((u) => canAct(u)).slice().sort(compareActionOrder);
+    const order = rt.units.filter(canAct).sort(rt.tick === 0
+        ? (a,b) => Number(b.spec.blueSet === 'swift') - Number(a.spec.blueSet === 'swift') || compareActionOrder(a,b)
+        : compareActionOrder);
     for (const unit of order) {
         if (!canAct(unit) || unit.charge) {
             continue;

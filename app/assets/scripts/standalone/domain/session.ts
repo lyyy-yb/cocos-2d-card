@@ -2,7 +2,7 @@ import { RESCUE_FLAG, canClaimTransition, getStory, isLiveStory, rescueEvent, st
 import type { BattleSummary } from '../contract/battle';
 import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config';
 import { GRID_DEFAULTS } from './config';
-import { buildNodeBattle } from './battle-adapter';
+import { buildNodeBattle, canHealTeam } from './battle-adapter';
 import { appendLog, serializeGridLog, serializeGridLogReport } from './gridlog';
 import {
     buildGrid,
@@ -20,6 +20,8 @@ import {
     grantEarnedRecipes,
     heroPower,
     towerEssence,
+    trainingLimit,
+    armorCounts,
     heroStats,
     MAX_SETTLEMENTS,
     reconcileState,
@@ -110,11 +112,22 @@ const PRODUCTION_SCALE = 1000000;
 function salvage(row: import('./config').DomainEquipment): ResourceBag {
     return {...row.decomposeReward, silver: Math.floor((row.forgeCost.silver ?? 0) / 4)};
 }
-const WHITE_SETS: Record<string, [string, string, string]> = {
+const SET_EFFECTS: Record<string, [string, string, string]> = {
     'SET-YIYONG': ['义勇', '生命、防御提高10%', '首次受到至少20%生命的重击前获得15%生命护盾'],
     'SET-YOULIE': ['游猎', '速度提高10%', '首次普攻后追加50%攻击伤害'],
     'SET-RENXIN': ['仁心', '治疗量提高20%', '首次有效治疗带减益的队友时净化一项'],
+    'SET-POZHEN': ['破阵', '攻击提高12%', '普攻击伤已有集火目标，追加35%攻击伤害'],
+    'SET-JIANSHOU': ['坚守', '防御提高20%', '开战获得20%生命的护盾，持续180刻'],
+    'SET-JIFENG': ['疾风', '速度提高15%', '开场优先出手，同为疾风时按速度排序'],
 };
+const SET_NAMES: Record<string,string> = {
+    'SET-CHIBI':'赤壁', 'SET-DUCHAO':'毒巢', 'SET-TIANCE':'天策',
+    'SET-WUSHUANG':'无双', 'SET-BUMIE':'不灭', 'SET-HUANYING':'幻影',
+    'SET-FENTIAN':'焚天', 'SET-SHENJI':'神机', 'SET-ZHENGUO':'镇国',
+};
+export function equipmentSet(id: string): [string,string,string] {
+    return SET_EFFECTS[id] ?? [SET_NAMES[id] ?? id, '四项属性提高5%', '四项属性增幅变为12%'];
+}
 const RECOVERY_MS = 30 * 60 * 1000;
 const QUARTER_SECONDS = 4 * 3600;
 
@@ -444,8 +457,20 @@ export function createSession(deps: SessionDeps): GameSession {
         return committed(next, next.items[uid]);
     }
 
-    /** 防具四槽；彩色与奇物不在其中。 */
-    const ARMOR_SLOTS: import('./config').EquipmentSlot[] = ['armor', 'helmet', 'leggings', 'boots'];
+    function setChanges(before: HeroState, after: HeroState): string[] {
+        const prev = armorCounts(current, config, before);
+        const next = armorCounts(current, config, after);
+        const changes: string[] = [];
+        for (const id of new Set([...Object.keys(prev), ...Object.keys(next)])) {
+            const from = prev[id] ?? 0, to = next[id] ?? 0;
+            if (from === to) continue;
+            const [name, two, four] = equipmentSet(id);
+            const line = name + ' ' + from + '→' + to + ' 件';
+            const tier = [2,4].find(n => (from >= n) !== (to >= n));
+            changes.push(line + (tier ? (to > from ? ' · 激活' : ' · 失去') + (tier === 2 ? two : four) : ''));
+        }
+        return changes;
+    }
 
     /** 编队槽位校验：拥有、不重复、健康、数量；允许空位（1～6 人出征）。 */
     function validateSlots(slots: Array<string | null>): Result<Array<string | null>> | null {
@@ -483,12 +508,16 @@ export function createSession(deps: SessionDeps): GameSession {
         if (trainee.level === cap) trainee.exp = 0;
     }
 
-    function grantExp(state: GameState, amount: number): void {
+    function grantExp(state: GameState, amount: number, participants = state.formation, limit = 0): void {
         if (amount <= 0) return;
-        for (const uid of state.formation) {
+        for (const uid of participants) {
             if (!uid) continue;
             const hero = state.heroes[uid];
             hero.exp += amount;
+            if (hero.level < limit) {
+                const needed = config.balance.xpPerLevel.slice(hero.level - 1, limit - 1).reduce((n, xp) => n + xp, 0);
+                hero.exp += Math.min(amount * 3, Math.max(0, needed - hero.exp));
+            }
             while (hero.level < config.balance.maxLevel) {
                 const needed = config.balance.xpPerLevel[hero.level - 1];
                 if (needed <= 0 || hero.exp < needed) break;
@@ -1120,7 +1149,7 @@ export function createSession(deps: SessionDeps): GameSession {
             writeActiveSlots(next, slots);
             return committed(next, next.formation);
         },
-        autoFormation(squadId) {
+        autoFormation(squadId, keepHealer = false) {
             const target = squadId ?? current.activeSquadId;
             if (!current.squads.some(s => s.id === target)) return fail('UNKNOWN_ID', '编队不存在');
             // 健康优先、战力其次。两条约束必须同时成立：
@@ -1128,13 +1157,19 @@ export function createSession(deps: SessionDeps): GameSession {
             // 2）出征至少 1 人，所以不能因为「没有健康英雄」就把位置空着——
             //    那会让 startExpedition 先报 FORMATION_EMPTY，盖住真正的 EXPEDITION_INJURED 原因。
             // 因此重伤英雄仍可占位，但排序永远排在健康英雄之后。
-            const ranked = Object.values(current.heroes)
+            const candidates = Object.values(current.heroes)
                 .filter(h => squadId === undefined || !h.injured)
                 .map(hero => ({hero, power: heroPower(config, hero, current)}))
                 .sort((a, b) => Number(!!a.hero.injured) - Number(!!b.hero.injured)
                     || b.power - a.power || a.hero.uid.localeCompare(b.hero.uid))
-                .slice(0, config.balance.maxFormation).map(entry => entry.hero);
+                .map(entry => entry.hero);
+            const ranked = candidates.slice(0, config.balance.maxFormation);
             if (!ranked.length) return fail('EXPEDITION_INJURED', '暂无健康武将，请先疗伤');
+            if (keepHealer) {
+                const healer = candidates.find(h => !h.injured && canHealTeam(current, config, h));
+                if (!healer) return fail('INVALID_ARGUMENT', '暂无能治疗队友的健康武将，已保留原编队');
+                if (!ranked.includes(healer)) ranked[ranked.length - 1] = healer;
+            }
             const slots: Array<string | null> = new Array(config.balance.maxFormation).fill(null);
             const place = (heroes: HeroState[], indexes: number[]): void => {
                 for (const hero of heroes) {
@@ -1370,6 +1405,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 target: {
                     name: heroName(hero),
                     squadUsage: squadUsageTexts(heroUid),
+                    setChanges: setChanges(hero, targetAfterHero),
                     before: targetBefore,
                     after: targetAfter,
                     delta: {
@@ -1389,6 +1425,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 const after = heroStats(current, config, { ...displacedEntry, equipment: stripped });
                 view.displaced = {
                     name: heroName(displacedEntry),
+                    setChanges: setChanges(displacedEntry, { ...displacedEntry, equipment: stripped }),
                     before,
                     after,
                     delta: {
@@ -1401,10 +1438,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 };
             }
             if (replacedRow?.name) view.replacedItemName = replacedRow.name;
-            if (row.fixedSkillId) {
+            if (row.fixedSkillId || replacedRow?.fixedSkillId) {
                 view.skillChange = {
                     ...(replacedRow?.fixedSkillId ? { from: skillName(replacedRow.fixedSkillId) } : {}),
-                    to: skillName(row.fixedSkillId),
+                    to: row.fixedSkillId ? skillName(row.fixedSkillId) : '无',
                 };
             }
             return view;
@@ -2249,7 +2286,12 @@ export function createSession(deps: SessionDeps): GameSession {
                     target.load = load;
                     addUnique(next.knownBlueprintIds, gridCell ? gridCell.blueprintIds : node.blueprintIds);
                     grantUnique(next, gridCell ? gridCell.uniqueItemId : undefined);
-                    grantExp(next, gridCell ? gridCell.exp : node.exp);
+                    const limit = !current.maps[map.id].firstCleared && (gridCell?.type === 'battle' || gridCell?.type === 'elite')
+                        ? trainingLimit(map.id) : 0;
+                    const fought = summary.unitStats?.filter(u => u.side === 'ally').map(u => u.uid);
+                    const participants = current.formation.filter(uid => uid && !current.heroes[uid].injured
+                        && (!fought || fought.includes(uid)));
+                    grantExp(next, gridCell ? gridCell.exp : node.exp, participants, limit);
                 } else {
                     completeNodeRewards(next, node);
                 }
@@ -2428,23 +2470,11 @@ export function createSession(deps: SessionDeps): GameSession {
         getSetBonus(heroUid) {
             const hero = current.heroes[heroUid];
             if (!hero) return [];
-            const counts: Record<string, number> = {};
-            const names: Record<string, string> = {};
-            for (const slot of ARMOR_SLOTS) {
-                const uid = hero.equipment[slot];
-                if (!uid) continue;
-                const item = current.items[uid];
-                if (!item) continue;
-                const row = config.equipment.find((e) => e.id === item.blueprintId);
-                if (!row?.setId) continue;
-                counts[row.setId] = (counts[row.setId] ?? 0) + 1;
-                names[row.setId] = WHITE_SETS[row.setId]?.[0] ?? row.setId;
-            }
+            const counts = armorCounts(current, config, hero);
             return Object.entries(counts).map(([setId, pieces]) => ({
-                setId, name: names[setId], pieces,
+                setId, name: equipmentSet(setId)[0], pieces,
                 active: pieces >= 4 ? 4 : pieces >= 2 ? 2 : 0,
-                bonus: pieces < 2 ? '未激活' : WHITE_SETS[setId]?.[pieces >= 4 ? 2 : 1]
-                    ?? (pieces >= 4 ? '基础属性提高12%' : '基础属性提高5%'),
+                bonus: pieces < 2 ? '未激活' : equipmentSet(setId)[pieces >= 4 ? 2 : 1],
             }));
         },
 
@@ -2730,11 +2760,11 @@ export function createSession(deps: SessionDeps): GameSession {
                 affixRange,
                 affixRangeNote: '词条范围由装备槽位决定（基础值及 60% 下限，+8 上限）；生成时固定，重铸只改未锁定的一条。',
                 setId: row.setId,
-                setName: row.setId ? WHITE_SETS[row.setId]?.[0] ?? row.setId : '',
+                setName: row.setId ? equipmentSet(row.setId)[0] : '',
                 setPieces,
                 setEffects: row.setId ? [
-                    `2 件 · ${WHITE_SETS[row.setId]?.[1] ?? '基础属性提高5%'}`,
-                    `4 件 · ${WHITE_SETS[row.setId]?.[2] ?? '基础属性增幅变为12%'}`,
+                    `2 件 · ${equipmentSet(row.setId)[1]}`,
+                    `4 件 · ${equipmentSet(row.setId)[2]}`,
                 ] : [],
                 enhanceBonusPercent: slotLevel * 5,
                 fixedEffect: row.unique

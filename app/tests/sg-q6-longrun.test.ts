@@ -5,17 +5,19 @@ import { describe, expect, it } from 'vitest';
 import type { GameState, Result } from '../assets/scripts/standalone/domain';
 import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
 import { battleReview } from '../assets/scripts/standalone/domain/battle';
+import { southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
 
 const ROOT = resolve(__dirname, '..', '..');
 // 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
 const batch = process.env.SG_Q6_BATCH;
 if (batch && !/^[a-z0-9-]+$/.test(batch)) throw new Error('无效批次');
-const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S2-养成', batch) : join(ROOT, '_tmp', 'q6');
+const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S6-南中', batch) : join(ROOT, '_tmp', 'q6');
 const protectUnlock = process.env.SG_Q6_UNLOCK !== '0';
 const springs = process.env.SG_Q6_SPRINGS === '1';
 const refit = process.env.SG_Q6_REFIT === '1';
 const saveIron = process.env.SG_Q6_SAVE_IRON === '1';
 const workers = process.env.SG_Q6_WORKERS === '1';
+const healer = process.env.SG_Q6_HEALER === '1';
 const MAX_STEPS = Number(process.env.SG_Q6_STEPS ?? 0);
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 与正式集成门禁同口径：同一格连败即回城 */
@@ -64,6 +66,7 @@ function runLong(reserve: boolean) {
     const byMap: Record<string, number> = {};
     const defeats: Record<string,number> = {};
     const probes: Record<string,unknown> = {};
+    const trials: Record<string, unknown> = {};
     let equippedInBattle = 0;
     let replacements = 0;
     const recent: string[] = [];
@@ -129,7 +132,7 @@ function runLong(reserve: boolean) {
                 report.recruited++;
             }
         }
-        if (recruited) session.autoFormation();
+        if (recruited) expectOk(session.autoFormation(undefined, healer), '招募后排布');
         const training = late && saveIron && session.state.formation.some(uid => {
             if (!uid) return false;
             const q = session.costOf('promote', uid);
@@ -250,6 +253,25 @@ function runLong(reserve: boolean) {
             const battle = move.battleInit!;
             const foes = battle.enemies.map(e => e.uid.split(':')[0]).join('+');
             if (id === 'map-07' && foes.includes('e0790')) {
+                const level = Math.min(...battle.allies.map(u => state.heroes[u.uid].level));
+                if (process.env.SG_Q6_MATRIX === '1' && !trials[level]) {
+                    // 固定本次敌我阵容、队伍实装、随机种子和出手策略。各分支独立重放，不落档。
+                    const replay = (hp: number, atk: number, wells: number, relief: number) => {
+                        const enemies = battle.enemies.map(e => {
+                            const base = config.enemies.find(row => row.id === e.uid.split(':')[0])!.stats;
+                            return {...e, stats: {...base, hp: Math.floor(base.hp * hp / 100),
+                                atk: Math.floor(base.atk * atk / 100) - wells * 20},
+                                skills:e.skills.map(s => ({...s, effects:config.skills.find(t => t.id === s.id)!.effects.map(f => f.type === 'dot'
+                                    ? {...f,power:Math.floor(f.power * (100 - wells * relief) / 100)} : f)}))};
+                        });
+                        const r = playBattleTraced({...battle,enemies}, 'manual');
+                        return [r.summary.outcome, battleReview(battle,r).downs];
+                    };
+                    trials[level] = {seed:battle.seed, step:report.steps,
+                        hp:[100,60,50,40].map(h => replay(h,100,0,0)),
+                        atk:[100,85,75,65,55].map(a => replay(100,a,0,0)),
+                        both:[100,90,80,70,60].map(a => [0,1,2].map(w => replay(50,a,w,30)))};
+                }
                 const phase = move.outcome === 'win' ? 'firstWin' : 'firstLoss';
                 if (!probes[phase]) {
                     const sample = (init: typeof battle) => {
@@ -260,9 +282,8 @@ function runLong(reserve: boolean) {
                         uid:u.uid, level:state.heroes[u.uid].level, stats:u.stats,
                     })), normal:sample(battle), front:sample({...battle,allies:battle.allies.map(u=>({
                         ...u,tactics:{...u.tactics,attackPreference:'currentTarget' as const},
-                    }))}), springs:[0,1,2].map(count => sample({...battle,enemies:battle.enemies.map(e=>({
-                        ...e, stats:{...e.stats,atk:config.enemies.find(row=>row.id===e.uid.split(':')[0])!.stats.atk-count*20},
-                    }))}))};
+                    }))}), springs:[0,1,2].map(count => sample({...battle,
+                        enemies:battle.enemies.map(e => southPairUnit(config,e,count))}))};
                 }
             }
             if (move.outcome === 'win') delete lossesAtNode[cell];
@@ -309,7 +330,7 @@ function runLong(reserve: boolean) {
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
-    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, refit, replacements, saveIron, workers, defeats, probes, final: snapshot()};
+    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, refit, replacements, saveIron, workers, healer, defeats, probes, trials, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {

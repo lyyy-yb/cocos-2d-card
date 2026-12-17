@@ -51,6 +51,30 @@ function richState() {
 }
 
 describe('M2 · 装备、词条与套装', () => {
+    it('试穿同时列出原主失去四件和新主激活两件，换人实装与预测一致', () => {
+        const w = richState();
+        const raw = w.raw();
+        const [a,b] = raw.formation.filter(Boolean);
+        const pieces = config.equipment.filter(e=>e.setId==='SET-JIANSHOU');
+        for (const row of pieces) {
+            const uid = 'item:' + raw.nextItemSeq++;
+            raw.items[uid] = {uid,blueprintId:row.id,enhanceLevel:0,affixes:[]};
+            raw.heroes[a].equipment[row.slot] = uid;
+        }
+        const spare = 'item:' + raw.nextItemSeq++;
+        raw.items[spare] = {...raw.items[raw.heroes[a].equipment.helmet], uid:spare};
+        raw.heroes[b].equipment.helmet = spare;
+        w.setRaw(raw);
+        const armor = raw.heroes[a].equipment.armor;
+        const preview = w.session.previewEquipDelta(armor,b)!;
+        expect(preview.target.setChanges![0]).toContain('激活防御');
+        expect(preview.displaced!.setChanges![0]).toContain('失去开战');
+        expect(w.session.getSetBonus(a)[0].active).toBe(4);
+        expect(w.session.reassignItem(armor,b).ok).toBe(true);
+        for (const uid of [a,b]) expect(w.session.getSetBonus(uid)[0].active).toBe(2);
+        expect(w.session.getHeroDetail(a)?.stats).toEqual(preview.displaced!.after);
+        expect(w.session.getHeroDetail(b)?.stats).toEqual(preview.target.after);
+    });
     it('旧穿戴按实际所有者迁移，换甲和重开不转移等级，一级工坊不削弱旧等级', () => {
         const w = richState();
         const raw = w.raw();

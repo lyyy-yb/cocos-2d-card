@@ -337,6 +337,11 @@ export function resourceCapacities(state: GameState, config: DomainConfig): Reco
     return capacities;
 }
 
+/** 首通前普通与精英网格战的练兵上限。 */
+export function trainingLimit(mapId: string): number {
+    return ({'map-06':20, 'map-07':30, 'map-08':35} as Record<string, number>)[mapId] ?? 0;
+}
+
 export function towerEssence(kind: string): number {
     return kind === 'boss' ? 10 : kind === 'elite' ? 3 : 0;
 }
@@ -344,6 +349,17 @@ export function towerEssence(kind: string): number {
 export function heroPower(config: DomainConfig, hero: HeroState, state: Readonly<GameState>): number {
     const stats = heroStats(state, config, hero);
     return stats.hp + stats.atk * 10 + stats.def * 8 + stats.spd * 4;
+}
+
+export function armorCounts(state: GameState, config: DomainConfig, hero: HeroState): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const slot of ['helmet', 'armor', 'leggings', 'boots'] as const) {
+        const uid = hero.equipment[slot];
+        if (!uid) continue;
+        const id = config.equipment.find(row => row.id === state.items[uid]?.blueprintId && row.slot === slot)?.setId;
+        if (id) counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
 }
 
 /** 供战斗装配与自动编队共用的纯整数属性公式。 */
@@ -365,8 +381,6 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
         if (profBonus[key] === 0) continue;
         result[key] = Math.floor(result[key] * (1000 + profBonus[key]) / 1000);
     }
-    const armorSlots = ['armor', 'helmet', 'leggings', 'boots'];
-    const setCounts: Record<string, number> = {};
     for (const itemUid of Object.values(hero.equipment)) {
         if (!itemUid) continue;
         const item: ItemState = state.items[itemUid];
@@ -380,13 +394,21 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
         result.spd += Math.floor(equipment.stats.spd * factor / 1000);
         // v4：两条词条直接加到最终属性。
         for (const affix of item.affixes ?? []) result[affix.stat] += affix.value;
-        // 四件防具槽累计套装件数。
-        if (equipment.setId && armorSlots.some((s) => hero.equipment[s as keyof typeof hero.equipment] === itemUid)) {
-            setCounts[equipment.setId] = (setCounts[equipment.setId] ?? 0) + 1;
-        }
     }
-    for (const [id, count] of Object.entries(setCounts)) {
+    for (const [id, count] of Object.entries(armorCounts(state, config, hero))) {
         if (count < 2) continue;
+        if (id === 'SET-POZHEN') {
+            result.atk = Math.floor(result.atk * 112 / 100);
+            continue;
+        }
+        if (id === 'SET-JIANSHOU') {
+            result.def = Math.floor(result.def * 120 / 100);
+            continue;
+        }
+        if (id === 'SET-JIFENG') {
+            result.spd = Math.floor(result.spd * 115 / 100);
+            continue;
+        }
         if (id === 'SET-YIYONG') {
             result.hp = Math.floor(result.hp * 1100 / 1000);
             result.def = Math.floor(result.def * 1100 / 1000);

@@ -319,25 +319,27 @@ export class FormationView extends SgPage {
 
     /** 方案级操作收在候选下方一行，不占底部视觉焦点。 */
     private renderManagement(parent: Node, squad: SquadPreset, y: number): void {
-        inkButton(parent, '重命名', 200, 48, -215, y, () => {
+        inkButton(parent, '重命名', 144, 48, -249, y, () => {
             this.renaming = true;
             this.renameText = squad.name;
             this.render();
         });
-        inkButton(parent, '编辑战术', 200, 48, 0, y, () => {
+        inkButton(parent, '编辑战术', 154, 48, -87, y, () => {
             const r = this.params.session.applySquad(squad.id);
             this.failToast(r, '切换编队');
             if (r.ok) this.params.nav.openTactics();
         });
-        inkButton(parent, '按战力排布', 200, 48, 215, y, () => {
-            const result = this.params.session.autoFormation(squad.id);
-            this.failToast(result, '按战力排布');
+        const arrange = (keepHealer: boolean) => {
+            const result = this.params.session.autoFormation(squad.id, keepHealer);
+            this.failToast(result, keepHealer ? '带治疗排布' : '按战力排布');
             if (result.ok) {
                 this.pickedUid = '';
                 this.swapUid = '';
                 this.render();
             }
-        });
+        };
+        inkButton(parent, '按战力排布', 156, 48, 81, y, () => arrange(false));
+        inkButton(parent, '带治疗排布', 156, 48, 249, y, () => arrange(true));
     }
 
     /** 底部唯一主按钮：设为出征编队 / 当前出征编队。 */

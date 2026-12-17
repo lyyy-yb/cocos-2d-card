@@ -28,6 +28,80 @@ function setup(id: string, ...sets: string[]) {
 }
 
 describe('S2 首组、补发与战斗', () => {
+    it.each([false,true])('南中练兵只补首通前实际参战者至30级，基础经验可越级，已首通=%s', cleared => {
+        const w = newWorld({unlockAllMaps:true});
+        const map = config.maps.find(m=>m.id==='map-07')!;
+        const cell = map.grid!.cells.find(c=>c.type==='battle')!;
+        bossBattleInit(map.id, w, 'initial', 29);
+        const key = 'sgcity.save.main';
+        const save = JSON.parse(w.storage.get(key)!);
+        const state = save.state;
+        state.maps[map.id].firstCleared = cleared;
+        const [a,b,c,d] = state.formation.filter((uid:string)=>uid && uid!=='hero:h10001');
+        state.heroes['hero:h10001'].level = 80; // 由高等级关羽带队，其他人专测经验边界。
+        const needed = config.balance.xpPerLevel[28];
+        state.heroes[b].exp = needed - cell.exp - 1;
+        state.heroes[c].exp = needed - 1;
+        state.heroes[d].injured = 1;
+        state.expedition.pendingNodeId = cell.nodeId;
+        state.expedition.pendingGridCell = cell.x + ',' + cell.y;
+        w.storage.set(key, JSON.stringify(save));
+        const session = reopen(w);
+        const init = session.nodeBattle()!;
+        expect(init.allies.some(h=>h.uid===d)).toBe(false);
+        const r = playBattleTraced(init,'manual');
+        expect(r.summary.outcome).toBe('win');
+        const settle = () => expectOk(session.settleBattle(state.expedition.pendingSettlementKey,r.summary,r.timeline),'练兵');
+        settle();
+        expect(settle().duplicate).toBe(true);
+        const team = reopen(w).state.heroes;
+        expect(team[a].exp).toBe(cell.exp * (cleared ? 1 : 4));
+        expect(team[b]).toMatchObject(cleared ? {level:29,exp:needed-1} : {level:30,exp:0});
+        expect(team[c]).toMatchObject({level:30,exp:cell.exp-1});
+        expect(team[d].exp).toBe(0);
+    });
+    it('疾风开场优先，坚守只开一次盾，破阵只追击已有集火，混搭无四件效果', () => {
+        const swift = setup('H001','SET-JIFENG');
+        swift.allies[0].stats.spd = 1;
+        const first = playBattleTraced(swift,'auto').events.find(e => e.type==='attack');
+        expect(first?.data).toMatchObject({actor:'hero:H001'});
+        const fort = setup('H001','SET-JIANSHOU');
+        const shields = playBattleTraced(fort,'auto').events.filter(e => e.type==='shield' && (e.data as any).source==='hero:H001');
+        expect(shields).toHaveLength(1);
+        expect(shields[0].data).toMatchObject({amount:Math.floor(fort.allies[0].stats.hp / 5)});
+        const hit = setup('H001','SET-POZHEN');
+        hit.allies = [hit.allies[0]];
+        hit.allies[0].stats.hp = 100000;
+        hit.allies[0].stats.atk = 500;
+        const events = playBattleTraced(hit,'auto').events;
+        const attacks = events.filter(e=>e.type==='attack' && (e.data as any).actor==='hero:H001');
+        const extra = events.filter(e=>e.type==='damage' && (e.data as any).skillId==='set-pozhen');
+        expect(extra.length).toBeGreaterThan(0);
+        expect(extra[0].tick).toBeGreaterThan(attacks[0].tick);
+        expect(extra.length).toBeLessThan(attacks.length);
+        expect(setup('H001','SET-JIANSHOU','SET-JIFENG').allies[0].blueSet).toBeUndefined();
+    });
+    it('选择带治疗只替换一人，治疗者重伤时不覆盖方案', () => {
+        const w = newWorld();
+        expectOk(w.session.recruitHero('H004'),'招募');
+        expectOk(w.session.recruitHero('h10093'),'招募');
+        const key = 'sgcity.save.main';
+        const save = JSON.parse(w.storage.get(key)!);
+        for (const hero of Object.values(save.state.heroes) as any[]) if (hero.heroId !== 'H140') hero.level = 10;
+        w.storage.set(key,JSON.stringify(save));
+        w.session = reopen(w);
+        const id = w.session.state.squads[1].id;
+        const strong = expectOk(w.session.autoFormation(id),'战力');
+        expect(strong).not.toContain('hero:H140');
+        const team = expectOk(w.session.autoFormation(id,true),'治疗');
+        expect(team.filter(uid=>!strong.includes(uid))).toEqual(['hero:H140']);
+        const hurt = JSON.parse(w.storage.get(key)!);
+        hurt.state.heroes['hero:H140'].injured = 1;
+        w.storage.set(key,JSON.stringify(hurt));
+        w.session = reopen(w);
+        expect(w.session.autoFormation(id,true).ok).toBe(false);
+        expect(w.session.state.squads[1].slots).toEqual(team);
+    });
     it('按战力排布一次只改指定方案，重开保留', () => {
         const w = newWorld();
         const active = w.session.state.formation.slice();

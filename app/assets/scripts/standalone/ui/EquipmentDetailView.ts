@@ -96,12 +96,14 @@ export class EquipmentDetailView extends SgPage {
                 if (preview && !preview.problem) {
                     const signed = (value: number) => value > 0 ? `+${value}` : String(value);
                     const d = preview.target.delta;
-                    const skillText = preview.skillChange
-                        ? ` · 技能：${preview.skillChange.from ?? '无'}→${preview.skillChange.to}`
-                        : '';
-                    labelLeft(content, `${preview.target.name}试穿${wearer ? '（换人）' : ''} · 生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}${skillText}`,
-                        640, FontSize.S, Palette.text, -320, y);
+                    labelLeft(content, `${preview.target.name}试穿 · 生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
+                        660, 18, Palette.text, -330, y);
                     y -= 44;
+                    if (preview.skillChange) {
+                        labelLeft(content, `奇物技能　${preview.skillChange.from ?? '无'} → ${preview.skillChange.to}`,
+                            640, FontSize.S, Palette.gold, -320, y);
+                        y -= 36;
+                    }
                     if (preview.target.squadUsage.length > 0) {
                         labelLeft(content, `编队占用：${preview.target.squadUsage.join('、')}`,
                             640, FontSize.S, Palette.dim, -320, y);
@@ -114,10 +116,21 @@ export class EquipmentDetailView extends SgPage {
                     }
                     if (preview.displaced) {
                         const dd = preview.displaced.delta;
-                        const lost = preview.displaced.lostSkillName ? ` · 失去技能：${preview.displaced.lostSkillName}` : '';
-                        labelLeft(content, `${preview.displaced.name}卸下后 · 生命 ${signed(dd.hp)} · 攻击 ${signed(dd.atk)} · 防御 ${signed(dd.def)} · 速度 ${signed(dd.spd)}${lost}`,
-                            640, FontSize.S, Palette.hpEnemy, -320, y);
+                        labelLeft(content, `${preview.displaced.name}卸下后 · 生命 ${signed(dd.hp)} · 攻击 ${signed(dd.atk)} · 防御 ${signed(dd.def)} · 速度 ${signed(dd.spd)}`,
+                            660, 18, Palette.hpEnemy, -330, y);
                         y -= 36;
+                        if (preview.displaced.lostSkillName) {
+                            labelLeft(content, preview.displaced.name + '失去技能 · ' + preview.displaced.lostSkillName,
+                                640, FontSize.S, Palette.hpEnemy, -320, y);
+                            y -= 36;
+                        }
+                    }
+                    for (const person of [preview.target, preview.displaced]) {
+                        if (!person) continue;
+                        for (const line of person.setChanges ?? []) {
+                            labelLeft(content, person.name + ' · ' + line, 660, 17, Palette.gold, -330, y);
+                            y -= 36;
+                        }
                     }
                     if (candidates.length > 1) {
                         ops.push(['换人试穿', () => {
