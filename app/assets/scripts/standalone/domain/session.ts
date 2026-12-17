@@ -135,6 +135,21 @@ export function equipmentSet(id: string): [string,string,string] {
     return SET_EFFECTS[id] ?? ['未知套装', '未配置', '未配置'];
 }
 const RECOVERY_MS = 30 * 60 * 1000;
+
+/** 仅统计当前编队。并行自然恢复取最慢一人，草药则逐人累计。 */
+export function formationHealth(session: GameSession) {
+    const { formation, heroes, resources } = session.state;
+    let ready = 0, wounded = 0, need = 0, seconds = 0;
+    for (const uid of formation) {
+        if (!uid || !heroes[uid]) continue;
+        const layers = heroes[uid].injured ?? 0;
+        if (!layers) { ready++; continue; }
+        wounded++;
+        need += layers;
+        seconds = Math.max(seconds, session.recoverySeconds(uid) + (layers - 1) * RECOVERY_MS / 1000);
+    }
+    return { ready, wounded, need, missing: Math.max(0, need - (resources.herb ?? 0)), seconds };
+}
 const QUARTER_SECONDS = 4 * 3600;
 
 function settleInjuries(state: GameState, timestamp: number, settling = false): number {

@@ -7,6 +7,8 @@ import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-tes
 import { battleReview } from '../assets/scripts/standalone/domain/battle';
 import { southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
 import { climbTower } from './sg-tower-route';
+import { interleavedRoute } from './sg-interleaved';
+import { formationHealth } from '../assets/scripts/standalone/domain/session';
 
 const ROOT = resolve(__dirname, '..', '..');
 // 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
@@ -50,6 +52,8 @@ interface LongReport {
 
 function runLong(reserve: boolean) {
     const world = newWorld();
+    const mix = process.env.SG_Q6_MIX;
+    const route = mix === undefined ? undefined : interleavedRoute(world, Number(mix));
     const jobs: Array<{step:number;uid:string;branch:string}> = [];
     const session = world.session;
     const stock = (state: Readonly<GameState>): Record<string, number> => ({...state.resources, essence: state.essence});
@@ -97,6 +101,17 @@ function runLong(reserve: boolean) {
     };
     const lossesAtNode: Record<string, number> = {};
     let idleSteps = 0;
+    const trainProfession = () => {
+        if (branchPolicy) {
+            for (const uid of session.state.formation) {
+                if (!uid || session.state.heroes[uid].level < 30 || session.state.heroes[uid].branchId) continue;
+                const preview = session.previewProfession(uid)!;
+                const alternate = branchPolicy === 'mixed' && jobs.some(j => j.branch === preview.branches[0].id);
+                const branch = preview.branches[branchPolicy === 'second' || alternate ? 1 : 0];
+                if (session.changeProfession(uid,branch.id).ok) jobs.push({step:report.steps,uid,branch:branch.id});
+            }
+        }
+    };
     for (let step = 0; step < MAX_STEPS; step += 1) {
         if (config.maps.every(m => session.state.maps[m.id].firstCleared)) break;
         report.steps = step + 1;
@@ -139,16 +154,13 @@ function runLong(reserve: boolean) {
                 report.recruited++;
             }
         }
-        if (recruited) expectOk(session.autoFormation(undefined, healer), '招募后排布');
-        if (branchPolicy) {
-            for (const uid of session.state.formation) {
-                if (!uid || session.state.heroes[uid].level < 30 || session.state.heroes[uid].branchId) continue;
-                const preview = session.previewProfession(uid)!;
-                const alternate = branchPolicy === 'mixed' && jobs.some(j => j.branch === preview.branches[0].id);
-                const branch = preview.branches[branchPolicy === 'second' || alternate ? 1 : 0];
-                if (session.changeProfession(uid,branch.id).ok) jobs.push({step:report.steps,uid,branch:branch.id});
-            }
+        if (recruited) {
+            const arranged = session.autoFormation(undefined, healer);
+            if (route && healer && !arranged.ok && arranged.code === 'INVALID_ARGUMENT') {
+                expectOk(session.autoFormation(), '治疗武将休养时改用普通排布');
+            } else expectOk(arranged, '招募后排布');
         }
+        trainProfession();
         const training = late && saveIron && session.state.formation.some(uid => {
             if (!uid) return false;
             const q = session.costOf('promote', uid);
@@ -211,6 +223,16 @@ function runLong(reserve: boolean) {
         };
         if (!hasHealthy()) session.autoFormation();
         healWounded();
+        if (route && process.env.SG_Q6_REST === '1' && !session.state.expedition?.pendingSettlementKey) {
+            // 药不足时先等出战队伍恢复，不让自动脚本不断派残队送伤。
+            const { seconds } = formationHealth(session);
+            if (seconds > 0) {
+                world.advanceClock(seconds*1000);
+                report.waits++;
+                report.waitedHours += seconds/3600;
+                expectOk(session.refreshInjuries(), '等待足员再战');
+            }
+        }
         if (!hasHealthy()) session.autoFormation();
         if (!hasHealthy()) {
             if (attempt(session.emergencyRelief())) healWounded();
@@ -226,6 +248,7 @@ function runLong(reserve: boolean) {
         }
 
         if (!session.state.expedition) {
+            if (route?.nextFloor()) continue;
             const target = config.maps
                 .filter((m) => session.state.maps[m.id].unlocked && !session.state.maps[m.id].firstCleared)
                 .sort((a, b) => b.order - a.order)[0];
@@ -244,6 +267,7 @@ function runLong(reserve: boolean) {
                 report.waits++;
                 continue;
             }
+            route?.enterMap(target.id);
             expectOk(session.startExpedition(target.id), '进入 ' + target.id);
         }
         const exp = session.state.expedition!;
@@ -261,6 +285,7 @@ function runLong(reserve: boolean) {
         const move = stepGrid(session, 'manual', true, springs, camps);
         if (move.kind !== 'blocked') idleSteps = 0;
         if (move.kind === 'battle') {
+            route?.record(move);
             recent.length = 0;
             report.battles++;
             const id = move.mapId!;
@@ -313,9 +338,11 @@ function runLong(reserve: boolean) {
                     session.retreat();
                     delete lossesAtNode[cell];
                 }
-                world.advanceClock(60 * 60 * 1000);
+                if (!session.state.expedition) route?.regroup(id);
+                const minutes = route && process.env.SG_Q6_SHORT === '1' ? 5 : 60;
+                world.advanceClock(minutes * 60 * 1000);
                 report.waits += 1;
-                report.waitedHours += 1;
+                report.waitedHours += minutes/60;
             }
         } else if (move.kind === 'retreat' || move.kind === 'blocked') {
             world.advanceClock(30 * 60 * 1000);
@@ -333,9 +360,12 @@ function runLong(reserve: boolean) {
             if (world.session.state.maps[map.id]?.firstCleared && report.firstClearSteps[map.id] === undefined) {
                 report.firstClearSteps[map.id] = step + 1;
                 snapshots[map.id] = snapshot();
+                route?.cleared(map.id);
             }
         }
     }
+    // 最后一场首通可能刚好升到 30 级，交替路线计入回城后的转职机会。
+    if (route) trainProfession();
     const final = world.session.state;
     for (const map of config.maps) {
         report.finalMaps[map.id] = final.maps[map.id]?.firstCleared ? '首通' : (final.maps[map.id]?.unlocked ? '已解锁' : '未解锁');
@@ -346,10 +376,24 @@ function runLong(reserve: boolean) {
     report.finalResources = { ...final.resources } as Record<string, number>;
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
+    if (route) {
+        const name = reserve ? 'reserve' : 'gear';
+        const data = route.data();
+        if (MAX_STEPS >= 6000 && protectUnlock) {
+            expect(data.entries).toHaveLength(config.maps.length);
+            expect(data.branches).toHaveLength(config.maps.length);
+            expect(final.tower.floorRun).toBeNull();
+            expect(final.tower.pendingSettlementKey).toBeNull();
+            expect(final.expedition).toBeNull();
+            expect(data.end.floor).toBeLessThanOrEqual((config.maps.length-1) * data.quota + Object.values(data.returns).reduce((sum, n) => sum+n*3, 0));
+            if (data.quota > 0) expect(data.end.floor).toBeGreaterThan(0);
+        }
+        writeFileSync(join(EVIDENCE_DIR, name+'-mix'+mix+'.json'), JSON.stringify({report,...data},null,2)+'\n');
+    }
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
     if (process.env.SG_Q6_TOWER === '1') {
         expect(Object.keys(report.firstClearSteps)).toHaveLength(config.maps.length);
-        climbTower(world, EVIDENCE_DIR, reserve ? 'reserve' : 'gear');
+        climbTower(world, EVIDENCE_DIR, (reserve ? 'reserve' : 'gear') + (route ? '-mix'+mix : ''));
     }
     return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
 }

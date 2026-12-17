@@ -1,6 +1,7 @@
 import { guanduCamps, rescueEvent, springCount, trainingLimit } from '../domain';
 import { marchWarning } from './actionHints';
 import { offerRewardReturn } from './components';
+import { formationHealth } from '../domain/session';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { bottomSheetCenterY, wrapText } from './layout';
@@ -344,7 +345,7 @@ export class ExpeditionView extends SgPage {
                     halo.circle(0, 4, 30);
                     halo.fill();
                     this.skinGridIcon(fire, 'sgcity-item-torch');
-                    if (canAct) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                    if (canAct && !hasDismissibleOverlay) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                         if (this.dragged) return;
                         e.propagationStopped = true;
                         this.openCamp();
@@ -696,13 +697,24 @@ export class ExpeditionView extends SgPage {
             label(sheet, `药泉 ${wells}/2 · 双将攻击各减 ${20 * wells} · 持续伤害威力减 ${30 * wells}%`, 21, Palette.heal, 0, 74);
             label(sheet, '一人倒下，另一人攻击提高 25%。祝融会连击并持续伤害全队。', 18, Palette.gold, 0, 33);
         }
-        label(sheet, '进入后将锁定当前格，打赢才能继续前进。', FontSize.S, Palette.text, 0, expanded ? -12 : 34);
+        this.params.session.refreshInjuries();
+        const health = formationHealth(this.params.session);
+        const warning = `可出战 ${health.ready} 人 · 重伤 ${health.wounded} 人 · ${health.missing ? '还缺草药 ' + health.missing + ' 份' : '草药充足，可先疗伤'}`;
+        label(sheet, health.wounded ? warning : '进入后将锁定当前格，打赢才能继续前进。',
+            FontSize.S, health.wounded ? Palette.hpEnemy : Palette.text, 0, expanded ? -12 : 34);
         const buttonY = expanded ? -90 : -40;
-        this.skinNode(button(sheet, '进入战斗', 220, 54, -130, buttonY, () => {
+        const width = health.wounded ? 174 : 220;
+        const gap = health.wounded ? 190 : 130;
+        this.skinNode(button(sheet, '进入战斗', width, 54, -gap, buttonY, () => {
             this.battleConfirm = null;
             this.moveOnMap(target.x, target.y);
         }, Palette.accent, 22), 'btn-primary');
-        this.skinNode(button(sheet, '先不挑战', 220, 54, 130, buttonY, () => {
+        if (health.wounded) this.skinNode(button(sheet, '先去医帐', width, 54, 0, buttonY, () => {
+            this.battleConfirm = null;
+            this.render();
+            this.params.nav.openRecover();
+        }, Palette.panelLight, 22), 'btn-normal');
+        this.skinNode(button(sheet, '先不挑战', width, 54, gap, buttonY, () => {
             this.battleConfirm = null;
             this.render();
         }, Palette.panelLight, 22), 'btn-normal');

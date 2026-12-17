@@ -1,5 +1,7 @@
 # 《三国模拟城池》领域会话契约（sgcity-session）
 
+主线达成目标后去试炼塔，先执行与带奖励回城相同的确认和结算，取消或结算失败时不切换。塔外可返回探索选图。重伤提示只引导玩家去医帐或换编队，不自动消费草药，不强制更换队员。
+
 > 早期切片与线性节点示例保留作兼容说明。后续变更见[接缝契约](sgcity-seams.md)，配置查 [sgcity](../../shared-config/sgcity/)，领域状态与命令签名查 [types.ts](../../app/assets/scripts/standalone/domain/types.ts)。
 
 > 版本：v1.0（2026-12-01，sg1c-3）  

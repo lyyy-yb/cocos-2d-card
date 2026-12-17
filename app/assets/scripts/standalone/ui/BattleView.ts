@@ -1249,7 +1249,7 @@ export class BattleView extends UIBase {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
         }
 
-        const panelHeight = win ? 534 : 680;
+        const panelHeight = mainObjectiveDone ? 590 : win ? 534 : 680;
         const node = make('over', this.root, 700, panelHeight, 0, 100);
         this.overNode = node;
         rect(node, 700, panelHeight, Palette.panel);
@@ -1307,20 +1307,28 @@ export class BattleView extends UIBase {
             });
         }
         if (mainObjectiveDone) {
-            label(node, '主目标已达成：可继续清图，也可带奖励回城。', 19, Palette.heal, 0, -118);
-            this.skin.onto(button(node, '继续探索', 250, 58, -135, -156, () => {
+            label(node, '主目标已达成，离开地图时奖励与剩余粮草入仓。', 19, Palette.heal, 0, -118);
+            this.skin.onto(button(node, '继续探索', 250, 58, -135, -174, () => {
                 this.teardown();
                 this.nav!.back();
             }, Palette.panelLight, 24), 'btn-normal');
-            this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -156, () => {
-                const focus = this.rewardBlueprintId();
+            const returnWithLoot = (tower: boolean) => {
+                const focus = !tower && this.rewardBlueprintId();
                 offerRewardReturn(this.root, this.sessionFacade!, () => {
+                    const nav = this.nav!;
                     this.teardown();
-                    this.nav!.back();
-                    this.nav!.back();
-                    if (focus) this.nav!.openWorkshop(focus);
+                    nav.back();
+                    nav.back();
+                    if (tower) nav.openTower();
+                    else if (focus) nav.openWorkshop(focus);
                 });
-            }, Palette.accent, 24), 'btn-primary');
+            };
+            this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -174,
+                () => returnWithLoot(false), Palette.accent, 24), 'btn-primary');
+            if (this.sessionFacade!.getTowerView().unlocked) {
+                this.skin.onto(button(node, '带奖励去试炼塔', 352, 50, 0, -245,
+                    () => returnWithLoot(true), Palette.panelLight, 22), 'btn-normal');
+            }
         } else {
             const next = button(node, returnedToCity ? '返回城池' : win ? '继续' : this.battleSource === 'tower' ? '返回塔页整备' : '返回地图再战',
                 360, 64, 0, -156, leave, Palette.accent, 26);
@@ -1340,11 +1348,18 @@ export class BattleView extends UIBase {
                 this.skin.onto(btn, 'btn-normal');
             });
         } else if (mainObjectiveDone) {
-            // 主目标战后的两个主按钮已经是「继续探索 / 带奖励回城」，不再叠加统计入口。
+            // 主目标战后已有探索、回城与爬塔分流。
         } else if (!win && this.battleKind === 'boss') {
             const state = this.sessionFacade?.state;
             const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
             uiManager.toast(this.woundedBrief());
+            if (returnedToCity && this.sessionFacade!.getTowerView().unlocked) {
+                this.skin.onto(button(node, '先去试炼塔整备', 320, 50, 0, -286, () => {
+                    const nav = this.nav!;
+                    leave();
+                    nav.openTower();
+                }, Palette.panelLight, 21), 'btn-normal');
+            }
             const entries: Array<[string, () => void]> = [
                 ['换编队', () => this.nav!.openFormation()],
                 ['调整当前队', () => this.nav!.openTactics()],

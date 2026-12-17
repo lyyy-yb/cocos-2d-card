@@ -9,7 +9,8 @@
       "silver": 120,
       "wood": 24,
       "iron": 13,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 3
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 140,
@@ -689,7 +690,8 @@
       "silver": 200,
       "wood": 40,
       "iron": 25,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 220,
@@ -1539,7 +1541,8 @@
       "silver": 300,
       "wood": 60,
       "iron": 40,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 320,
@@ -2369,7 +2372,8 @@
       "silver": 142,
       "wood": 33,
       "iron": 21,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 306,
@@ -3195,7 +3199,8 @@
       "silver": 149,
       "wood": 35,
       "iron": 22,
-      "blueprint": 2
+      "blueprint": 2,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 316,
@@ -4020,7 +4025,8 @@
       "silver": 156,
       "wood": 36,
       "iron": 23,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 326,
@@ -4846,7 +4852,8 @@
       "silver": 163,
       "wood": 38,
       "iron": 24,
-      "blueprint": 2
+      "blueprint": 2,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 336,
@@ -5671,7 +5678,8 @@
       "silver": 170,
       "wood": 40,
       "iron": 26,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 346,
@@ -6497,7 +6505,8 @@
       "silver": 178,
       "wood": 41,
       "iron": 27,
-      "blueprint": 2
+      "blueprint": 2,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 356,
@@ -7322,7 +7331,8 @@
       "silver": 185,
       "wood": 43,
       "iron": 28,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 366,
@@ -8148,7 +8158,8 @@
       "silver": 900,
       "wood": 310,
       "iron": 240,
-      "blueprint": 3
+      "blueprint": 3,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 1400,
@@ -8980,7 +8991,8 @@
       "silver": 199,
       "wood": 46,
       "iron": 30,
-      "blueprint": 1
+      "blueprint": 1,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 386,
@@ -9806,7 +9818,8 @@
       "silver": 206,
       "wood": 48,
       "iron": 31,
-      "blueprint": 2
+      "blueprint": 2,
+      "herb": 2
     },
     "firstClearBlueprintIds": [],
     "firstClearExp": 396,

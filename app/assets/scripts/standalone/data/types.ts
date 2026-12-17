@@ -145,7 +145,7 @@ export interface TowerFloorRow {
 }
 
 export interface TowerConfigRow {
-    guardTrials?: Array<{ floor: number; hpPercent: number; atkPercent: number; enemyIds: string[]; hint: string }>;
+    guardTrials?: Array<{ floor: number; hpPercent: number; atkPercent: number; enemyIds: string[]; sentries?: string[]; hint: string }>;
     eliteSteps?: Array<{ floor: number; hpPercent: number; atkPercent: number }>;
     id: string;
     maxFloor: number;

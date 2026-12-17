@@ -817,6 +817,11 @@ function validateTower(tables: SgcityTables, errors: ValidationError[], enemyIds
                 if (kind === 'boss') {
                     const trial = row as NonNullable<typeof config.guardTrials>[number];
                     const ids = trial.enemyIds;
+                    const guards = trial.sentries;
+                    if (guards !== undefined && (!Array.isArray(guards) || guards.length !== 3
+                        || new Set(guards).size !== 3 || guards.some(id => !enemyIds.has(id)))) {
+                        problem(`第 ${last} 层前哨须指定三个不同的有效敌人`);
+                    }
                     if (!Array.isArray(ids) || !ids.length || ids.length > 3 || new Set(ids).size !== ids.length
                         || ids.some(id => !enemyIds.has(id))) problem(`第 ${last} 层须指定一至三名不同的有效守军`);
                     if (typeof trial.hint !== 'string' || !trial.hint.trim() || trial.hint.length > 32) {

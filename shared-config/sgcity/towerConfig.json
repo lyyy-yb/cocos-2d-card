@@ -8,6 +8,12 @@
     "bossEvery": 50,
     "layoutRevision": 1,
     "eliteSteps": [
+      {"floor": 20, "hpPercent": 135, "atkPercent": 180},
+      {"floor": 40, "hpPercent": 160, "atkPercent": 300},
+      {"floor": 60, "hpPercent": 210, "atkPercent": 400},
+      {"floor": 90, "hpPercent": 240, "atkPercent": 490},
+      {"floor": 110, "hpPercent": 275, "atkPercent": 530},
+      {"floor": 160, "hpPercent": 335, "atkPercent": 630},
       {"floor": 210, "hpPercent": 130, "atkPercent": 185},
       {"floor": 410, "hpPercent": 185, "atkPercent": 325},
       {"floor": 610, "hpPercent": 220, "atkPercent": 375},
@@ -15,8 +21,10 @@
       {"floor": 1210, "hpPercent": 165, "atkPercent": 285}
     ],
     "guardTrials": [
+      {"floor":50,"enemyIds":["e0190","e0103","e0102"],"sentries":["e0101","e0102","e0103"],"hpPercent":130,"atkPercent":240,"hint":"先用群攻击退黄巾弓手，留打断给张角。"},
+      {"floor":100,"enemyIds":["e0290","e0202","e0203"],"sentries":["e0201","e0202","e0203"],"hpPercent":135,"atkPercent":280,"hint":"先清骑卒，华雄点名时给目标补盾。"},
       {"floor":150,"enemyIds":["e0490","e0401","e0402"],"hpPercent":125,"atkPercent":305,"hint":"董卓护住后排，先用群攻清掉两名护卫。"},
-      {"floor":200,"enemyIds":["e0290","e0390"],"hpPercent":140,"atkPercent":392,"hint":"华雄点名后会追击，留护盾挡伤，打断周瑜。"},
+      {"floor":200,"enemyIds":["e0290","e0390"],"sentries":["e0201","e0202","e0203"],"hpPercent":140,"atkPercent":392,"hint":"华雄点名后会追击，留护盾挡伤，打断周瑜。"},
       {"floor":250,"enemyIds":["e0490","e0390"],"hpPercent":135,"atkPercent":430,"hint":"周瑜放火前留打断，群攻绕过董卓的嘲讽。"},
       {"floor":300,"enemyIds":["e0390","e0490","e0303"],"hpPercent":150,"atkPercent":672,"hint":"先压火油舟师，留打断给周瑜，避免持续灼烧。"},
       {"floor":350,"enemyIds":["e0490","e0203","e0403"],"hpPercent":170,"atkPercent":702,"hint":"先破前排护卫，再集火董卓。"},

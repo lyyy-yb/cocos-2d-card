@@ -5,6 +5,14 @@ import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { createSession } from '../assets/scripts/standalone/domain';
 import { config, expectOk, playBattleTraced, type World } from './sg-testkit';
 
+export function towerPath(kind: 'normal' | 'elite' | 'boss') {
+    const path = ['3,7','3,6'];
+    if (kind === 'boss') path.push('2,6','1,6','4,6','5,6');
+    path.push('3,5','3,4');
+    if (kind === 'normal') path.push('3,3','3,2','3,1','3,0');
+    return path;
+}
+
 export function climbTower(world: World, dir: string, name: string) {
     const useDrops = process.env.SG_TOWER_EQUIP === '1';
     if (useDrops) name += '-drops';
@@ -33,7 +41,7 @@ export function climbTower(world: World, dir: string, name: string) {
     const report = () => writeFileSync(join(dir,name+'-tower.json'), JSON.stringify({
         start,herb,battles,cleared:s.state.tower.maxCleared,results,useDrops,
     },null,2)+'\n');
-    for (let floor=1; floor<=config.towerConfig.maxFloor; floor++) {
+    for (let floor=s.state.tower.maxCleared+1; floor<=config.towerConfig.maxFloor; floor++) {
         if (floor % 10 === 0) {
             for (const h of heroes()) {
                 if (!h.branchId) s.changeProfession(h.uid,s.previewProfession(h.uid)!.branches[0].id);
@@ -42,11 +50,7 @@ export function climbTower(world: World, dir: string, name: string) {
             }
         }
         const kind = expectOk(s.startTowerFloor(floor), '进塔'+floor).kind;
-        const path = ['3,7','3,6'];
-        if (kind==='boss') path.push('2,6','1,6','4,6','5,6');
-        path.push('3,5','3,4');
-        if (kind==='normal') path.push('3,3','3,2','3,1','3,0');
-        for (const cell of path) {
+        for (const cell of towerPath(kind)) {
             world.advanceClock(20000);
             const key = expectOk(s.advanceTowerCell(cell), floor+'层 '+cell).settlementKey;
             if (!key) continue;

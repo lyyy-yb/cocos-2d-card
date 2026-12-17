@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleSummary, TimedCommand } from '../assets/scripts/standalone/contract/battle';
 import { newWorld, playBattleTraced, reopen } from './sg-testkit';
+import { formationHealth } from '../assets/scripts/standalone/domain/session';
 import { createTowerRun, guardScale, towerCells, towerGateOpen, validTowerFight } from '../assets/scripts/standalone/domain/tower';
 
 function unlockTower(world: ReturnType<typeof newWorld>): void {
@@ -208,18 +209,69 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
             if (floor > 1300) expect(view.nextMilestoneText).not.toContain('红装');
         });
 
-    it('新版覆盖全部 28 道后期守关，普通遭遇与旧局不套用精英或首领数值', () => {
+    it('编队伤员逐人计药，等待时长按并行恢复计算，不代为消耗', () => {
+        const w = newWorld();
+        const key = 'sgcity.save.main';
+        const env = JSON.parse(w.storage.get(key)!);
+        const ids = env.state.formation.filter(Boolean);
+        expect(ids.length).toBeGreaterThanOrEqual(2);
+        for (const [index, uid] of ids.slice(0,2).entries()) {
+            Object.assign(env.state.heroes[uid], {injured: index + 1, recoverySince: w.now()});
+        }
+        env.state.resources.herb = 1;
+        w.storage.set(key, JSON.stringify(env));
+        const s = reopen(w);
+        expect(formationHealth(s)).toEqual({ready:ids.length-2,wounded:2,need:3,missing:2,seconds:3600});
+        w.advanceClock(1800000);
+        s.refreshInjuries();
+        expect(formationHealth(s)).toEqual({ready:ids.length-1,wounded:1,need:1,missing:0,seconds:1800});
+        expect(s.state.resources.herb).toBe(1);
+    });
+
+    it('首层草药仅首次过门入仓，重启、重打与扫荡不重发首通奖励', () => {
+        const w = newWorld();
+        unlockToFloor(w, 1);
+        const rows = w.session.config.towerFloors.filter(r => r.firstClearReward.herb);
+        expect(rows.map(r => r.floor)).toEqual([1,...Array.from({length:12}, (_,i) => 5*(i+1))]);
+        expect(rows.reduce((sum,r) => sum+r.firstClearReward.herb!,0)).toBe(27);
+        for (const gain of [3,0]) {
+            w.advanceClock(1000);
+            expect(w.session.startTowerFloor(1).ok).toBe(true);
+            for (let i = 7; i >= 1; i--) {
+                expect(w.session.advanceTowerCell('3,'+i).ok).toBe(true);
+                if (w.session.state.tower.pendingSettlementKey) winBattle(w);
+            }
+            const before = w.session.state.resources.herb!;
+            expect(w.session.advanceTowerCell('3,0').ok).toBe(true);
+            w.session = reopen(w);
+            expect(w.session.state.resources.herb).toBe(before+gain);
+        }
+        const stock = w.session.state.resources.herb;
+        expect(w.session.sweepTower(1).ok).toBe(true);
+        expect(w.session.state.resources.herb).toBe(stock);
+    });
+
+    it('新版覆盖全部 30 道守关，普通遭遇与旧局不套用新数值', () => {
         const { config } = newWorld().session;
         const trials = config.towerConfig.guardTrials!;
-        expect(trials.map(t => t.floor)).toEqual(Array.from({length:28}, (_,i) => 150 + i*50));
+        expect(trials.map(t => t.floor)).toEqual(Array.from({length:30}, (_,i) => 50 + i*50));
         for (const trial of trials) {
             const run = createTowerRun(config, trial.floor, 1, [])!;
             expect(towerCells(config, run).get('3,4')?.enemyIds).toEqual(trial.enemyIds);
             expect(guardScale(config, run, 'battle')).toBeUndefined();
             expect(guardScale(config, run, 'boss')).toEqual(trial);
+            if (trial.sentries) {
+                const cells = towerCells(config, run);
+                expect(['1,6','5,6'].flatMap(k => cells.get(k)?.enemyIds)).toEqual(trial.sentries);
+            }
+            run.guardRevision = 1;
+            expect(guardScale(config, run, 'boss')?.enemyIds).toEqual(trial.floor >= 150 ? trial.enemyIds : undefined);
+            if (trial.floor === 50) expect(towerCells(config,run).get('3,4')?.enemyIds).toEqual(['e0190','e0190']);
         }
-        for (const floor of [10, 210, 610, 1490]) {
+        for (const floor of [10, 20, 190, 210, 610, 1490]) {
             const run = createTowerRun(config, floor, 1, [])!;
+            expect(!!guardScale(config, run, 'elite')).toBe(floor >= 20);
+            run.guardRevision = 1;
             expect(!!guardScale(config, run, 'elite')).toBe(floor >= 210);
             delete run.guardRevision;
             expect(guardScale(config, run, 'elite')).toBeUndefined();

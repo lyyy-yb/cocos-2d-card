@@ -2,6 +2,8 @@ import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, clear, outline, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
 import { wrapText } from './layout';
+import { trialFor } from '../domain/tower';
+import { formationHealth } from '../domain/session';
 
 /** P5 试炼塔主页 + 楼层页：固定 10 层小组、7×9 翻格与战后入口。 */
 export class TowerView extends SgPage {
@@ -121,15 +123,23 @@ export class TowerView extends SgPage {
         label(overlay, `${floor} 层 · 战前准备`, 34, Palette.gold, 0, 216);
         const { config, session } = this.params;
         const run = session.state.tower.floorRun;
-        const trial = run?.floor === floor && !run.guardRevision ? undefined
-            : config.towerConfig.guardTrials?.find(t => t.floor === floor);
-        const hint = failed
+        const trial = trialFor(config, run?.floor === floor ? run : { floor, guardRevision: 2 });
+        session.refreshInjuries();
+        const health = formationHealth(session);
+        const hint = health.wounded
+            ? `编队重伤 ${health.wounded} 人，需草药 ${health.need} 份${health.missing ? '，缺 ' + health.missing + ' 份' : ''}。可换健康武将，或等 ${Math.ceil(health.seconds / 60)} 分钟自然恢复。`
+            : failed
             ? '上次挑战失败：可先换编队、装备与战术，再从本层开始。'
             : '入塔要求出战武将无重伤；层内生命、能量与冷却在连续遭遇间保留。';
         wrapText(hint, 26).forEach((line, idx) => {
             label(overlay, line, 20, Palette.text, 0, 158 - idx * 30);
         });
-        const start = button(overlay, '开始挑战', 280, 58, 0, 62, () => {
+        const start = button(overlay, health.wounded ? '去医帐' : '开始挑战', 280, 58, 0, 62, () => {
+            if (health.wounded) {
+                this.hideGuide();
+                this.params.nav.openRecover();
+                return;
+            }
             const result = this.params.session.startTowerFloor(floor);
             this.hideGuide();
             if (this.failToast(result, '进入试炼塔')) return;
@@ -219,6 +229,14 @@ export class TowerView extends SgPage {
         }
         // 用 labelLeft：居中标签放在 -320 会把文字左半截出屏（运行时体检报过这一条）。
         labelLeft(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 300, 24, Palette.gold, -320, listTop);
+        const state = this.params.session.state;
+        const next = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
+        if (next && !state.tower.floorRun && !state.expedition) {
+            this.skinNode(button(parent, '去主线 · ' + next.name, 286, 46, 177, listTop, () => {
+                this.params.nav.back();
+                this.params.nav.openExpedition();
+            }, Palette.panelLight, 20), 'btn-normal');
+        }
         let y = listTop - 52;
         for (const row of view.floors) {
             const text = `${String(row.floor).padStart(3, '0')} 层 · ${row.kind === 'boss' ? '首领' : row.kind === 'elite' ? '精英' : '普通'}`
@@ -235,6 +253,9 @@ export class TowerView extends SgPage {
                     this.render();
                 }, Palette.panelLight, 19);
                 this.skinNode(btn, 'btn-normal');
+            } else if (!row.cleared && row.configured) {
+                const herbs = this.params.config.towerFloors.find(r => r.floor === row.floor)?.firstClearReward.herb;
+                if (herbs) label(parent, '首通草药 +' + herbs, 18, Palette.heal, 260, y);
             } else if (!row.configured) {
                 label(parent, '尚未开放', 18, Palette.dim, 260, y);
             }

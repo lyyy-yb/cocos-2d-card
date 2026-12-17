@@ -121,7 +121,7 @@ export function createTowerRun(
     return {
         floor,
         seed: row.seed,
-        guardRevision: 1,
+        guardRevision: 2,
         pos: { x: entry.x, y: entry.y },
         revealed: [start],
         clearedCells: [],
@@ -143,14 +143,14 @@ export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid 
 
 type TowerEncounter = Pick<TowerFloorRun, 'floor' | 'seed' | 'guardRevision'>;
 
-function trialFor(config: DomainConfig, run: TowerEncounter) {
-    if (run.guardRevision !== 1) return undefined;
+export function trialFor(config: DomainConfig, run: Pick<TowerEncounter, 'floor' | 'guardRevision'>) {
+    if (!run.guardRevision || (run.guardRevision === 1 && run.floor < 150)) return undefined;
     return config.towerConfig.guardTrials?.find(t => t.floor === run.floor);
 }
 
 export function guardScale(config: DomainConfig, run: TowerEncounter, kind: DomainGridCell['type']) {
     if (kind === 'boss') return trialFor(config, run);
-    if (kind !== 'elite' || run.guardRevision !== 1) return undefined;
+    if (kind !== 'elite' || !run.guardRevision || (run.guardRevision === 1 && run.floor < 210)) return undefined;
     const steps = config.towerConfig.eliteSteps ?? [];
     for (let i = steps.length - 1; i >= 0; i--) {
         if (steps[i].floor <= run.floor) return steps[i];
@@ -173,6 +173,13 @@ export function towerCells(config: DomainConfig, run: TowerEncounter) {
     if (trial) {
         const boss = grid.cells.find(c => c.type === 'boss');
         if (boss) cells.set(cellKey(boss.x, boss.y), { ...boss, enemyIds: trial.enemyIds.slice() });
+        if (run.guardRevision === 2 && trial.sentries) {
+            for (const key of ['1,6', '5,6']) {
+                const post = cells.get(key);
+                if (post?.type === 'battle') cells.set(key, { ...post,
+                    enemyIds: key === '1,6' ? trial.sentries.slice(0, 1) : trial.sentries.slice(1) });
+            }
+        }
     }
     return cells;
 }

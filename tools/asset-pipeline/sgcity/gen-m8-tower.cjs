@@ -210,6 +210,13 @@ function main() {
         });
     }
 
+    // 主线与爬塔交替时的有限补给。手工布局也使用相同首通规则。
+    for (const row of next) {
+        if (row.floor === 1 || (row.floor <= 60 && row.floor % 5 === 0)) {
+            row.firstClearReward.herb = row.floor === 1 ? 3 : 2;
+        }
+    }
+
     // 首件红装的三道试炼。守关阵容与前哨分开，重跑不改变奖励或格位。
     const trials = {
         150: [['e0401'], ['e0401','e0402'], ['e0490','e0401','e0402']],
@@ -238,7 +245,10 @@ function validate(floors, config, enemies, events, equipment) {
     // 守关配置只覆盖新局，旧布局仍要可生成、可续战。
     for (const trial of config.guardTrials || []) {
         if (floors[trial.floor - 1]?.kind !== 'boss') problems.push(`第 ${trial.floor} 层不是首领层`);
-        for (const id of trial.enemyIds) {
+        if (trial.sentries && (trial.sentries.length !== 3 || new Set(trial.sentries).size !== 3)) {
+            problems.push(`第 ${trial.floor} 层前哨人数或组合错误`);
+        }
+        for (const id of [...trial.enemyIds, ...(trial.sentries || [])]) {
             if (!enemyIds.has(id)) problems.push(`第 ${trial.floor} 层守军 ${id} 不存在`);
         }
     }

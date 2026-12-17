@@ -48,9 +48,10 @@ describe('sg1c-1 真表校验', () => {
         bad.towerConfig = rules;
         rules[0].guardTrials[0].enemyIds = ['e0490', 'e0490'];
         rules[0].guardTrials[1].atkPercent = 0;
+        rules[0].guardTrials[1].sentries = ['e0101','invalid','e0101'];
         rules[0].eliteSteps[0].floor = 150;
         const errors = validateSgcityConfig(bad);
-        expect(errors.filter(e => e.field === 'guardTrials')).toHaveLength(2);
+        expect(errors.filter(e => e.field === 'guardTrials')).toHaveLength(3);
         expectLocated(errors, 'towerConfig', 'tower', 'eliteSteps');
     });
     it.each([[0, 0], [0, 1001], [0, 1.5], [6, 500]])('首通生命比例限制节点 %i 数值 %s', (index, value) => {
