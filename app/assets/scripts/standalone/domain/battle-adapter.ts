@@ -3,7 +3,7 @@ import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
 import { buildGrid } from './grid';
 import { armorCounts, heroStats } from './state';
-import { towerCellAt, towerSeed, validTowerFight } from './tower';
+import { guardScale, towerCellAt, towerSeed, validTowerFight } from './tower';
 import { clone, hash32 } from './utils';
 import { LIANHUAN_FLAG } from './personalStories';
 
@@ -475,14 +475,20 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
             })(),
         });
     }
+    const scale = guardScale(config, run, cell.type);
+    const linked = cell.enemyIds?.includes('e0790') && cell.enemyIds.includes('e0791');
     const enemies: BattleUnitSpec[] = (cell.enemyIds || []).map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         return {
             uid: `${enemyId}:${index}`, side: 'enemy', slot: index, name: row.name, art: row.artId,
             ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
-            stats: { ...row.stats },
+            stats: scale ? {
+                ...row.stats,
+                hp: Math.max(1, Math.floor(row.stats.hp * scale.hpPercent / 100)),
+                atk: Math.max(1, Math.floor(row.stats.atk * scale.atkPercent / 100)),
+            } : { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
-            ...(run.floor === 1150 && row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),
+            ...(linked && row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };

@@ -4,15 +4,13 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleSummary, TimedCommand } from '../assets/scripts/standalone/contract/battle';
 import { newWorld, playBattleTraced, reopen } from './sg-testkit';
-import { createTowerRun, towerCells, towerGateOpen, validTowerFight } from '../assets/scripts/standalone/domain/tower';
+import { createTowerRun, guardScale, towerCells, towerGateOpen, validTowerFight } from '../assets/scripts/standalone/domain/tower';
 
 function unlockTower(world: ReturnType<typeof newWorld>): void {
     const firstMap = world.session.config.maps.slice().sort((a, b) => a.order - b.order)[0];
     const key = 'sgcity.save.main';
     const envelope = JSON.parse(world.storage.get(key)!);
     envelope.state.maps[firstMap.id].firstCleared = true;
-    envelope.state.tower.maxUnlocked = 1;
-    envelope.state.tower.resumeFloor = 1;
     world.storage.set(key, JSON.stringify(envelope));
     world.session = reopen(world);
 }
@@ -42,6 +40,15 @@ function settlePending(world: ReturnType<typeof newWorld>, win: boolean): void {
 }
 
 describe('P5 · 试炼塔翻格、首通与续打', () => {
+    it('已通首图但未解锁塔的旧档只补开第一层，重启后仍可进入', () => {
+        const w = newWorld();
+        unlockTower(w);
+        expect(w.session.getTowerView()).toMatchObject({maxUnlocked:1, maxCleared:0});
+        expect(JSON.parse(w.storage.get('sgcity.save.main')!).state.tower.maxUnlocked).toBe(1);
+        w.session = reopen(w);
+        expect(w.session.startTowerFloor(2).ok).toBe(false);
+        expect(w.session.startTowerFloor(1).ok).toBe(true);
+    });
     it('未解锁时不给假入口，解锁后显示第一小组', () => {
         const world = newWorld();
         expect(world.session.getTowerView().unlocked).toBe(false);
@@ -189,6 +196,59 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
         expect(config.towerFloors.length).toBe(1500);
         expect(targets).toBe(150);
         expect(invalid).toEqual([]);
+    });
+
+    it.each([[1,150],[151,200],[301,650],[801,1150],[1301,1350],[1499,1500]])(
+        '第 %i 层的目标来自实际红装表，全部领完后再提示首领', (floor, expected) => {
+            const w = newWorld();
+            unlockToFloor(w, floor);
+            const view = w.session.getTowerView();
+            expect(view.nextMilestone).toBe(expected);
+            expect(view.nextMilestoneText).toContain(floor > 1300 ? '守关战' : '红装');
+            if (floor > 1300) expect(view.nextMilestoneText).not.toContain('红装');
+        });
+
+    it('新版覆盖全部 28 道后期守关，普通遭遇与旧局不套用精英或首领数值', () => {
+        const { config } = newWorld().session;
+        const trials = config.towerConfig.guardTrials!;
+        expect(trials.map(t => t.floor)).toEqual(Array.from({length:28}, (_,i) => 150 + i*50));
+        for (const trial of trials) {
+            const run = createTowerRun(config, trial.floor, 1, [])!;
+            expect(towerCells(config, run).get('3,4')?.enemyIds).toEqual(trial.enemyIds);
+            expect(guardScale(config, run, 'battle')).toBeUndefined();
+            expect(guardScale(config, run, 'boss')).toEqual(trial);
+        }
+        for (const floor of [10, 210, 610, 1490]) {
+            const run = createTowerRun(config, floor, 1, [])!;
+            expect(!!guardScale(config, run, 'elite')).toBe(floor >= 210);
+            delete run.guardRevision;
+            expect(guardScale(config, run, 'elite')).toBeUndefined();
+        }
+    });
+
+    it('700 层新版守军重启保持原数值，旧待战档保留华雄双守将和结算键', () => {
+        const w = newWorld();
+        unlockToFloor(w, 700);
+        const s = w.session;
+        expect(s.startTowerFloor(700).ok).toBe(true);
+        for (const cell of ['3,7','3,6','3,5','3,4']) {
+            expect(s.advanceTowerCell(cell).ok).toBe(true);
+            if (cell !== '3,4' && s.state.tower.pendingSettlementKey) winBattle(w);
+        }
+        const key = s.state.tower.pendingSettlementKey!;
+        const revised = s.nodeBattle()!;
+        expect(revised.enemies.map(e => e.name)).toEqual(['诸葛亮','周瑜']);
+        expect(reopen(w).nodeBattle()).toEqual(revised);
+        const saveKey = 'sgcity.save.main';
+        const old = JSON.parse(w.storage.get(saveKey)!);
+        delete old.state.tower.floorRun.guardRevision;
+        w.storage.set(saveKey, JSON.stringify(old));
+        const restored = reopen(w);
+        const original = s.config.enemies.find(e => e.id === 'e0290')!;
+        expect(restored.nodeBattle()!.enemies.map(e => e.stats)).toEqual([original.stats,original.stats]);
+        expect(restored.getTowerFloorView()!.guardHint).toBeUndefined();
+        expect(restored.settleTowerBattle(key,summary(true),[]).ok).toBe(true);
+        expect(restored.state.tower.maxCleared).toBe(699);
     });
 
     it('第 10 层旧档重进原空战格有敌人，胜利不发首通也不跳层',()=>{

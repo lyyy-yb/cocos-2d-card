@@ -61,7 +61,19 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
     const unlocked = isTowerUnlocked(state, config);
     const groupStart = Math.floor((state.tower.resumeFloor - 1) / 10) * 10 + 1;
     const groupEnd = Math.min(cfg.maxFloor, groupStart + 9);
-    const nextMilestone = Math.min(cfg.maxFloor, Math.ceil(state.tower.resumeFloor / 50) * 50);
+    // 重玩低层不重置目标。红装按实际首通奖励定位，每 50 层只有首领战是固定的。
+    const cleared = state.tower.maxCleared;
+    const nextBoss = Math.min(cfg.maxFloor, (Math.floor(cleared / cfg.bossEvery) + 1) * cfg.bossEvery);
+    let nextMilestone = nextBoss;
+    let nextMilestoneText = cleared >= cfg.maxFloor ? '已达最终层' : `下一守关战 · 第 ${nextBoss} 层`;
+    let rewardFloor = Infinity;
+    for (const row of config.towerFloors) {
+        if (row.floor <= cleared || row.floor >= rewardFloor || !row.firstClearBlueprintIds?.length) continue;
+        const red = config.equipment.find(e => e.quality === 5 && row.firstClearBlueprintIds.includes(e.id));
+        if (!red) continue;
+        rewardFloor = nextMilestone = row.floor;
+        nextMilestoneText = `第 ${row.floor} 层红装 · ${red.name}`;
+    }
     const floors = [];
     for (let floor = groupStart; floor <= groupEnd; floor += 1) {
         const record = state.tower.floors[floor];
@@ -89,7 +101,7 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
         resumeFloor: state.tower.resumeFloor,
         lastFailedFloor: state.tower.lastFailedFloor,
         nextMilestone,
-        nextMilestoneText: nextMilestone <= state.tower.maxCleared ? '已达最终层' : `下一红色套装里程碑：第 ${nextMilestone} 层`,
+        nextMilestoneText,
         playGuideText: '每层 7×9 翻格，普通层找到登塔门即可通关；精英/Boss 层需先击败守门敌。每 50 层为 Boss。红色套装按固定层首通掉落：焚天 150/200/250/300、神机 650/700/750/800、镇国 1150/1200/1250/1300。',
         floors,
     };
@@ -109,6 +121,7 @@ export function createTowerRun(
     return {
         floor,
         seed: row.seed,
+        guardRevision: 1,
         pos: { x: entry.x, y: entry.y },
         revealed: [start],
         clearedCells: [],
@@ -128,17 +141,40 @@ export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid 
     return row.grid;
 }
 
+type TowerEncounter = Pick<TowerFloorRun, 'floor' | 'seed' | 'guardRevision'>;
+
+function trialFor(config: DomainConfig, run: TowerEncounter) {
+    if (run.guardRevision !== 1) return undefined;
+    return config.towerConfig.guardTrials?.find(t => t.floor === run.floor);
+}
+
+export function guardScale(config: DomainConfig, run: TowerEncounter, kind: DomainGridCell['type']) {
+    if (kind === 'boss') return trialFor(config, run);
+    if (kind !== 'elite' || run.guardRevision !== 1) return undefined;
+    const steps = config.towerConfig.eliteSteps ?? [];
+    for (let i = steps.length - 1; i >= 0; i--) {
+        if (steps[i].floor <= run.floor) return steps[i];
+    }
+    return undefined;
+}
+
 /** 保留塔种子和地形。扰动格只借本层守军所属地图的普通敌组。 */
-export function towerCells(config: DomainConfig, run: Pick<TowerFloorRun,'floor'|'seed'>) {
+export function towerCells(config: DomainConfig, run: TowerEncounter) {
     const grid = towerFloorOf(config, run.floor)?.grid;
     if (!grid) return new Map<string, DomainGridCell>();
     const guard = grid.cells.find(c=>c.type==='battle')?.enemyIds?.[0];
     const source = guard && config.maps.find(m=>m.bossEnemyId===guard || m.nodes.some(n=>n.enemyIds?.includes(guard)));
     const nodes = source ? source.nodes.filter(n=>n.kind==='battle' && n.enemyIds.length) : [];
-    return buildGrid({
+    const cells = buildGrid({
         id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
         foodCost: 0, unlock: {}, bossEnemyId: '', nodes, grid,
     },run.seed);
+    const trial = trialFor(config, run);
+    if (trial) {
+        const boss = grid.cells.find(c => c.type === 'boss');
+        if (boss) cells.set(cellKey(boss.x, boss.y), { ...boss, enemyIds: trial.enemyIds.slice() });
+    }
+    return cells;
 }
 
 export function towerCellAt(config: DomainConfig, run: TowerFloorRun, key: string): DomainGridCell | undefined {
@@ -248,6 +284,7 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
         cells,
         openable: Array.from(openable),
         gateOpen, guardTargets: guardTargets(config,run),
+        guardHint: trialFor(config, run)?.hint,
         chestTaken: !!state.tower.floors[run.floor]?.chestTaken,
         firstClear: !!state.tower.floors[run.floor]?.firstCleared,
         hpPermilleByHero: { ...run.hpPermilleByHero },

@@ -131,6 +131,8 @@ export interface TowerFloorRecord {
 
 /** 一层进行中的翻格小局（简化快照；具体布局由固定种子重建）。 */
 export interface TowerFloorRun {
+    /** 缺省为旧档正在探索的层，保持原始守军和数值。 */
+    guardRevision?: 1;
     floor: number;
     seed: number;
     pos: GridPos;
@@ -638,6 +640,7 @@ export interface TowerFloorView {
     openable: string[];
     gateOpen: boolean;
     guardTargets?: Array<{ key: string; won: boolean }>;
+    guardHint?: string;
     chestTaken: boolean;
     firstClear: boolean;
     hpPermilleByHero: Record<string, number>;

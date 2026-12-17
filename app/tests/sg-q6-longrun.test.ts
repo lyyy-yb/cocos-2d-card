@@ -6,6 +6,7 @@ import type { GameState, Result } from '../assets/scripts/standalone/domain';
 import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
 import { battleReview } from '../assets/scripts/standalone/domain/battle';
 import { southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
+import { climbTower } from './sg-tower-route';
 
 const ROOT = resolve(__dirname, '..', '..');
 // 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
@@ -346,6 +347,10 @@ function runLong(reserve: boolean) {
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
+    if (process.env.SG_Q6_TOWER === '1') {
+        expect(Object.keys(report.firstClearSteps)).toHaveLength(config.maps.length);
+        climbTower(world, EVIDENCE_DIR, reserve ? 'reserve' : 'gear');
+    }
     return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
 }
 

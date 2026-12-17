@@ -10,6 +10,8 @@ import enemyRows from '../../shared-config/sgcity/enemy.json';
 import progressionRows from '../../shared-config/sgcity/progression.json';
 import balanceRows from '../../shared-config/sgcity/balance.json';
 import skillRows from '../../shared-config/sgcity/skill.json';
+import towerConfig from '../../shared-config/sgcity/towerConfig.json';
+import towerFloor from '../../shared-config/sgcity/towerFloor.json';
 import { loadSgcityConfig, validateSgcityConfig } from '../assets/scripts/standalone/data';
 import type { SgcityTables } from '../assets/scripts/standalone/data';
 
@@ -39,6 +41,18 @@ function expectLocated(errors: ReturnType<typeof validateSgcityConfig>, table: s
 }
 
 describe('sg1c-1 真表校验', () => {
+    it('塔战拒绝重复守军、错误层型和无效系数', () => {
+        const bad = copy();
+        bad.towerFloor = towerFloor as unknown as SgcityTables['towerFloor'];
+        const rules = JSON.parse(JSON.stringify(towerConfig));
+        bad.towerConfig = rules;
+        rules[0].guardTrials[0].enemyIds = ['e0490', 'e0490'];
+        rules[0].guardTrials[1].atkPercent = 0;
+        rules[0].eliteSteps[0].floor = 150;
+        const errors = validateSgcityConfig(bad);
+        expect(errors.filter(e => e.field === 'guardTrials')).toHaveLength(2);
+        expectLocated(errors, 'towerConfig', 'tower', 'eliteSteps');
+    });
     it.each([[0, 0], [0, 1001], [0, 1.5], [6, 500]])('首通生命比例限制节点 %i 数值 %s', (index, value) => {
         const bad = copy();
         bad.map[0].nodes[index].firstClearHpPermille = value;

@@ -147,6 +147,8 @@ export interface DomainTowerFloor {
 }
 
 export interface DomainTowerConfig {
+    guardTrials?: Array<{ floor: number; hpPercent: number; atkPercent: number; enemyIds: string[]; hint: string }>;
+    eliteSteps?: Array<{ floor: number; hpPercent: number; atkPercent: number }>;
     maxFloor: number;
     realms: number;
     floorsPerRealm: number;

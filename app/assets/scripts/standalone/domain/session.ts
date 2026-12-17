@@ -253,6 +253,10 @@ export function createSession(deps: SessionDeps): GameSession {
         // 修完先落盘；写不进去也保留内存里的修复状态，不能让玩家卡在启动页。
         const restored = clone(loaded.state);
         let changed = reconcileState(restored, config);
+        if (restored.tower.maxUnlocked === 0 && isTowerUnlocked(restored, config)) {
+            restored.tower.maxUnlocked = 1;
+            changed = true;
+        }
         if (settleInjuries(restored, Math.max(now(), restored.updatedAt))) changed = true;
         // 跨天自动刷新：只在日期变化时生成候选，读档当天不重 roll。
         const beforeGroup = restored.tavern.groupNo;
@@ -2307,6 +2311,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     const mapState = next.maps[map.id];
                     if (!mapState.firstCleared) addEssence(next, 10, 'firstClear', battleEnd, map.id);
                     mapState.firstCleared = true;
+                    if (next.tower.maxUnlocked === 0 && isTowerUnlocked(next, config)) next.tower.maxUnlocked = 1;
                     grantEarnedRecipes(next, config);
                     // 守关胜利：按登记表统一判定已实装剧情的胜利凭证，旧档已有凭证不会被回收。
                     addUnique(next.signatureUnlocks, storyVictories(current, map.id, gridCell?.type));

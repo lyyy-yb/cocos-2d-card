@@ -792,6 +792,39 @@ function validateTower(tables: SgcityTables, errors: ValidationError[], enemyIds
         intField(errors, 'towerConfig', config.id, 'eliteEvery', config.eliteEvery, 1);
         intField(errors, 'towerConfig', config.id, 'bossEvery', config.bossEvery, 1);
         intField(errors, 'towerConfig', config.id, 'layoutRevision', config.layoutRevision, 1);
+        for (const field of ['guardTrials', 'eliteSteps'] as const) {
+            const rows = config[field];
+            if (rows === undefined) continue;
+            const problem = (message: string) => errors.push({ table: 'towerConfig', rowId: config.id, field, message });
+            if (!Array.isArray(rows)) {
+                problem('必须为分层配置数组');
+                continue;
+            }
+            const kind = field === 'guardTrials' ? 'boss' : 'elite';
+            let last = 0;
+            for (const row of rows) {
+                if (!row || typeof row !== 'object' || !Number.isInteger(row.floor) || row.floor <= last
+                    || !(tables.towerFloor ?? []).some(f => f.floor === row.floor && f.kind === kind)) {
+                    problem('楼层必须递增且与守关类型一致');
+                    continue;
+                }
+                last = row.floor;
+                for (const key of ['hpPercent', 'atkPercent'] as const) {
+                    if (!Number.isInteger(row[key]) || row[key] < 1 || row[key] > 1000) {
+                        problem(`第 ${last} 层 ${key} 应为 1 至 1000 的整数`);
+                    }
+                }
+                if (kind === 'boss') {
+                    const trial = row as NonNullable<typeof config.guardTrials>[number];
+                    const ids = trial.enemyIds;
+                    if (!Array.isArray(ids) || !ids.length || ids.length > 3 || new Set(ids).size !== ids.length
+                        || ids.some(id => !enemyIds.has(id))) problem(`第 ${last} 层须指定一至三名不同的有效守军`);
+                    if (typeof trial.hint !== 'string' || !trial.hint.trim() || trial.hint.length > 32) {
+                        problem(`第 ${last} 层守关提示须为 1 至 32 字`);
+                    }
+                }
+            }
+        }
     }
     const seen = new Set<number>();
     for (const floor of tables.towerFloor || []) {

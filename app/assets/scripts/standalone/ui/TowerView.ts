@@ -119,6 +119,10 @@ export class TowerView extends SgPage {
         this.skinNode(overlay, 'panel-dialog');
         overlay.addComponent(BlockInputEvents);
         label(overlay, `${floor} 层 · 战前准备`, 34, Palette.gold, 0, 216);
+        const { config, session } = this.params;
+        const run = session.state.tower.floorRun;
+        const trial = run?.floor === floor && !run.guardRevision ? undefined
+            : config.towerConfig.guardTrials?.find(t => t.floor === floor);
         const hint = failed
             ? '上次挑战失败：可先换编队、装备与战术，再从本层开始。'
             : '入塔要求出战武将无重伤；层内生命、能量与冷却在连续遭遇间保留。';
@@ -143,6 +147,11 @@ export class TowerView extends SgPage {
             const btn = button(overlay, text, 196, 54, (index - 1) * 214, -36, action, Palette.panelLight, 21);
             this.skinNode(btn, 'btn-normal');
         });
+        if (trial) {
+            const names = trial.enemyIds.map(id => config.enemies.find(e => e.id === id)!.name);
+            label(overlay, '守将  ·  ' + names.join('、'), 23, Palette.gold, 0, -96);
+            labelLeft(overlay, trial.hint, 632, 21, Palette.text, -316, -134);
+        }
         const close = button(overlay, '返回塔页', 220, 52, 0, -196, () => this.hideGuide(), Palette.panelLight, 21);
         this.skinNode(close, 'btn-normal');
     }
@@ -243,12 +252,7 @@ export class TowerView extends SgPage {
             : '出口 ' + (view.gateOpen ? '已开启' : '守门未破');
         labelLeft(parent, `${goal} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
             640, 19, Palette.text, -320, PAGE_TOP - 36);
-        const trials: Record<number,string> = {
-            150: '董卓与两名护卫守关。先用弩弓手群攻，或让符师铺火。',
-            650: '袁绍开盾，诸葛亮布阵。留能量打断第二人的蓄力。',
-            1150: '双将联动。先压祝融血量，留盾应对另一人加攻。',
-        };
-        const hint = this.notice || (!view.gateOpen && trials[view.floor]);
+        const hint = this.notice || (!view.gateOpen && view.guardHint);
         if (hint) {
             labelLeft(parent, hint, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
         }

@@ -235,6 +235,16 @@ function validate(floors, config, enemies, events, equipment) {
         problems.push(`塔层数 ${floors.length} ≠ ${config.maxFloor}`);
     }
     const enemyIds = new Set(enemies.map((e) => e.id));
+    // 守关配置只覆盖新局，旧布局仍要可生成、可续战。
+    for (const trial of config.guardTrials || []) {
+        if (floors[trial.floor - 1]?.kind !== 'boss') problems.push(`第 ${trial.floor} 层不是首领层`);
+        for (const id of trial.enemyIds) {
+            if (!enemyIds.has(id)) problems.push(`第 ${trial.floor} 层守军 ${id} 不存在`);
+        }
+    }
+    for (const step of config.eliteSteps || []) {
+        if (floors[step.floor - 1]?.kind !== 'elite') problems.push(`第 ${step.floor} 层不是精英层`);
+    }
     const eventIds = new Set(events.map((e) => e.id));
     const equipmentIds = new Set(equipment.map((e) => e.id));
     const seen = new Set();
