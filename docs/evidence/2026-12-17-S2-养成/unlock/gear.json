@@ -1,0 +1,427 @@
+{
+  "initial": {
+    "silver": 1200,
+    "food": 80,
+    "wood": 240,
+    "iron": 100,
+    "blueprint": 1,
+    "herb": 3,
+    "essence": 0
+  },
+  "report": {
+    "steps": 920,
+    "battles": 418,
+    "losses": 133,
+    "waits": 142,
+    "waitedHours": 137.5,
+    "forged": 43,
+    "promoted": 6,
+    "recruited": 7,
+    "firstClearSteps": {
+      "map-01": 8,
+      "map-02": 42,
+      "map-03": 93,
+      "map-04": 99,
+      "map-05": 130,
+      "map-06": 193,
+      "map-07": 913,
+      "map-08": 920
+    },
+    "lossMap": {
+      "map-02": 3,
+      "map-03": 4,
+      "map-05": 4,
+      "map-06": 27,
+      "map-07": 95
+    },
+    "finalMaps": {
+      "map-01": "首通",
+      "map-02": "首通",
+      "map-03": "首通",
+      "map-04": "首通",
+      "map-05": "首通",
+      "map-06": "首通",
+      "map-07": "首通",
+      "map-08": "首通"
+    },
+    "finalRoster": [
+      "H001:Lv54+1",
+      "H008:Lv54+1",
+      "h10001:Lv54+1",
+      "H014:Lv54+1",
+      "H004:Lv54+1",
+      "h10093:Lv54+1"
+    ],
+    "finalResources": {
+      "silver": 1784,
+      "food": 387,
+      "wood": 1358,
+      "iron": 10,
+      "blueprint": 1,
+      "herb": 66
+    }
+  },
+  "byMap": {
+    "map-01": 1,
+    "map-02": 10,
+    "map-03": 8,
+    "map-04": 3,
+    "map-05": 11,
+    "map-06": 37,
+    "map-07": 345,
+    "map-08": 3
+  },
+  "snapshots": {
+    "map-01": {
+      "step": 8,
+      "battles": 1,
+      "losses": 0,
+      "waitedHours": 0,
+      "operationSeconds": 160,
+      "resources": {
+        "silver": 317,
+        "food": 74,
+        "wood": 299,
+        "iron": 27,
+        "blueprint": 1,
+        "herb": 3,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 59,
+        "iron": 32,
+        "silver": 302,
+        "food": 54
+      },
+      "spent": {
+        "silver": 1185,
+        "food": 60,
+        "wood": 0,
+        "iron": 105,
+        "blueprint": 0,
+        "herb": 0,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 19,
+      "affordable": 6,
+      "forged": 6,
+      "mainWorn": 6,
+      "allWorn": 6,
+      "equippedInBattle": 6
+    },
+    "map-02": {
+      "step": 42,
+      "battles": 11,
+      "losses": 3,
+      "waitedHours": 3,
+      "operationSeconds": 840,
+      "resources": {
+        "silver": 136,
+        "food": 106,
+        "wood": 214,
+        "iron": 43,
+        "blueprint": 1,
+        "herb": 9,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 148,
+        "iron": 193,
+        "silver": 1191,
+        "food": 335,
+        "herb": 6
+      },
+      "spent": {
+        "silver": 2255,
+        "food": 309,
+        "wood": 174,
+        "iron": 250,
+        "blueprint": 0,
+        "herb": 0,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 34,
+      "affordable": 11,
+      "forged": 11,
+      "mainWorn": 11,
+      "allWorn": 11,
+      "equippedInBattle": 11
+    },
+    "map-03": {
+      "step": 93,
+      "battles": 19,
+      "losses": 7,
+      "waitedHours": 11.5,
+      "operationSeconds": 1860,
+      "resources": {
+        "silver": 775,
+        "food": 252,
+        "wood": 181,
+        "iron": 133,
+        "blueprint": 1,
+        "herb": 23,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 365,
+        "iron": 441,
+        "silver": 2810,
+        "food": 793,
+        "herb": 24
+      },
+      "spent": {
+        "silver": 3235,
+        "food": 621,
+        "wood": 424,
+        "iron": 408,
+        "blueprint": 0,
+        "herb": 4,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 49,
+      "affordable": 163,
+      "forged": 14,
+      "mainWorn": 14,
+      "allWorn": 14,
+      "equippedInBattle": 14
+    },
+    "map-04": {
+      "step": 99,
+      "battles": 22,
+      "losses": 7,
+      "waitedHours": 11.5,
+      "operationSeconds": 1980,
+      "resources": {
+        "silver": 300,
+        "food": 244,
+        "wood": 209,
+        "iron": 1,
+        "blueprint": 1,
+        "herb": 19,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 393,
+        "iron": 441,
+        "silver": 3215,
+        "food": 845,
+        "herb": 24
+      },
+      "spent": {
+        "silver": 4115,
+        "food": 681,
+        "wood": 424,
+        "iron": 540,
+        "blueprint": 0,
+        "herb": 8,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 53,
+      "affordable": 171,
+      "forged": 22,
+      "mainWorn": 22,
+      "allWorn": 22,
+      "equippedInBattle": 22
+    },
+    "map-05": {
+      "step": 130,
+      "battles": 33,
+      "losses": 11,
+      "waitedHours": 15.5,
+      "operationSeconds": 2600,
+      "resources": {
+        "silver": 722,
+        "food": 248,
+        "wood": 211,
+        "iron": 11,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 495,
+        "iron": 486,
+        "silver": 4222,
+        "food": 1155,
+        "herb": 32
+      },
+      "spent": {
+        "silver": 4700,
+        "food": 987,
+        "wood": 524,
+        "iron": 575,
+        "blueprint": 0,
+        "herb": 10,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 57,
+      "affordable": 171,
+      "forged": 22,
+      "mainWorn": 22,
+      "allWorn": 22,
+      "equippedInBattle": 22
+    },
+    "map-06": {
+      "step": 193,
+      "battles": 70,
+      "losses": 38,
+      "waitedHours": 42.5,
+      "operationSeconds": 3860,
+      "resources": {
+        "silver": 981,
+        "food": 246,
+        "wood": 682,
+        "iron": 4,
+        "blueprint": 1,
+        "herb": 49,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 1046,
+        "iron": 795,
+        "silver": 7651,
+        "food": 2845,
+        "herb": 59
+      },
+      "spent": {
+        "silver": 7870,
+        "food": 2679,
+        "wood": 604,
+        "iron": 891,
+        "blueprint": 0,
+        "herb": 13,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 175,
+      "forged": 26,
+      "mainWorn": 25,
+      "allWorn": 26,
+      "equippedInBattle": 25
+    },
+    "map-07": {
+      "step": 913,
+      "battles": 415,
+      "losses": 133,
+      "waitedHours": 137.5,
+      "operationSeconds": 18260,
+      "resources": {
+        "silver": 770,
+        "food": 392,
+        "wood": 1329,
+        "iron": 10,
+        "blueprint": 1,
+        "herb": 70,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 2833,
+        "iron": 2319,
+        "silver": 22505,
+        "food": 8793,
+        "herb": 146
+      },
+      "spent": {
+        "silver": 22935,
+        "food": 8481,
+        "wood": 1744,
+        "iron": 2409,
+        "blueprint": 0,
+        "herb": 79,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 192,
+      "forged": 43,
+      "mainWorn": 42,
+      "allWorn": 43,
+      "equippedInBattle": 42
+    },
+    "map-08": {
+      "step": 920,
+      "battles": 418,
+      "losses": 133,
+      "waitedHours": 137.5,
+      "operationSeconds": 18400,
+      "resources": {
+        "silver": 1784,
+        "food": 387,
+        "wood": 1358,
+        "iron": 10,
+        "blueprint": 1,
+        "herb": 66,
+        "essence": 0
+      },
+      "gained": {
+        "wood": 2862,
+        "iron": 2319,
+        "silver": 23519,
+        "food": 8848,
+        "herb": 146
+      },
+      "spent": {
+        "silver": 22935,
+        "food": 8541,
+        "wood": 1744,
+        "iron": 2409,
+        "blueprint": 0,
+        "herb": 83,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 192,
+      "forged": 43,
+      "mainWorn": 42,
+      "allWorn": 43,
+      "equippedInBattle": 42
+    }
+  },
+  "repeatedRoutes": [],
+  "final": {
+    "step": 920,
+    "battles": 418,
+    "losses": 133,
+    "waitedHours": 137.5,
+    "operationSeconds": 18400,
+    "resources": {
+      "silver": 1784,
+      "food": 387,
+      "wood": 1358,
+      "iron": 10,
+      "blueprint": 1,
+      "herb": 66,
+      "essence": 0
+    },
+    "gained": {
+      "wood": 2862,
+      "iron": 2319,
+      "silver": 23519,
+      "food": 8848,
+      "herb": 146
+    },
+    "spent": {
+      "silver": 22935,
+      "food": 8541,
+      "wood": 1744,
+      "iron": 2409,
+      "blueprint": 0,
+      "herb": 83,
+      "essence": 0
+    },
+    "carried": {},
+    "known": 61,
+    "affordable": 192,
+    "forged": 43,
+    "mainWorn": 42,
+    "allWorn": 43,
+    "equippedInBattle": 42
+  }
+}

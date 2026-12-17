@@ -1,0 +1,95 @@
+{
+  "route": [
+    "city",
+    "heroRoster",
+    "formation",
+    "expedition",
+    "battle",
+    "city",
+    "workshop",
+    "heroDetail",
+    "expedition"
+  ],
+  "bossInterruptTicks": [
+    112,
+    532
+  ],
+  "bossOutcome": "win",
+  "chargeReleases": 0,
+  "materialsBefore": {
+    "resources": {
+      "silver": 1200,
+      "food": 80,
+      "wood": 240,
+      "iron": 100,
+      "blueprint": 1,
+      "herb": 3
+    },
+    "itemCount": 0,
+    "blueprints": [
+      "eq-01-ar",
+      "eq-01-bt",
+      "eq-01-he",
+      "eq-01-lg",
+      "eq-01-mt",
+      "eq-01-se",
+      "eq-01-wp",
+      "m8-renxin-armor",
+      "m8-renxin-boots",
+      "m8-renxin-helmet",
+      "m8-renxin-leggings",
+      "m8-yiyong-armor",
+      "m8-yiyong-boots",
+      "m8-yiyong-helmet",
+      "m8-yiyong-leggings",
+      "m8-youlie-armor",
+      "m8-youlie-boots",
+      "m8-youlie-helmet",
+      "m8-youlie-leggings"
+    ],
+    "firstCleared": false
+  },
+  "materialsAfterFirstWin": {
+    "resources": {
+      "silver": 1720,
+      "food": 76,
+      "wood": 257,
+      "iron": 111,
+      "blueprint": 2,
+      "herb": 4
+    },
+    "itemCount": 1,
+    "blueprints": [
+      "eq-01-ar",
+      "eq-01-bt",
+      "eq-01-he",
+      "eq-01-lg",
+      "eq-01-mt",
+      "eq-01-se",
+      "eq-01-wp",
+      "m8-renxin-armor",
+      "m8-renxin-boots",
+      "m8-renxin-helmet",
+      "m8-renxin-leggings",
+      "m8-yiyong-armor",
+      "m8-yiyong-boots",
+      "m8-yiyong-helmet",
+      "m8-yiyong-leggings",
+      "m8-youlie-armor",
+      "m8-youlie-boots",
+      "m8-youlie-helmet",
+      "m8-youlie-leggings"
+    ],
+    "firstCleared": true
+  },
+  "sealUid": "item:2",
+  "wearerUid": "hero:H001",
+  "equipDelta": {
+    "hp": 60,
+    "atk": 8,
+    "def": 9,
+    "spd": 8
+  },
+  "towerUnlocked": true,
+  "map02Unlocked": true
+}

@@ -1,0 +1,1060 @@
+{
+  "description": "基于当前工作树的独立战斗对照。构造阵容，未模拟获取。各项设置与试验参数见配套评审稿。",
+  "configSha256": {
+    "hero": "bd78afa89ce588d28c9d9a7c06d6970c4b91bf38952a0b06033490960f345269",
+    "equipment": "29ad3e7b3613c37bd2e005ba2caaf7e4fc02f5646dfa64c2a9ca6139d3d772cc",
+    "enemy": "599ab4e08194622ab5a0b43a9609edb914795cec18a43ce27525eceeb78fc641",
+    "skill": "18e502de80c3a707d4818c55ab7cbf08dccc76d18f9cc62fe5a0653dca3e791a",
+    "map": "bf0574ab8c3d263319e799fc5666fccb01e078df1bce698752ec31f3b31afb67",
+    "towerFloor": "1c7f3f515f18f28eef176fd476a53329b018583890a01705cff60fbc5929dab1",
+    "balance": "539df1f43f8e24594cbe01ec7e3c5f344656b381163d0fa8e001630e6c4dd68a"
+  },
+  "mode": "manual unless marked NoManual",
+  "samplesPerVariant": 20,
+  "neutralGear": {
+    "enhanceLevel": 0,
+    "affixes": []
+  },
+  "content": {
+    "level1Pool": 32,
+    "level1HasManual": 0,
+    "level1Healers": 13,
+    "level1UniqueProfiles": 16,
+    "heroesNoManual": 80,
+    "redFloorEnemies": [
+      [150, "e0290", "e0290"],
+      [200, "e0290", "e0290"],
+      [250, "e0290", "e0290"],
+      [300, "e0290", "e0290"],
+      [650, "e0290", "e0290"],
+      [700, "e0290", "e0290"],
+      [750, "e0290", "e0290"],
+      [800, "e0290", "e0290"],
+      [1150, "e0290", "e0290"],
+      [1200, "e0290", "e0290"],
+      [1250, "e0290", "e0290"],
+      [1300, "e0290", "e0290"]
+    ]
+  },
+  "medic": {
+    "吴普": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "actions": 24,
+      "personalDamage": 768,
+      "personalHealing": 0
+    },
+    "孙乾": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "actions": 24,
+      "personalDamage": 768,
+      "personalHealing": 0
+    },
+    "曹节": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "actions": 24,
+      "personalDamage": 768,
+      "personalHealing": 0
+    },
+    "吴国太": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "actions": 24,
+      "personalDamage": 768,
+      "personalHealing": 0
+    },
+    "嵇康": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "actions": 24,
+      "personalDamage": 768,
+      "personalHealing": 0
+    }
+  },
+  "sets": {
+    "SET-YIYONG": {
+      "stats": {
+        "hp": 1705,
+        "atk": 104,
+        "def": 169,
+        "spd": 82
+      },
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1141,
+          "downed": 5,
+          "healing": 0,
+          "damage": 12034,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "seed1EventsSha256": "e98181de6e6fffc8c351f8fcd3ca826dca4f13278771b138f934e3b957cab29a",
+      "sameAsYiyong": 20
+    },
+    "SET-YOULIE": {
+      "stats": {
+        "hp": 1705,
+        "atk": 104,
+        "def": 169,
+        "spd": 82
+      },
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1141,
+          "downed": 5,
+          "healing": 0,
+          "damage": 12034,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "seed1EventsSha256": "e98181de6e6fffc8c351f8fcd3ca826dca4f13278771b138f934e3b957cab29a",
+      "sameAsYiyong": 20
+    },
+    "SET-RENXIN": {
+      "stats": {
+        "hp": 1705,
+        "atk": 104,
+        "def": 169,
+        "spd": 82
+      },
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1141,
+          "downed": 5,
+          "healing": 0,
+          "damage": 12034,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ],
+      "seed1EventsSha256": "e98181de6e6fffc8c351f8fcd3ca826dca4f13278771b138f934e3b957cab29a",
+      "sameAsYiyong": 20
+    }
+  },
+  "enemySide": [
+    {
+      "map": "map-01",
+      "node": "n01",
+      "level": 1,
+      "skillId": "skill-e0102-basic",
+      "hits": 28,
+      "enemyOnEnemyHits": 28,
+      "firstEvent": {
+        "tick": 0,
+        "type": "damage",
+        "data": {
+          "source": "e0102:1",
+          "target": "e0101:0",
+          "amount": 63,
+          "shieldAbsorbed": 0,
+          "hpAfter": 4437,
+          "overkill": 0,
+          "kind": "attack",
+          "skillId": "skill-e0102-basic"
+        }
+      }
+    },
+    {
+      "map": "map-02",
+      "node": "n01",
+      "level": 8,
+      "skillId": "skill-e0202-basic",
+      "hits": 47,
+      "enemyOnEnemyHits": 47,
+      "firstEvent": {
+        "tick": 0,
+        "type": "damage",
+        "data": {
+          "source": "e0202:1",
+          "target": "e0201:0",
+          "amount": 127,
+          "shieldAbsorbed": 0,
+          "hpAfter": 8073,
+          "overkill": 0,
+          "kind": "attack",
+          "skillId": "skill-e0202-basic"
+        }
+      }
+    },
+    {
+      "map": "map-03",
+      "node": "n01",
+      "level": 13,
+      "skillId": "skill-e0302-basic",
+      "hits": 42,
+      "enemyOnEnemyHits": 42,
+      "firstEvent": {
+        "tick": 0,
+        "type": "damage",
+        "data": {
+          "source": "e0302:1",
+          "target": "e0301:0",
+          "amount": 97,
+          "shieldAbsorbed": 0,
+          "hpAfter": 8903,
+          "overkill": 0,
+          "kind": "attack",
+          "skillId": "skill-e0302-basic"
+        }
+      }
+    },
+    {
+      "map": "map-02",
+      "node": "n07",
+      "level": 8,
+      "skillId": "skill-e0290-mark",
+      "hits": 3,
+      "enemyOnEnemyHits": 3,
+      "firstEvent": {
+        "tick": 110,
+        "type": "damage",
+        "data": {
+          "source": "e0290:0",
+          "target": "e0290:0",
+          "amount": 95,
+          "shieldAbsorbed": 0,
+          "hpAfter": 19967,
+          "overkill": 0,
+          "kind": "delay",
+          "skillId": "skill-e0290-mark"
+        }
+      }
+    },
+    {
+      "map": "map-02",
+      "node": "n07",
+      "level": 13,
+      "skillId": "skill-e0290-execute",
+      "hits": 1,
+      "enemyOnEnemyHits": 1,
+      "firstEvent": {
+        "tick": 1000,
+        "type": "damage",
+        "data": {
+          "source": "e0290:0",
+          "target": "e0290:0",
+          "amount": 118,
+          "shieldAbsorbed": 0,
+          "hpAfter": 6365,
+          "overkill": 0,
+          "kind": "skill",
+          "skillId": "skill-e0290-execute"
+        }
+      }
+    }
+  ],
+  "token": {
+    "current": {
+      "none": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2547,
+            "downed": 6,
+            "healing": 0,
+            "damage": 31558,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "周仓": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2661,
+            "downed": 6,
+            "healing": 0,
+            "damage": 33318,
+            "interrupts": 0,
+            "tokenCasts": 1,
+            "absorbed": 167,
+            "seeds": [1, 3, 4, 6, 9, 11, 12, 14, 17, 20]
+          },
+          {
+            "outcome": "lose",
+            "ticks": 2661,
+            "downed": 6,
+            "healing": 0,
+            "damage": 33574,
+            "interrupts": 0,
+            "tokenCasts": 1,
+            "absorbed": 167,
+            "seeds": [2, 5, 7, 8, 10, 13, 15, 16, 18, 19]
+          }
+        ]
+      },
+      "廖化": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 2353,
+            "downed": 5,
+            "healing": 0,
+            "damage": 35151,
+            "interrupts": 0,
+            "tokenCasts": 2,
+            "absorbed": 713,
+            "seeds": [1, 3, 4, 6, 9, 11, 12, 14, 17, 20]
+          },
+          {
+            "outcome": "win",
+            "ticks": 2353,
+            "downed": 5,
+            "healing": 0,
+            "damage": 35407,
+            "interrupts": 0,
+            "tokenCasts": 2,
+            "absorbed": 713,
+            "seeds": [2, 5, 7, 8, 10, 13, 15, 16, 18, 19]
+          }
+        ]
+      },
+      "关羽": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 2577,
+            "downed": 5,
+            "healing": 0,
+            "damage": 35270,
+            "interrupts": 0,
+            "tokenCasts": 3,
+            "absorbed": 818,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "王平": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 1891,
+            "downed": 3,
+            "healing": 0,
+            "damage": 35257,
+            "interrupts": 0,
+            "tokenCasts": 5,
+            "absorbed": 1338,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "吴普": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 2116,
+            "downed": 4,
+            "healing": 0,
+            "damage": 35249,
+            "interrupts": 0,
+            "tokenCasts": 6,
+            "absorbed": 1347,
+            "seeds": [1, 3, 4, 6, 9, 11, 12, 14, 17, 20]
+          },
+          {
+            "outcome": "win",
+            "ticks": 2116,
+            "downed": 4,
+            "healing": 0,
+            "damage": 35505,
+            "interrupts": 0,
+            "tokenCasts": 6,
+            "absorbed": 1347,
+            "seeds": [2, 5, 7, 8, 10, 13, 15, 16, 18, 19]
+          }
+        ]
+      },
+      "韩当": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 2071,
+            "downed": 4,
+            "healing": 0,
+            "damage": 35151,
+            "interrupts": 0,
+            "tokenCasts": 6,
+            "absorbed": 1331,
+            "seeds": "1-20"
+          }
+        ]
+      }
+    },
+    "sandboxEnemyAim": {
+      "none": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2015,
+            "downed": 6,
+            "healing": 0,
+            "damage": 26621,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "周仓": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2205,
+            "downed": 6,
+            "healing": 0,
+            "damage": 28062,
+            "interrupts": 0,
+            "tokenCasts": 1,
+            "absorbed": 258,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "廖化": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2319,
+            "downed": 6,
+            "healing": 0,
+            "damage": 29137,
+            "interrupts": 0,
+            "tokenCasts": 1,
+            "absorbed": 314,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "关羽": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2623,
+            "downed": 6,
+            "healing": 0,
+            "damage": 32530,
+            "interrupts": 0,
+            "tokenCasts": 3,
+            "absorbed": 909,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "王平": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 2775,
+            "downed": 6,
+            "healing": 0,
+            "damage": 35079,
+            "interrupts": 0,
+            "tokenCasts": 4,
+            "absorbed": 1086,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "吴普": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 2857,
+            "downed": 5,
+            "healing": 0,
+            "damage": 35569,
+            "interrupts": 0,
+            "tokenCasts": 6,
+            "absorbed": 1340,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "韩当": {
+        "wins": 0,
+        "results": [
+          {
+            "outcome": "lose",
+            "ticks": 3079,
+            "downed": 6,
+            "healing": 0,
+            "damage": 35100,
+            "interrupts": 0,
+            "tokenCasts": 9,
+            "absorbed": 1952,
+            "seeds": "1-20"
+          }
+        ]
+      }
+    }
+  },
+  "ambush": {
+    "current": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 783,
+          "downed": 0,
+          "healing": 0,
+          "damage": 7499,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "sandboxEnemyAim": {
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1233,
+          "downed": 5,
+          "healing": 0,
+          "damage": 6942,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "sandboxEnemyAimAndBack": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1351,
+          "downed": 4,
+          "healing": 0,
+          "damage": 8366,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "sandboxEnemyAimAndHeal": {
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1317,
+          "downed": 5,
+          "healing": 450,
+          "damage": 7257,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": [1, 3, 4, 6, 9, 11, 12, 14, 17, 20]
+        },
+        {
+          "outcome": "lose",
+          "ticks": 1317,
+          "downed": 5,
+          "healing": 450,
+          "damage": 7383,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": [2, 5, 7, 8, 10, 13, 15, 16, 18, 19]
+        }
+      ]
+    },
+    "sandboxEnemyAimAndBackAndHeal": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1219,
+          "downed": 3,
+          "healing": 450,
+          "damage": 8402,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    }
+  },
+  "shorterEncounter": {
+    "35": {
+      "default": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 309,
+            "downed": 1,
+            "healing": 0,
+            "damage": 3022,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "back": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 309,
+            "downed": 1,
+            "healing": 0,
+            "damage": 3064,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "heal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 295,
+            "downed": 1,
+            "healing": 90,
+            "damage": 2908,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "backAndHeal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 295,
+            "downed": 0,
+            "healing": 90,
+            "damage": 2951,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      }
+    },
+    "50": {
+      "default": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 449,
+            "downed": 2,
+            "healing": 0,
+            "damage": 4194,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "back": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 451,
+            "downed": 1,
+            "healing": 0,
+            "damage": 4223,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "heal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 477,
+            "downed": 1,
+            "healing": 180,
+            "damage": 4362,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [1, 6, 9, 14, 17]
+          },
+          {
+            "outcome": "win",
+            "ticks": 477,
+            "downed": 1,
+            "healing": 180,
+            "damage": 4440,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [2, 5, 10, 13, 18]
+          },
+          {
+            "outcome": "win",
+            "ticks": 477,
+            "downed": 1,
+            "healing": 180,
+            "damage": 4236,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [3, 4, 11, 12, 20]
+          },
+          {
+            "outcome": "win",
+            "ticks": 477,
+            "downed": 1,
+            "healing": 180,
+            "damage": 4314,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [7, 8, 15, 16, 19]
+          }
+        ]
+      },
+      "backAndHeal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 451,
+            "downed": 1,
+            "healing": 180,
+            "damage": 4206,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      }
+    },
+    "65": {
+      "default": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 673,
+            "downed": 3,
+            "healing": 0,
+            "damage": 5489,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "back": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 631,
+            "downed": 2,
+            "healing": 0,
+            "damage": 5510,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [1, 3, 4, 6, 9, 11, 12, 14, 17, 20]
+          },
+          {
+            "outcome": "win",
+            "ticks": 631,
+            "downed": 2,
+            "healing": 0,
+            "damage": 5540,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": [2, 5, 7, 8, 10, 13, 15, 16, 18, 19]
+          }
+        ]
+      },
+      "heal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 645,
+            "downed": 2,
+            "healing": 270,
+            "damage": 5500,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      },
+      "backAndHeal": {
+        "wins": 20,
+        "results": [
+          {
+            "outcome": "win",
+            "ticks": 617,
+            "downed": 2,
+            "healing": 180,
+            "damage": 5456,
+            "interrupts": 0,
+            "tokenCasts": 0,
+            "absorbed": 0,
+            "seeds": "1-20"
+          }
+        ]
+      }
+    }
+  },
+  "teaching": {
+    "current": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1065,
+          "downed": 2,
+          "healing": 0,
+          "damage": 10120,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "currentNoManual": {
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1266,
+          "downed": 5,
+          "healing": 0,
+          "damage": 8977,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "sandboxHeal": {
+      "wins": 20,
+      "results": [
+        {
+          "outcome": "win",
+          "ticks": 1009,
+          "downed": 2,
+          "healing": 288,
+          "damage": 10026,
+          "interrupts": 3,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    },
+    "sandboxHealNoManual": {
+      "wins": 0,
+      "results": [
+        {
+          "outcome": "lose",
+          "ticks": 1297,
+          "downed": 5,
+          "healing": 480,
+          "damage": 9073,
+          "interrupts": 0,
+          "tokenCasts": 0,
+          "absorbed": 0,
+          "seeds": "1-20"
+        }
+      ]
+    }
+  },
+  "seedRangeInclusive": [1, 20],
+  "enemySideSeed": 1,
+  "medicPersonalStatsSeed": 1,
+  "inputs": {
+    "common": {
+      "formation": [
+        "H001",
+        "H008",
+        "h10001",
+        "H014",
+        "H140"
+      ],
+      "promotion": 0,
+      "professionRank": 0,
+      "noExplorationFlags": true
+    },
+    "medic": {
+      "map": "map-01",
+      "node": "n07",
+      "level": 2,
+      "slotIndex": 4,
+      "replacements": [
+        "H140",
+        "H035",
+        "H070",
+        "H105",
+        "H180"
+      ]
+    },
+    "sets": {
+      "map": "map-02",
+      "node": "n07",
+      "level": 8,
+      "wearer": "H001",
+      "pieces": 4
+    },
+    "token": {
+      "map": "map-02",
+      "node": "n07",
+      "level": 11,
+      "sixth": "h10093",
+      "gearPerHero": [
+        "eq-01-wp",
+        "eq-01-ar"
+      ],
+      "singleTrinket": "uq-army-token"
+    },
+    "ambush": {
+      "map": "map-01",
+      "node": "n01",
+      "level": 1
+    },
+    "teaching": {
+      "map": "map-01",
+      "node": "n07",
+      "level": 2
+    },
+    "sandbox": {
+      "enemyOffensiveTarget": "lowestHpAlly -> lowestHpEnemy, at skill and effect level",
+      "back": "all five basic attacks prefer backEnemy",
+      "heal": {
+        "unit": "H140",
+        "type": "autoCast",
+        "target": "lowestHpAlly",
+        "healThresholdPermille": 550,
+        "power": 2000,
+        "energyCost": 0,
+        "cooldownTicks": 270
+      },
+      "shorterEncounter": "ambush with corrected targeting, both enemies at 35/50/65 percent max HP"
+    }
+  }
+}

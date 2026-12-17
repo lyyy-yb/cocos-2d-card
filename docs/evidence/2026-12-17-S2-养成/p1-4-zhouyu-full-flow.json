@@ -1,0 +1,17 @@
+{
+  "route": [
+    "tavern-5",
+    "recruit-H091",
+    "map-03",
+    "intel-read",
+    "reopen",
+    "boss-real-battle",
+    "duplicate"
+  ],
+  "flagAfterRead": "chibi-fire-plan",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 721,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

@@ -1,0 +1,17 @@
+{
+  "route": [
+    "tavern-4",
+    "recruit-H133",
+    "map-04",
+    "intel-sow",
+    "reopen",
+    "boss-real-battle",
+    "duplicate"
+  ],
+  "flagAfterSow": "lianhuan-intel",
+  "survivesReopen": true,
+  "bossOutcome": "win",
+  "bossTicks": 501,
+  "storyUnlockedOnce": true,
+  "duplicateSettle": true
+}

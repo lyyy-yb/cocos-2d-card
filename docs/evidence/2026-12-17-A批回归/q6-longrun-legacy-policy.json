@@ -1,0 +1,49 @@
+{
+  "steps": 6000,
+  "policy": "manual",
+  "report": {
+    "steps": 6000,
+    "battles": 638,
+    "losses": 191,
+    "waits": 195,
+    "waitedHours": 193,
+    "forged": 2,
+    "promoted": 14,
+    "recruited": 103,
+    "firstClearSteps": {
+      "map-01": 21,
+      "map-02": 1637,
+      "map-03": 2320,
+      "map-04": 2336
+    },
+    "lossMap": {
+      "expedition": 191
+    },
+    "finalMaps": {
+      "map-01": "首通",
+      "map-02": "首通",
+      "map-03": "首通",
+      "map-04": "首通",
+      "map-05": "已解锁",
+      "map-06": "未解锁",
+      "map-07": "未解锁",
+      "map-08": "未解锁"
+    },
+    "finalRoster": [
+      "H008:Lv33+1",
+      "h10001:Lv34+1",
+      "H014:Lv33+1",
+      "H004:Lv33+1",
+      "H059:Lv30+1",
+      "H065:Lv30+1"
+    ],
+    "finalResources": {
+      "silver": 12,
+      "food": 0,
+      "wood": 1460,
+      "iron": 730,
+      "blueprint": 1,
+      "herb": 0
+    }
+  }
+}

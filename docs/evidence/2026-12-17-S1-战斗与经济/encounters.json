@@ -1,0 +1,238 @@
+{
+  "scales": [
+    {
+      "permille": 350,
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 742,
+        "meanDown": 0
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 714,
+        "meanDown": 0
+      }
+    },
+    {
+      "permille": 500,
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 1114,
+        "meanDown": 1
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1078,
+        "meanDown": 1
+      }
+    },
+    {
+      "permille": 650,
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 1484,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1429,
+        "meanDown": 2
+      }
+    },
+    {
+      "permille": 1000,
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 2624,
+        "meanDown": 3
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 2372,
+        "meanDown": 2
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "map": "map-01",
+      "level": 1,
+      "node": "n01",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 742,
+        "meanDown": 0
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 714,
+        "meanDown": 0
+      }
+    },
+    {
+      "map": "map-01",
+      "level": 1,
+      "node": "n03",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 1112,
+        "meanDown": 1
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1064,
+        "meanDown": 1
+      }
+    },
+    {
+      "map": "map-01",
+      "level": 1,
+      "node": "n05",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 2171,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1644,
+        "meanDown": 2
+      }
+    },
+    {
+      "map": "map-01",
+      "level": 1,
+      "node": "n07",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 2097,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 2097,
+        "meanDown": 2
+      }
+    },
+    {
+      "map": "map-02",
+      "level": 8,
+      "node": "n01",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 1172,
+        "meanDown": 1
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1172,
+        "meanDown": 1
+      }
+    },
+    {
+      "map": "map-02",
+      "level": 8,
+      "node": "n03",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 867,
+        "meanDown": 0
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 857,
+        "meanDown": 0
+      }
+    },
+    {
+      "map": "map-02",
+      "level": 8,
+      "node": "n05",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 2010,
+        "meanDown": 1
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 1980,
+        "meanDown": 1
+      }
+    },
+    {
+      "map": "map-02",
+      "level": 8,
+      "node": "n07",
+      "normal": {
+        "wins": 0,
+        "meanDamageTaken": 5526.5,
+        "meanDown": 5
+      },
+      "back": {
+        "wins": 0,
+        "meanDamageTaken": 5483,
+        "meanDown": 5
+      }
+    },
+    {
+      "map": "map-03",
+      "level": 13,
+      "node": "n01",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 4024,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 4024,
+        "meanDown": 2
+      }
+    },
+    {
+      "map": "map-03",
+      "level": 13,
+      "node": "n03",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 4014,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 3546,
+        "meanDown": 2
+      }
+    },
+    {
+      "map": "map-03",
+      "level": 13,
+      "node": "n05",
+      "normal": {
+        "wins": 20,
+        "meanDamageTaken": 3414,
+        "meanDown": 2
+      },
+      "back": {
+        "wins": 20,
+        "meanDamageTaken": 2036,
+        "meanDown": 1
+      }
+    },
+    {
+      "map": "map-03",
+      "level": 13,
+      "node": "n07",
+      "normal": {
+        "wins": 0,
+        "meanDamageTaken": 6600,
+        "meanDown": 5
+      },
+      "back": {
+        "wins": 0,
+        "meanDamageTaken": 6554,
+        "meanDown": 5
+      }
+    }
+  ]
+}
