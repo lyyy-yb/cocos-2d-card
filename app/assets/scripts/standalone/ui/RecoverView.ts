@@ -31,7 +31,7 @@ export class RecoverView extends SgPage {
     protected renderContent(): void {
         this.countdownUpdates = [];
         this.params.session.refreshInjuries();
-        const content = this.beginRender('伤兵恢复', 'bg-medical-tent');
+        const content = this.beginRender('医帐 · 伤兵恢复', 'bg-medical-tent');
         const { session, config } = this.params;
         const state = session.state;
         const heroes = Object.values(state.heroes);
@@ -47,11 +47,26 @@ export class RecoverView extends SgPage {
             21, need > herb ? Palette.accent : Palette.dim, 0, top - 39);
 
         if (wounded.length === 0) {
-            const panel = rect(content, 690, 160, Palette.panel, 0, top - 170, 'empty');
+            const panel = rect(content, 690, 128, Palette.panel, 0, top - 148, 'empty');
             this.skinNode(panel, 'panel-main');
-            label(panel, '全队健康，可以直接出征。', 28, Palette.heal, 0, 20);
-            label(panel, '重伤只会出现在战斗之后：被击倒的次数决定层数。', 20, Palette.dim, 0, -26);
-            this.renderFooter(content, 0, herb, false);
+            label(panel, '全队健康，可以直接出征。', 26, Palette.heal, 0, 18);
+            label(panel, '重伤只会出现在战斗之后：被击倒的次数决定层数。', 19, Palette.dim, 0, -24);
+            // 展示当前出征队伍健康态，避免医帐无伤兵时画面过于空洞。
+            const squadUids = state.formation.filter((u): u is string => !!u && !!state.heroes[u]);
+            let sy = top - 266;
+            for (const uid of squadUids) {
+                const hero = state.heroes[uid];
+                const model = config.heroes.find((h) => h.id === hero.heroId);
+                const row = rect(content, 690, 68, Palette.panel, 0, sy, `healthy:${uid}`);
+                const face = rect(row, 52, 52, Palette.goldDim, -304, 0);
+                if (model?.artId) void assetRepo.roleIconFrame(model.artId, hero.heroId).then((frame) => {
+                    if (frame && face.isValid) attachSprite(face, frame, 48, 48);
+                });
+                labelLeft(row, `${model?.name ?? '武将'} · Lv.${hero.level}`, 360, 22, Palette.text, -264, 0);
+                label(row, '健康', 21, Palette.heal, 286, 0);
+                sy -= 78;
+            }
+            this.renderFooter(content, 0, herb, false, sy - 16);
             return;
         }
 

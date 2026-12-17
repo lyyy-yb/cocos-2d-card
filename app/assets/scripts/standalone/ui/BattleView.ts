@@ -7,6 +7,7 @@ import type { BattleAttackPreference } from '../contract/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
 import { button, clear, fillRect, FontSize, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { UIBase } from '../../ui/framework/UIBase';
 import { uiManager } from '../../ui/framework/UIManager';
 import { computePageLayout, pageInsets, pageSize } from './kit';
@@ -201,9 +202,8 @@ export class BattleView extends UIBase {
         this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 122;
         this.opsRowY = this.bottomBarY - 62;
 
-        // 精简顶栏：左上「暂停」、右上「×1 / 跳过」，正中浮出当前集火敌人的高清红金大血条，释放天空与营栅视野。
-        const focusBanner = roundRect(this.root, 356, 66, Radius.card, new Color(16, 20, 26, 212), -46, topY, 'focus-chip');
-        outline(focusBanner, 356, 66, Palette.goldDim, 1.5);
+        // 精简顶栏：无边线磨砂浮板，明暗自适应。
+        const focusBanner = roundRect(this.root, 356, 66, Radius.card, ThemeColors.hudSurface, -46, topY, 'focus-chip');
         this.focusLabel = labelLeft(focusBanner, p.nodeLabel, 210, 21, Palette.gold, -162, 16);
         this.focusReason = labelLeft(focusBanner, '', 140, FontSize.XS, Palette.dim, 34, 16);
         roundRect(focusBanner, 324, 12, Radius.chip, Palette.bg, 0, -6);
@@ -252,16 +252,14 @@ export class BattleView extends UIBase {
         this.skipGuide = skipGuide;
         skipGuide.active = this.tutorialPaused;
 
-        // Boss 蓄力条：暗朱流光铜框横幅 + 右侧「可打断」角标，对齐第四轮张角打断原型。
-        const charge = roundRect(this.root, 560, 74, Radius.card, new Color(42, 16, 14, 236), 0, 350, 'boss-charge');
-        outline(charge, 560, 74, Palette.gold, 2);
+        // Boss 蓄力条：朱红无边线横幅 + 右侧「可打断」深红胶囊。
+        const charge = roundRect(this.root, 560, 74, Radius.card, new Color(188, 52, 42, 244), 0, 350, 'boss-charge');
         charge.active = false;
         this.chargeNode = charge;
-        const chargeTag = roundRect(charge, 96, 30, Radius.chip, Palette.vermilion, 218, 12, 'charge-tag');
-        outline(chargeTag, 96, 30, Palette.gold, 2);
-        this.chargeTag = label(chargeTag, '可打断', FontSize.XS, Palette.gold, 0, 0);
-        this.chargeLabel = labelLeft(charge, '', 410, FontSize.S, Palette.text, -260, 12);
-        roundRect(charge, 520, 12, Radius.chip, new Color(14, 16, 20, 220), 0, -20);
+        const chargeTag = roundRect(charge, 96, 30, Radius.chip, new Color(128, 26, 22, 245), 218, 12, 'charge-tag');
+        this.chargeTag = label(chargeTag, '可打断', FontSize.XS, new Color(255, 244, 214, 255), 0, 0);
+        this.chargeLabel = labelLeft(charge, '', 410, FontSize.S, new Color(255, 255, 255, 255), -260, 12);
+        roundRect(charge, 520, 12, Radius.chip, new Color(64, 18, 16, 220), 0, -20);
         this.chargeBar = rect(charge, 516, 8, Palette.crit, 0, -20);
 
         // 敌方（上）与我方（下）单位框
@@ -313,8 +311,7 @@ export class BattleView extends UIBase {
         // 底部合并状态栏：上排 5~6 席连续旧铜细框武将肖像（放大头像、清晰血能条与姓名），
         // 下排是选中武将的自动手动与手动技。
         const barH = 224;
-        const bar = roundRect(this.root, 728, barH, Radius.card, new Color(18, 21, 27, 245), 0, this.bottomBarY, 'ally-bar');
-        outline(bar, 728, barH, Palette.goldDim, 2);
+        const bar = roundRect(this.root, 728, barH, Radius.card, ThemeColors.hudSurface, 0, this.bottomBarY, 'ally-bar');
         const slotW = init.allies.length >= 6 ? 116 : 132;
         const cardW = slotW - 10;
         const config = this.sessionFacade!.config;
@@ -329,8 +326,7 @@ export class BattleView extends UIBase {
             const x = -((init.allies.length - 1) * slotW) / 2 + i * slotW;
             const detail = this.sessionFacade?.getHeroDetail(ally.uid);
             const artId = detail ? configArtId(this.sessionFacade!.config, detail.heroId) : undefined;
-            const slot = roundRect(bar, cardW, 112, Radius.avatar, Palette.panel, x, 46, `avatar:${ally.uid}`);
-            outline(slot, cardW, 112, Palette.goldDim, 1);
+            const slot = roundRect(bar, cardW, 112, Radius.avatar, ThemeColors.hudChipBg, x, 46, `avatar:${ally.uid}`);
             const portW = cardW - 10;
             const portH = 64;
             if (artId !== undefined && detail) void assetRepo.rolePortraitFrame(artId, detail.heroId).then((frame) => {
@@ -345,19 +341,18 @@ export class BattleView extends UIBase {
                 attachSprite(crop, frame, w, height, 'avatar-icon', 0, (portH - height) * 0.25);
                 crop.setSiblingIndex(1);
             });
-            // 头像下沿半透暗带承接姓名与血能条
-            rect(slot, cardW - 4, 42, new Color(12, 14, 18, 225), 0, -33);
+            // 头像下沿色块承托带
+            rect(slot, cardW - 4, 42, ThemeColors.hudSurface, 0, -33);
             label(slot, ally.name, FontSize.S, Palette.text, 0, -21);
             const barInnerW = cardW - 18;
-            rect(slot, barInnerW, 7, Palette.bg, 0, -37);
-            rect(slot, barInnerW, 5, Palette.bg, 0, -47);
+            rect(slot, barInnerW, 7, ThemeColors.recessBg, 0, -37);
+            rect(slot, barInnerW, 5, ThemeColors.recessBg, 0, -47);
             const hp = rect(slot, barInnerW, 7, Palette.hp, 0, -37, 'ally-hp');
-            const energy = rect(slot, barInnerW, 5, Palette.gold, 0, -47, 'ally-energy');
-            // 自动/手动放左上极小角标，重伤放右上暗红「伤」角标，彻底不遮武将五官与姓名。
-            const autoPill = roundRect(slot, 44, 22, Radius.chip, new Color(14, 16, 20, 215), -cardW / 2 + 24, 42);
-            const autoLbl = label(autoPill, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.gold, 0, 0);
-            const statusPill = roundRect(slot, 28, 22, Radius.chip, new Color(132, 30, 24, 230), cardW / 2 - 18, 42);
-            const status = label(statusPill, '', FontSize.XS, Palette.text, 0, 0);
+            const energy = rect(slot, barInnerW, 5, new Color(214, 152, 42, 255), 0, -47, 'ally-energy');
+            const autoPill = roundRect(slot, 44, 22, Radius.chip, ThemeColors.hudSurface, -cardW / 2 + 24, 42);
+            const autoLbl = label(autoPill, detail?.autoMode ? '自动' : '手动', FontSize.XS, Palette.jade, 0, 0);
+            const statusPill = roundRect(slot, 28, 22, Radius.chip, new Color(201, 74, 61, 235), cardW / 2 - 18, 42);
+            const status = label(statusPill, '', FontSize.XS, new Color(255, 255, 255, 255), 0, 0);
             statusPill.active = false;
             this.autoLabels.set(ally.uid, autoLbl);
             this.allySlots.set(ally.uid, {
@@ -379,8 +374,7 @@ export class BattleView extends UIBase {
             if (interruptSkill) {
                 const badge = roundRect(bar, Math.max(122, cardW + 6), 34, Radius.button, Palette.vermilion,
                     x, 46 + 56 + 22, 'interrupt-badge');
-                outline(badge, Math.max(122, cardW + 6), 34, Palette.gold, 2);
-                const badgeText = label(badge, interruptSkill.name, 17, Palette.gold, 0, 0);
+                const badgeText = label(badge, interruptSkill.name, 17, ThemeColors.white, 0, 0);
                 badge.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                     e.propagationStopped = true;
                     this.selectAlly(ally.uid);
@@ -977,12 +971,13 @@ export class BattleView extends UIBase {
             const badge = entry[1];
             if (!badge.node.isValid) continue;
             const unit = view.units.find((u) => u.uid === uid);
-            badge.node.active = !!unit && unit.alive && !unit.downed;
+            // 仅在敌方进入蓄力窗口时亮起打断角标，避免非蓄力期常驻红标误导玩家。
+            badge.node.active = charging && !!unit && unit.alive && !unit.downed;
+            if (!badge.node.active) continue;
             const reason = interruptBlock(unit, badge.skill,
                 (this.cooldownReadyAt.get(`${uid}:${badge.skill.id}`) ?? 0) - this.session.tick);
-            badge.text.string = charging ? reason || '打断' : badge.skill.name;
-            const lit = !reason && (charging || uid === this.selectedUid);
-            badge.text.color = lit ? Palette.gold : Palette.dim;
+            badge.text.string = reason || '打断';
+            badge.text.color = !reason ? Palette.gold : Palette.dim;
         }
     }
 
@@ -1041,22 +1036,19 @@ export class BattleView extends UIBase {
         const box = this.unitBoxes.get(unitUid);
         const slot = this.allySlots.get(unitUid);
         if (!box && !slot) return;
-        // 我方两路交错：相邻头像间距 116，飘字宽 104，再错一层高度就不糊成一排。
-        const lane = slot ? (slot.index % 2) * 26 : 0;
-        const floatW = box ? 120 : 104;
-        const node = make(`float:${unitUid}`, this.root, floatW, 38,
+        // 我方两路交错：锚定在对应武将头像上方，一眼看清谁掉血；用高对比描边字替代灰底胶囊。
+        const lane = slot ? (slot.index % 2) * 24 : 0;
+        const floatW = box ? 136 : 116;
+        const node = make(`float:${unitUid}`, this.root, floatW, 42,
             box?.x ?? slot!.x,
-            box ? box.y + 58 : this.bottomBarY + 168 + lane);
+            box ? box.y + 56 : this.bottomBarY + 114 + lane);
         const previous = this.root.children.filter((child) => child.name === node.name && child !== node);
         for (const child of previous) child.active = false;
         const opacity = node.addComponent(UIOpacity);
-        // 雪地是亮底：给数字垫一层暗胶囊，红字才不会被雪光吃掉。
-        roundRect(node, floatW - 8, 32, Radius.chip, new Color(12, 14, 18, 165), 0, 4);
-        const pointer = make('float-pointer', node, 14, 16, 0, -20);
-        const pg = pointer.addComponent(Graphics);
-        pg.fillColor = color;
-        pg.moveTo(-7, 6); pg.lineTo(7, 6); pg.lineTo(0, -8); pg.close(); pg.fill();
-        label(node, text, 24, color, 0, 4);
+        const l = label(node, text, 28, color, 0, 2);
+        l.enableOutline = true;
+        l.outlineColor = new Color(18, 14, 10, 240);
+        l.outlineWidth = 3;
         this.activeFloats += 1;
         // 位移走节点补间；淡出走 UIOpacity 自己的补间，两条并行，结束后统一销毁
         if (!this.sessionFacade?.state.settings.reduceMotion) {
@@ -1582,13 +1574,13 @@ class UnitBox {
         this.portrait = make('portrait-window', this.node, 196, 196, 0, 20);
         // 铭牌紧贴脚底阴影下方，保持敌人上半身和兵器完整融入背景；底框包住血量数字与重伤状态。
         this.plate = make('unit-plate', this.node, 186, 80, 0, PLATE_Y - 50);
-        roundRect(this.plate, 174, 76, Radius.chip, new Color(14, 16, 20, 196), 0, 0);
-        this.nameLabel = label(this.plate, name, FontSize.S, Palette.gold, 0, 22);
-        rect(this.plate, 146, 8, Palette.bg, 0, 3);
-        rect(this.plate, 146, 4, Palette.bg, 0, -7);
+        roundRect(this.plate, 174, 76, Radius.chip, ThemeColors.hudSurface, 0, 0);
+        this.nameLabel = label(this.plate, name, FontSize.S, Palette.text, 0, 22);
+        rect(this.plate, 146, 8, ThemeColors.recessBg, 0, 3);
+        rect(this.plate, 146, 4, ThemeColors.recessBg, 0, -7);
         this.hpBar = rect(this.plate, 146, 8, Palette.hpEnemy, 0, 3);
-        this.energyBar = rect(this.plate, 146, 4, Palette.gold, 0, -7);
-        this.hpLabel = label(this.plate, `${maxHp}`, FontSize.XS, Palette.text, 0, -24);
+        this.energyBar = rect(this.plate, 146, 4, new Color(214, 152, 42, 255), 0, -7);
+        this.hpLabel = label(this.plate, `${maxHp}`, FontSize.XS, Palette.dim, 0, -24);
         // 透视椭圆集火光环（落在脚底地面线，告别丑陋方框）。
         this.focusRing = make('focus-ring', this.node, 196, 52, 0, STAND_GROUND_Y);
         const fg = this.focusRing.addComponent(Graphics);

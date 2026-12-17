@@ -1,18 +1,20 @@
 import { PageParams, SgPage, PAGE_TOP } from './page';
 import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { getThemeMode, setThemeMode, themeModeLabel, type ThemeMode } from '../../ui/framework/Theme';
+import { Ink, inkPanel, inkTab } from './inkstyle';
 import { textField, type TextFieldHandle } from './components';
 import type { SavePreview } from '../domain';
 import type { Result } from '../domain';
 import { copyExportText, exportFileName, writeExportFile } from '../platform/export';
 
-type Section = 'audio' | 'control' | 'display' | 'access' | 'guide' | 'save' | 'about';
+type Section = 'general' | 'assist' | 'save';
 
 /**
- * 设置页（M3）：音频 / 操作 / 表现 / 辅助 / 引导 / 存档 / 关于分区，诊断默认折叠。
+ * 设置页（M3）：合并为 3 个清晰暖墨分区（常规 / 辅助与引导 / 存档与关于），
  * 所有改动立即落档；存档导出只读，诊断与玩家功能分离。
  */
 export class SettingsView extends SgPage {
-    private section: Section = 'audio';
+    private section: Section = 'general';
     private exportNotice = '';
     private showDiagnostics = false;
     /** 导入文本不进存档，只在当前会话内暂存；取消 / 重画都不能改动主档。 */
@@ -25,29 +27,56 @@ export class SettingsView extends SgPage {
     protected renderContent(): void {
         const content = this.beginRender('设置', 'bg-city-round4');
         const sections: Array<[Section, string]> = [
-            ['audio', '音频'], ['control', '操作'], ['display', '表现'], ['access', '辅助'],
-            ['guide', '引导'], ['save', '存档'], ['about', '关于'],
+            ['general', '常规设置'], ['assist', '辅助与引导'], ['save', '存档与关于'],
         ];
-        let x = -318;
-        for (const [key, text] of sections) {
-            const btn = button(content, text, 98, 48, x, PAGE_TOP + 40, () => {
+        sections.forEach(([key, text], i) => {
+            inkTab(content, text, this.section === key, 218, 54, (i - 1) * 234, PAGE_TOP + 36, () => {
                 this.section = key;
+                this.scrollToTop();
                 this.render();
-            }, this.section === key ? Palette.accent : Palette.panelLight, 19);
-            this.skinNode(btn, this.section === key ? 'btn-primary' : 'btn-normal');
-            x += 106;
-        }
-        let y = PAGE_TOP - 40;
+            }, 22);
+        });
+        let y = PAGE_TOP - 44;
         if (this.params.session.state.settings.largeFont) {
-            label(content, '大字体已开启：界面按放大字号重排', FontSize.S, Palette.heal, 0, PAGE_TOP - 92);
+            label(content, '大字体已开启：界面按放大字号重排', FontSize.S, Palette.heal, 0, PAGE_TOP - 16);
+            y -= 28;
         }
-        if (this.section === 'audio') y = this.renderAudio(content, y);
-        else if (this.section === 'control') y = this.renderControl(content, y);
-        else if (this.section === 'display') y = this.renderDisplay(content, y);
-        else if (this.section === 'access') y = this.renderAccess(content, y);
-        else if (this.section === 'guide') y = this.renderGuide(content, y);
-        else if (this.section === 'save') y = this.renderSave(content, y);
-        else y = this.renderAbout(content, y);
+        if (this.section === 'general') {
+            labelLeft(content, '外观与主题', 640, 22, Ink.gold, -320, y);
+            y = this.renderTheme(content, y - 50);
+            labelLeft(content, '音频', 640, 22, Ink.gold, -320, y);
+            y = this.renderAudio(content, y - 50);
+            labelLeft(content, '操作', 640, 22, Ink.gold, -320, y);
+            y = this.renderControl(content, y - 50);
+            labelLeft(content, '表现', 640, 22, Ink.gold, -320, y);
+            y = this.renderDisplay(content, y - 50);
+        } else if (this.section === 'assist') {
+            labelLeft(content, '辅助显示', 640, 22, Ink.gold, -320, y);
+            y = this.renderAccess(content, y - 50);
+            labelLeft(content, '新手指引', 640, 22, Ink.gold, -320, y);
+            y = this.renderGuide(content, y - 50);
+        } else {
+            y = this.renderSave(content, y - 10);
+            y = this.renderAbout(content, y - 40);
+        }
+        void inkPanel;
+    }
+
+    private renderTheme(parent: import('./page').Node, y0: number): number {
+        const mode = getThemeMode();
+        const order: ThemeMode[] = ['auto', 'light', 'dark'];
+        const card = rect(parent, 690, 74, Palette.panel, 0, y0);
+        this.skinNode(card, 'panel-main');
+        labelLeft(parent, '界面主题', 200, 24, Palette.text, -320, y0);
+        const btn = button(parent, themeModeLabel(mode), 280, 48, 180, y0, () => {
+            const next = order[(order.indexOf(mode) + 1) % order.length];
+            setThemeMode(next);
+            this.render();
+        }, Palette.panelLight, 20);
+        this.skinNode(btn, 'btn-normal');
+        labelLeft(parent, '默认跟随微信系统明暗自动切换，也可在此手动锁定浅色或深色。',
+            640, 19, Palette.dim, -320, y0 - 54);
+        return y0 - 102;
     }
 
     private renderAudio(parent: import('./page').Node, y0: number): number {
@@ -370,7 +399,7 @@ export class SettingsView extends SgPage {
     private renderAbout(parent: import('./page').Node, y0: number): number {
         let y = y0;
         for (const line of [
-            '模拟城池大冒险 · 微信单机版',
+            '三国模拟城池 · 微信单机版',
             '全部数据本地保存，无账号、无广告、无隐藏上传。',
             '城主可在酒馆招募、编队、探索、打造，并挑战试炼塔。',
             '素材许可与版本说明见随包文档。',

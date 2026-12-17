@@ -37,7 +37,6 @@ export class EquipmentDetailView extends SgPage {
         const head = card(276);
         const color = equipmentQualityColor(view.quality);
         const icon = roundRect(head, 110, 110, Radius.avatar, Ink.deep, -264, 58, 'equip-showcase');
-        outline(icon, 110, 110, color, 2);
         this.skinNode(icon, equipmentIconName(view.slot, view.name));
         labelLeft(head, view.name, 370, 32, color, -184, 94);
         label(head, equipmentQualityName(view.quality) + (view.locked ? ' · 锁' : ''), 22, Ink.gold, 260, 94);

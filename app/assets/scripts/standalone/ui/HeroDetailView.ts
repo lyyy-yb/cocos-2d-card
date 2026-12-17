@@ -1,7 +1,7 @@
 import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, isLiveStory, transitionClaimOf } from '../domain';
 import type { GapSourceTarget } from '../domain';
 import { DEF_MAX } from '../domain/battle/constants';
-import { biographyLines, heroBiographies } from './heroBiographies';
+import { heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
 import type { HeroDetailView as Detail } from '../domain/types';
 import type { DomainHero, EquipmentSlot } from '../domain/config';
@@ -10,7 +10,7 @@ import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
 import { BlockInputEvents, Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
-import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
+import { button, label, labelLeft, make, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
 import { inkButton, inkPanel, inkSectionTitle, inkTab, Ink } from './inkstyle';
 import { inkSkillCard } from './inkcomponents';
 import { cardLines, inkNextTitleY, inkSectionContentY, wrapText } from './layout';
@@ -40,11 +40,11 @@ import {
  */
 const STORY_TEXTS: Record<string, string> = {
     [RESCUE_STORY]:
-        '长坂烟尘中，子龙勒马回望。桥边有婴儿啼哭，流民却已断粮。'
-        + '此篇原接荆州迷阵，因地图时期不符已退回过渡：酒馆 5 级达标后可在列传页过渡领取照夜玉狮子与龙胆亮银枪，实战剧情待按时期重做地图后接入。',
+        '长坂烟尘中，子龙勒马回望。桥边婴儿啼哭，流民已断粮道，浑身是胆方能杀出重围。'
+        + '酒馆达到 5 级后，可于列传页开启此篇并点亮「照夜玉狮子」与「龙胆亮银枪」两件专属蓝图。',
     [GUAN_YU_STORY]:
-        '挂印封金，一程一关。'
-        + '此篇原接虎牢古道，因地图时期不符已退回过渡：酒馆 1 级达标后可在列传页过渡领取青龙追风与青龙偃月刀，实战剧情待按时期重做地图后接入。',
+        '挂印封金，一程一关。千里单骑过五关斩六将，只为不负桃园旧约。'
+        + '酒馆达到 1 级后，可于列传页开启此篇并点亮「青龙追风」与「青龙偃月刀」两件专属蓝图。',
     [ZHOUYU_STORY]:
         '江风入帐，赤壁火起。带周瑜到赤壁水寨，先读火攻图定计，再借东风、焚火船。'
         + '敌阵中那位据水守寨的周瑜正是我方的镜像敌手，亲手破之，方坐实火烧赤壁之名，赤焰火羽扇与赤壁赤骥的条件达成。',
@@ -103,24 +103,25 @@ export class HeroDetailView extends SgPage {
      */
     private openStory(storyId: string, storyName: string): void {
         this.closeStory();
-        const screenH = this.pageLayout?.height ?? 1334;
+        const screenH = Math.max(this.pageLayout?.height ?? 1334, 2400);
         const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'story-mask');
         mask.addComponent(BlockInputEvents);
         this.storyNode = mask;
-        const sheet = panel(mask, 620, 430, 0, -20);
-        label(sheet, `《${storyName}》`, 28, Palette.gold, 0, 158);
+        const sheet = inkPanel(mask, 620, 440, 0, -20, 'story-sheet');
+        label(sheet, `《${storyName}》`, 28, Ink.gold, 0, 166);
         const live = isLiveStory(storyId);
         const claim = transitionClaimOf(storyId);
         const text = STORY_TEXTS[storyId] ?? (claim
-            ? `专属剧情《${storyName}》：酒馆 ${claim.tavernLevel} 级达标后可在列传页过渡领取两件专属，剧情实装后转为剧情条件。`
+            ? `专属剧情《${storyName}》：酒馆达到 ${claim.tavernLevel} 级后，可于列传页开启并点亮两件专属蓝图。`
             : `专属剧情《${storyName}》：内容完成后在此记录进度。`);
-        let y = 100;
+        let y = 108;
         for (const line of wrapText(text, 22)) {
-            labelLeft(sheet, line, 540, 20, Palette.text, -270, y);
+            labelLeft(sheet, line, 540, 20, Ink.paper, -270, y);
             y -= 30;
         }
-        if (claim) labelLeft(sheet, '过渡领取，剧情实装后转为剧情条件', 540, 18, Palette.dim, -270, y - 16);
-        const finish = button(sheet, live ? '前往出征' : (claim ? '过渡领取' : '完成剧情'), 220, 52, 60, -150, () => {
+        if (claim) labelLeft(sheet, '过渡领取，剧情实装后转为剧情条件', 540, 18, Ink.dim, -270, y - 16);
+        const close = button(sheet, '关闭', 190, 52, -120, -156, () => this.closeStory(), Ink.panel, 20);
+        const finish = button(sheet, live ? '前往出征' : (claim ? '过渡领取' : '完成剧情'), 220, 52, 115, -156, () => {
             if (live) {
                 this.closeStory();
                 this.params.nav.openExpedition();
@@ -138,10 +139,9 @@ export class HeroDetailView extends SgPage {
                 return;
             }
             uiManager.toast('该剧情暂未开放');
-        }, Palette.accent, 20);
-        this.skinNode(finish, 'btn-primary');
-        const close = button(sheet, '关闭', 160, 52, -190, -150, () => this.closeStory(), Palette.panelLight, 20);
-        this.skinNode(close, 'btn-normal');
+        }, Ink.vermilion, 20);
+        void close;
+        void finish;
     }
 
     /** 关掉剧情弹层（不写任何进度）。 */
@@ -170,24 +170,24 @@ export class HeroDetailView extends SgPage {
             return;
         }
         this.tabBar?.destroy();
-        this.tabBar = rect(this.root, 720, 84, Ink.deep, 0, this.pageLayout!.regionTop - 45, 'hero-tabs');
+        this.tabBar = roundRect(this.root, 690, 74, Radius.card, Ink.panel, 0, this.pageLayout!.regionTop - 44, 'hero-tabs');
         this.rosterNav?.destroy();
         this.rosterNav = null;
         const ctx = this.rosterContext;
         if (ctx && ctx.uids.length > 1) {
-            this.rosterNav = rect(this.root, 720, 64, Ink.deep, 0,
-                this.pageLayout!.regionTop - 118, 'hero-roster-nav');
-            const prev = button(this.rosterNav, '上一位', 150, 52, -255, 0,
-                () => this.showNeighbour(-1), Palette.panelLight, 21);
+            this.rosterNav = make('hero-roster-nav', this.root, 690, 56, 0,
+                this.pageLayout!.regionTop - 116);
+            const prev = button(this.rosterNav, '上一位', 150, 48, -268, 0,
+                () => this.showNeighbour(-1), Palette.panel, 21);
             this.skinNode(prev, 'btn-normal');
             label(this.rosterNav, `${ctx.index + 1} / ${ctx.uids.length}`, 22, Palette.text, 0, 0);
-            const next = button(this.rosterNav, '下一位', 150, 52, 255, 0,
-                () => this.showNeighbour(1), Palette.panelLight, 21);
+            const next = button(this.rosterNav, '下一位', 150, 48, 268, 0,
+                () => this.showNeighbour(1), Palette.panel, 21);
             this.skinNode(next, 'btn-normal');
         }
         tabs.forEach((name, i) => {
             const selected = this.tab === name;
-            inkTab(this.tabBar!, name, selected, 220, 62, (i - 1) * 234, 0, () => {
+            inkTab(this.tabBar!, name, selected, 214, 54, (i - 1) * 224, 0, () => {
                 if (this.tab === name) return;
                 this.tab = name;
                 this.scrollToTop();
@@ -206,8 +206,7 @@ export class HeroDetailView extends SgPage {
         const height = tall ? 570 : 380;
         const top = PAGE_TOP + 67;
         const identity = panel(content, 690, height + 28, 0, top - height / 2, 'hero-identity');
-        const art = rect(identity, 380, height, Palette.bg, -140, 0, 'hero-art');
-        outline(art, 380, height, Palette.goldDim, 2);
+        const art = roundRect(identity, 380, height, Radius.avatar, Palette.ink, -140, 0, 'hero-art');
         const fallback = label(art, hero.name[0], 72, Palette.gold);
         const reduced = session.state.settings.reduceMotion;
         assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, frame => {
@@ -220,26 +219,31 @@ export class HeroDetailView extends SgPage {
             portraitLight(picture, w * scale, h * scale, reduced);
         });
         const x = 195;
-        const y = tall ? 60 : 0;
-        label(identity, hero.name, 42, Palette.gold, x, y + 119);
-        label(identity, campName(hero.camp ?? '') + ' · ' + classNameOf(hero.classId), 24, Palette.text, x, y + 54);
-        rect(identity, 216, 2, Palette.goldDim, x, y + 11);
-        label(identity, 'Lv.' + detail.level + ' · ' + detail.aptitudeName, 23,
-            aptitudeColor(detail.aptitudeTier), x, y - 36);
-        label(identity, '战力 ' + card.power, 27, Palette.text, x, y - 101);
+        const y = tall ? 66 : 16;
+        label(identity, hero.name, 40, Palette.text, x, y + 124);
+        label(identity, campName(hero.camp ?? '') + ' · ' + classNameOf(hero.classId), 22, Palette.gold, x, y + 66);
+
+        const aptCard = roundRect(identity, 226, 70, Radius.chip, Ink.deep, x, y - 16, 'hero-apt-box');
+        label(aptCard, '等级与资质', 17, Palette.dim, 0, 16);
+        label(aptCard, 'Lv.' + detail.level + ' · ' + detail.aptitudeName, 22, aptitudeColor(detail.aptitudeTier), 0, -14);
+
+        const powerCard = roundRect(identity, 226, 70, Radius.chip, Ink.deep, x, y - 100, 'hero-power-box');
+        label(powerCard, '当前战力', 17, Palette.dim, 0, 16);
+        label(powerCard, String(card.power), 26, Palette.gold, 0, -14);
+
         if (tall) {
-            const view = button(identity, '查看立绘', 212, 62, x, -188,
-                () => showPortraitGallery(this.root, config, hero.id, reduced), Palette.panelLight, 23);
+            const view = button(identity, '查看立绘', 226, 58, x, -206,
+                () => showPortraitGallery(this.root, config, hero.id, reduced), Palette.panelLight, 22);
             this.skinNode(view, 'btn-normal');
         }
         const text = heroBiographies[hero.id] ?? '此将事迹尚待寻访。';
-        const lines = biographyLines(text);
-        const textTop = top - height - 50;
-        const boxH = 106 + lines.length * 42;
+        const lines = cardLines(text, 622, 24);
+        const textTop = top - height - 46;
+        const boxH = 102 + lines.length * 38;
         const book = panel(content, 690, boxH, 0, textTop - boxH / 2, 'biography');
-        labelLeft(book, '列 传', 160, 28, Palette.gold, -308, boxH / 2 - 45);
-        rect(book, 488, 2, Palette.goldDim, 62, boxH / 2 - 45);
-        lines.forEach((line, i) => labelLeft(book, line, 622, 26, Palette.text, -308, boxH / 2 - 102 - 42 * i));
+        roundRect(book, 6, 24, 3, Palette.gold, -305, boxH / 2 - 42, 'bio-pill');
+        labelLeft(book, '列 传', 160, 26, Palette.gold, -290, boxH / 2 - 42);
+        lines.forEach((line, i) => labelLeft(book, line, 622, 24, Palette.text, -308, boxH / 2 - 96 - 38 * i));
     }
 
     private drawStats(content: Node, heroRow: DomainHero, detail: Detail): void {
@@ -324,6 +328,11 @@ export class HeroDetailView extends SgPage {
         const manualSkill = config.skills.find((s) => s.id === heroRow.manualSkillId);
         const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : chosen ? '无个人专属技' : '无个人专属技（30 级获得首个职业主动技）';
         if (detail.aptitudeTier >= 3 && manualSkill) {
+            const tags: string[] = [];
+            if (manualSkill.effects.some((e) => e.type === 'interruptCharge')) tags.push('可打断蓄力');
+            if (manualSkill.effects.some((e) => e.type === 'heal' || e.type === 'hot')) tags.push('治疗');
+            if (manualSkill.effects.some((e) => e.type === 'shield')) tags.push('护盾');
+            if (manualSkill.target === 'allEnemies' || manualSkill.target === 'allAllies' || manualSkill.effects.some((e) => e.type === 'aoeDamage')) tags.push('群体');
             inkSkillCard(content, {
                 id: manualSkill.id,
                 name: skillNote,
@@ -331,6 +340,7 @@ export class HeroDetailView extends SgPage {
                 target: manualSkill.target,
                 energyCost: manualSkill.energyCost,
                 cooldownTicks: manualSkill.cooldownTicks,
+                tags,
             }, { y, tickRate:config.balance.tickRate });
         } else {
             rect(content, 690, 68, Palette.panel, 0, y);
@@ -546,7 +556,6 @@ export class HeroDetailView extends SgPage {
                 const card = rect(content, 690, 118, Palette.panel, 0, y);
                 this.skinNode(card, 'panel-main');
                 const iconBox = roundRect(content, 78, 78, Radius.avatar, Palette.ink, -294, y, `hero-sig:${gear.id}`);
-                outline(iconBox, 78, 78, equipmentQualityColor(gear.quality), 2);
                 this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
                 labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
                     410, 23, equipmentQualityColor(gear.quality), -244, y + 32);

@@ -1,5 +1,6 @@
 import { Color, EventTouch, Graphics, Label, Node, SpriteFrame } from 'cc';
 import { attachSprite } from '../../core/AssetRepo';
+import { registerPaletteSync, setColor, ThemeColors } from '../../ui/framework/Theme';
 import { finishScrollTouch, iconGlyph, label, labelLeft, make, Radius, roundRect, scrollGesture } from '../../ui/Ui';
 
 /**
@@ -17,35 +18,46 @@ import { finishScrollTouch, iconGlyph, label, labelLeft, make, Radius, roundRect
  * 墨底 47,43,35，宣纸字 251,228,176，描金 214,178,106。
  */
 
-/** 主城色板：暖墨底、宣纸字、描金、朱印。 */
+/** 明暗自适应青瓷色板（v3）：浅色「月白青瓷」↔ 深色「墨青夜瓷」，纯色块分层，零细边线。 */
 export const Ink = {
-    /** 面板墨底（与主城 INK 同色）。 */
-    panel: new Color(47, 43, 35, 255),
-    /** 更深一层的底：卡片内嵌区、标题栏。 */
-    deep: new Color(28, 25, 20, 255),
-    /** 宣纸白：正文与标题文字。 */
-    paper: new Color(251, 228, 176, 255),
-    /** 描金：框线、强调字。 */
-    gold: new Color(214, 178, 106, 255),
-    /** 暗金：次级描边、分隔线。 */
-    goldDim: new Color(150, 120, 64, 255),
-    /** 朱印红：主操作、警示。 */
-    vermilion: new Color(143, 49, 38, 255),
-    /** 青玉：正向状态。 */
-    jade: new Color(111, 191, 115, 255),
-    /** 深色卡片上的缺口及损失。 */
-    loss: new Color(255, 146, 122, 255),
-    /** 灰墨：次要说明文字。 */
-    dim: new Color(184, 174, 152, 255),
-    /** 更淡的灰墨：三级说明。 */
-    faint: new Color(140, 132, 116, 255),
+    /** 主卡片表面色块。 */
+    panel: new Color(255, 255, 255, 255),
+    /** 次级内嵌色块、未选页签底。 */
+    deep: new Color(231, 240, 237, 255),
+    /** 主正文与标题字色。 */
+    paper: new Color(28, 42, 44, 255),
+    /** 碧玉青强调字色。 */
+    gold: new Color(31, 110, 104, 255),
+    /** 低饱和分隔色块。 */
+    goldDim: new Color(156, 184, 178, 255),
+    /** 丹砂朱印：主操作按钮。 */
+    vermilion: new Color(201, 74, 61, 255),
+    /** 竹翠碧玉：正向状态。 */
+    jade: new Color(34, 134, 92, 255),
+    /** 缺口及警示红。 */
+    loss: new Color(204, 62, 54, 255),
+    /** 次要说明文字。 */
+    dim: new Color(84, 106, 105, 255),
+    /** 三级说明文字。 */
+    faint: new Color(128, 148, 146, 255),
 } as const;
 
+registerPaletteSync((resolved) => {
+    const dark = resolved === 'dark';
+    setColor(Ink.panel, dark ? 27 : 255, dark ? 41 : 255, dark ? 46 : 255, 255);
+    setColor(Ink.deep, dark ? 38 : 231, dark ? 57 : 240, dark ? 63 : 237, 255);
+    setColor(Ink.paper, dark ? 235 : 28, dark ? 243 : 42, dark ? 241 : 44, 255);
+    setColor(Ink.gold, dark ? 92 : 31, dark ? 196 : 110, dark ? 184 : 104, 255);
+    setColor(Ink.goldDim, dark ? 78 : 156, dark ? 108 : 184, dark ? 110 : 178, 255);
+    setColor(Ink.vermilion, dark ? 217 : 201, dark ? 85 : 74, dark ? 72 : 61, 255);
+    setColor(Ink.jade, dark ? 69 : 34, dark ? 196 : 134, dark ? 141 : 92, 255);
+    setColor(Ink.loss, dark ? 236 : 204, dark ? 101 : 62, dark ? 92 : 54, 255);
+    setColor(Ink.dim, dark ? 154 : 84, dark ? 179 : 106, dark ? 176 : 105, 255);
+    setColor(Ink.faint, dark ? 107 : 128, dark ? 132 : 148, dark ? 130 : 146, 255);
+});
+
 /**
- * 描金面板：暖墨底 + 金色细描边。
- *
- * <p>用圆角而不是直角：主城的框线（牌匾、资源条）都是圆角带描金，
- * 直角矩形与首页并排看会明显跳。
+ * 无边线青瓷卡片：纯净圆角色块 + 轻投影，彻底取消细描边。
  */
 export function inkPanel(
     parent: Node,
@@ -55,20 +67,19 @@ export function inkPanel(
     y = 0,
     name = 'ink-panel',
 ): Node {
-    const n = roundRect(parent, w, h, Radius.card, Ink.panel, x, y, name);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = Ink.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.card - 1);
-    g.stroke();
+    const n = make(name, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.fillColor = ThemeColors.cardShadow;
+    g.roundRect(-w / 2, -h / 2 - 2, w, h, Radius.card);
+    g.fill();
+    g.fillColor = Ink.panel;
+    g.roundRect(-w / 2, -h / 2, w, h, Radius.card);
+    g.fill();
     return n;
 }
 
 /**
- * 描金内框：面板里的分区底。
- *
- * <p>比 {@link inkPanel} 更暗、描边更细，用来在面板里再分一层，
- * 免得整页都是同一块墨底、层级糊在一起。
+ * 无边线内嵌色块：以明度差区分卡片内子区域，不再画框线。
  */
 export function inkInset(
     parent: Node,
@@ -78,24 +89,11 @@ export function inkInset(
     y = 0,
     name = 'ink-inset',
 ): Node {
-    const n = roundRect(parent, w, h, Radius.chip, Ink.deep, x, y, name);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 1;
-    g.strokeColor = Ink.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.chip - 1);
-    g.stroke();
-    return n;
+    return roundRect(parent, w, h, Radius.chip, Ink.deep, x, y, name);
 }
 
 /**
- * 描金按钮。
- *
- * <p>两种形态：
- * - primary：朱印底 + 宣纸字，对应「确认编队」「招募」这类主动作；
- * - normal：墨底 + 金描边 + 暖金字，对应次级动作。
- *
- * <p>点击走 TOUCH_END 并吞掉冒泡，和 Ui.ts 的 button 一个口径：
- * 拖动列表时松手落在按钮上不该把按钮点下去。
+ * 无边线国漫色块按钮：primary 朱印红底白字；normal 青瓷柔和色块配高对比字。
  */
 export function inkButton(
     parent: Node,
@@ -109,14 +107,15 @@ export function inkButton(
     fontSize = 22,
 ): Node {
     const primary = variant === 'primary';
-    const n = roundRect(parent, w, h, Radius.button, primary ? Ink.vermilion : Ink.panel, x, y,
-        'ink-btn:' + text);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = primary ? Ink.gold : Ink.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.button - 1);
-    g.stroke();
-    label(n, text, fontSize, primary ? Ink.paper : Ink.gold);
+    const n = make('ink-btn:' + text, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.fillColor = ThemeColors.cardShadow;
+    g.roundRect(-w / 2, -h / 2 - 2, w, h, Radius.button);
+    g.fill();
+    g.fillColor = primary ? Ink.vermilion : ThemeColors.btnNormalBg;
+    g.roundRect(-w / 2, -h / 2, w, h, Radius.button);
+    g.fill();
+    label(n, text, fontSize, primary ? ThemeColors.white : ThemeColors.btnNormalText);
     n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;
         inkTap(e, onClick);
@@ -125,10 +124,7 @@ export function inkButton(
 }
 
 /**
- * 描金页签：墨底 + 金描边，选中态换成朱印底。
- *
- * <p>选中态不靠颜色单编码：底色换朱印，字也换成宣纸，
- * 加上底部一道金条，三重区分，色弱玩家也能分辨当前在哪一页。
+ * 无边线青瓷页签：选中态碧玉青实心色块 + 纯白字；未选态淡青色块 + 次要字。
  */
 export function inkTab(
     parent: Node,
@@ -141,22 +137,9 @@ export function inkTab(
     onClick: () => void,
     fontSize = 22,
 ): Node {
-    const n = roundRect(parent, w, h, Radius.chip, active ? Ink.vermilion : Ink.deep, x, y,
-        'ink-tab:' + text);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = active ? Ink.gold : Ink.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.chip - 1);
-    g.stroke();
-    if (active) {
-        // 选中态底部金条：与主城底栏「当前页」的高亮方式一致。
-        const bar = make('ink-tab-bar', n, w - 40, 4, 0, -h / 2 + 5);
-        const bg = bar.addComponent(Graphics);
-        bg.fillColor = Ink.gold;
-        bg.rect(-(w - 40) / 2, -2, w - 40, 4);
-        bg.fill();
-    }
-    label(n, text, fontSize, active ? Ink.paper : Ink.gold);
+    const n = roundRect(parent, w, h, Radius.button, active ? ThemeColors.tabActiveBg : ThemeColors.tabInactiveBg,
+        x, y, 'ink-tab:' + text);
+    label(n, text, fontSize, active ? ThemeColors.white : Ink.dim);
     n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;
         inkTap(e, onClick);
@@ -165,10 +148,7 @@ export function inkTab(
 }
 
 /**
- * 分区标题：金字 + 一道短金线。
- *
- * <p>替代原来直接甩一行 label 的写法：主城的层级靠「名牌 + 描金」立起来，
- * 纯文字标题在这种底图上会显得轻飘。
+ * 分区标题：左侧碧玉竖胶囊色标 + 标题，告别横细线。
  */
 export function inkSectionTitle(
     parent: Node,
@@ -177,19 +157,12 @@ export function inkSectionTitle(
     y: number,
     fontSize = 26,
 ): void {
-    labelLeft(parent, text, 420, fontSize, Ink.gold, x, y);
-    const bar = make('ink-section-bar', parent, 56, 3, x + 4, y - fontSize);
-    const g = bar.addComponent(Graphics);
-    g.fillColor = Ink.goldDim;
-    g.rect(-28, -1.5, 56, 3);
-    g.fill();
+    roundRect(parent, 6, Math.round(fontSize * 0.88), 3, Ink.gold, x + 3, y, 'ink-section-pill');
+    labelLeft(parent, text, 420, fontSize, Ink.gold, x + 16, y);
 }
 
 /**
- * 名牌：竖排小字条，主城建筑牌的做法。
- *
- * <p>详情页的身份条用它：武将名竖排贴在立绘边，
- * 比横排更有「牌位」的国风感。
+ * 名牌：竖排色块名牌，无描边。
  */
 export function inkPlaque(
     parent: Node,
@@ -201,12 +174,6 @@ export function inkPlaque(
     name = 'ink-plaque',
 ): Node {
     const n = roundRect(parent, w, h, Radius.chip, Ink.deep, x, y, name);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = Ink.gold;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.chip - 1);
-    g.stroke();
-    // 竖排：逐字从上往下排，字号按牌宽定。
     const size = Math.min(30, w - 12);
     const step = size + 6;
     const startY = h / 2 - size;
@@ -218,32 +185,20 @@ export function inkPlaque(
 }
 
 /**
- * 分隔线：暗金细线。
- *
- * <p>主城的分隔线是金色短线，不是整条灰线。
+ * 极淡留白分隔（仅低透明度色条，尽量少用）。
  */
 export function inkDivider(parent: Node, w: number, x: number, y: number): void {
     const bar = make('ink-divider', parent, w, 2, x, y);
     const g = bar.addComponent(Graphics);
-    g.fillColor = Ink.goldDim;
+    g.fillColor = new Color(Ink.goldDim.r, Ink.goldDim.g, Ink.goldDim.b, 72);
     g.rect(-w / 2, -1, w, 2);
     g.fill();
 }
 
-/**
- * 返回键：暖墨圆角方块 + 金色箭头。
- *
- * <p>不用 ui bundle 的 btn-normal（冷蓝黑底），也不沿用文字按钮——
- * 箭头是和其它功能页一致的肌肉记忆，只换底色与描边。
- */
+/** 返回键：无边线圆角色块胶囊 + 清晰返回箭头。 */
 export function inkBackButton(parent: Node, x: number, y: number, onClick: () => void): Node {
-    const n = roundRect(parent, 76, 48, Radius.button, Ink.panel, x, y, 'btn:back');
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = Ink.gold;
-    g.roundRect(-37, -23, 74, 46, Radius.button - 1);
-    g.stroke();
-    iconGlyph(n, 'back', -10, 0, 28, Ink.gold);
+    const n = roundRect(parent, 76, 48, Radius.button, ThemeColors.btnNormalBg, x, y, 'btn:back');
+    iconGlyph(n, 'back', -10, 0, 26, ThemeColors.btnNormalText);
     n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;
         inkTap(e, onClick);
@@ -302,10 +257,7 @@ export function inkFigure(
 }
 
 /**
- * 属性条：四项读数（生命 / 攻击 / 防御 / 速度）。
- *
- * <p>数字与名称分行写，名字用灰墨、数字用宣纸白——
- * 数值才跳得出来。
+ * 属性条：四块独立无边线圆角色块（生命 / 攻击 / 防御 / 速度），用间距与底色区分。
  */
 export function inkStatStrip(
     parent: Node,
@@ -314,19 +266,14 @@ export function inkStatStrip(
     y: number,
     width = 690,
 ): void {
-    const box = inkInset(parent, width, 78, 0, y, 'ink-stats');
-    const cellW = width / names.length;
+    const gap = 10;
+    const cellW = (width - gap * (names.length - 1)) / names.length;
+    const row = make('ink-stats', parent, width, 78, 0, y);
     names.forEach((name, i) => {
-        const cx = -width / 2 + cellW * (i + 0.5);
-        inkCenterText(box, name, cellW - 12, 19, Ink.dim, cx, 20);
-        inkCenterText(box, values[i] ?? '', cellW - 12, 24, Ink.paper, cx, -14);
-        if (i > 0) {
-            const line = make('ink-stat-divider', box, 1, 40, cx - cellW / 2, 0);
-            const g = line.addComponent(Graphics);
-            g.fillColor = Ink.goldDim;
-            g.rect(-0.5, -20, 1, 40);
-            g.fill();
-        }
+        const cx = -width / 2 + cellW / 2 + i * (cellW + gap);
+        const box = roundRect(row, cellW, 78, Radius.chip, Ink.deep, cx, 0, `ink-stat:${i}`);
+        inkCenterText(box, name, cellW - 12, 18, Ink.dim, 0, 20);
+        inkCenterText(box, values[i] ?? '', cellW - 12, 24, Ink.paper, 0, -14);
     });
 }
 /**

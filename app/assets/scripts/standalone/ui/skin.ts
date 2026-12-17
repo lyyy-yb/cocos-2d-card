@@ -10,6 +10,11 @@ import { AssetRepo } from '../../core/AssetRepo';
  * - 异步加载。每个页面持有自己的实例，页面销毁时调 {@link dispose}，
  *   素材回来时不再往已销毁的节点上挂图。
  */
+/** 已退役的冷蓝黑旧皮肤切图：直接走暖墨描金圆角绘制，避免黑角瑕疵与冷暖割裂。 */
+const LEGACY_COLD_SKINS = new Set([
+    'panel-main', 'panel-dialog', 'btn-normal', 'btn-primary', 'btn-disabled', 'title-bar',
+]);
+
 export class Skin {
     private disposed = false;
 
@@ -18,7 +23,7 @@ export class Skin {
 
     /** 给节点叠上素材，铺满节点当前尺寸。失败保留色块。 */
     onto(node: Node | null, name: string): void {
-        if (this.disposed || !node || !node.isValid) {
+        if (this.disposed || !node || !node.isValid || LEGACY_COLD_SKINS.has(name)) {
             return;
         }
         const ut = node.getComponent(UITransform);

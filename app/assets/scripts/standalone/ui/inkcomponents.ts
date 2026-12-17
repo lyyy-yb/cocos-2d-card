@@ -25,7 +25,8 @@ export function inkSkillCard(
     const x = opts.x ?? 0;
     const y = opts.y;
     const row = inkPanel(parent, w, 76, x, y, `ink-skill:${model.id}`);
-    labelLeft(row, `${model.name}${model.branch ? ' · 分支技' : ''}`, w - 40, 24,
+    const tagStr = model.tags && model.tags.length > 0 ? `  【${model.tags.join('·')}】` : '';
+    labelLeft(row, `${model.name}${model.branch ? ' · 分支技' : ''}${tagStr}`, w - 40, 24,
         model.manual ? Ink.gold : Ink.paper, -w / 2 + 20, 20);
     labelLeft(row, skillCardInfo(model, opts.tickRate), w - 40, 19, Ink.dim, -w / 2 + 20, -18);
 }

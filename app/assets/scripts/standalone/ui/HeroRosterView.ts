@@ -1,5 +1,5 @@
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { accentBar, button, chip, label, labelLeft, Palette, Radius, roundRect } from '../../ui/Ui';
 import { aptitudeColor, aptitudeName, campName, classNameOf, heroCardModel, textField } from './components';
 import {
     clampRosterPage, filterRosterHeroes, resetRosterUi, rosterCampOptions, rosterClassOptions,
@@ -45,8 +45,8 @@ export class HeroRosterView extends SgPage {
             ui.pageIndex = 0;
             this.scrollToTop();
             this.render();
-        }, Palette.accent, 23);
-        this.skinNode(search, 'btn-primary');
+        }, Palette.panelLight, 23);
+        this.skinNode(search, 'btn-normal');
 
         const campOptions = rosterCampOptions(config);
         const classOptions = rosterClassOptions(config);
@@ -116,19 +116,25 @@ export class HeroRosterView extends SgPage {
                     rosterContext: { uids, index: from + i },
                 }), Palette.panel, 22);
             cell.name = 'btn:' + h.name;
-            const avatar = rect(cell, 116, 116, Palette.ink, -92, 16);
-            const seal = label(avatar, h.name[0], 42, Palette.goldDim);
+            const aptColor = aptitudeColor(model.aptitudeTier);
+            accentBar(cell, 336, 190, aptColor);
+            const avatar = roundRect(cell, 114, 114, Radius.avatar, Palette.ink, -92, 20, 'roster-avatar-bg');
+            const seal = label(avatar, h.name[0], 42, aptColor);
             void assetRepo.roleIconFrame(h.artId, h.id).then(frame => {
                 if (!frame || !avatar.isValid) return;
                 seal.node.active = false;
-                attachSprite(avatar, frame, 116, 116, 'roster-icon');
+                attachSprite(avatar, frame, 110, 110, 'roster-icon');
             });
-            labelLeft(cell, h.name, 168, 30, Palette.gold, -14, 54);
-            labelLeft(cell, campName(h.camp ?? '') + ' · ' + classNameOf(h.classId), 170, 22, Palette.text, -14, 9);
-            labelLeft(cell, 'Lv.' + hero.level + '  ' + model.aptitudeName, 174, 21,
-                aptitudeColor(model.aptitudeTier), -14, -30);
-            label(cell, model.onField ? '出战中' : '待命', 20, model.onField ? Palette.heal : Palette.dim, -92, -65);
-            labelLeft(cell, '战力 ' + model.power, 170, 20, Palette.dim, -14, -66);
+            labelLeft(cell, h.name, 168, 28, Palette.text, -14, 56);
+            labelLeft(cell, campName(h.camp ?? '') + ' · ' + classNameOf(h.classId), 170, 20, Palette.gold, -14, 16);
+            labelLeft(cell, 'Lv.' + hero.level + '  ' + model.aptitudeName, 174, 20, aptColor, -14, -22);
+            chip(cell, model.onField ? '出战中' : '待命', -92, -62, {
+                color: Palette.ink,
+                textColor: model.onField ? Palette.heal : Palette.dim,
+                size: 17,
+                width: 96,
+            });
+            labelLeft(cell, '战力 ' + model.power, 170, 20, Palette.dim, -14, -62);
         });
     }
 }

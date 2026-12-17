@@ -5,10 +5,12 @@ import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { AptitudeColor, accentBar, chip, label, labelLeft, make, rect, roundRect, Radius } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { assetRepo } from '../../core/AssetRepo';
-import { Ink, inkButton, inkFigure, inkPanel } from './inkstyle';
+import { Ink, inkButton, inkCenterText, inkFigure, inkInset, inkPanel, inkSectionTitle } from './inkstyle';
+import { inkSectionContentY } from './layout';
 
 /**
  * 酒馆页（M1）：仅三个独立候选，点卡看摘要，招募按钮独立不入卡面；
@@ -33,9 +35,10 @@ export class TavernView extends SgPage {
         const daily = session.refreshTavern('daily');
         if (!daily.ok) this.failToast(daily, '跨日刷新');
         const content = this.beginInkRender('酒馆', 'bg-tavern-hall');
+        renderResources(content, PAGE_TOP + 54, session, 22, 116, -345);
         // 升级入口进建筑页（§4.1.2）。
         buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'tavern'), {
-            y: PAGE_TOP - 70,
+            y: PAGE_TOP - 32,
             ink: true,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
@@ -44,107 +47,119 @@ export class TavernView extends SgPage {
                 this.render();
             },
         });
-        renderResources(content, PAGE_TOP + 56, session, 22, 116, -345);
-        label(content, `精髓 ${session.state.essence}   今日已刷新 ${session.state.tavern.manualRefreshCount} 次`,
-            22, Ink.gold, 0, PAGE_TOP + 16);
+        // 精髓与刷新状态条：收进淡青瓷内框，视觉与下方招贤区清晰分层。
+        const statusStrip = inkInset(content, 690, 48, 0, PAGE_TOP - 114, 'tavern-status-strip');
+        labelLeft(statusStrip, `招募精髓  ${session.state.essence}`, 220, 21, Ink.gold, -322, 0);
+        labelLeft(statusStrip, `今日已刷新 ${session.state.tavern.manualRefreshCount} 次 · 每日 0 点自动刷新`,
+            420, 19, Ink.dim, -84, 0);
 
         const level = session.state.buildings.tavern;
         if (level >= 2) {
             const tavern = session.state.tavern;
             const high = level >= 4 ? ` · 绝世最多 ${30 - (tavern.highPity ?? 0)} 组` : '';
-            label(content, `一流以上最多 ${10 - (tavern.lowPity ?? 0)} 组${high}`, 20, Ink.paper, -100, PAGE_TOP - 169);
-            inkButton(content, this.searching ? '返回候选' : '寻访武将', 180, 54, 241, PAGE_TOP - 169, () => {
+            const pityStrip = inkInset(content, 492, 52, -99, PAGE_TOP - 174, 'tavern-pity-strip');
+            labelLeft(pityStrip, `一流以上最多 ${10 - (tavern.lowPity ?? 0)} 组${high}`, 464, 19, Ink.paper, -230, 0);
+            inkButton(content, this.searching ? '返回候选' : '寻访武将', 184, 52, 253, PAGE_TOP - 174, () => {
                 this.searching = !this.searching;
                 this.confirmHero = '';
                 this.previewId = null;
                 this.scrollToTop();
                 this.render();
-            });
+            }, 'normal', 21);
             if (this.searching) {
                 this.renderSearch(content);
                 return;
             }
         }
-        // 上半屏留给柜台场景（灯下柜台、木梁、酒坛），候选名单压到下半屏。
-        let y = PAGE_TOP - 620;
-        // 引导条挂在根节点最后画并吞掉落在其上的触摸。480 宽屏视口被胶囊挤矮，
-        // 引导条上移到「换一批」位置，会让玩家点成「知道了」（390 屏上不冲突）。
-        // 首屏 renderContent 早于 applyGuide，guideNode 还没挂，所以这里按同款公式
-        // 用 pageLayout 先算出引导上沿，有引导就把列表抬到它上方。
+
+        const sectionY = level >= 2 ? PAGE_TOP - 236 : PAGE_TOP - 176;
+        inkSectionTitle(content, '今日招贤', -345, sectionY, 24);
+        label(content, '点「详情」查属性与技能', 18, Ink.dim, 224, sectionY);
+
+        const cardW = 220;
+        const cardH = 472;
+        let cardY = inkSectionContentY(sectionY, cardH);
+        // 引导条挂在根节点最后画并吞掉落在其上的触摸；超短屏下保证底部换一批按钮不落入引导条。
         const layout = this.pageLayout;
         const hasGuide = !!this.params.session.getGuideStep(this.routeName);
         if (layout && hasGuide) {
             const guideTopRoot = layout.regionTop - layout.regionHeight + GUIDE_BANNER_HEIGHT;
             const guideTop = guideTopRoot - this.contentOriginY;
-            // 列表最底为说明行（起始 y 依次减 3×148 卡片、76 换批、42 结果、20 说明）。
-            const listBottom = y - 3 * 148 - 76 - 20;
-            const lift = Math.max(0, guideTop - listBottom + 12);
-            y += lift;
+            const bottomY = cardY - cardH / 2 - 46 - 28;
+            const maxLift = Math.max(0, (sectionY - 26) - (cardY + cardH / 2));
+            const lift = Math.min(maxLift, Math.max(0, guideTop - bottomY + 12));
+            cardY += lift;
         }
         const candidates = session.state.tavern.candidates;
         if (candidates.length === 0) {
-            label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Ink.dim, 0, y);
+            label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Ink.dim, 0, cardY);
             return;
         }
-        for (const cand of candidates) {
+        const colX = candidates.length === 1 ? [0] : candidates.length === 2 ? [-120, 120] : [-235, 0, 235];
+        const roles: Record<string, string> = {
+            H004: '半血开盾自保', h10093: '追杀残血目标', H035: '群疗多名队友',
+        };
+        candidates.forEach((cand, idx) => {
             const preview = session.getCandidatePreview(cand.candidateId);
-            if (!preview) continue;
-            // 卡片：左侧 6px 资质色条（替代整圈霓虹描边），资质用文字胶囊双编码。
-            const row = inkPanel(content, 690, 136, 0, y, `candidate:${cand.candidateId}`);
-            accentBar(row, 690, 136, AptitudeColor[preview.aptitudeTier - 1] ?? AptitudeColor[0]);
-            // 候选头像：用该武将本人的头像素材（缺素材才退阵营色首字）。
-            // 之前这里画的是一个统一的「酒馆」图标，列表里三个人长得一模一样。
+            if (!preview) return;
+            const cx = colX[idx] ?? 0;
+            const aptitudeColor = AptitudeColor[preview.aptitudeTier - 1] ?? Ink.dim;
+            const card = inkPanel(content, cardW, cardH, cx, cardY, `candidate:${cand.candidateId}`);
+            // 顶部资质色飘带（覆盖默认顶金线），一眼区分三张候选卡档位。
+            roundRect(card, cardW - 28, 5, 2.5, aptitudeColor, 0, cardH / 2 - 2.5, 'cand-ribbon');
+
             const heroRow = this.params.config.heroes.find((h) => h.id === preview.heroId);
             const artId = heroRow?.artId;
-            // 缺肖像时不能是一块灰底白字：那样三张卡里两张像空卡，分不出是谁。
-            // 占位改成资质色描边 + 深底 + 资质色首字，本身也是一枚身份牌。
-            const aptitudeColor = AptitudeColor[preview.aptitudeTier - 1] ?? Ink.dim;
-            const artBox = roundRect(row, 76, 100, Radius.avatar, new Color(28, 25, 20, 255), -300, 14,
+            const artBox = roundRect(card, 174, 156, Radius.avatar, ThemeColors.recessBg, 0, 142,
                 `cand-art:${cand.candidateId}`);
-            const ag = artBox.getComponent(Graphics)!;
-            ag.lineWidth = 2;
-            ag.strokeColor = aptitudeColor;
-            ag.roundRect(-37, -49, 74, 98, Radius.avatar);
-            ag.stroke();
-            const initial = label(artBox, preview.name.slice(0, 1), 34, aptitudeColor);
+
+            const initial = label(artBox, preview.name.slice(0, 1), 46, aptitudeColor);
             if (artId && heroRow) {
-                // 候选卡是头像位：只露脸。全身立绘留给详情页大图，
-                // 塞进 76×100 的小框里看不清人。
                 void assetRepo.roleIconFrame(artId, heroRow.id).then((frame) => {
                     if (!artBox.isValid || !frame) return;
-                    inkFigure(artBox, frame, 62, 62, 0, 0, 'cand-avatar');
+                    inkFigure(artBox, frame, 144, 144, 0, 0, 'cand-avatar');
                     initial.node.active = false;
                 });
             }
-            labelLeft(row, preview.name, 300, 28, Ink.gold, -252, 30);
-            const roles: Record<string, string> = {
-                H004: '半血以下给自己加盾', h10093: '优先追杀残血敌人', H035: '同时治疗多名队友',
-            };
-            labelLeft(row, roles[cand.heroId] ?? classNameOf(preview.classId), 258, 19, Ink.paper, -118, -8);
-            // 胶囊中心 -192：宽 120 时左缘 -252，与姓名/费用两行的左边界齐平。
-            // 原来中心 -216（左缘 -276）比文字栏向左探出 24，三栏看着是错位的。
-            chip(row, `资质 · ${preview.aptitudeName}`, -192, -8, {
-                color: Ink.deep, textColor: AptitudeColor[preview.aptitudeTier - 1] ?? Ink.dim, size: 17, width: 120,
-            });
-            const bought = session.state.tavern.recruitedCandidateIds.includes(cand.candidateId);
-            const costText = bought ? '本组已领取' : cand.duplicate
-                ? `银两 ${cand.silverCost} · 转化精髓 +${cand.essenceGain}`
-                : `招募：银两 ${cand.silverCost}${cand.essenceCost ? ` + 精髓 ${cand.essenceCost}` : ''}`;
-            // 宽度 460→415：右缘从 208 收到 163，与右侧按钮左缘 185 留出 22 单位间隔。
-            // 绝世/封神候选费用是「银两 180 + 精髓 12」，原来会顶到按钮上。
-            labelLeft(row, costText, 415, 20, cand.duplicate ? Ink.gold : Ink.paper, -252, -40);
 
-            // 右侧竖排两个小按钮：详情 / 招募，不再横排挤占文字区。
-            inkButton(row, '详情', 122, 44, 246, 26, () => {
+            chip(card, preview.aptitudeName, 0, 42, {
+                color: Ink.deep, textColor: aptitudeColor, size: 18, width: 112,
+            });
+            inkCenterText(card, preview.name, 196, 26, Ink.paper, 0, 6);
+            inkCenterText(card, `${campName(preview.camp || '群')} · ${classNameOf(preview.classId)}`,
+                196, 18, Ink.gold, 0, -24);
+            inkCenterText(card, roles[cand.heroId] ?? (cand.duplicate ? '已拥有 · 可转精髓' : '点详情查成长技能'),
+                196, 17, Ink.dim, 0, -52);
+
+            const bought = session.state.tavern.recruitedCandidateIds.includes(cand.candidateId);
+            const costBox = inkInset(card, 194, 52, 0, -96, 'cand-cost-box');
+            if (bought) {
+                inkCenterText(costBox, '本组已招募', 180, 19, Ink.jade, 0, 0);
+            } else if (cand.duplicate) {
+                inkCenterText(costBox, `银两 ${cand.silverCost}`, 180, 17, Ink.paper, 0, 11);
+                inkCenterText(costBox, `转精髓 +${cand.essenceGain}`, 180, 17, Ink.jade, 0, -11);
+            } else if (cand.essenceCost) {
+                inkCenterText(costBox, `银两 ${cand.silverCost}`, 180, 17, Ink.paper, 0, 11);
+                inkCenterText(costBox, `精髓 ${cand.essenceCost}`, 180, 17, Ink.gold, 0, -11);
+            } else {
+                inkCenterText(costBox, `银两 ${cand.silverCost}`, 180, 20, Ink.paper, 0, 0);
+            }
+
+            inkButton(card, '详情', 194, 44, 0, -154, () => {
                 this.previewId = cand.candidateId;
                 this.render();
-            });
-            if (!bought) inkButton(row, cand.duplicate ? '转化' : '招募', 122, 44, 246, -26, () => {
-                this.doRecruit(cand.candidateId);
-            }, 'primary', 20);
-            y -= 156;
-        }
+            }, 'normal', 20);
+            if (!bought) {
+                inkButton(card, cand.duplicate ? '转化' : '招募', 194, 46, 0, -206, () => {
+                    this.doRecruit(cand.candidateId);
+                }, 'primary', 21);
+            } else {
+                const doneTag = inkInset(card, 194, 46, 0, -206, 'cand-done');
+                inkCenterText(doneTag, '已领取', 180, 19, Ink.jade, 0, 0);
+            }
+        });
 
+        let y = cardY - cardH / 2 - 46;
         // 刷新按钮直接显示本次费用与余额缺口。
         const free = session.state.tavern.manualRefreshCount === 0;
         const cost = free ? 0 : 8;
@@ -156,7 +171,7 @@ export class TavernView extends SgPage {
             : enough
                 ? `换一批（精髓 ${cost}，余额 ${essence}）`
                 : `换一批需精髓 ${cost}，尚差 ${cost - essence}（余额 ${essence}）`;
-        inkButton(content, refreshLabel, 640, 56, 0, y - 10, () => {
+        inkButton(content, refreshLabel, 690, 56, 0, y, () => {
             const r = session.refreshTavern('manual');
             if (!r.ok) { this.failToast(r, '刷新'); return; }
             // 新手引导「先看再招」：玩家已经看过候选并主动刷新，这一步算学会。
@@ -165,15 +180,14 @@ export class TavernView extends SgPage {
             this.lastResult = null;
             this.render();
         }, 'normal', 22);
-        y -= 76;
+        y -= 48;
 
         if (this.lastResult) {
-            label(content, this.lastResult, 22, Ink.jade, 0, y - 10);
-            y -= 42;
+            const resBox = inkInset(content, 690, 46, 0, y - 10, 'tavern-last-result');
+            inkCenterText(resBox, this.lastResult, 660, 20, Ink.jade, 0, 0);
+            y -= 58;
         }
-        // 固定 700 宽让超长自动缩字号：原文约 800 设计单位，居中排版会顶出 750 设计宽。
-        labelLeft(content, '点「详情」看资质、属性与技能；边框颜色代表资质。每日 00:00 自动免费刷新。',
-            700, 20, Ink.dim, -350, y - 20);
+        label(content, '边框颜色代表资质档位 · 重复招募自动转化为精髓', 18, Ink.dim, 0, y - 12);
 
         if (this.previewId) this.renderPreview(content, this.previewId);
     }
@@ -260,88 +274,150 @@ export class TavernView extends SgPage {
         this.render();
     }
 
-    /** 候选摘要：底部半屏，身份/属性/成长/技能/费用/对比/专属装备一次看清。 */
-    private renderPreview(parent: Node, candidateId: string): void {
+    /** 候选详情弹层：国漫赏鉴卡结构（立绘头部 + 四维成长格 + 技能/对比区 + 费用与双操作栏）。 */
+    private renderPreview(_parent: Node, candidateId: string): void {
         this.clearPreview();
         const preview = this.params.session.getCandidatePreview(candidateId);
         if (!preview) return;
-        // 遮罩挂页面根节点（不是 content），100% 覆盖含标题栏；点击空白关闭。
-        const modal = make('candidate-modal', this.root, 750, 1334, 0, 0);
+        // 遮罩挂页面根节点（不是 content），按真机全屏尺寸覆盖含状态栏与安全区；点击空白关闭。
+        const maskW = 750;
+        const maskH = Math.max(this.pageLayout?.height ?? 1334, 2400);
+        const modal = make('candidate-modal', this.root, maskW, maskH, 0, 0);
         this.previewNode = modal;
-        const mask = rect(modal, 750, 1334, new Color(4, 6, 10, 210), 0, 0, 'candidate-mask');
+        const mask = rect(modal, maskW, maskH, ThemeColors.modalMask, 0, 0, 'candidate-mask');
         mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.previewId = null;
             this.render();
         });
         const p: CandidatePreview = preview;
-        // 内容高度按实际行数算，不再写死 600；底部留按钮行与内边距。
-        const lines = 5 + (p.comparable ? 1 : 0) + (p.owned ? 1 : 1);
-        const sheetH = 160 + lines * 52;
-        const sheet = make('candidate-sheet', modal, 690, sheetH, 0, -100);
-        inkPanel(sheet, 690, sheetH, 0, 0, 'ink-candidate-sheet');
-        roundRect(sheet, 80, 6, 3, Ink.goldDim, 0, sheetH / 2 - 16, 'sheet-handle');
-        const header = inkPanel(sheet, 650, 92, 0, sheetH / 2 - 72, 'ink-candidate-header');
-        accentBar(header, 650, 92, AptitudeColor[p.aptitudeTier - 1] ?? AptitudeColor[0]);
-        // 候选详情首屏要有本人的图像位：优先卡面，其次头像，最后退阵营剪影。
+        const aptitudeColor = AptitudeColor[p.aptitudeTier - 1] ?? Ink.dim;
         const pHeroRow = this.params.config.heroes.find((h) => h.id === p.heroId);
         const pArtId = pHeroRow?.artId;
-        const pArt = roundRect(header, 68, 78, Radius.avatar, Ink.deep, -288, 0, 'cand-detail-art');
-        const initial = label(pArt, p.name.slice(0, 1), 28, Ink.paper);
+        const hasArt = GALLERY_ART_IDS.includes(String(pArtId));
+        const bought = this.params.session.state.tavern.recruitedCandidateIds.includes(candidateId);
+
+        const skillLines: Array<{ text: string; color: Color; size: number }> = [
+            {
+                text: `${p.hasSignature ? '专属技能' : '核心技能'}：${p.skillName}`,
+                color: p.hasSignature ? Ink.gold : Ink.paper,
+                size: 22,
+            },
+        ];
+        if (p.aptitudeTier >= 4) {
+            skillLines.push({
+                text: '专属装备：可解锁唯一彩色武器与战马',
+                color: Ink.gold,
+                size: 19,
+            });
+        }
+        if (p.comparable) {
+            skillLines.push({
+                text: `同职业参考：${p.comparable.name}（当前战力 ${p.comparable.power}）`,
+                color: Ink.dim,
+                size: 19,
+            });
+        }
+
+        const headerH = 156;
+        const statH = 116;
+        const skillH = 34 + skillLines.length * 38;
+        const costH = 58;
+        const btnH = 54;
+        const sheetH = 28 + headerH + 18 + statH + 18 + skillH + 18 + costH + 26 + btnH + 26;
+
+        const sheet = make('candidate-sheet', modal, 690, sheetH, 0, 0);
+        sheet.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+        });
+        inkPanel(sheet, 690, sheetH, 0, 0, 'ink-candidate-sheet');
+        roundRect(sheet, 650, 5, 2.5, aptitudeColor, 0, sheetH / 2 - 2.5, 'cand-detail-ribbon');
+
+        // 区块 1：头部赏鉴身份栏
+        let cursor = sheetH / 2 - 28;
+        const headerY = cursor - headerH / 2;
+        const header = inkInset(sheet, 642, headerH, 0, headerY, 'ink-candidate-header');
+        accentBar(header, 642, headerH, aptitudeColor);
+
+        const pArt = roundRect(header, 114, 126, Radius.avatar, ThemeColors.recessBg, -246, 0, 'cand-detail-art');
+        const initial = label(pArt, p.name.slice(0, 1), 40, aptitudeColor);
         if (pArtId && pHeroRow) {
-            // 候选详情首屏同样是头像位：脸，与候选卡同一档。
             void assetRepo.roleIconFrame(pArtId, pHeroRow.id).then((frame) => {
                 if (!pArt.isValid || !frame) return;
-                inkFigure(pArt, frame, 58, 58, 0, 0, 'cand-detail-avatar');
+                inkFigure(pArt, frame, 102, 102, 0, 0, 'cand-detail-avatar');
                 initial.node.active = false;
             });
         }
-        const hasArt = GALLERY_ART_IDS.includes(String(pArtId));
         if (hasArt) {
-            inkButton(header, '看立绘', 126, 50, 244, 0,
+            inkButton(header, '看立绘', 124, 52, 244, 0,
                 () => showPortraitGallery(this.root, this.params.config, p.heroId, this.params.session.state.settings.reduceMotion), 'normal', 20);
         }
-        labelLeft(header, `${p.name} · 资质·${p.aptitudeName}`, hasArt ? 400 : 540, 28, Ink.gold, -240, 22);
-        labelLeft(header, `${classNameOf(p.classId)} · ${campName(p.camp || '群')} · ${p.owned ? '已拥有' : '未拥有'}`, hasArt ? 400 : 540, 20, Ink.paper, -240, -12);
-        let y = sheetH / 2 - 132;
+        const infoW = hasArt ? 320 : 450;
+        labelLeft(header, p.name, infoW, 32, Ink.paper, -172, 42);
+        chip(header, p.aptitudeName, -122, 0, {
+            color: Ink.panel, textColor: aptitudeColor, size: 18, width: 100,
+        });
+        labelLeft(header, `${campName(p.camp || '群')} · ${classNameOf(p.classId)}`, hasArt ? 220 : 340, 20, Ink.gold, -60, 0);
+        const baseSum = p.base.hp + p.base.atk + p.base.def + p.base.spd;
+        labelLeft(header, `${p.owned ? '已拥有 · 重复转精髓' : '未拥有'} · 初始四维 ${baseSum}`,
+            infoW, 19, p.owned ? Ink.jade : Ink.dim, -172, -40);
+        cursor -= headerH + 18;
 
-        labelLeft(sheet, `初始  生命 ${p.base.hp}  攻击 ${p.base.atk}  防御 ${p.base.def}  速度 ${p.base.spd}`,
-            620, 21, Ink.paper, -310, y);
-        y -= 46;
-        labelLeft(sheet, `成长  生命 +${p.growth.hp}  攻击 +${p.growth.atk}  防御 +${p.growth.def}  速度 +${p.growth.spd}`,
-            620, 21, Ink.paper, -310, y);
-        y -= 58;
+        // 区块 2：四块独立无边线属性色块（生命 / 攻击 / 防御 / 速度）
+        const statY = cursor - statH / 2;
+        const statRow = make('cand-stat-grid', sheet, 642, statH, 0, statY);
+        const stats: Array<[string, number, number]> = [
+            ['生命', p.base.hp, p.growth.hp],
+            ['攻击', p.base.atk, p.growth.atk],
+            ['防御', p.base.def, p.growth.def],
+            ['速度', p.base.spd, p.growth.spd],
+        ];
+        const gap = 10;
+        const cellW = (642 - gap * 3) / 4;
+        stats.forEach(([title, baseVal, growthVal], i) => {
+            const cx = -642 / 2 + cellW / 2 + i * (cellW + gap);
+            const tile = roundRect(statRow, cellW, statH, Radius.chip, Ink.deep, cx, 0, `cand-stat:${i}`);
+            inkCenterText(tile, title, cellW - 14, 18, Ink.dim, 0, 34);
+            inkCenterText(tile, String(baseVal), cellW - 14, 26, Ink.paper, 0, 2);
+            inkCenterText(tile, `成长 +${growthVal}`, cellW - 14, 18, Ink.jade, 0, -32);
+        });
+        cursor -= statH + 18;
 
-        labelLeft(sheet, `技能：${p.skillName}`, 620, 22, p.hasSignature ? Ink.gold : Ink.dim, -310, y);
-        y -= 46;
-        labelLeft(sheet, p.aptitudeTier >= 4
-            ? '专属装备：彩色武器 + 战马（固定条件解锁，唯一）'
-            : '彩色资格：无（一流及以下不可打造彩色）',
-            620, 20, p.aptitudeTier >= 4 ? Ink.gold : Ink.dim, -310, y);
-        y -= 52;
+        // 区块 3：技能、专属装备与同职业参考
+        const skillY = cursor - skillH / 2;
+        const skillBox = inkInset(sheet, 642, skillH, 0, skillY, 'cand-skill-box');
+        const firstLineY = skillH / 2 - 34;
+        skillLines.forEach((item, i) => {
+            labelLeft(skillBox, item.text, 600, item.size, item.color, -300, firstLineY - i * 38);
+        });
+        cursor -= skillH + 18;
 
-        if (p.comparable) {
-            labelLeft(sheet, `同职业对比：${p.comparable.name} 战力 ${p.comparable.power}`, 620, 20, Ink.dim, -310, y);
-            y -= 46;
-        }
-        if (p.owned) {
-            labelLeft(sheet, `花费银两 ${p.silverCost}，转化精髓 +${p.essenceGain}，保留原有培养。`,
-                620, 20, Ink.gold, -310, y);
-            y -= 46;
+        // 区块 4：费用高亮条
+        const costY = cursor - costH / 2;
+        const costBox = inkInset(sheet, 642, costH, 0, costY, 'cand-cost-strip');
+        labelLeft(costBox, p.owned ? '重复转化' : '招募费用', 120, 19, Ink.dim, -300, 0);
+        const costDetail = p.owned
+            ? `银两 ${p.silverCost}  →  精髓 +${p.essenceGain}（保留原培养）`
+            : `银两 ${p.silverCost}${p.essenceCost ? `  +  精髓 ${p.essenceCost}` : ''}`;
+        labelLeft(costBox, costDetail, 470, 21, p.owned ? Ink.jade : Ink.paper, -168, 0);
+        cursor -= costH + 26;
+
+        // 区块 5：对称宽操作栏
+        const btnY = cursor - btnH / 2;
+        if (!bought) {
+            inkButton(sheet, '关闭', 306, btnH, -165, btnY, () => {
+                this.previewId = null;
+                this.render();
+            }, 'normal', 22);
+            inkButton(sheet, p.owned ? '转化精髓' : '立即招募', 306, btnH, 165, btnY, () => {
+                this.doRecruit(candidateId);
+            }, 'primary', 22);
         } else {
-            labelLeft(sheet, `招募费用：银两 ${p.silverCost}${p.essenceCost ? ` + 精髓 ${p.essenceCost}` : ''}`,
-                620, 22, Ink.paper, -310, y);
-            y -= 52;
+            inkButton(sheet, '关闭', 340, btnH, 0, btnY, () => {
+                this.previewId = null;
+                this.render();
+            }, 'normal', 22);
         }
-
-        inkButton(sheet, '关闭', 220, 50, -120, -sheetH / 2 + 44, () => {
-            this.previewId = null;
-            this.render();
-        }, 'normal', 22);
-        if (!this.params.session.state.tavern.recruitedCandidateIds.includes(candidateId))
-        inkButton(sheet, p.owned ? '转化' : '招募', 220, 50, 120, -sheetH / 2 + 44, () => {
-            this.doRecruit(candidateId);
-        }, 'primary', 22);
     }
 }
 

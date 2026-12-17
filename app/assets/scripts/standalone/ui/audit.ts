@@ -242,7 +242,7 @@ export function auditNodeTree(root: Node, safe: { width: number; height: number 
             interactive.push({ node, box });
             const outside = box.x0 < safeBox.x0 - 2 || box.x1 > safeBox.x1 + 2
                 || box.y0 < safeBox.y0 - 2 || box.y1 > safeBox.y1 + 2;
-            if (outside && !isClippedInSafeArea(node, safeBox)) {
+            if (outside && !isModalMask(node.name) && !isClippedInSafeArea(node, safeBox)) {
                 issues.push({
                     kind: 'out-of-safe-area',
                     where: pathOf(node),
@@ -258,6 +258,16 @@ export function auditNodeTree(root: Node, safe: { width: number; height: number 
 
     walk(root);
 
+    const pageW = safeBox.x1 - safeBox.x0;
+    const modalMaskIndices: number[] = [];
+    for (let i = 0; i < interactive.length; i += 1) {
+        const entry = interactive[i];
+        if (isModalMask(entry.node.name) && entry.box.x1 - entry.box.x0 >= pageW - 4) {
+            modalMaskIndices.push(i);
+        }
+    }
+    const topModalIdx = modalMaskIndices.length > 0 ? modalMaskIndices[modalMaskIndices.length - 1] : -1;
+
     for (let i = 0; i < interactive.length; i += 1) {
         for (let j = i + 1; j < interactive.length; j += 1) {
             const a = interactive[i];
@@ -269,11 +279,13 @@ export function auditNodeTree(root: Node, safe: { width: number; height: number 
             if (isClippedPair(a.node, b.node)) {
                 continue;
             }
-            // 全屏遮罩盖住整屏是本职：它与视窗、返回键的重叠不是误触。
-            const pageW = safeBox.x1 - safeBox.x0;
+            // 全屏遮罩盖住整屏是本职：它本身以及被遮罩挡在底下的旧页面节点不与顶层弹窗互算误触。
             const aMask = isModalMask(a.node.name) && a.box.x1 - a.box.x0 >= pageW - 4;
             const bMask = isModalMask(b.node.name) && b.box.x1 - b.box.x0 >= pageW - 4;
             if (aMask || bMask) {
+                continue;
+            }
+            if (topModalIdx >= 0 && ((i < topModalIdx && j > topModalIdx) || (j < topModalIdx && i > topModalIdx))) {
                 continue;
             }
             if (intersects(a.box, b.box)) {

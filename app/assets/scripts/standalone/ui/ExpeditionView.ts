@@ -8,6 +8,7 @@ import { bottomSheetCenterY, wrapText } from './layout';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
@@ -364,10 +365,10 @@ export class ExpeditionView extends SgPage {
                     if (mark) {
                         const isThreat = cell.danger || cell.type === 'boss' || cell.type === 'elite' || cell.type === 'battle';
                         const markColor = state === 'memory'
-                            ? Palette.dim
-                            : isThreat ? new Color(232, 112, 86, 255) : Palette.gold;
+                            ? new Color(172, 192, 188, 255)
+                            : isThreat ? new Color(255, 134, 114, 255) : new Color(246, 216, 136, 255);
                         const pillW = Math.max(42, mark.length * 17 + 12);
-                        const pill = roundRect(node, pillW, 22, Radius.chip, new Color(8, 10, 14, 212), 0, -27);
+                        const pill = roundRect(node, pillW, 22, Radius.chip, new Color(12, 20, 22, 216), 0, -27);
                         label(pill, mark, FontSize.XS, markColor, 0, 0);
                     }
                     const gateBlocked = cell.gate
@@ -383,16 +384,17 @@ export class ExpeditionView extends SgPage {
                     outline(node, CELL - 6, CELL - 6, target ? Palette.heal : Palette.gold, target ? 5 : 3);
                     roundRect(node, 12, 12, 6, Palette.gold, -CELL / 2 + 12, CELL / 2 - 12);
                 }
-                // 移动镜头时保留边缘画面，但遮罩、缩略图和屏幕外不接受底层格子点击。
+                // 移动镜头时保留边缘画面，但遮罩、缩略图、左下角回城钮和屏幕外不接受底层格子点击。
                 if (!canAct || fog || hasDismissibleOverlay || cy + CELL/2 > hudBottomY
                     || cy - CELL/2 < mapBottom || Math.abs(cx)+CELL/2 > w/2) continue;
                 if (showMini && Math.abs(cx-miniX)<64+CELL/2 && Math.abs(cy-miniY)<64+CELL/2) continue;
+                if (showMini && Math.abs(cx - (-w / 2 + 96)) < 80 + CELL / 2 && Math.abs(cy - miniY) < 34 + CELL / 2) continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
         }
 
-        // 顶部暗渐变承托条（让左上坐标/粮草与右上圆形铜徽像地堡2一样通透可读，不切屏幕）。
-        rect(content, w, 178, new Color(6, 9, 13, 216), 0, top - 16, 'top-hud-shade');
+        // 顶部暗渐变承托条（探索深色迷雾上固定用月白/暖金亮色字，保证高对比可读）。
+        rect(content, w, 178, new Color(14, 22, 24, 224), 0, top - 16, 'top-hud-shade');
         const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
         const obj = view.objective;
         const hudBox = make('hud-left', content, 360, 100, -175, barY + 2);
@@ -405,21 +407,31 @@ export class ExpeditionView extends SgPage {
             });
         }
         labelLeft(hudBox, clip(`${this.freeCamera ? '自由查看 · ' : ''}${map.name}（${view.pos.x},${view.pos.y}）`, 18),
-            346, 22, Palette.gold, -172, 32);
+            346, 22, new Color(244, 214, 134, 255), -172, 32);
         labelLeft(hudBox, `负重 ${view.load}/${view.capacity} · ${rationText}`,
-            346, 19, view.rations === 0 ? Palette.hpEnemy : Palette.text, -172, 2);
+            346, 19, view.rations === 0 ? new Color(255, 134, 114, 255) : new Color(242, 248, 246, 255), -172, 2);
         if (obj) {
             labelLeft(hudBox, clip(`目标：${obj.main.done ? '主目标达成' : obj.main.text}`, 18),
-                346, 18, obj.main.done ? Palette.heal : Palette.dim, -172, -26);
+                346, 18, obj.main.done ? new Color(118, 224, 176, 255) : new Color(178, 200, 196, 255), -172, -26);
         }
         if (this.notice) {
-            const noticePill = roundRect(content, 440, 34, Radius.chip, new Color(36, 16, 14, 225), 0, hudBottomY - 12, 'expedition-notice');
-            outline(noticePill, 440, 34, Palette.hpEnemy, 1);
-            label(noticePill, clip(this.notice, 24), 19, Palette.text, 0, 0);
+            const noticePill = roundRect(content, 440, 34, Radius.chip, new Color(168, 48, 42, 236), 0, hudBottomY - 12, 'expedition-notice');
+            label(noticePill, clip(this.notice, 24), 19, new Color(255, 248, 244, 255), 0, 0);
         }
 
-        // ---- 顶部右侧紧凑一排圆形旧铜徽操作栏（避让微信胶囊，释放整片地图空间） ----
+        // ---- 顶部右侧紧凑一排圆形青瓷徽标操作栏 ----
         this.renderSideActions(content, canAct, barY + 6, w, !!obj?.main.done);
+
+        // ---- 左下角「暂离回城」无边线明暗自适应色块胶囊 ----
+        if (showMini) {
+            const leaveBtn = roundRect(content, 152, 54, Radius.button, ThemeColors.hudSurface, -w / 2 + 96, miniY - 26, 'btn:暂离回城');
+            label(leaveBtn, '‹ 暂离回城', 21, ThemeColors.btnNormalText, 0, 0);
+            leaveBtn.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                e.propagationStopped = true;
+                this.params.audio.sfx('click');
+                this.params.nav.back();
+            });
+        }
 
         // ---- 右下角实时缩略小地图（点击展开全图总览） ----
         if (showMini) {
@@ -464,7 +476,7 @@ export class ExpeditionView extends SgPage {
         });
         const pending = pendingBattle || pendingEvent;
         if (hasDismissibleOverlay || (pending && !this.pendingTransition)) {
-            const mask = rect(content, w, h, new Color(0, 0, 0, 160), 0, 0, 'explore-mask');
+            const mask = rect(content, w, Math.max(h, 2400), new Color(0, 0, 0, 175), 0, 0, 'explore-mask');
             mask.addComponent(BlockInputEvents);
             if (hasDismissibleOverlay && !(pending && !this.pendingTransition)) {
                 mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
@@ -479,7 +491,6 @@ export class ExpeditionView extends SgPage {
             const sheetH = height * step + 170;
             const sheet = rect(content, 680, sheetH, Palette.panel, 0, 0, 'overview-sheet');
             this.skinNode(sheet, 'panel-dialog');
-            outline(sheet, 680, sheetH, Palette.goldDim, 2);
             const pct = obj ? obj.full.percent : Math.round((view.cellStates.filter((c) => c.state !== 'unknown').length / Math.max(1, width * height)) * 100);
             label(sheet, `${map.name} · 已探 ${pct}%`, 26, Palette.gold, 0, height * step / 2 + 48);
             for (const cell of view.cellStates) {
@@ -592,7 +603,7 @@ export class ExpeditionView extends SgPage {
             }
             g.fill();
         }
-        label(mini, '缩略图', FontSize.XS, Palette.dim, 0, -boxH / 2 + 11);
+        label(mini, '缩略图', FontSize.XS, new Color(188, 210, 206, 255), 0, -boxH / 2 + 11);
         mini.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.closeOverlays();
@@ -628,16 +639,16 @@ export class ExpeditionView extends SgPage {
             const x = startX + i * stepX;
             const holder = make(`hud-act:${text}`, content, 58, 76, x, barY);
             const g = holder.addComponent(Graphics);
-            g.fillColor = danger ? new Color(46, 18, 16, 236) : new Color(18, 22, 29, 236);
+            g.fillColor = danger ? new Color(64, 22, 20, 236) : new Color(20, 36, 38, 236);
             g.circle(0, 10, 26);
             g.fill();
             g.lineWidth = 2;
-            g.strokeColor = danger ? new Color(214, 86, 74, 230) : Palette.gold;
+            g.strokeColor = danger ? new Color(242, 114, 102, 235) : new Color(118, 204, 194, 235);
             g.circle(0, 10, 26);
             g.stroke();
-            const tint = danger ? new Color(236, 118, 104, 255) : Palette.gold;
+            const tint = danger ? new Color(255, 146, 134, 255) : new Color(148, 224, 214, 255);
             iconGlyph(holder, icon, 0, 10, 24, tint);
-            label(holder, text, FontSize.XS, danger ? tint : Palette.text, 0, -28);
+            label(holder, text, FontSize.XS, danger ? tint : new Color(240, 248, 246, 255), 0, -28);
             holder.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 run();

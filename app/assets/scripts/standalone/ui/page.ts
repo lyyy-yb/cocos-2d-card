@@ -6,6 +6,7 @@ import { UIBase } from '../../ui/framework/UIBase';
 import type { AudioService } from '../platform/audio';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, clear, fillRect, label, Palette, rect } from '../../ui/Ui';
+import { onThemeChanged, ThemeColors } from '../../ui/framework/Theme';
 import { buildFullPage, FullPage, pageSize } from './kit';
 import type { PageLayout } from './layout';
 import { Skin } from './skin';
@@ -55,14 +56,26 @@ export abstract class SgPage extends UIBase {
     private baseViewportHeight = 0;
     /** 本页是不是暖墨主题（引导条要跟着换色）。 */
     private inkThemed = false;
+    private inkBackNode: Node | null = null;
+    private unsubTheme: (() => void) | null = null;
 
     init(params: unknown): void {
         this.params = params as PageParams;
+        this.unsubTheme = onThemeChanged(() => {
+            if (this.isDestroyed || !this.root?.isValid) return;
+            this.paintInkChrome();
+            if (this.root.activeInHierarchy) {
+                this.render();
+            }
+        });
         this.render();
     }
 
     onShow(params?: unknown): void {
         if (params) this.params = params as PageParams;
+        if (this.chromeBuilt) {
+            this.paintInkChrome();
+        }
         if (this.content) {
             this.render();
         }
@@ -223,10 +236,10 @@ export abstract class SgPage extends UIBase {
             this.page = buildFullPage(this, title, () => this.params.nav.back(), fixedTop);
             this.content = this.page.content;
             this.chromeBuilt = true;
-            // 求存期功能页用暗色底；标题栏与返回按钮叠九宫格素材
-            this.skin.onto(this.page.background, background);
-            this.skin.onto(this.page.titleBar, 'title-bar');
-            this.skin.onto(this.page.backButton, 'btn-normal');
+            this.inkThemed = true;
+            // 全站统一暖墨描金骨架与等比 cover 底图，消除冷蓝黑皮肤割裂与背景拉伸。
+            this.paintInkChrome();
+            void this.mountInkBackground(background);
         } else if (this.content) {
             clear(this.content);
         }
@@ -257,23 +270,24 @@ export abstract class SgPage extends UIBase {
         return this.content!;
     }
 
-    /** 把默认骨架改成暖墨款：标题栏、遮罩、返回键。 */
+    /** 无边线色块骨架：明暗自适应磨砂顶栏 + 云雾底纱 + 色块返回胶囊，不画底边线。 */
     private paintInkChrome(): void {
         const page = this.page;
         if (!page) {
             return;
         }
-        // 标题栏：暖墨半透底，标题字换成宣纸白。
-        fillRect(page.titleBar, new Color(24, 21, 17, 205));
+        fillRect(page.background, Palette.bg);
+        fillRect(page.titleBar, ThemeColors.titleBarBg);
         const titleComp = page.titleLabel.getComponent(Label);
         if (titleComp) {
             titleComp.color = Ink.paper;
         }
-        // 内容区遮罩：暖墨半透，厚涂底图透得出来，正文仍读得清。
-        fillRect(page.contentShade, new Color(20, 18, 14, 170));
-        // 返回键自绘：默认那个是冷蓝黑圆角块。
+        fillRect(page.contentShade, ThemeColors.scrimBg);
         page.backButton.active = false;
-        inkBackButton(this.root, -318, page.layout.titleY, () => this.params.nav.back());
+        if (this.inkBackNode?.isValid) {
+            this.inkBackNode.destroy();
+        }
+        this.inkBackNode = inkBackButton(this.root, -318, page.layout.titleY, () => this.params.nav.back());
     }
 
     /** 页面底图：等比铺满（cover），铺不满处留色块底。 */
@@ -301,6 +315,7 @@ export abstract class SgPage extends UIBase {
         this.page.contentShade.active = false;
         this.page.titleBar.active = false;
         this.page.backButton.active = false;
+        if (this.inkBackNode?.isValid) this.inkBackNode.active = false;
         this.page.titleLabel.active = false;
         this.page.background.active = true;
         // 骨架的滚动视窗一起退场：网格模式自己铺全屏层，视窗留着会盖住悬浮按钮
@@ -313,7 +328,11 @@ export abstract class SgPage extends UIBase {
         if (!this.page) return;
         this.page.contentShade.active = true;
         this.page.titleBar.active = true;
-        this.page.backButton.active = true;
+        if (this.inkBackNode?.isValid) {
+            this.inkBackNode.active = true;
+        } else {
+            this.page.backButton.active = true;
+        }
         this.page.titleLabel.active = true;
         this.page.viewport.active = true;
     }
@@ -362,6 +381,8 @@ export abstract class SgPage extends UIBase {
     }
 
     destroy(): void {
+        this.unsubTheme?.();
+        this.unsubTheme = null;
         this.skin.dispose();
         super.destroy();
     }

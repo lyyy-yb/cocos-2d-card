@@ -33,7 +33,7 @@ vi.mock('../assets/scripts/ui/Ui', () => ({
   Palette: new Proxy({}, { get: () => '#000' }),
 }));
 vi.mock('../assets/scripts/standalone/ui/inkstyle', () => ({
-  inkSectionTitle: () => {}, inkTab: () => {}, Ink: new Proxy({}, { get: () => "#000" }),
+  inkPanel: () => ({ ...stubNode }), inkSectionTitle: () => {}, inkTab: () => {}, Ink: new Proxy({}, { get: () => "#000" }),
 }));
 vi.mock('../assets/scripts/standalone/ui/inkcomponents', () => ({ inkSkillCard: () => {} }));
 vi.mock('../assets/scripts/standalone/ui/components', () => ({

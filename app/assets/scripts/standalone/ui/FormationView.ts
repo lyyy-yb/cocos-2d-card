@@ -1,6 +1,6 @@
 import { Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { label, labelLeft, outline, rect, roundRect } from '../../ui/Ui';
+import { AptitudeColor, label, labelLeft, Radius, rect, roundRect } from '../../ui/Ui';
 import { classNameOf, confirmOverlay, heroPower, textField } from './components';
 import { assetRepo } from '../../core/AssetRepo';
 import type { HeroState, SquadPreset } from '../domain';
@@ -51,12 +51,12 @@ export class FormationView extends SgPage {
         }, 'normal', 21);
         let y = PAGE_TOP - 40;
         this.renderTabs(content, y);
-        y -= 64;
+        y -= 62;
         this.renderSummary(content, squad, y);
-        // 卡区起点要给战力行留出完整行高：卡顶部 = 起点 + 78，须低于概览行底部。
-        y -= 104;
+        // 概览条底部距前排标签留足 16px 净空，再接前排 / 后排各三张大卡。
+        y -= 146;
         this.renderSlotGrid(content, squad, y);
-        y -= 287;
+        y -= 312;
         y = this.renderSelected(content, squad, y);
         // 让页内滚动容器量取真实高度，短屏和引导条都不能裁掉候选。
         const manageY = this.renderCandidates(content, squad, y);
@@ -101,32 +101,31 @@ export class FormationView extends SgPage {
             if ((hero.injured ?? 0) > 0) wounded += 1;
         }
         const max = this.params.config.balance.maxFormation;
-        rect(parent, 120, 2, Ink.goldDim, -286, y);
-        rect(parent, 120, 2, Ink.goldDim, 286, y);
-        label(parent, `战力 ${power} · 上阵 ${members.length}/${max} · 伤兵 ${wounded}`,
-            24, Ink.gold, 0, y);
+        const bar = roundRect(parent, 690, 46, Radius.chip, Ink.panel, 0, y, 'squad-summary-bar');
+        label(bar, `总战力 ${power}  ·  上阵 ${members.length}/${max}  ·  伤兵 ${wounded}`,
+            22, Ink.gold, 0, 0);
     }
 
     // ---------------------------------------------------------------- 前后排大卡
 
     /**
-     * 前排 3 + 后排 3 的人物卡（真原稿主体）：左侧竖标签，每卡头像 + 姓名 + 兵种，
-     * 选中金框、伤兵红标与血条、空位加号。
+     * 前排 3 + 后排 3 的人物卡：排次标签放在每排左上角，释放左右边距并放大立绘展示区。
      */
     private renderSlotGrid(parent: Node, squad: SquadPreset, topY: number): void {
         const frontCount = Math.min(3, Math.ceil(squad.slots.length / 2));
-        const cardW = 202;
-        // 卡高 164：放得下 78×98 的完整立绘，又给底部的筛选页签与候选行留出空间。
-        // 引导条出现时底部只剩这么点纵向预算，卡再高就压到管理行上了。
-        const cardH = 164;
-        const rowStep = 180;
-        const rowX = [-215, 0, 215];
-        const rows: Array<{ title: string; from: number; to: number; y: number }> = [
-            { title: '前排', from: 0, to: frontCount, y: topY },
-            { title: '后排', from: frontCount, to: squad.slots.length, y: topY - rowStep },
+        const cardW = 216;
+        const cardH = 166;
+        const rowStep = 204;
+        const rowX = [-228, 0, 228];
+        const rows: Array<{ title: string; sub: string; from: number; to: number; y: number }> = [
+            { title: '前排', sub: '承伤 · 贴身接战', from: 0, to: frontCount, y: topY },
+            { title: '后排', sub: '输出 · 辅助治疗', from: frontCount, to: squad.slots.length, y: topY - rowStep },
         ];
         for (const row of rows) {
-            label(parent, row.title, 20, Ink.gold, -338, row.y + 40);
+            const tagY = row.y + cardH / 2 + 16;
+            const pill = roundRect(parent, 72, 26, Radius.chip, Ink.panel, -300, tagY, `row-tag:${row.title}`);
+            label(pill, row.title, 18, Ink.gold, 0, 0);
+            labelLeft(parent, row.sub, 260, 17, Ink.dim, -254, tagY);
             for (let col = 0; col < 3; col += 1) {
                 const index = row.from + col;
                 if (index >= row.to) break;
@@ -135,7 +134,7 @@ export class FormationView extends SgPage {
         }
     }
 
-    /** 单张站位卡：空位画虚线加号，有队员画头像/姓名/兵种/伤标。 */
+    /** 单张站位卡：空位用内凹色块，有队员画资质色顶条、圆角肖像块、姓名与职业。 */
     private renderSlotCard(parent: Node, squad: SquadPreset, index: number, x: number, y: number, w: number, h: number): void {
         const state = this.params.session.state;
         const uid = squad.slots[index] ?? null;
@@ -143,13 +142,15 @@ export class FormationView extends SgPage {
         const picked = !!uid && this.pickedUid === uid;
         const full = squad.slots.filter((s) => !!s).length >= this.params.config.balance.maxFormation;
 
+        if (picked) {
+            roundRect(parent, w + 8, h + 8, Radius.card + 2, Ink.gold, x, y, 'slot-picked');
+        }
         const card = inkPanel(parent, w, h, x, y, 'slot-card:' + index);
-        if (picked) outline(parent, w + 6, h + 6, Ink.gold, 4, x, y, 'slot-picked');
 
         if (!uid || !hero) {
-            outline(parent, w - 16, h - 16, Ink.goldDim, 2, x, y, 'slot-empty');
-            label(card, '＋', 52, Ink.goldDim, 0, 20);
-            label(card, '空位', 20, Ink.dim, 0, -42);
+            roundRect(card, w - 20, h - 20, Radius.avatar, Ink.deep, 0, 0, 'slot-empty');
+            label(card, '＋', 52, Ink.goldDim, 0, 18);
+            label(card, '空位 · 点此筛选', 18, Ink.dim, 0, -40);
             card.on(Node.EventType.TOUCH_END, () => {
                 this.candidatePage = 0;
                 this.filterSlot = index < 3 ? 'front' : 'back';
@@ -162,15 +163,19 @@ export class FormationView extends SgPage {
 
         // 走到这里 uid / hero 已非空，member 供满队换人事件使用。
         const member = { uid, hero };
-        this.mountFigure(card, hero.heroId, 78, 98, 0, 28);
-        label(card, this.heroName(hero.heroId), 22, Ink.paper, 0, -42);
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-        label(card, classNameOf(row?.classId ?? ''), 18, Ink.goldDim, 0, -64);
+        const aptColor = AptitudeColor[(row?.aptitudeTier ?? 1) - 1] ?? Ink.goldDim;
+        roundRect(card, w - 28, 5, 2.5, aptColor, 0, h / 2 - 2.5, 'slot-ribbon');
+        const frame = roundRect(card, 100, 96, Radius.avatar, Ink.deep, 0, 24, 'slot-art-frame');
+        // 立绘挂在 frame 内部（attachSprite 会插到 index 0），压在 frame 色块上不被遮挡。
+        this.mountFigure(frame, hero.heroId, 92, 92, 0, 0);
+        label(card, this.heroName(hero.heroId), 22, Ink.paper, 0, -42);
+        label(card, classNameOf(row?.classId ?? ''), 18, Ink.gold, 0, -66);
 
         const injured = hero.injured ?? 0;
         if (injured > 0) {
-            const badge = roundRect(card, 36, 30, 6, new Color(143, 49, 38, 255), w / 2 - 26, h / 2 - 22, 'wound-badge');
-            label(badge, '伤', 19, Ink.paper, 0, 0);
+            const badge = roundRect(card, 36, 30, 6, new Color(201, 74, 61, 255), w / 2 - 26, h / 2 - 22, 'wound-badge');
+            label(badge, '伤', 19, new Color(255, 255, 255, 255), 0, 0);
             rect(card, 96, 8, Ink.deep, 0, -28, 'wound-bar');
             rect(card, Math.max(16, 96 - Math.min(80, injured * 16)), 8, new Color(192, 57, 43, 255),
                 -48 + Math.max(16, 96 - Math.min(80, injured * 16)) / 2, -28, 'wound-fill');
@@ -342,19 +347,23 @@ export class FormationView extends SgPage {
         inkButton(parent, '带治疗排布', 156, 48, 249, y, () => arrange(true));
     }
 
-    /** 底部唯一主按钮：设为出征编队 / 当前出征编队。 */
+    /** 底部状态 / 主按钮：已生效方案展示碧玉状态条，非当前方案显示「确认编队」主按钮。 */
     private renderActions(parent: Node, squad: SquadPreset, y: number): void {
         const state = this.params.session.state;
         const isActive = squad.id === state.activeSquadId;
-        inkButton(parent, isActive ? '当前出征编队' : '确认编队', 640, 56, 0, y, () => {
-            if (isActive) return;
+        if (isActive) {
+            const bar = roundRect(parent, 640, 52, Radius.button, Ink.panel, 0, y, 'active-squad-bar');
+            label(bar, '✓ 当前出征编队（已生效）', 22, Ink.jade, 0, 0);
+            return;
+        }
+        inkButton(parent, '确认编队', 640, 56, 0, y, () => {
             const r = this.params.session.applySquad(squad.id);
             this.failToast(r, '切换编队');
             if (r.ok && squad.id !== state.squads[0].id) {
                 this.params.session.ackGuide('secondSquad');
             }
             this.render();
-        }, isActive ? 'normal' : 'primary', 24);
+        }, 'primary', 24);
     }
 
     /** 重命名独占编辑态：输入框 + 保存/取消，避免与其它可点区叠在一起。 */

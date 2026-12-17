@@ -1,13 +1,14 @@
 import { portraitLight } from './portraitLight';
-import { BlockInputEvents, Color, Node, SpriteFrame } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Node, SpriteFrame } from 'cc';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
 import { button, clear, label, make, outline, Palette, rect } from '../../ui/Ui';
 import type { DomainConfig } from '../domain';
+import { campName, classNameOf } from './components';
 import { pageInsets, pageSize } from './kit';
 import { galleryLayout } from './layout';
 
-/** 只读画卷。不触发发现、招募或任何存档操作。 */
+/** 只读画卷。不触发发现、招募或任何存档操作。支持左右滑动翻页。 */
 export function showPortraitGallery(root: Node, config: DomainConfig, startId?: string, reduceMotion = false): void {
     if (root.getChildByName('gallery-mask')) return;
     const byArt = new Map(config.heroes.map(hero => [String(hero.artId), hero]));
@@ -18,11 +19,22 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
     if (!heroes.length) return;
     const { w, h } = pageSize(root);
     const { width, height, center, controls } = galleryLayout(w, h, pageInsets());
-    const mask = rect(root, w, h, new Color(6, 10, 16, 249), 0, 0, 'gallery-mask');
+    const mask = rect(root, w, Math.max(h, 2400), new Color(18, 28, 30, 248), 0, 0, 'gallery-mask');
     mask.addComponent(BlockInputEvents);
     const stage = make('portrait-stage', mask, width, height, 0, center);
-    const name = label(mask, '', 28, Palette.gold, 0, center + height / 2 + 34);
+    const name = label(mask, '', 28, new Color(244, 212, 136, 255), 0, center + height / 2 + 44);
+    const subtitle = label(mask, '', 19, new Color(192, 214, 210, 255), 0, center + height / 2 + 14);
     let index = Math.max(0, heroes.findIndex(hero => hero.id === startId));
+    let swipeStartX = 0;
+    if (Node.EventType && typeof stage.on === 'function') {
+        stage.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+            swipeStartX = e.getUILocation().x;
+        });
+        stage.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            const dx = e.getUILocation().x - swipeStartX;
+            if (Math.abs(dx) >= 48) draw(dx < 0 ? 1 : -1);
+        });
+    }
     // 当前画面上是哪一幅：迟到的远程高清只要还是这幅就补挂上去
     let shownHeroId = '';
     // 已经挂在画面上的帧：迟到的远程高清到了，要能把包内方图换掉
@@ -34,8 +46,8 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
         attachedFrame = null;
         clear(stage);
         name.string = `${hero.name}    ${index + 1} / ${heroes.length}`;
-        outline(stage, width, height, Palette.goldDim, 2);
-        const loading = label(stage, '展卷中…', 22, Palette.dim);
+        subtitle.string = `${campName(hero.camp || '群')} · ${classNameOf(hero.classId)}　（左右滑动翻阅）`;
+        const loading = label(stage, '展卷中…', 22, new Color(192, 214, 210, 255));
         const attach = (frame: SpriteFrame | null): void => {
             // 认「画面上是不是这一幅」，不认「第几次翻页」：服务器慢时图会迟到，
             // 只认翻页次数会让这一幅永远停在展卷中。

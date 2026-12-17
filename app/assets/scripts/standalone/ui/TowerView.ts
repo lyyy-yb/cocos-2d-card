@@ -1,7 +1,8 @@
 import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, clear, outline, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { wrapText } from './layout';
+import { cardLines, wrapText } from './layout';
+import { inkPanel } from './inkstyle';
 import { trialFor } from '../domain/tower';
 import { formationHealth } from '../domain/session';
 
@@ -57,10 +58,10 @@ export class TowerView extends SgPage {
             : [];
         const bodyLines = sentences
             .filter((s) => s !== setSentence)
-            .flatMap((s) => wrapText(s, 24));
+            .flatMap((s) => cardLines(s, 600, 19));
 
-        // 遮罩：盖住整屏（含标题栏）并吞掉底下的触控。
-        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'tower-guide-mask');
+        // 遮罩：按真机全屏尺寸盖住整屏（含标题栏与底部安全区）并吞掉底下的触控。
+        const mask = rect(this.root, 750, Math.max(screenH, 2400), new Color(4, 6, 10, 210), 0, 0, 'tower-guide-mask');
         mask.addComponent(BlockInputEvents);
         mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
@@ -70,8 +71,8 @@ export class TowerView extends SgPage {
 
         const bodyH = bodyLines.length * 30;
         const setH = setRows.length * 34;
-        const sheetH = 150 + bodyH + 46 + setH + 84;
-        const sheet = rect(mask, 690, sheetH, Palette.panel, 0, 0, 'tower-guide');
+        const sheetH = 156 + bodyH + 46 + setH + 88;
+        const sheet = inkPanel(mask, 690, sheetH, 0, 0, 'tower-guide');
         const top = sheetH / 2;
         label(sheet, '试炼塔玩法说明', 30, Palette.gold, 0, top - 34);
         labelLeft(sheet, '开放条件', 600, 20, Palette.gold, -300, top - 72);
@@ -109,7 +110,7 @@ export class TowerView extends SgPage {
         this.hideGuide();
         const screenH = this.pageLayout?.height ?? 1334;
         // 补齐整屏半透遮罩与 BlockInputEvents，避免点弹层外部穿透到底下棋盘或按钮。
-        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'tower-prep-mask');
+        const mask = rect(this.root, 750, Math.max(screenH, 2400), new Color(4, 6, 10, 210), 0, 0, 'tower-prep-mask');
         mask.addComponent(BlockInputEvents);
         mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
@@ -183,15 +184,17 @@ export class TowerView extends SgPage {
             () => this.showGuide(), Palette.panelLight, 18);
         this.skinNode(guide, 'btn-normal');
         const resumeFloor = view.lastFailedFloor ?? view.resumeFloor;
-        const resume = finished ? '重挑战终层'
+        const resume = !view.unlocked ? '前往涿郡解锁 ›'
+            : finished ? '重挑战终层'
             : view.lastFailedFloor !== null ? `从第 ${view.lastFailedFloor} 层继续` : `从第 ${view.resumeFloor} 层继续`;
         const start = button(parent, resume, 220, 56, -210, PAGE_TOP - 140, () => {
             if (!view.unlocked) {
-                this.showGuide();
+                this.params.nav.back();
+                this.params.nav.openExpedition();
                 return;
             }
             this.showPrep(finished ? view.maxFloor : resumeFloor, !finished && view.lastFailedFloor !== null);
-        }, Palette.accent, 23);
+        }, Palette.accent, 22);
         this.skinNode(start, 'btn-primary');
         // 扫荡必须指向已首通的最高层（maxCleared），不能传尚未通关的 resumeFloor。
         const canSweep = view.unlocked && view.maxCleared >= 1;

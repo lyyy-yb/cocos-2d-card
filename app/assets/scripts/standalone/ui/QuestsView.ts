@@ -29,37 +29,46 @@ export class QuestsView extends SgPage {
     }
 
     private renderQuests(parent: Node, y0: number): void {
-        const { session } = this.params;
+        const { session, nav } = this.params;
         const state = session.state;
         const mainDone = !!state.maps['map-01']?.firstCleared;
         const goals = [
-            { id: 'quest-recruit', name: '招募一名武将', done: Object.keys(state.heroes).length > 4 },
-            { id: 'quest-forge', name: '打造一件装备', done: Object.keys(state.items).length > 0 },
-            { id: 'quest-boss', name: '击败张角', done: mainDone },
-            { id: 'quest-tower', name: '挑战试炼塔第 1 层', done: state.tower.maxCleared > 0 },
+            { id: 'quest-recruit', name: '招募一名武将', done: Object.keys(state.heroes).length > 4, go: () => nav.openTavern() },
+            { id: 'quest-forge', name: '打造一件装备', done: Object.keys(state.items).length > 0, go: () => nav.openWorkshop() },
+            { id: 'quest-boss', name: '击败张角', done: mainDone, go: () => nav.openExpedition() },
+            { id: 'quest-tower', name: '挑战试炼塔第 1 层', done: state.tower.maxCleared > 0, go: () => nav.openTower() },
         ];
         labelLeft(parent, `当前主目标：${goals.find((g) => !g.done)?.name ?? '全部完成，继续探索与养成'}`, 640, 24, Palette.gold, -320, y0);
-        let y = y0 - 56;
+        let y = y0 - 74;
         for (const goal of goals) {
             const card = rect(parent, 690, 92, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             const completed = state.quests.completed.includes(goal.id);
             const claimed = state.quests.claimed.includes(goal.id);
-            labelLeft(parent, `${goal.name}`, 500, 22, completed ? Palette.heal : Palette.text, -320, y + 22);
-            labelLeft(parent, '奖励　银两 100 · 精铁 10', 500, 19, Palette.dim, -320, y - 10);
-            if (claimed || (!completed && !goal.done)) {
-                labelLeft(parent, claimed ? '已领取' : '进行中', 100, 19, Palette.dim, 225, y);
-                y -= 102;
+            labelLeft(parent, `${goal.name}`, 480, 22, (completed || goal.done) ? Palette.heal : Palette.text, -320, y + 20);
+            labelLeft(parent, '奖励　银两 100 · 精铁 10', 480, 19, Palette.dim, -320, y - 14);
+            if (claimed) {
+                labelLeft(parent, '已领取', 100, 19, Palette.dim, 225, y);
+                y -= 104;
                 continue;
             }
-            const btn = button(parent, completed ? '领奖' : '完成', 120, 48, 270, y,
-                () => {
-                    const r = !completed ? session.completeQuest(goal.id) : session.claimQuest(goal.id);
-                    this.notice = r.ok ? '任务状态已更新' : `操作失败：${r.message}`;
-                    this.render();
-                }, completed && !claimed ? Palette.accent : Palette.panelLight, 19);
-            this.skinNode(btn, 'btn-normal');
-            y -= 102;
+            if (!completed && !goal.done) {
+                const goBtn = button(parent, '前往', 120, 48, 270, y, () => goal.go(), Palette.panelLight, 19);
+                this.skinNode(goBtn, 'btn-normal');
+                y -= 104;
+                continue;
+            }
+            const btn = button(parent, '领奖', 120, 48, 270, y, () => {
+                if (!completed) {
+                    const c = session.completeQuest(goal.id);
+                    if (!c.ok) { this.notice = `操作失败：${c.message}`; this.render(); return; }
+                }
+                const r = session.claimQuest(goal.id);
+                this.notice = r.ok ? `已领取「${goal.name}」奖励` : `操作失败：${r.message}`;
+                this.render();
+            }, Palette.accent, 19);
+            this.skinNode(btn, 'btn-primary');
+            y -= 104;
         }
     }
 
@@ -67,9 +76,10 @@ export class QuestsView extends SgPage {
         let y = y0;
         let x = -268;
         for (const cat of CATEGORIES) {
+            const active = this.category === cat;
             const btn = button(parent, ({ hero: '武将', skill: '技能', equipment: '装备', enemy: '敌军', map: '舆图' })[cat], 124, 44, x, y, () => { this.category = cat; this.render(); },
-                this.category === cat ? Palette.accent : Palette.panelLight, 19);
-            this.skinNode(btn, 'btn-normal');
+                active ? Palette.accent : Palette.panelLight, 19);
+            this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
             x += 134;
         }
         y -= 64;
@@ -96,9 +106,30 @@ export class QuestsView extends SgPage {
         } else {
             for (const row of config.skills) entries.push({ id: row.id, name: row.name, source: '武将技能 / 职业分支' });
         }
+        const ownedHeroIds = new Set(Object.values(session.state.heroes).map((h) => h.heroId));
+        const ownedEquipIds = new Set([
+            ...session.state.knownBlueprintIds,
+            ...Object.values(session.state.items).map((it) => it.blueprintId),
+        ]);
+        const ownedSkillIds = new Set<string>();
+        for (const hero of Object.values(session.state.heroes)) {
+            const row = config.heroes.find((h) => h.id === hero.heroId);
+            if (row?.basicSkillId) ownedSkillIds.add(row.basicSkillId);
+            if (row?.manualSkillId) ownedSkillIds.add(row.manualSkillId);
+        }
+        const isDiscovered = (entryId: string): boolean => {
+            const key = `${this.category}:${entryId}`;
+            if (session.state.collection.discovered.includes(key)) return true;
+            if (this.category === 'hero') return ownedHeroIds.has(entryId);
+            if (this.category === 'equipment') return ownedEquipIds.has(entryId);
+            if (this.category === 'skill') return ownedSkillIds.has(entryId);
+            return false;
+        };
+        const foundCount = entries.filter((e) => isDiscovered(e.id)).length;
+        labelLeft(parent, `已收录 ${foundCount} / ${entries.length}`, 640, 21, Palette.gold, -320, y);
+        y -= 48;
         for (const entry of entries) {
-            const key = `${this.category}:${entry.id}`;
-            const found = session.state.collection.discovered.includes(key);
+            const found = isDiscovered(entry.id);
             const card = rect(parent, 690, 62, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             labelLeft(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`, 640, 20, found ? Palette.heal : Palette.dim, -320, y);

@@ -25,31 +25,41 @@ export class TacticsView extends SgPage {
         if (!this.selected) this.selected = formed[0] ?? null;
 
         labelLeft(content, `当前编队「${squad.name}」：三套方案战术独立保存，下次出征生效`, 690, FontSize.S,
-            Palette.dim, -345, PAGE_TOP - 70);
-        let x = -260;
-        for (const uid of formed) {
+            Palette.dim, -345, PAGE_TOP - 50);
+        // 支持最多 6 人编队：每行最多 3 人，避免第 5、6 人越出 750 设计宽。
+        const cols = 3;
+        const tabW = 216;
+        const tabGapX = 18;
+        const tabGapY = 62;
+        formed.forEach((uid, idx) => {
             const hero = state.heroes[uid];
             const name = config.heroes.find((h) => h.id === hero.heroId)?.name ?? uid;
-            const tab = button(content, name, 150, 52, x, PAGE_TOP - 140, () => {
+            const col = idx % cols;
+            const rowIdx = Math.floor(idx / cols);
+            const tx = (col - 1) * (tabW + tabGapX);
+            const ty = PAGE_TOP - 114 - rowIdx * tabGapY;
+            const tab = button(content, name, tabW, 50, tx, ty, () => {
                 this.selected = uid;
                 this.notice = '';
                 this.render();
             }, uid === this.selected ? Palette.accent : Palette.panelLight, FontSize.H3);
             this.skinNode(tab, uid === this.selected ? 'btn-primary' : 'btn-normal');
-            x += 170;
-        }
+        });
+
+        const heroRows = Math.max(1, Math.ceil(formed.length / cols));
+        const headerY = PAGE_TOP - 114 - heroRows * tabGapY - 18;
 
         if (!this.selected) {
-            label(content, '当前编队还没有上阵武将，先去编队页。', FontSize.H3, Palette.text, 0, PAGE_TOP - 210);
+            label(content, '当前编队还没有上阵武将，先去编队页。', FontSize.H3, Palette.text, 0, headerY);
             return;
         }
         const hero = state.heroes[this.selected];
         const row = config.heroes.find((h) => h.id === hero.heroId)!;
         const rules = squad.tactics[this.selected] ?? hero.tactics ?? {};
-        label(content, `${row.name} · ${squad.name} 的方案规则`, FontSize.H1, Palette.gold, -280, PAGE_TOP - 220);
-        if (this.notice) label(content, this.notice, FontSize.S, Palette.hpEnemy, -280, PAGE_TOP - 258);
+        labelLeft(content, `${row.name} · ${squad.name} 的方案规则`, 640, FontSize.H2, Palette.gold, -320, headerY);
+        if (this.notice) labelLeft(content, this.notice, 640, FontSize.S, Palette.hpEnemy, -320, headerY - 36);
 
-        let y = PAGE_TOP - 300;
+        let y = headerY - 120;
         const skills = [
             { id: row.basicSkillId as string | null, name: this.skillName(row.basicSkillId, '普攻'), basic: true, heal: false },
             { id: row.manualSkillId as string | null, name: this.skillName(row.manualSkillId, '手动技'), basic: false, heal: this.isHeal(row.manualSkillId) },
@@ -59,13 +69,13 @@ export class TacticsView extends SgPage {
         ].filter((skill) => !!skill.id);
         for (const skill of skills) {
             const rule = rules[skill.id!] ?? {};
-            const h = skill.heal ? 236 : 176;
-            const card = make(`tactic:${skill.id}`, content, 640, h, 0, y);
-            rect(card, 640, h, Palette.panel);
+            const h = skill.heal ? 240 : 186;
+            const card = make(`tactic:${skill.id}`, content, 660, h, 0, y);
+            rect(card, 660, h, Palette.panel);
             this.skinNode(card, 'panel-main');
-            label(card, skill.name, FontSize.H3, Palette.gold, -280, skill.heal ? 90 : 60);
+            labelLeft(card, skill.name, 420, FontSize.H3, Palette.gold, -308, skill.heal ? 92 : 64);
             const activeMode = rule.mode ? (rule.mode === 'always' ? '始终' : '关闭') : '默认';
-            label(card, `模式：${activeMode}`, FontSize.S, Palette.dim, -280, skill.heal ? 58 : 28);
+            labelLeft(card, `模式：${activeMode}`, 180, FontSize.S, Palette.dim, 130, skill.heal ? 92 : 64);
 
             const always = rule.mode === 'always';
             const off = rule.mode === 'off';
@@ -75,8 +85,8 @@ export class TacticsView extends SgPage {
                 ['默认', !always && !off, { ...rule, mode: undefined }],
             ];
             modes.forEach(([text, active, next], i) => {
-                const btn = button(card, text, 130, 44, -165 + i * 150,
-                    skill.heal ? 14 : -16, () => this.setRule(skill.id!, next),
+                const btn = button(card, text, 176, 44, -206 + i * 206,
+                    skill.heal ? 36 : 12, () => this.setRule(skill.id!, next),
                     active ? Palette.accent : Palette.panelLight, FontSize.H3);
                 this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
             });
@@ -85,39 +95,35 @@ export class TacticsView extends SgPage {
                 const targets: Array<[string, string]> = [
                     ['lowestHp', '打血最低'], ['currentTarget', '集火打断'], ['backEnemy', '打后排'],
                 ];
-                let tx = -270;
-                for (const [value, text] of targets) {
+                targets.forEach(([value, text], i) => {
                     const active = rule.target === value;
-                    const btn = button(card, text, 170, 48, tx, -50, () => {
+                    const btn = button(card, text, 196, 46, -210 + i * 210, -44, () => {
                         this.setRule(skill.id!, { ...rule, target: active ? undefined : value as SkillTactic['target'] });
                     }, active ? Palette.accent : Palette.panelLight, FontSize.S);
                     this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
-                    tx += 180;
-                }
-                label(card, '打断 Boss 蓄力请选「集火打断」；打后排适合切输出。', FontSize.S, Palette.dim, -280, -82);
+                });
+                labelLeft(card, '打断 Boss 蓄力请选「集火打断」；打后排适合切输出。', 616, FontSize.S, Palette.dim, -308, -78);
             } else if (skill.heal) {
                 const thresholds: Array<[number, string]> = [[0, '不按阈值'], [500, '半血'], [800, '八成'], [1000, '随时']];
-                let tx = -270;
-                for (const [value, text] of thresholds) {
+                thresholds.forEach(([value, text], i) => {
                     const active = rule.healThresholdPermille === value;
-                    const btn = button(card, text, 145, 48, tx, -36, () => {
+                    const btn = button(card, text, 146, 46, -234 + i * 156, -28, () => {
                         this.setRule(skill.id!, {
                             ...rule,
                             healThresholdPermille: value === 0 ? undefined : value,
                         });
                     }, active ? Palette.accent : Palette.panelLight, FontSize.S);
                     this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
-                    tx += 155;
-                }
+                });
                 const healOnly = rule.healOnly === true;
-                const only = button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 48, -130, -92, () => {
+                const only = button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 46, -186, -86, () => {
                     this.setRule(skill.id!, { ...rule, healOnly: healOnly ? undefined : true });
                 }, healOnly ? Palette.heal : Palette.panelLight, FontSize.S);
                 this.skinNode(only, healOnly ? 'btn-primary' : 'btn-normal');
             } else {
-                label(card, '「始终」= 满足能量与冷却时自动释放；「关闭」= 永不使用。', FontSize.S, Palette.dim, -280, -56);
+                labelLeft(card, '「始终」= 满足能量与冷却时自动释放；「关闭」= 永不使用。', 616, FontSize.S, Palette.dim, -308, -48);
             }
-            y -= h + 16;
+            y -= h + 20;
         }
 
         labelLeft(content, '这里只写编队方案；战斗中的临时修改在战斗页暂停面板里选「仅本场」。',

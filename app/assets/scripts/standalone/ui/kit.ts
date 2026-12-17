@@ -1,13 +1,11 @@
 import { EventTouch, Label, Node, UITransform, sys, view } from 'cc';
 import { UIBase } from '../../ui/framework/UIBase';
 import { button, iconGlyph, label, make, Palette, rect, roundRect, Radius } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { Color } from 'cc';
 import { ScrollArea } from './scroll';
 import { capsuleSafeRightInset, computePageLayout, TITLE_H } from './layout';
 import type { PageLayout } from './layout';
-
-/** 内容底：亮色素材（雪地、黄昏城）上的文字没有底就几乎读不清，压一层 75% 暗色。 */
-const CONTENT_SHADE = new Color(10, 12, 16, 210);
 
 /**
  * 功能页公共骨架：整层页的底、标题栏（左上返回 + 居中标题）与内容容器。
@@ -162,11 +160,11 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void, f
     // 关键：根节点已铺满可视区（Boot 按 visibleSize 建 Root），布局按真实高度算。
     const layout = computePageLayout(size.h, pageInsets());
 
-    // 底 + 背景图挂点。full 层由 UIManager 托管一张不透明底，但页面自己这张是换肤用的
-    const background = rect(view.root, w, layout.height, Palette.bg, 0, 0, 'page-bg');
-    // 内容底：背景素材只留标题栏以上可见，正文一律压在这层上（否则雪地/黄昏底上白字读不清）
-    const contentShade = rect(view.root, w, layout.regionHeight, CONTENT_SHADE,
-        0, layout.regionTop - layout.regionHeight / 2, 'page-shade');
+    // 底 + 背景图挂点。铺满含安全区的整屏高度，长屏底部不露灰黑截断条。
+    const fullH = Math.max(layout.height, 2400);
+    const background = rect(view.root, w, fullH, Palette.bg, 0, 0, 'page-bg');
+    // 全屏统一暖墨半透压暗，消除标题栏下缘生硬的横切线。
+    const contentShade = rect(view.root, w, fullH, ThemeColors.scrimBg, 0, 0, 'page-shade');
     // 滚动视窗：矩形遮罩裁掉溢出部分，内容整体上下平移（基线 §3.5.3）。
     // 视窗节点不能挂自己的色块——遮罩会清空该节点上的 Graphics。
     const bodyHeight = layout.regionHeight - fixedTop;

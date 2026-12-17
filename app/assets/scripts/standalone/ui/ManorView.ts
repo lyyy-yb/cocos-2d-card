@@ -1,9 +1,9 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, chip, labelLeft, Palette, rect, roundRect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { resourceName } from './components';
-import { wrapText } from './layout';
+import { cardLines } from './layout';
 
 /**
  * 资源结算清单：中文名 + 数量。
@@ -36,13 +36,19 @@ export class ManorView extends SgPage {
                 this.render();
             },
         });
-        y -= 126;
-        const summary = rect(content, 690, 92, Palette.panelLight, 0, y);
+        y -= 120;
+        const summary = rect(content, 690, 96, Palette.panelLight, 0, y);
         this.skinNode(summary, 'panel-main');
-        labelLeft(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 420, 30,
-            Palette.gold, -300, y + 22);
-        labelLeft(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 560, 20,
-            Palette.dim, -300, y - 22);
+        const idle = Math.max(0, view.maxWorkers - view.totalWorkers);
+        labelLeft(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 390, 28,
+            Palette.gold, -316, y + 22);
+        if (idle > 0) {
+            chip(content, `空闲 ${idle} 人可分配`, 228, y + 22, {
+                color: Palette.panel, textColor: Palette.heal, size: 18, width: 176,
+            });
+        }
+        labelLeft(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 620, 19,
+            Palette.dim, -316, y - 22);
         y -= 126;
 
         if (this.notice) {
@@ -51,22 +57,31 @@ export class ManorView extends SgPage {
         }
 
         for (const line of view.lines) {
-            const card = rect(content, 690, 104, Palette.panel, 0, y);
+            const card = rect(content, 690, 114, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
-            // 产线名左对齐并给固定宽度：原来居中标签，长名字从左侧被切掉。
-            labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHourQuarters / 4}/小时`, 460, 22,
-                line.guarantee ? Palette.heal : Palette.text, -320, y + 26);
+            const ratio = line.capacity > 0 ? Math.min(1, line.stock / line.capacity) : 0;
+            const full = ratio >= 0.99;
+            labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHourQuarters / 4}/小时`, 420, 22,
+                line.guarantee ? Palette.heal : Palette.text, -320, y + 32);
             labelLeft(content, `库存 ${line.stock}/${line.capacity}${line.hoursToCap !== null ? ` · 满仓约 ${line.hoursToCap} 小时` : ' · 已满仓或停产'}`,
-                460, 19, Palette.dim, -320, y);
+                420, 18, full ? Palette.gold : Palette.dim, -320, y + 2);
+            // 库存进度条：淡青底槽 + 竹翠进度（满仓转暖金提醒领取）。
+            const trackW = 410;
+            roundRect(content, trackW, 10, 5, Palette.ink, -320 + trackW / 2, y - 28, `stock-track:${line.key}`);
+            if (ratio > 0) {
+                const fillW = Math.max(12, Math.round(trackW * ratio));
+                roundRect(content, fillW, 10, 5, full ? Palette.gold : Palette.heal,
+                    -320 + fillW / 2, y - 28, `stock-fill:${line.key}`);
+            }
             if (!line.guarantee) {
-                const minus = button(content, '−', 60, 48, 160, y - 32, () => {
+                const minus = button(content, '−', 88, 48, 174, y, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = Math.max(0, (next[line.key] ?? 0) - 1);
                     const r = session.assignManorWorkers(next);
                     this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
                 }, Palette.panelLight, 24);
-                const plus = button(content, '+', 60, 48, 250, y - 32, () => {
+                const plus = button(content, '+', 88, 48, 276, y, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = (next[line.key] ?? 0) + 1;
                     const r = session.assignManorWorkers(next);
@@ -76,17 +91,20 @@ export class ManorView extends SgPage {
                 this.skinNode(minus, 'btn-normal');
                 this.skinNode(plus, 'btn-normal');
             } else {
-                label(content, '固定保障', 20, Palette.heal, 210, y - 30);
+                chip(content, '固定保障', 225, y, {
+                    color: Palette.ink, textColor: Palette.heal, size: 19, width: 120,
+                });
             }
-            y -= 116;
+            y -= 126;
         }
 
-        // 升级预览很长（产量 + 容量清单）：折两行，别被 SHRINK 压到 6 号字。
-        wrapText(view.upgradePreview, 31).slice(0, 2).forEach((line, i) => {
-            labelLeft(content, line, 620, 19, Palette.dim, -320, y - i * 26);
+        // 升级预览完整展示，不再 slice(0, 2) 截断尾部资源。
+        const previewLines = cardLines(view.upgradePreview, 656, 19);
+        previewLines.forEach((line, i) => {
+            labelLeft(content, line, 656, 19, Palette.dim, -328, y - i * 26);
         });
-        y -= 74;
-        const collect = button(content, '领取城池产出', 300, 52, -160, y, () => {
+        y -= Math.max(2, previewLines.length) * 26 + 34;
+        const collect = button(content, '领取城池产出', 360, 54, 0, y, () => {
             const r = session.collectProduction();
             this.notice = r.ok ? `结算 ${r.value.elapsedSeconds} 秒，获得 ${gainText(r.value.gained)}` : `领取失败：${r.message}`;
             this.render();

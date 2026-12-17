@@ -1,5 +1,6 @@
 import { BlockInputEvents, Color, EventTouch, Node, UITransform } from 'cc';
-import { label, make, Palette, rect } from '../Ui';
+import { label, make, Palette, Radius, rect, roundRect } from '../Ui';
+import { ThemeColors } from './Theme';
 import { UIBase } from './UIBase';
 
 /**
@@ -117,7 +118,7 @@ class UIManagerImpl {
 
         const layerNode = this.layers.get(def.layer)!;
         const viewRoot = make(`ui:${route}`, layerNode);
-        const t = viewRoot.addComponent(UITransform);
+        const t = viewRoot.getComponent(UITransform) ?? viewRoot.addComponent(UITransform);
         const lt = layerNode.getComponent(UITransform)!;
         t.setContentSize(lt.contentSize.width, lt.contentSize.height);
 
@@ -220,10 +221,9 @@ class UIManagerImpl {
             console.warn('[UI] toast 需要先 init：', msg);
             return;
         }
-        // 放到安全区内偏上（y=+180），不再写死 y=-420 压住底部说明 / 引导条。
-        const n = rect(layer, 500, 84, new Color(25, 28, 34, 235), 0, 180, `toast:${msg}`);
+        const n = roundRect(layer, 520, 76, Radius.button, ThemeColors.toastBg, 0, 180, `toast:${msg}`);
         n.addComponent(BlockInputEvents);
-        label(n, msg, 24, Palette.gold);
+        label(n, msg, 24, ThemeColors.white);
         setTimeout(() => {
             if (n.isValid) {
                 n.destroy();
@@ -234,10 +234,11 @@ class UIManagerImpl {
     private showMask(route: string, layerNode: Node, belowSibling: number): void {
         const mask = make(`mask:${route}`, layerNode);
         mask.setSiblingIndex(belowSibling);
-        const t = mask.addComponent(UITransform);
+        const t = mask.getComponent(UITransform) ?? mask.addComponent(UITransform);
         const lt = layerNode.getComponent(UITransform)!;
-        t.setContentSize(lt.contentSize.width, lt.contentSize.height);
-        rect(mask, lt.contentSize.width, lt.contentSize.height, new Color(0, 0, 0, 150));
+        const maskH = Math.max(lt.contentSize.height, 2400);
+        t.setContentSize(lt.contentSize.width, maskH);
+        rect(mask, lt.contentSize.width, maskH, ThemeColors.modalMask);
         mask.addComponent(BlockInputEvents);
         mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;

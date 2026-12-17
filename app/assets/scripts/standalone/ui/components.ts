@@ -3,6 +3,7 @@ import {
     accentBar, AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
     make, outline, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
+import { isDarkTheme } from '../../ui/framework/Theme';
 import { heroPower } from '../domain';
 import { TICK_RATE } from '../domain/battle/constants';
 export { heroPower };
@@ -77,6 +78,8 @@ export interface SkillCardModel {
     cooldownTicks: number;
     /** 是否属于分支技（转职后才有）。 */
     branch?: boolean;
+    /** 机制标签（如：可打断蓄力 / 治疗 / 护盾 / 群体），帮助玩家一眼识别核心战术价值。 */
+    tags?: string[];
 }
 
 export function effectDurationText(text: string): string {
@@ -137,16 +140,17 @@ export function equipmentQualityName(quality: number): string {
         ({ 0: '唯一奇物', 1: '白', 2: '蓝', 3: '紫', 4: '橙', 5: '红', 6: '彩' } as Record<number, string>)[quality] ?? '白');
 }
 
-/** 装备品质颜色：颜色只是辅助，名字始终写在卡面上。 */
+/** 装备品质颜色（明暗双主题自适应高对比）：颜色只是辅助，名字始终写在卡面上。 */
 export function equipmentQualityColor(quality: number): Color {
+    const dark = isDarkTheme();
     return ({
-        0: Palette.gold,
-        1: Palette.text,
-        2: Palette.azure,
-        3: Palette.purple,
-        4: Palette.crit,
-        5: new Color(255, 129, 105, 255),
-        6: new Color(255, 205, 110, 255),
+        0: dark ? new Color(238, 188, 92, 255) : new Color(164, 108, 28, 255),
+        1: dark ? new Color(172, 192, 190, 255) : new Color(76, 94, 92, 255),
+        2: dark ? new Color(92, 176, 255, 255) : new Color(36, 110, 184, 255),
+        3: dark ? new Color(188, 128, 255, 255) : new Color(128, 66, 186, 255),
+        4: dark ? new Color(246, 166, 78, 255) : new Color(196, 102, 24, 255),
+        5: dark ? new Color(242, 106, 98, 255) : new Color(200, 56, 48, 255),
+        6: dark ? new Color(248, 196, 86, 255) : new Color(184, 114, 16, 255),
     } as Record<number, Color>)[quality] ?? Palette.text;
 }
 
@@ -212,7 +216,7 @@ export function heroCard(
     const y = opts.y;
     const row = rect(parent, w, 104, Palette.panel, x, y, `hero:${model.uid}`);
     opts.skin?.(row, 'panel-main');
-    outline(parent, w + 4, 108, aptitudeColor(model.aptitudeTier), 4, x, y, `tier:${model.aptitudeTier}`);
+    accentBar(row, w, 104, aptitudeColor(model.aptitudeTier));
     labelLeft(parent, model.name, w - 60, 32, Palette.gold, x - w / 2 + 16, y + 28);
     const state: string[] = [];
     if (model.injured > 0) {
@@ -268,9 +272,8 @@ export function equipmentCard(
     const y = opts.y;
     const row = rect(parent, w, 116, Palette.panel, x, y, `equip:${model.itemUid}`);
     opts.skin?.(row, 'panel-main');
-    outline(parent, w + 4, 120, equipmentQualityColor(model.quality), 3, x, y, `quality:${model.quality}`);
+    accentBar(row, w, 116, equipmentQualityColor(model.quality));
     const iconBox = roundRect(parent, 82, 82, Radius.avatar, Palette.ink, x - w / 2 + 54, y, `equip-icon:${model.itemUid}`);
-    outline(iconBox, 82, 82, equipmentQualityColor(model.quality), 2);
     opts.skin?.(iconBox, equipmentIconName(model.slot, model.name));
     const textX = x - w / 2 + 108;
     const title = `${model.name}${model.enhanceLevel > 0 ? ` +${model.enhanceLevel}` : ''}`;
@@ -495,8 +498,7 @@ const RESOURCE_ICONS: Record<string, string> = {
 };
 
 /**
- * 资源条：图标 + 名称（XS）+ 数值（右对齐、H3、描金），项间暗金分隔线。
- * 替代原来「银两 1200」五项等宽平铺的日志式排版。
+ * 资源条：5 块无边线独立圆角色块（上行图标 + 名称，下行醒目数值），用留白与色阶代替竖细线。
  */
 export function resourceBar(
     parent: Node, session: GameSession, opts: { x?: number; y: number; width?: number } = { y: 0 },
@@ -508,16 +510,15 @@ export function resourceBar(
     const entries: Array<[keyof GameState['resources'], string]> = [
         ['silver', '银两'], ['food', '食物'], ['wood', '木材'], ['iron', '精铁'], ['blueprint', '蓝图'],
     ];
-    const cellW = w / entries.length;
-    const bar = panel(parent, w, 56, x, y, 'resource-bar');
+    const gap = 8;
+    const cellW = (w - gap * (entries.length - 1)) / entries.length;
+    const bar = make('resource-bar', parent, w, 62, x, y);
     entries.forEach(([key, name], index) => {
-        const cx = -w / 2 + cellW * (index + 0.5);
-        iconGlyph(bar, RESOURCE_ICONS[key] ?? 'silver', cx - cellW / 2 + 22, 4, 26, Palette.goldDim);
-        labelLeft(bar, name, 46, 17, Palette.dim, cx - cellW / 2 + 40, 12);
-        labelRight(bar, String(resources[key]), cellW - 52, 22, Palette.gold, cx + cellW / 2 - 8, -8);
-        if (index > 0) {
-            divider(bar, 1, cx - cellW / 2, 0);
-        }
+        const cx = -w / 2 + cellW / 2 + index * (cellW + gap);
+        const tile = roundRect(bar, cellW, 62, Radius.button, Palette.panel, cx, 0, `res-cell:${key}`);
+        iconGlyph(tile, RESOURCE_ICONS[key] ?? 'silver', -22, 13, 18, Palette.gold);
+        labelLeft(tile, name, 54, 17, Palette.dim, -8, 13);
+        label(tile, String(resources[key]), 22, Palette.gold, 0, -13);
     });
 }
 

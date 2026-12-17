@@ -1,35 +1,33 @@
 import { Color, EventTouch, Graphics, Label, Layers, Node, UITransform, Vec3 } from 'cc';
+import { registerPaletteSync, setColor, ThemeColors } from './framework/Theme';
 
 /**
- * 视觉色板（2026-12-03 真机 UI 优化）：求存期的夜色城池——整体压暗压灰，
- * 暖光（灯火 / 描金 / 印章红）作为少数亮点，与 doc/assets/ART-STYLE.md §1.1 一致。
- *
- * 所有节点都挂在 UI_2D 层：代码 new 出来的节点默认在 DEFAULT 层，
- * UI 相机看不见，表现为"界面一片空白但不报错"。所以一律经由 {@link make} 创建。
+ * 明暗自适应 · 无边线色块视觉色板（v3）：
+ * 浅色「月白青瓷」与深色「墨青夜瓷」随微信主题自动切换，全部以圆角色块分层，告别锯齿细边线。
  */
 export const Palette = {
-    ink: new Color(14, 16, 20, 255),
-    silk: new Color(25, 28, 34, 255),
-    silkLight: new Color(34, 38, 47, 255),
-    gold: new Color(214, 178, 106, 255),
-    goldDim: new Color(140, 116, 66, 255),
-    vermilion: new Color(143, 49, 38, 255),
-    text: new Color(232, 226, 212, 255),
-    dim: new Color(154, 160, 168, 255),
-    faint: new Color(107, 112, 120, 255),
-    jade: new Color(111, 191, 115, 255),
-    azure: new Color(92, 155, 224, 255),
-    purple: new Color(168, 116, 208, 255),
-    crit: new Color(238, 140, 88, 255),
-    // 语义别名：兼容 20+ 页面里的旧键名，逐页迁移后再摘除
-    bg: new Color(14, 16, 20, 255),
-    panel: new Color(25, 28, 34, 255),
-    panelLight: new Color(34, 38, 47, 255),
-    accent: new Color(143, 49, 38, 255),
-    hp: new Color(111, 191, 115, 255),
-    hpEnemy: new Color(192, 57, 43, 255),
-    heal: new Color(111, 191, 115, 255),
-    dead: new Color(70, 70, 76, 255),
+    ink: new Color(221, 233, 229, 255),
+    silk: new Color(255, 255, 255, 255),
+    silkLight: new Color(231, 240, 237, 255),
+    gold: new Color(164, 108, 28, 255),
+    goldDim: new Color(154, 182, 176, 255),
+    vermilion: new Color(201, 74, 61, 255),
+    text: new Color(28, 42, 44, 255),
+    dim: new Color(84, 106, 105, 255),
+    faint: new Color(128, 148, 146, 255),
+    jade: new Color(36, 128, 114, 255),
+    azure: new Color(40, 112, 186, 255),
+    purple: new Color(126, 66, 184, 255),
+    crit: new Color(196, 106, 28, 255),
+    // 语义别名
+    bg: new Color(227, 236, 233, 255),
+    panel: new Color(255, 255, 255, 255),
+    panelLight: new Color(231, 240, 237, 255),
+    accent: new Color(201, 74, 61, 255),
+    hp: new Color(38, 146, 98, 255),
+    hpEnemy: new Color(204, 62, 54, 255),
+    heal: new Color(34, 134, 92, 255),
+    dead: new Color(154, 166, 164, 255),
 };
 
 /** 字号阶（设计分辨率 750 宽）；行高 = 字号 + 8，与现有 labelLeft 一致。 */
@@ -52,12 +50,43 @@ export const CampColor: Record<string, Color> = {
  * 卡片用边框区分资质，文字介绍移到详情页，手机窄屏一眼可辨且不挤占文本宽度。
  */
 export const AptitudeColor: Color[] = [
-    new Color(150, 156, 168, 255),
-    new Color(96, 196, 112, 255),
-    new Color(78, 148, 226, 255),
-    new Color(168, 104, 220, 255),
-    new Color(238, 190, 88, 255),
+    new Color(98, 116, 114, 255),
+    new Color(36, 138, 94, 255),
+    new Color(40, 112, 186, 255),
+    new Color(128, 66, 186, 255),
+    new Color(186, 122, 22, 255),
 ];
+
+registerPaletteSync((resolved) => {
+    const dark = resolved === 'dark';
+    setColor(Palette.ink, dark ? 20 : 221, dark ? 31 : 233, dark ? 35 : 229, 255);
+    setColor(Palette.silk, dark ? 27 : 255, dark ? 41 : 255, dark ? 46 : 255, 255);
+    setColor(Palette.silkLight, dark ? 38 : 231, dark ? 57 : 240, dark ? 63 : 237, 255);
+    setColor(Palette.gold, dark ? 229 : 164, dark ? 184 : 108, dark ? 105 : 28, 255);
+    setColor(Palette.goldDim, dark ? 78 : 154, dark ? 108 : 182, dark ? 110 : 176, 255);
+    setColor(Palette.vermilion, dark ? 217 : 201, dark ? 85 : 74, dark ? 72 : 61, 255);
+    setColor(Palette.text, dark ? 235 : 28, dark ? 243 : 42, dark ? 241 : 44, 255);
+    setColor(Palette.dim, dark ? 154 : 84, dark ? 179 : 106, dark ? 176 : 105, 255);
+    setColor(Palette.faint, dark ? 107 : 128, dark ? 132 : 148, dark ? 130 : 146, 255);
+    setColor(Palette.jade, dark ? 92 : 36, dark ? 196 : 128, dark ? 184 : 114, 255);
+    setColor(Palette.azure, dark ? 96 : 40, dark ? 176 : 112, dark ? 255 : 186, 255);
+    setColor(Palette.purple, dark ? 186 : 126, dark ? 128 : 66, dark ? 255 : 184, 255);
+    setColor(Palette.crit, dark ? 242 : 196, dark ? 168 : 106, dark ? 76 : 28, 255);
+    setColor(Palette.bg, dark ? 15 : 227, dark ? 24 : 236, dark ? 27 : 233, 255);
+    setColor(Palette.panel, dark ? 27 : 255, dark ? 41 : 255, dark ? 46 : 255, 255);
+    setColor(Palette.panelLight, dark ? 38 : 231, dark ? 57 : 240, dark ? 63 : 237, 255);
+    setColor(Palette.accent, dark ? 217 : 201, dark ? 85 : 74, dark ? 72 : 61, 255);
+    setColor(Palette.hp, dark ? 69 : 38, dark ? 196 : 146, dark ? 141 : 98, 255);
+    setColor(Palette.hpEnemy, dark ? 236 : 204, dark ? 101 : 62, dark ? 92 : 54, 255);
+    setColor(Palette.heal, dark ? 69 : 34, dark ? 196 : 134, dark ? 141 : 92, 255);
+    setColor(Palette.dead, dark ? 108 : 154, dark ? 124 : 166, dark ? 124 : 164, 255);
+
+    setColor(AptitudeColor[0], dark ? 158 : 96, dark ? 178 : 114, dark ? 176 : 112, 255);
+    setColor(AptitudeColor[1], dark ? 76 : 36, dark ? 199 : 138, dark ? 146 : 94, 255);
+    setColor(AptitudeColor[2], dark ? 90 : 40, dark ? 174 : 112, dark ? 255 : 186, 255);
+    setColor(AptitudeColor[3], dark ? 184 : 128, dark ? 124 : 66, dark ? 255 : 186, 255);
+    setColor(AptitudeColor[4], dark ? 240 : 186, dark ? 185 : 122, dark ? 84 : 22, 255);
+});
 
 export function make(name: string, parent?: Node, w = 0, h = 0, x = 0, y = 0): Node {
     const n = new Node(name);
@@ -71,10 +100,21 @@ export function make(name: string, parent?: Node, w = 0, h = 0, x = 0, y = 0): N
     return n;
 }
 
-/** 纯色矩形。返回节点；改色用 {@link fillRect}。 */
+/** 纯色矩形；卡片尺寸色块自动升级为无边线圆角轻投影卡片，靠色阶区分层次。 */
 export function rect(parent: Node, w: number, h: number, color: Color, x = 0, y = 0, name = 'rect'): Node {
     const n = make(name, parent, w, h, x, y);
-    n.addComponent(Graphics);
+    const g = n.addComponent(Graphics);
+    const isCard = (color === Palette.panel || color === Palette.panelLight || color === Palette.silk || color === Palette.silkLight)
+        && w >= 180 && w <= 724 && h >= 44;
+    if (isCard) {
+        g.fillColor = ThemeColors.cardShadow;
+        g.roundRect(-w / 2, -h / 2 - 2, w, h, Radius.card);
+        g.fill();
+        g.fillColor = color;
+        g.roundRect(-w / 2, -h / 2, w, h, Radius.card);
+        g.fill();
+        return n;
+    }
     fillRect(n, color);
     return n;
 }
@@ -91,14 +131,16 @@ export function roundRect(
     return n;
 }
 
-/** 圆角面板：底色 + 暗金 1px 内描边，替代裸 rect 的冷灰方块。 */
+/** 无边线圆角面板：纯净卡片色块 + 轻投影，不画细边线。 */
 export function panel(parent: Node, w: number, h: number, x = 0, y = 0, name = 'panel'): Node {
-    const n = roundRect(parent, w, h, Radius.card, Palette.silk, x, y, name);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = Palette.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.card - 1);
-    g.stroke();
+    const n = make(name, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.fillColor = ThemeColors.cardShadow;
+    g.roundRect(-w / 2, -h / 2 - 2, w, h, Radius.card);
+    g.fill();
+    g.fillColor = Palette.silk;
+    g.roundRect(-w / 2, -h / 2, w, h, Radius.card);
+    g.fill();
     return n;
 }
 
@@ -347,17 +389,22 @@ export function finishScrollTouch(id: number | null): void {
     scrollGesture.moved = false;
 }
 
-/** 色块按钮。点击用 TOUCH_END，避免拖动列表时误触发 TOUCH_START。 */
+/** 无边线色块按钮：朱印/碧玉实心按钮配纯白字，次级按钮用青瓷色块配明暗自适应文字，彻底去除锯齿描边。 */
 export function button(parent: Node, text: string, w: number, h: number, x: number, y: number,
                        onClick: () => void, color = Palette.panelLight, fontSize = 28): Node {
-    const n = roundRect(parent, w, h, Radius.button, color, x, y, `btn:${text}`);
-    const g = n.getComponent(Graphics)!;
-    g.lineWidth = 2;
-    g.strokeColor = Palette.goldDim;
-    g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Radius.button - 1);
-    g.stroke();
-    const textColor = color === Palette.vermilion || color === Palette.accent
-        ? Palette.text : Palette.gold;
+    const isSolid = color === Palette.vermilion || color === Palette.accent
+        || color === Palette.heal || color === Palette.jade || color === Palette.hp;
+    const isCardButton = color === Palette.panel || color === Palette.silk;
+    const fill = isSolid || isCardButton ? color : ThemeColors.btnNormalBg;
+    const n = make(`btn:${text}`, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.fillColor = ThemeColors.cardShadow;
+    g.roundRect(-w / 2, -h / 2 - 2, w, h, isCardButton ? Radius.card : Radius.button);
+    g.fill();
+    g.fillColor = fill;
+    g.roundRect(-w / 2, -h / 2, w, h, isCardButton ? Radius.card : Radius.button);
+    g.fill();
+    const textColor = isSolid ? ThemeColors.white : ThemeColors.btnNormalText;
     label(n, text, fontSize, textColor);
     // 固定页签在滚动视窗外，复用手指编号时不能继承上次拖动的点击抑制。
     n.on(Node.EventType.TOUCH_START, (e: EventTouch) => {

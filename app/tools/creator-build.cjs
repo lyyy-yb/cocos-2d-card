@@ -117,6 +117,19 @@ if (result.status !== 0 && result.status !== 36) {
 }
 console.log(`[build] 构建完成 exit=${result.status}，用时 ${Math.round((Date.now() - started) / 1000)}s，产物在 app/build/${platform}`);
 
+// 微信小游戏开启 darkmode: true，让 wx.getAppBaseInfo().theme 与 wx.onThemeChange 随微信明暗主题实时切换。
+if (platform === 'wechatgame') {
+    const gameJsonPath = path.join(buildDir, 'wechatgame', 'game.json');
+    if (fs.existsSync(gameJsonPath)) {
+        const gameJson = JSON.parse(fs.readFileSync(gameJsonPath, 'utf8'));
+        if (gameJson.darkmode !== true) {
+            gameJson.darkmode = true;
+            fs.writeFileSync(gameJsonPath, JSON.stringify(gameJson, null, 4) + '\n', 'utf8');
+            console.log('[build] 已写入 wechatgame/game.json darkmode: true');
+        }
+    }
+}
+
 // 构建后核对产物完整性：Creator 退出码 36 只说明构建流程走完，不说明包能启动。
 const verify = spawnSync(process.execPath,
     [path.join(__dirname, '..', '..', 'tools', 'asset-pipeline', 'check-sgcity-build.cjs'), path.join(buildDir, platform)],

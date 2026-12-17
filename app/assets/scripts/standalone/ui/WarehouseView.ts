@@ -33,7 +33,7 @@ export class WarehouseView extends SgPage {
                 this.render();
             },
         });
-        const y0 = PAGE_TOP - 166;
+        const y0 = PAGE_TOP - 178;
         if (this.tab === 'resource') this.renderResources(content, y0);
         else if (this.tab === 'equipment') this.renderEquipment(content, y0);
         else if (this.tab === 'blueprint') this.renderBlueprints(content, y0);
@@ -42,8 +42,8 @@ export class WarehouseView extends SgPage {
 
     private renderResources(parent: Node, y0: number): void {
         let y = y0;
-        labelLeft(parent, '城池库存容量（与探索携带负重是两套概念）', 600, 23, Palette.dim, -320, y);
-        y -= 50;
+        labelLeft(parent, '城池库存容量（与探索携带负重是两套概念）', 640, 21, Palette.dim, -320, y);
+        y -= 76;
         for (const row of this.params.session.getWarehouseView()) {
             const card = rect(parent, 690, 104, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
@@ -60,7 +60,13 @@ export class WarehouseView extends SgPage {
         const items = Object.values(session.state.items);
         let y = y0;
         if (items.length === 0) {
-            emptyState(parent, '仓库里还没有装备，去工坊用银两和精铁打造一件。', { y });
+            emptyState(parent, '仓库里还没有装备，去工坊用银两和精铁打造一件。', {
+                y: y - 56,
+                action: '前往工坊打造',
+                onAction: () => this.params.nav.openWorkshop(),
+                actionSkin: 'btn-primary',
+                skin: (n, name) => this.skinNode(n, name),
+            });
             return;
         }
         for (const item of items) {
@@ -91,7 +97,7 @@ export class WarehouseView extends SgPage {
     }
 
     private renderBlueprints(parent: Node, y0: number): void {
-        let y = y0;
+        let y = y0 - 32;
         for (const id of this.params.session.state.knownBlueprintIds) {
             const row = this.params.config.equipment.find((e) => e.id === id);
             if (!row) continue;
@@ -103,7 +109,6 @@ export class WarehouseView extends SgPage {
             const card = rect(parent, 690, 82, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             const iconBox = roundRect(parent, 62, 62, Radius.avatar, Palette.ink, -298, y, `wh-bp:${id}`);
-            outline(iconBox, 62, 62, equipmentQualityColor(row.quality), 2);
             this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
             labelLeft(parent, `${row.name} · ${status}`, 520, 22,
                 unlocked ? Palette.heal : Palette.dim, -254, y + 16);
@@ -122,7 +127,7 @@ export class WarehouseView extends SgPage {
     private renderItems(parent: Node, y0: number): void {
         const s = this.params.session.state;
         const lines = [
-            '回城卷轴：探索时可从底部行动条使用，带已入仓奖励回城',
+            '回城卷轴：探索时可从右上角行动条「回卷」使用，保留携带与已入仓物资回城',
             `草药：${s.resources.herb} · 重伤恢复专用，不占工人`,
             `图纸残页：${s.resources.blueprint} · 解锁装备蓝图`,
             '奇物：固定来源唯一获得，仓库与图鉴均可查看来源。',

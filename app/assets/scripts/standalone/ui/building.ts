@@ -3,7 +3,7 @@ import { button, labelLeft, Palette, rect } from '../../ui/Ui';
 import { Ink, inkButton, inkPanel } from './inkstyle';
 import type { DomainConfig } from '../domain';
 import { equipmentQualityName, resourceName, SkinFn } from './components';
-import { wrapText } from './layout';
+import { cardLines } from './layout';
 
 /** 建筑升级行的统一视图模型。 */
 export interface BuildingUpgradeModel {
@@ -49,10 +49,10 @@ export function buildingUpgradeModel(
         .map(([k, v]) => `${resourceName(k)} ${v}`);
     const effects: string[] = [];
     if (production.length > 0) {
-        effects.push(production.join(' '));
+        effects.push(`下级产量：${production.join(' ')}`);
     }
     if (capacity.length > 0) {
-        effects.push(`容量 ${capacity.join(' ')}`);
+        effects.push(`下级容量 +${capacity.join(' +')}`);
     }
     if (buildingId === 'workshop') {
         effects.push(`可打造至${equipmentQualityName(next.forgeQuality)}装`);
@@ -92,10 +92,10 @@ export function buildingUpgradeRow(
         opts.skin?.(row, 'panel-main');
     }
     labelLeft(parent, `${model.name} Lv ${model.level}`, 170, 24, ink ? Ink.gold : Palette.gold, -w / 2 + 16, opts.y + 22);
-    // 效果摘要可能很长（产量 + 容量清单）：折两行画，别靠 SHRINK 压到 15 号字。
-    const effectLines = wrapText(model.hasNext ? model.effect : '已满级', 32);
+    // 按词块/标点安全折行，避免把数字（+11/时）或中文词（图纸残页）硬劈成两行。
+    const effectLines = cardLines(model.hasNext ? model.effect : '已满级', w - 180, 19);
     effectLines.slice(0, 2).forEach((line, i) => {
-        labelLeft(parent, line, w - 60, 19, model.hasNext ? (ink ? Ink.dim : Palette.dim) : (ink ? Ink.jade : Palette.heal),
+        labelLeft(parent, line, w - 170, 19, model.hasNext ? (ink ? Ink.dim : Palette.dim) : (ink ? Ink.jade : Palette.heal),
             -w / 2 + 16, opts.y - 8 - i * 26);
     });
     if (!model.hasNext) {
