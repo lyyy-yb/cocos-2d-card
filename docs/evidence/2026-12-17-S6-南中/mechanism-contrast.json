@@ -1,0 +1,600 @@
+{
+  "generatedAt": "2026-12-17T05:36:56.609Z",
+  "seed": 777,
+  "environment": "真实配置表 + 真实领域会话 + 真实战斗引擎；同阵容、同种子，只改战前选择",
+  "tiger": {
+    "from": "7,2（令牌组先到 (8,4) 取令）",
+    "tokenStep": {
+      "path": [
+        "8,4"
+      ],
+      "flags": [
+        "tiger-token"
+      ]
+    },
+    "gate": {
+      "withToken": {
+        "risks": [],
+        "stopReason": null
+      },
+      "withoutToken": {
+        "risks": [
+          "缺少军令符"
+        ],
+        "stopReason": "缺少军令符，无法过正门；可绕行或先取令"
+      }
+    },
+    "bossMove": {
+      "withToken": {
+        "ok": true,
+        "path": [
+          "7,1",
+          "7,0",
+          "8,0"
+        ],
+        "stopped": true
+      },
+      "withoutToken": {
+        "ok": true,
+        "path": [
+          "8,2"
+        ],
+        "stopped": true
+      }
+    },
+    "boss": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 1985
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 1238
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 1418
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 1534
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 2104
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 2010
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0290:0",
+          "name": "华雄",
+          "skills": [
+            "skill-e0290-basic",
+            "skill-e0290-mark",
+            "skill-e0290-execute"
+          ]
+        },
+        {
+          "uid": "e0203:1",
+          "name": "铁甲先锋",
+          "skills": [
+            "skill-e0203-basic",
+            "skill-e0203-guard"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 1596,
+      "checksum": 1689529137,
+      "eventCounts": {
+        "start": 1,
+        "attack": 318,
+        "damage": 323,
+        "energy": 94,
+        "skill": 10,
+        "state": 4,
+        "downed": 6,
+        "phase": 1,
+        "end": 1
+      }
+    }
+  },
+  "chibi": {
+    "unprepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 2510
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 1558
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 1788
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 1944
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 2664
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 2535
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0390:0",
+          "name": "周瑜",
+          "skills": [
+            "skill-e0390-basic",
+            "skill-e0390-phase",
+            "skill-e0390-fire"
+          ]
+        },
+        {
+          "uid": "e0303:1",
+          "name": "火油舟师",
+          "skills": [
+            "skill-e0303-basic",
+            "skill-e0303-burn"
+          ]
+        },
+        {
+          "uid": "e0303:2",
+          "name": "火油舟师",
+          "skills": [
+            "skill-e0303-basic",
+            "skill-e0303-burn"
+          ]
+        },
+        {
+          "uid": "e0302:3",
+          "name": "赤壁弩手",
+          "skills": [
+            "skill-e0302-basic"
+          ]
+        }
+      ],
+      "outcome": "lose",
+      "ticks": 3299,
+      "checksum": 2346451157,
+      "eventCounts": {
+        "start": 1,
+        "attack": 579,
+        "damage": 613,
+        "energy": 115,
+        "skill": 16,
+        "state": 31,
+        "downed": 9,
+        "phase": 2,
+        "chargeStart": 5,
+        "chargeRelease": 4,
+        "end": 1
+      }
+    },
+    "prepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 2510
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 1558
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 1788
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 1944
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 2664
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 2535
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0390:0",
+          "name": "周瑜",
+          "skills": [
+            "skill-e0390-basic",
+            "skill-e0390-phase-cleared"
+          ]
+        },
+        {
+          "uid": "e0302:1",
+          "name": "赤壁弩手",
+          "skills": [
+            "skill-e0302-basic"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 1072,
+      "checksum": 1456496952,
+      "eventCounts": {
+        "start": 1,
+        "attack": 306,
+        "damage": 312,
+        "energy": 94,
+        "downed": 3,
+        "phase": 2,
+        "chargeStart": 1,
+        "chargeRelease": 1,
+        "end": 1
+      }
+    }
+  },
+  "nanzhong": {
+    "unprepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 7235
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 4438
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 5118
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 5634
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 7704
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 7260
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0790:0",
+          "name": "孟获",
+          "skills": [
+            "skill-e0790-basic",
+            "skill-e0790-beast",
+            "skill-e0790-phase"
+          ]
+        },
+        {
+          "uid": "e0791:1",
+          "name": "祝融",
+          "skills": [
+            "skill-e0791-basic",
+            "skill-e0791-flame"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 487,
+      "checksum": 1972704340,
+      "eventCounts": {
+        "start": 1,
+        "attack": 205,
+        "damage": 259,
+        "energy": 93,
+        "chargeStart": 2,
+        "chargeRelease": 2,
+        "state": 18,
+        "phase": 2,
+        "downed": 2,
+        "enrage": 1,
+        "skill": 1,
+        "end": 1
+      },
+      "bossAtk": [
+        {
+          "name": "孟获",
+          "atk": 259
+        },
+        {
+          "name": "祝融",
+          "atk": 252
+        }
+      ]
+    },
+    "prepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 7235
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 4438
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 5118
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 5634
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 7704
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 7260
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0790:0",
+          "name": "孟获",
+          "skills": [
+            "skill-e0790-basic",
+            "skill-e0790-beast",
+            "skill-e0790-phase"
+          ]
+        },
+        {
+          "uid": "e0791:1",
+          "name": "祝融",
+          "skills": [
+            "skill-e0791-basic",
+            "skill-e0791-flame"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 487,
+      "checksum": 1191655991,
+      "eventCounts": {
+        "start": 1,
+        "attack": 205,
+        "damage": 259,
+        "energy": 93,
+        "chargeStart": 2,
+        "chargeRelease": 2,
+        "state": 18,
+        "phase": 2,
+        "downed": 2,
+        "enrage": 1,
+        "skill": 1,
+        "end": 1
+      },
+      "bossAtk": [
+        {
+          "name": "孟获",
+          "atk": 219
+        },
+        {
+          "name": "祝融",
+          "atk": 212
+        }
+      ]
+    }
+  },
+  "luoyang": {
+    "unprepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 2825
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 1750
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 2010
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 2190
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 3000
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 2850
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0490:0",
+          "name": "董卓",
+          "skills": [
+            "skill-e0490-basic",
+            "skill-e0490-taunt",
+            "skill-e0490-phase"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 849,
+      "checksum": 3350448853,
+      "eventCounts": {
+        "start": 1,
+        "attack": 237,
+        "damage": 255,
+        "energy": 83,
+        "chargeStart": 3,
+        "chargeRelease": 3,
+        "state": 24,
+        "phase": 2,
+        "downed": 2,
+        "end": 1
+      },
+      "bossAtk": [
+        {
+          "name": "董卓",
+          "atk": 160
+        }
+      ],
+      "phaseTable": [
+        {
+          "index": 1,
+          "hpPermille": 1000,
+          "label": null
+        },
+        {
+          "index": 2,
+          "hpPermille": 600,
+          "label": "火势渐起"
+        },
+        {
+          "index": 3,
+          "hpPermille": 300,
+          "label": "烈焰焚城"
+        }
+      ]
+    },
+    "prepared": {
+      "allies": [
+        {
+          "uid": "hero:h10002",
+          "name": "张飞",
+          "hp": 2825
+        },
+        {
+          "uid": "hero:h10004",
+          "name": "诸葛亮",
+          "hp": 1750
+        },
+        {
+          "uid": "hero:h10003",
+          "name": "赵云",
+          "hp": 2010
+        },
+        {
+          "uid": "hero:H033",
+          "name": "黄月英",
+          "hp": 2190
+        },
+        {
+          "uid": "hero:h10006",
+          "name": "夏侯惇",
+          "hp": 3000
+        },
+        {
+          "uid": "hero:H039",
+          "name": "典韦",
+          "hp": 2850
+        }
+      ],
+      "enemies": [
+        {
+          "uid": "e0490:0",
+          "name": "董卓",
+          "skills": [
+            "skill-e0490-basic",
+            "skill-e0490-taunt",
+            "skill-e0490-phase"
+          ]
+        }
+      ],
+      "outcome": "win",
+      "ticks": 838,
+      "checksum": 1689232170,
+      "eventCounts": {
+        "start": 1,
+        "attack": 238,
+        "damage": 256,
+        "energy": 83,
+        "chargeStart": 3,
+        "chargeRelease": 3,
+        "state": 24,
+        "phase": 2,
+        "downed": 2,
+        "end": 1
+      },
+      "bossAtk": [
+        {
+          "name": "董卓",
+          "atk": 136
+        }
+      ],
+      "phaseTable": [
+        {
+          "index": 1,
+          "hpPermille": 1000,
+          "label": null
+        },
+        {
+          "index": 2,
+          "hpPermille": 400,
+          "label": "火势渐起"
+        },
+        {
+          "index": 3,
+          "hpPermille": 100,
+          "label": "烈焰焚城"
+        }
+      ]
+    }
+  },
+  "interpretation": {
+    "tiger": "同一起点：有令走正门、无令寻路避开正门并在途中事件/战斗停下；Boss 战装配不随路线改变，故两组共用一份战斗记录",
+    "chibi": "同阵容同种子：不准备战败、东风加清两船获胜；敌方火船从 2 艘降到 0，周瑜焚舟/预警技能被替换",
+    "nanzhong": "同阵容同种子：两泉全开时孟获/祝融攻击各降 40，战斗校验和改变（契约 battle §21 的倒下联动两局都在场）",
+    "luoyang": "同阵容同种子：两渠全通时董卓攻击 -24，阶段表 600/300 → 400/100（变阵与终段更晚到来）"
+  }
+}
