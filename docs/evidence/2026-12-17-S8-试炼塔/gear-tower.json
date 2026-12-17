@@ -1,0 +1,1760 @@
+{
+  "start": [
+    {
+      "id": "h10001",
+      "level": 41,
+      "promotion": 1,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 17
+    },
+    {
+      "id": "H008",
+      "level": 41,
+      "promotion": 0,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-se"
+      ],
+      "enhance": 11
+    },
+    {
+      "id": "H004",
+      "level": 41,
+      "promotion": 0,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-se",
+        "eq-01-lg"
+      ],
+      "enhance": 6
+    },
+    {
+      "id": "h10093",
+      "level": 41,
+      "promotion": 0,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-se",
+        "eq-01-he",
+        "eq-01-lg"
+      ],
+      "enhance": 4
+    },
+    {
+      "id": "H014",
+      "level": 41,
+      "promotion": 0,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-se",
+        "eq-01-he",
+        "eq-01-lg"
+      ],
+      "enhance": 4
+    },
+    {
+      "id": "H035",
+      "level": 41,
+      "promotion": 0,
+      "rank": 0,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-se",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg"
+      ],
+      "enhance": 2
+    }
+  ],
+  "herb": 3,
+  "battles": 2448,
+  "cleared": 1500,
+  "samples": [
+    {
+      "floor": 50,
+      "enemies": [
+        "张角",
+        "张角"
+      ],
+      "levels": [
+        43,
+        43,
+        43,
+        43,
+        43,
+        43
+      ],
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 52,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 980,
+        "ticks": 231,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 958,
+        "ticks": 254,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 100,
+      "enemies": [
+        "张角"
+      ],
+      "levels": [
+        47,
+        47,
+        47,
+        47,
+        47,
+        47
+      ],
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 66,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 994,
+        "ticks": 100,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 979,
+        "ticks": 111,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 150,
+      "enemies": [
+        "董卓",
+        "洛阳守军",
+        "洛阳弓手"
+      ],
+      "levels": [
+        51,
+        51,
+        51,
+        51,
+        51,
+        51
+      ],
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 88,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 867,
+        "ticks": 311,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 761,
+        "ticks": 341,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 200,
+      "enemies": [
+        "华雄",
+        "周瑜"
+      ],
+      "levels": [
+        55,
+        55,
+        55,
+        55,
+        55,
+        55
+      ],
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 110,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 883,
+        "ticks": 351,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 652,
+        "ticks": 381,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 250,
+      "enemies": [
+        "董卓",
+        "周瑜"
+      ],
+      "levels": [
+        61,
+        61,
+        61,
+        61,
+        61,
+        61
+      ],
+      "ranks": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 36,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 839,
+        "ticks": 298,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 741,
+        "ticks": 341,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 300,
+      "enemies": [
+        "周瑜",
+        "董卓",
+        "火油舟师"
+      ],
+      "levels": [
+        67,
+        67,
+        67,
+        67,
+        67,
+        67
+      ],
+      "ranks": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 10,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 834,
+        "ticks": 345,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 462,
+        "ticks": 376,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 350,
+      "enemies": [
+        "董卓",
+        "铁甲先锋",
+        "西凉铁骑"
+      ],
+      "levels": [
+        74,
+        74,
+        74,
+        74,
+        74,
+        74
+      ],
+      "ranks": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 32,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 763,
+        "ticks": 261,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 688,
+        "ticks": 281,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 400,
+      "enemies": [
+        "袁绍",
+        "董卓"
+      ],
+      "levels": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "ranks": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 54,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 858,
+        "ticks": 302,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 508,
+        "ticks": 341,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 450,
+      "enemies": [
+        "周瑜",
+        "粮道护卫",
+        "西凉铁骑"
+      ],
+      "levels": [
+        86,
+        86,
+        86,
+        86,
+        86,
+        86
+      ],
+      "ranks": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 76,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 765,
+        "ticks": 316,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 699,
+        "ticks": 337,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 500,
+      "enemies": [
+        "周瑜",
+        "袁绍"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 38,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 683,
+        "ticks": 307,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 604,
+        "ticks": 372,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 550,
+      "enemies": [
+        "诸葛亮",
+        "西凉铁骑",
+        "幻术师"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 0,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 771,
+        "ticks": 326,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 431,
+        "ticks": 507,
+        "downs": 2,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 600,
+      "enemies": [
+        "董卓",
+        "诸葛亮"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 22,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 675,
+        "ticks": 326,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 506,
+        "ticks": 409,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 650,
+      "enemies": [
+        "袁绍",
+        "诸葛亮"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 44,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 782,
+        "ticks": 365,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 504,
+        "ticks": 445,
+        "downs": 0,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 700,
+      "enemies": [
+        "诸葛亮",
+        "周瑜"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 6,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 901,
+        "ticks": 364,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 354,
+        "ticks": 493,
+        "downs": 2,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 750,
+      "enemies": [
+        "袁绍",
+        "幻术师",
+        "诸葛亮"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 28,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 803,
+        "ticks": 370,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 285,
+        "ticks": 745,
+        "downs": 3,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 800,
+      "enemies": [
+        "诸葛亮",
+        "袁绍",
+        "周瑜"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 50,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 841,
+        "ticks": 402,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 143,
+        "ticks": 709,
+        "downs": 3,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 850,
+      "enemies": [
+        "袁绍",
+        "蛮王护卫",
+        "粮道护卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 12,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 643,
+        "ticks": 533,
+        "downs": 2,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 72,
+        "ticks": 1111,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 900,
+      "enemies": [
+        "袁绍",
+        "祝融"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 34,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 815,
+        "ticks": 428,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 166,
+        "ticks": 799,
+        "downs": 3,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 950,
+      "enemies": [
+        "袁绍",
+        "诸葛亮",
+        "粮道护卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 56,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 649,
+        "ticks": 577,
+        "downs": 2,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 55,
+        "ticks": 741,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1000,
+      "enemies": [
+        "袁绍",
+        "司马懿"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 18,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 907,
+        "ticks": 428,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 78,
+        "ticks": 927,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1050,
+      "enemies": [
+        "诸葛亮",
+        "孟获"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 40,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 776,
+        "ticks": 437,
+        "downs": 0,
+        "interrupts": 3
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 45,
+        "ticks": 741,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1100,
+      "enemies": [
+        "诸葛亮",
+        "祝融",
+        "幻术师"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 2,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 834,
+        "ticks": 460,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 79,
+        "ticks": 834,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1150,
+      "enemies": [
+        "孟获",
+        "祝融"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 24,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 820,
+        "ticks": 430,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 46,
+        "ticks": 710,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1200,
+      "enemies": [
+        "祝融",
+        "周瑜",
+        "蛮王护卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 46,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 819,
+        "ticks": 386,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 138,
+        "ticks": 703,
+        "downs": 4,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1250,
+      "enemies": [
+        "孟获",
+        "袁绍",
+        "蛮王护卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 68,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 808,
+        "ticks": 460,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 86,
+        "ticks": 803,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1300,
+      "enemies": [
+        "孟获",
+        "祝融",
+        "蛮王护卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 90,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 793,
+        "ticks": 496,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 83,
+        "ticks": 772,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1350,
+      "enemies": [
+        "孟获",
+        "司马懿"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 112,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 920,
+        "ticks": 477,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 0,
+        "ticks": 464,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1400,
+      "enemies": [
+        "孟获",
+        "诸葛亮",
+        "幻术师"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 134,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 801,
+        "ticks": 456,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 50,
+        "ticks": 648,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1450,
+      "enemies": [
+        "司马懿",
+        "袁绍",
+        "五丈原亲卫"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 156,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 686,
+        "ticks": 793,
+        "downs": 2,
+        "interrupts": 5
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 70,
+        "ticks": 863,
+        "downs": 6,
+        "interrupts": 0
+      }
+    },
+    {
+      "floor": 1500,
+      "enemies": [
+        "司马懿",
+        "诸葛亮",
+        "祝融"
+      ],
+      "levels": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "ranks": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "promotion": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "red": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "essence": 178,
+      "herb": 67,
+      "manual": {
+        "outcome": "win",
+        "hp": 700,
+        "ticks": 826,
+        "downs": 2,
+        "interrupts": 4
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 38,
+        "ticks": 495,
+        "downs": 6,
+        "interrupts": 0
+      }
+    }
+  ]
+}
