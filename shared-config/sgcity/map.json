@@ -11,6 +11,7 @@
     "nodes": [
       {
         "id": "n01",
+        "firstClearHpPermille": 350,
         "kind": "battle",
         "enemyIds": [
           "e0101",
@@ -35,6 +36,7 @@
       },
       {
         "id": "n03",
+        "firstClearHpPermille": 250,
         "kind": "battle",
         "enemyIds": [
           "e0101",
@@ -68,6 +70,7 @@
       },
       {
         "id": "n05",
+        "firstClearHpPermille": 400,
         "kind": "elite",
         "enemyIds": [
           "e0103",
@@ -465,6 +468,7 @@
     "nodes": [
       {
         "id": "n01",
+        "firstClearHpPermille": 200,
         "kind": "battle",
         "enemyIds": [
           "e0201",
@@ -490,6 +494,7 @@
       },
       {
         "id": "n03",
+        "firstClearHpPermille": 200,
         "kind": "battle",
         "enemyIds": [
           "e0202",
@@ -523,6 +528,7 @@
       },
       {
         "id": "n05",
+        "firstClearHpPermille": 300,
         "kind": "elite",
         "enemyIds": [
           "e0203",
@@ -908,6 +914,7 @@
     "nodes": [
       {
         "id": "n01",
+        "firstClearHpPermille": 350,
         "kind": "battle",
         "enemyIds": [
           "e0301",
@@ -933,6 +940,7 @@
       },
       {
         "id": "n03",
+        "firstClearHpPermille": 250,
         "kind": "battle",
         "enemyIds": [
           "e0302",
@@ -967,6 +975,7 @@
       },
       {
         "id": "n05",
+        "firstClearHpPermille": 350,
         "kind": "elite",
         "enemyIds": [
           "e0303",
@@ -1642,6 +1651,26 @@
           "reward": {},
           "blueprintIds": [],
           "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "type": "herb",
+          "reward": {
+            "herb": 3
+          },
+          "blueprintIds": [],
+          "exp": 0
         }
       ],
       "walls": [
@@ -2198,6 +2227,26 @@
           "reward": {
             "silver": 60,
             "food": 4
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "type": "herb",
+          "reward": {
+            "herb": 3
           },
           "blueprintIds": [],
           "exp": 0
@@ -2815,6 +2864,26 @@
           "reward": {},
           "blueprintIds": [],
           "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "type": "herb",
+          "reward": {
+            "herb": 3
+          },
+          "blueprintIds": [],
+          "exp": 0
         }
       ],
       "walls": [
@@ -3375,6 +3444,26 @@
           "y": 2,
           "type": "empty",
           "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "type": "herb",
+          "reward": {
+            "herb": 3
+          },
           "blueprintIds": [],
           "exp": 0
         }
@@ -3975,6 +4064,26 @@
           "y": 2,
           "type": "empty",
           "reward": {},
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "type": "herb",
+          "reward": {
+            "herb": 2
+          },
+          "blueprintIds": [],
+          "exp": 0
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "type": "herb",
+          "reward": {
+            "herb": 3
+          },
           "blueprintIds": [],
           "exp": 0
         }

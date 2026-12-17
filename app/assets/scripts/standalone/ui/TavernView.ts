@@ -1,6 +1,6 @@
 import { showPortraitGallery } from './portraitGallery';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
-import { campName, classNameOf } from './components';
+import { aptitudeName, campName, classNameOf, textField } from './components';
 import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
 import { GUIDE_BANNER_HEIGHT } from './guide';
@@ -17,6 +17,11 @@ import { Ink, inkButton, inkFigure, inkPanel } from './inkstyle';
 export class TavernView extends SgPage {
     /** 当前展开摘要的候选 id；底部半屏，不遮挡整页导航。 */
     private previewId: string | null = null;
+    private searching = false;
+    private searchDraft = '';
+    private searchFilter = '';
+    private searchPage = 0;
+    private confirmHero = '';
     /** 招募结果提示（新武将 / 转化所得），留在本页不跳走。 */
     private lastResult: string | null = null;
     /** 当前预览弹层节点（挂在页面根节点，遮罩 100% 覆盖含标题栏）。 */
@@ -25,6 +30,8 @@ export class TavernView extends SgPage {
     protected renderContent(): void {
         const { session } = this.params;
         this.clearPreview();
+        const daily = session.refreshTavern('daily');
+        if (!daily.ok) this.failToast(daily, '跨日刷新');
         const content = this.beginInkRender('酒馆', 'bg-tavern-hall');
         // 升级入口进建筑页（§4.1.2）。
         buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'tavern'), {
@@ -41,6 +48,23 @@ export class TavernView extends SgPage {
         label(content, `精髓 ${session.state.essence}   今日已刷新 ${session.state.tavern.manualRefreshCount} 次`,
             22, Ink.gold, 0, PAGE_TOP + 16);
 
+        const level = session.state.buildings.tavern;
+        if (level >= 2) {
+            const tavern = session.state.tavern;
+            const high = level >= 4 ? ` · 绝世最多 ${30 - (tavern.highPity ?? 0)} 组` : '';
+            label(content, `一流以上最多 ${10 - (tavern.lowPity ?? 0)} 组${high}`, 20, Ink.paper, -100, PAGE_TOP - 169);
+            inkButton(content, this.searching ? '返回候选' : '寻访武将', 180, 54, 241, PAGE_TOP - 169, () => {
+                this.searching = !this.searching;
+                this.confirmHero = '';
+                this.previewId = null;
+                this.scrollToTop();
+                this.render();
+            });
+            if (this.searching) {
+                this.renderSearch(content);
+                return;
+            }
+        }
         // 上半屏留给柜台场景（灯下柜台、木梁、酒坛），候选名单压到下半屏。
         let y = PAGE_TOP - 620;
         // 引导条挂在根节点最后画并吞掉落在其上的触摸。480 宽屏视口被胶囊挤矮，
@@ -93,13 +117,18 @@ export class TavernView extends SgPage {
                 });
             }
             labelLeft(row, preview.name, 300, 28, Ink.gold, -252, 30);
+            const roles: Record<string, string> = {
+                H004: '半血以下给自己加盾', h10093: '优先追杀残血敌人', H035: '同时治疗多名队友',
+            };
+            labelLeft(row, roles[cand.heroId] ?? classNameOf(preview.classId), 258, 19, Ink.paper, -118, -8);
             // 胶囊中心 -192：宽 120 时左缘 -252，与姓名/费用两行的左边界齐平。
             // 原来中心 -216（左缘 -276）比文字栏向左探出 24，三栏看着是错位的。
             chip(row, `资质 · ${preview.aptitudeName}`, -192, -8, {
                 color: Ink.deep, textColor: AptitudeColor[preview.aptitudeTier - 1] ?? Ink.dim, size: 17, width: 120,
             });
-            const costText = cand.duplicate
-                ? `重复 · 转化精髓 +${cand.essenceGain}`
+            const bought = session.state.tavern.recruitedCandidateIds.includes(cand.candidateId);
+            const costText = bought ? '本组已领取' : cand.duplicate
+                ? `银两 ${cand.silverCost} · 转化精髓 +${cand.essenceGain}`
                 : `招募：银两 ${cand.silverCost}${cand.essenceCost ? ` + 精髓 ${cand.essenceCost}` : ''}`;
             // 宽度 460→415：右缘从 208 收到 163，与右侧按钮左缘 185 留出 22 单位间隔。
             // 绝世/封神候选费用是「银两 180 + 精髓 12」，原来会顶到按钮上。
@@ -110,7 +139,7 @@ export class TavernView extends SgPage {
                 this.previewId = cand.candidateId;
                 this.render();
             });
-            inkButton(row, cand.duplicate ? '转化' : '招募', 122, 44, 246, -26, () => {
+            if (!bought) inkButton(row, cand.duplicate ? '转化' : '招募', 122, 44, 246, -26, () => {
                 this.doRecruit(cand.candidateId);
             }, 'primary', 20);
             y -= 156;
@@ -147,6 +176,56 @@ export class TavernView extends SgPage {
             700, 20, Ink.dim, -350, y - 20);
 
         if (this.previewId) this.renderPreview(content, this.previewId);
+    }
+
+    private renderSearch(content: Node): void {
+        const {session, config} = this.params;
+        const top = PAGE_TOP - 248;
+        textField(content, {name:'tavern-filter', x:-95, y:top, width:465, height:54,
+            placeholder:'姓名、阵营、职业、资质，空格组合', value:this.searchDraft, maxLength:24,
+            onChange:value => { this.searchDraft = value; }});
+        inkButton(content, '查找', 160, 54, 230, top, () => {
+            this.searchFilter = this.searchDraft;
+            this.searchPage = 0;
+            this.confirmHero = '';
+            this.render();
+        });
+        const keywords = this.searchFilter.trim().split(/\s+/);
+        const pool = config.heroes.filter(h => {
+            if (h.acquire !== 'tavern' || h.requiredTavernLevel > session.state.buildings.tavern
+                || session.state.heroes['hero:' + h.id]) return false;
+            const text = [h.name, campName(h.camp ?? '群'), classNameOf(h.classId), aptitudeName(h.aptitudeTier ?? 1)].join(' ');
+            return keywords.every(word => text.includes(word));
+        });
+        const pages = Math.max(1, Math.ceil(pool.length / 6));
+        this.searchPage = Math.min(pages - 1, this.searchPage);
+        label(content, this.lastResult ?? '仅列可寻访的未拥有武将 · 不换组，不计保底', 20, Ink.gold, 0, top - 58);
+        pool.slice(this.searchPage * 6, this.searchPage * 6 + 6).forEach((hero,i) => {
+            const price = session.searchPrice(hero.id)!;
+            const row = inkPanel(content, 680, 92, 0, top - 136 - i * 104, 'search-' + hero.id);
+            const detail = [hero.name,campName(hero.camp ?? '群'),classNameOf(hero.classId),aptitudeName(hero.aptitudeTier ?? 1)];
+            labelLeft(row, detail.join(' · '), 450, 23, Ink.paper, -316, 18);
+            labelLeft(row, `共需银两 ${price.silver} · 精髓 ${price.essence}`, 450, 20, Ink.gold, -316, -18);
+            inkButton(row, this.confirmHero === hero.id ? '确认寻访' : '寻访', 154, 52, 244, 0, () => {
+                if (this.confirmHero === hero.id) {
+                    const result = session.searchHero(hero.id);
+                    if (!result.ok) this.failToast(result, '寻访');
+                    else this.lastResult = `${hero.name}已加入，可在编队中上阵`;
+                    this.confirmHero = '';
+                } else this.confirmHero = hero.id;
+                this.render();
+            },'primary',21);
+        });
+        const y = top - 748;
+        label(content, pool.length ? `${this.searchPage+1} / ${pages} 页` : '没有匹配的武将', 21, Ink.paper, 0, y);
+        for (const step of [-1,1]) {
+            if (this.searchPage + step < 0 || this.searchPage + step >= pages) continue;
+            inkButton(content, step === 1 ? '下一页' : '上一页', 160, 52, 226 * step, y, () => {
+                this.searchPage += step;
+                this.confirmHero = '';
+                this.render();
+            });
+        }
     }
 
     /** 关掉弹层：render 前先摘掉上一次的整屏节点（挂在根节点，不在 content 里）。 */
@@ -246,7 +325,7 @@ export class TavernView extends SgPage {
             y -= 46;
         }
         if (p.owned) {
-            labelLeft(sheet, `已有该武将；招募只转化精髓 +${p.essenceGain}，不改原武将培养。`,
+            labelLeft(sheet, `花费银两 ${p.silverCost}，转化精髓 +${p.essenceGain}，保留原有培养。`,
                 620, 20, Ink.gold, -310, y);
             y -= 46;
         } else {
@@ -259,6 +338,7 @@ export class TavernView extends SgPage {
             this.previewId = null;
             this.render();
         }, 'normal', 22);
+        if (!this.params.session.state.tavern.recruitedCandidateIds.includes(candidateId))
         inkButton(sheet, p.owned ? '转化' : '招募', 220, 50, 120, -sheetH / 2 + 44, () => {
             this.doRecruit(candidateId);
         }, 'primary', 22);

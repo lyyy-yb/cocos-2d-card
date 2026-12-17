@@ -134,7 +134,7 @@
     "forgeCost": {
       "silver": 120,
       "iron": 14,
-      "blueprint": 1
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 40,
@@ -170,7 +170,7 @@
   },
   {
     "id": "eq-02-ar",
-    "name": "玄铁札甲",
+    "name": "厚衬玄铁札甲",
     "slot": "armor",
     "quality": 2,
     "stats": {
@@ -183,7 +183,7 @@
     "forgeCost": {
       "silver": 240,
       "iron": 42,
-      "blueprint": 1
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 70,
@@ -208,7 +208,7 @@
     "forgeCost": {
       "silver": 260,
       "iron": 36,
-      "blueprint": 1
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 75,
@@ -233,7 +233,7 @@
     "forgeCost": {
       "silver": 240,
       "iron": 42,
-      "blueprint": 1
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 70,
@@ -245,7 +245,7 @@
   },
   {
     "id": "eq-03-ar",
-    "name": "赤壁明光铠",
+    "name": "厚衬明光铠",
     "slot": "armor",
     "quality": 3,
     "stats": {
@@ -258,7 +258,7 @@
     "forgeCost": {
       "silver": 480,
       "iron": 80,
-      "blueprint": 2
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 130,
@@ -283,7 +283,7 @@
     "forgeCost": {
       "silver": 520,
       "iron": 72,
-      "blueprint": 2
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 140,
@@ -308,7 +308,7 @@
     "forgeCost": {
       "silver": 480,
       "iron": 80,
-      "blueprint": 2
+      "blueprint": 0
     },
     "enhanceBaseCost": {
       "silver": 130,
@@ -329,7 +329,7 @@
       "def": 134,
       "spd": 3
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-04",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -355,7 +355,7 @@
       "def": 45,
       "spd": 38
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-04",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -381,7 +381,7 @@
       "def": 96,
       "spd": 6
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-04",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -407,7 +407,7 @@
       "def": 77,
       "spd": 13
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-04",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -433,7 +433,7 @@
       "def": 92,
       "spd": 2
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -459,7 +459,7 @@
       "def": 31,
       "spd": 26
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -485,7 +485,7 @@
       "def": 66,
       "spd": 4
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -511,7 +511,7 @@
       "def": 53,
       "spd": 9
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -537,7 +537,7 @@
       "def": 92,
       "spd": 2
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -563,7 +563,7 @@
       "def": 31,
       "spd": 26
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -589,7 +589,7 @@
       "def": 66,
       "spd": 4
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -615,7 +615,7 @@
       "def": 53,
       "spd": 9
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -641,7 +641,7 @@
       "def": 134,
       "spd": 3
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-05",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -667,7 +667,7 @@
       "def": 45,
       "spd": 38
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-05",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -693,7 +693,7 @@
       "def": 96,
       "spd": 6
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-05",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -719,7 +719,7 @@
       "def": 77,
       "spd": 13
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-05",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -745,7 +745,7 @@
       "def": 63,
       "spd": 2
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -771,7 +771,7 @@
       "def": 21,
       "spd": 18
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -797,7 +797,7 @@
       "def": 45,
       "spd": 3
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -823,7 +823,7 @@
       "def": 36,
       "spd": 6
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -849,7 +849,7 @@
       "def": 63,
       "spd": 2
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -875,7 +875,7 @@
       "def": 21,
       "spd": 18
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -901,7 +901,7 @@
       "def": 45,
       "spd": 3
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -927,7 +927,7 @@
       "def": 36,
       "spd": 6
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -953,7 +953,7 @@
       "def": 63,
       "spd": 2
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -979,7 +979,7 @@
       "def": 21,
       "spd": 18
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -1005,7 +1005,7 @@
       "def": 45,
       "spd": 3
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -1031,7 +1031,7 @@
       "def": 36,
       "spd": 6
     },
-    "sourceMapId": "map-01",
+    "sourceMapId": "map-02",
     "forgeCost": {
       "silver": 150,
       "iron": 27,
@@ -1161,7 +1161,7 @@
       "def": 92,
       "spd": 2
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -1187,7 +1187,7 @@
       "def": 31,
       "spd": 26
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -1213,7 +1213,7 @@
       "def": 66,
       "spd": 4
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -1239,7 +1239,7 @@
       "def": 53,
       "spd": 9
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-03",
     "forgeCost": {
       "silver": 220,
       "iron": 40,
@@ -1265,7 +1265,7 @@
       "def": 134,
       "spd": 3
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-06",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -1291,7 +1291,7 @@
       "def": 45,
       "spd": 38
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-06",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -1317,7 +1317,7 @@
       "def": 96,
       "spd": 6
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-06",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -1343,7 +1343,7 @@
       "def": 77,
       "spd": 13
     },
-    "sourceMapId": "map-02",
+    "sourceMapId": "map-06",
     "forgeCost": {
       "silver": 320,
       "iron": 58,
@@ -1360,7 +1360,7 @@
   },
   {
     "id": "m8-yiyong-armor",
-    "name": "皮甲",
+    "name": "义勇皮甲",
     "slot": "armor",
     "quality": 1,
     "stats": {

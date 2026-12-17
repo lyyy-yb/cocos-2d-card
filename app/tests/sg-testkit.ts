@@ -151,6 +151,11 @@ export interface GridStepResult {
     kind: 'battle' | 'event' | 'move' | 'camp' | 'retreat' | 'blocked';
     /** 战斗的结算键；只在 kind==='battle' 时有 */
     settlementKey?: string;
+    mapId?: string;
+    encounter?: string;
+    equippedInBattle?: number;
+    battleInit?: BattleInit;
+    prepared?: string[];
     /** 事件的 id；只在 kind==='event' 时有 */
     eventId?: string;
     /** 战斗结果；只在 kind==='battle' 时有 */
@@ -160,7 +165,7 @@ export interface GridStepResult {
 /**
  * 走一步网格。返回这一步的结果；调用方据此决定打、结算还是继续走。
  */
-export function stepGrid(session: GameSession, policy: ManualPolicy): GridStepResult {
+export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFrontier = false, springs = false): GridStepResult {
     const state = session.state;
     const expedition = state.expedition;
     if (!expedition) return { kind: 'blocked' };
@@ -173,10 +178,16 @@ export function stepGrid(session: GameSession, policy: ManualPolicy): GridStepRe
         if (!settled.ok) throw new Error(`结算失败：${settled.code} ${settled.message}`);
         // P6：主目标完成后不再自动回城；无头机器人替玩家选择「带奖励回城」。
         if (settled.value.objectiveDone && session.state.expedition) {
-            expectOk(session.retreat(), '主目标达成后带奖励回城');
-            return { kind: 'retreat' };
+            const preview = expectOk(session.previewRewardReturn(), '战后收益');
+            expectOk(session.returnWithRewards(preview), '主目标达成后带奖励回城');
         }
-        return { kind: 'battle', settlementKey: expedition.pendingSettlementKey, outcome: played.summary.outcome };
+        // 首领战即使同一步带奖回城，也要记一次战斗，不能额外算作撤退等待。
+        return {
+            kind: 'battle', settlementKey: expedition.pendingSettlementKey, outcome: played.summary.outcome,
+            battleInit: init, prepared: expedition.flags?.slice(),
+            mapId: expedition.mapId, encounter: expedition.mapId + '/' + (expedition.pendingGridCell ?? expedition.pendingNodeId),
+            equippedInBattle: init.allies.reduce((n, u) => n + Object.keys(state.heroes[u.uid].equipment).length, 0),
+        };
     }
     // 待处理的事件
     if (expedition.pendingEventId) {
@@ -198,6 +209,25 @@ export function stepGrid(session: GameSession, policy: ManualPolicy): GridStepRe
     const view = session.gridView();
     if (!view) return { kind: 'blocked' };
     const bossVisible = view.visible.includes(`${boss.x},${boss.y}`);
+    // 长测从可见的未走格选目的地。死胡同沿已揭示路径返回，避免在两个相邻格来回走。
+    if (exploreFrontier) {
+        const aim = springs && map.id === 'map-07' ? map.grid!.cells.find(c =>
+            c.flagOnTake?.startsWith('nanzhong-spring-') && !expedition.flags?.includes(c.flagOnTake)) ?? boss : boss;
+        const distance = (p: {x: number; y: number}) => Math.abs(p.x - aim.x) + Math.abs(p.y - aim.y);
+        const candidates = view.cellStates.filter(c => c.state !== 'current').filter(c => !view.visited.includes(`${c.x},${c.y}`) ||
+            (!c.cleared && ['boss', 'battle', 'elite'].includes(c.type)));
+        candidates.sort((a, b) => distance(a) - distance(b));
+        for (const cell of candidates) {
+            const route = session.previewPath(cell.x, cell.y);
+            if (!route?.path.length || !route.affordable) continue;
+            const moved = session.moveTo(cell.x, cell.y);
+            if (!moved.ok) continue;
+            if (moved.value.settlementKey) return stepGrid(session, policy);
+            return { kind: 'move' };
+        }
+        expectOk(session.retreat(), '无可达新格时撤退');
+        return { kind: 'retreat' };
+    }
     let target: { x: number; y: number } | null = null;
     if (bossVisible) {
         target = { x: boss.x, y: boss.y };

@@ -84,6 +84,10 @@ export interface ChargeRuntime {
 }
 
 export interface UnitRuntime {
+    covered?: boolean;
+    shieldTriggered?: boolean;
+    followed?: boolean;
+    cleansed?: boolean;
     readonly spec: BattleUnitSpec;
     readonly uid: string;
     readonly side: Side;

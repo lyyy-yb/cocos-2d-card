@@ -200,7 +200,7 @@ export class HeroDetailView extends SgPage {
 
     private drawPortrait(content: Node, hero: DomainHero, detail: Detail): void {
         const { config, session } = this.params;
-        const card = heroCardModel(config, session.state.heroes[detail.uid]);
+        const card = heroCardModel(config, session.state.heroes[detail.uid], session.state);
         const tall = GALLERY_ART_IDS.includes(String(hero.artId));
         const height = tall ? 570 : 380;
         const top = PAGE_TOP + 67;
@@ -245,6 +245,20 @@ export class HeroDetailView extends SgPage {
         const { config } = this.params;
         let y = PAGE_TOP + 42;
         labelLeft(content, `经验 ${detail.exp}`, 280, 19, Palette.dim, -320, y);
+        const session = this.params.session;
+        const training = session.state.traineeUid === detail.uid;
+        if (training || !session.state.formation.includes(detail.uid)) {
+            const old = session.state.traineeUid && session.state.heroes[session.state.traineeUid];
+            const name = old && config.heroes.find(h => h.id === old.heroId)?.name;
+            const title = training ? '取消见习' : name ? `替换${name}见习` : '安排见习';
+            button(content, title, 262, 48, 176, y, () => {
+                const saved = session.setTrainee(training ? null : detail.uid);
+                if (!saved.ok) this.failToast(saved,'见习');
+                this.render();
+            }, Palette.panelLight, 20);
+            y -= 48;
+            labelLeft(content, '替补见习可获一半战斗经验，最高到参战者等级中位数减一。', 660, 19, Palette.dim, -320, y);
+        }
         y -= 40;
 
         // 属性：完整四项战斗读数。
@@ -286,6 +300,19 @@ export class HeroDetailView extends SgPage {
             cooldownTicks: basicSkill?.cooldownTicks ?? 0,
         }, { y });
         y -= 90;
+        const roles: Record<string,string> = {
+            H001:'援护 · 首次为队友分担一半追魂斩伤害',
+            H008:'追击 · 队友打断蓄力后，追加一次攻击',
+            H014:'压制 · 普攻优先远程敌人，战术指定优先',
+            H140:'急救 · 友军低于55%生命时治疗，冷却9秒',
+            H004:'坚守 · 自身低于一半生命时开盾，冷却12秒',
+            h10093:'收割 · 普攻优先生命比例最低的敌人',
+            H035:'抚军 · 友军低于75%生命时治疗全队，冷却12秒',
+        };
+        if (roles[heroRow.id]) {
+            labelLeft(content, roles[heroRow.id], 650, 21, Palette.heal, -320, y);
+            y -= 64;
+        }
         const manualSkill = config.skills.find((s) => s.id === heroRow.manualSkillId);
         const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : '无个人专属技（30 级获得首个职业主动技）';
         if (detail.aptitudeTier >= 3 && manualSkill) {
@@ -418,7 +445,7 @@ export class HeroDetailView extends SgPage {
             for (const item of items) {
                 const bp = plans.get(item.blueprintId)!;
                 const row = panel(content, 690, 76, 0, y);
-                labelLeft(row, bp.name + '  +' + item.enhanceLevel, 460, 23, equipmentQualityColor(bp.quality), -316, 0);
+                labelLeft(row, bp.name + '  +' + (bp.quality ? state.heroes[detail.uid].slotLevels?.[bp.slot] ?? 0 : 0), 460, 23, equipmentQualityColor(bp.quality), -316, 0);
                 button(row, '试穿', 138, 52, 250, 0, () => this.params.nav.openEquipmentDetail({
                     itemUid: item.uid, previewHeroUid: detail.uid, from: 'heroDetail',
                 }), Palette.accent, 22);
@@ -441,7 +468,7 @@ export class HeroDetailView extends SgPage {
                 slotName: slotName(slot),
                 quality: bp?.quality ?? 1,
                 qualityName: equipmentQualityName(bp?.quality ?? 1),
-                enhanceLevel: item?.enhanceLevel ?? 0,
+                enhanceLevel: bp?.quality ? this.params.session.state.heroes[detail.uid].slotLevels?.[bp.slot] ?? 0 : 0,
                 affixes: (item?.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
                 wearer: detail.name,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });

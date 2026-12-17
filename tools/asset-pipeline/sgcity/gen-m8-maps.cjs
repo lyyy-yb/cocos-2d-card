@@ -596,6 +596,12 @@ function main() {
 
         // ---- 固定奇物来源 ----
         const curios = info.curios.split('、').map((s) => s.trim()).filter(Boolean);
+        for (const [x, y, herb] of [[3, 7, 2], [9, 3, 3]]) {
+            if (wallKeys.has(`${x},${y}`) || gridCells.some(c => c.x === x && c.y === y)) {
+                throw new Error(`草药格冲突 ${scene.id} ${x},${y}`);
+            }
+            gridCells.push({x, y, type: 'herb', reward: {herb}, blueprintIds: [], exp: 0});
+        }
         const bossAnchor = gridCells.find((c) => c.type === 'boss');
         const chestAnchor = gridCells.find((c) => c.type === 'chest');
         const anchorCells = [bossAnchor, chestAnchor];

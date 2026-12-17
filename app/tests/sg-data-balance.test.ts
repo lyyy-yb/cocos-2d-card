@@ -76,7 +76,8 @@ function withProgress(mapId: string, options: { level?: number; forged?: boolean
     }
     if (options.forged) {
         let seq = 1;
-        for (const blueprint of config.equipment.filter((e) => e.sourceMapId === 'map-01')) {
+        // 保持原测量清单（涿郡散件与白蓝套装），不让配方来源调整删掉已穿装备。
+        for (const blueprint of config.equipment.filter((e) => e.sourceMapId === 'map-01' || (e.quality === 2 && e.setId))) {
             const uid = `item:measure${seq++}`;
             envelope.state.items[uid] = { uid, blueprintId: blueprint.id, enhanceLevel: 0 };
             const wearer = Object.values(envelope.state.heroes).find((h) => !h.equipment[blueprint.slot]);

@@ -46,7 +46,7 @@ describe('P3 · 装备详情', () => {
         const detail = session.getEquipmentDetail(uid)!;
         expect(detail).toBeTruthy();
         expect(detail.itemUid).toBe(uid);
-        expect(detail.maxEnhanceLevel).toBe(20);
+        expect(detail.maxEnhanceLevel).toBe(4);
         expect(detail.affixes).toHaveLength(2);
         expect(detail.affixes[0].range).toMatch(/\d+～\d+/);
         expect(detail.affixRange.max).toBeGreaterThan(detail.affixRange.min);

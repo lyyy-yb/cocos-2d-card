@@ -73,6 +73,7 @@ export interface MapUnlock {
 }
 
 export interface MapNode {
+    firstClearHpPermille?: number;
     id: string;
     kind: 'battle' | 'elite' | 'event' | 'chest' | 'boss';
     enemyIds: string[];

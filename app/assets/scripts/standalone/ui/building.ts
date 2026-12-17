@@ -2,7 +2,7 @@ import { Node } from 'cc';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
 import { Ink, inkButton, inkPanel } from './inkstyle';
 import type { DomainConfig } from '../domain';
-import { resourceName, SkinFn } from './components';
+import { equipmentQualityName, resourceName, SkinFn } from './components';
 import { wrapText } from './layout';
 
 /** 建筑升级行的统一视图模型。 */
@@ -54,11 +54,12 @@ export function buildingUpgradeModel(
     if (capacity.length > 0) {
         effects.push(`容量 ${capacity.join(' ')}`);
     }
-    if (next.forgeQuality !== undefined) {
-        effects.push(`品质 ${next.forgeQuality}`);
+    if (buildingId === 'workshop') {
+        effects.push(`可打造至${equipmentQualityName(next.forgeQuality)}装`);
     }
-    if (next.recruitSlots !== undefined) {
-        effects.push(`候选位 ${next.recruitSlots}`);
+    if (buildingId === 'tavern') {
+        const count = config.heroes.filter((hero) => hero.acquire === 'tavern' && hero.requiredTavernLevel === level + 1).length;
+        effects.push(`新增 ${count} 名可招募武将`);
     }
     return {
         id: buildingId,

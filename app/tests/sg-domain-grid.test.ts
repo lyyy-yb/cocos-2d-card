@@ -164,15 +164,17 @@ describe('sg4c-2 · 网格会话命令', () => {
         expect(view.load).toBeLessThanOrEqual(view.capacity);
     });
 
-    it('重复命令不重复发奖：同一格来回走，carried 单调但资源键合法', () => {
+    it('矿点部分领取时标出未取得数量，同一格来回走不重复发奖', () => {
         const { session } = gridSession();
         ok(session.startExpedition('map-01'));
-        ok(session.moveTo(1, 10)); // 矿点格
+        const result = ok(session.moveTo(1, 10)); // 负重 6，每份木材占 2
+        expect(result.uncollected).toEqual({ wood: 2 });
         const first = session.gridView()!.carried.wood || 0;
         ok(session.moveTo(1, 11));
         ok(session.moveTo(1, 10)); // 再回矿点格，重进不重复结算（落脚已是同一格）
         const second = session.gridView()!.carried.wood || 0;
-        expect(second).toBeGreaterThanOrEqual(first);
+        expect(first).toBe(3);
+        expect(second).toBe(first);
     });
 
     it('粮草耗尽超过宽限强制回城，未入仓奖励丢失', () => {

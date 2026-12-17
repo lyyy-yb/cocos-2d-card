@@ -39,6 +39,11 @@ function expectLocated(errors: ReturnType<typeof validateSgcityConfig>, table: s
 }
 
 describe('sg1c-1 真表校验', () => {
+    it.each([[0, 0], [0, 1001], [0, 1.5], [6, 500]])('首通生命比例限制节点 %i 数值 %s', (index, value) => {
+        const bad = copy();
+        bad.map[0].nodes[index].firstClearHpPermille = value;
+        expectLocated(validateSgcityConfig(bad), 'map', 'map-01', 'firstClearHpPermille');
+    });
     it('真表引用、数值和枚举全部有效', () => {
         const errors = validateSgcityConfig(tables);
         expect(errors).toEqual([]);

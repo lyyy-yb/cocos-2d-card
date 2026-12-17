@@ -126,10 +126,11 @@ describe('M1 · 三候选酒馆与精髓', () => {
         expect(r.ok && r.value.kind).toBe('essenceConverted');
         expect(Object.keys(w2.session.state.heroes).length).toBe(heroCount);
         expect(w2.session.state.heroes[uid].aptitudeTier).toBe(tierBefore);
-        expect(w2.session.state.essence).toBe(balanceBefore + 24);
+        // 旧档错价按实际资质重算，不能按伪造的封神收益转化三流候选。
+        expect(w2.session.state.essence).toBe(balanceBefore + target.essenceGain);
         const last = w2.session.state.essenceLedger.slice(-1)[0];
         expect(last.reason).toBe('duplicate');
-        expect(last.delta).toBe(24);
+        expect(last.delta).toBe(target.essenceGain);
     });
 
     it('手动刷新：当日首次免费，之后耗精髓；余额不足拒绝且不改候选', () => {

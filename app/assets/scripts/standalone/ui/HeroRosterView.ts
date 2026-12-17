@@ -109,7 +109,7 @@ export class HeroRosterView extends SgPage {
             const h = config.heroes.find((v) => v.id === entry.heroId);
             if (!h) return;
             const hero = session.state.heroes[entry.uid];
-            const model = heroCardModel(config, hero, { onField: entry.onField });
+            const model = heroCardModel(config, hero, session.state, { onField: entry.onField });
             const cell = button(content, '', 336, 190, i % 2 ? 177 : -177, firstRowY - Math.floor(i / 2) * 208,
                 () => nav.openHeroDetail({
                     heroUid: entry.uid,

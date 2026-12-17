@@ -156,13 +156,14 @@ function main() {
         const quality = QUALITY_BY_SET[set.setId];
         set.pieces.forEach((name, index) => {
             const slot = slots[index];
-            const source = TOWER_FLOORS[name] || `map-0${Math.min(3, Math.ceil(quality / 2))}`;
+            const orange = { 'SET-BUMIE': 4, 'SET-HUANYING': 5, 'SET-WUSHUANG': 6 };
+            const source = TOWER_FLOORS[name] || `map-0${orange[set.setId] || quality}`;
             add({
                 // 红装的 id 必须与试炼塔首通夹具里已有的引用完全一致。
                 id: quality >= 5
                     ? TOWER_IDS[name]
                     : `m8-${set.setId.toLowerCase().replace('set-', '')}-${slot}`,
-                name,
+                name: set.setId === 'SET-YIYONG' && slot === 'armor' ? '义勇皮甲' : name,
                 slot,
                 quality,
                 stats: statsFor(slot, quality),

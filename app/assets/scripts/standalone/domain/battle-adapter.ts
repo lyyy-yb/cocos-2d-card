@@ -195,6 +195,24 @@ const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | '
  * <p>同一槽位只能穿一件，所以一个武将最多带一款奇物效果；重复穿戴同款奇物也不会
  * 产生第二份（奇物本身唯一，grantUnique 保证只入账一次）。
  */
+function traits(state: GameState, config: DomainConfig, hero: HeroState): Partial<BattleUnitSpec> {
+    const roles: Record<string, BattleUnitSpec['roleAction']> = {
+        H001: 'cover', H008: 'pursue', H014: 'suppress', H140: 'aid',
+        H004: 'guard', h10093: 'finish', H035: 'recover',
+    };
+    const counts: Record<string, number> = {};
+    for (const slot of ['helmet', 'armor', 'leggings', 'boots'] as const) {
+        const uid = hero.equipment[slot];
+        if (!uid) continue;
+        const id = config.equipment.find(row => row.id === state.items[uid]?.blueprintId && row.slot === slot)?.setId;
+        if (id) counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return {roleAction: roles[hero.heroId], whiteSets: {
+        mercy: counts['SET-RENXIN'] >= 2, cleanse: counts['SET-RENXIN'] === 4,
+        shield: counts['SET-YIYONG'] === 4, follow: counts['SET-YOULIE'] === 4,
+    }};
+}
+
 function uniqueFixedSkills(state: GameState, config: DomainConfig, hero: HeroState): BattleSkillSpec[] {
     const out: BattleSkillSpec[] = [];
     for (const itemUid of Object.values(hero.equipment)) {
@@ -254,6 +272,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ? Math.max(row.startEnergy ?? 0, manual?.energyCost ?? 0)
             : row.startEnergy;
         allies.push({
+            ...traits(state, config, hero),
             uid,
             side: 'ally',
             slot,
@@ -311,6 +330,11 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
         const stats = isTeachingBoss ? { ...row.stats, hp: 10000, atk: 64 } : { ...row.stats };
+        // 同一敌人也会出现在塔、首领护卫和重玩中，教学减量只作用于当前节点的副本。
+        if (expedition.mode === 'grid' && !state.maps[map.id]?.firstCleared
+            && node.kind !== 'boss' && node.firstClearHpPermille !== undefined) {
+            stats.hp = Math.max(1, Math.floor(stats.hp * node.firstClearHpPermille / 1000));
+        }
         if (preparation && (row.id === map.bossEnemyId || row.id === 'e0791')) {
             const { stat, reduction } = preparation;
             stats[stat] = Math.max(1, stats[stat] - reduction * preparedCount);
@@ -344,6 +368,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         } : spec);
         return {
             uid: `${enemyId}:${index}`,
+            ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
             side: 'enemy',
             slot: index,
             name: row.name,
@@ -409,9 +434,10 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
         const manual = optionalSkill(config, row.manualSkillId);
         allies.push({
+            ...traits(state, config, hero),
             uid, side: 'ally', slot, name: row.name, art: row.artId,
             stats: heroStats(state, config, hero),
-            skills: [basic, ...(manual ? [manual] : []), ...prof.active],
+            skills: [basic, ...(manual ? [manual] : []), ...prof.active, ...uniqueFixedSkills(state, config, hero)],
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
             ...(tactics !== undefined ? { tactics } : {}),
@@ -429,6 +455,7 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         const row = config.enemies.find((e) => e.id === enemyId)!;
         return {
             uid: `${enemyId}:${index}`, side: 'enemy', slot: index, name: row.name, art: row.artId,
+            ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
             stats: { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),

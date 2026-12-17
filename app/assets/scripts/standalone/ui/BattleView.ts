@@ -1,7 +1,9 @@
 import { interruptBlock } from './actionHints';
+import { offerRewardReturn } from './components';
 import { BlockInputEvents, Color, Component, EventTouch, Graphics, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
 import type { BattleDamageEventData, BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
-import { battleEngine } from '../domain/battle';
+import { battleEngine, battleReview, rehearse } from '../domain/battle';
+import type { BattleAttackPreference } from '../contract/battle';
 import type { PageParams } from './page';
 import type { BattlePageParams } from '../contract/routes';
 import { button, clear, fillRect, FontSize, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
@@ -22,6 +24,7 @@ const FLOAT_HEAL = new Color(110, 230, 120, 255);
 const COOLDOWN_DIM = new Color(24, 26, 33, 175);
 /** 蓄力窗口外按下打断技时的状态说明。 */
 const NON_CHARGE_STATUS = '非蓄力窗口';
+const lastAttempts = new WeakMap<object, Map<string, {downs: number; damage: number}>>();
 /**
  * 战斗全身立绘在场景里的高度（设计单位）。
  *
@@ -51,6 +54,7 @@ export class BattleView extends UIBase {
     private initData: BattleInit | null = null;
     private timeline: TimedCommand[] = [];
     private settlementKey = '';
+    private encounterKey = '';
     private battleKind: 'battle' | 'elite' | 'boss' = 'battle';
     private battleSource: 'expedition' | 'tower' = 'expedition';
     private audio: PageParams['audio'] | null = null;
@@ -141,6 +145,9 @@ export class BattleView extends UIBase {
         this.nav = p.nav;
         this.sessionFacade = p.session;
         this.settlementKey = p.settlementKey;
+        const exp = p.session.state.expedition;
+        this.encounterKey = p.source === 'tower' ? p.session.state.tower.floorRun?.pendingCell ?? ''
+            : exp ? [exp.mapId, exp.pendingGridCell, exp.pendingNodeId].join('/') : '';
         this.battleSource = p.source ?? 'expedition';
         this.battleKind = p.kind ?? 'battle';
         this.timeline = [];
@@ -744,7 +751,8 @@ export class BattleView extends UIBase {
                 if (data?.target) this.eventTypes.set(data.target, e.type);
                 if (e.type === 'skill' && data?.skillId === 'skill-e0290-mark' && !this.markHinted) {
                     this.markHinted = true;
-                    uiManager.toast('华雄点名：2 秒后追魂斩落下，治疗或护盾仍来得及');
+                    const name = data.target && this.unitBoxes.get(data.target)?.unitName;
+                    uiManager.toast(`华雄点名${name || ''}，2 秒后追魂斩落下，快治疗或加盾`);
                 }
                 if (e.type === 'damage' && data?.kind === 'delay' && !this.delayHinted) {
                     this.delayHinted = true;
@@ -1241,9 +1249,10 @@ export class BattleView extends UIBase {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
         }
 
-        const node = make('over', this.root, 700, 420, 0, 100);
+        const panelHeight = win ? 420 : 680;
+        const node = make('over', this.root, 700, panelHeight, 0, 100);
         this.overNode = node;
-        rect(node, 700, 420, Palette.panel);
+        rect(node, 700, panelHeight, Palette.panel);
         this.skin.onto(node, 'panel-dialog');
         const initNames = (): Array<[string, string]> =>
             [...(this.initData?.allies ?? []), ...(this.initData?.enemies ?? [])].map((unit) => [unit.uid, unit.name]);
@@ -1266,6 +1275,25 @@ export class BattleView extends UIBase {
                 18, Palette.dim, 0, -86);
         }
         if (!win) {
+            const init = this.initData;
+            if (init && settled.ok && (!settledTower || settledTower.ok)) {
+                const run = rehearse(init, this.timeline);
+                if (run.summary.checksum === summary.checksum) {
+                    const report = battleReview(init, run);
+                    const history = lastAttempts.get(this.sessionFacade!) ?? new Map();
+                    const key = this.encounterKey + '/' + init.enemies.map(u=>u.uid).join(',');
+                    const previous = history.get(key);
+                    history.set(key, {downs: report.downs, damage: report.damage});
+                    lastAttempts.set(this.sessionFacade!, history);
+                    label(node, report.first ? `最先倒地 · ${report.first}` : '全员坚持到战斗结束',
+                        24, Palette.gold, 0, 280);
+                    label(node, report.biggest ? `最大受击 · ${report.victim} 受到${report.threat} ${report.biggest} 伤害`
+                        : '未受到直接伤害', 20, Palette.text, 0, 234);
+                    const action = button(node, '战报与免费演练', 280, 54, 0, 176,
+                        () => this.openRehearsal(init, report, previous), Palette.panelLight, 22);
+                    this.skin.onto(action, 'btn-normal');
+                } else label(node, '本场回放不一致，无法演练', 20, Palette.dim, 0, 220);
+            } else label(node, '没有可用的战前记录', 20, Palette.dim, 0, 220);
             // 诊断基于战斗摘要，不是战力差：至少给出一条可执行的下一步。
             label(node, this.lastEnemyThreat || defeatDiagnosis(summary, this.battleKind), FontSize.S, Palette.gold, 0, -118);
         }
@@ -1285,17 +1313,12 @@ export class BattleView extends UIBase {
             }, Palette.panelLight, 24), 'btn-normal');
             this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -156, () => {
                 const focus = this.rewardBlueprintId();
-                const result = this.sessionFacade!.retreat();
-                if (!result.ok) { uiManager.toast(result.message); return; }
-                this.teardown();
-                this.nav!.back();
-                this.nav!.back();
-                if (focus) {
-                    uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复；已定位奖励蓝图。');
-                    this.nav!.openWorkshop(focus);
-                } else {
-                    uiManager.toast('战利品已入仓：银两与精铁用于打造，草药用于恢复。');
-                }
+                offerRewardReturn(this.root, this.sessionFacade!, () => {
+                    this.teardown();
+                    this.nav!.back();
+                    this.nav!.back();
+                    if (focus) this.nav!.openWorkshop(focus);
+                });
             }, Palette.accent, 24), 'btn-primary');
         } else {
             const next = button(node, returnedToCity ? '返回城池' : win ? '继续' : this.battleSource === 'tower' ? '返回塔页整备' : '返回地图再战',
@@ -1342,6 +1365,70 @@ export class BattleView extends UIBase {
             }, Palette.panelLight, 20);
             this.skin.onto(detail, 'btn-normal');
         }
+    }
+
+    private openRehearsal(init: BattleInit, report: ReturnType<typeof battleReview>,
+        previous?: {downs: number; damage: number}): void {
+        const game = this.sessionFacade!;
+        const panel = make('rehearsal', this.root, 750, 1500, 0, 0);
+        panel.addComponent(BlockInputEvents);
+        rect(panel, 750, 1500, new Color(0, 0, 0, 190));
+        rect(panel, 700, 810, Palette.panel);
+        label(panel, '战报与免费演练', 32, Palette.gold, 0, 348);
+        label(panel, `开盾 ${report.shields} 次 · 吸收 ${report.absorbed} · 有效治疗 ${report.healing}`, 22, Palette.text, 0, 284);
+        const wounds = init.allies.reduce((n,u) => n + (game.state.heroes[u.uid]?.injured ?? 0), 0);
+        label(panel, `追击 ${report.follow} 次 · 打断 ${report.interrupts} 次 · 敌方蓄力释放 ${report.missed} 次 · 伤 ${wounds} 层`,
+            20, Palette.text, 0, 243);
+        label(panel, `本次输出 ${report.damage} · 倒地 ${report.downs} 次`
+            + (previous ? `　上次战败输出 ${previous.damage} · 倒地 ${previous.downs} 次` : ''), 20, Palette.dim, 0, 202);
+        label(panel, '保留原指令与敌情，只调整一人的普攻目标', 21, Palette.gold, 0, 137);
+        const choices = init.allies.filter(u => u.skills.some(s => s.auto === 'basicAttack'));
+        let index = 0;
+        let target: BattleAttackPreference | undefined;
+        const who = label(panel, '', 25, Palette.text, 0, 77);
+        const result = label(panel, '', 22, Palette.heal, 0, -70);
+        const detail = label(panel, '', 20, Palette.text, 0, -112);
+        const reset = () => {
+            target = undefined;
+            who.string = choices[index]?.name ?? '没有可调整的武将';
+            result.string = '原方案 · 选择下方目标开始演练';
+            detail.string = '演练不消耗粮草、草药，不改变伤势';
+        };
+        reset();
+        const close = () => panel.destroy();
+        button(panel, '关闭', 160, 56, 206, -325, close, Palette.panelLight, 22);
+        if (!choices.length) return;
+        button(panel, '换人', 120, 50, 216, 77, () => { index = (index + 1) % choices.length; reset(); }, Palette.panelLight, 21);
+        const options = [['跟随集火','currentTarget'], ['优先后排','backEnemy'], ['优先残血','lowestHp']] as const;
+        options.forEach(([name, preference], i) => {
+            button(panel, name, 180, 54, (i - 1) * 205, 4, () => {
+                target = preference;
+                const trial = rehearse(init, this.timeline, {uid: choices[index].uid, target});
+                const test = battleReview(init, trial);
+                const outcome = trial.summary.outcome === 'win' ? '胜利' : trial.summary.outcome === 'lose' ? '战败' : '超时';
+                result.string = `${name} · ${outcome} · 输出 ${test.damage} · 倒地 ${test.downs} 次`;
+                detail.string = `有效治疗 ${test.healing} · 打断 ${test.interrupts} 次 · 护盾吸收 ${test.absorbed}`;
+            }, Palette.panelLight, 21);
+        });
+        const squads = game.state.squads;
+        let squadIndex = Math.max(0, squads.findIndex(s => s.id === game.state.activeSquadId));
+        const dest = label(panel, squads[squadIndex].name, 22, Palette.text, -95, -207);
+        button(panel, '选择编队', 164, 50, 175, -207, () => {
+            squadIndex = (squadIndex + 1) % squads.length;
+            dest.string = squads[squadIndex].name;
+        }, Palette.panelLight, 20);
+        button(panel, '恢复原方案', 178, 56, -206, -325, reset, Palette.panelLight, 21);
+        button(panel, '保存到编队', 184, 56, 0, -325, () => {
+            if (!target) return uiManager.toast('请先试一个战术');
+            const unit = choices[index];
+            const basic = unit.skills.find(s => s.auto === 'basicAttack')!;
+            const squad = game.state.squads.find(s => s.id === squads[squadIndex].id);
+            if (!squad?.slots.includes(unit.uid)) return uiManager.toast('该武将不在所选编队');
+            const rules = squad.tactics[unit.uid] ?? game.state.heroes[unit.uid].tactics ?? {};
+            const saved = game.setSquadTactics(squad.id, unit.uid,
+                {...rules, [basic.id]: {...rules[basic.id], target}}, 'preset');
+            uiManager.toast(saved.ok ? `已保存到${squad.name}，下次出战生效` : saved.message);
+        }, Palette.accent, 21);
     }
 
     private bossMechanicText(): string {

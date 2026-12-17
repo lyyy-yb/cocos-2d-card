@@ -2,7 +2,7 @@
  * 无头机器人：用真实配置表、真实领域会话、真实战斗引擎、真实存档引擎，从新档把切片全程玩通。
  * 计划 §8 M2 的验收路径与 §9.1 的死局、重复发奖断言，只有在这条链上才真正落地。
  *
- * 机器人策略是“一个不抠细节的普通玩家”：能量够就按手动技，买得起就建设、招募、锻造、强化、进阶，
+ * 机器人能量够就按手动技，从酒馆候选补齐两队，买得起就建设、锻造、强化、进阶，
  * 打不过就撤退等生产。它不需要玩得好，只需要把每条命令都真实地走一遍。
  */
 import { describe, expect, it } from 'vitest';
@@ -75,29 +75,29 @@ function play(policy: ManualPolicy, onStep?: (world: World, step: number) => voi
             .map((m) => m.unlock.buildingId as string);
         for (const id of [...new Set([...lockedNeeds, ...BUILD_ORDER])]) session.upgradeBuilding(id);
 
-        // —— 酒馆：买得起的都招，然后按战力重编 ——
+        // 推图策略：从实际候选补足主力与替补两队，避免把全部城建资金用来收集名册。
         let recruited = false;
-        for (const hero of config.heroes) {
-            if (hero.acquire === 'tavern' && !state.heroes[`hero:${hero.id}`] && attempt(session.recruitHero(hero.id))) {
+        for (const candidate of session.state.tavern.candidates) {
+            if (Object.keys(session.state.heroes).length >= config.balance.maxFormation * 2) break;
+            if (session.state.heroes[`hero:${candidate.heroId}`]) continue;
+            if (attempt(session.recruitCandidate(candidate.candidateId))) {
                 recruited = true;
                 report.recruited += 1;
             }
         }
         if (recruited) session.autoFormation();
 
-        // —— 工坊：已解锁蓝图各锻一件并穿上，再各强化一次 ——
+        // 空槽按实际打造条件补齐，同名装备可以给不同武将。
         for (const blueprintId of state.knownBlueprintIds) {
             const row = config.equipment.find((e) => e.id === blueprintId)!;
-            if (Object.values(state.items).some((item) => item.blueprintId === blueprintId)) continue;
-                // 20 级进阶需要 1 张蓝图；先留够进阶的份额，再拿多余蓝图打造。
-                if (state.resources.blueprint < 1) continue;
+            const current = session.state;
+            const wearer = current.formation.map(uid => uid && current.heroes[uid])
+                .find(hero => hero && !hero.equipment[row.slot] && (!row.ownerHeroId || row.ownerHeroId === hero.heroId));
+            if (!wearer) continue;
             const forged = session.forge(blueprintId);
             if (!forged.ok) continue;
             report.forged += 1;
-            const wearer = state.formation
-                .map((uid) => (uid ? state.heroes[uid] : undefined))
-                .find((hero) => hero && !hero.equipment[row.slot]);
-            if (wearer) session.equipItem(wearer.uid, forged.value.uid);
+            expectOk(session.equipItem(wearer.uid, forged.value.uid), '装备新打造的物品');
         }
         for (const item of Object.values(state.items)) session.enhanceEquipment(item.uid);
 
@@ -165,14 +165,16 @@ function play(policy: ManualPolicy, onStep?: (world: World, step: number) => voi
         const move = stepGrid(session, policy);
         if (move.kind === 'battle') {
             report.battles += 1;
-            if (move.outcome !== 'win') {
+            const encounter = move.encounter!;
+            if (move.outcome === 'win') delete lossesAtNode[encounter];
+            else {
                 report.losses += 1;
-                const lossMapId = (move.settlementKey || '').split(':')[1] ?? 'unknown';
+                const lossMapId = move.mapId!;
                 report.lossMap[lossMapId] = (report.lossMap[lossMapId] || 0) + 1;
-                lossesAtNode[move.settlementKey || 'unknown'] = (lossesAtNode[move.settlementKey || 'unknown'] || 0) + 1;
-                if (lossesAtNode[move.settlementKey || 'unknown'] >= RETREAT_AFTER_LOSSES && session.state.expedition) {
+                lossesAtNode[encounter] = (lossesAtNode[encounter] || 0) + 1;
+                if (lossesAtNode[encounter] >= RETREAT_AFTER_LOSSES && session.state.expedition) {
                     session.retreat();
-                    lossesAtNode[move.settlementKey || 'unknown'] = 0;
+                    lossesAtNode[encounter] = 0;
                 }
                 // 战败后总能拿到一些生产：粮草要攒、草药要攒，
                 // 全队重伤被强制回城后这一段等待是重新出征的前提。
@@ -244,6 +246,7 @@ describe('集成 · 无头机器人从新档玩通切片全程', () => {
         for (const m of config.maps) clearState[m.id] = world.session.state.maps[m.id].firstCleared;
         console.log('[无头机器人·地图]', JSON.stringify(clearState));
         expect(allMapsCleared(world)).toBe(true);
+        expect(report.recruited).toBeGreaterThan(0);
         expect(report.eventStuck, '有事件一个选项都选不起，玩家会卡在那里').toBe(0);
         expect(report.restarts).toBeGreaterThan(0);
         expect(report.battles).toBeGreaterThan(0);

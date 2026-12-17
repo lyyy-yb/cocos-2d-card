@@ -67,6 +67,15 @@ export class WorkshopView extends SgPage {
             },
         });
         let y = PAGE_TOP - 174;
+        const credit = this.params.session.state.enhancementRefund;
+        if (credit) {
+            button(content, `领取旧强化补偿 · 银两 ${credit.silver} · 精铁 ${credit.iron}`, 650, 52, 0, y, () => {
+                const r = this.params.session.claimEnhancementRefund();
+                if (!r.ok) this.failToast(r, '领取');
+                this.render();
+            }, Palette.accent, 21);
+            y -= 80;
+        }
         if (this.tab === 'forge') y = this.renderForge(content, y);
         else if (this.tab === 'equip') y = this.renderEquip(content, y);
         else if (this.tab === 'enhance') y = this.renderEnhance(content, y);
@@ -77,13 +86,25 @@ export class WorkshopView extends SgPage {
         const { session, config } = this.params;
         const state = session.state;
         let y = y0;
+        if (state.maps['map-02']?.firstCleared && state.buildings.workshop < 2) {
+            const quote = session.costOf('building','workshop');
+            if (quote.ok) {
+                labelLeft(parent, `赤壁需要工坊二级 · 请预留${Object.entries(quote.value.cost).map(([k,v]) => resourceName(k) + v).join('、')}`,
+                    680, 21, Palette.gold, -340, y);
+                y -= 42;
+            }
+        }
         labelLeft(parent, '蓝图（品质受工坊等级限制；固定来源可在详情查看）', 690, 21, Palette.dim, -345, y);
         y -= 40;
         const focusKnown = this.focusBlueprintId && state.knownBlueprintIds.indexOf(this.focusBlueprintId) >= 0;
         if (focusKnown) {
             const focusName = config.equipment.find((e) => e.id === this.focusBlueprintId)?.name ?? '奖励蓝图';
-            labelLeft(parent, `已定位：${focusName}`, 690, 21, Palette.gold, -345, y);
-            y -= 42;
+            const owned = this.firstItemOfBlueprint(this.focusBlueprintId);
+            const who = owned && this.wearerOf(owned);
+            const hint = who ? '已穿戴，可改选防具' : owned ? '已有成品，点详情试穿' : '已学会配方';
+            labelLeft(parent, `${focusName} · ${hint}`, 515, 21, Palette.gold, -345, y);
+            if (owned) this.itemDetailButton(parent, owned, 267, y);
+            y -= 76;
         }
         // 奖励入口跳入时把目标蓝图提前，避免玩家在长列表里再找一遍。
         const blueprintIds = focusKnown
@@ -110,7 +131,8 @@ export class WorkshopView extends SgPage {
             } else {
                 costRow(parent, row.forgeCost, { x: 70, y: y - 16, width: 520 });
             }
-            const btn = button(parent, locked ? '缺材料' : '打造', 110, 44, 260, y, () => {
+            const action = missing.qualityLocked ? '等级不足' : locked ? '缺材料' : '打造';
+            const btn = button(parent, action, 110, 44, 260, y, () => {
                 const r = session.forge(blueprintId);
                 if (r.ok) {
                     // 新手引导「打造与套装」：真的打出来才算学会。
@@ -134,7 +156,7 @@ export class WorkshopView extends SgPage {
         // 展示未解锁的常规蓝图预览（按七槽各取前排代表，方便玩家查看装备立绘与掉落来源）。
         const knownSet = new Set(state.knownBlueprintIds);
         const previews = config.equipment
-            .filter((e) => !knownSet.has(e.id) && e.quality < 6 && !e.ownerHeroId)
+            .filter((e) => !knownSet.has(e.id) && !e.unique && e.quality < 6 && !e.ownerHeroId)
             .slice(0, 8);
         if (previews.length > 0) {
             y -= 18;
@@ -148,7 +170,9 @@ export class WorkshopView extends SgPage {
                 this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
                 labelLeft(parent, `${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}）`,
                     460, 22, equipmentQualityColor(row.quality), -250, y + 18);
-                const srcName = config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId;
+                const srcName = row.sourceMapId.startsWith('tower-')
+                    ? `试炼塔第 ${row.sourceMapId.slice(6)} 层首通`
+                    : config.maps.find((m) => m.id === row.sourceMapId)?.name ?? '探索获取';
                 labelLeft(parent, `来源：${srcName}`, 460, 19, Palette.dim, -250, y - 16);
                 label(parent, '未解锁', 19, Palette.dim, 265, y);
                 y -= 96;
@@ -248,7 +272,7 @@ export class WorkshopView extends SgPage {
                 slotName: slotName(row.slot),
                 quality: row.quality,
                 qualityName: equipmentQualityName(row.quality),
-                enhanceLevel: item.enhanceLevel,
+                enhanceLevel: wearer && row.quality ? state.heroes[wearer].slotLevels?.[row.slot] ?? 0 : 0,
                 affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
                 setId: row.setId,
                 locked: item.locked,
@@ -277,8 +301,8 @@ export class WorkshopView extends SgPage {
                 })
                 .filter((x): x is { item: ItemState; row: NonNullable<typeof x>['row'] } => x !== null);
             if (picked.length === 0) return;
-            const lines = picked.map((x) => `${x.row.name} · ${equipmentQualityName(x.row.quality)}${x.item.enhanceLevel ? ` +${x.item.enhanceLevel}` : ''}`);
-            const risky = picked.filter((x) => x.row.quality >= 5 || (x.item.enhanceLevel ?? 0) >= 1);
+            const lines = picked.map((x) => `${x.row.name} · ${equipmentQualityName(x.row.quality)}`);
+            const risky = picked.filter((x) => x.row.quality >= 5);
             const summary = picked.filter((x) => x.row.quality === 3 || x.row.quality === 4);
             const execute = (): void => {
                 const r = session.decomposeItems(picked.map((x) => x.item.uid));
@@ -295,7 +319,7 @@ export class WorkshopView extends SgPage {
             if (risky.length > 0) {
                 confirmOverlay(this.root, {
                     title: '确认分解高价值装备',
-                    message: `本次 ${picked.length} 件里有 ${risky.length} 件是红色/彩色或已强化，分解后不可撤销。`,
+                    message: `本次 ${picked.length} 件里有 ${risky.length} 件是红色或彩色，分解后不可撤销。`,
                     detail: lines,
                     confirmText: '仍然分解',
                     danger: true,
@@ -335,7 +359,11 @@ export class WorkshopView extends SgPage {
         const item: ItemState = state.items[this.selectedUid];
         const row = config.equipment.find((e) => e.id === item.blueprintId)!;
         rect(parent, 690, 130, Palette.panelLight, 0, y);
-        labelLeft(parent, `${row.name} +${item.enhanceLevel}（上限 +${config.balance.maxEnhanceLevel}）`, 640, 28, equipmentQualityColor(row.quality), -320, y + 40);
+        const info = session.getEquipmentDetail(item.uid)!;
+        const level = info.enhanceLevel;
+        const ownerUid = this.wearerOf(item.uid);
+        const ownerName = ownerUid ? config.heroes.find(h => h.id === state.heroes[ownerUid].heroId)?.name : '';
+        labelLeft(parent, `${ownerName || '未穿戴'} · ${slotName(row.slot)} +${level}（上限 +${info.maxEnhanceLevel}）`, 640, 26, equipmentQualityColor(row.quality), -320, y + 40);
         // 词条逐行写清实际值与取值范围（共享组件，§3.5.6）。
         const affixes = item.affixes ?? [];
         if (affixes.length > 0) {
@@ -346,8 +374,7 @@ export class WorkshopView extends SgPage {
         if (affixes.length > 1) {
             affixRow(parent, affixes[1], { y: y - 26 });
         }
-        const bonus = Math.floor(item.enhanceLevel * 5);
-        labelLeft(parent, `强化只提高基础属性：当前 +${bonus}%`, 690, 19, Palette.dim, -345, y - 34);
+        labelLeft(parent, `部位强化 +${level * 5}% · 换装后保留在武将身上`, 660, 19, Palette.dim, -330, y - 62);
         y -= 160;
 
         // 选择装备：完整候选、两列铺开，走页面滚动区访问末项（UI-05 去固定截断）。
@@ -355,7 +382,11 @@ export class WorkshopView extends SgPage {
             const rr = config.equipment.find((e) => e.id === it.blueprintId)!;
             const col = index % 2;
             const row = Math.floor(index / 2);
-            const btn = button(parent, `${rr.name} +${it.enhanceLevel}`, 320, 52,
+            const uid = this.wearerOf(it.uid);
+            const hero = uid ? state.heroes[uid] : undefined;
+            const wearer = hero ? config.heroes.find(h => h.id === hero.heroId)?.name : '未穿戴';
+            const value = hero && rr.quality ? hero.slotLevels?.[rr.slot] ?? 0 : 0;
+            const btn = button(parent, `${wearer} · ${rr.name} +${value}`, 320, 52,
                 -170 + col * 340, y - row * 62, () => {
                     this.selectedUid = it.uid;
                     this.render();
@@ -367,8 +398,28 @@ export class WorkshopView extends SgPage {
         const costView = session.costOf('enhance', item.uid);
         const costText = costView.ok ? Object.entries(costView.value.cost)
             .map(([k, v]) => `${resourceName(k)} ${v}`).join(' ') : '费用未知';
-        const canEnhance = item.enhanceLevel < config.balance.maxEnhanceLevel;
-        const enh = button(parent, canEnhance ? `强化（${costText}）` : '已满强化', 300, 52, -160, y, () => {
+        const canEnhance = costView.ok;
+        let warning = '';
+        if (costView.ok && !Object.values(costView.value.missing).some(n => n > 0)) {
+            for (const uid of state.formation) {
+                if (!uid) continue;
+                const promotion = session.costOf('promote', uid);
+                if (!promotion.ok || promotion.value.missing.level) continue;
+                const gaps = (['silver', 'iron'] as const).map(key => {
+                    const spend = costView.value.cost[key] ?? 0;
+                    const gap = (promotion.value.cost[key] ?? 0) + spend - state.resources[key];
+                    return spend && gap > 0 ? resourceName(key) + ' ' + gap : '';
+                }).filter(Boolean);
+                if (!gaps.length) continue;
+                const name = config.heroes.find(h => h.id === state.heroes[uid].heroId)?.name;
+                warning = '强化后，' + name + '进阶还缺' + gaps.join('、');
+                labelLeft(parent, warning, 670, 19, Palette.gold, -335, y);
+                y -= 48;
+                break;
+            }
+        }
+        const enh = button(parent, costView.ok ? `强化（${costText}）` : costView.message, 300, 52, -160, y, () => {
+            if (!costView.ok) return;
             // 微信小游戏没有 window.confirm，确认一律走全屏模态框（U-12 / F-11）。
             const doEnhance = (): void => {
                 const r = session.enhanceEquipment(item.uid);
@@ -379,8 +430,8 @@ export class WorkshopView extends SgPage {
             if (!session.state.settings.confirmNormalEnhance) { doEnhance(); return; }
             confirmOverlay(this.root, {
                 title: '确认强化',
-                message: `强化「${row.name}」到 +${item.enhanceLevel + 1}，消耗 ${costText}。`,
-                detail: [`强化只提高基础属性，不影响词条与套装`],
+                message: `强化${ownerName}的${slotName(row.slot)}到 +${level + 1}，消耗 ${costText}。`,
+                detail: [warning, '强化只提高基础属性，不影响词条与套装'].filter(Boolean),
                 confirmText: '强化',
                 onConfirm: doEnhance,
             });
@@ -408,10 +459,11 @@ export class WorkshopView extends SgPage {
         const wearer = this.wearerOf(item.uid);
         if (wearer) {
             const bonuses = session.getSetBonus(wearer);
-            for (const b of bonuses.slice(0, 3)) {
-                setRow(parent, b.name, b.pieces, { y: y + 60, width: 690 });
-                label(parent, b.bonus, 20, b.active ? Palette.heal : Palette.dim, 0, y + 36);
-                y -= 30;
+            y -= 72;
+            for (const b of bonuses) {
+                setRow(parent, b.name, b.pieces, { y, width: 690 });
+                label(parent, b.bonus, 20, b.active ? Palette.heal : Palette.dim, 0, y - 28);
+                y -= 68;
             }
         }
         return y - 40;

@@ -71,6 +71,7 @@ export interface DomainResource {
 }
 
 export interface DomainMapNode {
+    firstClearHpPermille?: number;
     id: string;
     kind: 'battle' | 'elite' | 'event' | 'chest' | 'boss';
     enemyIds: string[];

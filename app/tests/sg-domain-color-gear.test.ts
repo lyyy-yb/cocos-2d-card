@@ -130,7 +130,9 @@ describe('彩色专属装备 · 打造链路', () => {
         expect(forged.ok).toBe(true);
         if (!forged.ok) return;
         const uid = forged.value.uid;
+        expect(session.equipItem('hero:' + ownerRow.id, uid).ok).toBe(true);
         expect(session.enhanceEquipment(uid).ok, '彩色专属可以强化').toBe(true);
+        expect(session.unequipItem('hero:' + ownerRow.id, colorGear.slot).ok).toBe(true);
         const batch = session.decomposeItems([uid]);
         expect(batch.ok).toBe(true);
         if (batch.ok) {

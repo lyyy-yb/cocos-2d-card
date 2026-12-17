@@ -16,7 +16,7 @@ import type { ManualPolicy, World } from './sg-testkit';
 import { bossBattleInit, config, expectOk, newWorld, playBattleTraced, reopen, stepGrid } from './sg-testkit';
 
 const ROOT = resolve(__dirname, '..', '..');
-const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-16-P0-1-首日与战败恢复');
+const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-17-S2-养成');
 const MAIN = 'sgcity.save.main';
 const SEAL = 'eq-01-se'; // 行军印：涿郡 Boss 首通掉蓝图
 
@@ -76,7 +76,15 @@ function walkToBoss(world: World, policy: ManualPolicy): BossTrace {
                 '结算 Boss 战',
             );
             if (settled.objectiveDone && session.state.expedition) {
-                expectOk(session.retreat(), '主目标达成后带奖励回城');
+                const before = session.state.resources;
+                const carried = session.state.expedition.carried!;
+                const preview = expectOk(session.previewRewardReturn(), '预览入仓');
+                expect(preview.overflow).toEqual({});
+                expectOk(session.returnWithRewards(preview), '主目标达成后带奖励回城');
+                expect(carried.silver).toBeGreaterThan(0);
+                for (const key of ['silver', 'wood', 'iron', 'herb', 'blueprint'] as const) {
+                    expect(session.state.resources[key] - before[key]).toBe(carried[key] || 0);
+                }
             }
             if (isBoss) return trace;
             continue;
@@ -161,7 +169,8 @@ describe('P0-1 · 首日与战败恢复', () => {
         // 首胜前后材料：蓝图入账；奖励随「带奖励回城」入仓，不写死数值只钉住增量方向。
         const afterMaterials = snapshotOf(session);
         expect(afterMaterials.blueprints).toContain(SEAL);
-        expect(afterMaterials.blueprints.length).toBeGreaterThan(beforeMaterials.blueprints.length);
+        expect(beforeMaterials.blueprints).toHaveLength(19);
+        expect(afterMaterials.blueprints).toEqual(beforeMaterials.blueprints);
         expect(afterMaterials.firstCleared).toBe(true);
 
         // [workshop 工坊] 打造行军印：先读费用，再打造。

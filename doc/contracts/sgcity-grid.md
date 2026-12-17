@@ -166,14 +166,16 @@ interface ExpeditionStateV3 {
 | `startExpedition(mapId)` | 地图已解锁、无进行中探索、队伍有 1～6 人且无人重伤；按 `food → rations` 转换（带上限）创建 v3 探索 |
 | `moveTo(x, y)` | 目标格必须与当前格相邻，或在已探索区域内存在可行路径（见 §6.2）；逐格结算，每格扣 1 粮草 |
 | `camp()` | 消耗 carried.ingredient 做成 rations；每图 1~3 次 |
-| `useScroll()` | 消耗 1 个回城卷轴，把全部 carried 入仓并回城 |
+| `useScroll()` | 按现行切片消耗 1 银两，携带物资按仓库余量入库并回城 |
+| `previewRewardReturn()` | 主目标完成且无待战、待选事件时，只读返回远征编号、实际可入库量和溢出量 |
+| `returnWithRewards(preview)` | 同一远征核对预览后免费带奖回城，结算结果以本次实际入库量为准 |
 | `dropItem(key, amount)` | 从 carried 丢弃指定数量，降低 load；amount 为正整数且不超过持有量 |
 | `retreat()` | 主动撤退；在入口处或未入仓为空则无损，否则按 §7.4 处理 |
 | `chooseEventOption(optionId)` | 保留 v2 语义，作用于 pendingEventId |
 | `nodeBattle()` | 返回当前待结算战斗格的 `BattleInit`（见 §8） |
 | `settleBattle(key, summary, timeline)` | 保留 v2 语义；重伤结算见 §8.2 |
 
-- `useScroll()` 需要城池持有回城卷轴道具（工坊产）；切片给新手初始 1 个，避免第一次探索无法无损回城。具体初始量写在 `balance.json`。
+- 主目标完成前仍可用卷轴。主目标完成后，战后和继续探索时均可免费带奖回城。普通撤退仍按 §7.4 处理。
 - `moveTo` 的批量路径若中途遇到新解锁的事件/战斗，停在该格并返回 `NodeAdvance`，剩余路径由页面再次调用 `moveTo` 继续；不许一命令跨过多格待处理事件。
 
 ## 6. 可见性与移动规则
@@ -238,7 +240,8 @@ interface ExpeditionStateV3 {
 
 - 普通战斗、宝箱、矿点、采集所得先进 `carried`（未入仓）。
 - 任务首通奖励与关键蓝图（`blueprintIds` 中的关键项）**直接入仓**写进 `GameState.resources`，同时计入 `secured`，避免随机地图导致关键进度丢失。
-- `useScroll()` 与「走回入口」把全部 carried 入仓：逐键写进资源（受仓库容量限制，溢出部分留在 carried 并提示），累加 secured，清空 carried。
+- 宝箱、矿点、草药、食材和隐藏采集格按本次远征的坐标去重。首次落点将 `takenCells`、携带量、负重、蓝图与奇物一并落档。受负重限制未能携带的部分当场提示，重访不再发放。新远征重置采集记录。
+- 入口撤退、卷轴回城和完成主目标后带奖回城都将携带物资及食材折算量按容量入库，再返还剩余粮草。已入仓物资及即时蓝图不重复发放。带奖回城有溢出时须分项显示实收和损失，确认才会舍弃溢出并结束远征，取消不改档。
 - 入仓后不再受负重与失败损失影响；重复调用同一结算键不重复发奖。
 
 ### 7.4 强制回城与失败损失

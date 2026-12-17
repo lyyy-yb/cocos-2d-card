@@ -1,23 +1,21 @@
-/**
- * Q6（2026-12-16 复核）· 长程模拟变体：Q1 修复后的八图基线。
- *
- * 为什么存在：正式集成门禁只断言前三图（1500 步）。复核把步数扩到 6000 后发现
- * 最好只通六图、荆州累计 333 败、全程只主动打造 1 件——中后期培养节奏存疑。
- * Q1 修复（伤员不再参战）改变了长程动态，本文件在**同一套无头机器人策略**下
- * 重跑 6000 步，产出 Q1 后的逐图基线，作为下一轮「配装/转职/机关/寻路策略对照」的参照。
- *
- * 默认跳过（6000 步会拖慢门禁套件）；跑法：
- *   SG_Q6_STEPS=6000 npx vitest run tests/sg-q6-longrun.test.ts
- */
+/** S1：固定起点，分别预留下一次建筑费用或优先配装。SG_Q6_STEPS=6000 启用。 */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Result } from '../assets/scripts/standalone/domain';
-import { config, expectOk, newWorld, reopen, stepGrid } from './sg-testkit';
-import type { ManualPolicy, World } from './sg-testkit';
+import type { GameState, Result } from '../assets/scripts/standalone/domain';
+import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
+import { battleReview } from '../assets/scripts/standalone/domain/battle';
 
 const ROOT = resolve(__dirname, '..', '..');
-const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-16-开发质量复核');
+// 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
+const batch = process.env.SG_Q6_BATCH;
+if (batch && !/^[a-z0-9-]+$/.test(batch)) throw new Error('无效批次');
+const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S2-养成', batch) : join(ROOT, '_tmp', 'q6');
+const protectUnlock = process.env.SG_Q6_UNLOCK !== '0';
+const springs = process.env.SG_Q6_SPRINGS === '1';
+const refit = process.env.SG_Q6_REFIT === '1';
+const saveIron = process.env.SG_Q6_SAVE_IRON === '1';
+const workers = process.env.SG_Q6_WORKERS === '1';
 const MAX_STEPS = Number(process.env.SG_Q6_STEPS ?? 0);
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 与正式集成门禁同口径：同一格连败即回城 */
@@ -43,8 +41,47 @@ interface LongReport {
     finalResources: Record<string, number>;
 }
 
-function runLong(policy: ManualPolicy): LongReport {
+
+function runLong(reserve: boolean) {
     const world = newWorld();
+    const session = world.session;
+    const stock = (state: Readonly<GameState>): Record<string, number> => ({...state.resources, essence: state.essence});
+    const initial = stock(session.state);
+    let last = initial;
+    const gained: Record<string, number> = {};
+    const spent: Record<string, number> = {};
+    // 按每次落档的库存净变动记账，避免一步多条命令冲抵。
+    session.subscribe(state => {
+        const now = stock(state);
+        for (const key of Object.keys(initial)) {
+            const delta = now[key] - last[key];
+            const book = delta > 0 ? gained : spent;
+            book[key] = (book[key] ?? 0) + Math.abs(delta);
+        }
+        last = now;
+    });
+    const snapshots: Record<string, unknown> = {};
+    const byMap: Record<string, number> = {};
+    const defeats: Record<string,number> = {};
+    const probes: Record<string,unknown> = {};
+    let equippedInBattle = 0;
+    let replacements = 0;
+    const recent: string[] = [];
+    const repeatedRoutes: string[][] = [];
+    let affordable = 0;
+    const snapshot = () => {
+        const st = session.state;
+        const resources = stock(st);
+        for (const key of Object.keys(initial)) {
+            expect(initial[key] + (gained[key] ?? 0) - (spent[key] ?? 0)).toBe(resources[key]);
+        }
+        const heroes = Object.values(st.heroes);
+        const worn = (team: typeof heroes) => team.reduce((n,h) => n + Object.values(h.equipment).filter(Boolean).length,0);
+        return { step: report.steps, battles: report.battles, losses: report.losses, waitedHours: report.waitedHours,
+            operationSeconds: report.steps * 20, resources, gained: {...gained}, spent: {...spent},
+            carried: st.expedition?.carried ?? {}, known: st.knownBlueprintIds.length, affordable, forged: report.forged,
+            mainWorn: worn(heroes.filter(h => st.formation.includes(h.uid))), allWorn: worn(heroes), equippedInBattle };
+    };
     const report: LongReport = {
         steps: 0, battles: 0, losses: 0, waits: 0, waitedHours: 0,
         forged: 0, promoted: 0, recruited: 0,
@@ -53,42 +90,98 @@ function runLong(policy: ManualPolicy): LongReport {
     const lossesAtNode: Record<string, number> = {};
     let idleSteps = 0;
     for (let step = 0; step < MAX_STEPS; step += 1) {
+        if (config.maps.every(m => session.state.maps[m.id].firstCleared)) break;
         report.steps = step + 1;
-        const session = world.session;
-        const state = session.state;
 
+        world.advanceClock(20000);
         session.collectProduction();
-        const lockedNeeds = config.maps
-            .filter((m) => !session.state.maps[m.id].unlocked && m.unlock.buildingId)
-            .map((m) => m.unlock.buildingId as string);
-        for (const id of [...new Set([...lockedNeeds, ...BUILD_ORDER])]) session.upgradeBuilding(id);
-
+        const late = session.state.maps['map-06'].firstCleared;
+        if (late && workers) {
+            const max = session.getManorView().maxWorkers;
+            if (session.state.manor.workers.iron !== max) expectOk(session.assignManorWorkers({iron:max}), '增派铁工');
+        }
+        const day = new Date(world.now());
+        const today = [day.getFullYear(), String(day.getMonth()+1).padStart(2,'0'), String(day.getDate()).padStart(2,'0')].join('-');
+        if (session.state.tavern.lastAutoRefreshDate !== today) expectOk(session.refreshTavern('daily'), '跨日换组');
+        const upgrade = () => {
+            for (const id of ['workshop', ...BUILD_ORDER.filter(x => x !== 'workshop')]) session.upgradeBuilding(id);
+        };
+        if (reserve) upgrade();
+        const blocked = config.maps.find(m => !session.state.maps[m.id].unlocked && m.unlock.buildingId
+            && (!m.unlock.bossMapId || session.state.maps[m.unlock.bossMapId].firstCleared)
+            && session.state.buildings[m.unlock.buildingId] < (m.unlock.buildingLevel ?? 1));
+        const gate = protectUnlock ? blocked?.unlock.buildingId : undefined;
+        const protectedCost = gate ? session.costOf('building', gate) : reserve
+            ? ['workshop', 'warehouse', 'tavern', 'manor'].map(id => session.costOf('building', id)).find(r => r.ok)
+            : undefined;
+        const leavesBudget = (cost: Record<string, number | undefined>) => {
+            if (!protectedCost?.ok) return true;
+            const held: Record<string, number | undefined> = protectedCost.value.cost;
+            const resources = stock(session.state);
+            return Object.keys(cost).every(k => !cost[k] || resources[k] - cost[k]! >= (held[k] ?? 0));
+        };
         let recruited = false;
-        for (const hero of config.heroes) {
-            if (hero.acquire === 'tavern' && !state.heroes[`hero:${hero.id}`] && attempt(session.recruitHero(hero.id))) {
+        for (const candidate of session.state.tavern.candidates) {
+            if (Object.keys(session.state.heroes).length >= config.balance.maxFormation * 2) break;
+            if (session.state.heroes['hero:' + candidate.heroId] || !leavesBudget({silver: candidate.silverCost})) continue;
+            if (session.recruitCandidate(candidate.candidateId).ok) {
                 recruited = true;
-                report.recruited += 1;
+                report.recruited++;
             }
         }
         if (recruited) session.autoFormation();
-
-        for (const blueprintId of state.knownBlueprintIds) {
-            const row = config.equipment.find((e) => e.id === blueprintId)!;
-            if (Object.values(state.items).some((item) => item.blueprintId === blueprintId)) continue;
-            if (state.resources.blueprint < 1) continue;
-            const forged = session.forge(blueprintId);
-            if (!forged.ok) continue;
-            report.forged += 1;
-            const wearer = state.formation
-                .map((uid) => (uid ? state.heroes[uid] : undefined))
-                .find((hero) => hero && !hero.equipment[row.slot]);
-            if (wearer) session.equipItem(wearer.uid, forged.value.uid);
+        const training = late && saveIron && session.state.formation.some(uid => {
+            if (!uid) return false;
+            const q = session.costOf('promote', uid);
+            return q.ok && !q.value.missing.level;
+        });
+        const refitting = refit && session.state.maps['map-06'].firstCleared;
+        const recipes = session.state.knownBlueprintIds.slice();
+        if (refitting) {
+            const rank = (id: string) => config.equipment.find(e => e.id === id)!.quality;
+            recipes.sort((a,b) => rank(b) - rank(a));
         }
-        for (const item of Object.values(state.items)) session.enhanceEquipment(item.uid);
+        for (const id of recipes) {
+            if (training) break;
+            const row = config.equipment.find(e => e.id === id)!;
+            const st = session.state;
+            const wearer = st.formation.map(uid => uid ? st.heroes[uid] : undefined)
+                .find(h => {
+                    if (!h || (row.ownerHeroId && row.ownerHeroId !== h.heroId)) return false;
+                    const prev = h.equipment[row.slot];
+                    if (!prev) return true;
+                    if (!refitting) return false;
+                    const old = config.equipment.find(e => e.id === st.items[prev].blueprintId)!;
+                    return old.quality > 0 && old.quality < row.quality;
+                });
+            if (!wearer) continue;
+            const quote = session.costOf('forge', id);
+            if (!quote.ok || Object.values(quote.value.missing).some(x => x > 0)) continue;
+            affordable++;
+            if (!leavesBudget(quote.value.cost)) continue;
+            const item = session.forge(id);
+            if (!item.ok) continue;
+            report.forged++;
+            expectOk(session.equipItem(wearer.uid, item.value.uid), '佩戴');
+            const previous = wearer.equipment[row.slot];
+            if (previous) {
+                replacements++;
+                session.decomposeItems([previous]);
+            }
+        }
+        const state = session.state;
         for (const uid of state.formation) {
-            if (uid && attempt(session.promoteHero(uid))) report.promoted += 1;
+            if (!uid) continue;
+            const cost = session.costOf('promote', uid);
+            if (cost.ok && leavesBudget(cost.value.cost) && session.promoteHero(uid).ok) report.promoted++;
         }
-
+        for (const item of Object.values(state.items)) {
+            if (late && saveIron) break;
+            const cost = session.costOf('enhance', item.uid);
+            if (cost.ok && leavesBudget(cost.value.cost)) session.enhanceEquipment(item.uid);
+        }
+        if (gate) session.upgradeBuilding(gate);
+        else if (!reserve) upgrade();
         const hasHealthy = () => session.state.formation
             .some((uid) => uid && (session.state.heroes[uid].injured || 0) === 0);
         const healWounded = (): void => {
@@ -124,21 +217,63 @@ function runLong(policy: ManualPolicy): LongReport {
                 if (idleSteps > 200) break;
                 continue;
             }
-            idleSteps = 0;
-            expectOk(session.startExpedition(target.id), `进入 ${target.id}`);
-        }
 
-        const move = stepGrid(session, policy);
+            if (!session.state.resources.food) {
+                world.advanceClock(1800000);
+                report.waitedHours += 0.5;
+                report.waits++;
+                continue;
+            }
+            expectOk(session.startExpedition(target.id), '进入 ' + target.id);
+        }
+        const exp = session.state.expedition!;
+        const key = [exp.id, exp.pos?.x, exp.pos?.y, exp.visible?.length, exp.visited?.length,
+            exp.clearedCells?.length, exp.pendingEventId, exp.flags?.join(','), exp.rations,
+            JSON.stringify(exp.carried), JSON.stringify(session.state.resources)].join('/');
+        if (recent.includes(key)) {
+            repeatedRoutes.push([...recent, key]);
+            expectOk(session.retreat(), '重复路线退出');
+            recent.length = 0;
+            continue;
+        }
+        recent.push(key);
+        if (recent.length > 12) recent.shift();
+        const move = stepGrid(session, 'manual', true, springs);
+        if (move.kind !== 'blocked') idleSteps = 0;
         if (move.kind === 'battle') {
-            report.battles += 1;
-            if (move.outcome !== 'win') {
-                report.losses += 1;
-                const lossMapId = (move.settlementKey || '').split(':')[1] ?? 'unknown';
-                report.lossMap[lossMapId] = (report.lossMap[lossMapId] || 0) + 1;
-                lossesAtNode[move.settlementKey || 'unknown'] = (lossesAtNode[move.settlementKey || 'unknown'] || 0) + 1;
-                if (lossesAtNode[move.settlementKey || 'unknown'] >= RETREAT_AFTER_LOSSES && session.state.expedition) {
+            recent.length = 0;
+            report.battles++;
+            const id = move.mapId!;
+            byMap[id] = (byMap[id] ?? 0) + 1;
+            equippedInBattle = move.equippedInBattle!;
+            const cell = move.encounter!;
+            const battle = move.battleInit!;
+            const foes = battle.enemies.map(e => e.uid.split(':')[0]).join('+');
+            if (id === 'map-07' && foes.includes('e0790')) {
+                const phase = move.outcome === 'win' ? 'firstWin' : 'firstLoss';
+                if (!probes[phase]) {
+                    const sample = (init: typeof battle) => {
+                        const r = playBattleTraced(init,'manual');
+                        return {outcome:r.summary.outcome, ticks:r.summary.ticks, ...battleReview(init,r)};
+                    };
+                    probes[phase] = {step:report.steps, prepared:move.prepared, team:battle.allies.map(u=>({
+                        uid:u.uid, level:state.heroes[u.uid].level, stats:u.stats,
+                    })), normal:sample(battle), front:sample({...battle,allies:battle.allies.map(u=>({
+                        ...u,tactics:{...u.tactics,attackPreference:'currentTarget' as const},
+                    }))}), springs:[0,1,2].map(count => sample({...battle,enemies:battle.enemies.map(e=>({
+                        ...e, stats:{...e.stats,atk:config.enemies.find(row=>row.id===e.uid.split(':')[0])!.stats.atk-count*20},
+                    }))}))};
+                }
+            }
+            if (move.outcome === 'win') delete lossesAtNode[cell];
+            else {
+                report.losses++;
+                defeats[foes] = (defeats[foes] || 0) + 1;
+                report.lossMap[id] = (report.lossMap[id] ?? 0) + 1;
+                lossesAtNode[cell] = (lossesAtNode[cell] ?? 0) + 1;
+                if (lossesAtNode[cell] >= RETREAT_AFTER_LOSSES && session.state.expedition) {
                     session.retreat();
-                    lossesAtNode[move.settlementKey || 'unknown'] = 0;
+                    delete lossesAtNode[cell];
                 }
                 world.advanceClock(60 * 60 * 1000);
                 report.waits += 1;
@@ -159,6 +294,7 @@ function runLong(policy: ManualPolicy): LongReport {
         for (const map of config.maps) {
             if (world.session.state.maps[map.id]?.firstCleared && report.firstClearSteps[map.id] === undefined) {
                 report.firstClearSteps[map.id] = step + 1;
+                snapshots[map.id] = snapshot();
             }
         }
     }
@@ -170,16 +306,30 @@ function runLong(policy: ManualPolicy): LongReport {
         .filter((hero) => final.formation.includes(hero.uid))
         .map((hero) => `${hero.heroId}:Lv${hero.level}+${hero.promotion}`);
     report.finalResources = { ...final.resources } as Record<string, number>;
-    return report;
+
+    expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
+    expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
+    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, refit, replacements, saveIron, workers, defeats, probes, final: snapshot()};
 }
 
-describe('Q6 · 6000 步长程基线（Q1 后，SG_Q6_STEPS 触发）', () => {
-    it.skipIf(MAX_STEPS <= 0)('无头机器人长程跑，产出逐图基线证据', () => {
-        const report = runLong('manual');
+describe('S1 同起点长测', () => {
+    it.skipIf(MAX_STEPS <= 0)('两种预算策略的逐图收支', () => {
         mkdirSync(EVIDENCE_DIR, { recursive: true });
-        writeFileSync(join(EVIDENCE_DIR, 'q6-longrun-post-q1.json'),
-            JSON.stringify({ steps: MAX_STEPS, policy: 'manual', report }, null, 2) + '\n', 'utf8');
-        // 只做健康性断言（这条是测量，不是门禁）：不变量由正式集成测试把守。
-        expect(report.steps).toBeGreaterThan(0);
+        for (const reserve of [true, false]) {
+            const result = runLong(reserve);
+            const name = reserve ? 'reserve' : 'gear';
+            writeFileSync(join(EVIDENCE_DIR, name + '.json'), JSON.stringify(result, null, 2) + '\n');
+            console.log(name, result.report.firstClearSteps, result.report.lossMap, result.report.forged);
+            expect(result.report.steps).toBeGreaterThan(0);
+            if (MAX_STEPS >= 6000 && protectUnlock) {
+                expect(Object.keys(result.report.firstClearSteps).sort()).toEqual(config.maps.map(m => m.id).sort());
+                expect(result.final.equippedInBattle).toBeGreaterThan(0);
+                for (const snapshot of [...Object.values(result.snapshots), result.final] as typeof result.final[]) {
+                    for (const amount of Object.values(snapshot.resources)) {
+                        expect(Number.isSafeInteger(amount) && amount >= 0).toBe(true);
+                    }
+                }
+            }
+        }
     }, 3600000);
 });

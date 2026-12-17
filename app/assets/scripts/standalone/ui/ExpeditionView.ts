@@ -1,5 +1,6 @@
 import { rescueEvent } from '../domain';
 import { marchWarning } from './actionHints';
+import { offerRewardReturn } from './components';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { bottomSheetCenterY, wrapText } from './layout';
@@ -404,7 +405,7 @@ export class ExpeditionView extends SgPage {
         }
 
         // ---- 顶部右侧紧凑一排圆形旧铜徽操作栏（避让微信胶囊，释放整片地图空间） ----
-        this.renderSideActions(content, canAct, barY + 6, w);
+        this.renderSideActions(content, canAct, barY + 6, w, !!obj?.main.done);
 
         // ---- 右下角实时缩略小地图（点击展开全图总览） ----
         if (canAct && !this.overviewOpen && !this.infoOpen && !this.crewOpen && !this.campOpen) {
@@ -588,14 +589,20 @@ export class ExpeditionView extends SgPage {
         });
     }
 
-    private renderSideActions(content: Node, canAct: boolean, barY: number, pageW: number): void {
+    private renderSideActions(content: Node, canAct: boolean, barY: number, pageW: number, canReturn: boolean): void {
         const actions: Array<[string, string, () => void, boolean?]> = [
             ['全图', 'explore', () => { this.closeOverlays(); this.overviewOpen = true; this.render(); }],
             ['行囊', 'warehouse', () => { this.closeOverlays(); this.infoOpen = true; this.render(); }],
             ['队伍', 'formation', () => { this.closeOverlays(); this.crewOpen = true; this.render(); }],
         ];
         if (canAct) {
-            actions.push(['回卷', 'blueprint', () => { this.closeOverlays(); this.scrollConfirm = true; this.render(); }]);
+            if (canReturn) {
+                actions.push(['回城', 'warehouse', () => {
+                    offerRewardReturn(content, this.params.session, () => this.params.nav.back(), true);
+                }]);
+            } else {
+                actions.push(['回卷', 'blueprint', () => { this.closeOverlays(); this.scrollConfirm = true; this.render(); }]);
+            }
             actions.push(['撤退', 'back', () => { this.closeOverlays(); this.retreatConfirm = true; this.render(); }, true]);
         }
         if (this.freeCamera) {
@@ -796,7 +803,8 @@ export class ExpeditionView extends SgPage {
         this.freeCamera = false;
         this.cameraPos = null;
         session.ackGuide('explore');
-        const { settlementKey, pos, forcedReturn } = result.value;
+        const { settlementKey, pos, forcedReturn, uncollected } = result.value;
+        if (uncollected) this.notice = '负重不足，未取得 ' + bagText(uncollected);
         if (forcedReturn) { nav.back(); return; }
         if (settlementKey && pos) {
             const kind = battleKindFromPending(session);

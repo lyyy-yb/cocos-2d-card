@@ -66,6 +66,9 @@ export interface BattleStats {
 
 /** 战斗单位。 */
 export interface BattleUnitSpec {
+    roleAction?: 'cover' | 'pursue' | 'suppress' | 'aid' | 'guard' | 'finish' | 'recover';
+    ranged?: boolean;
+    whiteSets?: { mercy?: boolean; cleanse?: boolean; shield?: boolean; follow?: boolean };
     /** 一场战斗内唯一 */
     uid: string;
     side: Side;
@@ -705,6 +708,8 @@ export interface BattleAttackEventData {
 
 export interface BattleSkillEventData {
     actor: string;
+    /** 单体延迟伤害在施法时锁定的对象。 */
+    target?: string;
     skillId: string;
     skillName: string;
     manual: boolean;

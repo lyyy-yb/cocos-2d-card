@@ -97,7 +97,7 @@ export class FormationView extends SgPage {
         for (const uid of members) {
             const hero = state.heroes[uid];
             if (!hero) continue;
-            power += heroPower(this.params.config, hero);
+            power += heroPower(this.params.config, hero, this.params.session.state);
             if ((hero.injured ?? 0) > 0) wounded += 1;
         }
         const max = this.params.config.balance.maxFormation;
@@ -202,7 +202,7 @@ export class FormationView extends SgPage {
         const hero = this.params.session.state.heroes[this.pickedUid];
         if (!hero) return y - 60;
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
-        const power = heroPower(this.params.config, hero);
+        const power = heroPower(this.params.config, hero, this.params.session.state);
         const isSwap = this.swapUid === this.pickedUid;
         const prefix = isSwap ? '待换下：' : '当前选中：';
         label(parent, prefix + this.heroName(hero.heroId) + ' · '
@@ -254,7 +254,7 @@ export class FormationView extends SgPage {
                 const row = config.heroes.find(h => h.id === hero.heroId);
                 return config.classes.find(c => c.id === row?.classId)?.defaultSlot === this.filterSlot;
             })
-            .map(hero => ({ hero, power: heroPower(config, hero) }))
+            .map(hero => ({ hero, power: heroPower(config, hero, this.params.session.state) }))
             .sort((a, b) => Number(!!a.hero.injured) - Number(!!b.hero.injured) || b.power - a.power);
         const size = 8;
         const pages = Math.max(1, Math.ceil(candidates.length / size));
@@ -300,7 +300,7 @@ export class FormationView extends SgPage {
         this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
         labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.classId ?? ''),
             146, 18, Ink.paper, -96, 16);
-        labelLeft(strip, '战力 ' + heroPower(this.params.config, hero),
+        labelLeft(strip, '战力 ' + heroPower(this.params.config, hero, this.params.session.state),
             146, 17, Ink.gold, -96, -14);
         if (injured) {
             label(strip, '重伤', 19, new Color(192, 57, 43, 255), 112, 0);
@@ -330,17 +330,13 @@ export class FormationView extends SgPage {
             if (r.ok) this.params.nav.openTactics();
         });
         inkButton(parent, '按战力排布', 200, 48, 215, y, () => {
-            const ranked = Object.values(this.params.session.state.heroes)
-                .filter((h) => (h.injured ?? 0) === 0)
-                .sort((a, b) => heroPower(this.params.config, b) - heroPower(this.params.config, a));
-            let slot = 0;
-            for (const hero of ranked) {
-                if (slot >= squad.slots.length) break;
-                const r = this.params.session.replaceFormationSlot(squad.id, slot, hero.uid);
-                if (!r.ok) continue;
-                slot += 1;
+            const result = this.params.session.autoFormation(squad.id);
+            this.failToast(result, '按战力排布');
+            if (result.ok) {
+                this.pickedUid = '';
+                this.swapUid = '';
+                this.render();
             }
-            this.render();
         });
     }
 

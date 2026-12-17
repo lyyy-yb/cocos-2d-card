@@ -52,6 +52,7 @@ function zhaoyunWorld(): World {
     const env = envelopeOf(world);
     env.state.buildings.tavern = 5;
     env.state.resources.silver = 20000;
+    env.state.essence = 100;
     env.state.resources.food = 5000;
     env.state.resources.iron = 3000;
     env.state.resources.wood = 3000;
@@ -99,7 +100,10 @@ function marchTo(world: World, target: { x: number; y: number }, stopEventId?: s
             const played = playBattleTraced(init, 'manual');
             expect(played.summary.outcome, '途中战斗应获胜').toBe('win');
             expectOk(s.settleBattle(exp.pendingSettlementKey, played.summary, played.timeline), '结算途中战斗');
-            if (s.state.expedition?.objectiveDone) expectOk(s.retreat(), '主目标达成后回城');
+            if (s.state.expedition?.objectiveDone) {
+                const preview = expectOk(s.previewRewardReturn(), '战后收益');
+                expectOk(s.returnWithRewards(preview), '主目标达成后回城');
+            }
             continue;
         }
         if (exp.pendingEventId) {

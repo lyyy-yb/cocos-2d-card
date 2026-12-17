@@ -292,7 +292,8 @@ describe('sg1c-3 恢复路径与长序列', () => {
                 expect(settled.ok).toBe(true);
                 // P6：主目标完成后由玩家选择继续/回城；这里选回城，避免停留在已达成远征里。
                 if (settled.ok && settled.value.objectiveDone && session.state.expedition) {
-                    expect(session.retreat().ok).toBe(true);
+                    const preview = session.previewRewardReturn();
+                    expect(preview.ok && session.returnWithRewards(preview.value).ok).toBe(true);
                 }
             } else if (expedition.pendingEventId) {
                 const event = config.events.find((e) => e.id === expedition.pendingEventId)!;

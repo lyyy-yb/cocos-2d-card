@@ -1,6 +1,6 @@
 export { createSession } from './session';
 export { createSgcitySaveSchema, sgcitySaveSchema } from './schema';
-export { createInitialState, validateGameState, validateStateReferences } from './state';
+export { createInitialState, heroPower, validateGameState, validateStateReferences } from './state';
 export { GUIDE_STEPS, createGuideState, guideStepForRoute, isGuideDone, markGuideDone, pendingGuideSteps } from './guide';
 export type { GuideState, GuideStep, GuideStepId } from './guide';
 export { SaveUnrecoverableError, SaveWriteError } from './errors';

@@ -289,6 +289,13 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             if ((index === r.nodes.length - 1) !== (node.kind === 'boss')) fail('map', r.id, `${path}.kind`, 'Boss 只能位于末节点');
             resources('map', r.id, `${path}.reward`, node.reward);
             int('map', r.id, `${path}.exp`, node.exp);
+            if (node.firstClearHpPermille !== undefined) {
+                const field = `${path}.firstClearHpPermille`;
+                int('map', r.id, field, node.firstClearHpPermille, 1);
+                if (node.firstClearHpPermille > 1000 || !['battle', 'elite'].includes(node.kind)) {
+                    fail('map', r.id, field, '仅普通战与精英战可设首通前生命比例，最大 1000');
+                }
+            }
             if (!Array.isArray(node.enemyIds)) fail('map', r.id, `${path}.enemyIds`, '必须是数组');
             (node.enemyIds || []).forEach((id, i) => ref('map', r.id, `${path}.enemyIds[${i}]`, id, enemyIds));
             if (['battle', 'elite', 'boss'].indexOf(node.kind) >= 0 && (node.enemyIds || []).length === 0) {

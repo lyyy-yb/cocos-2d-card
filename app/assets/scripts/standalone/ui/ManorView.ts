@@ -54,7 +54,7 @@ export class ManorView extends SgPage {
             const card = rect(content, 690, 104, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             // 产线名左对齐并给固定宽度：原来居中标签，长名字从左侧被切掉。
-            labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHour}/小时`, 460, 22,
+            labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHourQuarters / 4}/小时`, 460, 22,
                 line.guarantee ? Palette.heal : Palette.text, -320, y + 26);
             labelLeft(content, `库存 ${line.stock}/${line.capacity}${line.hoursToCap !== null ? ` · 满仓约 ${line.hoursToCap} 小时` : ' · 已满仓或停产'}`,
                 460, 19, Palette.dim, -320, y);

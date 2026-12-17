@@ -6,6 +6,7 @@ import { createMemoryStorage } from '../assets/scripts/standalone/contract/stora
 import { createSession } from '../assets/scripts/standalone/domain';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
 import { config } from './sg-testkit';
+import { resourceCapacities } from '../assets/scripts/standalone/domain/state';
 
 const MAIN_KEY = 'sgcity.save.main';
 
@@ -50,13 +51,62 @@ function richState() {
 }
 
 describe('M2 · 装备、词条与套装', () => {
+    it('旧穿戴按实际所有者迁移，换甲和重开不转移等级，一级工坊不削弱旧等级', () => {
+        const w = richState();
+        const raw = w.raw();
+        const a = 'hero:H001', b = 'hero:H008';
+        raw.items['item:2'].enhanceLevel = 8;
+        raw.items['item:8'] = {...raw.items['item:2'], uid:'item:8', enhanceLevel:2};
+        raw.heroes[a].equipment.armor = 'item:2';
+        raw.heroes[b].equipment.armor = 'item:8';
+        w.setRaw(raw);
+        const s = w.session;
+        expect(s.state.enhancementRefund).toBeUndefined();
+        expect(s.enhanceEquipment('item:2')).toMatchObject({ok:false,code:'MAX_LEVEL'});
+        expect(s.unequipItem(a,'armor').ok).toBe(true);
+        expect(s.unequipItem(b,'armor').ok).toBe(true);
+        expect(s.getEquipmentDetail('item:2')!.enhanceLevel).toBe(0);
+        expect(s.equipItem(b,'item:2').ok).toBe(true);
+        expect(s.equipItem(a,'item:8').ok).toBe(true);
+        const fresh = w.reopen();
+        expect(fresh.getEquipmentDetail('item:8')!.enhanceLevel).toBe(8);
+        expect(fresh.getEquipmentDetail('item:2')!.enhanceLevel).toBe(2);
+        expect(fresh.state.items['item:2'].enhanceLevel).toBe(0);
+        expect(fresh.costOf('enhance','item:2')).toMatchObject({ok:true,value:{cost:{silver:105,iron:15}}});
+    });
+
+    it('背包旧强化按旧费率补偿，部分入仓后重开只领余额，不重复分解', () => {
+        const w = richState();
+        const raw = w.raw();
+        const cap = resourceCapacities(w.session.state, config);
+        raw.resources.silver = cap.silver! - 20;
+        raw.resources.iron = cap.iron!;
+        raw.items['item:2'].enhanceLevel = 2;
+        w.setRaw(raw);
+        expect(w.session.state.enhancementRefund).toEqual({silver:105, iron:15});
+        expect(w.session.claimEnhancementRefund()).toMatchObject({ok:true,value:{silver:20,iron:0}});
+        expect(w.reopen().state.enhancementRefund).toEqual({silver:85,iron:15});
+        expect(w.session.claimEnhancementRefund().ok).toBe(false);
+        expect(w.session.forge('eq-01-ar').ok).toBe(true);
+        expect(w.session.claimEnhancementRefund()).toMatchObject({ok:true,value:{silver:85,iron:15}});
+        expect(w.reopen().state.enhancementRefund).toBeUndefined();
+        expect(w.session.setItemLocked('item:2',true).ok).toBe(true);
+        expect(w.session.decomposeEquipment('item:2').ok).toBe(false);
+        expect(w.session.setItemLocked('item:2',false).ok).toBe(true);
+        expect(w.session.decomposeItems(['item:2','item:2'])).toMatchObject({ok:true,value:{decomposed:['item:2']}});
+    });
     it('+0～+20 强化必成，上限后拒绝，且不损毁', () => {
         const w = richState();
+        const raw = w.raw();
+        raw.buildings.workshop = 5;
+        w.setRaw(raw);
+        expect(w.session.equipItem('hero:H001','item:1').ok).toBe(true);
         for (let i = 0; i < 20; i += 1) {
             const r = w.session.enhanceEquipment('item:1');
             expect(r.ok).toBe(true);
         }
-        expect(w.session.state.items['item:1'].enhanceLevel).toBe(20);
+        expect(w.reopen().state.heroes['hero:H001'].slotLevels?.weapon).toBe(20);
+        expect(w.session.getEquipmentDetail('item:1')?.enhanceLevel).toBe(20);
         expect(w.session.enhanceEquipment('item:1').ok).toBe(false);
         expect(w.session.state.items['item:1']).toBeTruthy();
     });

@@ -29,6 +29,7 @@ import {
     createEffectContext,
     dealDamage,
     healUnit,
+    mitigate,
     pushEvent,
     removeState,
     spendEnergy,
@@ -40,6 +41,7 @@ import {
     baseIntervalOf,
     canAct,
     createBattleRuntime,
+    currentAtk,
     effectiveInterval,
     hpPermilleOf,
     isDamageOverTime,
@@ -429,8 +431,11 @@ function castAutoSkill(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillS
         startCharge(rt, unit, skill);
         return;
     }
-    pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: false });
     const resolved = targets && targets.length > 0 ? targets : resolveByRule(rt, unit, skill.target ?? DEFAULT_TARGET_RULE);
+    const telegraph = resolved.length === 1 && skill.effects.some(effect =>
+        effect.type === 'delayDamage' && (!effect.target || effect.target === skill.target));
+    pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: false,
+        ...(telegraph ? { target: resolved[0].uid } : {}) });
     updateFocus(rt, unit, resolved);
     applyEffects(rt, unit, skill.effects, resolved, skill.id, createEffectContext());
 }
@@ -551,6 +556,24 @@ function isHealOnly(unit: UnitRuntime): boolean {
     return false;
 }
 
+/** 只在没有排队或战术施法时替代普攻，冷却沿用战斗时钟。 */
+function roleSkill(rt: BattleRuntime, unit: UnitRuntime): BattleSkillSpec | undefined {
+    const role = unit.spec.roleAction;
+    if (role !== 'aid' && role !== 'recover' && role !== 'guard') return;
+    const id = 'role-' + role;
+    if ((unit.cooldowns[id] ?? 0) > rt.tick) return;
+    if (role === 'guard') {
+        if (hpPermilleOf(unit) >= 500) return;
+        return {id, name: '坚守', manual: false, cooldownTicks: 360, target: 'self',
+            effects: [{type: 'shield', power: 200, durationTicks: 180}]};
+    }
+    const group = role === 'recover';
+    const wounded = resolveByRule(rt, unit, 'lowestHpAlly')[0];
+    if (!wounded || hpPermilleOf(wounded) >= (group ? 750 : 550)) return;
+    return {id, name: group ? '抚军' : '急救', manual: false, cooldownTicks: group ? 360 : 270,
+        target: group ? 'allAllies' : 'lowestHpAlly', effects: [{type: 'heal', power: group ? 800 : 2000}]};
+}
+
 /** 行动阶段里一个单位的动作。 */
 function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     const cadence = basicAttackSkill(unit);
@@ -577,7 +600,7 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     // P4-1：战中逐人切到手动后，主动技不再自动释放；普攻与读条照常，不取消已开始动作。
     const manualOnly = unit.side === 'ally' && unit.autoOverride === false;
     if (!manualOnly) {
-        const chosen = unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit);
+        const chosen = (unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit)) ?? roleSkill(rt, unit);
         if (chosen) {
             castAutoSkill(rt, unit, chosen);
             return;
@@ -598,8 +621,10 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     const attackRule: BattleTargetRule =
         unit.tactics && unit.tactics.attackPreference
             ? PREFERENCE_RULE[unit.tactics.attackPreference]
-            : cadence.target ?? DEFAULT_TARGET_RULE;
-    const targets = resolveByRule(rt, unit, attackRule);
+            : unit.spec.roleAction === 'finish' ? 'lowestHpEnemy' : cadence.target ?? DEFAULT_TARGET_RULE;
+    const ranged = !unit.tactics?.attackPreference && unit.spec.roleAction === 'suppress'
+        ? rt.units.find(u => u.side !== unit.side && u.spec.ranged && canAct(u)) : undefined;
+    const targets = ranged ? [ranged] : resolveByRule(rt, unit, attackRule);
     if (targets.length === 0) {
         return;
     }
@@ -608,6 +633,12 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     pushEvent(rt, 'attack', { actor: unit.uid, target: targets[0].uid, skillId: cadence.id, skillName: cadence.name });
     // A2：普攻的伤害事件 kind 是 attack，技能才是 skill
     applyEffects(rt, unit, cadence.effects, targets, cadence.id, createEffectContext(), 'attack');
+    if (unit.spec.whiteSets?.follow && !unit.followed && canAct(unit)) {
+        unit.followed = true;
+        const next = canAct(targets[0]) ? targets[0] : resolveByRule(rt, unit, attackRule)[0];
+        if (next && next.side !== unit.side) dealDamage(rt, unit, next,
+            mitigate(next, Math.floor(currentAtk(unit) / 2)), 'skill', 'set-youlie', null);
+    }
 }
 
 /** 行动顺序：速度降序，同速按 uid 升序。 */
@@ -663,7 +694,14 @@ function resolveDue(rt: BattleRuntime): void {
             const raw = Math.floor((pending.sourceAtk * pending.power) / 1000) + pending.flat;
             const bonus = pending.bonus > 0 && target.charge ? Math.floor((raw * pending.bonus) / 1000) : 0;
             const source = pending.sourceUid ? rt.byUid.get(pending.sourceUid) ?? null : null;
-            dealDamage(rt, source, target, raw + bonus, 'delay', pending.skillId, null);
+            const guard = pending.skillId === 'skill-e0290-mark' && rt.units.find(u => u !== target
+                && u.side === target.side && u.spec.roleAction === 'cover' && canAct(u) && !u.covered);
+            const shared = guard ? Math.floor((raw + bonus) / 2) : 0;
+            if (guard && shared > 0) {
+                guard.covered = true;
+                dealDamage(rt, source, guard, shared, 'delay', 'role-cover', null);
+            }
+            dealDamage(rt, source, target, raw + bonus - shared, 'delay', pending.skillId, null);
         }
     }
 }

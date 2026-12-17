@@ -17,6 +17,9 @@ import {
 import {
     aptitudeOf,
     createInitialState,
+    grantEarnedRecipes,
+    heroPower,
+    towerEssence,
     heroStats,
     MAX_SETTLEMENTS,
     reconcileState,
@@ -64,6 +67,7 @@ import type {
     ManorLineView,
     NodeAdvance,
     PathPreview,
+    RewardReturn,
     Result,
     SessionDeps,
     SessionLoadInfo,
@@ -103,6 +107,36 @@ import {
  * 用千分之一时「每秒收一次」每小时会累出约 3~4 单位的取整误差；百万分之一把误差压到 0.01 以下。
  */
 const PRODUCTION_SCALE = 1000000;
+function salvage(row: import('./config').DomainEquipment): ResourceBag {
+    return {...row.decomposeReward, silver: Math.floor((row.forgeCost.silver ?? 0) / 4)};
+}
+const WHITE_SETS: Record<string, [string, string, string]> = {
+    'SET-YIYONG': ['义勇', '生命、防御提高10%', '首次受到至少20%生命的重击前获得15%生命护盾'],
+    'SET-YOULIE': ['游猎', '速度提高10%', '首次普攻后追加50%攻击伤害'],
+    'SET-RENXIN': ['仁心', '治疗量提高20%', '首次有效治疗带减益的队友时净化一项'],
+};
+const RECOVERY_MS = 30 * 60 * 1000;
+const QUARTER_SECONDS = 4 * 3600;
+
+function settleInjuries(state: GameState, timestamp: number, settling = false): number {
+    if (!settling && (state.expedition?.pendingSettlementKey || state.tower.pendingSettlementKey)) return 0;
+    let healed = 0;
+    for (const hero of Object.values(state.heroes)) {
+        if (!hero.injured) continue;
+        const since = hero.recoverySince ?? state.updatedAt;
+        const layers = Math.min(hero.injured, Math.floor(Math.max(0, timestamp - since) / RECOVERY_MS));
+        hero.injured -= layers;
+        healed += layers;
+        if (hero.injured) hero.recoverySince = since + layers * RECOVERY_MS;
+        else delete hero.recoverySince;
+    }
+    return healed;
+}
+
+function productionQuarters(state: GameState, key: ResourceId, base: ResourceBag): number {
+    if (key === 'herb') return 4 * (base.herb || 2 * (state.buildings.manor || 1));
+    return (base[key] || 0) * (4 + (state.manor.workers[key] || 0));
+}
 
 /** v4 酒馆：每日首次手动免费，之后每次刷新的精髓价与重复转化档位所得。 */
 const MANUAL_REFRESH_BASE = 8;
@@ -200,9 +234,11 @@ export function createSession(deps: SessionDeps): GameSession {
         // 修完先落盘；写不进去也保留内存里的修复状态，不能让玩家卡在启动页。
         const restored = clone(loaded.state);
         let changed = reconcileState(restored, config);
+        if (settleInjuries(restored, Math.max(now(), restored.updatedAt))) changed = true;
         // 跨天自动刷新：只在日期变化时生成候选，读档当天不重 roll。
         const beforeGroup = restored.tavern.groupNo;
         ensureTavern(restored, now());
+        if (syncOffers(restored)) changed = true;
         if (restored.tavern.groupNo !== beforeGroup) changed = true;
         if (changed) persistence.save(restored);
         current = freeze(restored);
@@ -236,6 +272,36 @@ export function createSession(deps: SessionDeps): GameSession {
     function committed<T>(next: GameState, value: T): Result<T> {
         const error = commit(next);
         return error ? fail('PERSISTENCE_FAILED', `保存失败：${error}`) : ok(value);
+    }
+
+    function validateRules(heroUid: string, rules: TacticsRules): Result<true> {
+        const hero = current.heroes[heroUid];
+        if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
+        if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
+        const heroRow = config.heroes.find((h) => h.id === hero.heroId);
+        // 合法技能 = 普攻 + 个人专属技 + 已解锁的职业分支主动技。
+        const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId] : []);
+        // 低起点开局的四个人没有专属技（总表 §1.4），不能把 null 当成合法技能 id。
+        if (heroRow && heroRow.manualSkillId) validSkillIds.add(heroRow.manualSkillId);
+        for (const id of professionSkillIds(config, hero)) validSkillIds.add(id);
+        for (const [skillId, tactic] of Object.entries(rules)) {
+            if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
+            if (!tactic || typeof tactic !== 'object') return fail('INVALID_ARGUMENT', `战术规则形状非法：${skillId}`);
+            if (tactic.mode !== undefined && tactic.mode !== 'always' && tactic.mode !== 'off') {
+                return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 mode 非法`);
+            }
+            if (tactic.healThresholdPermille !== undefined
+                && (!Number.isInteger(tactic.healThresholdPermille) || tactic.healThresholdPermille < 0 || tactic.healThresholdPermille > 1000)) {
+                return fail('INVALID_ARGUMENT', `技能 ${skillId} 的治疗阈值必须是 0~1000 的整数`);
+            }
+            if (tactic.healOnly !== undefined && typeof tactic.healOnly !== 'boolean') {
+                return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 healOnly 必须是布尔值`);
+            }
+            if (tactic.target !== undefined && ['lowestHp', 'currentTarget', 'backEnemy'].indexOf(tactic.target) < 0) {
+                return fail('INVALID_ARGUMENT', `技能 ${skillId} 的目标偏好非法`);
+            }
+        }
+        return ok(true);
     }
 
     function insufficient(cost: ResourceBag): Result<never> | null {
@@ -308,6 +374,7 @@ export function createSession(deps: SessionDeps): GameSession {
         // 彩色与奇物都不进分解（《装备与专武配置总表》§5/§6）：彩色不可分解、不可作为材料。
         const row = byId(config.equipment, item.blueprintId);
         if (row && row.quality >= 6) return '彩色装备不可分解';
+        if (row?.unique || row?.quality === 0) return '唯一装备不可分解';
         for (const squad of current.squads) {
             for (const expected of Object.values(squad.expectedEquipment)) {
                 if (Object.values(expected).indexOf(uid) >= 0) return '编队期望装备引用中';
@@ -396,6 +463,26 @@ export function createSession(deps: SessionDeps): GameSession {
         return null;
     }
 
+    function trainReserve(state: GameState, summary: BattleSummary, amount: number): void {
+        const uid = state.traineeUid;
+        if (!uid || amount <= 0 || state.formation.includes(uid)) return;
+        const team = (summary.unitStats ?? []).filter(u => u.side === 'ally' && !!state.heroes[u.uid]);
+        if (!team.length || team.some(u => u.uid === uid)) return;
+        const levels = team.map(u => state.heroes[u.uid].level).sort((a,b) => a - b);
+        const median = Math.floor((levels[Math.floor((levels.length - 1) / 2)] + levels[Math.floor(levels.length / 2)]) / 2);
+        const cap = Math.max(1, Math.min(config.balance.maxLevel, median - 1));
+        const trainee = state.heroes[uid];
+        if (!trainee || trainee.level >= cap) return;
+        trainee.exp += Math.floor(amount / 2);
+        while (trainee.level < cap) {
+            const needed = config.balance.xpPerLevel[trainee.level - 1];
+            if (!needed || trainee.exp < needed) break;
+            trainee.exp -= needed;
+            trainee.level++;
+        }
+        if (trainee.level === cap) trainee.exp = 0;
+    }
+
     function grantExp(state: GameState, amount: number): void {
         if (amount <= 0) return;
         for (const uid of state.formation) {
@@ -417,14 +504,14 @@ export function createSession(deps: SessionDeps): GameSession {
         grantExp(state, node.exp);
     }
 
-    /** 酒馆等级决定可同时拥有的招募英雄数；初始英雄不占名额。 */
-    function tavernSlots(): number {
-        const tavern = config.buildings.find((b) => b.id === 'tavern');
-        const level = tavern?.levels[current.buildings.tavern - 1];
-        const total = level?.recruitSlots ?? 0;
-        const owned = Object.values(current.heroes).filter((hero) =>
-            config.heroes.find((row) => row.id === hero.heroId)?.acquire === 'tavern').length;
-        return total - owned;
+    /** 普通蓝图一经取得即可使用。来源只用于指路，塔层编号也不参与地图判定。 */
+    function ordinaryForgeCost(row: import('./config').DomainEquipment): CostView {
+        const missing = missingOf(current.resources, row.forgeCost);
+        if (!current.knownBlueprintIds.includes(row.id)) missing.blueprintLocked = 1;
+        const workshop = config.buildings.find((b) => b.id === 'workshop');
+        const level = workshop?.levels[current.buildings.workshop - 1];
+        if (!level || level.forgeQuality < row.quality) missing.qualityLocked = 1;
+        return { cost: row.forgeCost, missing };
     }
 
     // ---- v4 酒馆辅助 ----
@@ -434,11 +521,20 @@ export function createSession(deps: SessionDeps): GameSession {
     }
 
     /** 精髓流水：一条原子记录，余额不得为负。 */
-    function addEssence(state: GameState, delta: number, reason: import('./types').EssenceEntry['reason'], at: number): void {
+    function addEssence(state: GameState, delta: number, reason: import('./types').EssenceEntry['reason'], at: number, sourceId?: string): void {
         const balance = state.essence + delta;
         if (balance < 0) throw new Error('ESSENCE_NEGATIVE');
         state.essence = balance;
-        state.essenceLedger.push({ seq: state.nextEssenceSeq++, at, reason, delta, balance });
+        state.essenceLedger.push({ seq: state.nextEssenceSeq++, at, reason, delta, balance, ...(sourceId ? {sourceId} : {}) });
+    }
+
+    function towerFirstReward(state: GameState, row: import('./config').DomainTowerFloor): void {
+        const essence = towerEssence(row.kind);
+        if (essence) addEssence(state, essence, 'firstClear', now(), 'tower-' + row.floor);
+        grant(state.resources, row.firstClearReward, resourceCapacities(state, config));
+        addUnique(state.knownBlueprintIds, row.firstClearBlueprintIds);
+        grantFirstClearGear(state, row.firstClearBlueprintIds);
+        grantExp(state, row.firstClearExp);
     }
 
     /** 候选池：当前酒馆等级已开放的全部武将；未拥有与已拥有都可出现。 */
@@ -453,54 +549,94 @@ export function createSession(deps: SessionDeps): GameSession {
      */
     function rollCandidates(state: GameState, groupNo: number, rngState: number): import('./types').TavernCandidate[] {
         const pool = candidatePool(state);
-        const out: import('./types').TavernCandidate[] = [];
+        const tavern = state.tavern;
+        const level = state.buildings.tavern;
+        const low = level >= 2 ? tavern.lowPity ?? 0 : 0;
+        const high = level >= 4 ? tavern.highPity ?? 0 : 0;
+        const minimum = high >= 29 ? 4 : low >= 9 ? 3 : 0;
+        const tier = (h: typeof pool[number]) => h.aptitudeTier ?? aptitudeOf(config, h.id);
+        const picks: typeof pool = [];
         let rng = rngState >>> 0;
-        const nextRand = (): number => {
-            rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
-            return rng / 0x100000000;
-        };
-        const pityBoost = state.tavern.pityCount >= 10 ? 0.35 : state.tavern.pityCount >= 5 ? 0.12 : 0;
-        const picked = new Set<string>();
-        for (let i = 0; i < 3; i += 1) {
-            // 三个候选尽量是不同武将：每轮只从尚未选中的池里抽，池耗尽才允许重复。
-            const remaining = pool.filter((h) => !picked.has(h.id));
-            const drawPool = remaining.length > 0 ? remaining : pool;
-            const roll = nextRand();
-            // 保底：提高绝世/封神权重；命中后清空计数。
-            const highs = drawPool.filter((h) => (h.aptitudeTier ?? aptitudeOf(config, h.id)) >= 4);
-            if (highs.length > 0 && roll < pityBoost) {
-                const pick = highs[Math.floor(nextRand() * highs.length) % highs.length];
-                state.tavern.pityCount = 0;
-                picked.add(pick.id);
-                out.push(makeCandidate(pick, i, groupNo, state));
-                continue;
+        for (let i = 0; i < 3; i++) {
+            const remaining = pool.filter(h => !picks.includes(h));
+            if (!remaining.length) break;
+            let options = remaining;
+            if (i === 0 && minimum) {
+                const eligible = remaining.filter(h => tier(h) >= minimum);
+                const unowned = eligible.filter(h => !state.heroes['hero:' + h.id]);
+                if (eligible.length) options = unowned.length ? unowned : eligible;
             }
-            const pick = drawPool[Math.floor(roll * drawPool.length) % drawPool.length];
-            const tier = pick.aptitudeTier ?? aptitudeOf(config, pick.id);
-            state.tavern.pityCount = tier >= 4 ? 0 : state.tavern.pityCount + 1;
-            picked.add(pick.id);
-            out.push(makeCandidate(pick, i, groupNo, state));
+            const starter = groupNo === 1 ? options.find(h => h.id === ['H004', 'h10093', 'H035'][i])
+                ?? options.find(h => h.classId === ['guard', 'archer', 'healer'][i]) : undefined;
+            if (!starter) rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+            picks.push(starter ?? options[Math.floor(rng * options.length / 0x100000000)]);
         }
-        state.tavern.rngState = rng >>> 0;
-        return out;
+        tavern.rngState = rng;
+        tavern.lowPity = level < 2 || picks.some(h => tier(h) >= 3) ? 0 : Math.min(9, low + 1);
+        tavern.highPity = level < 4 || picks.some(h => tier(h) >= 4) ? 0 : Math.min(29, high + 1);
+        return picks.map((hero, index) => makeCandidate(hero, index, groupNo, state));
     }
 
     function makeCandidate(row: import('./config').DomainHero, index: number, groupNo: number, state: GameState): import('./types').TavernCandidate {
         const tier = row.aptitudeTier ?? aptitudeOf(config, row.id);
+        const price = priceOf(row, false);
         return {
             candidateId: `cand:${groupNo}:${index}:${row.id}`,
             heroId: row.id,
             duplicate: !!state.heroes[`hero:${row.id}`],
-            silverCost: Math.floor((row.recruitCost.silver ?? 120) * (tier >= 4 ? 1.5 : 1)),
-            essenceCost: row.essenceCost ?? (tier >= 5 ? 24 : tier === 4 ? 12 : 0),
+            silverCost: price.silver,
+            essenceCost: state.heroes['hero:' + row.id] ? 0 : price.essence,
             essenceGain: ESSENCE_TIER_GAIN[tier] ?? 2,
         };
+    }
+
+    function priceOf(row: import('./config').DomainHero, search: boolean) {
+        const tier = row.aptitudeTier ?? aptitudeOf(config, row.id);
+        const silver = Math.floor((row.recruitCost.silver ?? 120) * (tier >= 4 ? 3 : 2) / 2);
+        const essence = row.essenceCost ?? (tier === 5 ? 24 : tier === 4 ? 12 : 0);
+        return search ? {silver: silver * 2, essence: [0,10,15,20,30,45][tier]} : {silver, essence};
+    }
+
+    function syncOffers(state: GameState): boolean {
+        let changed = false;
+        for (const card of state.tavern.candidates) {
+            if (state.tavern.recruitedCandidateIds.includes(card.candidateId)) continue;
+            const row = byId(config.heroes, card.heroId);
+            if (!row) continue;
+            const quote = makeCandidate(row, 0, 0, state);
+            if (card.duplicate !== quote.duplicate || card.silverCost !== quote.silverCost
+                || card.essenceCost !== quote.essenceCost || card.essenceGain !== quote.essenceGain) {
+                Object.assign(card, quote, {candidateId: card.candidateId});
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    function hire(heroId: string, search: boolean): Result<HeroState> {
+        const row = byId(config.heroes, heroId);
+        if (!row || row.acquire !== 'tavern') return fail('UNKNOWN_ID', '英雄不可通过酒馆招募');
+        const uid = 'hero:' + heroId;
+        if (current.heroes[uid]) return fail('ALREADY_OWNED', '英雄已招募');
+        const needed = Math.max(search ? 2 : 1, row.requiredTavernLevel);
+        if (current.buildings.tavern < needed) return fail('BUILDING_LOCKED', '酒馆等级不足', {tavernLevel: needed - current.buildings.tavern});
+        const {silver, essence} = priceOf(row, search);
+        const short = insufficient({silver});
+        if (short) return short;
+        if (current.essence < essence) return fail('INSUFFICIENT_ESSENCE', '精髓不足', {essence: essence - current.essence});
+        const next = clone<GameState>(current);
+        spend(next.resources,{silver});
+        if (essence) addEssence(next,-essence,search ? 'search' : 'recruit',now(),heroId);
+        next.heroes[uid] = {uid,heroId,level:1,exp:0,promotion:0,equipment:{},
+            aptitudeTier: aptitudeOf(config, heroId), professionId: row.classId, professionRank: 0};
+        syncOffers(next);
+        return committed(next,next.heroes[uid]);
     }
 
     /** 首次进入或跨天时生成一组候选，无需玩家操作。 */
     function ensureTavern(state: GameState, ts: number): void {
         const today = localDate(ts);
-        if (state.tavern.candidates.length > 0 && state.tavern.lastAutoRefreshDate === today) return;
+        if (state.tavern.candidates.length > 0 && state.tavern.lastAutoRefreshDate >= today) return;
         state.tavern.lastAutoRefreshDate = today;
         state.tavern.groupNo += 1;
         state.tavern.manualRefreshCount = 0;
@@ -534,36 +670,33 @@ export function createSession(deps: SessionDeps): GameSession {
         next.gridLog = appendLog(next.gridLog, kind, text, gridCfg.maxGridLog, detail);
     }
 
-    /** 把 carried 里的食材与资源按换算入仓；返回溢出后仍留在 carried 的部分。 */
-    function secureCarried(state: GameState): CarriedBag {
-        const carried = state.expedition?.carried || {};
-        const toBank: ResourceBag = {};
-        for (const key of Object.keys(carried) as Array<keyof CarriedBag>) {
-            const amount = carried[key] || 0;
-            if (amount <= 0) continue;
-            if (key === 'ingredient') {
-                toBank.food = (toBank.food || 0) + amount * gridCfg.foodPerIngredient;
-            } else {
-                toBank[key as keyof ResourceBag] = (toBank[key as keyof ResourceBag] || 0) + amount;
-            }
-        }
+    /** 只核算本次增量。已经入仓的奖励不再参与，粮草和食材折算后共享食物容量。 */
+    function returnAmounts(state: GameState, exp: ExpeditionState, keepCarried: boolean): RewardReturn {
+        const carried = keepCarried ? exp.carried || {} : {};
         const capacities = resourceCapacities(state, config);
-        const actual = grant(state.resources, toBank, capacities);
-        const remainder: CarriedBag = {};
-        for (const key of Object.keys(carried) as Array<keyof CarriedBag>) {
-            const amount = carried[key] || 0;
-            if (amount <= 0) continue;
-            const sourceKey = key === 'ingredient' ? 'food' : key;
-            const got = actual[sourceKey as keyof ResourceBag] || 0;
-            const consumed = sourceKey === 'food' && key === 'ingredient'
-                ? Math.floor(got / gridCfg.foodPerIngredient)
-                : got;
-            if (amount > consumed) remainder[key] = amount - consumed;
-            state.expedition!.secured![key] = (state.expedition!.secured![key] || 0) + consumed;
+        const gained: ResourceBag = {};
+        const overflow: ResourceBag = {};
+        for (const key of RESOURCE_KEYS) {
+            let amount = carried[key] || 0;
+            if (key === 'food') {
+                amount += (carried.ingredient || 0) * gridCfg.foodPerIngredient
+                    + (exp.rations || 0) * gridCfg.foodPerRation;
+            }
+            const accepted = Math.min(amount, Math.max(0, capacities[key] - state.resources[key]));
+            if (accepted > 0) gained[key] = accepted;
+            if (amount > accepted) overflow[key] = amount - accepted;
         }
-        return remainder;
+        return { expeditionId: exp.id, gained, overflow };
     }
 
+    function previewRewardReturn(): Result<RewardReturn> {
+        const exp = current.expedition;
+        if (!exp || exp.mode !== 'grid') return fail('NO_EXPEDITION', '当前没有网格探索');
+        if (exp.pendingSettlementKey || exp.pendingEventId) return fail('NODE_PENDING', '请先完成战斗或事件');
+        const map = byId(config.maps, exp.mapId);
+        if (!map?.grid || !mainObjectiveDone(map, exp)) return fail('INVALID_STATE', '请先完成本次远征的主目标');
+        return ok(returnAmounts(current, exp, true));
+    }
     /**
      * P6：把连走/撤退的停止原因写成可读日志，异常退出后也能从远征日志里追到原因。
      */
@@ -575,18 +708,14 @@ export function createSession(deps: SessionDeps): GameSession {
         return '强制回城：未入仓奖励丢失';
     }
 
-    /** 结束远征并结算：无损入仓时先 secure；强制回城时丢弃 carried。 */
+    /** 所有回城路径都只结算一次，强制回城仅退还剩余粮草。 */
     function endExpedition(state: GameState, keepCarried: boolean): void {
         const expedition = state.expedition;
         if (!expedition) return;
-        const reason = reasonOfReturn(state, keepCarried);
-        log(state, 'return', reason, { reason: keepCarried ? 'keep' : 'lost' });
-        if (keepCarried && expedition.mode === 'grid' && expedition.carried) {
-            expedition.carried = secureCarried(state);
-        }
-        // 剩余粮草按换算变回食物（在入仓之后，受仓库上限约束）。
-        if (expedition.mode === 'grid' && (expedition.rations || 0) > 0) {
-            grant(state.resources, { food: expedition.rations! * gridCfg.foodPerRation }, resourceCapacities(state, config));
+        log(state, 'return', reasonOfReturn(state, keepCarried), { reason: keepCarried ? 'keep' : 'lost' });
+        if (expedition.mode === 'grid') {
+            const { gained } = returnAmounts(state, expedition, keepCarried);
+            for (const key of RESOURCE_KEYS) state.resources[key] += gained[key] || 0;
         }
         state.expedition = null;
     }
@@ -668,6 +797,15 @@ export function createSession(deps: SessionDeps): GameSession {
         return candidates[hash32(`${exp.seed}:${key}`) % candidates.length].id;
     }
 
+    function mainObjectiveDone(map: import('./config').DomainMap, exp: ExpeditionState): boolean {
+        if (exp.objectiveDone !== undefined) return exp.objectiveDone === true;
+        // 旧远征缺少标记时，只看本次清过的格子，不能用历史首通代替。
+        const kind = map.objective?.main.kind === 'quest' ? 'quest' : 'boss';
+        const targets = map.grid?.cells.filter((c) => c.type === kind) || [];
+        const cleared = new Set(exp.clearedCells || []);
+        return targets.length > 0 && targets.every((c) => cleared.has(cellKey(c.x, c.y)));
+    }
+
     /** 主目标/全探索进度；配置可覆盖文案，缺省按 Boss 格与任务格派生。 */
     function objectiveOf(
         state: GameState,
@@ -675,14 +813,9 @@ export function createSession(deps: SessionDeps): GameSession {
         runtime: Map<string, import('./config').DomainGridCell>,
         exp: ExpeditionState,
     ): ExpeditionObjective {
-        const cleared = new Set(exp.clearedCells || []);
-        const bossCell = map.grid?.cells.find((c) => c.type === 'boss');
-        const questCells = (map.grid?.cells || []).filter((c) => c.type === 'quest');
-        const bossDone = !!bossCell && cleared.has(cellKey(bossCell.x, bossCell.y));
-        const questDone = questCells.length > 0 && questCells.every((c) => cleared.has(cellKey(c.x, c.y)));
         const bossName = config.enemies.find((e) => e.id === map.bossEnemyId)?.name ?? '主将';
         const configured = map.objective;
-        const mainDone = exp.objectiveDone ?? (configured?.main.kind === 'quest' ? questDone : bossDone);
+        const mainDone = mainObjectiveDone(map, exp);
         const mainText = configured?.main.text ?? `击败 ${bossName}，完成主线`;
         const mainHint = configured?.main.hint ?? (mainDone ? '主目标已完成，可回城或继续探索' : `沿路径寻找 ${bossName}（Boss 格为红色标记）`);
         const visited = new Set(exp.visited || []);
@@ -800,6 +933,10 @@ export function createSession(deps: SessionDeps): GameSession {
             const targetLevel = current.buildings[buildingId] + 1;
             const target = row.levels.find((l) => l.level === targetLevel);
             if (!target) return fail('MAX_LEVEL', '建筑已满级');
+            if (buildingId === 'warehouse' || buildingId === 'manor') {
+                const settled = this.collectProduction();
+                if (!settled.ok) return fail(settled.code, settled.message);
+            }
             const short = insufficient(target.cost);
             if (short) return short;
             const next = clone<GameState>(current);
@@ -822,15 +959,16 @@ export function createSession(deps: SessionDeps): GameSession {
             // 零头按千分之一资源存进存档：界面定时器每秒收一次也不会把产量取整丢光。
             // 时间戳只推进整秒，余下的毫秒留给下一次调用，不重复计也不漏计。
             const gained: ResourceBag = {};
-            let changed = false;
+            let changed = settleInjuries(next, timestamp) > 0;
             for (const key of RESOURCE_KEYS) {
                 // 基础草药线（sg4c-4）：不消耗食物、不受停产影响，只提供最低恢复能力。
                 // 表里没配 herb 产量时给一条保底低产，避免死档时完全没有恢复途径。
-                const rate = key === 'herb'
-                    ? (level?.productionPerHour.herb || 2 * (current.buildings.manor || 1))
-                    : (level?.productionPerHour[key] || 0);
+                const rate = productionQuarters(current, key, level?.productionPerHour ?? {});
                 if (rate <= 0) continue;
-                const scaled = Math.floor(rate * elapsedSeconds * PRODUCTION_SCALE / 3600);
+                // 旧档保留百万分之一资源，再存除法余数，按秒领取与整段领取一致。
+                const numerator = rate * elapsedSeconds * PRODUCTION_SCALE + (current.productionFraction?.[key] ?? 0);
+                const scaled = Math.floor(numerator / QUARTER_SECONDS);
+                (next.productionFraction ??= {})[key] = numerator % QUARTER_SECONDS;
                 const total = scaled + (current.productionRemainder[key] || 0);
                 const whole = Math.floor(total / PRODUCTION_SCALE);
                 const remainder = total % PRODUCTION_SCALE;
@@ -855,34 +993,33 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!changed) return ok({ elapsedSeconds, gained: {} });
             return committed(next, { elapsedSeconds, gained });
         },
-        recruitHero(heroId) {
-            const row = byId(config.heroes, heroId);
-            if (!row || row.acquire !== 'tavern') return fail('UNKNOWN_ID', '英雄不可通过酒馆招募');
-            const uid = `hero:${heroId}`;
-            if (current.heroes[uid]) return fail('ALREADY_OWNED', '英雄已招募');
-            if (current.buildings.tavern < row.requiredTavernLevel) {
-                return fail('BUILDING_LOCKED', '酒馆等级不足', { tavernLevel: row.requiredTavernLevel - current.buildings.tavern });
-            }
-            const freeSlots = tavernSlots();
-            if (freeSlots <= 0) return fail('BUILDING_LOCKED', '酒馆招募位已满', { tavernSlots: 1 });
-            const short = insufficient(row.recruitCost);
-            if (short) return short;
+        setTrainee(heroUid) {
+            if (heroUid !== null && !current.heroes[heroUid]) return fail('NOT_OWNED', '尚未拥有该武将');
+            if (heroUid !== null && current.formation.includes(heroUid)) return fail('INVALID_ARGUMENT', '请先换下出战武将');
             const next = clone<GameState>(current);
-            spend(next.resources, row.recruitCost);
-            next.heroes[uid] = {
-                uid, heroId, level: 1, exp: 0, promotion: 0, equipment: {},
-                aptitudeTier: aptitudeOf(config, heroId),
-                professionId: row.classId,
-                professionRank: 0,
-            };
-            return committed(next, next.heroes[uid]);
+            if (heroUid) next.traineeUid = heroUid;
+            else delete next.traineeUid;
+            return committed(next,heroUid);
+        },
+        recruitHero(heroId) {
+            return hire(heroId, false);
+        },
+        searchPrice(heroId) {
+            const row = byId(config.heroes, heroId);
+            if (!row || row.acquire !== 'tavern' || current.heroes['hero:' + heroId]
+                || current.buildings.tavern < Math.max(2,row.requiredTavernLevel)) return null;
+            return priceOf(row, true);
+        },
+        searchHero(heroId) {
+            return hire(heroId, true);
         },
 
         refreshTavern(reason) {
             if (reason !== 'manual' && reason !== 'daily') return fail('INVALID_ARGUMENT', '刷新原因非法');
             const ts = now();
             const today = localDate(ts);
-            const isNewDay = current.tavern.lastAutoRefreshDate !== today;
+            const isNewDay = current.tavern.lastAutoRefreshDate < today;
+            if (!isNewDay && reason === 'daily') return ok({candidates: current.tavern.candidates, cost: 0});
             let cost = 0;
             if (reason === 'manual' && !isNewDay) {
                 // 每日首次手动免费；之后消耗精髓。
@@ -895,7 +1032,7 @@ export function createSession(deps: SessionDeps): GameSession {
             if (cost > 0) {
                 try { addEssence(next, -cost, 'tavernRefresh', ts); } catch { return fail('INSUFFICIENT_ESSENCE', '精髓不足'); }
             }
-            next.tavern.lastAutoRefreshDate = today;
+            if (isNewDay) next.tavern.lastAutoRefreshDate = today;
             if (reason === 'manual' && !isNewDay) next.tavern.manualRefreshCount += 1;
             else next.tavern.manualRefreshCount = 0;
             next.tavern.groupNo += 1;
@@ -954,10 +1091,6 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const uid = `hero:${row.id}`;
             const isDuplicate = !!current.heroes[uid];
-            // 未拥有者还受酒馆招募位限制；重复转化不占新名额。
-            if (!isDuplicate && tavernSlots() <= 0) {
-                return fail('BUILDING_LOCKED', '酒馆招募位已满', { tavernSlots: 1 });
-            }
             const next = clone<GameState>(current);
             spend(next.resources, costBag);
             if (cand.essenceCost > 0) {
@@ -987,24 +1120,21 @@ export function createSession(deps: SessionDeps): GameSession {
             writeActiveSlots(next, slots);
             return committed(next, next.formation);
         },
-        autoFormation() {
+        autoFormation(squadId) {
+            const target = squadId ?? current.activeSquadId;
+            if (!current.squads.some(s => s.id === target)) return fail('UNKNOWN_ID', '编队不存在');
             // 健康优先、战力其次。两条约束必须同时成立：
             // 1）重伤英雄不能出战，所以健康替补要顶上来——否则一场败仗之后编队里留着的全是伤兵；
             // 2）出征至少 1 人，所以不能因为「没有健康英雄」就把位置空着——
             //    那会让 startExpedition 先报 FORMATION_EMPTY，盖住真正的 EXPEDITION_INJURED 原因。
             // 因此重伤英雄仍可占位，但排序永远排在健康英雄之后。
             const ranked = Object.values(current.heroes)
-                .slice()
-                .sort((a, b) => {
-                    const hurtA = (a.injured || 0) > 0 ? 1 : 0;
-                    const hurtB = (b.injured || 0) > 0 ? 1 : 0;
-                    if (hurtA !== hurtB) return hurtA - hurtB;
-                    const statsA = heroStats(current, config, a);
-                    const statsB = heroStats(current, config, b);
-                    const powerA = statsA.hp + statsA.atk * 10 + statsA.def * 8 + statsA.spd * 4;
-                    const powerB = statsB.hp + statsB.atk * 10 + statsB.def * 8 + statsB.spd * 4;
-                    return powerB - powerA || a.uid.localeCompare(b.uid);
-                }).slice(0, config.balance.maxFormation);
+                .filter(h => squadId === undefined || !h.injured)
+                .map(hero => ({hero, power: heroPower(config, hero, current)}))
+                .sort((a, b) => Number(!!a.hero.injured) - Number(!!b.hero.injured)
+                    || b.power - a.power || a.hero.uid.localeCompare(b.hero.uid))
+                .slice(0, config.balance.maxFormation).map(entry => entry.hero);
+            if (!ranked.length) return fail('EXPEDITION_INJURED', '暂无健康武将，请先疗伤');
             const slots: Array<string | null> = new Array(config.balance.maxFormation).fill(null);
             const place = (heroes: HeroState[], indexes: number[]): void => {
                 for (const hero of heroes) {
@@ -1020,8 +1150,9 @@ export function createSession(deps: SessionDeps): GameSession {
             place(ranked.filter((h) => config.classes.find((c) => c.id === byId(config.heroes, h.heroId)?.classId)?.defaultSlot === 'front'), frontIndexes);
             place(ranked.filter((h) => slots.indexOf(h.uid) < 0), backIndexes);
             const next = clone<GameState>(current);
-            writeActiveSlots(next, slots);
-            return committed(next, next.formation);
+            if (target === next.activeSquadId) writeActiveSlots(next, slots);
+            else next.squads.find(s => s.id === target)!.slots = slots.slice();
+            return committed(next, slots);
         },
 
         // ---- v4 三套编队与详情 ----
@@ -1116,7 +1247,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('BATTLE_STATE_INVALID', '本场战术请通过战斗页暂停面板保存，会话接口不持有战斗实例');
             }
             // 复用 setTactics 的同一套规则校验，但写入方案而非英雄本体。
-            const probe = this.setTactics(heroUid, rules);
+            const probe = validateRules(heroUid, rules);
             if (!probe.ok) return probe;
             const next = clone<GameState>(current);
             next.squads.find((s) => s.id === squadId)!.tactics[heroUid] = clone<TacticsRules>(rules);
@@ -1316,6 +1447,8 @@ export function createSession(deps: SessionDeps): GameSession {
             return committed(next, next.heroes[heroUid]);
         },
         startExpedition(mapId) {
+            const healed = this.refreshInjuries();
+            if (!healed.ok) return fail(healed.code, healed.message);
             const map = byId(config.maps, mapId);
             if (!map) return fail('UNKNOWN_ID', '地图不存在');
             if (!current.maps[mapId]?.unlocked) return fail('MAP_LOCKED', '地图尚未解锁');
@@ -1469,6 +1602,21 @@ export function createSession(deps: SessionDeps): GameSession {
             next.expedition!.pendingEventId = null;
             return committed(next, { nodeId: expedition.pendingNodeId, kind: 'event', eventId: event.id, completed: true });
         },
+        previewRewardReturn,
+        returnWithRewards(preview) {
+            const result = previewRewardReturn();
+            if (!result.ok) return result;
+            const actual = result.value;
+            // 确认期间可能收菜或换了远征。只按当前状态结算，不信任页面传来的数额。
+            if (preview?.expeditionId !== actual.expeditionId || RESOURCE_KEYS.some((key) =>
+                preview.gained?.[key] !== actual.gained[key] || preview.overflow?.[key] !== actual.overflow[key])) {
+                return fail('INVALID_STATE', '回城收益已变化，请重新确认');
+            }
+            const next = clone<GameState>(current);
+            endExpedition(next, true);
+            return committed(next, actual);
+        },
+
         retreat() {
             if (!current.expedition) return fail('NO_EXPEDITION', '当前没有探索');
             const next = clone<GameState>(current);
@@ -1608,7 +1756,6 @@ export function createSession(deps: SessionDeps): GameSession {
             target.visible = Array.from(newVisible);
             target.rations = rations;
             target.stepsAfterEmpty = stepsAfterEmpty;
-            target.takenCells = Array.from(taken);
             target.clearedCells = Array.from(cleared);
 
             // 符文错序：本次移动作废，位置回到入口，续航已回滚，不走落点结算。
@@ -1700,16 +1847,22 @@ export function createSession(deps: SessionDeps): GameSession {
                     let load = target.load || 0;
                     for (const [key, amount] of Object.entries(landing.reward)) {
                         const weight = gridCfg.gridItemWeights[key] ?? 1;
-                        const room = gridCfg.carryCapacity - load;
-                        if (room <= 0) break;
-                        const take = Math.min(amount, Math.floor(room / weight));
+                        const room = Math.max(0, gridCfg.carryCapacity - load);
+                        const take = weight > 0 ? Math.min(amount, Math.floor(room / weight)) : amount;
+                        const item = key as keyof CarriedBag;
+                        if (take < amount) {
+                            result.uncollected = result.uncollected || {};
+                            result.uncollected[item] = amount - take;
+                        }
                         if (take <= 0) continue;
-                        carried[key as keyof CarriedBag] = (carried[key as keyof CarriedBag] || 0) + take;
+                        carried[item] = (carried[item] || 0) + take;
                         load += take * weight;
                     }
                     target.carried = carried;
                     target.load = load;
+                    // 发奖后再写回坐标，含部分领取或满载的情况，重访不能重置奖励。
                     taken.add(cellKeyNow);
+                    target.takenCells = Array.from(taken);
                     addUnique(next.knownBlueprintIds, landing.blueprintIds);
                     if (grantUnique(next, landing.uniqueItemId)) {
                         result.kind = 'hidden';
@@ -1814,6 +1967,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     const hero = next.heroes[uid];
                     if (!hero || (hero.injured || 0) <= 0) continue;
                     hero.injured = (hero.injured || 0) - 1;
+                    if (!hero.injured) delete hero.recoverySince;
                     recovered += 1;
                 }
                 if (recovered === 0) return ok({ kind, message: '全队无需休整，未消耗扎营次数', recovered: 0 });
@@ -1952,7 +2106,24 @@ export function createSession(deps: SessionDeps): GameSession {
             };
         },
 
+        recoverySeconds(heroUid) {
+            const hero = current.heroes[heroUid];
+            if (!hero?.injured) return 0;
+            const elapsed = Math.max(0, Math.max(now(), current.updatedAt) - (hero.recoverySince ?? current.updatedAt));
+            return Math.max(0, Math.ceil((RECOVERY_MS - elapsed) / 1000));
+        },
+        refreshInjuries() {
+            if (!Object.values(current.heroes).some(h => h.injured && !this.recoverySeconds(h.uid))) return ok(0);
+            const next = clone<GameState>(current);
+            const healed = settleInjuries(next, Math.max(current.updatedAt, now()));
+            return healed ? committed(next, healed) : ok(0);
+        },
         recoverHero(heroUid) {
+            if (current.expedition?.pendingSettlementKey || current.tower.pendingSettlementKey) {
+                return fail('INVALID_STATE', '请先结束战斗再治疗');
+            }
+            const healed = this.refreshInjuries();
+            if (!healed.ok) return fail(healed.code, healed.message);
             const hero = current.heroes[heroUid];
             if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
             const injured = hero.injured || 0;
@@ -1962,11 +2133,14 @@ export function createSession(deps: SessionDeps): GameSession {
             const next = clone<GameState>(current);
             spend(next.resources, { herb: injured });
             next.heroes[heroUid].injured = 0;
+            delete next.heroes[heroUid].recoverySince;
             log(next, 'config', `用 ${injured} 份草药恢复 ${heroUid}`, { key: 'herb', delta: -injured });
             return committed(next, next.heroes[heroUid]);
         },
 
         emergencyRelief() {
+            const healed = this.refreshInjuries();
+            if (!healed.ok) return fail(healed.code, healed.message);
             // 触发条件：没有可出战英雄（全员重伤），且草药不足以恢复任何一人。
             const heroes = Object.values(current.heroes);
             const healthy = heroes.filter((h) => (h.injured || 0) === 0);
@@ -1984,32 +2158,8 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         setTactics(heroUid, rules) {
-            const hero = current.heroes[heroUid];
-            if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
-            if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return fail('INVALID_ARGUMENT', '战术规则必须是对象');
-            const heroRow = config.heroes.find((h) => h.id === hero.heroId);
-            // 合法技能 = 普攻 + 个人专属技 + 已解锁的职业分支主动技。
-            const validSkillIds = new Set<string>(heroRow ? [heroRow.basicSkillId] : []);
-            // 低起点开局的四个人没有专属技（总表 §1.4），不能把 null 当成合法技能 id。
-            if (heroRow && heroRow.manualSkillId) validSkillIds.add(heroRow.manualSkillId);
-            for (const id of professionSkillIds(config, hero)) validSkillIds.add(id);
-            for (const [skillId, tactic] of Object.entries(rules)) {
-                if (!validSkillIds.has(skillId)) return fail('UNKNOWN_ID', `技能不属于该英雄：${skillId}`);
-                if (!tactic || typeof tactic !== 'object') return fail('INVALID_ARGUMENT', `战术规则形状非法：${skillId}`);
-                if (tactic.mode !== undefined && tactic.mode !== 'always' && tactic.mode !== 'off') {
-                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 mode 非法`);
-                }
-                if (tactic.healThresholdPermille !== undefined
-                    && (!Number.isInteger(tactic.healThresholdPermille) || tactic.healThresholdPermille < 0 || tactic.healThresholdPermille > 1000)) {
-                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的治疗阈值必须是 0~1000 的整数`);
-                }
-                if (tactic.healOnly !== undefined && typeof tactic.healOnly !== 'boolean') {
-                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的 healOnly 必须是布尔值`);
-                }
-                if (tactic.target !== undefined && ['lowestHp', 'currentTarget', 'backEnemy'].indexOf(tactic.target) < 0) {
-                    return fail('INVALID_ARGUMENT', `技能 ${skillId} 的目标偏好非法`);
-                }
-            }
+            const valid = validateRules(heroUid, rules);
+            if (!valid.ok) return valid;
             const next = clone<GameState>(current);
             next.heroes[heroUid].tactics = clone<TacticsRules>(rules);
             log(next, 'config', `调整 ${heroUid} 的战术规则（${Object.keys(rules).length} 个技能）`, { key: heroUid });
@@ -2043,6 +2193,8 @@ export function createSession(deps: SessionDeps): GameSession {
             const node = map.nodes.find((n) => n.id === expedition.pendingNodeId)!;
             const next = clone<GameState>(current);
             next.settlements[settlementKey] = { outcome: summary.outcome, checksum: summary.checksum };
+            const battleEnd = Math.max(current.updatedAt, now());
+            settleInjuries(next, battleEnd, true);
             // 网格战斗的奖励来自格子本身（每格各有各的内容），不来自它引用的节点。
             // 节点在这条链上只负责「这场仗打谁」。
             const gridCell = expedition.pendingGridCell
@@ -2059,7 +2211,8 @@ export function createSession(deps: SessionDeps): GameSession {
                     const hero = next.heroes[uid];
                     if (!hero) continue;
                     const count = Math.floor(downedCounts?.[uid] || 1);
-                    hero.injured = Math.max(1, Math.min(3, count));
+                    if (!hero.injured) hero.recoverySince = battleEnd;
+                    hero.injured = Math.min(3, (hero.injured || 0) + Math.max(1, count));
                 }
             }
             const settlementKeys = Object.keys(next.settlements);
@@ -2073,6 +2226,7 @@ export function createSession(deps: SessionDeps): GameSession {
             // 网格战斗的奖励来自格子本身；线性战斗沿用节点的即时入仓。
             const isGridBattle = !!expedition.pendingGridCell;
             if (summary.outcome === 'win') {
+                trainReserve(next, summary, gridCell ? gridCell.exp : node.exp);
                 if (isGridBattle) {
                     // 网格战斗：奖励进 carried（未入仓），经验与蓝图即时生效。
                     const target = next.expedition!;
@@ -2103,7 +2257,9 @@ export function createSession(deps: SessionDeps): GameSession {
                 next.expedition!.nextNodeIndex += 1;
                 if (node.kind === 'boss') {
                     const mapState = next.maps[map.id];
+                    if (!mapState.firstCleared) addEssence(next, 10, 'firstClear', battleEnd, map.id);
                     mapState.firstCleared = true;
+                    grantEarnedRecipes(next, config);
                     // 守关胜利：按登记表统一判定已实装剧情的胜利凭证，旧档已有凭证不会被回收。
                     addUnique(next.signatureUnlocks, storyVictories(current, map.id, gridCell?.type));
                     score = Math.max(0,
@@ -2150,13 +2306,10 @@ export function createSession(deps: SessionDeps): GameSession {
             // 奇物（品质 0）固定来源、不可打造；彩色专属（品质 6）按解锁条件打造。
             if (row.unique && !isColorGear(row)) return fail('UNIQUE_ITEM', '唯一奇物不可打造，只能按固定来源获得');
             if (isColorGear(row)) return forgeColorGear(row);
-            if (current.knownBlueprintIds.indexOf(blueprintId) < 0) return fail('BLUEPRINT_LOCKED', '蓝图尚未解锁');
-            if (!current.maps[row.sourceMapId]?.firstCleared) return fail('SOURCE_MAP_LOCKED', '来源地图尚未首通');
-            const workshop = config.buildings.find((b) => b.id === 'workshop')!;
-            const level = workshop.levels[current.buildings.workshop - 1];
-            if (level.forgeQuality < row.quality) return fail('QUALITY_LOCKED', '工坊品质等级不足');
-            const short = insufficient(row.forgeCost);
-            if (short) return short;
+            const { missing } = ordinaryForgeCost(row);
+            if (missing.blueprintLocked) return fail('BLUEPRINT_LOCKED', '蓝图尚未解锁');
+            if (missing.qualityLocked) return fail('QUALITY_LOCKED', '工坊品质等级不足');
+            if (hasMissing(missing)) return fail('INSUFFICIENT_RESOURCES', '资源不足', missing);
             const next = clone<GameState>(current);
             spend(next.resources, row.forgeCost);
             const uid = `item:${next.nextItemSeq++}`;
@@ -2164,19 +2317,37 @@ export function createSession(deps: SessionDeps): GameSession {
             next.items[uid] = { uid, blueprintId, enhanceLevel: 0, affixes: rollAffixes(uid, row.slot), createdSeq: next.nextItemSeq - 1 };
             return committed(next, next.items[uid]);
         },
+        claimEnhancementRefund() {
+            const next = clone<GameState>(current);
+            const credit = next.enhancementRefund;
+            if (!credit) return fail('INVALID_STATE', '没有待领的强化补偿');
+            const caps = resourceCapacities(next, config);
+            const got = {
+                silver: Math.max(0,Math.min(credit.silver,caps.silver-next.resources.silver)),
+                iron: Math.max(0,Math.min(credit.iron,caps.iron-next.resources.iron)),
+            };
+            next.resources.silver += got.silver;
+            next.resources.iron += got.iron;
+            if (!got.silver && !got.iron) return fail('INVALID_STATE', '请先腾出仓库空间');
+            credit.silver -= got.silver;
+            credit.iron -= got.iron;
+            if (!credit.silver && !credit.iron) delete next.enhancementRefund;
+            return committed(next, got);
+        },
         enhanceEquipment(itemUid) {
             const item = current.items[itemUid];
             if (!item) return fail('UNKNOWN_ID', '装备不存在');
-            if (item.enhanceLevel >= config.balance.maxEnhanceLevel) return fail('MAX_LEVEL', '装备已满强化');
             const row = byId(config.equipment, item.blueprintId)!;
-            // 奇物没有品质与词条，强化不了；彩色专属可强化（强化只改基础属性，不放大固定特性）。
-            if (row.unique && !isColorGear(row)) return fail('UNIQUE_ITEM', '唯一奇物不可强化');
-            const cost = multiplyBag(row.enhanceBaseCost, item.enhanceLevel + 1);
+            const quote = this.costOf('enhance', itemUid);
+            if (!quote.ok) return fail(quote.code, quote.message);
+            const cost = quote.value.cost;
             const short = insufficient(cost);
             if (short) return short;
             const next = clone<GameState>(current);
             spend(next.resources, cost);
-            next.items[itemUid].enhanceLevel += 1;
+            const owner = Object.values(next.heroes).find(h => h.equipment[row.slot] === itemUid)!;
+            const levels = owner.slotLevels ??= {};
+            levels[row.slot] = (levels[row.slot] ?? 0) + 1;
             return committed(next, next.items[itemUid]);
         },
         decomposeEquipment(itemUid) {
@@ -2187,9 +2358,11 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const row = byId(config.equipment, item.blueprintId)!;
             if (row.unique) return fail('UNIQUE_ITEM', isColorGear(row) ? '彩色专属装备不可分解' : '唯一奇物不可分解');
+            const protectedReason = itemProtection(itemUid);
+            if (protectedReason) return fail('INVALID_STATE', protectedReason);
             const next = clone<GameState>(current);
             delete next.items[itemUid];
-            const gained = grant(next.resources, row.decomposeReward, resourceCapacities(next, config));
+            const gained = grant(next.resources, salvage(row), resourceCapacities(next, config));
             return committed(next, gained);
         },
 
@@ -2235,11 +2408,11 @@ export function createSession(deps: SessionDeps): GameSession {
             const skipped: Array<{ uid: string; reason: string }> = [];
             const decomposed: string[] = [];
             const total: ResourceBag = {};
-            for (const uid of itemUids) {
+            for (const uid of new Set(itemUids)) {
                 const reason = itemProtection(uid);
                 if (reason) { skipped.push({ uid, reason }); continue; }
                 const row = byId(config.equipment, current.items[uid].blueprintId)!;
-                for (const [key, value] of Object.entries(row.decomposeReward)) {
+                for (const [key, value] of Object.entries(salvage(row))) {
                     total[key as keyof ResourceBag] = (total[key as keyof ResourceBag] ?? 0) + value;
                 }
                 decomposed.push(uid);
@@ -2265,12 +2438,13 @@ export function createSession(deps: SessionDeps): GameSession {
                 const row = config.equipment.find((e) => e.id === item.blueprintId);
                 if (!row?.setId) continue;
                 counts[row.setId] = (counts[row.setId] ?? 0) + 1;
-                names[row.setId] = row.setId;
+                names[row.setId] = WHITE_SETS[row.setId]?.[0] ?? row.setId;
             }
             return Object.entries(counts).map(([setId, pieces]) => ({
                 setId, name: names[setId], pieces,
                 active: pieces >= 4 ? 4 : pieces >= 2 ? 2 : 0,
-                bonus: pieces >= 4 ? '四件套：核心机制强化' : pieces >= 2 ? '二件套：基础属性提升' : '未激活',
+                bonus: pieces < 2 ? '未激活' : WHITE_SETS[setId]?.[pieces >= 4 ? 2 : 1]
+                    ?? (pieces >= 4 ? '基础属性提高12%' : '基础属性提高5%'),
             }));
         },
 
@@ -2476,6 +2650,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const maxWorkers = Math.min(4, 2 + (level >= 3 ? 1 : 0) + (level >= 5 ? 1 : 0));
             let total = 0;
             for (const [line, count] of Object.entries(allocations)) {
+                if (!['silver', 'food', 'wood', 'iron'].includes(line)) return fail('INVALID_ARGUMENT', '该产线不可派工');
                 if (!Number.isInteger(count) || count < 0) return fail('INVALID_ARGUMENT', `${line} 工人数非法`);
                 total += count;
             }
@@ -2541,29 +2716,30 @@ export function createSession(deps: SessionDeps): GameSession {
                 }
             }
             const setPieces = wearer ? this.getSetBonus(wearer.uid).find((b) => b.setId === row.setId)?.pieces ?? 0 : 0;
+            const slotLevel = row.quality === 0 ? 0 : wearer?.slotLevels?.[row.slot] ?? 0;
             const map = config.maps.find((m) => m.id === row.sourceMapId);
             const view: EquipmentDetailView = {
                 itemUid,
                 name: row.name,
                 slot: row.slot,
                 quality: row.quality,
-                enhanceLevel: item.enhanceLevel,
-                maxEnhanceLevel: config.balance.maxEnhanceLevel,
+                enhanceLevel: slotLevel,
+                maxEnhanceLevel: Math.min(config.balance.maxEnhanceLevel, current.buildings.workshop * 4),
                 baseStats: { ...row.stats },
                 affixes,
                 affixRange,
                 affixRangeNote: '词条范围由装备槽位决定（基础值及 60% 下限，+8 上限）；生成时固定，重铸只改未锁定的一条。',
                 setId: row.setId,
-                setName: row.setId ?? '',
+                setName: row.setId ? WHITE_SETS[row.setId]?.[0] ?? row.setId : '',
                 setPieces,
                 setEffects: row.setId ? [
-                    `2 件：${row.setId} 二件套：基础属性提升（当前 ${setPieces}/4）`,
-                    `4 件：${row.setId} 四件套：核心机制强化（当前 ${setPieces}/4）`,
+                    `2 件 · ${WHITE_SETS[row.setId]?.[1] ?? '基础属性提高5%'}`,
+                    `4 件 · ${WHITE_SETS[row.setId]?.[2] ?? '基础属性增幅变为12%'}`,
                 ] : [],
-                enhanceBonusPercent: item.enhanceLevel * 5,
+                enhanceBonusPercent: slotLevel * 5,
                 fixedEffect: row.unique
                     ? (row.fixedEffectDesc ?? '唯一奇物：不可锻造、强化与分解，固定来源获得。')
-                    : `强化 +${item.enhanceLevel}：只提高基础属性，不掉级不损毁。`,
+                    : `部位强化 +${slotLevel}，换装后保留在武将身上。`,
                 wearer: wearer ? config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
                 wearerUid: wearer?.uid,
                 squadUsage,
@@ -2651,11 +2827,11 @@ export function createSession(deps: SessionDeps): GameSession {
                         hintText = missing.workshopLevelLocked
                             ? `工坊还需 ${missing.workshopLevelLocked} 级`
                             : '工坊品质等级不足';
-                    } else if (missing.blueprintLocked || missing.sourceMapLocked) {
+                    } else if (missing.blueprintLocked) {
                         const tower = (row.sourceMapId || '').indexOf('tower-') === 0;
                         sourceTarget = tower ? { kind: 'tower' } : { kind: 'expedition' };
                         sourceActionText = tower ? '去试炼塔' : '去探索出处';
-                        hintText = missing.blueprintLocked ? '蓝图未解锁 · 去出处找' : '来源地图尚未首通';
+                        hintText = '蓝图未解锁 · 去出处找';
                     } else if (resKeys.indexOf('blueprint') >= 0) {
                         sourceTarget = { kind: 'expedition' };
                         sourceActionText = '去探索图纸残页';
@@ -2755,17 +2931,15 @@ export function createSession(deps: SessionDeps): GameSession {
                     missingText: `固定来源 · 尚未获得`, whereText,
                 };
             }
-            const unlocked = current.knownBlueprintIds.indexOf(row.id) >= 0;
-            if (!unlocked) {
-                return {
-                    blueprintId: row.id, name, done: false,
-                    missingText: '蓝图未解锁 · 去探索获取', whereText,
-                };
-            }
+            const { missing } = ordinaryForgeCost(row);
             const cost = resourceSummary(row.forgeCost);
+            const hint = missing.blueprintLocked ? '蓝图未解锁 · 去探索获取'
+                : missing.qualityLocked ? '工坊品质等级不足 · 去升级工坊'
+                : hasMissing(missing) ? '缺少 ' + resourceSummary(missing)
+                : cost ? `可打造 · 需 ${cost}` : '可打造 · 去工坊';
             return {
                 blueprintId: row.id, name, done: false,
-                missingText: cost ? `可打造 · 需 ${cost}` : '可打造 · 去工坊', whereText,
+                missingText: hint, whereText,
             };
         },
 
@@ -2799,19 +2973,19 @@ export function createSession(deps: SessionDeps): GameSession {
             const maxWorkers = Math.min(4, 2 + (level >= 3 ? 1 : 0) + (level >= 5 ? 1 : 0));
             const capacities = resourceCapacities(current, config);
             const lines: ManorLineView[] = (['food', 'silver', 'wood', 'iron', 'herb'] as const).map((key) => {
-                const rate = key === 'herb'
-                    ? (levelRow?.productionPerHour.herb || 2 * level)
-                    : (levelRow?.productionPerHour[key] || 0);
+                const rate = productionQuarters(current, key, levelRow?.productionPerHour ?? {});
                 const capacity = capacities[key];
                 const stock = current.resources[key];
                 return {
                     key,
                     name: key === 'herb' ? '草药（保障线）' : `${({ silver: '银两', food: '食物', wood: '木材', iron: '精铁' } as Record<string, string>)[key] ?? key}生产线`,
                     workers: key === 'herb' ? 0 : (current.manor.workers[key] ?? 0),
-                    perHour: rate,
+                    perHour: Math.floor(rate / 4),
+                    perHourQuarters: rate,
                     stock,
                     capacity,
-                    hoursToCap: rate > 0 && stock < capacity ? Math.ceil((capacity - stock) / rate) : null,
+                    hoursToCap: rate > 0 && stock < capacity
+                        ? Math.ceil(((capacity - stock) * PRODUCTION_SCALE - current.productionRemainder[key]) * 4 / (rate * PRODUCTION_SCALE)) : null,
                     guarantee: key === 'herb',
                 };
             });
@@ -2905,6 +3079,10 @@ export function createSession(deps: SessionDeps): GameSession {
             if (!backup || !backup.ok) return fail('INVALID_ARGUMENT', '没有可用的备份存档');
             if (!deps.persistence.backupCurrent?.()) return fail('PERSISTENCE_FAILED', '恢复前备份当前档失败');
             const state = clone(backup.state);
+            reconcileState(state, config);
+            settleInjuries(state, Math.max(state.updatedAt, now()));
+            ensureTavern(state, now());
+            syncOffers(state);
             if (!deps.persistence.overwrite?.(state)) return fail('PERSISTENCE_FAILED', '恢复备份失败，当前档保持不变');
             current = freeze(state);
             loadInfo = { source: 'backup' };
@@ -2929,51 +3107,52 @@ export function createSession(deps: SessionDeps): GameSession {
             if (kind === 'recruit') {
                 const hero = byId(config.heroes, id);
                 if (!hero) return fail('UNKNOWN_ID', '英雄不存在');
-                const missing = missingOf(current.resources, hero.recruitCost);
+                const price = priceOf(hero, false);
+                const missing = missingOf(current.resources, {silver: price.silver});
+                if (price.essence > current.essence) missing.essence = price.essence - current.essence;
                 if (current.buildings.tavern < hero.requiredTavernLevel) missing.tavernLevel = hero.requiredTavernLevel - current.buildings.tavern;
-                if (tavernSlots() <= 0) missing.tavernSlots = 1;
-                return ok({ cost: hero.recruitCost, missing });
+                return ok({ cost: price, missing });
             }
             if (kind === 'forge') {
                 const equipment = byId(config.equipment, id);
                 if (!equipment) return fail('UNKNOWN_ID', '蓝图不存在');
+                if (!isColorGear(equipment)) return ok(ordinaryForgeCost(equipment));
                 const missing = missingOf(current.resources, equipment.forgeCost);
-                // 彩色专属走自己的锁：工坊等级、绑定武将转职阶数、同款唯一；
-                // 不参与普通蓝图的「来源图首通 / 工坊品质上限 / 蓝图解锁」那套条件（总表 §1.1、§6.1）。
-                if (equipment.quality >= 6) {
-                    const cond = equipment.unlockCondition ?? {};
-                    const needWorkshop = cond.workshopLevel ?? 1;
-                    if (current.buildings.workshop < needWorkshop) {
-                        missing.workshopLevelLocked = needWorkshop - current.buildings.workshop;
-                    }
-                    if (equipment.ownerHeroId) {
-                        const owner = Object.values(current.heroes).find((h) => h.heroId === equipment.ownerHeroId);
-                        const needRank = cond.professionRank ?? 1;
-                        if (!owner) missing.ownerHeroLocked = 1;
-                        else if ((owner.professionRank ?? 0) < needRank) {
-                            missing.professionRankLocked = needRank - (owner.professionRank ?? 0);
-                        }
-                    }
-                    if (cond.signatureUnlockId && current.signatureUnlocks.indexOf(cond.signatureUnlockId) < 0) {
-                        missing.storyLocked = 1;
-                    }
-                    if (equipment.equipmentId && current.ownedUniqueEquipment.indexOf(equipment.equipmentId) >= 0) {
-                        missing.uniqueOwned = 1;
-                    }
-                    return ok({ cost: equipment.forgeCost, missing });
+                // 彩色专属走自己的锁：工坊等级、绑定武将转职阶数、剧情及同款唯一。
+                const cond = equipment.unlockCondition ?? {};
+                const needWorkshop = cond.workshopLevel ?? 1;
+                if (current.buildings.workshop < needWorkshop) {
+                    missing.workshopLevelLocked = needWorkshop - current.buildings.workshop;
                 }
-                // 三把锁和钱一起返回，界面照它显示就不会说“材料够却不能锻”。
-                if (current.knownBlueprintIds.indexOf(id) < 0) missing.blueprintLocked = 1;
-                if (!current.maps[equipment.sourceMapId]?.firstCleared) missing.sourceMapLocked = 1;
-                const workshop = config.buildings.find((b) => b.id === 'workshop');
-                const level = workshop?.levels[current.buildings.workshop - 1];
-                if (!level || level.forgeQuality < equipment.quality) missing.qualityLocked = 1;
+                if (equipment.ownerHeroId) {
+                    const owner = Object.values(current.heroes).find((h) => h.heroId === equipment.ownerHeroId);
+                    const needRank = cond.professionRank ?? 1;
+                    if (!owner) missing.ownerHeroLocked = 1;
+                    else if ((owner.professionRank ?? 0) < needRank) {
+                        missing.professionRankLocked = needRank - (owner.professionRank ?? 0);
+                    }
+                }
+                if (cond.signatureUnlockId && current.signatureUnlocks.indexOf(cond.signatureUnlockId) < 0) {
+                    missing.storyLocked = 1;
+                }
+                if (equipment.equipmentId && current.ownedUniqueEquipment.indexOf(equipment.equipmentId) >= 0) {
+                    missing.uniqueOwned = 1;
+                }
                 return ok({ cost: equipment.forgeCost, missing });
             }
             if (kind === 'enhance') {
                 const item = current.items[id];
                 if (!item) return fail('UNKNOWN_ID', '装备不存在');
-                const cost = multiplyBag(byId(config.equipment, item.blueprintId)!.enhanceBaseCost, item.enhanceLevel + 1);
+                const row = byId(config.equipment, item.blueprintId)!;
+                if (row.quality === 0) return fail('UNIQUE_ITEM', '奇物不可强化');
+                const owner = Object.values(current.heroes).find(h => h.equipment[row.slot] === id);
+                if (!owner) return fail('INVALID_STATE', '先穿戴，再强化该武将的部位');
+                const level = owner.slotLevels?.[row.slot] ?? 0;
+                if (level >= Math.min(config.balance.maxEnhanceLevel, current.buildings.workshop * 4)) {
+                    return fail('MAX_LEVEL', '已达当前工坊强化上限');
+                }
+                const heavy = row.slot === 'weapon' || row.slot === 'mount';
+                const cost = multiplyBag(heavy ? {silver: 40, iron: 6} : {silver: 35, iron: 5}, level + 1);
                 return ok({ cost, missing: missingOf(current.resources, cost) });
             }
             return promotionCost(id) as Result<CostView>;
@@ -3062,6 +3241,7 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             if (cell.type === 'gate') {
                 const record = next.tower.floors[run.floor] ?? { firstCleared: false, chestTaken: false };
+                const first = !record.firstCleared;
                 record.firstCleared = true;
                 record.lastSquadId = current.activeSquadId;
                 record.lastAt = now();
@@ -3073,10 +3253,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 next.tower.floorRun = null;
                 next.tower.pendingSettlementKey = null;
                 const row = config.towerFloors.find((item) => item.floor === run.floor)!;
-                grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
-                addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
-                grantFirstClearGear(next, row.firstClearBlueprintIds);
-                grantExp(next, row.firstClearExp);
+                if (first) towerFirstReward(next, row);
                 const result = committed(next, {
                     kind: 'gate' as const, completed: true, message: '本层通关，登塔门已抵达',
                 });
@@ -3198,10 +3375,8 @@ export function createSession(deps: SessionDeps): GameSession {
                     record.firstCleared = true;
                     const row = config.towerFloors.find((item) => item.floor === target.floor);
                     if (firstClear && row) {
-                        grant(next.resources, row.firstClearReward, resourceCapacities(next, config));
-                        addUnique(next.knownBlueprintIds, row.firstClearBlueprintIds);
-                        grantFirstClearGear(next, row.firstClearBlueprintIds);
-                        grantExp(next, row.firstClearExp);
+                        trainReserve(next, summary, row.firstClearExp);
+                        towerFirstReward(next, row);
                     }
                     next.tower.maxCleared = Math.max(next.tower.maxCleared, target.floor);
                     unlockedNext = Math.min(config.towerConfig.maxFloor, target.floor + 1);

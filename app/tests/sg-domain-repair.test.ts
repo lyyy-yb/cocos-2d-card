@@ -1,6 +1,6 @@
 /**
  * 第二批内容线修复的回归测试（评审 B1~B12）。
- * 判据写性质：产量守恒、旧档可进游戏、三把锁可见；不写死后来的具体数值。
+ * 判据写性质：产量守恒、旧档可进游戏、打造条件可见。
  */
 import { describe, expect, it } from 'vitest';
 import { validateSgcityConfig } from '../assets/scripts/standalone/data';
@@ -128,13 +128,13 @@ describe('sg2c-1 · 领域与数据修复', () => {
         }
     });
 
-    it('【B9】锻造费用视图显示三把锁，不只是材料缺口', () => {
+    it('【B9】锻造费用区分蓝图、工坊品质和材料，不再重复锁来源图', () => {
         const world = newWorld();
         const locked = world.session.costOf('forge', 'eq-03-wp');
         expect(locked.ok).toBe(true);
         if (locked.ok) {
             expect(locked.value.missing.blueprintLocked).toBe(1);
-            expect(locked.value.missing.sourceMapLocked).toBe(1);
+            expect(locked.value.missing).not.toHaveProperty('sourceMapLocked');
             expect(locked.value.missing.qualityLocked).toBe(1);
         }
     });
@@ -153,26 +153,80 @@ describe('sg2c-1 · 领域与数据修复', () => {
         expect(front).toEqual(['front', 'front']);
     });
 
-    it('【B12】酒馆招募位按等级生效，满位时给出明确缺口', () => {
+    it.each([1, 5])('【B12】酒馆 %i 级两条路径均可越过旧上限，等级与同名限制保留', (level) => {
         const world = newWorld();
         const envelope = saved(world);
-        // 酒馆 3 级共 6 个招募位；注入 6 个已拥有英雄，留一个可招的作为探针。
-        envelope.state.buildings.tavern = 3;
-        // 只取当前酒馆等级已经开放的候选人：最低酒馆等级决定谁能进池子。
-        const tavernHeroes = config.heroes.filter((h) => h.acquire === 'tavern' && h.requiredTavernLevel <= 3);
-        for (const hero of tavernHeroes.slice(0, 6)) {
-            envelope.state.heroes[`hero:${hero.id}`] = {
-                uid: `hero:${hero.id}`, heroId: hero.id, level: 1, exp: 0, promotion: 0, equipment: {},
-            };
-        }
+        envelope.state.buildings.tavern = level;
+        envelope.state.resources.silver = 4000;
         world.storage.set(MAIN, JSON.stringify(envelope));
-        const session = reopen(world);
-        const probe = tavernHeroes[6];
-        const view = session.costOf('recruit', probe.id);
-        expect(view.ok).toBe(true);
-        if (view.ok) expect(view.value.missing.tavernSlots).toBeGreaterThan(0);
-        const rejected = session.recruitHero(probe.id);
-        expect(rejected.ok).toBe(false);
-        if (!rejected.ok) expect(rejected.missing?.tavernSlots).toBeGreaterThan(0);
+        const s = reopen(world);
+        const oldCap = level === 1 ? 2 : 8;
+        const initial = Object.keys(s.state.heroes).length;
+        const candidate = s.state.tavern.candidates[0];
+        const pool = config.heroes.filter((h) => h.acquire === 'tavern' && h.requiredTavernLevel === 1
+            && h.id !== candidate.heroId);
+        for (const hero of pool.slice(0, oldCap)) expect(s.recruitHero(hero.id).ok).toBe(true);
+        const direct = pool[oldCap].id;
+        expect(s.costOf('recruit', direct)).toMatchObject({ ok: true, value: { missing: {} } });
+        const money = s.state.resources.silver;
+        expect(s.recruitCandidate(candidate.candidateId)).toMatchObject({ ok: true, value: { kind: 'newHero' } });
+        expect(s.state.resources.silver).toBe(money - candidate.silverCost);
+        expect(s.recruitHero(direct).ok).toBe(true);
+        expect(s.recruitHero(direct)).toMatchObject({ ok: false, code: 'ALREADY_OWNED' });
+        expect(Object.keys(reopen(world).state.heroes)).toHaveLength(initial + oldCap + 2);
+        if (level === 1) {
+            const high = config.heroes.find((h) => h.acquire === 'tavern' && h.requiredTavernLevel === 4)!;
+            expect(s.recruitHero(high.id)).toMatchObject({ ok: false, code: 'BUILDING_LOCKED' });
+        }
+    });
+
+    it('普通配方已知即可按品质打造，逐件校验全部橙装与塔装', () => {
+        const rows = config.equipment.filter((e) => e.quality === 4 || e.quality === 5);
+        expect(rows.filter((e) => e.quality === 4)).toHaveLength(12);
+        expect(rows.filter((e) => e.quality === 5)).toHaveLength(12);
+        for (const row of rows) {
+            const world = newWorld();
+            const envelope = saved(world);
+            envelope.state.knownBlueprintIds = [row.id];
+            envelope.state.buildings.workshop = row.quality - 1;
+            world.storage.set(MAIN, JSON.stringify(envelope));
+            const low = reopen(world);
+            const before = low.state.resources;
+            expect(low.costOf('forge', row.id)).toEqual({
+                ok: true, value: { cost: row.forgeCost, missing: { qualityLocked: 1 } },
+            });
+            expect(low.forge(row.id)).toMatchObject({ ok: false, code: 'QUALITY_LOCKED' });
+            expect(low.state.resources).toEqual(before);
+            expect(low.trackGoal(row.id).ok).toBe(true);
+            expect(low.getTrackedGoalView()?.missingText).toContain('工坊');
+            envelope.state.buildings.workshop = row.quality;
+            world.storage.set(MAIN, JSON.stringify(envelope));
+            const ready = reopen(world);
+            expect(ready.costOf('forge', row.id)).toEqual({ ok: true, value: { cost: row.forgeCost, missing: {} } });
+            expect(ready.forge(row.id)).toMatchObject({ ok: true, value: { blueprintId: row.id } });
+            for (const key of ['silver', 'iron', 'blueprint'] as const) {
+                expect(before[key] - ready.state.resources[key]).toBe(row.forgeCost[key]);
+            }
+        }
+    });
+
+    it('提前获得的普通蓝图不要求先打首领，缺图或缺材料仍拒绝', () => {
+        const world = newWorld();
+        const id = 'eq-02-ar';
+        const envelope = saved(world);
+        envelope.state.buildings.workshop = 2;
+        world.storage.set(MAIN, JSON.stringify(envelope));
+        expect(reopen(world).forge(id)).toMatchObject({ ok: false, code: 'BLUEPRINT_LOCKED' });
+        envelope.state.knownBlueprintIds = [id];
+        envelope.state.resources.iron = 0;
+        world.storage.set(MAIN, JSON.stringify(envelope));
+        const poor = reopen(world);
+        expect(poor.forge(id)).toMatchObject({ ok: false, code: 'INSUFFICIENT_RESOURCES' });
+        expect(poor.state.resources.silver).toBe(envelope.state.resources.silver);
+        envelope.state.resources.iron = 100;
+        world.storage.set(MAIN, JSON.stringify(envelope));
+        const s = reopen(world);
+        expect(s.state.maps['map-02'].firstCleared).toBe(false);
+        expect(s.forge(id).ok).toBe(true);
     });
 });

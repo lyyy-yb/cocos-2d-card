@@ -71,7 +71,7 @@
     "kind": "normal",
     "stats": {
       "hp": 8200,
-      "atk": 120,
+      "atk": 80,
       "def": 22,
       "spd": 96
     },
@@ -85,7 +85,7 @@
     "artId": "sgc0202",
     "kind": "normal",
     "stats": {
-      "hp": 8000,
+      "hp": 4000,
       "atk": 130,
       "def": 16,
       "spd": 118
@@ -100,7 +100,7 @@
     "artId": "sgc0203",
     "kind": "elite",
     "stats": {
-      "hp": 13500,
+      "hp": 8500,
       "atk": 100,
       "def": 34,
       "spd": 88
@@ -150,7 +150,7 @@
     "artId": "sgc0302",
     "kind": "normal",
     "stats": {
-      "hp": 7000,
+      "hp": 5000,
       "atk": 100,
       "def": 22,
       "spd": 116
@@ -165,8 +165,8 @@
     "artId": "sgc0303",
     "kind": "elite",
     "stats": {
-      "hp": 14000,
-      "atk": 85,
+      "hp": 10500,
+      "atk": 45,
       "def": 38,
       "spd": 94
     },

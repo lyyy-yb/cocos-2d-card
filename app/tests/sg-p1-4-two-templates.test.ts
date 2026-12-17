@@ -51,6 +51,7 @@ function storyWorld(heroId: string, tavern: number): World {
     const env = envelopeOf(world);
     env.state.buildings.tavern = tavern;
     env.state.resources.silver = 20000;
+    env.state.essence = 100;
     env.state.resources.food = 5000;
     env.state.resources.iron = 3000;
     env.state.resources.wood = 3000;

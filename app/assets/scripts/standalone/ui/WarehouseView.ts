@@ -74,7 +74,7 @@ export class WarehouseView extends SgPage {
                 slotName: slotName(row?.slot ?? ''),
                 quality: row?.quality ?? 1,
                 qualityName: equipmentQualityName(row?.quality ?? 1),
-                enhanceLevel: item.enhanceLevel,
+                enhanceLevel: session.getEquipmentDetail(item.uid)?.enhanceLevel ?? 0,
                 affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
                 setId: row?.setId,
                 locked: item.locked,
@@ -95,15 +95,15 @@ export class WarehouseView extends SgPage {
             if (!row) continue;
             const isTower = row.sourceMapId.indexOf('tower-') === 0;
             const towerFloor = isTower ? Number(row.sourceMapId.slice(6)) : 0;
-            const unlocked = isTower
-                ? this.params.session.state.tower.maxCleared >= towerFloor
-                : !!this.params.session.state.maps[row.sourceMapId]?.firstCleared;
+            const cost = this.params.session.costOf('forge', id);
+            const unlocked = cost.ok && !Object.keys(cost.value.missing).length;
+            const status = unlocked ? '可打造' : cost.ok && cost.value.missing.qualityLocked ? '工坊等级不足' : '条件不足';
             const card = rect(parent, 690, 82, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             const iconBox = roundRect(parent, 62, 62, Radius.avatar, Palette.ink, -298, y, `wh-bp:${id}`);
             outline(iconBox, 62, 62, equipmentQualityColor(row.quality), 2);
             this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
-            labelLeft(parent, `${row.name} · ${unlocked ? '已解锁可打造' : '条件不足'}`, 520, 22,
+            labelLeft(parent, `${row.name} · ${status}`, 520, 22,
                 unlocked ? Palette.heal : Palette.dim, -254, y + 16);
             const source = isTower
                 ? `试炼塔第 ${towerFloor} 层首通`

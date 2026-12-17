@@ -50,6 +50,7 @@ export function emptyTavern(now: number): TavernState {
         manualRefreshCount: 0,
         lastAutoRefreshDate: '',
         pityCount: 0,
+        lowPity: 0, highPity: 0,
         rngState: 0,
         recruitedCandidateIds: [],
     };
@@ -97,11 +98,16 @@ export function validateGameState(value: unknown): value is GameState {
     if (value.saveVersion !== SAVE_VERSION || typeof value.saveId !== 'string' || value.saveId.length === 0) return false;
     if (!nonnegativeInt(value.createdAt) || !nonnegativeInt(value.updatedAt) || !nonnegativeInt(value.lastProductionAt)) return false;
     if (!record(value.resources) || !record(value.productionRemainder)) return false;
+    if (value.productionFraction !== undefined && (!record(value.productionFraction)
+        || Object.values(value.productionFraction).some(v => !nonnegativeInt(v) || (v as number) >= 14400))) return false;
     for (const key of RESOURCE_KEYS) {
         if (!nonnegativeInt(value.resources[key])) return false;
         if (!nonnegativeInt(value.productionRemainder[key])) return false;
     }
     if (!record(value.buildings) || !record(value.heroes) || !record(value.items) || !record(value.maps) || !record(value.settlements)) return false;
+    if (value.traineeUid !== undefined && (typeof value.traineeUid !== 'string' || !value.heroes[value.traineeUid])) return false;
+    if (value.enhancementRefund !== undefined && (!record(value.enhancementRefund)
+        || !nonnegativeInt(value.enhancementRefund.silver) || !nonnegativeInt(value.enhancementRefund.iron))) return false;
     if (!Array.isArray(value.formation) || !Array.isArray(value.knownBlueprintIds)) return false;
     const used = new Set<string>();
     for (const uid of value.formation) {
@@ -116,6 +122,10 @@ export function validateGameState(value: unknown): value is GameState {
         if (!nonnegativeInt(raw.level) || !nonnegativeInt(raw.exp) || !nonnegativeInt(raw.promotion) || !record(raw.equipment)) return false;
         // injured 是 sg4c-3 新增的可选字段；存在时必须是 0~3 的整数。
         if (raw.injured !== undefined && (!nonnegativeInt(raw.injured) || (raw.injured as number) > 3)) return false;
+        if (raw.recoverySince !== undefined && !nonnegativeInt(raw.recoverySince)) return false;
+        if (raw.slotLevels !== undefined && (!record(raw.slotLevels) || Object.entries(raw.slotLevels)
+            .some(([slot, n]) => !['weapon','armor','helmet','boots','leggings','mount','trinket'].includes(slot)
+                || !nonnegativeInt(n) || (n as number) > 20))) return false;
         // v4 资质存在时必须是 1~5 的整数。
         if (raw.aptitudeTier !== undefined && (!nonnegativeInt(raw.aptitudeTier) || (raw.aptitudeTier as number) < 1 || (raw.aptitudeTier as number) > 5)) return false;
     }
@@ -280,7 +290,7 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         heroes,
         formation,
         items: {},
-        knownBlueprintIds: [],
+        knownBlueprintIds: config.equipment.filter(row => row.quality === 1).map(row => row.id),
         maps,
         expedition: null,
         settlements: {},
@@ -327,6 +337,15 @@ export function resourceCapacities(state: GameState, config: DomainConfig): Reco
     return capacities;
 }
 
+export function towerEssence(kind: string): number {
+    return kind === 'boss' ? 10 : kind === 'elite' ? 3 : 0;
+}
+
+export function heroPower(config: DomainConfig, hero: HeroState, state: Readonly<GameState>): number {
+    const stats = heroStats(state, config, hero);
+    return stats.hp + stats.atk * 10 + stats.def * 8 + stats.spd * 4;
+}
+
 /** 供战斗装配与自动编队共用的纯整数属性公式。 */
 export function heroStats(state: GameState, config: DomainConfig, hero: HeroState): { hp: number; atk: number; def: number; spd: number } {
     const row = config.heroes.find((h) => h.id === hero.heroId)!;
@@ -354,7 +373,7 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
         if (!item) continue;
         const equipment = config.equipment.find((e) => e.id === item.blueprintId);
         if (!equipment) continue;
-        const factor = 1000 + Math.min(20, item.enhanceLevel) * 50;
+        const factor = 1000 + (equipment.quality === 0 ? 0 : hero.slotLevels?.[equipment.slot] ?? 0) * 50;
         result.hp += Math.floor(equipment.stats.hp * factor / 1000);
         result.atk += Math.floor(equipment.stats.atk * factor / 1000);
         result.def += Math.floor(equipment.stats.def * factor / 1000);
@@ -366,8 +385,18 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
             setCounts[equipment.setId] = (setCounts[equipment.setId] ?? 0) + 1;
         }
     }
-    // v4：2 件 +5%，4 件 +12%（只从实际穿戴的四防具计算，彩色/奇物不参与）。
-    for (const count of Object.values(setCounts)) {
+    for (const [id, count] of Object.entries(setCounts)) {
+        if (count < 2) continue;
+        if (id === 'SET-YIYONG') {
+            result.hp = Math.floor(result.hp * 1100 / 1000);
+            result.def = Math.floor(result.def * 1100 / 1000);
+            continue;
+        }
+        if (id === 'SET-YOULIE') {
+            result.spd = Math.floor(result.spd * 1100 / 1000);
+            continue;
+        }
+        if (id === 'SET-RENXIN') continue;
         const factor = count >= 4 ? 1120 : count >= 2 ? 1050 : 1000;
         if (factor === 1000) continue;
         for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * factor / 1000);
@@ -491,6 +520,10 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     }
     for (const hero of Object.values(state.heroes)) {
         // 资质是人物的固定属性（总表 §1.2），不是玩家能改的养成值：
+        if (hero.injured && hero.recoverySince === undefined) {
+            hero.recoverySince = state.updatedAt;
+            changed = true;
+        }
         // 配置改了（比如总表把某个武将的档位定死），旧档要跟着对齐，
         // 否则同一张档里会出现「关平是一流」和「关平是三流」两种口径。
         const fixedTier = aptitudeOf(config, hero.heroId);
@@ -505,12 +538,32 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     if (!Array.isArray(state.essenceLedger)) { state.essenceLedger = []; changed = true; }
     if (!Number.isInteger(state.nextEssenceSeq)) { state.nextEssenceSeq = 1; changed = true; }
     if (!record(state.tavern)) { state.tavern = emptyTavern(nowSafe(state)); changed = true; }
+    if (state.tavern.highPity === undefined || state.tavern.lowPity === undefined) {
+        state.tavern.highPity = state.buildings.tavern >= 4 ? Math.min(29, Math.floor((state.tavern.pityCount || 0) / 3)) : 0;
+        state.tavern.lowPity = 0;
+        state.tavern.pityCount = 0;
+        changed = true;
+    }
     if (!record(state.workshop)) {
         state.workshop = { forgeExp: 0, proficiencyLevel: 1, totalForged: 0, rngState: 0 };
         changed = true;
     }
     if (!record(state.manor)) { state.manor = { workers: {}, changedAt: nowSafe(state) }; changed = true; }
     if (!record(state.tower)) { state.tower = emptyTower(); changed = true; }
+    if (grantEarnedRecipes(state, config)) changed = true;
+    const paid = new Set(state.essenceLedger.filter(e => e.reason === 'firstClear').map(e => e.sourceId));
+    function compensate(sourceId: string, delta: number): void {
+        if (!delta || paid.has(sourceId)) return;
+        paid.add(sourceId);
+        state.essence += delta;
+        state.essenceLedger.push({seq: state.nextEssenceSeq++, at: state.updatedAt,
+            reason: 'firstClear', sourceId, delta, balance: state.essence});
+        changed = true;
+    }
+    for (const map of config.maps) if (state.maps[map.id]?.firstCleared) compensate(map.id, 10);
+    for (const row of config.towerFloors) {
+        if (state.tower.floors?.[row.floor]?.firstCleared) compensate('tower-' + row.floor, towerEssence(row.kind));
+    }
     if (state.tower.pendingSettlementKey === undefined) {
         state.tower.pendingSettlementKey = null;
         changed = true;
@@ -549,7 +602,42 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
             changed = true;
         }
     }
+    // 按物品而非编队迁移，多个方案引用同一物品也只结算一次。
+    for (const item of Object.values(state.items)) {
+        if (!item.enhanceLevel) continue;
+        const row = config.equipment.find(e => e.id === item.blueprintId);
+        if (!row) continue;
+        const owner = Object.values(state.heroes).find(h => h.equipment[row.slot] === item.uid);
+        if (owner && row.quality !== 0) {
+            const levels = owner.slotLevels ??= {};
+            levels[row.slot] = Math.max(levels[row.slot] ?? 0, item.enhanceLevel);
+        } else {
+            const n = item.enhanceLevel * (item.enhanceLevel + 1) / 2;
+            const credit = state.enhancementRefund ??= {silver: 0, iron: 0};
+            credit.silver += (row.enhanceBaseCost.silver ?? 0) * n;
+            credit.iron += (row.enhanceBaseCost.iron ?? 0) * n;
+        }
+        item.enhanceLevel = 0;
+        changed = true;
+    }
     return changed;
+}
+
+/** 仅补学配方。老档可能已经消耗或分解首通成品。 */
+export function grantEarnedRecipes(state: GameState, config: DomainConfig): boolean {
+    const known = new Set(state.knownBlueprintIds);
+    for (const row of config.equipment) {
+        if (row.quality === 1 || (row.quality >= 2 && row.quality <= 4 && state.maps[row.sourceMapId]?.firstCleared)) {
+            known.add(row.id);
+        }
+    }
+    for (const floor of config.towerFloors) {
+        if (!state.tower.floors?.[floor.floor]?.firstCleared) continue;
+        for (const id of floor.firstClearBlueprintIds) known.add(id);
+    }
+    if (known.size === state.knownBlueprintIds.length && known.size === new Set(state.knownBlueprintIds).size) return false;
+    state.knownBlueprintIds = Array.from(known);
+    return true;
 }
 
 /** 对账时的稳定时间源：不引入真实时钟，保证同一存档的迁移结果可复现。 */

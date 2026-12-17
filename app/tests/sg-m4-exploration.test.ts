@@ -246,9 +246,12 @@ describe('M4 · 探索交互契约', () => {
         expect(session.state.expedition).toBeTruthy();
         expect(session.state.expedition!.objectiveDone).toBe(true);
         expect(session.state.expedition!.carried!.silver).toBe(600);
-        expect(session.retreat().ok).toBe(true);
+        const before = session.state.resources.silver;
+        const preview = session.previewRewardReturn();
+        expect(preview.ok && session.returnWithRewards(preview.value).ok).toBe(true);
         expect(session.state.expedition).toBeNull();
-        expect(session.serializeGridLog()).toContain('强制回城：未入仓奖励丢失');
+        expect(session.state.resources.silver - before).toBe(600);
+        expect(session.serializeGridLog()).toContain('带奖励回城');
     });
 
     it('虎牢样板：踩隐藏格取军令符后才能过正门，绕行不要求令牌', () => {

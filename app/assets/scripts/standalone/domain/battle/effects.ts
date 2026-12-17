@@ -293,6 +293,11 @@ export function dealDamage(
         }
     }
     let remaining = raw;
+    if (target.spec.whiteSets?.shield && !target.shieldTriggered && !target.downed
+        && raw * 5 >= target.maxHp && kind !== 'dot' && kind !== 'reflect') {
+        target.shieldTriggered = true;
+        applyShield(rt, target, target, Math.floor(target.maxHp * 150 / 1000), 150);
+    }
     let absorbed = 0;
     if (target.shield > 0) {
         absorbed = Math.min(target.shield, remaining);
@@ -363,6 +368,7 @@ export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: 
         return;
     }
     // 瘟疫只影响治疗：削减的是「治进来多少」，不影响护盾与伤害
+    if (source?.spec.whiteSets?.mercy) amount = Math.floor(amount * 1200 / 1000);
     const reduction = plagueReductionOf(target);
     const scaled = reduction > 0 ? Math.floor((amount * (1000 - reduction)) / 1000) : amount;
     const room = target.maxHp - target.hp;
@@ -373,6 +379,13 @@ export function healUnit(rt: BattleRuntime, source: UnitRuntime | null, target: 
     target.hp += actual;
     if (source) {
         source.healingDone += actual;
+        if (source.spec.whiteSets?.cleanse && !source.cleansed) {
+            const debuff = target.states.find(s => s.polarity === 'debuff');
+            if (debuff) {
+                source.cleansed = true;
+                removeState(rt, target, debuff);
+            }
+        }
     }
     const data: BattleHealEventData = {
         source: source ? source.uid : null,
@@ -716,6 +729,9 @@ function applyEffect(
                     skillId: chargeSkillId,
                     bySkillId: skillId ?? '',
                 });
+                const pursuer = rt.units.find(u => u !== actor && u.side === actor.side
+                    && u.spec.roleAction === 'pursue' && u.alive && !u.downed);
+                if (pursuer) dealDamage(rt, pursuer, target, mitigate(target, currentAtk(pursuer)), 'skill', 'role-pursue', null);
             }
             break;
         }

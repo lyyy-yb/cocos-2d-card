@@ -57,7 +57,7 @@ vi.mock('../assets/scripts/standalone/ui/layout', () => ({
 }));
 import { HeroDetailView } from '../assets/scripts/standalone/ui/HeroDetailView';
 const ROOT = resolve(__dirname, '..', '..');
-const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-16-P1-2-装备反馈');
+const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-17-S2-养成');
 const MAIN = 'sgcity.save.main';
 const SKIN = 'eq-01-ar';            // 皮甲：普通装备，来源 map-01，可打造
 const MOUNT = 'sig-h10003-mount';   // 照夜玉狮子
@@ -113,6 +113,7 @@ function zhaoWorld(unlockStory = true): World {
     const world = richWorld();
     const env = envelopeOf(world);
     env.state.buildings.tavern = 5;
+    env.state.essence = 100;
     commit(world, env);
     expectOk(world.session.recruitHero(ZHAOYUN), '招募赵云');
     const env2 = envelopeOf(world);
@@ -141,19 +142,18 @@ function snapshot(world: World) {
 
 describe('P1-2 · 装备缺口直达与返回（读模型 + 替身页面）', () => {
     it('普通装备缺口：给出地图来源、庄园产线出处与打造锁，直达目标按缺口落位', () => {
-        const world = newWorld(); // 新档：蓝图未解锁、地图未首通、缺银铁
+        const world = newWorld(); // 白装已知，蓝装仍需首通或探索。
         const view = world.session.getEquipmentGapView(Object.keys(world.session.state.heroes)[0], 'armor');
         const skin = view.entries.find((e) => e.blueprintId === SKIN)!;
         expect(skin, '应有皮甲缺口').toBeTruthy();
         expect(skin.sourceText).toContain('涿郡');               // map-01 地图名
-        expect(skin.missing.blueprintLocked).toBe(1);            // 蓝图未解锁
-        expect(skin.missing.sourceMapLocked).toBe(1);            // 来源图未首通
+        expect(skin.missing.blueprintLocked).toBeUndefined();
+        expect(skin.missing).not.toHaveProperty('sourceMapLocked');
         expect(skin.materialSources.silver).toContain('银两生产线');
         expect(skin.materialSources.iron).toContain('精铁生产线');
         expect(skin.workshopTarget.blueprintId).toBe(SKIN);
-        // 最深的锁是「来源图未首通/蓝图未解锁」→ 直达探索出处。
-        expect(skin.sourceTarget.kind).toBe('expedition');
-        expect(skin.sourceActionText).toContain('探索');
+        expect(skin.sourceTarget.kind).toBe('workshop');
+        expect(view.entries.find(e => e.blueprintId === 'eq-02-ar')!.missing.blueprintLocked).toBe(1);
     });
 
     it('赵云两件专属：剧情未解锁时出处=荆州迷阵、直达探索；解锁后按工坊/转职阶落位', () => {
@@ -186,7 +186,7 @@ describe('P1-2 · 装备缺口直达与返回（读模型 + 替身页面）', ()
             expect(entry.sourceActionText).toContain('转职');
         }
         writeEvidence('p1-2-gap-view.json', {
-            normal: { blueprintId: SKIN, source: skinSourceOf(newWorld()), sourceTarget: 'expedition' },
+            normal: { blueprintId: SKIN, source: skinSourceOf(newWorld()), sourceTarget: 'workshop' },
             mount: { blueprintId: MOUNT, lockedSource: '荆州迷阵', gatedSourceTarget: 'profession' },
             weapon: { blueprintId: WEAPON, lockedSource: '荆州迷阵', gatedSourceTarget: 'profession' },
         });
@@ -433,6 +433,11 @@ describe('P1-2 · 六种操作后库存与读档一致', () => {
 describe('P1-2 · 直达与返回的页面替身验证', () => {
     it('从详情缺口点直达蓝图进工坊定位、点去探索进出处；返回由页栈保留同一武将和页签', () => {
         const world = newWorld();
+        // 工坊达标后，第二件护甲才会指向尚未取得的虎牢配方。
+        const raw = JSON.parse(world.storage.get('sgcity.save.main')!);
+        raw.state.buildings.workshop = 2;
+        world.storage.set('sgcity.save.main', JSON.stringify(raw));
+        world.session = reopen(world);
         const heroUid = Object.keys(world.session.state.heroes)[0];
         const detail = world.session.getHeroDetail(heroUid)!;
         const nav = {

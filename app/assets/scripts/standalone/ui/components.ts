@@ -3,8 +3,12 @@ import {
     accentBar, AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
     make, outline, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
+import { heroPower } from '../domain';
+export { heroPower };
 import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
 import type { GameState } from '../domain/types';
+import { uiManager } from '../../ui/framework/UIManager';
+import { pageSize } from './kit';
 
 /**
  * 共享 UI 组件与统一视图模型（基线 §3.5.6 / M0-5）。
@@ -150,19 +154,11 @@ export function statName(stat: string): string {
     return ({ hp: '生命', atk: '攻击', def: '防御', spd: '速度' } as Record<string, string>)[stat] ?? stat;
 }
 
-/** 战力读数：与编队页「按战力自动排布」用的是同一套算法。 */
-export function heroPower(config: DomainConfig, hero: HeroState): number {
-    const row = config.heroes.find((h) => h.id === hero.heroId);
-    if (!row) {
-        return 0;
-    }
-    return row.base.hp + row.base.atk * 10 + row.base.def * 8 + row.base.spd * 4 + hero.level * 100;
-}
-
 /** 候选摘要 / 已招募详情共用的英雄视图模型。 */
 export function heroCardModel(
     config: DomainConfig,
     hero: HeroState,
+    state: GameSession['state'],
     opts: { onField?: boolean; owned?: boolean } = {},
 ): HeroCardModel {
     const row = config.heroes.find((h) => h.id === hero.heroId);
@@ -177,7 +173,7 @@ export function heroCardModel(
         aptitudeName: aptitudeName(tier),
         injured: hero.injured ?? 0,
         onField: opts.onField ?? false,
-        power: heroPower(config, hero),
+        power: heroPower(config, hero, state),
         owned: opts.owned ?? true,
     };
 }
@@ -465,9 +461,9 @@ export function missingName(id: string): string {
     return ({
         silver: '银两', food: '食物', wood: '木材', iron: '精铁',
         blueprint: '图纸残页', herb: '草药', essence: '精髓',
-        blueprintLocked: '蓝图未解锁', sourceMapLocked: '来源地图未首通',
+        blueprintLocked: '蓝图未解锁',
         qualityLocked: '工坊品质等级不足', tavernLevel: '酒馆等级不足',
-        tavernSlots: '招募位不足', level: '等级',
+        level: '等级',
         workshopLevelLocked: '工坊等级不足', professionRankLocked: '转职阶数不足',
         ownerHeroLocked: '未拥有绑定武将', uniqueOwned: '同款彩色专属已拥有',
         storyLocked: '专属剧情未解锁',
@@ -722,6 +718,32 @@ export function textField(
 
 // ---------------------------------------------------------------- 模态确认框（F-11 / U-12）
 
+/** 战后和继续探索共用同一份入库预览。仓库有损失时不能一键丢弃。 */
+export function offerRewardReturn(parent: Node, session: GameSession, onReturned: () => void, fromMap = false): void {
+    const preview = session.previewRewardReturn();
+    if (!preview.ok) { uiManager.toast(preview.message); return; }
+    const { gained, overflow } = preview.value;
+    const hasLoss = Object.keys(overflow).length > 0;
+    const submit = (): void => {
+        const result = session.returnWithRewards(preview.value);
+        if (!result.ok) { uiManager.toast(result.message); return; }
+        const items = Object.entries(result.value.gained).map(([key, n]) => resourceName(key) + n);
+        onReturned();
+        const lines = [items.slice(0, 3), items.slice(3)].filter((line) => line.length);
+        uiManager.toast(lines.length ? lines.map((line, i) => (i ? '' : '入仓 ') + line.join(' ')).join('\n') : '已回城，本次无新增物资');
+    };
+    if (!fromMap && !hasLoss) { submit(); return; }
+    const keys = new Set([...Object.keys(gained), ...Object.keys(overflow)] as Array<keyof typeof gained>);
+    confirmOverlay(parent, {
+        title: '带奖励回城',
+        message: hasLoss ? '仓库空间不足，确认后将舍弃溢出物资。' : '主目标已达成，免费回城。食物含剩余粮草。',
+        detail: Array.from(keys, (key) => resourceName(key) + '　入仓 ' + (gained[key] || 0)
+            + (overflow[key] ? '　溢出 ' + overflow[key] : '')),
+        danger: hasLoss, confirmText: hasLoss ? '舍弃溢出并回城' : '确认回城', cancelText: '继续探索',
+        onConfirm: submit,
+    });
+}
+
 export interface ConfirmOptions {
     title: string;
     message: string;
@@ -743,8 +765,10 @@ export interface ConfirmOptions {
  */
 export function confirmOverlay(parent: Node, opts: ConfirmOptions): void {
     const lines = opts.detail ?? [];
-    const modal = make('confirm-modal', parent, 750, 1334, 0, 0);
-    const mask = rect(modal, 750, 1334, new Color(4, 6, 10, 210), 0, 0, 'confirm-mask');
+    // 长屏探索页的回城与撤退按钮在顶部，确认期间也要被遮罩挡住。
+    const { w, h } = pageSize(parent);
+    const modal = make('confirm-modal', parent, w, h, 0, 0);
+    const mask = rect(modal, w, h, new Color(4, 6, 10, 210), 0, 0, 'confirm-mask');
     const close = (): void => {
         if (modal.isValid) modal.destroy();
     };

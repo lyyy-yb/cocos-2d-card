@@ -35,6 +35,7 @@ export const APTITUDE_NAMES: Record<AptitudeTier, string> = {
 };
 
 export interface HeroState {
+    slotLevels?: Partial<Record<EquipmentSlot, number>>;
     uid: string;
     heroId: string;
     level: number;
@@ -43,6 +44,7 @@ export interface HeroState {
     equipment: Partial<Record<EquipmentSlot, string>>;
     /** 战后重伤层数：0 健康，1~3 层。sg4c-3 引入，旧档迁移补 0。 */
     injured?: number;
+    recoverySince?: number;
     /** 战术配置：技能 id → 规则；战斗轨契约合入后原样透传。 */
     tactics?: TacticsRules;
     /** v4：人物固定资质，由武将表映射；读档时按配置补写。 */
@@ -73,7 +75,8 @@ export interface SquadPreset {
 export interface EssenceEntry {
     seq: number;
     at: number;
-    reason: 'duplicate' | 'profession' | 'tavernRefresh' | 'recruit' | 'migration';
+    reason: 'duplicate' | 'profession' | 'tavernRefresh' | 'recruit' | 'migration' | 'search' | 'firstClear';
+    sourceId?: string;
     delta: number;
     balance: number;
 }
@@ -95,6 +98,8 @@ export interface TavernState {
     manualRefreshCount: number;
     lastAutoRefreshDate: string;
     pityCount: number;
+    lowPity?: number;
+    highPity?: number;
     rngState: number;
     /** 已招募候选在本批内保留状态，招募一人不清空其他候选。 */
     recruitedCandidateIds: string[];
@@ -276,6 +281,8 @@ export interface SettlementState {
 }
 
 export interface GameState {
+    traineeUid?: string;
+    enhancementRefund?: {silver: number; iron: number};
     /** 当前契约版本；旧版本经逐版本迁移补齐全字段。 */
     saveVersion: 5;
     saveId: string;
@@ -284,6 +291,7 @@ export interface GameState {
     resources: Record<ResourceId, number>;
     /** 生产结算的零头，单位为百万分之一资源；避免频繁收菜把产量取整丢光。 */
     productionRemainder: Record<ResourceId, number>;
+    productionFraction?: Partial<Record<ResourceId, number>>;
     lastProductionAt: number;
     buildings: Record<string, number>;
     heroes: Record<string, HeroState>;
@@ -438,6 +446,7 @@ export interface ManorLineView {
     name: string;
     workers: number;
     perHour: number;
+    perHourQuarters: number;
     stock: number;
     capacity: number;
     hoursToCap: number | null;
@@ -477,7 +486,15 @@ export interface ProductionResult {
     gained: ResourceBag;
 }
 
+export interface RewardReturn {
+    expeditionId: string;
+    gained: ResourceBag;
+    overflow: ResourceBag;
+}
+
 export interface NodeAdvance {
+    /** 首次采集时因负重未能带走的部分，重访不再发奖。 */
+    uncollected?: CarriedBag;
     nodeId: string;
     kind: 'battle' | 'elite' | 'event' | 'chest' | 'boss' | 'move' | 'herb' | 'forage' | 'mine' | 'quest' | 'empty' | 'gate' | 'hidden';
     settlementKey?: string;
@@ -712,12 +729,15 @@ export interface GameSession {
     upgradeBuilding(buildingId: string): Result<number>;
     collectProduction(): Result<ProductionResult>;
     recruitHero(heroId: string): Result<HeroState>;
+    setTrainee(heroUid: string | null): Result<string | null>;
+    searchHero(heroId: string): Result<HeroState>;
+    searchPrice(heroId: string): {silver: number; essence: number} | null;
     /** v4 酒馆：三候选、手动/每日刷新、重复转化精髓。 */
     refreshTavern(reason: 'manual' | 'daily'): Result<{ candidates: import('./types').TavernCandidate[]; cost: number }>;
     recruitCandidate(candidateId: string): Result<import('./types').RecruitCandidateResult>;
     getCandidatePreview(candidateId: string): CandidatePreview | null;
     setFormation(slots: Array<string | null>): Result<Array<string | null>>;
-    autoFormation(): Result<Array<string | null>>;
+    autoFormation(squadId?: string): Result<Array<string | null>>;
     /** v4 编队：三套方案管理，指定位置替换/交换/下阵，切换时原子保存冲突清单。 */
     renameSquad(squadId: string, name: string): Result<SquadPreset>;
     replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
@@ -739,6 +759,8 @@ export interface GameSession {
     advanceNode(): Result<NodeAdvance>;
     chooseEventOption(optionId: string): Result<NodeAdvance>;
     retreat(): Result<boolean>;
+    previewRewardReturn(): Result<RewardReturn>;
+    returnWithRewards(preview: RewardReturn): Result<RewardReturn>;
     /** sg4c 网格命令，仅对 mode='grid' 的远征有效。 */
     moveTo(x: number, y: number): Result<NodeAdvance>;
     /** M4：远格路径预览（只读）；确认后仍走 moveTo，两者共用同一路径算法。 */
@@ -753,6 +775,8 @@ export interface GameSession {
     gridView(): GridView | null;
     /** 重伤恢复：消耗 injured 份草药；原子失败时不扣药。 */
     recoverHero(heroUid: string): Result<HeroState>;
+    refreshInjuries(): Result<number>;
+    recoverySeconds(heroUid: string): number;
     /** 战前战术配置落档；校验形状，失败不改状态。 */
     setTactics(heroUid: string, rules: TacticsRules): Result<HeroState>;
     /** 应急救助：无可出战英雄且草药不足时，只补足 1 名英雄本次恢复所需。 */
@@ -765,6 +789,7 @@ export interface GameSession {
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;
     enhanceEquipment(itemUid: string): Result<ItemState>;
+    claimEnhancementRefund(): Result<ResourceBag>;
     decomposeEquipment(itemUid: string): Result<ResourceBag>;
     /** v4 装备：锁一条重铸另一条、锁定、批量分解保护与套装预览。 */
     reforgeAffix(itemUid: string, lockedAffixIndex: number): Result<{ item: ItemState; before: ItemAffix[]; after: ItemAffix[]; cost: ResourceBag }>;

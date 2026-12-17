@@ -448,12 +448,12 @@
     "energyCost": 0,
     "cooldownTicks": 0,
     "auto": "basicAttack",
-    "target": "lowestHpAlly",
+    "target": "lowestHpEnemy",
     "intervalTicks": 30,
     "effects": [
       {
         "type": "damage",
-        "power": 1000
+        "power": 700
       }
     ]
   },
@@ -561,12 +561,12 @@
     "energyCost": 0,
     "cooldownTicks": 0,
     "auto": "basicAttack",
-    "target": "lowestHpAlly",
+    "target": "lowestHpEnemy",
     "intervalTicks": 26,
     "effects": [
       {
         "type": "damage",
-        "power": 1000
+        "power": 300
       }
     ]
   },
@@ -640,7 +640,7 @@
     "energyCost": 0,
     "cooldownTicks": 330,
     "auto": "autoCast",
-    "target": "lowestHpAlly",
+    "target": "lowestHpEnemy",
     "autoEnergyThreshold": 500,
     "priority": 20,
     "effects": [
@@ -648,7 +648,7 @@
         "type": "delayDamage",
         "power": 1000,
         "delayTicks": 60,
-        "target": "lowestHpAlly"
+        "target": "lowestHpEnemy"
       }
     ]
   },
@@ -659,7 +659,7 @@
     "energyCost": 0,
     "cooldownTicks": 360,
     "auto": "autoCast",
-    "target": "lowestHpAlly",
+    "target": "lowestHpEnemy",
     "autoEnergyThreshold": 400,
     "priority": 15,
     "phase": 2,
@@ -667,7 +667,7 @@
       {
         "type": "damage",
         "power": 1300,
-        "target": "lowestHpAlly",
+        "target": "lowestHpEnemy",
         "when": {
           "kind": "targetHpBelow",
           "permille": 400
@@ -698,12 +698,12 @@
     "energyCost": 0,
     "cooldownTicks": 0,
     "auto": "basicAttack",
-    "target": "lowestHpAlly",
+    "target": "lowestHpEnemy",
     "intervalTicks": 28,
     "effects": [
       {
         "type": "damage",
-        "power": 1000
+        "power": 550
       }
     ]
   },

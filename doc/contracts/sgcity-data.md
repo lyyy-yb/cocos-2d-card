@@ -67,8 +67,8 @@
 | `levels[].cost` | resources | 升至本级所需成本；1 级为 0 |
 | `levels[].productionPerHour` | resources | 每小时本地产量；仅庄园非零 |
 | `levels[].capacity` | resources | 仓库对资源总容量的增量 |
-| `levels[].recruitSlots` | int | 酒馆可见招募位，仅作界面展示 |
-| `levels[].forgeQuality` | int | 工坊可锻造最高品质，1～3 |
+| `levels[].recruitSlots` | int | 兼容旧表保留，不限制武将持有量，不表示候选人数 |
+| `levels[].forgeQuality` | int | 工坊可锻造最高普通品质，1～5 级依次为白、蓝、紫、橙、红。彩装独立判定 |
 
 ### 2.4 `resource.json`
 
@@ -93,6 +93,7 @@
 | `nodes` | array | 恰好 7 个；最后一个为 Boss，其余为战斗/精英/事件/宝箱 |
 | `nodes[].kind` | enum | `battle / elite / event / chest / boss` |
 | `nodes[].enemyIds` | refs | 战斗节点至少 1 个；非战斗节点为空 |
+| `nodes[].firstClearHpPermille` | 可选整数 1～1000 | 仅普通战与精英战。首次通关该图前的网格遭遇按该千分比乘敌人生命并向下取整，最低 1。固定格与借用该节点的随机格同效。缺省、首通后、首领、线性旧档与塔战保持原生命 |
 | `nodes[].reward` | resources | 胜利、事件完成或宝箱入仓的一次性奖励 |
 | `nodes[].blueprintIds` | refs | 节点完成时解锁的锻造蓝图 |
 | `nodes[].exp` | int | 战斗胜利时给予上阵英雄的经验 |
@@ -125,7 +126,7 @@
 | `slot` | enum | `weapon / helmet / armor / leggings / boots / mount / trinket` |
 | `quality` | int | 1～3，要求对应等级工坊 |
 | `stats` | stats | 固定基础属性 |
-| `sourceMapId` | ref | 必须已首通该图才可锻造 |
+| `sourceMapId` | ref | 配方补发来源。白装开局即知，蓝紫橙按对应地图首通补齐，红装按塔层首通奖励表补齐。已知普通配方不重复校验首通 |
 | `forgeCost` | resources | 打造一件实例的成本 |
 | `enhanceBaseCost` | resources | 强化基础成本，每强化一级按 `(当前强化等级 + 1)` 倍增 |
 | `decomposeReward` | resources | 分解返还，不返还全部打造材料 |

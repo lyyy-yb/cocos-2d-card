@@ -15,7 +15,22 @@ import type { HeroState } from '../domain';
  * 没有这个按钮，玩家会在「治不起 → 不能出征 → 打不到草药」上死循环。
  */
 export class RecoverView extends SgPage {
+    private countdownUpdates: Array<() => void> = [];
+
+    init(params: unknown): void {
+        super.init(params);
+        const clock = setInterval(() => {
+            if (!this.content?.activeInHierarchy || !this.countdownUpdates.length) return;
+            const result = this.params.session.refreshInjuries();
+            if (result.ok && result.value > 0) this.render();
+            else for (const update of this.countdownUpdates) update();
+        }, 1000);
+        this.onCleanup(() => clearInterval(clock));
+    }
+
     protected renderContent(): void {
+        this.countdownUpdates = [];
+        this.params.session.refreshInjuries();
         const content = this.beginRender('伤兵恢复', 'bg-medical-tent');
         const { session, config } = this.params;
         const state = session.state;
@@ -68,7 +83,13 @@ export class RecoverView extends SgPage {
         labelLeft(row, name, 164, 25, Palette.gold, -246, 14);
         labelLeft(row, `Lv ${hero.level}${this.params.session.state.formation.includes(hero.uid) ? ' · 出战' : ''}`, 164, 20, Palette.dim, -246, -20);
         label(row, `重伤 ${injured} 层`, 26, Palette.accent, 20, 14);
-        label(row, `需草药 ${injured} 份`, 22, herb >= injured ? Palette.text : Palette.accent, 20, -20);
+        const timer = label(row, '', 19, herb >= injured ? Palette.text : Palette.accent, 20, -20);
+        const update = () => {
+            const left = this.params.session.recoverySeconds(hero.uid);
+            timer.string = `${injured} 份草药 · ${Math.floor(left / 60)}分${left % 60}秒后减一层`;
+        };
+        this.countdownUpdates.push(update);
+        update();
         const affordable = herb >= injured;
         const heal = button(row, affordable ? '恢复' : '草药不足', 150, 50, 250, 0, () => {
             const r = this.params.session.recoverHero(hero.uid);
@@ -86,7 +107,7 @@ export class RecoverView extends SgPage {
     /** 底部：应急救助与草药来源说明。只有「全员重伤且草药不够」时按钮才有效。 */
     private renderFooter(content: Node, need: number, herb: number, allWounded: boolean, y = -300): void {
         const { session } = this.params;
-        const short = need - herb;
+        const short = allWounded ? Math.min(...Object.values(session.state.heroes).map(h => h.injured || 0)) - herb : need - herb;
         const canRelief = allWounded && short > 0;
         const relief = button(content,
             canRelief ? `应急救助（补 ${short} 份草药）` : '应急救助（全队重伤且草药不足时可用）',
