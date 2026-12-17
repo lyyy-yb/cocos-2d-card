@@ -3,7 +3,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { BattleSummary, TimedCommand } from '../assets/scripts/standalone/contract/battle';
-import { newWorld, reopen } from './sg-testkit';
+import { newWorld, playBattleTraced, reopen } from './sg-testkit';
+import { createTowerRun, towerCells, towerGateOpen, validTowerFight } from '../assets/scripts/standalone/domain/tower';
 
 function unlockTower(world: ReturnType<typeof newWorld>): void {
     const firstMap = world.session.config.maps.slice().sort((a, b) => a.order - b.order)[0];
@@ -166,7 +167,44 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
         return false;
     }
 
-    it('第 50 层是 Boss 层，守门需要三场胜利而不是普通出口', () => {
+    it('全塔随机格都有敌军，随机战全赢也不能代替精英、双哨和首领', () => {
+        const {config} = newWorld().session;
+        let targets=0;
+        const invalid:string[]=[];
+        for(const row of config.towerFloors) {
+            const run=createTowerRun(config,row.floor,1,[])!;
+            const fixed=new Set(row.grid.cells.map(c=>c.x+','+c.y));
+            for(const [key,c] of towerCells(config,run)) {
+                if(!['battle','elite','boss'].includes(c.type)) continue;
+                if(!validTowerFight(config,c)) invalid.push(row.floor+':'+key);
+                if(!fixed.has(key)) run.battlesWon.push(key);
+            }
+            if(row.kind==='normal') continue;
+            targets++;
+            if(row.kind==='boss') run.battlesWon.push('1,6','5,6','1,4','5,4');
+            expect(towerGateOpen(config,run),String(row.floor)).toBe(false);
+            run.battlesWon.push('3,4');
+            expect(towerGateOpen(config,run),String(row.floor)).toBe(true);
+        }
+        expect(config.towerFloors.length).toBe(1500);
+        expect(targets).toBe(150);
+        expect(invalid).toEqual([]);
+    });
+
+    it('第 10 层旧档重进原空战格有敌人，胜利不发首通也不跳层',()=>{
+        const w=newWorld();
+        unlockToFloor(w,10);
+        expect(w.session.startTowerFloor(10).ok).toBe(true);
+        expect(w.session.advanceTowerCell('2,8').ok).toBe(true);
+        const key=w.session.state.tower.pendingSettlementKey!;
+        w.session=reopen(w);
+        expect(w.session.nodeBattle()!.enemies.length).toBeGreaterThan(0);
+        expect(w.session.settleTowerBattle(key,summary(true),[])).toMatchObject({ok:true,value:{firstClear:false}});
+        expect(w.session.state.tower).toMatchObject({resumeFloor:10,maxCleared:9,maxUnlocked:10});
+        expect(w.session.getTowerFloorView()!.gateOpen).toBe(false);
+    });
+
+    it('第 50 层前三场胜利不能跳过守关目标', () => {
         const world = newWorld();
         unlockToFloor(world, 50);
         const started = world.session.startTowerFloor(50);
@@ -178,7 +216,12 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
             winBattle(world);
             world.advanceClock(10);
         }
-        expect(world.session.state.tower.maxCleared).toBeGreaterThanOrEqual(50);
+        expect(world.session.state.tower.maxCleared).toBe(49);
+        for(let i=0;world.session.state.tower.floorRun && i<63;i++){
+            expect(findBattle(world)).toBe(true);
+            winBattle(world);
+        }
+        expect(world.session.state.tower.maxCleared).toBe(50);
         expect(world.session.state.tower.maxUnlocked).toBeGreaterThanOrEqual(51);
     });
 
@@ -193,7 +236,7 @@ describe('P5 · 第 50 层 Boss 与红色套装夹具', () => {
             const world = newWorld();
             unlockToFloor(world, floor);
             world.session.startTowerFloor(floor);
-            for (let round = 0; round < 3; round += 1) {
+            for (let round = 0; world.session.state.tower.floorRun && round < 63; round += 1) {
                 expect(findBattle(world)).toBe(true);
                 winBattle(world);
                 world.advanceClock(10);
@@ -227,6 +270,56 @@ describe('P5 · 收口门禁', () => {
         world.storage.set(key, JSON.stringify(envelope));
         world.session = reopen(world);
     }
+
+    it.each([[150,40],[650,65],[1150,90]])('第 %i 层：初始五人无红装连战双哨与守将、开门并获得图纸', (floor,level)=>{
+        const world = newWorld();
+        unlockToFloor(world, floor);
+        const key = 'sgcity.save.main';
+        const envelope = JSON.parse(world.storage.get(key)!);
+        const state = envelope.state;
+        const config = world.session.config;
+        for (const uid of state.formation.filter(Boolean)) {
+            const hero = state.heroes[uid];
+            const row = config.heroes.find(h=>h.id===hero.heroId)!;
+            hero.level = level;
+            hero.promotion = 2;
+            hero.branchId = config.professions.find(p=>p.classId===row.classId)!.id;
+            hero.professionRank = Math.floor(level/30);
+            const set = row.classId==='guard' ? 'SET-JIANSHOU' : 'SET-POZHEN';
+            for (const gear of config.equipment.filter(e=>e.setId===set)) {
+                expect(gear.quality).toBeLessThan(5);
+                const id = uid + ':' + gear.id;
+                state.items[id] = {uid:id,blueprintId:gear.id,affixes:[],enhanceLevel:0};
+                hero.equipment[gear.slot] = id;
+            }
+        }
+        world.storage.set(key,JSON.stringify(envelope));
+        const session = reopen(world);
+        expect(session.startTowerFloor(floor).ok).toBe(true);
+        expect(session.getTowerFloorView()!.guardTargets?.map(g=>g.key)).toEqual(['1,6','5,6','3,4']);
+        const wins:string[] = [];
+        for (const cell of ['3,7','3,6','2,6','1,6','4,6','5,6','3,5','3,4']) {
+            const move = session.advanceTowerCell(cell);
+            expect(move.ok,cell+JSON.stringify(move)).toBe(true);
+            const pending = session.state.tower.pendingSettlementKey;
+            if (!pending) continue;
+            const battle = session.nodeBattle()!;
+            if (cell==='3,4') {
+                expect(session.getTowerFloorView()!.guardTargets?.filter(g=>!g.won).map(g=>g.key)).toEqual(['3,4']);
+                const bossIds = floor===150 ? ['e0490','e0401','e0402'] : floor===650 ? ['e0590','e0690'] : ['e0790','e0791'];
+                expect(battle.enemies.map(u=>u.uid.split(':')[0])).toEqual(bossIds);
+                if (floor===1150) expect(battle.enemies.every(u=>!!u.enrageOnBossDowned)).toBe(true);
+            }
+            const result = playBattleTraced(battle,'manual');
+            expect(result.summary.outcome,cell).toBe('win');
+            expect(session.settleTowerBattle(pending,result.summary,result.timeline).ok).toBe(true);
+            wins.push(cell);
+        }
+        expect(wins).toEqual(expect.arrayContaining(['1,6','5,6','3,4']));
+        expect(session.state.tower.maxCleared).toBe(floor);
+        const prize = config.towerFloors.find(f=>f.floor===floor)!.firstClearBlueprintIds;
+        expect(session.state.knownBlueprintIds).toEqual(expect.arrayContaining(prize));
+    });
 
     function winPending(world: ReturnType<typeof newWorld>): void {
         const key = world.session.state.tower.pendingSettlementKey!;
@@ -299,7 +392,7 @@ describe('P5 · 收口门禁', () => {
         world.session = reopen(world);
         expect(world.session.state.tower.floorRun?.formation).toEqual(snapshot);
         winPending(world);
-        expect(world.session.state.tower.floors[10].mechanismTags).toContain('elite');
+        expect(world.session.state.tower.floors[10].mechanismTags).toContain('battle');
     });
 
     it('读档后重复开始不能覆盖未结算守关战', () => {
@@ -350,7 +443,7 @@ describe('P5 · 收口门禁', () => {
             const world = newWorld();
             unlockToFloor(world, floor);
             expect(world.session.startTowerFloor(floor).ok).toBe(true);
-            for (let round = 0; round < 3; round += 1) {
+            for (let round = 0; world.session.state.tower.floorRun && round < 63; round += 1) {
                 expect(findBattle(world)).toBe(true);
                 winPending(world);
                 world.advanceClock(10);

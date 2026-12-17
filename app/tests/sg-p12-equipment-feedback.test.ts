@@ -33,7 +33,9 @@ vi.mock('../assets/scripts/ui/Ui', () => ({
     Radius: { avatar: 10 },
     Palette: new Proxy({}, { get: () => '#000' }),
 }));
-vi.mock('../assets/scripts/standalone/ui/inkstyle', () => ({
+vi.mock('../assets/scripts/standalone/ui/inkstyle', async () => ({
+    inkButton: (await import('../assets/scripts/ui/Ui')).button,
+    inkPanel: (await import('../assets/scripts/ui/Ui')).panel,
     inkSectionTitle: () => {}, inkTab: () => {}, Ink: new Proxy({}, { get: () => '#000' }),
 }));
 vi.mock('../assets/scripts/standalone/ui/inkcomponents', () => ({ inkSkillCard: () => {} }));
@@ -52,9 +54,6 @@ vi.mock('../assets/scripts/core/AssetRepo', () => ({ assetRepo: {}, attachSprite
 vi.mock('../assets/scripts/ui/framework/UIManager', () => ({ uiManager: { toast: () => {} } }));
 vi.mock('../assets/scripts/standalone/ui/heroBiographies', () => ({ heroBiographies: {}, biographyLines: () => [] }));
 vi.mock('../assets/scripts/standalone/ui/portraitLight', () => ({ portraitLight: () => {} }));
-vi.mock('../assets/scripts/standalone/ui/layout', () => ({
-    inkNextTitleY: (y: number) => y, inkSectionContentY: (y: number) => y, wrapText: () => [],
-}));
 import { HeroDetailView } from '../assets/scripts/standalone/ui/HeroDetailView';
 const ROOT = resolve(__dirname, '..', '..');
 const EVIDENCE_DIR = join(ROOT, 'docs', 'evidence', '2026-12-17-S2-养成');

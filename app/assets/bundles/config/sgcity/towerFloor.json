@@ -24729,7 +24729,7 @@
           "type": "battle",
           "nodeId": "tower-150-b1",
           "enemyIds": [
-            "e0290"
+            "e0401"
           ],
           "reward": {
             "silver": 1000,
@@ -24745,8 +24745,8 @@
           "type": "battle",
           "nodeId": "tower-150-b2",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0401",
+            "e0402"
           ],
           "reward": {
             "silver": 1020,
@@ -24762,8 +24762,9 @@
           "type": "boss",
           "nodeId": "tower-150-boss",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0490",
+            "e0401",
+            "e0402"
           ],
           "reward": {
             "silver": 1700,
@@ -107507,7 +107508,7 @@
           "type": "battle",
           "nodeId": "tower-650-b1",
           "enemyIds": [
-            "e0290"
+            "e0502"
           ],
           "reward": {
             "silver": 1000,
@@ -107523,8 +107524,8 @@
           "type": "battle",
           "nodeId": "tower-650-b2",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0601",
+            "e0602"
           ],
           "reward": {
             "silver": 1020,
@@ -107540,8 +107541,8 @@
           "type": "boss",
           "nodeId": "tower-650-boss",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0590",
+            "e0690"
           ],
           "reward": {
             "silver": 1700,
@@ -190285,7 +190286,7 @@
           "type": "battle",
           "nodeId": "tower-1150-b1",
           "enemyIds": [
-            "e0290"
+            "e0702"
           ],
           "reward": {
             "silver": 1000,
@@ -190301,8 +190302,8 @@
           "type": "battle",
           "nodeId": "tower-1150-b2",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0703",
+            "e0701"
           ],
           "reward": {
             "silver": 1020,
@@ -190318,8 +190319,8 @@
           "type": "boss",
           "nodeId": "tower-1150-boss",
           "enemyIds": [
-            "e0290",
-            "e0290"
+            "e0790",
+            "e0791"
           ],
           "reward": {
             "silver": 1700,

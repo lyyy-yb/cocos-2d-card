@@ -637,6 +637,7 @@ export interface TowerFloorView {
     cells: GridCellView[];
     openable: string[];
     gateOpen: boolean;
+    guardTargets?: Array<{ key: string; won: boolean }>;
     chestTaken: boolean;
     firstClear: boolean;
     hpPermilleByHero: Record<string, number>;
@@ -885,6 +886,7 @@ export interface ProfessionStagePreview {
 export interface ProfessionBranchPreview {
     id: string;
     name: string;
+    guide: string;
     slot: 'front' | 'back';
     stages: ProfessionStagePreview[];
 }

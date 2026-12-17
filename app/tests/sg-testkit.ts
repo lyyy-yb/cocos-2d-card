@@ -165,7 +165,7 @@ export interface GridStepResult {
 /**
  * 走一步网格。返回这一步的结果；调用方据此决定打、结算还是继续走。
  */
-export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFrontier = false, springs = false): GridStepResult {
+export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFrontier = false, springs = false, camps = false): GridStepResult {
     const state = session.state;
     const expedition = state.expedition;
     if (!expedition) return { kind: 'blocked' };
@@ -211,8 +211,10 @@ export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFron
     const bossVisible = view.visible.includes(`${boss.x},${boss.y}`);
     // 长测从可见的未走格选目的地。死胡同沿已揭示路径返回，避免在两个相邻格来回走。
     if (exploreFrontier) {
-        const aim = springs && map.id === 'map-07' ? map.grid!.cells.find(c =>
-            c.flagOnTake?.startsWith('nanzhong-spring-') && !expedition.flags?.includes(c.flagOnTake)) ?? boss : boss;
+        const prefix = springs && map.id === 'map-07' ? 'nanzhong-spring-'
+            : camps && map.id === 'map-05' ? 'guandu-camp-' : '';
+        const aim = prefix ? map.grid!.cells.find(c =>
+            c.flagOnTake?.startsWith(prefix) && !expedition.flags?.includes(c.flagOnTake)) ?? boss : boss;
         const distance = (p: {x: number; y: number}) => Math.abs(p.x - aim.x) + Math.abs(p.y - aim.y);
         const candidates = view.cellStates.filter(c => c.state !== 'current').filter(c => !view.visited.includes(`${c.x},${c.y}`) ||
             (!c.cleared && ['boss', 'battle', 'elite'].includes(c.type)));

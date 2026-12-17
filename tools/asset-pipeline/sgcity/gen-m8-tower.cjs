@@ -210,6 +210,19 @@ function main() {
         });
     }
 
+    // 首件红装的三道试炼。守关阵容与前哨分开，重跑不改变奖励或格位。
+    const trials = {
+        150: [['e0401'], ['e0401','e0402'], ['e0490','e0401','e0402']],
+        650: [['e0502'], ['e0601','e0602'], ['e0590','e0690']],
+        1150: [['e0702'], ['e0703','e0701'], ['e0790','e0791']],
+    };
+    for (const row of next) {
+        const trial = trials[row.floor];
+        if (!trial) continue;
+        const guards = row.grid.cells.filter(c => c.type === 'battle');
+        guards.slice(0,2).forEach((cell,i) => { cell.enemyIds = trial[i]; });
+        row.grid.cells.find(c => c.type === 'boss').enemyIds = trial[2];
+    }
     next.sort((a, b) => a.floor - b.floor);
     validate(next, config, enemies, events, equipment);
     writeJson(path.join(CONFIG_DIR, 'towerFloor.json'), next);

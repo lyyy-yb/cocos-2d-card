@@ -198,7 +198,7 @@ export class BattleView extends UIBase {
         const topY = computePageLayout(rootSize.h, insets).titleY;
         // 底部不再按旧屏高补偿：直接钉在安全区底沿上方（长屏不再在底部留空档）。
         // 底栏增高 20、中心上移 10：底边仍贴安全区，上沿腾出「技能归属」与指向箭头。
-        this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 96;
+        this.bottomBarY = computePageLayout(rootSize.h, insets).regionBottom + 122;
         this.opsRowY = this.bottomBarY - 62;
 
         // 精简顶栏：左上「暂停」、右上「×1 / 跳过」，正中浮出当前集火敌人的高清红金大血条，释放天空与营栅视野。
@@ -312,7 +312,7 @@ export class BattleView extends UIBase {
 
         // 底部合并状态栏：上排 5~6 席连续旧铜细框武将肖像（放大头像、清晰血能条与姓名），
         // 下排是选中武将的自动手动与手动技。
-        const barH = 204;
+        const barH = 224;
         const bar = roundRect(this.root, 728, barH, Radius.card, new Color(18, 21, 27, 245), 0, this.bottomBarY, 'ally-bar');
         outline(bar, 728, barH, Palette.goldDim, 2);
         const slotW = init.allies.length >= 6 ? 116 : 132;
@@ -396,11 +396,11 @@ export class BattleView extends UIBase {
 
         // 头像行与技能行之间给一条分隔线与归属标题，主次一眼可见。
         rect(this.root, 660, 2, new Color(116, 96, 58, 150), 0, this.bottomBarY - 16, 'bar-divider');
-        this.skillOwnerLabel = labelLeft(this.root, '技能', 180, FontSize.XS, Palette.gold,
-            -160, this.opsRowY + 45);
+        this.skillOwnerLabel = labelLeft(this.root, '技能', 170, 19, Palette.gold,
+            -354, this.opsRowY + 25);
 
         // 自动/手动归到选中武将区：头像点击（选人）与模式切换各有命中空间。
-        const autoBtn = button(this.root, '自动/手动', 170, 48, -272, this.opsRowY, () => {
+        const autoBtn = button(this.root, '自动/手动', 162, 46, -272, this.opsRowY - 16, () => {
             this.toggleAuto(this.selectedUid);
         }, Palette.panelLight, 20);
         this.autoButton = autoBtn;
@@ -458,11 +458,11 @@ export class BattleView extends UIBase {
         const mid = (left + right) / 2;
         skills.forEach((skill, i) => {
             const x = mid + (i - (count - 1) / 2) * step;
-            const node = rect(this.root, btnW, 62, Palette.panelLight, x, this.opsRowY, `skill:${ally.uid}:${skill.id}`);
+            const node = rect(this.root, btnW, 82, Palette.panelLight, x, this.opsRowY, `skill:${ally.uid}:${skill.id}`);
             this.skin.onto(node, 'btn-normal');
-            label(node, skill.name, 19, Palette.text, 0, 14);
-            const status = label(node, '', FontSize.XS, Palette.dim, 0, -8);
-            label(node, needsTargetSelection(skill) ? '点技能→选目标' : '点击排队', FontSize.XS, Palette.dim, 0, -26);
+            labelLeft(node, skill.name, btnW - 8, 21, Palette.text, -btnW / 2 + 4, 25).horizontalAlign = Label.HorizontalAlign.CENTER;
+            const status = label(node, '', FontSize.XS, Palette.dim, 0, 0);
+            label(node, needsTargetSelection(skill) ? '选目标' : '点按排队', FontSize.XS, Palette.dim, 0, -24);
             if (skill.energyCost !== undefined) this.manualCost.set(skill.id, skill.energyCost);
             node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
@@ -1249,7 +1249,7 @@ export class BattleView extends UIBase {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
         }
 
-        const panelHeight = win ? 420 : 680;
+        const panelHeight = win ? 534 : 680;
         const node = make('over', this.root, 700, panelHeight, 0, 100);
         this.overNode = node;
         rect(node, 700, panelHeight, Palette.panel);
@@ -1265,8 +1265,9 @@ export class BattleView extends UIBase {
         const mine = stats.filter((s) => s.side === 'ally');
         const damage = mine.reduce((sum, s) => sum + s.damageDealt, 0);
         const healing = mine.reduce((sum, s) => sum + s.healingDone, 0);
-        const downs = Object.values(summary.downedCounts ?? {}).reduce((sum, n) => sum + n, 0);
-        label(node, `输出 ${damage} · 治疗 ${healing} · 倒地 ${downs} 次`, 20, Palette.text, 0, -58);
+        const downs = mine.reduce((sum,u)=>sum+u.downedCount,0);
+        const fallen = (this.initData?.enemies ?? []).filter(u=>summary.downedAtEnd?.includes(u.uid)).length;
+        label(node, `输出 ${damage} · 治疗 ${healing} · 我方倒地 ${downs} 次 · 击倒敌军 ${fallen} 人`, 20, Palette.text, 0, -58);
         // 排行榜按伤害降序；只给前两位，结果面板保持紧凑。
         const leaders = mine.slice().sort((a, b) => b.damageDealt - a.damageDealt).slice(0, 2);
         if (leaders.length > 0) {
@@ -1359,7 +1360,8 @@ export class BattleView extends UIBase {
         } else {
             const state = this.sessionFacade?.state;
             const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
-            const detail = button(node, `恢复 · 重伤 ${wounded} 人`, 280, 52, 0, -216, () => {
+            if (wounded === 0) return;
+            const detail = button(node, `恢复 · 重伤 ${wounded} 人`, 280, 52, 0, -222, () => {
                 uiManager.toast(this.woundedBrief());
                 this.nav!.openRecover();
             }, Palette.panelLight, 20);
@@ -1756,7 +1758,7 @@ function defeatDiagnosis(summary: BattleSummary, kind: 'battle' | 'elite' | 'bos
     const stats = (summary.unitStats ?? []).filter((s) => s.side === 'ally');
     const damage = stats.reduce((sum, s) => sum + s.damageDealt, 0);
     const healing = stats.reduce((sum, s) => sum + s.healingDone, 0);
-    const downs = Object.values(summary.downedCounts ?? {}).reduce((sum, n) => sum + n, 0);
+    const downs = stats.reduce((sum,u)=>sum+u.downedCount,0);
     const seconds = Math.round(summary.ticks / 30);
     if (summary.outcome === 'timeout' || damage < seconds * 8) return '输出不足：考虑换高输出武将或提升装备';
     if (healing < damage / 8 || downs > 0) return '治疗不足：增加治疗/护盾或回城恢复伤兵';

@@ -128,14 +128,26 @@ export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid 
     return row.grid;
 }
 
-export function towerCellAt(config: DomainConfig, run: TowerFloorRun, key: string): DomainGridCell | undefined {
-    const grid = towerGrid(config, run);
-    if (!grid) return undefined;
-    const map: DomainConfig['maps'][number] = {
+/** 保留塔种子和地形。扰动格只借本层守军所属地图的普通敌组。 */
+export function towerCells(config: DomainConfig, run: Pick<TowerFloorRun,'floor'|'seed'>) {
+    const grid = towerFloorOf(config, run.floor)?.grid;
+    if (!grid) return new Map<string, DomainGridCell>();
+    const guard = grid.cells.find(c=>c.type==='battle')?.enemyIds?.[0];
+    const source = guard && config.maps.find(m=>m.bossEnemyId===guard || m.nodes.some(n=>n.enemyIds?.includes(guard)));
+    const nodes = source ? source.nodes.filter(n=>n.kind==='battle' && n.enemyIds.length) : [];
+    return buildGrid({
         id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
-        foodCost: 0, unlock: {}, bossEnemyId: '', nodes: [], grid,
-    };
-    return buildGrid(map, run.seed).get(key);
+        foodCost: 0, unlock: {}, bossEnemyId: '', nodes, grid,
+    },run.seed);
+}
+
+export function towerCellAt(config: DomainConfig, run: TowerFloorRun, key: string): DomainGridCell | undefined {
+    return towerCells(config,run).get(key);
+}
+
+export function validTowerFight(config: DomainConfig, cell?: DomainGridCell): boolean {
+    return !!cell && ['battle','elite','boss'].includes(cell.type) && !!cell.enemyIds?.length
+        && cell.enemyIds.every(id=>config.enemies.some(enemy=>enemy.id===id));
 }
 
 function neighbors(pos: { x: number; y: number }): string[] {
@@ -170,11 +182,23 @@ export function towerOpenable(config: DomainConfig, run: TowerFloorRun): string[
     return Array.from(openable).sort();
 }
 
+function guardTargets(config: DomainConfig, run: TowerFloorRun) {
+    const kind = floorKind(config,run.floor);
+    if (kind==='normal') return undefined;
+    const cells = towerGrid(config,run)?.cells ?? [];
+    // 部分首领层还在中线安排了巡逻兵。只有离入口最近的一排是哨兵。
+    const entry = cells.find(c=>c.type==='entry');
+    return cells.filter(c=>c.type===kind || (kind==='boss' && c.type==='battle' && entry && c.y===entry.y-2)).map(c=>{
+        const key = cellKey(c.x,c.y);
+        return {key, won: run.battlesWon.includes(key)};
+    });
+}
+
 export function towerGateOpen(config: DomainConfig, run: TowerFloorRun): boolean {
     const kind = floorKind(config, run.floor);
-    if (kind === 'boss') return run.battlesWon.length >= 3;
-    if (kind === 'elite') return run.battlesWon.length >= 1;
-    return true;
+    const guards = guardTargets(config,run);
+    if (!guards) return kind==='normal';
+    return guards.length === (kind==='boss'?3:1) && guards.every(g=>g.won);
 }
 
 export function towerFloorView(state: GameState, config: DomainConfig): TowerFloorView | null {
@@ -185,6 +209,10 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
     const cells: GridCellView[] = [];
     const revealed = new Set(run.revealed);
     const openable = new Set(towerOpenable(config, run));
+    const gateOpen = towerGateOpen(config,run);
+    if (!gateOpen) {
+        for (const cell of row.grid.cells) if (cell.type==='gate') openable.delete(cellKey(cell.x,cell.y));
+    }
     const blocked = new Set<string>();
     for (const cell of row.grid.cells) {
         if (!cell.lockedBy) continue;
@@ -192,11 +220,7 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
         if (run.battlesWon.indexOf(sourceKey) < 0) blocked.add(cellKey(cell.x, cell.y));
     }
     const cleared = new Set(run.clearedCells);
-    const map: DomainConfig['maps'][number] = {
-        id: `tower-${run.floor}`, name: '', recommendedPower: 0, order: 0, recommendedLevel: 0,
-        foodCost: 0, unlock: {}, bossEnemyId: '', nodes: [], grid: row.grid,
-    };
-    const runtime = buildGrid(map, run.seed);
+    const runtime = towerCells(config,run);
     for (let y = 0; y < row.grid.height; y += 1) {
         for (let x = 0; x < row.grid.width; x += 1) {
             const key = cellKey(x, y);
@@ -223,7 +247,7 @@ export function towerFloorView(state: GameState, config: DomainConfig): TowerFlo
         pos: { ...run.pos },
         cells,
         openable: Array.from(openable),
-        gateOpen: towerGateOpen(config, run),
+        gateOpen, guardTargets: guardTargets(config,run),
         chestTaken: !!state.tower.floors[run.floor]?.chestTaken,
         firstClear: !!state.tower.floors[run.floor]?.firstCleared,
         hpPermilleByHero: { ...run.hpPermilleByHero },

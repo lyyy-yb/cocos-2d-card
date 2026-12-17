@@ -1,148 +1,130 @@
-import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { squadUsageText } from './components';
+import { label, labelLeft } from '../../ui/Ui';
+import { Ink, inkButton, inkPanel, inkTab } from './inkstyle';
+import { cardLines } from './layout';
+import { confirmOverlay, effectDurationText, squadUsageText } from './components';
 import { RESOURCE_NAMES } from '../domain/resource-sources';
 import type { ProfessionPageParams } from '../contract/routes';
 
-/**
- * 转职页（M1-4）。
- *
- * 两条分支并排写清楚：每一阶的技能名、说明、费用和当前能不能走。
- * 玩家在这里做决定，界面不自己算概率与费用——数据全部来自领域层的 previewProfession。
- */
+function changeText(d: {hp: number; atk: number; def: number; spd: number}): string {
+    const signed = (v: number) => v > 0 ? '+' + v : String(v);
+    return `较当前   生命 ${signed(d.hp)}   攻击 ${signed(d.atk)}   防御 ${signed(d.def)}   速度 ${signed(d.spd)}`;
+}
+
+/** 切换分支只切预览。进阶与重修分别使用领域层给出的费用、条件和属性差值。 */
 export class ProfessionView extends SgPage {
     private heroUid = '';
-    /** 上一次的结果提示：命令失败时说明原因与缺口，不只播错误音。 */
+    private focused = '';
     private notice = '';
 
     init(params: unknown): void {
         this.heroUid = (params as ProfessionPageParams).heroUid ?? '';
+        this.focused = this.notice = '';
         super.init(params);
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('转职', 'bg-formation-tent');
-        const session = this.params.session;
-        const preview = session.previewProfession(this.heroUid);
-        if (!preview) {
-            label(content, '未找到该武将', 28, Palette.dim, 0, PAGE_TOP);
+        const content = this.beginInkRender('转职', 'bg-formation-tent');
+        const { session, nav } = this.params;
+        const p = session.previewProfession(this.heroUid);
+        if (!p?.branches.length) {
+            label(content, '暂无转职路线', 28, Ink.dim, 0, PAGE_TOP);
             return;
         }
         const detail = session.getHeroDetail(this.heroUid);
-        let y = PAGE_TOP;
-
-        // 身份：等级、资质、当前职业阶段都写出来。
-        rect(content, 690, 150, Palette.panelLight, 0, y);
-        labelLeft(content, detail?.name ?? this.heroUid, 640, 34, Palette.gold, -320, y + 38);
-        labelLeft(content, `Lv.${preview.level} · 资质·${detail?.aptitudeName ?? '—'} · ${preview.professionName}`, 640, 25, Palette.text, -320, y - 6);
-        const rankText = ['初始职业', '一转（30 级）', '二转（60 级）', '三转（90 级）'][preview.currentRank];
-        const branchName = preview.branches.find((b) => b.id === preview.currentBranchId)?.name ?? '未选分支';
-        labelLeft(content, `当前：${rankText} · ${branchName}`, 640, 23, Palette.dim, -320, y - 44);
-        const detailUsage = detail ? squadUsageText(session.state.squads, detail.squadUsage) : '';
-        if (detailUsage) labelLeft(content, `编队占用：${detailUsage}`, 640, 21, Palette.dim, -320, y - 68);
-        y -= 190;
-
-        if (this.notice) {
-            labelLeft(content, this.notice, 640, 23, Palette.heal, -320, y);
-            y -= 56;
+        const current = p.branches.find(b => b.id === p.currentBranchId);
+        const branch = p.branches.find(b => b.id === this.focused) ?? current ?? p.branches[0];
+        const switching = !!current && branch !== current;
+        const rank = ['未转职', '一阶', '二阶', '三阶'][p.currentRank];
+        let y = PAGE_TOP + 72;
+        const card = (height: number) => {
+            const panel = inkPanel(content, 690, height, 0, y - height / 2);
+            y -= height + 16;
+            return panel;
+        };
+        const usage = detail && squadUsageText(session.state.squads, detail.squadUsage);
+        const head = card(136);
+        labelLeft(head, `${detail?.name ?? this.heroUid}   Lv.${p.level}`, 340, 30, Ink.paper, -318, 37);
+        label(head, `${current?.name ?? p.professionName} · ${rank}`, 25, Ink.gold, 198, 37);
+        labelLeft(head, `${p.professionName}  ·  资质 ${detail?.aptitudeName ?? '—'}` + (usage ? '  ·  ' + usage : ''), 636, 21, Ink.dim, -318, -2);
+        const { silver, iron } = session.state.resources;
+        labelLeft(head, `持有    银两 ${silver}     精铁 ${iron}     精髓 ${session.state.essence}`, 636, 22, Ink.gold, -318, -38);
+        p.branches.forEach((b, i) => {
+            const text = b.name + '  ·  ' + (b.slot === 'front' ? '前排' : '后排') + (b === current ? '  当前' : '');
+            inkTab(content, text, branch === b, 336, 64, i ? 177 : -177, y - 32, () => {
+                this.focused = b.id;
+                this.notice = '';
+                this.render();
+                this.scrollToTop();
+            }, 24);
+        });
+        y -= 82;
+        for (const line of cardLines([this.notice, branch.guide].filter(Boolean).join('\n'))) {
+            labelLeft(content, line, 636, 22, Ink.paper, -318, y - 14);
+            y -= 32;
         }
-
-        // 两条分支：每条三阶，按顺序写清楚技能与费用。
-        for (const branch of preview.branches) {
-            const isCurrent = branch.id === preview.currentBranchId;
-            labelLeft(content, `${branch.name} 分支${isCurrent ? '（当前）' : ''}`, 490, 27, isCurrent ? Palette.gold : Palette.text, -320, y);
-            label(content, `推荐站位：${branch.slot === 'front' ? '前排' : '后排'}`, 21, Palette.dim, 250, y);
-            y -= 46;
-            for (const stage of branch.stages) {
-                const done = stage.rank <= preview.currentRank && isCurrent;
-                const next = isCurrent && stage.rank === preview.currentRank + 1;
-                const state = done ? '已完成'
-                    : stage.reachable ? (next ? '可转职' : '可达')
-                        : '未解锁';
-                const color = done ? Palette.dim : stage.reachable ? Palette.heal : Palette.text;
-                // 契约 §11：进阶差值与缺料来源。已完成阶的差值是「退回此阶」的负值，
-                // 界面不显示（领域层统一口径给出，UI 只画未完成阶的前瞻）。
-                const showDelta = !done && !!stage.statDelta;
-                const sources = Object.keys(stage.missingSources).length > 0
-                    ? Object.entries(stage.missingSources).map(([k, v]) => `${k}：${v}`).join('；')
-                    : '';
-                // 行高按内容长：多一行差值/来源就多 22px，避免文字顶出面板。
-                const extra = (showDelta ? 22 : 0) + (sources ? 22 : 0);
-                const rowH = 118 + extra;
-                rect(content, 690, rowH, Palette.panel, 0, y);
-                labelLeft(content, `${stage.rank === 1 ? '30 级' : stage.rank === 2 ? '60 级' : '90 级'} ${stage.skillName}`, 490, 25, done ? Palette.text : Palette.gold, -320, y + 34 + extra / 2);
-                labelLeft(content, stage.desc, 490, 20, Palette.dim, -320, y - 2 + extra / 2);
-                const cost = `银两 ${stage.cost.silver ?? 0} · 精铁 ${stage.cost.iron ?? 0} · 精髓 ${stage.cost.essence ?? 0}`;
-                const gap = Object.keys(stage.missing).length > 0
-                    ? `　还缺 ${Object.keys(stage.missing).map((k) => `${RESOURCE_NAMES[k] ?? k} ${stage.missing[k]}`).join('、')}`
-                    : '';
-                labelLeft(content, `${cost}${gap}`, 490, 20, gap ? Palette.dim : Palette.text, -320, y - 30 + extra / 2);
-                let below = -52 + extra / 2;
-                if (showDelta) {
-                    const d = stage.statDelta!;
-                    const signed = (v: number) => v > 0 ? `+${v}` : String(v);
-                    labelLeft(content, `若至此阶：生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
-                        490, 19, Palette.heal, -320, y + below);
-                    below -= 22;
+        y -= 14;
+        const sources: Record<string, string> = {};
+        for (const stage of branch.stages) {
+            const done = branch === current && stage.rank <= p.currentRank;
+            const reset = switching && stage.rank === 1;
+            const cost = reset ? p.respec.cost : stage.cost;
+            const price = `银两 ${cost.silver ?? 0}` + (!reset ? '    精铁 ' + (stage.cost.iron ?? 0) : '')
+                + (cost.essence ? '    精髓 ' + cost.essence : '');
+            const missing = Object.entries(stage.missing);
+            const ready = reset ? p.respec.available : !done && !switching && stage.reachable && !missing.length;
+            const action = reset ? '重修为' + branch.name : stage.rank === 1 ? '转为' + branch.name : '进阶至' + ['','一','二','三'][stage.rank] + '阶';
+            const status = done ? '已习得' : switching && !reset ? '重修后进阶' : reset ? '暂不可重修'
+                : p.level < stage.level ? stage.level + ' 级解锁' : stage.reachable ? '缺少材料' : '需先升阶';
+            const lines = cardLines(effectDurationText(stage.desc)).map(text => ({ text, color: Ink.paper }));
+            const delta = reset ? p.respec.delta : stage.statDelta;
+            if (!done && delta) lines.push({ text: changeText(delta), color: Ink.gold });
+            if (!done) {
+                lines.push({ text: (reset ? '重修至一阶    ' : '消耗    ') + price, color: Ink.dim });
+                if (reset && p.respec.reason) lines.push({ text: p.respec.reason, color: Ink.loss });
+                if (!reset && missing.length) {
+                    Object.assign(sources, stage.missingSources);
+                    lines.push({ text: '还缺    ' + missing.map(([k, n]) => (RESOURCE_NAMES[k] ?? k) + ' ' + n).join('    '), color: Ink.loss });
                 }
-                if (sources) {
-                    labelLeft(content, `来源：${sources}`, 490, 19, Palette.dim, -320, y + below);
-                }
-                label(content, state, 21, color, 250, y + 34 + extra / 2);
-
-                // 行动按钮：只有「当前分支的下一阶」能点，避免玩家在别处误触。
-                if (next) {
-                    const btn = button(content, stage.rank === 1 ? '选定分支' : '进阶', 130, 46, 250, y - 24 + extra / 2, () => {
-                        const result = stage.rank === 1
-                            ? session.changeProfession(this.heroUid, branch.id)
+            }
+            const h = 88 + 32 * lines.length;
+            const box = card(h);
+            const top = h / 2;
+            labelLeft(box, `${stage.level} 级  ·  ${stage.rank === 2 ? '被动' : '主动'}`, 163, 21, Ink.gold, -318, top - 38);
+            labelLeft(box, stage.skillName, 268, 27, done ? Ink.jade : Ink.paper, -147, top - 38);
+            lines.forEach(({ text, color }, i) => labelLeft(box, text, 636, 22, color, -318, top - 86 - i * 32));
+            if (!ready) {
+                label(box, status, 22, done ? Ink.jade : Ink.dim, 225, top - 38);
+                continue;
+            }
+            inkButton(box, action, 190, 56, 224, top - 38, () => {
+                const apply = () => {
+                    const result = reset ? session.respecProfession(this.heroUid, branch.id)
+                        : stage.rank === 1 ? session.changeProfession(this.heroUid, branch.id)
                             : session.advanceProfession(this.heroUid);
-                        this.notice = result.ok ? '已生效' : (result as { message?: string }).message ?? '条件不足';
-                        this.render();
-                    }, stage.reachable ? Palette.accent : Palette.panelLight, 22);
-                    this.skinNode(btn, 'btn-normal');
-                }
-                y -= 132 + extra;
-            }
-            y -= 16;
-        }
-
-        // 职业重修：保留等级、经验、资质与装备，只换分支。
-        const respec = preview.respec;
-        labelLeft(content, '职业重修', 640, 26, Palette.gold, -320, y);
-        y -= 46;
-        rect(content, 690, 96, Palette.panel, 0, y);
-        const respecCost = `银两 ${respec.cost.silver ?? 0}`;
-        labelLeft(content, respec.available ? `${respecCost} · 可重修` : `${respecCost} · ${respec.reason ?? '不可重修'}`, 490, 22, respec.available ? Palette.text : Palette.dim, -320, y + 16);
-        if (respec.delta && respec.targetBranchName) {
-            const d = respec.delta;
-            const signed = (v: number) => v > 0 ? `+${v}` : String(v);
-            labelLeft(content, `改为${respec.targetBranchName}（回到一阶）：生命 ${signed(d.hp)} · 攻击 ${signed(d.atk)} · 防御 ${signed(d.def)} · 速度 ${signed(d.spd)}`,
-                640, 19, Palette.dim, -320, y - 12);
-        }
-        if (respec.available) {
-            const other = preview.branches.find((b) => b.id !== preview.currentBranchId);
-            if (other) {
-                const btn = button(content, `改为 ${other.name}`, 170, 46, 240, y, () => {
-                    const result = session.respecProfession(this.heroUid, other.id);
-                    this.notice = result.ok ? '已重修' : (result as { message?: string }).message ?? '条件不足';
+                    this.notice = result.ok ? '已习得「' + stage.skillName + '」' : result.message;
                     this.render();
-                }, Palette.accent, 22);
-                this.skinNode(btn, 'btn-normal');
-            }
+                };
+                if (!reset) return apply();
+                confirmOverlay(this.root, {
+                    title: '确认重修为' + branch.name,
+                    message: price + '，重修后回到一阶。',
+                    detail: ['保留等级、装备和强化。', '原分支技能与对应战术将移除，进阶费用不返还。'],
+                    confirmText: '确认重修',
+                    onConfirm: apply,
+                });
+            }, 'primary', 23);
         }
-        y -= 110;
 
-        // 契约 §11：缺料定位到产出。任一阶有缺口就给庄园入口,玩家自己决定去不去补。
-        const hasGap = preview.branches.some((b) => b.stages.some((s) => Object.keys(s.missing).length > 0));
-        if (hasGap) {
-            const manorBtn = button(content, '去庄园', 180, 52, -150, y, () => this.params.nav.openManor(), Palette.panelLight, 22);
-            this.skinNode(manorBtn, 'btn-normal');
-            const back = button(content, '返回', 180, 52, 150, y, () => this.params.nav.back(), Palette.panelLight, 22);
-            this.skinNode(back, 'btn-normal');
-        } else {
-            const back = button(content, '返回', 220, 56, 0, y, () => this.params.nav.back(), Palette.panelLight, 24);
-            this.skinNode(back, 'btn-normal');
+        const tips = ['主动技可手动释放，也可在战术页设置自动释放。'];
+        if (current && !switching) tips.push('切换到另一条路线可预览重修费用和属性变化。');
+        for (const [k, hint] of Object.entries(sources)) tips.push((RESOURCE_NAMES[k] ?? k) + ' · ' + hint);
+        for (const line of cardLines(tips.join('\n'))) {
+            labelLeft(content, line, 636, 22, Ink.dim, -318, y - 16);
+            y -= 34;
         }
+        const gap = Object.keys(sources).length > 0;
+        if (gap) inkButton(content, '去庄园', 292, 60, -159, y - 48, () => nav.openManor());
+        inkButton(content, '返回', 292, 60, gap ? 159 : 0, y - 48, () => nav.back());
     }
 }

@@ -10,7 +10,9 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+import { estimateTextWidth } from '../assets/scripts/standalone/ui/auditMath';
 import {
+    cardLines,
     bottomSheetCenterY,
     BOTTOM_SHEET_BOTTOM_GAP,
     CAPSULE_FALLBACK_RATIO,
@@ -198,4 +200,16 @@ describe('主城 · 头部「领取产出」行与试炼塔匾额的让位（Q4 
             const towerTop = (height / scale) * (0.5 - 577 / 2720) + 41;
             expect(towerTop - shift, '让位后不得再有重叠').toBeLessThanOrEqual(headerBottom - 12 + 1e-6);
         });
+});
+
+describe('转职与装备说明分行', () => {
+    it('保留整段效果和显式换行，不靠缩小字号塞入卡片', () => {
+        const effect = '4 件 · 生命低于 30% 时，为前排提供护盾并提升防御。'.repeat(3);
+        for (const width of [532, 636]) {
+            const lines = cardLines(effect + '\n另起一行', width);
+            expect(lines.pop()).toBe('另起一行');
+            expect(lines.join('').replace(/ /g, '')).toBe(effect.replace(/ /g, ''));
+            expect(lines.every(line => estimateTextWidth(line, 22) <= width)).toBe(true);
+        }
+    });
 });

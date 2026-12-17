@@ -1154,13 +1154,13 @@
     "passive": true,
     "effects": [
       {
-        "type": "heal",
-        "power": 180,
+        "type": "dispel",
+        "count": 1,
         "target": "lowestHpAlly"
       },
       {
-        "type": "dispel",
-        "count": 1,
+        "type": "heal",
+        "power": 180,
         "target": "lowestHpAlly"
       }
     ]
@@ -1348,7 +1348,8 @@
       },
       {
         "type": "aoeDamage",
-        "power": 450
+        "power": 450,
+        "target": "allEnemies"
       }
     ]
   },

@@ -2,6 +2,7 @@ import { Color, EventTouch, Graphics, Node } from 'cc';
 import { label, labelLeft } from '../../ui/Ui';
 import { Ink, inkButton, inkPanel } from './inkstyle';
 import type { EquipmentCardModel, SkillCardModel } from './components';
+import { skillCardInfo } from './components';
 
 /**
  * 暖墨主题的页面级组件。
@@ -18,19 +19,15 @@ import type { EquipmentCardModel, SkillCardModel } from './components';
 export function inkSkillCard(
     parent: Node,
     model: SkillCardModel,
-    opts: { x?: number; y: number; width?: number } = { y: 0 },
+    opts: { x?: number; y: number; width?: number; tickRate?: number } = { y: 0 },
 ): void {
     const w = opts.width ?? 690;
     const x = opts.x ?? 0;
     const y = opts.y;
     const row = inkPanel(parent, w, 76, x, y, `ink-skill:${model.id}`);
-    const kind = model.manual ? '手动技' : '自动技';
-    const target = model.target === 'self' ? '自身' : model.target === 'all' ? '群体' : '单体';
     labelLeft(row, `${model.name}${model.branch ? ' · 分支技' : ''}`, w - 40, 24,
         model.manual ? Ink.gold : Ink.paper, -w / 2 + 20, 20);
-    labelLeft(row, `${kind} · 目标 ${target} · 消耗 ${model.energyCost}`
-        + (model.cooldownTicks > 0 ? ` · 冷却 ${model.cooldownTicks} 回合` : ''),
-    w - 40, 19, Ink.dim, -w / 2 + 20, -18);
+    labelLeft(row, skillCardInfo(model, opts.tickRate), w - 40, 19, Ink.dim, -w / 2 + 20, -18);
 }
 
 /**

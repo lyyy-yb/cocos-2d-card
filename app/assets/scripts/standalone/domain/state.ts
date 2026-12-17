@@ -339,7 +339,7 @@ export function resourceCapacities(state: GameState, config: DomainConfig): Reco
 
 /** 首通前普通与精英网格战的练兵上限。 */
 export function trainingLimit(mapId: string): number {
-    return ({'map-06':20, 'map-07':30, 'map-08':35} as Record<string, number>)[mapId] ?? 0;
+    return ({'map-05':18, 'map-06':26, 'map-07':34, 'map-08':40} as Record<string, number>)[mapId] ?? 0;
 }
 
 export function towerEssence(kind: string): number {
@@ -419,9 +419,13 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
             continue;
         }
         if (id === 'SET-RENXIN') continue;
-        const factor = count >= 4 ? 1120 : count >= 2 ? 1050 : 1000;
-        if (factor === 1000) continue;
-        for (const key of ['hp', 'atk', 'def', 'spd'] as const) result[key] = Math.floor(result[key] * factor / 1000);
+        if (id === 'SET-CHIBI' || id === 'SET-HUANYING') result.spd = Math.floor(result.spd * 112 / 100);
+        if (id === 'SET-WUSHUANG') result.atk = Math.floor(result.atk * 115 / 100);
+        if (id === 'SET-BUMIE') result.hp = Math.floor(result.hp * 118 / 100);
+        if (id === 'SET-ZHENGUO') {
+            result.atk = Math.floor(result.atk * 110 / 100);
+            result.def = Math.floor(result.def * 112 / 100);
+        }
     }
     return result;
 }

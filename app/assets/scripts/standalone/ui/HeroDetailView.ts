@@ -1,5 +1,6 @@
 import { DIAOCHAN_STORY, GUAN_YU_STORY, RESCUE_STORY, ZHOUYU_STORY, isLiveStory, transitionClaimOf } from '../domain';
 import type { GapSourceTarget } from '../domain';
+import { DEF_MAX } from '../domain/battle/constants';
 import { biographyLines, heroBiographies } from './heroBiographies';
 import { portraitLight } from './portraitLight';
 import type { HeroDetailView as Detail } from '../domain/types';
@@ -10,9 +11,9 @@ import { BlockInputEvents, Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
 import { button, label, labelLeft, outline, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
-import { inkSectionTitle, inkTab, Ink } from './inkstyle';
+import { inkButton, inkPanel, inkSectionTitle, inkTab, Ink } from './inkstyle';
 import { inkSkillCard } from './inkcomponents';
-import { inkNextTitleY, inkSectionContentY, wrapText } from './layout';
+import { cardLines, inkNextTitleY, inkSectionContentY, wrapText } from './layout';
 import { campName, classNameOf } from './components';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import type { HeroDetailPageParams, HeroDetailRosterContext } from '../contract/routes';
@@ -265,6 +266,10 @@ export class HeroDetailView extends SgPage {
         inkSectionTitle(content, '基础属性（含装备与进阶）', -320, y);
         y = inkSectionContentY(y, 76);
         this.statStrip(content, [detail.stats.hp, detail.stats.atk, detail.stats.def, detail.stats.spd].map(String), y);
+        if (detail.stats.def > DEF_MAX) {
+            labelLeft(content, `战斗防御上限 ${DEF_MAX}，超出的 ${detail.stats.def - DEF_MAX} 点可抵消减防。`, 640, 21, Ink.dim, -320, y - 64);
+            y -= 38;
+        }
         y = inkNextTitleY(y - 38);
 
         // 成长与资质：固定成长系数来自配置；不显示伪造星级。
@@ -282,8 +287,11 @@ export class HeroDetailView extends SgPage {
         y = inkSectionContentY(y, 96);
         rect(content, 690, 96, Palette.panel, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
-        labelLeft(content, `${classNameOf(detail.professionId)} · ${rankText}`, 632, 24, Palette.text, -316, y + 20);
-        labelLeft(content, '30 级选职业分支，60 / 90 级沿该分支进阶。',
+        const paths = config.professions.filter(p=>p.classId===detail.professionId);
+        const chosen = paths.find(p=>p.id===detail.branchId);
+        const route = chosen ? chosen.name+' · '+rankText : '30 级可选 '+paths.map(p=>p.name).join(' / ');
+        labelLeft(content, `${classNameOf(detail.professionId)} · ${route}`, 632, 24, Palette.text, -316, y + 20);
+        labelLeft(content, chosen ? '60 级获得普攻被动，90 级解锁第二个分支主动技。' : '10、20 级进阶。点「转职」比较两条路线的技能和消耗。',
             632, 20, Palette.dim, -316, y - 20);
         y = inkNextTitleY(y - 48);
 
@@ -298,7 +306,7 @@ export class HeroDetailView extends SgPage {
             target: basicSkill?.target ?? 'currentTarget',
             energyCost: basicSkill?.energyCost ?? 0,
             cooldownTicks: basicSkill?.cooldownTicks ?? 0,
-        }, { y });
+        }, { y, tickRate:config.balance.tickRate });
         y -= 90;
         const roles: Record<string,string> = {
             H001:'援护 · 首次为队友分担一半追魂斩伤害',
@@ -314,7 +322,7 @@ export class HeroDetailView extends SgPage {
             y -= 64;
         }
         const manualSkill = config.skills.find((s) => s.id === heroRow.manualSkillId);
-        const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : '无个人专属技（30 级获得首个职业主动技）';
+        const skillNote = detail.aptitudeTier >= 3 ? `专属：${manualSkill?.name ?? '—'}` : chosen ? '无个人专属技' : '无个人专属技（30 级获得首个职业主动技）';
         if (detail.aptitudeTier >= 3 && manualSkill) {
             inkSkillCard(content, {
                 id: manualSkill.id,
@@ -323,13 +331,25 @@ export class HeroDetailView extends SgPage {
                 target: manualSkill.target,
                 energyCost: manualSkill.energyCost,
                 cooldownTicks: manualSkill.cooldownTicks,
-            }, { y });
+            }, { y, tickRate:config.balance.tickRate });
         } else {
             rect(content, 690, 68, Palette.panel, 0, y);
             labelLeft(content, skillNote, 630, 23, Palette.dim, -320, y);
         }
         y -= 110;
 
+        for (const stage of chosen?.stages ?? []) {
+            if (stage.rank > detail.professionRank) continue;
+            const skill = config.skills.find(s=>s.id===stage.skillId);
+            if (!skill) continue;
+            if (skill.passive) {
+                labelLeft(content, `普攻被动 · ${stage.name}`, 640, 23, Palette.heal, -320, y+18);
+                labelLeft(content, stage.desc, 640, 20, Palette.dim, -320, y-18);
+            } else {
+                inkSkillCard(content, {...skill,branch:true}, {y,tickRate:config.balance.tickRate});
+            }
+            y -= 96;
+        }
         // 战术与状态。
         rect(content, 690, 70, Palette.panel, 0, y);
         labelLeft(content, `重伤 ${detail.injured} 层 · 战术 ${Object.keys(detail.tactics).length} 条`,
@@ -369,93 +389,40 @@ export class HeroDetailView extends SgPage {
     private drawEquipment(content: Node, detail: Detail): void {
         const { config } = this.params;
         let y = PAGE_TOP + 34;
-        const workshop = button(content, '前往工坊', 174, 54, 246, y,
-            () => this.params.nav.openWorkshop(undefined, 'equip'), Palette.accent, 22);
-        this.skinNode(workshop, 'btn-primary');
         const slots = Object.keys(SLOT_NAMES) as EquipmentSlot[];
         const worn = Object.values(detail.equipment).filter(Boolean).length;
-        labelLeft(content, '已穿戴  ' + worn + ' / ' + slots.length, 420, 26, Palette.gold, -320, y);
-        y -= 86;
+        labelLeft(content, detail.name + '   ·   已穿戴 ' + worn + ' / ' + slots.length, 436, 26, Ink.gold, -320, y);
+        inkButton(content, '前往工坊', 178, 56, 246, y, () => this.params.nav.openWorkshop(undefined, 'equip'), 'primary');
+        y -= 80;
         slots.forEach((slot, i) => {
-            const x = (i - 3) * 99;
+            const x = (i - (slots.length - 1) / 2) * 99;
             const selected = slot === this.selectedSlot;
-            button(content, slotName(slot), 90, 60, x, y, () => {
+            inkTab(content, slotName(slot), selected, 92, 60, x, y, () => {
                 this.selectedSlot = selected ? null : slot;
                 this.render();
-            }, selected ? Palette.accent : Palette.panelLight, 22);
-            label(content, detail.equipment[slot] ? '已穿戴' : '空', 18,
-                detail.equipment[slot] ? Palette.heal : Palette.dim, x, y - 53);
+                this.scrollToTop();
+            }, 21);
+            const uid = detail.equipment[slot];
+            const item = uid && this.params.session.state.items[uid];
+            const bp = item && config.equipment.find(e => e.id === item.blueprintId);
+            label(content, bp ? equipmentQualityName(bp.quality) : '空', 20, bp ? equipmentQualityColor(bp.quality) : Ink.dim, x, y - 55);
         });
-        y -= 106;
-        // P1-2 装备缺口直达：空槽（或所选槽）的可打造蓝图直接给出蓝图定位与材料出处。
-        // 打开这些页面都是压栈，返回由 UIManager 回到本页，heroUid/tab/selectedSlot 原样保留。
-        const gapSlots: EquipmentSlot[] = this.selectedSlot
-            ? [this.selectedSlot]
-            : (Object.keys(SLOT_NAMES) as EquipmentSlot[]).filter((s) => !detail.equipment[s]);
-        const gaps = this.params.session.getEquipmentGapView(this.heroUid).entries
-            .filter((e) => gapSlots.indexOf(e.slot) >= 0)
-            .slice(0, 3);
-        if (gaps.length > 0) {
-            labelLeft(content, '装备缺口 · 直达蓝图 / 材料出处', 620, 22, Palette.gold, -320, y);
-            y -= 48;
-            for (const gap of gaps) {
-                const card = rect(content, 690, 126, Palette.panel, 0, y);
-                this.skinNode(card, 'panel-main');
-                labelLeft(content, `${gap.name}（${slotName(gap.slot)} · ${equipmentQualityName(gap.quality)}）`,
-                    660, 20, equipmentQualityColor(gap.quality), -330, y + 42);
-                labelLeft(content, `来源：${gap.sourceText} · ${gap.hintText}`, 660, 18, Palette.text, -330, y + 18);
-                const hints = Object.entries(gap.materialSources)
-                    .map(([k, v]) => `${resourceName(k)} ${v}`).join('；');
-                labelLeft(content, hints ? `材料出处：${hints}` : `打造需：${gap.costText}`,
-                    660, 17, Palette.dim, -330, y - 6);
-                // Q2（2026-12-16 复核）：新档也能把「未获得的蓝图」挂成次日目标——
-                // 追踪入口不再只有装备详情一页（那页必须已有物品才能进）。
-                const tracked = this.params.session.state.trackedGoal?.blueprintId === gap.blueprintId;
-                const toTrack = button(content, tracked ? '取消追踪' : '追踪目标', 132, 44, -160, y - 38, () => {
-                    const r = tracked
-                        ? this.params.session.clearTrackedGoal()
-                        : this.params.session.trackGoal(gap.blueprintId);
-                    uiManager.toast(r.ok
-                        ? (tracked ? '已取消追踪目标' : '已挂到城门，回城可看还差什么')
-                        : `追踪失败：${r.message}`);
-                    if (r.ok) this.render();
-                }, Palette.panelLight, 18);
-                this.skinNode(toTrack, 'btn-normal');
-                const toBlueprint = button(content, '直达蓝图', 132, 44, 0, y - 38, () => {
-                    this.params.nav.openWorkshop(gap.workshopTarget.blueprintId);
-                }, Palette.accent, 18);
-                this.skinNode(toBlueprint, 'btn-primary');
-                const toSource = button(content, gap.sourceActionText, 132, 44, 160, y - 38, () => {
-                    this.openGapSource(gap.sourceTarget);
-                }, Palette.panelLight, 18);
-                this.skinNode(toSource, 'btn-normal');
-                y -= 134;
+        y -= 108;
+        // 套装：2/4 件进度与是否激活，全用文字写清楚。
+        const setBonuses = this.params.session.getSetBonus(detail.uid);
+        if (setBonuses.length > 0) {
+            for (const bonus of setBonuses) {
+                setRow(content, bonus.name, bonus.pieces, { y });
+                y -= 34;
             }
-            y -= 16;
+            y -= 12;
         }
-        if (this.selectedSlot) {
-            const slot = this.selectedSlot;
-            const state = this.params.session.state;
-            const plans = new Map(config.equipment.filter(e => e.slot === slot &&
-                (!e.ownerHeroId || e.ownerHeroId === detail.heroId)).map(e => [e.id, e]));
-            const items = Object.values(state.items).filter(item =>
-                plans.has(item.blueprintId) && item.uid !== detail.equipment[slot]);
-            labelLeft(content, slotName(slot) + ' · 可试穿 ' + items.length + ' 件', 460, 23, Palette.gold, -320, y);
-            y -= 80;
-            for (const item of items) {
-                const bp = plans.get(item.blueprintId)!;
-                const row = panel(content, 690, 76, 0, y);
-                labelLeft(row, bp.name + '  +' + (bp.quality ? state.heroes[detail.uid].slotLevels?.[bp.slot] ?? 0 : 0), 460, 23, equipmentQualityColor(bp.quality), -316, 0);
-                button(row, '试穿', 138, 52, 250, 0, () => this.params.nav.openEquipmentDetail({
-                    itemUid: item.uid, previewHeroUid: detail.uid, from: 'heroDetail',
-                }), Palette.accent, 22);
-                y -= 90;
-            }
-            y -= 28;
-        } else {
-            labelLeft(content, '选择部位，查看可试穿的装备', 610, 21, Palette.dim, -320, y);
-            y -= 88;
+
+        if (!this.selectedSlot) {
+            labelLeft(content, '点选部位，查看可试穿的装备', 610, 22, Ink.dim, -320, y);
+            y -= 42;
         }
+        y -= 58;
         for (const [slot, itemUid] of Object.entries(detail.equipment)) {
             if (!itemUid || (this.selectedSlot && slot !== this.selectedSlot)) continue;
             const item = this.params.session.state.items[itemUid];
@@ -472,33 +439,86 @@ export class HeroDetailView extends SgPage {
                 affixes: (item?.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
                 wearer: detail.name,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
-            // 卸下走领域命令；七槽通用，失败原因直接提示。
-            const unequip = button(content, '卸下', 100, 48, 280, y, () => {
+            inkButton(content, '详情', 116, 48, 270, y + 28, () => this.params.nav.openEquipmentDetail({
+                itemUid, from: 'heroDetail',
+            }), 'normal', 21);
+            inkButton(content, '卸下', 116, 48, 270, y - 28, () => {
                 const r = this.params.session.unequipItem(this.heroUid, slot as EquipmentSlot);
                 uiManager.toast(r.ok ? `已卸下 ${slotName(slot)}` : `卸下失败：${r.message}`);
                 this.render();
-            }, Palette.panelLight, 20);
-            this.skinNode(unequip, 'btn-normal');
-            y -= 128;
+            }, 'normal', 21);
+            y -= 136;
         }
+        y += 34;
         if (!worn && !this.selectedSlot) {
             emptyState(content, '尚未穿戴装备，可到工坊打造或在仓库查看装备。', { y: y - 40 });
             y -= 154;
         }
 
         y -= 24;
-        // 套装：2/4 件进度与是否激活，全用文字写清楚。
-        const setBonuses = this.params.session.getSetBonus(detail.uid);
-        if (setBonuses.length > 0) {
-            labelLeft(content, '套装', 420, 26, Palette.gold, -320, y);
-            y -= 46;
-            for (const bonus of setBonuses) {
-                setRow(content, bonus.name, bonus.pieces, { y });
-                y -= 34;
+        if (this.selectedSlot) {
+            const slot = this.selectedSlot;
+            const state = this.params.session.state;
+            const plans = new Map(config.equipment.filter(e => e.slot === slot &&
+                (!e.ownerHeroId || e.ownerHeroId === detail.heroId)).map(e => [e.id, e]));
+            const items = Object.values(state.items).filter(item =>
+                plans.has(item.blueprintId) && item.uid !== detail.equipment[slot]);
+            const owners = new Map(Object.values(state.heroes).map(hero => [hero.equipment[slot], hero.heroId]));
+            const heroNames = new Map(config.heroes.map(hero => [hero.id, hero.name]));
+            labelLeft(content, slotName(slot) + ' · 可试穿 ' + items.length + ' 件', 460, 23, Palette.gold, -320, y);
+            y -= items.length ? 76 : 26;
+            for (const item of items) {
+                const bp = plans.get(item.blueprintId)!;
+                const row = inkPanel(content, 690, 76, 0, y);
+                const level = bp.quality ? state.heroes[detail.uid].slotLevels?.[bp.slot] ?? 0 : 0;
+                const owner = owners.get(item.uid);
+                labelLeft(row, bp.name + (level ? '  +' + level : ''), 302, 23, equipmentQualityColor(bp.quality), -316, 0);
+                labelLeft(row, owner ? heroNames.get(owner) + '穿戴' : '未穿戴', 176, 21, owner ? Ink.dim : Ink.jade, -6, 0);
+                inkButton(row, '试穿', 138, 52, 250, 0, () => this.params.nav.openEquipmentDetail({
+                    itemUid: item.uid, previewHeroUid: detail.uid, from: 'heroDetail',
+                }), 'primary', 22);
+                y -= 90;
             }
-            y -= 20;
+            if (items.length) y += 16;
         }
-
+        // P1-2 装备缺口直达：空槽（或所选槽）的可打造蓝图直接给出蓝图定位与材料出处。
+        // 打开这些页面都是压栈，返回由 UIManager 回到本页，heroUid/tab/selectedSlot 原样保留。
+        const gapSlots: EquipmentSlot[] = this.selectedSlot
+            ? [this.selectedSlot]
+            : (Object.keys(SLOT_NAMES) as EquipmentSlot[]).filter((s) => !detail.equipment[s]);
+        const gaps = this.params.session.getEquipmentGapView(this.heroUid).entries
+            .filter((e) => gapSlots.indexOf(e.slot) >= 0)
+            .slice(0, 3);
+        if (gaps.length > 0) {
+            labelLeft(content, '装备缺口 · 直达蓝图 / 材料出处', 620, 22, Palette.gold, -320, y);
+            y -= 36;
+            for (const gap of gaps) {
+                const hints = Object.entries(gap.materialSources).map(([k, v]) => resourceName(k) + ' ' + v).join('；');
+                const lines = cardLines(gap.sourceText + ' · ' + gap.hintText + '\n' + (hints || '打造需 ' + gap.costText));
+                const height = 146 + 32 * lines.length;
+                const card = inkPanel(content, 690, height, 0, y - height / 2);
+                const top = height / 2;
+                labelLeft(card, gap.name + '  ·  ' + slotName(gap.slot) + '  ·  ' + equipmentQualityName(gap.quality),
+                    636, 25, equipmentQualityColor(gap.quality), -318, top - 30);
+                lines.forEach((line, i) => labelLeft(card, line, 636, 22, Ink.dim, -318, top - 70 - 32 * i));
+                const tracked = this.params.session.state.trackedGoal?.blueprintId === gap.blueprintId;
+                inkButton(card, tracked ? '取消追踪' : '追踪目标', 198, 54, -218, -top + 46, () => {
+                    const r = tracked
+                        ? this.params.session.clearTrackedGoal()
+                        : this.params.session.trackGoal(gap.blueprintId);
+                    uiManager.toast(r.ok
+                        ? (tracked ? '已取消追踪目标' : '已挂到城门，回城可看还差什么')
+                        : `追踪失败：${r.message}`);
+                    if (r.ok) this.render();
+                });
+                inkButton(card, '直达蓝图', 198, 54, 0, -top + 46, () => {
+                    this.params.nav.openWorkshop(gap.workshopTarget.blueprintId);
+                }, 'primary');
+                inkButton(card, gap.sourceActionText, 198, 54, 218, -top + 46, () => this.openGapSource(gap.sourceTarget));
+                y -= height + 16;
+            }
+            y -= 18;
+        }
         // 专属装备（彩色）：只有绝世/封神有；一流及以下不显示这一段（总表 §6.1）。
         const colorGears = config.equipment.filter((e) => e.quality >= 6 && e.ownerHeroId === detail.heroId);
         if (colorGears.length > 0) {

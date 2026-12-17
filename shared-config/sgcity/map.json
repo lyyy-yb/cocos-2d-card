@@ -2540,6 +2540,7 @@
       {
         "id": "n01",
         "kind": "battle",
+        "firstClearHpPermille": 700,
         "enemyIds": [
           "e0601",
           "e0602"

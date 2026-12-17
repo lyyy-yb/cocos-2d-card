@@ -1,9 +1,10 @@
-import { rescueEvent, springCount, trainingLimit } from '../domain';
+import { guanduCamps, rescueEvent, springCount, trainingLimit } from '../domain';
 import { marchWarning } from './actionHints';
 import { offerRewardReturn } from './components';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { bottomSheetCenterY, wrapText } from './layout';
+import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
@@ -124,6 +125,7 @@ export class ExpeditionView extends SgPage {
     }
 
     protected renderContent(): void {
+        this.mapLayer?.removeFromParent();
         this.mapLayer?.destroy();
         this.mapLayer = null;
         const content = this.beginRender('探索', 'bg-field-march');
@@ -229,6 +231,13 @@ export class ExpeditionView extends SgPage {
         // 顶部紧凑 HUD 与圆形铜徽操作栏共占屏幕最上方，中下整屏 100% 让给居中探索世界。
         const barY = Math.min(top - 34, h / 2 - menuBottomInset() - 48);
         const hudBottomY = barY - 62;
+        const hasDismissibleOverlay = this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm
+            || this.objectiveOpen || !!this.battleConfirm || this.retreatConfirm || this.campOpen || !!this.previewResult;
+        const guide = !!session.getGuideStep(this.routeName);
+        const mapBottom = -h/2 + insets.bottom + (guide ? GUIDE_BANNER_HEIGHT + 36 : 0);
+        const miniX = w/2-80;
+        const miniY = mapBottom + 148;
+        const showMini = canAct && !hasDismissibleOverlay;
 
         // 全屏深墨底 + 随镜头滚动的俯视暗土石地貌平铺层（火炬永远居中，世界跟着人物走）。
         const viewport = rect(content, w, h, new Color(5, 7, 10, 255), 0, 0, 'map-viewport');
@@ -373,9 +382,10 @@ export class ExpeditionView extends SgPage {
                     outline(node, CELL - 6, CELL - 6, target ? Palette.heal : Palette.gold, target ? 5 : 3);
                     roundRect(node, 12, 12, 6, Palette.gold, -CELL / 2 + 12, CELL / 2 - 12);
                 }
-                if (!canAct || fog) continue;
-                // 顶部 HUD 与圆徽操作区覆盖到的格子不绑定点击，避免误触。
-                if (cy + CELL / 2 > hudBottomY) continue;
+                // 移动镜头时保留边缘画面，但遮罩、缩略图和屏幕外不接受底层格子点击。
+                if (!canAct || fog || hasDismissibleOverlay || cy + CELL/2 > hudBottomY
+                    || cy - CELL/2 < mapBottom || Math.abs(cx)+CELL/2 > w/2) continue;
+                if (showMini && Math.abs(cx-miniX)<64+CELL/2 && Math.abs(cy-miniY)<64+CELL/2) continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
         }
@@ -411,8 +421,8 @@ export class ExpeditionView extends SgPage {
         this.renderSideActions(content, canAct, barY + 6, w, !!obj?.main.done);
 
         // ---- 右下角实时缩略小地图（点击展开全图总览） ----
-        if (canAct && !this.overviewOpen && !this.infoOpen && !this.crewOpen && !this.campOpen) {
-            this.renderMiniMap(content, view, width, height, w / 2 - 80, -h / 2 + insets.bottom + 148);
+        if (showMini) {
+            this.renderMiniMap(content, view, width, height, miniX, miniY);
         }
 
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
@@ -452,8 +462,6 @@ export class ExpeditionView extends SgPage {
             if (wasDragged) this.render();
         });
         const pending = pendingBattle || pendingEvent;
-        const hasDismissibleOverlay = this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm
-            || this.objectiveOpen || !!this.battleConfirm || this.retreatConfirm || this.campOpen || !!this.previewResult;
         if (hasDismissibleOverlay || (pending && !this.pendingTransition)) {
             const mask = rect(content, w, h, new Color(0, 0, 0, 160), 0, 0, 'explore-mask');
             mask.addComponent(BlockInputEvents);
@@ -673,17 +681,23 @@ export class ExpeditionView extends SgPage {
         const target = this.battleConfirm!;
         const exp = this.params.session.state.expedition;
         const south = exp?.mapId === 'map-07' && target.kind === 'boss';
-        const sheet = rect(content, 620, south ? 320 : 230, Palette.panelLight, 0, WINDOW_Y, 'battle-confirm');
+        const camps = exp?.mapId === 'map-05' && target.kind === 'boss' ? guanduCamps(exp.flags) : undefined;
+        const expanded = south || !!camps;
+        const sheet = rect(content, 620, expanded ? 320 : 230, Palette.panelLight, 0, WINDOW_Y, 'battle-confirm');
         this.skinNode(sheet, 'panel-dialog');
-        const title = south ? '孟获、祝融' : target.kind === 'boss' ? '强敌守关' : '精英伏兵';
-        label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, south ? 121 : 76);
+        const title = camps ? '袁绍' : south ? '孟获、祝融' : target.kind === 'boss' ? '强敌守关' : '精英伏兵';
+        label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, expanded ? 121 : 76);
+        if (camps) {
+            label(sheet, `粮营已破 ${camps.count}/2 · 防御降低 ${camps.defLoss} · ${camps.shieldRemoved ? '护盾已断' : '仍能开盾'}`, 21, Palette.heal, 0, 74);
+            label(sheet, camps.shieldRemoved ? '袁绍仍会蓄力和变阵，留能量打断。' : '每破一营削减 9 点防御。攻破东西两营，袁绍无法开盾。', 18, Palette.gold, 0, 33);
+        }
         if (south) {
             const wells = springCount(exp?.flags);
             label(sheet, `药泉 ${wells}/2 · 双将攻击各减 ${20 * wells} · 持续伤害威力减 ${30 * wells}%`, 21, Palette.heal, 0, 74);
             label(sheet, '一人倒下，另一人攻击提高 25%。祝融会连击并持续伤害全队。', 18, Palette.gold, 0, 33);
         }
-        label(sheet, '进入后将锁定当前格，打赢才能继续前进。', FontSize.S, Palette.text, 0, south ? -12 : 34);
-        const buttonY = south ? -90 : -40;
+        label(sheet, '进入后将锁定当前格，打赢才能继续前进。', FontSize.S, Palette.text, 0, expanded ? -12 : 34);
+        const buttonY = expanded ? -90 : -40;
         this.skinNode(button(sheet, '进入战斗', 220, 54, -130, buttonY, () => {
             this.battleConfirm = null;
             this.moveOnMap(target.x, target.y);

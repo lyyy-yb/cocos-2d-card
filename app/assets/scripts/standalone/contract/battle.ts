@@ -70,6 +70,8 @@ export interface BattleUnitSpec {
     ranged?: boolean;
     whiteSets?: { mercy?: boolean; cleanse?: boolean; shield?: boolean; follow?: boolean };
     blueSet?: 'break' | 'fortify' | 'swift';
+    /** 四个实穿防具槽的套装件数。 */
+    setPieces?: Readonly<Record<string, number>>;
     /** 一场战斗内唯一 */
     uid: string;
     side: Side;

@@ -28,18 +28,18 @@ function setup(id: string, ...sets: string[]) {
 }
 
 describe('S2 首组、补发与战斗', () => {
-    it.each([false,true])('南中练兵只补首通前实际参战者至30级，基础经验可越级，已首通=%s', cleared => {
+    it.each([false,true])('南中练兵只补首通前实际参战者至34级，基础经验可越级，已首通=%s', cleared => {
         const w = newWorld({unlockAllMaps:true});
         const map = config.maps.find(m=>m.id==='map-07')!;
         const cell = map.grid!.cells.find(c=>c.type==='battle')!;
-        bossBattleInit(map.id, w, 'initial', 29);
+        bossBattleInit(map.id, w, 'initial', 33);
         const key = 'sgcity.save.main';
         const save = JSON.parse(w.storage.get(key)!);
         const state = save.state;
         state.maps[map.id].firstCleared = cleared;
         const [a,b,c,d] = state.formation.filter((uid:string)=>uid && uid!=='hero:h10001');
         state.heroes['hero:h10001'].level = 80; // 由高等级关羽带队，其他人专测经验边界。
-        const needed = config.balance.xpPerLevel[28];
+        const needed = config.balance.xpPerLevel[32];
         state.heroes[b].exp = needed - cell.exp - 1;
         state.heroes[c].exp = needed - 1;
         state.heroes[d].injured = 1;
@@ -56,8 +56,8 @@ describe('S2 首组、补发与战斗', () => {
         expect(settle().duplicate).toBe(true);
         const team = reopen(w).state.heroes;
         expect(team[a].exp).toBe(cell.exp * (cleared ? 1 : 4));
-        expect(team[b]).toMatchObject(cleared ? {level:29,exp:needed-1} : {level:30,exp:0});
-        expect(team[c]).toMatchObject({level:30,exp:cell.exp-1});
+        expect(team[b]).toMatchObject(cleared ? {level:33,exp:needed-1} : {level:34,exp:0});
+        expect(team[c]).toMatchObject({level:34,exp:cell.exp-1});
         expect(team[d].exp).toBe(0);
     });
     it('疾风开场优先，坚守只开一次盾，破阵只追击已有集火，混搭无四件效果', () => {

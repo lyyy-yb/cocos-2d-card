@@ -36,7 +36,7 @@ export function battleReview(init: BattleInit, run: BattleRun) {
         if (e.type === 'chargeInterrupt' && team.has(d.actor ?? '')) interrupts++;
         if (e.type === 'chargeRelease' && !team.has(d.actor ?? '')) missed++;
         if (e.type === 'damage' && team.has(d.source ?? '') &&
-            (d.skillId === 'role-pursue' || d.skillId === 'set-youlie')) follow++;
+            (d.skillId === 'role-pursue' || d.skillId?.startsWith('set-'))) follow++;
         const ally = team.get(d.target ?? '');
         if (!ally) continue;
         if (e.type === 'shield') shields++;

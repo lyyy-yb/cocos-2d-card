@@ -14,6 +14,31 @@
  *   这样任何屏高下页面的行距与首行位置完全一致，且不用改任何一个页面的坐标。
  */
 
+import { estimateTextWidth } from './auditMath';
+
+/** 卡片按可用宽度分行，预留一字给句末标点，避免整段被 SHRINK 压小。 */
+export function cardLines(text: string, width = 636, size = 22): string[] {
+    const lines: string[] = [];
+    for (const paragraph of text.split('\n')) {
+        let line = '';
+        let used = 0;
+        for (const ch of paragraph) {
+            const next = estimateTextWidth(ch, size);
+            const limit = /[。，、；！？）】]/.test(ch) ? width : width - size;
+            if (line && used + next > limit) {
+                lines.push(line.trimEnd());
+                line = '';
+                used = 0;
+            }
+            if (!line && !ch.trim()) continue;
+            line += ch;
+            used += next;
+        }
+        if (line) lines.push(line.trimEnd());
+    }
+    return lines;
+}
+
 /** 标题栏高度（设计单位）。 */
 export const TITLE_H = 56;
 /** 标题栏中心距屏幕顶端的距离：避开状态栏与微信胶囊，与 750×1334 参考屏一致。 */

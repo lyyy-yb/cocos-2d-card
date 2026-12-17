@@ -4,6 +4,7 @@ import {
     make, outline, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
 import { heroPower } from '../domain';
+import { TICK_RATE } from '../domain/battle/constants';
 export { heroPower };
 import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
 import type { GameState } from '../domain/types';
@@ -78,6 +79,22 @@ export interface SkillCardModel {
     branch?: boolean;
 }
 
+export function effectDurationText(text: string): string {
+    return text.replace(/(\d+)\s*(?:刻|ticks?\b)/gi,
+        (_, ticks) => Math.round(Number(ticks) * 10 / TICK_RATE) / 10 + ' 秒');
+}
+
+export function skillCardInfo(model: SkillCardModel, tickRate = TICK_RATE): string {
+    const targets: Record<string,string> = {
+        currentTarget:'当前目标', frontEnemy:'敌方前排', backEnemy:'敌方后排',
+        lowestHpEnemy:'最弱敌人', lowestHpAlly:'最弱友军', randomEnemy:'随机敌人',
+        allEnemies:'敌方全体', allAllies:'己方全体', self:'自身', all:'群体',
+    };
+    const target = targets[model.target ?? 'currentTarget'] ?? '单体';
+    const cd = Math.round(model.cooldownTicks * 10 / tickRate) / 10;
+    return `${model.manual ? '手动技' : '自动技'} · ${target} · 消耗 ${model.energyCost}` + (cd > 0 ? ` · 冷却 ${cd} 秒` : '');
+}
+
 // ---------------------------------------------------------------- 口径与读数
 
 /**
@@ -128,7 +145,7 @@ export function equipmentQualityColor(quality: number): Color {
         2: Palette.azure,
         3: Palette.purple,
         4: Palette.crit,
-        5: Palette.vermilion,
+        5: new Color(255, 129, 105, 255),
         6: new Color(255, 205, 110, 255),
     } as Record<number, Color>)[quality] ?? Palette.text;
 }
@@ -296,13 +313,9 @@ export function skillCard(
     const x = opts.x ?? 0;
     const row = rect(parent, w, 68, Palette.panel, x, opts.y, `skill:${model.id}`);
     opts.skin?.(row, 'panel-main');
-    const kind = model.manual ? '手动技' : '自动技';
-    const target = model.target === 'self' ? '自身' : model.target === 'all' ? '群体' : '单体';
     labelLeft(parent, `${model.name}${model.branch ? ' · 分支技' : ''}`, w - 60, 24,
         model.manual ? Palette.gold : Palette.text, x - w / 2 + 16, opts.y + 16);
-    labelLeft(parent, `${kind} · 目标 ${target} · 消耗 ${model.energyCost}`
-        + (model.cooldownTicks > 0 ? ` · 冷却 ${Math.round(model.cooldownTicks / 3) / 10} 秒` : ''),
-    w - 60, 19, Palette.dim, x - w / 2 + 16, opts.y - 14);
+    labelLeft(parent, skillCardInfo(model), w - 60, 19, Palette.dim, x - w / 2 + 16, opts.y - 14);
     return row;
 }
 

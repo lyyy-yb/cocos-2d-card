@@ -113,6 +113,41 @@ describe('M1-4 · 职业树配置', () => {
 });
 
 describe('M1-4 · 转职命令', () => {
+    it.each(config.professions)('$id 三阶实装、换支清战术并保留装备方案', branch=>{
+        const w=makeWorld();
+        const raw=w.raw();
+        const row=config.heroes.find(h=>h.classId===branch.classId)!;
+        const uid='hero:'+row.id;
+        const gear=config.equipment.find(e=>e.slot==='armor')!;
+        raw.items['test-armor']={uid:'test-armor',blueprintId:gear.id,affixes:[],enhanceLevel:0};
+        raw.heroes[uid]={uid,heroId:row.id,level:90,exp:0,equipment:{armor:'test-armor'},slotLevels:{armor:3},
+            promotion:2,injured:0,professionId:row.classId,professionRank:0};
+        raw.resources.silver=99999;
+        raw.resources.iron=99999;
+        raw.essence=500;
+        for (const q of raw.squads) q.expectedEquipment[uid]={armor:'test-armor'};
+        const session=w.setRaw(raw);
+        const preview=session.previewProfession(uid)!;
+        expect(preview.branches.every(b=>b.stages[0].reachable && b.guide)).toBe(true);
+        const other=preview.branches.find(b=>b.id!==branch.id)!;
+        expect(session.changeProfession(uid,branch.id).ok).toBe(true);
+        expect(session.previewProfession(uid)!.branches.find(b=>b.id===other.id)!.stages.some(s=>s.reachable)).toBe(false);
+        expect(session.advanceProfession(uid).ok).toBe(true);
+        expect(session.advanceProfession(uid).ok).toBe(true);
+        const base = {[row.basicSkillId]:{mode:'always' as const}};
+        const rules = {...base,[branch.stages[0].skillId]:{mode:'off' as const},[branch.stages[2].skillId]:{mode:'always' as const}};
+        expect(session.setTactics(uid,rules).ok).toBe(true);
+        for (const q of session.state.squads) expect(session.setSquadTactics(q.id,uid,rules,'preset').ok).toBe(true);
+        expect(session.respecProfession(uid,other.id).ok).toBe(true);
+        const state=w.setRaw(w.raw()).state;
+        expect(state.heroes[uid]).toMatchObject({branchId:other.id,professionRank:1,level:90,
+            tactics:base,slotLevels:{armor:3},equipment:{armor:'test-armor'}});
+        for (const q of state.squads) {
+            expect(q.tactics[uid]).toEqual(base);
+            expect(q.expectedEquipment[uid]).toEqual({armor:'test-armor'});
+        }
+    });
+
     it('预览给出两条分支的完整对比与每一阶的缺口', () => {
         const w = makeWorld();
         const uid = Object.keys(w.session.state.heroes)[0];

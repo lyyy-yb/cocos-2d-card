@@ -84,6 +84,11 @@ export interface ChargeRuntime {
 }
 
 export interface UnitRuntime {
+    lastStandUsed?: boolean;
+    counterReady?: number;
+    poisonReady?: number;
+    extraAttackUsed?: boolean;
+    completedActions?: number;
     covered?: boolean;
     shieldTriggered?: boolean;
     followed?: boolean;
@@ -363,13 +368,15 @@ export function hpPermilleOf(unit: UnitRuntime): number {
     return unit.maxHp > 0 ? Math.floor((unit.hp * 1000) / unit.maxHp) : 0;
 }
 
+export function hasSet(unit: UnitRuntime, id: string, pieces = 2): boolean {
+    return (unit.spec.setPieces?.[id] ?? 0) >= pieces;
+}
+
 /** 某项异常的抗性，夹在 0~1000。缺省 0。 */
 export function resistOf(unit: UnitRuntime, kind: BattleAilmentKind): number {
     const raw = unit.resist ? unit.resist[kind] : undefined;
-    if (raw === undefined || !Number.isFinite(raw)) {
-        return 0;
-    }
-    return Math.min(1000, Math.max(0, Math.trunc(raw)));
+    const base = raw !== undefined && Number.isFinite(raw) ? Math.trunc(raw) : 0;
+    return Math.min(1000, Math.max(0, base + (kind === 'burn' && hasSet(unit, 'SET-CHIBI') ? 250 : 0)));
 }
 
 /** 瘟疫造成的治疗削减（千分比）。取身上最强的那一层，不叠加。 */

@@ -90,7 +90,7 @@ export function professionStatBonus(
 /** 这一阶现在能不能走：等级够 + 前置对得上。 */
 export function stageReachable(hero: HeroState, branch: DomainProfession, stage: DomainProfessionStage): boolean {
     const rank = hero.professionRank ?? 0;
-    if (stage.rank <= rank) return true; // 已完成
+    if (stage.rank <= rank) return hero.branchId === branch.id;
     if (hero.level < stage.level) return false;
     // 30 级选分支：只能选一次，且当前还没选
     if (stage.rank === 1) return rank === 0;
@@ -102,6 +102,21 @@ export function stageReachable(hero: HeroState, branch: DomainProfession, stage:
  * 职业预览：两条分支的完整对比，供转职页与武将详情页共用。
  * 候选与已招募武将共用这一个视图模型，只是命令权限不同。
  */
+const branchGuides: Record<string, string> = {
+    'branch-ironwall': '铁卫保全队，群伤前开盾 · 推荐镇国',
+    'branch-warrior': '战卫嘲讽反伤，迎战多段攻击 · 推荐不灭',
+    'branch-spear': '锐枪打断破甲，集火首领 · 推荐破阵',
+    'branch-firespear': '烈枪横扫群敌，残血吸血 · 推荐无双',
+    'branch-hunter': '猎人打断点杀，压低首领血线 · 推荐无双',
+    'branch-crossbow': '弩弓手全体减防，配合群攻 · 推荐疾风',
+    'branch-junshi': '军师先手提速，给弱友回能 · 推荐天策',
+    'branch-talisman': '符师群体灼烧，终阶引爆 · 推荐焚天',
+    'branch-lightcav': '轻骑追击残血，击杀回能 · 推荐无双',
+    'branch-heavycav': '骁骑四次随机突袭，进阶闪避 · 推荐幻影',
+    'branch-medic': '医官群疗续航，进阶普攻净化 · 推荐神机',
+    'branch-taoshi': '术士群毒减疗，压制敌医 · 推荐毒巢',
+};
+
 export function buildProfessionPreview(
     state: GameState,
     config: DomainConfig,
@@ -116,6 +131,7 @@ export function buildProfessionPreview(
         id: branch.id,
         name: branch.name,
         slot: branch.slot,
+        guide: branchGuides[branch.id] ?? '',
         stages: branch.stages.map((stage): ProfessionStagePreview => {
             const cost = splitCost(stage.cost);
             const missing: Record<string, number> = {};
@@ -152,15 +168,19 @@ export function buildProfessionPreview(
         }),
     }));
     // 重修：只能在城池、没有进行中的远征或战斗时做
-    const busy = !!state.expedition;
-    const respecCost = branches[0]?.respecCost ?? { silver: 0 };
+    const busy = !!state.expedition || !!state.tower.floorRun || !!state.tower.pendingSettlementKey;
+    const otherBranch = branches.find((b) => b.id !== hero.branchId);
+    const respecCost = otherBranch?.respecCost ?? { silver: 0 };
+    const silverGap = (respecCost.silver ?? 0) - state.resources.silver;
+    const essenceGap = (respecCost.essence ?? 0) - state.essence;
+    const reason = rank < 1 ? '选定分支后才能重修' : busy ? '远征或战斗中不能重修'
+        : silverGap > 0 ? `还缺银两 ${silverGap}` : essenceGap > 0 ? `还缺精髓 ${essenceGap}` : undefined;
     const respec: ProfessionPreview['respec'] = {
         cost: { silver: respecCost.silver ?? 0, essence: respecCost.essence ?? 0 },
-        available: rank >= 1 && !busy,
-        reason: rank < 1 ? '达到 30 级并选定分支后才能重修' : busy ? '远征或战斗进行中，不能重修' : undefined,
+        available: !reason,
+        reason,
     };
     // 契约 §11：重修回到一阶，差值按「假设已重修到目标分支一阶」算，常为负，如实显示。
-    const otherBranch = branches.find((b) => b.id !== hero.branchId);
     if (otherBranch && rank >= 1) {
         const after = heroStats(state, config, { ...hero, branchId: otherBranch.id, professionRank: 1 });
         const before = heroStats(state, config, hero);
@@ -206,7 +226,7 @@ export function resetBranchTactics(
         allowed.add(row.manualSkillId);
     }
     if (branch) {
-        for (const stage of branch.stages) allowed.add(stage.skillId);
+        for (const id of professionSkillIds(config, hero)) allowed.add(id);
     }
     const keep = (rules: Record<string, unknown> | undefined): Record<string, unknown> | undefined => {
         if (!rules) return rules;

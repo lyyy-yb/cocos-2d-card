@@ -98,6 +98,8 @@ import {
     floorKind,
     isTowerUnlocked,
     towerCellAt,
+    towerCells,
+    validTowerFight,
     towerFloorView,
     towerGateOpen,
     towerOpenable,
@@ -119,14 +121,18 @@ const SET_EFFECTS: Record<string, [string, string, string]> = {
     'SET-POZHEN': ['破阵', '攻击提高12%', '普攻击伤已有集火目标，追加35%攻击伤害'],
     'SET-JIANSHOU': ['坚守', '防御提高20%', '开战获得20%生命的护盾，持续180刻'],
     'SET-JIFENG': ['疾风', '速度提高15%', '开场优先出手，同为疾风时按速度排序'],
-};
-const SET_NAMES: Record<string,string> = {
-    'SET-CHIBI':'赤壁', 'SET-DUCHAO':'毒巢', 'SET-TIANCE':'天策',
-    'SET-WUSHUANG':'无双', 'SET-BUMIE':'不灭', 'SET-HUANYING':'幻影',
-    'SET-FENTIAN':'焚天', 'SET-SHENJI':'神机', 'SET-ZHENGUO':'镇国',
+    'SET-CHIBI': ['赤壁','速度+12%，灼烧抗性+25%','敌将变阵后攻+20%、防+100，持续180刻'],
+    'SET-DUCHAO': ['毒巢','中毒伤害与减疗强度+30%','主动技令一名中毒目标多受一跳毒，冷却120刻'],
+    'SET-TIANCE': ['天策','施加的友方增益延长25%','开战获得250能量'],
+    'SET-WUSHUANG': ['无双','攻击+15%','首次主动技后追加一次普攻'],
+    'SET-BUMIE': ['不灭','生命+18%，获得护盾量+15%','首次致命伤留1血，获得20%生命护盾180刻'],
+    'SET-HUANYING': ['幻影','速度+12%，闪避+10%','闪避直接攻击后反击80%攻击，冷却90刻'],
+    'SET-FENTIAN': ['焚天','灼烧每跳伤害+40%','主动技打伤灼烧目标时追加一跳火伤'],
+    'SET-SHENJI': ['神机','攻防回能+20%，友方增益延长15%','每三次普攻或施法回复180能量'],
+    'SET-ZHENGUO': ['镇国','攻击+10%，防御+12%','开战全队攻+12%、防+80，持续240刻'],
 };
 export function equipmentSet(id: string): [string,string,string] {
-    return SET_EFFECTS[id] ?? [SET_NAMES[id] ?? id, '四项属性提高5%', '四项属性增幅变为12%'];
+    return SET_EFFECTS[id] ?? ['未知套装', '未配置', '未配置'];
 }
 const RECOVERY_MS = 30 * 60 * 1000;
 const QUARTER_SECONDS = 4 * 3600;
@@ -2490,7 +2496,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const classId = professionIdOf(config, hero);
             if (!classId) return fail('UNKNOWN_ID', '英雄没有职业');
             // 战斗中不可修改当前单位职业：装配快照已经在跑了
-            if (current.expedition && current.expedition.pendingSettlementKey) {
+            if (current.expedition?.pendingSettlementKey || current.tower.pendingSettlementKey) {
                 return fail('INVALID_STATE', '战斗进行中，不能转职');
             }
             if ((hero.professionRank ?? 0) !== 0) return fail('INVALID_STATE', '已经选定分支，换分支请用职业重修');
@@ -2521,7 +2527,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const rank = hero.professionRank ?? 0;
             if (rank === 0) return fail('INVALID_STATE', '先在 30 级选择分支');
             // 战斗中不可修改当前单位职业：装配快照已经在跑了
-            if (current.expedition && current.expedition.pendingSettlementKey) {
+            if (current.expedition?.pendingSettlementKey || current.tower.pendingSettlementKey) {
                 return fail('INVALID_STATE', '战斗进行中，不能转职');
             }
             if (rank >= 3) return fail('MAX_LEVEL', '已达终阶');
@@ -2548,7 +2554,9 @@ export function createSession(deps: SessionDeps): GameSession {
             const hero = current.heroes[heroUid];
             if (!hero) return fail('UNKNOWN_ID', '英雄实例不存在');
             if ((hero.professionRank ?? 0) < 1) return fail('INVALID_STATE', '达到 30 级并选定分支后才能重修');
-            if (current.expedition) return fail('INVALID_STATE', '远征或战斗进行中，不能重修');
+            if (current.expedition || current.tower.floorRun || current.tower.pendingSettlementKey) {
+                return fail('INVALID_STATE', '远征或战斗进行中，不能重修');
+            }
             const classId = professionIdOf(config, hero);
             const branch = config.professions.find((p) => p.id === branchId && p.classId === classId);
             if (!branch) return fail('UNKNOWN_ID', '分支不属于该英雄的职业');
@@ -2758,7 +2766,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 baseStats: { ...row.stats },
                 affixes,
                 affixRange,
-                affixRangeNote: '词条范围由装备槽位决定（基础值及 60% 下限，+8 上限）；生成时固定，重铸只改未锁定的一条。',
+                affixRangeNote: '打造时固定，重铸只改变未锁定的一条。',
                 setId: row.setId,
                 setName: row.setId ? equipmentSet(row.setId)[0] : '',
                 setPieces,
@@ -2767,13 +2775,14 @@ export function createSession(deps: SessionDeps): GameSession {
                     `4 件 · ${equipmentSet(row.setId)[2]}`,
                 ] : [],
                 enhanceBonusPercent: slotLevel * 5,
-                fixedEffect: row.unique
+                fixedEffect: row.quality === 0
                     ? (row.fixedEffectDesc ?? '唯一奇物：不可锻造、强化与分解，固定来源获得。')
                     : `部位强化 +${slotLevel}，换装后保留在武将身上。`,
                 wearer: wearer ? config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
                 wearerUid: wearer?.uid,
                 squadUsage,
-                source: map?.name ?? (row.sourceMapId?.indexOf('tower-') === 0
+                source: isColorGear(row) ? (config.heroes.find(h => h.id === row.ownerHeroId)?.name ?? '武将') + '专属 · 工坊'
+                    : map?.name ?? (row.sourceMapId?.indexOf('tower-') === 0
                     ? `试炼塔第 ${row.sourceMapId.slice(6)} 层` : row.sourceMapId) ?? '未知来源',
                 protection: itemProtection(itemUid) ?? undefined,
                 locked: !!item.locked,
@@ -3260,6 +3269,7 @@ export function createSession(deps: SessionDeps): GameSession {
             target.clearedCells = Array.from(cleared);
             const message = cell.type === 'gate' ? '登塔门已开启' : `翻开${cell.type}格`;
             if (['battle', 'elite', 'boss'].indexOf(cell.type) >= 0) {
+                if (!validTowerFight(config,cell)) return fail('INVALID_STATE','本格敌军配置无效，无法开战');
                 const settlementKey = `tower:${run.floor}:${key}:${run.startedAt}:${run.attempt}:${run.battlesWon.length + 1}`;
                 target.pendingCell = settlementKey;
                 next.tower.pendingSettlementKey = settlementKey;
@@ -3347,6 +3357,12 @@ export function createSession(deps: SessionDeps): GameSession {
                 return fail('BATTLE_KEY_MISMATCH', '结算键与当前塔战不匹配');
             }
             if (current.settlements[settlementKey]) return ok({ duplicate: true, win: false, firstClear: false, unlockedNext: null, failedFloor: current.tower.lastFailedFloor });
+            const cellKeyNow = settlementKey.split(':')[2];
+            const cells = towerCells(config,run);
+            const foughtCell = cells.get(cellKeyNow);
+            if (!validTowerFight(config,foughtCell) || run.battlesWon.includes(cellKeyNow)) {
+                return fail('INVALID_STATE','当前守关目标无效，不能结算');
+            }
             const validSummary = ['win', 'lose', 'timeout'].indexOf(summary.outcome) >= 0
                 && [summary.ticks, summary.allyAlive, summary.allyHpPermille, summary.rounds, summary.checksum].every((n) => Number.isInteger(n) && n >= 0)
                 && summary.allyAlive <= config.balance.maxFormation && summary.allyHpPermille <= 1000;
@@ -3365,19 +3381,16 @@ export function createSession(deps: SessionDeps): GameSession {
             target.pendingCell = undefined;
             next.tower.pendingSettlementKey = null;
             const win = summary.outcome === 'win';
-            const cellKeyNow = settlementKey.split(':')[2];
             const cleared = new Set(target.clearedCells);
             cleared.add(cellKeyNow);
             const mechanismTags = new Set(current.tower.floors[target.floor]?.mechanismTags ?? []);
-            const foughtCell = towerCellAt(config, target, cellKeyNow);
             if (foughtCell) {
-                if (foughtCell.type === 'boss' || floorKind(config, target.floor) === 'boss') mechanismTags.add('boss');
-                if (foughtCell.type === 'elite' || floorKind(config, target.floor) === 'elite') mechanismTags.add('elite');
+                mechanismTags.add(foughtCell.type);
                 if (foughtCell.enemyIds && foughtCell.enemyIds.length > 1) mechanismTags.add('multi-wave');
             }
             for (const key of Array.from(cleared)) {
                 if (key === cellKeyNow) continue;
-                const clearedCell = towerCellAt(config, target, key);
+                const clearedCell = cells.get(key);
                 if (!clearedCell) continue;
                 if (clearedCell.type === 'battle') mechanismTags.add('battle');
                 if (clearedCell.type === 'elite' || clearedCell.type === 'boss') mechanismTags.add(clearedCell.type);
@@ -3393,14 +3406,14 @@ export function createSession(deps: SessionDeps): GameSession {
             if (win) {
                 target.battlesWon = Array.from(new Set([...target.battlesWon, cellKeyNow]));
                 next.tower.lastFailedFloor = null;
-                next.tower.resumeFloor = Math.min(config.towerConfig.maxFloor, target.floor + 1);
+                next.tower.resumeFloor = target.floor;
                 const record = next.tower.floors[target.floor] ?? { firstCleared: false, chestTaken: false };
                 record.bestRounds = record.bestRounds === undefined ? summary.rounds : Math.min(record.bestRounds, summary.rounds);
                 record.bestHpPermille = record.bestHpPermille === undefined ? summary.allyHpPermille : Math.max(record.bestHpPermille, summary.allyHpPermille);
                 record.lastSquadId = current.activeSquadId;
                 record.lastAt = now();
                 next.tower.floors[target.floor] = record;
-                if (summary.outcome === 'win' && towerGateOpen(config, target)) {
+                if (floorKind(config,target.floor) !== 'normal' && towerGateOpen(config, target)) {
                     firstClear = !record.firstCleared;
                     record.firstCleared = true;
                     const row = config.towerFloors.find((item) => item.floor === target.floor);
@@ -3410,6 +3423,7 @@ export function createSession(deps: SessionDeps): GameSession {
                     }
                     next.tower.maxCleared = Math.max(next.tower.maxCleared, target.floor);
                     unlockedNext = Math.min(config.towerConfig.maxFloor, target.floor + 1);
+                    next.tower.resumeFloor = unlockedNext;
                     next.tower.maxUnlocked = Math.max(next.tower.maxUnlocked, unlockedNext);
                     next.tower.floorRun = null;
                 }

@@ -232,7 +232,7 @@ describe('P0-2 · 存档与次日回访', () => {
         });
     });
 
-    it('守关结算（试炼塔）：守关战前后重启都不重复结算/发奖', () => {
+    it('普通塔层：战前战后重启不重复发奖，未走到出口不解锁下一层', () => {
         const world = newWorld();
         // 解锁塔并落到第一层。
         const envelope = readEnvelope(world);
@@ -249,7 +249,7 @@ describe('P0-2 · 存档与次日回访', () => {
             const result = world.session.advanceTowerCell(openable[0]);
             if (result.ok && result.value.settlementKey) key = result.value.settlementKey;
         }
-        expect(key, '应能走到一场守关战').toBeDefined();
+        expect(key, '应能走到一场普通战斗').toBeDefined();
         const settlementKey = key!;
 
         // [结算前] 待结算与楼层快照不丢。
@@ -269,6 +269,7 @@ describe('P0-2 · 存档与次日回访', () => {
         expect(dup.ok, '重复结算不应成功').toBe(false);
         expect(snapshot(world.session), '重复结算不该改状态').toEqual(snapAfter);
 
+        expect(world.session.state.tower.maxUnlocked).toBe(1);
         writeEvidence('p0-2-tower-settlement-restart-measurement.json', {
             settlementKey, outcome: settled.win ? 'win' : 'lose',
             restartBeforeSettleStable: true, restartAfterSettleStable: true,

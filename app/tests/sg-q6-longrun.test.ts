@@ -11,7 +11,10 @@ const ROOT = resolve(__dirname, '..', '..');
 // 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
 const batch = process.env.SG_Q6_BATCH;
 if (batch && !/^[a-z0-9-]+$/.test(batch)) throw new Error('无效批次');
-const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S6-南中', batch) : join(ROOT, '_tmp', 'q6');
+const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
+const branchPolicy = process.env.SG_Q6_BRANCH;
+const camps = process.env.SG_Q6_CAMPS === '1';
+if (branchPolicy && !['first','second','mixed'].includes(branchPolicy)) throw new Error('无效转职策略');
 const protectUnlock = process.env.SG_Q6_UNLOCK !== '0';
 const springs = process.env.SG_Q6_SPRINGS === '1';
 const refit = process.env.SG_Q6_REFIT === '1';
@@ -46,6 +49,7 @@ interface LongReport {
 
 function runLong(reserve: boolean) {
     const world = newWorld();
+    const jobs: Array<{step:number;uid:string;branch:string}> = [];
     const session = world.session;
     const stock = (state: Readonly<GameState>): Record<string, number> => ({...state.resources, essence: state.essence});
     const initial = stock(session.state);
@@ -109,7 +113,9 @@ function runLong(reserve: boolean) {
         const upgrade = () => {
             for (const id of ['workshop', ...BUILD_ORDER.filter(x => x !== 'workshop')]) session.upgradeBuilding(id);
         };
-        if (reserve) upgrade();
+        const saving = !!branchPolicy && session.state.formation.some(uid => uid
+            && session.state.heroes[uid].level >= 26 && !session.state.heroes[uid].branchId);
+        if (reserve && !saving) upgrade();
         const blocked = config.maps.find(m => !session.state.maps[m.id].unlocked && m.unlock.buildingId
             && (!m.unlock.bossMapId || session.state.maps[m.unlock.bossMapId].firstCleared)
             && session.state.buildings[m.unlock.buildingId] < (m.unlock.buildingLevel ?? 1));
@@ -133,6 +139,15 @@ function runLong(reserve: boolean) {
             }
         }
         if (recruited) expectOk(session.autoFormation(undefined, healer), '招募后排布');
+        if (branchPolicy) {
+            for (const uid of session.state.formation) {
+                if (!uid || session.state.heroes[uid].level < 30 || session.state.heroes[uid].branchId) continue;
+                const preview = session.previewProfession(uid)!;
+                const alternate = branchPolicy === 'mixed' && jobs.some(j => j.branch === preview.branches[0].id);
+                const branch = preview.branches[branchPolicy === 'second' || alternate ? 1 : 0];
+                if (session.changeProfession(uid,branch.id).ok) jobs.push({step:report.steps,uid,branch:branch.id});
+            }
+        }
         const training = late && saveIron && session.state.formation.some(uid => {
             if (!uid) return false;
             const q = session.costOf('promote', uid);
@@ -145,7 +160,7 @@ function runLong(reserve: boolean) {
             recipes.sort((a,b) => rank(b) - rank(a));
         }
         for (const id of recipes) {
-            if (training) break;
+            if (training || saving) break;
             const row = config.equipment.find(e => e.id === id)!;
             const st = session.state;
             const wearer = st.formation.map(uid => uid ? st.heroes[uid] : undefined)
@@ -174,17 +189,18 @@ function runLong(reserve: boolean) {
         }
         const state = session.state;
         for (const uid of state.formation) {
+            if (saving) break;
             if (!uid) continue;
             const cost = session.costOf('promote', uid);
             if (cost.ok && leavesBudget(cost.value.cost) && session.promoteHero(uid).ok) report.promoted++;
         }
         for (const item of Object.values(state.items)) {
-            if (late && saveIron) break;
+            if (saving || (late && saveIron)) break;
             const cost = session.costOf('enhance', item.uid);
             if (cost.ok && leavesBudget(cost.value.cost)) session.enhanceEquipment(item.uid);
         }
         if (gate) session.upgradeBuilding(gate);
-        else if (!reserve) upgrade();
+        else if (!reserve && !saving) upgrade();
         const hasHealthy = () => session.state.formation
             .some((uid) => uid && (session.state.heroes[uid].injured || 0) === 0);
         const healWounded = (): void => {
@@ -241,7 +257,7 @@ function runLong(reserve: boolean) {
         }
         recent.push(key);
         if (recent.length > 12) recent.shift();
-        const move = stepGrid(session, 'manual', true, springs);
+        const move = stepGrid(session, 'manual', true, springs, camps);
         if (move.kind !== 'blocked') idleSteps = 0;
         if (move.kind === 'battle') {
             recent.length = 0;
@@ -330,7 +346,7 @@ function runLong(reserve: boolean) {
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
-    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, refit, replacements, saveIron, workers, healer, defeats, probes, trials, final: snapshot()};
+    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {
@@ -345,6 +361,7 @@ describe('S1 同起点长测', () => {
             if (MAX_STEPS >= 6000 && protectUnlock) {
                 expect(Object.keys(result.report.firstClearSteps).sort()).toEqual(config.maps.map(m => m.id).sort());
                 expect(result.final.equippedInBattle).toBeGreaterThan(0);
+                if (branchPolicy) expect(result.jobs.length).toBeGreaterThan(0);
                 for (const snapshot of [...Object.values(result.snapshots), result.final] as typeof result.final[]) {
                     for (const amount of Object.values(snapshot.resources)) {
                         expect(Number.isSafeInteger(amount) && amount >= 0).toBe(true);

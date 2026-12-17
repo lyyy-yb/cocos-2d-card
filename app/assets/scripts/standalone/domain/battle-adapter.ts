@@ -3,7 +3,7 @@ import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
 import { buildGrid } from './grid';
 import { armorCounts, heroStats } from './state';
-import { towerCellAt, towerSeed } from './tower';
+import { towerCellAt, towerSeed, validTowerFight } from './tower';
 import { clone, hash32 } from './utils';
 import { LIANHUAN_FLAG } from './personalStories';
 
@@ -186,6 +186,11 @@ const BOSS_PREPARATION: Record<string, { prefix: string; stat: 'atk' | 'def' | '
     'map-07': { prefix: 'nanzhong-spring-', stat: 'atk', reduction: 20 },
 };
 
+export function guanduCamps(flags: readonly string[] = []) {
+    const count = Number(flags.includes('guandu-camp-west')) + Number(flags.includes('guandu-camp-east'));
+    return {count, defLoss: count * BOSS_PREPARATION['map-05'].reduction, shieldRemoved: count === 2};
+}
+
 export function springCount(flags: readonly string[] = []): number {
     return Number(flags.includes('nanzhong-spring-west')) + Number(flags.includes('nanzhong-spring-east'));
 }
@@ -224,7 +229,7 @@ function traits(state: GameState, config: DomainConfig, hero: HeroState): Partia
     const counts = armorCounts(state, config, hero);
     const blueSet = counts['SET-POZHEN'] === 4 ? 'break' : counts['SET-JIANSHOU'] === 4 ? 'fortify'
         : counts['SET-JIFENG'] === 4 ? 'swift' : undefined;
-    return {roleAction: roles[hero.heroId], blueSet, whiteSets: {
+    return {roleAction: roles[hero.heroId], blueSet, setPieces: counts, whiteSets: {
         mercy: counts['SET-RENXIN'] >= 2, cleanse: counts['SET-RENXIN'] === 4,
         shield: counts['SET-YIYONG'] === 4, follow: counts['SET-YOULIE'] === 4,
     }};
@@ -332,12 +337,11 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
     const lianhuaIntel = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
         && flags.indexOf(LIANHUAN_FLAG) >= 0;
     const southPair = preparation && map.id === 'map-07' && enemyIds.includes('e0790') && enemyIds.includes('e0791');
-    const preparedCount = map.id === 'map-07' ? springCount(flags) : preparation
+    const camps = preparation && map.id === 'map-05' ? guanduCamps(flags) : undefined;
+    const preparedCount = camps ? camps.count : map.id === 'map-07' ? springCount(flags) : preparation
         ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
     const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
         ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
-    const campCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-05'
-        ? flags.filter((flag) => flag.startsWith('guandu-camp-')).length : 0;
     const beaconCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-01'
         ? flags.filter((flag) => flag.startsWith('zhuojun-beacon-')).length : 0;
     // 洛阳水渠（契约 grid §18）：每通一条渠，火势阶段阈值下移，变阵与终段更晚到来
@@ -365,7 +369,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             : baseSkillIds;
         // 官渡粮营全破 = 断掉袁绍的援军/护盾（契约 §16）：只摘掉护盾技，
         // 普攻、蓄力与变阵照常；防御削弱仍按粮营数量叠加。
-        const skillIds = campCount >= 2 && row.id === map.bossEnemyId
+        const skillIds = camps?.shieldRemoved && row.id === map.bossEnemyId
             ? enemySkillIds.filter((id) => id !== 'skill-e0590-shield')
             : enemySkillIds;
         const skills = [
@@ -428,7 +432,7 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
     if (!run || !key) return null;
     const cellKeyFromRun = (run.pendingCell ?? '').split(':')[2] ?? '';
     const cell = towerCellAt(config, run, cellKeyFromRun);
-    if (!cell || (cell.type !== 'battle' && cell.type !== 'elite' && cell.type !== 'boss')) return null;
+    if (!cell || run.pendingCell !== key || !validTowerFight(config,cell)) return null;
     const allyHp = run.hpPermilleByHero || {};
     const allyEnergy = run.energyByHero || {};
     const allyCooldowns = run.cooldownsByHero || {};
@@ -478,6 +482,7 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
             ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
             stats: { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
+            ...(run.floor === 1150 && row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
             ...(row.energyGainPermille !== undefined ? { energyGainPermille: row.energyGainPermille } : {}),
         };

@@ -67,6 +67,10 @@ describe('彩色专属装备 · 打造链路', () => {
         expect(session.state.ownedUniqueEquipment).toContain(colorGear.equipmentId ?? colorGear.id);
         expect(session.state.signatureUnlocks).toContain(colorGear.equipmentId ?? colorGear.id);
         expect(session.state.items[item.uid]).toBeTruthy();
+        const detail = session.getEquipmentDetail(item.uid)!;
+        expect(detail.source).toContain('工坊');
+        expect(detail.source).not.toContain('hero:');
+        expect(detail.fixedEffect).toContain('部位强化');
     });
 
     it('同款重复打造在扣费前失败，资源不再变化', () => {

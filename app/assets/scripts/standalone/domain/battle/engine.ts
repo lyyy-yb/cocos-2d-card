@@ -27,6 +27,8 @@ import { DEFAULT_TARGET_RULE } from './constants';
 import {
     applyEffects,
     applyShield,
+    applyState,
+    gainEnergy,
     createEffectContext,
     dealDamage,
     healUnit,
@@ -45,6 +47,7 @@ import {
     currentAtk,
     effectiveInterval,
     hpPermilleOf,
+    hasSet,
     isDamageOverTime,
     isIncapacitated,
 } from './state';
@@ -432,7 +435,10 @@ function castAutoSkill(rt: BattleRuntime, unit: UnitRuntime, skill: BattleSkillS
         startCharge(rt, unit, skill);
         return;
     }
-    const resolved = targets && targets.length > 0 ? targets : resolveByRule(rt, unit, skill.target ?? DEFAULT_TARGET_RULE);
+    const charging = skill.manual && hasInterruptEffect(skill) && skill.target === 'currentTarget'
+        ? rt.units.find(t=>t.side !== unit.side && canAct(t) && t.charge) : undefined;
+    const resolved = targets && targets.length > 0 ? targets : charging ? [charging]
+        : resolveByRule(rt, unit, skill.target ?? DEFAULT_TARGET_RULE);
     const telegraph = resolved.length === 1 && skill.effects.some(effect =>
         effect.type === 'delayDamage' && (!effect.target || effect.target === skill.target));
     pushEvent(rt, 'skill', { actor: unit.uid, skillId: skill.id, skillName: skill.name, manual: false,
@@ -747,6 +753,11 @@ function checkPhases(rt: BattleRuntime): void {
             const from = unit.phase;
             unit.phase = entry.index;
             pushEvent(rt, 'phase', { target: unit.uid, from, to: entry.index, hpPermille: permille });
+            if (unit.isBoss) for (const foe of rt.units) {
+                if (foe.side === unit.side || !canAct(foe) || !hasSet(foe,'SET-CHIBI',4)) continue;
+                applyState(rt,foe,foe,'atkUp',200,180,{polarity:'buff',subKind:'chibi'});
+                applyState(rt,foe,foe,'defUp',100,180,{polarity:'buff',subKind:'chibi'});
+            }
         }
     }
 }
@@ -857,8 +868,14 @@ function startBattle(rt: BattleRuntime): void {
         enemies: rt.enemies.map((u) => ({ uid: u.uid, side: u.side, slot: u.slot, name: u.name })),
     });
     for (const unit of rt.units) {
+        if (canAct(unit) && hasSet(unit,'SET-TIANCE',4)) gainEnergy(rt,unit,250,'refund',true);
         if (unit.spec.blueSet === 'fortify' && canAct(unit)) {
             applyShield(rt, unit, unit, Math.floor(unit.maxHp / 5), 180);
+        }
+        const guardian = rt.units.find(u => u.side === unit.side && canAct(u) && hasSet(u,'SET-ZHENGUO',4));
+        if (guardian && canAct(unit)) {
+            applyState(rt,guardian,unit,'atkUp',120,240,{polarity:'buff',subKind:'zhenguo'});
+            applyState(rt,guardian,unit,'defUp',80,240,{polarity:'buff',subKind:'zhenguo'});
         }
     }
 }

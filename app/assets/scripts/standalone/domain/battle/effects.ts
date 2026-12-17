@@ -27,6 +27,8 @@ import {
     RuntimeStateKind,
     UnitRuntime,
     clampEnergy,
+    canAct,
+    hasSet,
     currentAtk,
     currentDef,
     hpPermilleOf,
@@ -37,6 +39,7 @@ import { isCrossRule, resolveByRule } from './target';
 
 /** 一次行动的上下文：受击能量只发一次，击杀标记给 onKillOnly 用。 */
 export interface EffectContext {
+    damaged?: Set<UnitRuntime>;
     /** 本次行动已经发过受击能量的目标 */
     tookEnergy: Set<string>;
     /** 本次行动是否杀死了敌方单位 */
@@ -65,7 +68,7 @@ function hpPermille(unit: UnitRuntime): number {
 
 /** 闪避概率千分比：自身闪避增益之和。0 表示不闪避。 */
 export function dodgePermilleOf(unit: UnitRuntime): number {
-    let value = 0;
+    let value = hasSet(unit, 'SET-HUANYING') ? 100 : 0;
     for (const state of unit.states) {
         if (state.kind === 'dodgeUp') {
             value += state.value;
@@ -116,13 +119,14 @@ export function isMarkedOf(unit: UnitRuntime): boolean {
 }
 
 /** 能量变化。夹紧后没有变化就不发事件。 */
-export function gainEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number, reason: 'deal' | 'take' | 'refund'): void {
+export function gainEnergy(rt: BattleRuntime, unit: UnitRuntime, amount: number, reason: 'deal' | 'take' | 'refund', fixed = false): void {
     if (!unit.alive) {
         return;
     }
     const before = unit.energy;
     // 单位级能量倍率：内容线用来让某个单位更早攒出手动技
-    const scaled = Math.floor((amount * unit.energyGainPermille) / 1000);
+    const factor = reason !== 'refund' && hasSet(unit, 'SET-SHENJI') ? 120 : 100;
+    const scaled = fixed ? amount : Math.floor(amount * unit.energyGainPermille * factor / 100000);
     unit.energy = clampEnergy(unit.energy + scaled);
     const delta = unit.energy - before;
     if (delta === 0) {
@@ -262,6 +266,13 @@ export function dealDamage(
             missed.skillId = skillId;
         }
         pushEvent(rt, 'damage', missed);
+        if (source && source.side !== target.side && canAct(source) && canAct(target)
+            && allowReflect && (kind === 'attack' || kind === 'skill')
+            && hasSet(target,'SET-HUANYING',4) && rt.tick >= (target.counterReady ?? 0)) {
+            target.counterReady = rt.tick + 90;
+            dealDamage(rt,target,source,mitigate(source,Math.floor(currentAtk(target)*80/100)),
+                'skill','set-huanying',null,false);
+        }
         return;
     }
     // 重伤闪避：倒地单位不是必中靶子。闪避时不扣血、不给受击能量、不触发反弹，
@@ -292,6 +303,9 @@ export function dealDamage(
             }
         }
     }
+    if (kind === 'attack' && source && source.side !== target.side && isMarkedOf(target)) {
+        raw = Math.floor(raw * 110 / 100);
+    }
     let remaining = raw;
     if (target.spec.whiteSets?.shield && !target.shieldTriggered && !target.downed
         && raw * 5 >= target.maxHp && kind !== 'dot' && kind !== 'reflect') {
@@ -308,6 +322,11 @@ export function dealDamage(
     if (target.shield <= 0) {
         target.shieldExpireTick = -1;
     }
+    const survive = !target.lastStandUsed && canAct(target) && remaining >= target.hp && hasSet(target,'SET-BUMIE',4);
+    if (survive) {
+        target.lastStandUsed = true;
+        remaining = Math.max(0, target.hp - 1);
+    }
     const overkill = Math.max(0, remaining - target.hp);
     target.hp = Math.max(0, target.hp - remaining);
     // 战果统计：damageDealt 是落到生命上的实伤（含溢出），damageTaken 还要算上被护盾吃掉的部分
@@ -317,6 +336,9 @@ export function dealDamage(
     // 吸血按本次行动的伤害结算，只统计攻击与技能伤害，反弹与延迟伤害不算
     if (ctx && source && (kind === 'attack' || kind === 'skill')) {
         ctx.damageDealt += remaining;
+        if (kind === 'skill' && remaining > 0 && source.side !== target.side && hasSet(source,'SET-FENTIAN',4)) {
+            (ctx.damaged ??= new Set()).add(target);
+        }
     }
     target.damageTaken += remaining + absorbed;
     const data: BattleDamageEventData = {
@@ -332,6 +354,7 @@ export function dealDamage(
         data.skillId = skillId;
     }
     pushEvent(rt, 'damage', data);
+    if (survive) applyShield(rt,target,target,Math.floor(target.maxHp / 5),180);
     // A7：death 紧跟在 damage 后面，被这一击打死的单位不再从这一击拿受击能量
     const died = target.hp <= 0;
     if (died) {
@@ -405,6 +428,7 @@ export function applyShield(rt: BattleRuntime, source: UnitRuntime | null, targe
     if (!target.alive || amount <= 0) {
         return;
     }
+    if (hasSet(target,'SET-BUMIE')) amount = Math.floor(amount * 115 / 100);
     target.shield += amount;
     const expire = rt.tick + durationTicks;
     if (expire > target.shieldExpireTick) {
@@ -457,6 +481,10 @@ export function applyState(
 ): void {
     if (!target.alive) {
         return;
+    }
+    if (source && source.side === target.side && options.polarity === 'buff' && !options.subKind) {
+        const extra = (hasSet(source,'SET-TIANCE') ? 25 : 0) + (hasSet(source,'SET-SHENJI') ? 15 : 0);
+        durationTicks = Math.floor(durationTicks * (100 + extra) / 100);
     }
     const stack: BattleStackMode = options.stack ?? 'replace';
     const existing = target.states.find((s) => s.kind === kind && s.subKind === options.subKind);
@@ -568,6 +596,38 @@ export function applyEffects(
     for (const effect of effects) {
         applyEffect(rt, actor, effect, skillTargets, skillId, ctx, kind);
     }
+    if (!canAct(actor) || !skillId || skillId.startsWith('set-')) return;
+    if (hasSet(actor,'SET-SHENJI',4)) {
+        actor.completedActions = (actor.completedActions ?? 0) + 1;
+        if (actor.completedActions % 3 === 0) gainEnergy(rt,actor,180,'refund',true);
+    }
+    if (kind !== 'skill' || !actor.spec.skills.some(s => s.id === skillId && s.manual)) return;
+    if (hasSet(actor,'SET-DUCHAO',4) && rt.tick >= (actor.poisonReady ?? 0)) {
+        for (const enemy of skillTargets) {
+            const poison = enemy.states.find(s => s.kind === 'poison');
+            if (enemy.side === actor.side || !canAct(enemy) || !poison?.perTick) continue;
+            actor.poisonReady = rt.tick + 120;
+            dealDamage(rt,actor,enemy,poison.perTick,'dot','set-duchao',null);
+            break;
+        }
+    }
+    if (hasSet(actor,'SET-FENTIAN',4) && ctx.damaged) {
+        for (const enemy of ctx.damaged) {
+            const burn = enemy.states.find(s => s.kind === 'burn');
+            if (!canAct(actor) || !canAct(enemy) || !burn?.perTick) continue;
+            dealDamage(rt,actor,enemy,burn.perTick,'dot','set-fentian',null);
+        }
+    }
+    if (hasSet(actor,'SET-WUSHUANG',4) && !actor.extraAttackUsed && canAct(actor)) {
+        const basic = actor.spec.skills.find(s=>s.auto === 'basicAttack');
+        if (!basic || actor.tactics?.skills?.[basic.id]?.mode === 'off') return;
+        const target = skillTargets.find(t=>t.side !== actor.side && canAct(t))
+            ?? resolveByRule(rt,actor,basic.target ?? 'currentTarget')[0];
+        if (!target || target.side === actor.side || !canAct(target)) return;
+        actor.extraAttackUsed = true;
+        pushEvent(rt,'attack',{actor:actor.uid,target:target.uid,skillId:'set-wushuang',skillName:'无双追击'});
+        applyEffects(rt,actor,basic.effects,[target],'set-wushuang',createEffectContext(),'attack');
+    }
 }
 
 function applyEffect(
@@ -602,13 +662,15 @@ function applyEffect(
         case 'multiHit': {
             const raw = Math.floor((atk * effect.power) / 1000) + (effect.flat ?? 0);
             const hits = effect.hits > 0 ? effect.hits : 1;
-            for (const target of targets) {
+            for (const initial of targets) {
                 for (let i = 0; i < hits; i++) {
-                    if (!target.alive) {
+                    const target = i > 0 && skillId === 'skill-prof-heavycav-1'
+                        ? resolveByRule(rt, actor, 'randomEnemy')[0] : initial;
+                    if (!target || !target.alive) {
                         break;
                     }
                     // A15：施法者被反弹打死后，剩下的段数不再落地
-                    if (!actor.alive) {
+                    if (!canAct(actor)) {
                         break;
                     }
                     if (!conditionOk(rt, actor, effect, target)) {
@@ -803,18 +865,20 @@ function applyEffect(
                 }
                 actor.ailmentApplied += 1;
                 if (kind === 'plague') {
-                    const rawValue = effect.value ?? 0;
+                    const rawValue = Math.floor((effect.value ?? 0) * (hasSet(actor,'SET-DUCHAO') ? 130 : 100) / 100);
                     const reduced = Math.floor((rawValue * (1000 - resist)) / 1000);
                     if (reduced <= 0) {
-                        break;
+                        continue;
                     }
                     applyState(rt, actor, target, 'plague', reduced, effect.durationTicks, {
                         stack: effect.stack,
                         polarity: 'debuff',
                     });
-                    break;
+                    continue;
                 }
-                const base = Math.floor((atk * (effect.power ?? 0)) / 1000);
+                const multiplier = kind === 'poison' && hasSet(actor,'SET-DUCHAO') ? 130
+                    : kind === 'burn' && hasSet(actor,'SET-FENTIAN') ? 140 : 100;
+                const base = Math.floor(atk * (effect.power ?? 0) * multiplier / 100000);
                 let perTick = Math.floor((base * (1000 - resist)) / 1000);
                 // 异常增伤（火上添油）：目标身上已有的同类增幅会提高这一次挂上的每跳伤害
                 const amp = ailmentAmpOf(target, kind);
@@ -822,7 +886,7 @@ function applyEffect(
                     perTick = Math.floor((perTick * (1000 + amp)) / 1000);
                 }
                 if (perTick <= 0) {
-                    break;
+                    continue;
                 }
                 applyState(rt, actor, target, kind, perTick, effect.durationTicks, {
                     perTick,
@@ -838,7 +902,7 @@ function applyEffect(
                 if (!target.alive || !conditionOk(rt, actor, effect, target)) {
                     continue;
                 }
-                applyState(rt, actor, target, 'mark', 1, effect.durationTicks, { polarity: 'buff' });
+                applyState(rt, actor, target, 'mark', 1, effect.durationTicks, { polarity: 'debuff' });
             }
             break;
         }

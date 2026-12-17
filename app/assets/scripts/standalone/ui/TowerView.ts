@@ -238,14 +238,22 @@ export class TowerView extends SgPage {
         const pendingKey = this.params.session.state.tower.pendingSettlementKey
             ?? this.params.session.state.tower.floorRun?.pendingCell
             ?? null;
-        labelLeft(parent, `第 ${view.floor} 层 · ${view.name}`, 600, 24, Palette.gold, -320, PAGE_TOP);
-        labelLeft(parent, `出口 ${view.gateOpen ? '已开启' : '守门未破'} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
+        labelLeft(parent, view.name, 600, 24, Palette.gold, -320, PAGE_TOP);
+        const goal = view.guardTargets ? '待击败 ' + view.guardTargets.filter(g=>!g.won).map(g=>g.key).join(' / ')
+            : '出口 ' + (view.gateOpen ? '已开启' : '守门未破');
+        labelLeft(parent, `${goal} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
             640, 19, Palette.text, -320, PAGE_TOP - 36);
-        if (this.notice) {
-            labelLeft(parent, this.notice, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
+        const trials: Record<number,string> = {
+            150: '董卓与两名护卫守关。先用弩弓手群攻，或让符师铺火。',
+            650: '袁绍开盾，诸葛亮布阵。留能量打断第二人的蓄力。',
+            1150: '双将联动。先压祝融血量，留盾应对另一人加攻。',
+        };
+        const hint = this.notice || (!view.gateOpen && trials[view.floor]);
+        if (hint) {
+            labelLeft(parent, hint, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
         }
         const size = 64;
-        const startY = PAGE_TOP - (this.notice ? 132 : 102);
+        const startY = PAGE_TOP - (hint ? 132 : 102);
         const board = rect(parent, size * 7 + 24, size * 9 + 24, new Color(18, 24, 30, 230), 0, startY - 4 * size);
         outline(board, size * 7 + 24, size * 9 + 24, Palette.goldDim, 2);
         for (const cell of view.cells) {
