@@ -1,0 +1,1061 @@
+[
+  {
+    "capture": "city",
+    "at": "2026-12-17T06:20:45.037Z",
+    "logs": 79,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "city",
+    "auditTime": 1797488434952,
+    "issues": [],
+    "runtime": [
+      "function",
+      [
+        [
+          "index",
+          [
+            "isEnvelope",
+            "DEFAULT_BACKUP_KEY",
+            "DEFAULT_MAIN_KEY",
+            "createSaveStore"
+          ]
+        ],
+        [
+          "index2",
+          [
+            "computeChecksum",
+            "simulateBattle",
+            "battleReview",
+            "rehearse",
+            "battleEngine"
+          ]
+        ],
+        [
+          "index3",
+          [
+            "loadSgcityConfig",
+            "validateSgcityConfig",
+            "getTerm",
+            "validateTermTable"
+          ]
+        ],
+        [
+          "index4",
+          [
+            "GList",
+            "GCountDown",
+            "GProgressBar",
+            "GTab",
+            "GToggle",
+            "gimage",
+            "grichText",
+            "RedDotView"
+          ]
+        ],
+        [
+          "index5",
+          [
+            "CHIBI_PLAN_FLAG",
+            "DIAOCHAN_MAP_ID",
+            "DIAOCHAN_STORY",
+            "GUAN_YU_STORY",
+            "LIANHUAN_FLAG",
+            "RESCUE_FLAG",
+            "RESCUE_STORY",
+            "STORY_REGISTRY",
+            "STORY_SOURCE_MAP",
+            "ZHOUYU_MAP_ID"
+          ]
+        ],
+        [
+          "session",
+          [
+            "createSession",
+            "equipmentSet"
+          ]
+        ],
+        [
+          "state",
+          [
+            "aptitudeOf",
+            "armorCounts",
+            "createInitialState",
+            "emptyTavern",
+            "emptyTower",
+            "grantEarnedRecipes",
+            "heroPower",
+            "heroStats",
+            "isTrackedGoal",
+            "reconcileState"
+          ]
+        ],
+        [
+          "state2",
+          [
+            "actionIntervalTicks",
+            "baseIntervalOf",
+            "canAct",
+            "clampEnergy",
+            "createBattleRuntime",
+            "currentAtk",
+            "currentDef",
+            "currentSpd",
+            "effectiveInterval",
+            "hasSet"
+          ]
+        ],
+        [
+          "UIManager",
+          [
+            "uiManager"
+          ]
+        ]
+      ],
+      [
+        "root",
+        "layers",
+        "defs",
+        "opened",
+        "stack",
+        "currentMain",
+        "masks",
+        "bgs"
+      ],
+      [
+        "e0490",
+        "e0401",
+        "e0402"
+      ],
+      null
+    ]
+  },
+  {
+    "capture": "profession",
+    "at": "2026-12-17T06:22:09.15Z",
+    "logs": 103,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "profession",
+    "auditTime": 1797488520401,
+    "issues": [],
+    "runtime": "profession"
+  },
+  {
+    "capture": "selected",
+    "at": "2026-12-17T06:22:21.067Z",
+    "logs": 111,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "profession",
+    "auditTime": 1797488537729,
+    "issues": [],
+    "runtime": "profession"
+  },
+  {
+    "capture": "respec",
+    "at": "2026-12-17T06:22:38.714Z",
+    "logs": 111,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "profession",
+    "auditTime": 1797488537729,
+    "issues": [],
+    "runtime": "profession"
+  },
+  {
+    "capture": "confirm",
+    "at": "2026-12-17T06:22:48.156Z",
+    "logs": 111,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "profession",
+    "auditTime": 1797488537729,
+    "issues": [],
+    "runtime": "profession"
+  },
+  {
+    "capture": "changed",
+    "at": "2026-12-17T06:23:12.012Z",
+    "logs": 119,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "profession",
+    "auditTime": 1797488587556,
+    "issues": [],
+    "runtime": "profession"
+  },
+  {
+    "capture": "stats",
+    "at": "2026-12-17T06:23:44.264Z",
+    "logs": 141,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "heroDetail",
+    "auditTime": 1797488620844,
+    "issues": [],
+    "runtime": "heroDetail"
+  },
+  {
+    "capture": "forge-orange",
+    "at": "2026-12-17T06:24:33.795Z",
+    "logs": 230,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488670145,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": "equipmentDetail"
+  },
+  {
+    "capture": "gear-moved",
+    "at": "2026-12-17T06:24:44.245Z",
+    "logs": 262,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488679686,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": "equipmentDetail"
+  },
+  {
+    "capture": "set-CHIBI",
+    "at": "2026-12-17T06:24:53.751Z",
+    "logs": 306,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488690512,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-CHIBI",
+        "name": "赤壁",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "敌将变阵后攻+20%、防+100，持续180刻"
+      }
+    ]
+  },
+  {
+    "capture": "set-DUCHAO",
+    "at": "2026-12-17T06:24:59.513Z",
+    "logs": 350,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488694998,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-DUCHAO",
+        "name": "毒巢",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "主动技令一名中毒目标多受一跳毒，冷却120刻"
+      }
+    ]
+  },
+  {
+    "capture": "set-TIANCE",
+    "at": "2026-12-17T06:25:04.824Z",
+    "logs": 394,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488700585,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-TIANCE",
+        "name": "天策",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "开战获得250能量"
+      }
+    ]
+  },
+  {
+    "capture": "set-BUMIE",
+    "at": "2026-12-17T06:25:09.862Z",
+    "logs": 438,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488706125,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-BUMIE",
+        "name": "不灭",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "首次致命伤留1血，获得20%生命护盾180刻"
+      }
+    ]
+  },
+  {
+    "capture": "set-HUANYING",
+    "at": "2026-12-17T06:25:15.753Z",
+    "logs": 482,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488711226,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-HUANYING",
+        "name": "幻影",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "闪避直接攻击后反击80%攻击，冷却90刻"
+      }
+    ]
+  },
+  {
+    "capture": "set-FENTIAN",
+    "at": "2026-12-17T06:25:20.812Z",
+    "logs": 526,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488716872,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-FENTIAN",
+        "name": "焚天",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "主动技打伤灼烧目标时追加一跳火伤"
+      }
+    ]
+  },
+  {
+    "capture": "set-SHENJI",
+    "at": "2026-12-17T06:25:26.583Z",
+    "logs": 570,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488722167,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-SHENJI",
+        "name": "神机",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "每三次普攻或施法回复180能量"
+      }
+    ]
+  },
+  {
+    "capture": "set-ZHENGUO",
+    "at": "2026-12-17T06:25:32.293Z",
+    "logs": 614,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "equipmentDetail",
+    "auditTime": 1797488727981,
+    "issues": [
+      {
+        "kind": "text-too-small",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」声明 19 号，实际缩到约 14 号（低于 17）"
+      },
+      {
+        "kind": "text-overflow",
+        "where": "Root/layer:full/ui:equipmentDetail/viewport/content/label-left",
+        "detail": "「词条范围由装备槽位决定（基础值及 6」顶出所属卡片 47 像素"
+      }
+    ],
+    "runtime": [
+      {
+        "setId": "SET-ZHENGUO",
+        "name": "镇国",
+        "pieces": 4,
+        "active": 4,
+        "bonus": "开战全队攻+12%、防+80，持续240刻"
+      }
+    ]
+  },
+  {
+    "capture": "tower650",
+    "at": "2026-12-17T06:25:47.087Z",
+    "logs": 894,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "tower",
+    "auditTime": 1797488742664,
+    "issues": [],
+    "runtime": "tower"
+  },
+  {
+    "capture": "battle650b",
+    "at": "2026-12-17T06:27:11.093Z",
+    "logs": 997,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "tower",
+    "auditTime": 1797488742664,
+    "issues": [],
+    "runtime": {
+      "enemies": [
+        "袁绍",
+        "诸葛亮"
+      ],
+      "cleared": 649,
+      "earned": false,
+      "isolated": true
+    }
+  },
+  {
+    "capture": "interrupt",
+    "at": "2026-12-17T06:27:35.646Z",
+    "logs": 998,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "tower",
+    "auditTime": 1797488742664,
+    "issues": [],
+    "runtime": {
+      "enemies": [
+        "袁绍",
+        "诸葛亮"
+      ],
+      "cleared": 649,
+      "earned": false,
+      "isolated": true
+    }
+  },
+  {
+    "capture": "win650",
+    "at": "2026-12-17T06:27:55.581Z",
+    "logs": 1000,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "tower",
+    "auditTime": 1797488742664,
+    "issues": [],
+    "runtime": {
+      "enemies": [
+        "袁绍",
+        "诸葛亮"
+      ],
+      "result": "win",
+      "cleared": 650,
+      "earned": true,
+      "isolated": true
+    }
+  },
+  {
+    "capture": "empty200",
+    "at": "2026-12-17T06:26:49.501Z",
+    "logs": 952,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "tower",
+    "auditTime": 1797488742664,
+    "issues": [],
+    "runtime": {
+      "enemies": [],
+      "result": "win",
+      "cleared": 200,
+      "earned": true,
+      "isolated": true
+    }
+  },
+  {
+    "capture": "guandu0",
+    "at": "2026-12-17T06:28:41.382Z",
+    "logs": 1176,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "expedition",
+    "auditTime": 1797488917369,
+    "issues": [
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,2",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,3",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,1",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,2",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,3",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,4",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,5",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,6",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,7",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,8",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:7,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:8,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:9,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:先不挑战",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/mini-map ↔ Canvas/Shell/Root/layer:full/ui:expedition/guide:pathPreview",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/mini-map ↔ Shell/Root/layer:full/ui:expedition/guide:pathPreview/btn:知道了",
+        "detail": "两个可点区互相重叠，可能误触"
+      }
+    ],
+    "runtime": "expedition"
+  },
+  {
+    "capture": "camps",
+    "at": "2026-12-17T06:28:52.235Z",
+    "logs": 1184,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "expedition",
+    "auditTime": 1797488929309,
+    "issues": [
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,2",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,3",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,1",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,2",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,3",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,4",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,5",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,6",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,7",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,8",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:7,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:8,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:9,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:先不挑战",
+        "detail": "两个可点区互相重叠，可能误触"
+      }
+    ],
+    "runtime": "expedition"
+  },
+  {
+    "capture": "springs",
+    "at": "2026-12-17T06:29:02.395Z",
+    "logs": 1000,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 4,
+    "page": "expedition",
+    "auditTime": 1797488939613,
+    "issues": [
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,1",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,2",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,2",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,3",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,3",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,4",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,5",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,6",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,7",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:4,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "out-of-safe-area",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:5,8",
+        "detail": "可点区越出页面安全区"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,1",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,2",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,4",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,5",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,6",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,7",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Shell/Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport ↔ Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:6,8",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:7,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:8,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:9,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:进入战斗",
+        "detail": "两个可点区互相重叠，可能误触"
+      },
+      {
+        "kind": "overlap",
+        "where": "Root/layer:full/ui:expedition/expedition-fullscreen/map-viewport/cell:10,1 ↔ Root/layer:full/ui:expedition/expedition-fullscreen/battle-confirm/btn:先不挑战",
+        "detail": "两个可点区互相重叠，可能误触"
+      }
+    ],
+    "runtime": "expedition"
+  },
+  {
+    "capture": "end",
+    "at": "2026-12-17T06:30:00.035Z",
+    "logs": 1016,
+    "exceptions": 0,
+    "failures": [],
+    "strictExit": 0,
+    "page": "city",
+    "auditTime": 1797488995299,
+    "issues": [],
+    "runtime": "city"
+  }
+]

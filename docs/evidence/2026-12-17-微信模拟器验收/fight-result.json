@@ -1,0 +1,154 @@
+{
+  "isolated": true,
+  "timeline": [
+    {
+      "uid": "hero:H008",
+      "skillId": "skill-prof-spear-1",
+      "targetUids": [
+        "e0590:0"
+      ],
+      "immediate": true,
+      "tick": 32
+    }
+  ],
+  "summary": {
+    "outcome": "win",
+    "ticks": 375,
+    "allyAlive": 5,
+    "allyHpPermille": 949,
+    "rounds": 13,
+    "checksum": 1377549388,
+    "downedCounts": {
+      "hero:H001": 0,
+      "hero:H008": 0,
+      "hero:h10001": 0,
+      "hero:H014": 0,
+      "hero:H140": 0,
+      "e0590:0": 1,
+      "e0690:1": 1
+    },
+    "downedAtEnd": [
+      "e0590:0",
+      "e0690:1"
+    ],
+    "unitStats": [
+      {
+        "uid": "hero:H001",
+        "side": "ally",
+        "actions": 12,
+        "damageDealt": 3559,
+        "healingDone": 0,
+        "damageTaken": 1434,
+        "downedCount": 0,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": null
+      },
+      {
+        "uid": "hero:H008",
+        "side": "ally",
+        "actions": 15,
+        "damageDealt": 15889,
+        "healingDone": 0,
+        "damageTaken": 371,
+        "downedCount": 0,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": null
+      },
+      {
+        "uid": "hero:h10001",
+        "side": "ally",
+        "actions": 29,
+        "damageDealt": 64070,
+        "healingDone": 0,
+        "damageTaken": 288,
+        "downedCount": 0,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": null
+      },
+      {
+        "uid": "hero:H014",
+        "side": "ally",
+        "actions": 25,
+        "damageDealt": 25708,
+        "healingDone": 0,
+        "damageTaken": 374,
+        "downedCount": 0,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": null
+      },
+      {
+        "uid": "hero:H140",
+        "side": "ally",
+        "actions": 14,
+        "damageDealt": 5340,
+        "healingDone": 600,
+        "damageTaken": 371,
+        "downedCount": 0,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": null
+      },
+      {
+        "uid": "e0590:0",
+        "side": "enemy",
+        "actions": 5,
+        "damageDealt": 436,
+        "healingDone": 0,
+        "damageTaken": 51699,
+        "downedCount": 1,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": "hero:h10001"
+      },
+      {
+        "uid": "e0690:1",
+        "side": "enemy",
+        "actions": 12,
+        "damageDealt": 1616,
+        "healingDone": 0,
+        "damageTaken": 62867,
+        "downedCount": 1,
+        "ailmentApplied": 0,
+        "ailmentResisted": 0,
+        "lastDownedBy": "hero:H008"
+      }
+    ],
+    "allyHpPermilleByUid": {
+      "hero:H001": 920,
+      "hero:H008": 951,
+      "hero:h10001": 969,
+      "hero:H014": 952,
+      "hero:H140": 941
+    },
+    "allyEnergyByUid": {
+      "hero:H001": 1000,
+      "hero:H008": 1000,
+      "hero:h10001": 1000,
+      "hero:H014": 1000,
+      "hero:H140": 1000
+    },
+    "allyCooldownsByUid": {
+      "hero:H001": {
+        "skill-prof-ironwall-1": 0
+      },
+      "hero:H008": {
+        "skill-prof-spear-1": 0
+      },
+      "hero:h10001": {
+        "skill-h10001-manual": 0,
+        "skill-prof-spear-1": 0
+      },
+      "hero:H014": {
+        "skill-prof-hunter-1": 0
+      },
+      "hero:H140": {
+        "skill-prof-medic-1": 0
+      }
+    }
+  },
+  "granted": true
+}

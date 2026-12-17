@@ -4,5 +4,5 @@
   "restartBeforeSettleStable": true,
   "restartAfterSettleStable": true,
   "secondSettleRejected": true,
-  "maxUnlockedAfter": 2
+  "maxUnlockedAfter": 1
 }

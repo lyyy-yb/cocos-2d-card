@@ -1,0 +1,793 @@
+{
+  "initial": {
+    "silver": 1200,
+    "food": 80,
+    "wood": 240,
+    "iron": 100,
+    "blueprint": 1,
+    "herb": 3,
+    "essence": 0
+  },
+  "report": {
+    "steps": 506,
+    "battles": 194,
+    "losses": 57,
+    "waits": 57,
+    "waitedHours": 57,
+    "forged": 24,
+    "promoted": 1,
+    "recruited": 6,
+    "firstClearSteps": {
+      "map-01": 8,
+      "map-02": 81,
+      "map-03": 124,
+      "map-04": 133,
+      "map-05": 211,
+      "map-06": 222,
+      "map-07": 413,
+      "map-08": 506
+    },
+    "lossMap": {
+      "map-02": 7,
+      "map-03": 4,
+      "map-05": 10,
+      "map-07": 23,
+      "map-08": 13
+    },
+    "finalMaps": {
+      "map-01": "首通",
+      "map-02": "首通",
+      "map-03": "首通",
+      "map-04": "首通",
+      "map-05": "首通",
+      "map-06": "首通",
+      "map-07": "首通",
+      "map-08": "首通"
+    },
+    "finalRoster": [
+      "H001:Lv43+0",
+      "H008:Lv43+0",
+      "h10001:Lv43+1",
+      "H014:Lv43+0",
+      "H004:Lv43+0",
+      "h10093:Lv43+0"
+    ],
+    "finalResources": {
+      "silver": 1779,
+      "food": 392,
+      "wood": 91,
+      "iron": 303,
+      "blueprint": 3,
+      "herb": 70
+    }
+  },
+  "byMap": {
+    "map-01": 1,
+    "map-02": 19,
+    "map-03": 7,
+    "map-04": 4,
+    "map-05": 26,
+    "map-06": 4,
+    "map-07": 93,
+    "map-08": 40
+  },
+  "snapshots": {
+    "map-01": {
+      "step": 8,
+      "battles": 1,
+      "losses": 0,
+      "waitedHours": 0,
+      "operationSeconds": 160,
+      "resources": {
+        "silver": 892,
+        "food": 74,
+        "wood": 89,
+        "iron": 102,
+        "blueprint": 1,
+        "herb": 3,
+        "essence": 10
+      },
+      "gained": {
+        "wood": 59,
+        "iron": 32,
+        "silver": 302,
+        "food": 54,
+        "essence": 10
+      },
+      "spent": {
+        "silver": 610,
+        "food": 60,
+        "wood": 210,
+        "iron": 30,
+        "blueprint": 0,
+        "herb": 0,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 19,
+      "affordable": 152,
+      "forged": 0,
+      "mainWorn": 0,
+      "allWorn": 0,
+      "equippedInBattle": 0
+    },
+    "map-02": {
+      "step": 81,
+      "battles": 20,
+      "losses": 7,
+      "waitedHours": 7,
+      "operationSeconds": 1620,
+      "resources": {
+        "silver": 1244,
+        "food": 260,
+        "wood": 76,
+        "iron": 151,
+        "blueprint": 2,
+        "herb": 29,
+        "essence": 20
+      },
+      "gained": {
+        "wood": 268,
+        "iron": 229,
+        "silver": 2494,
+        "food": 756,
+        "essence": 20,
+        "herb": 29,
+        "blueprint": 1
+      },
+      "spent": {
+        "silver": 2450,
+        "food": 576,
+        "wood": 432,
+        "iron": 178,
+        "blueprint": 0,
+        "herb": 3,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 34,
+      "affordable": 1504,
+      "forged": 6,
+      "mainWorn": 6,
+      "allWorn": 6,
+      "equippedInBattle": 6
+    },
+    "map-03": {
+      "step": 124,
+      "battles": 27,
+      "losses": 11,
+      "waitedHours": 11,
+      "operationSeconds": 2480,
+      "resources": {
+        "silver": 1488,
+        "food": 260,
+        "wood": 146,
+        "iron": 83,
+        "blueprint": 3,
+        "herb": 42,
+        "essence": 30
+      },
+      "gained": {
+        "wood": 403,
+        "iron": 418,
+        "silver": 4643,
+        "food": 1104,
+        "essence": 30,
+        "herb": 47,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 4355,
+        "food": 924,
+        "wood": 497,
+        "iron": 435,
+        "blueprint": 0,
+        "herb": 8,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 49,
+      "affordable": 2622,
+      "forged": 19,
+      "mainWorn": 19,
+      "allWorn": 19,
+      "equippedInBattle": 19
+    },
+    "map-04": {
+      "step": 133,
+      "battles": 31,
+      "losses": 11,
+      "waitedHours": 11,
+      "operationSeconds": 2660,
+      "resources": {
+        "silver": 1685,
+        "food": 256,
+        "wood": 187,
+        "iron": 73,
+        "blueprint": 3,
+        "herb": 38,
+        "essence": 40
+      },
+      "gained": {
+        "wood": 444,
+        "iron": 418,
+        "silver": 4910,
+        "food": 1160,
+        "essence": 40,
+        "herb": 47,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 4425,
+        "food": 984,
+        "wood": 497,
+        "iron": 445,
+        "blueprint": 0,
+        "herb": 12,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 53,
+      "affordable": 2856,
+      "forged": 19,
+      "mainWorn": 19,
+      "allWorn": 19,
+      "equippedInBattle": 19
+    },
+    "map-05": {
+      "step": 211,
+      "battles": 57,
+      "losses": 21,
+      "waitedHours": 21,
+      "operationSeconds": 4220,
+      "resources": {
+        "silver": 1944,
+        "food": 305,
+        "wood": 90,
+        "iron": 97,
+        "blueprint": 3,
+        "herb": 60,
+        "essence": 50
+      },
+      "gained": {
+        "wood": 687,
+        "iron": 544,
+        "silver": 7449,
+        "food": 1881,
+        "essence": 50,
+        "herb": 76,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 6705,
+        "food": 1656,
+        "wood": 837,
+        "iron": 547,
+        "blueprint": 0,
+        "herb": 19,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 57,
+      "affordable": 4884,
+      "forged": 22,
+      "mainWorn": 22,
+      "allWorn": 22,
+      "equippedInBattle": 22
+    },
+    "map-06": {
+      "step": 222,
+      "battles": 61,
+      "losses": 21,
+      "waitedHours": 21,
+      "operationSeconds": 4440,
+      "resources": {
+        "silver": 2711,
+        "food": 286,
+        "wood": 120,
+        "iron": 70,
+        "blueprint": 3,
+        "herb": 59,
+        "essence": 60
+      },
+      "gained": {
+        "wood": 717,
+        "iron": 544,
+        "silver": 8471,
+        "food": 1928,
+        "essence": 60,
+        "herb": 77,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 6960,
+        "food": 1722,
+        "wood": 837,
+        "iron": 574,
+        "blueprint": 0,
+        "herb": 21,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 5170,
+      "forged": 23,
+      "mainWorn": 23,
+      "allWorn": 23,
+      "equippedInBattle": 23
+    },
+    "map-07": {
+      "step": 413,
+      "battles": 154,
+      "losses": 44,
+      "waitedHours": 44,
+      "operationSeconds": 8260,
+      "resources": {
+        "silver": 1274,
+        "food": 307,
+        "wood": 554,
+        "iron": 169,
+        "blueprint": 3,
+        "herb": 60,
+        "essence": 22
+      },
+      "gained": {
+        "wood": 1351,
+        "iron": 897,
+        "silver": 12974,
+        "food": 3401,
+        "essence": 70,
+        "herb": 98,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 12900,
+        "food": 3174,
+        "wood": 1037,
+        "iron": 828,
+        "blueprint": 0,
+        "herb": 41,
+        "essence": 48
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 6665,
+      "forged": 24,
+      "mainWorn": 24,
+      "allWorn": 24,
+      "equippedInBattle": 24
+    },
+    "map-08": {
+      "step": 506,
+      "battles": 194,
+      "losses": 57,
+      "waitedHours": 57,
+      "operationSeconds": 10120,
+      "resources": {
+        "silver": 1779,
+        "food": 392,
+        "wood": 91,
+        "iron": 303,
+        "blueprint": 3,
+        "herb": 70,
+        "essence": 32
+      },
+      "gained": {
+        "wood": 1728,
+        "iron": 1101,
+        "silver": 15909,
+        "food": 4338,
+        "essence": 80,
+        "herb": 112,
+        "blueprint": 2
+      },
+      "spent": {
+        "silver": 15330,
+        "food": 4026,
+        "wood": 1877,
+        "iron": 898,
+        "blueprint": 0,
+        "herb": 45,
+        "essence": 48
+      },
+      "carried": {},
+      "known": 61,
+      "affordable": 9633,
+      "forged": 24,
+      "mainWorn": 24,
+      "allWorn": 24,
+      "equippedInBattle": 24
+    }
+  },
+  "repeatedRoutes": [],
+  "protectUnlock": true,
+  "springs": false,
+  "camps": false,
+  "refit": false,
+  "replacements": 0,
+  "saveIron": false,
+  "workers": false,
+  "healer": false,
+  "jobs": [
+    {
+      "step": 255,
+      "uid": "hero:h10001",
+      "branch": "branch-firespear"
+    },
+    {
+      "step": 255,
+      "uid": "hero:H008",
+      "branch": "branch-firespear"
+    },
+    {
+      "step": 259,
+      "uid": "hero:H001",
+      "branch": "branch-warrior"
+    },
+    {
+      "step": 282,
+      "uid": "hero:H004",
+      "branch": "branch-warrior"
+    },
+    {
+      "step": 304,
+      "uid": "hero:h10093",
+      "branch": "branch-crossbow"
+    },
+    {
+      "step": 356,
+      "uid": "hero:H014",
+      "branch": "branch-crossbow"
+    }
+  ],
+  "branchPolicy": "second",
+  "trialHp": 0,
+  "defeats": {
+    "e0290+e0203": 7,
+    "e0390+e0303+e0302": 2,
+    "e0390+e0303+e0303+e0302": 2,
+    "e0590": 10,
+    "e0790+e0791": 23,
+    "e0890": 13
+  },
+  "probes": {
+    "firstLoss": {
+      "step": 229,
+      "prepared": [],
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "level": 24,
+          "stats": {
+            "hp": 4060,
+            "atk": 482,
+            "def": 211,
+            "spd": 198
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "level": 24,
+          "stats": {
+            "hp": 2106,
+            "atk": 211,
+            "def": 108,
+            "spd": 124
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "level": 24,
+          "stats": {
+            "hp": 2343,
+            "atk": 164,
+            "def": 146,
+            "spd": 95
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "level": 24,
+          "stats": {
+            "hp": 2202,
+            "atk": 157,
+            "def": 97,
+            "spd": 101
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "level": 24,
+          "stats": {
+            "hp": 2352,
+            "atk": 242,
+            "def": 94,
+            "spd": 146
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "level": 24,
+          "stats": {
+            "hp": 1430,
+            "atk": 218,
+            "def": 64,
+            "spd": 94
+          }
+        }
+      ],
+      "normal": {
+        "outcome": "lose",
+        "ticks": 845,
+        "first": "关羽",
+        "biggest": 242,
+        "victim": "王平",
+        "threat": "孟获·本色",
+        "absorbed": 440,
+        "interrupts": 1,
+        "shields": 1,
+        "follow": 1,
+        "missed": 1,
+        "healing": 0,
+        "downs": 6,
+        "damage": 33122
+      },
+      "front": {
+        "outcome": "lose",
+        "ticks": 1002,
+        "first": "关羽",
+        "biggest": 242,
+        "victim": "王平",
+        "threat": "孟获·本色",
+        "absorbed": 440,
+        "interrupts": 1,
+        "shields": 1,
+        "follow": 1,
+        "missed": 4,
+        "healing": 0,
+        "downs": 6,
+        "damage": 35333
+      },
+      "springs": [
+        {
+          "outcome": "lose",
+          "ticks": 845,
+          "first": "关羽",
+          "biggest": 242,
+          "victim": "王平",
+          "threat": "孟获·本色",
+          "absorbed": 440,
+          "interrupts": 1,
+          "shields": 1,
+          "follow": 1,
+          "missed": 1,
+          "healing": 0,
+          "downs": 6,
+          "damage": 33122
+        },
+        {
+          "outcome": "lose",
+          "ticks": 938,
+          "first": "关羽",
+          "biggest": 223,
+          "victim": "王平",
+          "threat": "孟获·本色",
+          "absorbed": 440,
+          "interrupts": 1,
+          "shields": 1,
+          "follow": 1,
+          "missed": 1,
+          "healing": 0,
+          "downs": 6,
+          "damage": 35709
+        },
+        {
+          "outcome": "lose",
+          "ticks": 1091,
+          "first": "关羽",
+          "biggest": 198,
+          "victim": "韩当",
+          "threat": "孟获·本色",
+          "absorbed": 440,
+          "interrupts": 1,
+          "shields": 1,
+          "follow": 1,
+          "missed": 2,
+          "healing": 0,
+          "downs": 6,
+          "damage": 39517
+        }
+      ]
+    },
+    "firstWin": {
+      "step": 413,
+      "prepared": [],
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "level": 39,
+          "stats": {
+            "hp": 5539,
+            "atk": 667,
+            "def": 261,
+            "spd": 215
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "level": 39,
+          "stats": {
+            "hp": 2706,
+            "atk": 286,
+            "def": 123,
+            "spd": 124
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "level": 39,
+          "stats": {
+            "hp": 3048,
+            "atk": 209,
+            "def": 176,
+            "spd": 95
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "level": 39,
+          "stats": {
+            "hp": 2907,
+            "atk": 202,
+            "def": 127,
+            "spd": 101
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "level": 39,
+          "stats": {
+            "hp": 3291,
+            "atk": 332,
+            "def": 132,
+            "spd": 184
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "level": 39,
+          "stats": {
+            "hp": 1895,
+            "atk": 293,
+            "def": 79,
+            "spd": 109
+          }
+        }
+      ],
+      "normal": {
+        "outcome": "win",
+        "ticks": 1393,
+        "first": "关羽",
+        "biggest": 283,
+        "victim": "廖化",
+        "threat": "孟获·本色",
+        "absorbed": 581,
+        "interrupts": 1,
+        "shields": 1,
+        "follow": 1,
+        "missed": 4,
+        "healing": 0,
+        "downs": 4,
+        "damage": 85027
+      },
+      "front": {
+        "outcome": "lose",
+        "ticks": 1625,
+        "first": "关羽",
+        "biggest": 290,
+        "victim": "王平",
+        "threat": "祝融·烈刃",
+        "absorbed": 581,
+        "interrupts": 0,
+        "shields": 1,
+        "follow": 0,
+        "missed": 2,
+        "healing": 0,
+        "downs": 6,
+        "damage": 84459
+      },
+      "springs": [
+        {
+          "outcome": "win",
+          "ticks": 1393,
+          "first": "关羽",
+          "biggest": 283,
+          "victim": "廖化",
+          "threat": "孟获·本色",
+          "absorbed": 581,
+          "interrupts": 1,
+          "shields": 1,
+          "follow": 1,
+          "missed": 4,
+          "healing": 0,
+          "downs": 4,
+          "damage": 85027
+        },
+        {
+          "outcome": "win",
+          "ticks": 1201,
+          "first": "关羽",
+          "biggest": 261,
+          "victim": "廖化",
+          "threat": "孟获·本色",
+          "absorbed": 0,
+          "interrupts": 1,
+          "shields": 0,
+          "follow": 1,
+          "missed": 4,
+          "healing": 0,
+          "downs": 3,
+          "damage": 84874
+        },
+        {
+          "outcome": "win",
+          "ticks": 1016,
+          "first": "关羽",
+          "biggest": 239,
+          "victim": "廖化",
+          "threat": "孟获·本色",
+          "absorbed": 0,
+          "interrupts": 2,
+          "shields": 0,
+          "follow": 2,
+          "missed": 2,
+          "healing": 0,
+          "downs": 2,
+          "damage": 84958
+        }
+      ]
+    }
+  },
+  "trials": {},
+  "final": {
+    "step": 506,
+    "battles": 194,
+    "losses": 57,
+    "waitedHours": 57,
+    "operationSeconds": 10120,
+    "resources": {
+      "silver": 1779,
+      "food": 392,
+      "wood": 91,
+      "iron": 303,
+      "blueprint": 3,
+      "herb": 70,
+      "essence": 32
+    },
+    "gained": {
+      "wood": 1728,
+      "iron": 1101,
+      "silver": 15909,
+      "food": 4338,
+      "essence": 80,
+      "herb": 112,
+      "blueprint": 2
+    },
+    "spent": {
+      "silver": 15330,
+      "food": 4026,
+      "wood": 1877,
+      "iron": 898,
+      "blueprint": 0,
+      "herb": 45,
+      "essence": 48
+    },
+    "carried": {},
+    "known": 61,
+    "affordable": 9633,
+    "forged": 24,
+    "mainWorn": 24,
+    "allWorn": 24,
+    "equippedInBattle": 24
+  }
+}
