@@ -1,0 +1,3661 @@
+{
+  "start": [
+    {
+      "id": "h10001",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 45
+    },
+    {
+      "id": "H008",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-wp",
+        "eq-01-mt",
+        "eq-01-se"
+      ],
+      "enhance": 17
+    },
+    {
+      "id": "H004",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-bt",
+        "eq-01-ar",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 11
+    },
+    {
+      "id": "h10093",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 6
+    },
+    {
+      "id": "H014",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 4
+    },
+    {
+      "id": "H035",
+      "level": 30,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp"
+      ],
+      "enhance": 4
+    }
+  ],
+  "herb": 5,
+  "battles": 2303,
+  "cleared": 1500,
+  "results": [
+    {
+      "floor": 100,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 31,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 31,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 31,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 31,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 31,
+          "promotion": 1,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 31,
+          "promotion": 1,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "华雄",
+        "西凉骑卒",
+        "铁甲先锋"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 884,
+        "ticks": 323,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 840,
+        "ticks": 321,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 66,
+      "herb": 22
+    },
+    {
+      "floor": 150,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 35,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "洛阳守军",
+        "洛阳弓手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 804,
+        "ticks": 397,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 662,
+        "ticks": 461,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 88,
+      "herb": 22
+    },
+    {
+      "floor": 200,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "华雄",
+        "周瑜"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 783,
+        "ticks": 419,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 577,
+        "ticks": 521,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 110,
+      "herb": 22
+    },
+    {
+      "floor": 250,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 47,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "周瑜"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 781,
+        "ticks": 451,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 402,
+        "ticks": 568,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 132,
+      "herb": 22
+    },
+    {
+      "floor": 300,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 54,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "董卓",
+        "火油舟师"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 613,
+        "ticks": 685,
+        "downs": 2,
+        "interrupts": 3
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 46,
+        "ticks": 1051,
+        "downs": 6,
+        "interrupts": 0
+      },
+      "essence": 154,
+      "herb": 22
+    },
+    {
+      "floor": 350,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 62,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 62,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "铁甲先锋",
+        "西凉铁骑"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 638,
+        "ticks": 301,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 523,
+        "ticks": 361,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 80,
+      "herb": 22
+    },
+    {
+      "floor": 400,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "董卓"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 693,
+        "ticks": 343,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 429,
+        "ticks": 375,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 54,
+      "herb": 22
+    },
+    {
+      "floor": 450,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "粮道护卫",
+        "西凉铁骑"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 682,
+        "ticks": 397,
+        "downs": 1,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 530,
+        "ticks": 421,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 76,
+      "herb": 22
+    },
+    {
+      "floor": 500,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "袁绍"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 671,
+        "ticks": 316,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 590,
+        "ticks": 370,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 98,
+      "herb": 22
+    },
+    {
+      "floor": 550,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "西凉铁骑",
+        "幻术师"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 804,
+        "ticks": 301,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 474,
+        "ticks": 391,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 120,
+      "herb": 22
+    },
+    {
+      "floor": 600,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "诸葛亮"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 732,
+        "ticks": 305,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 570,
+        "ticks": 361,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 142,
+      "herb": 22
+    },
+    {
+      "floor": 650,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "诸葛亮"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 795,
+        "ticks": 341,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 546,
+        "ticks": 395,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 164,
+      "herb": 22
+    },
+    {
+      "floor": 700,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "周瑜"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 712,
+        "ticks": 327,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 388,
+        "ticks": 395,
+        "downs": 1,
+        "interrupts": 0
+      },
+      "essence": 186,
+      "herb": 22
+    },
+    {
+      "floor": 750,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "幻术师",
+        "诸葛亮"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 725,
+        "ticks": 361,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 406,
+        "ticks": 551,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 208,
+      "herb": 22
+    },
+    {
+      "floor": 800,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "袁绍",
+        "周瑜"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 595,
+        "ticks": 383,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 312,
+        "ticks": 556,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 230,
+      "herb": 22
+    },
+    {
+      "floor": 850,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "蛮王护卫",
+        "粮道护卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 580,
+        "ticks": 381,
+        "downs": 1,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 462,
+        "ticks": 617,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 252,
+      "herb": 22
+    },
+    {
+      "floor": 900,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "祝融"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 635,
+        "ticks": 393,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 270,
+        "ticks": 581,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 274,
+      "herb": 22
+    },
+    {
+      "floor": 950,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "诸葛亮",
+        "粮道护卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 716,
+        "ticks": 441,
+        "downs": 1,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 167,
+        "ticks": 791,
+        "downs": 4,
+        "interrupts": 0
+      },
+      "essence": 296,
+      "herb": 22
+    },
+    {
+      "floor": 1000,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "司马懿"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 682,
+        "ticks": 393,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 183,
+        "ticks": 595,
+        "downs": 3,
+        "interrupts": 0
+      },
+      "essence": 318,
+      "herb": 22
+    },
+    {
+      "floor": 1050,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "孟获"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 742,
+        "ticks": 411,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 92,
+        "ticks": 719,
+        "downs": 4,
+        "interrupts": 0
+      },
+      "essence": 340,
+      "herb": 22
+    },
+    {
+      "floor": 1100,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "祝融",
+        "幻术师"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 705,
+        "ticks": 441,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 215,
+        "ticks": 781,
+        "downs": 3,
+        "interrupts": 0
+      },
+      "essence": 362,
+      "herb": 22
+    },
+    {
+      "floor": 1150,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "祝融"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 522,
+        "ticks": 435,
+        "downs": 1,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 158,
+        "ticks": 621,
+        "downs": 3,
+        "interrupts": 0
+      },
+      "essence": 384,
+      "herb": 22
+    },
+    {
+      "floor": 1200,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "祝融",
+        "周瑜",
+        "蛮王护卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 647,
+        "ticks": 381,
+        "downs": 1,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 323,
+        "ticks": 540,
+        "downs": 2,
+        "interrupts": 0
+      },
+      "essence": 406,
+      "herb": 22
+    },
+    {
+      "floor": 1250,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "袁绍",
+        "蛮王护卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 582,
+        "ticks": 582,
+        "downs": 2,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 177,
+        "ticks": 708,
+        "downs": 3,
+        "interrupts": 0
+      },
+      "essence": 428,
+      "herb": 22
+    },
+    {
+      "floor": 1300,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "祝融",
+        "蛮王护卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 572,
+        "ticks": 681,
+        "downs": 2,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 170,
+        "ticks": 750,
+        "downs": 3,
+        "interrupts": 0
+      },
+      "essence": 450,
+      "herb": 22
+    },
+    {
+      "floor": 1350,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "司马懿"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 678,
+        "ticks": 456,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 1,
+        "ticks": 678,
+        "downs": 6,
+        "interrupts": 0
+      },
+      "essence": 472,
+      "herb": 22
+    },
+    {
+      "floor": 1400,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "诸葛亮",
+        "幻术师"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 456,
+        "ticks": 671,
+        "downs": 3,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 49,
+        "ticks": 679,
+        "downs": 6,
+        "interrupts": 0
+      },
+      "essence": 494,
+      "herb": 22
+    },
+    {
+      "floor": 1450,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "司马懿",
+        "袁绍",
+        "五丈原亲卫"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 619,
+        "ticks": 721,
+        "downs": 3,
+        "interrupts": 4
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 103,
+        "ticks": 863,
+        "downs": 6,
+        "interrupts": 0
+      },
+      "essence": 516,
+      "herb": 22
+    },
+    {
+      "floor": 1500,
+      "cell": "3,4",
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 45
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-wp",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "H004",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-bt",
+            "eq-01-ar",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 11
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 6
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-wp"
+          ],
+          "enhance": 4
+        }
+      ],
+      "enemies": [
+        "司马懿",
+        "诸葛亮",
+        "祝融"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 537,
+        "ticks": 771,
+        "downs": 3,
+        "interrupts": 5
+      },
+      "auto": {
+        "outcome": "lose",
+        "hp": 57,
+        "ticks": 679,
+        "downs": 6,
+        "interrupts": 0
+      },
+      "essence": 538,
+      "herb": 22
+    }
+  ],
+  "useDrops": false
+}
