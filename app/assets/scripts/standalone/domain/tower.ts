@@ -77,6 +77,13 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
     const floors = [];
     for (let floor = groupStart; floor <= groupEnd; floor += 1) {
         const record = state.tower.floors[floor];
+        // E3：守关层（每 50 层）附上次挑战方案与自选目标状态，供塔页详情展示。
+        const trial = floorKind(config, floor) === 'boss' ? trialFor(config, { floor, guardRevision: 2 }) : undefined;
+        const lastSquad = record?.lastSquadId ? state.squads.find(s => s.id === record.lastSquadId) : undefined;
+        const squadHeroes = (lastSquad?.slots ?? [])
+            .filter((uid): uid is string => !!uid)
+            .map(uid => config.heroes.find(h => h.id === state.heroes[uid]?.heroId)?.name ?? '')
+            .filter(Boolean);
         floors.push({
             floor,
             kind: floorKind(config, floor),
@@ -86,6 +93,14 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
             chestTaken: !!record?.chestTaken,
             sweepable: !!record?.firstCleared,
             ...(record?.bestRounds !== undefined ? { bestRounds: record.bestRounds } : {}),
+            ...(trial && lastSquad ? { lastSquad: { name: lastSquad.name, heroes: squadHeroes } } : {}),
+            ...(trial?.goals ? {
+                goals: trial.goals.map(g => ({
+                    id: g.id, name: g.name,
+                    selected: record?.goalId === g.id,
+                    met: record?.goalId === g.id && !!record?.goalMet,
+                })),
+            } : {}),
         });
     }
     return {

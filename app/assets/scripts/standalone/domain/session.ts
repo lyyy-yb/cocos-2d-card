@@ -3281,6 +3281,22 @@ export function createSession(deps: SessionDeps): GameSession {
         getTowerFloorView(): TowerFloorView | null {
             return towerFloorView(current, config);
         },
+        setTowerGoal(floor, goalId) {
+            if (!Number.isInteger(floor) || floor < 1 || floor > config.towerConfig.maxFloor) {
+                return fail('TOWER_LOCKED', '楼层无效');
+            }
+            if (goalId !== null && !config.towerConfig.guardTrials?.find(t => t.floor === floor)?.goals?.some(g => g.id === goalId)) {
+                return fail('UNKNOWN_ID', '该层没有这个自选目标');
+            }
+            const next = clone(current);
+            const record = next.tower.floors[floor] ?? { firstCleared: false, chestTaken: false };
+            if (record.goalId !== goalId) {
+                record.goalId = goalId;
+                record.goalMet = false;
+            }
+            next.tower.floors[floor] = record;
+            return committed(next, record);
+        },
         challengeTowerFloor(floor) {
             if (!isTowerUnlocked(current, config)) return fail('TOWER_LOCKED', '击败张角后开放');
             if (!Number.isInteger(floor) || floor < 1 || floor > current.tower.maxUnlocked) {
@@ -3510,6 +3526,14 @@ export function createSession(deps: SessionDeps): GameSession {
                 record.bestHpPermille = record.bestHpPermille === undefined ? summary.allyHpPermille : Math.max(record.bestHpPermille, summary.allyHpPermille);
                 record.lastSquadId = current.activeSquadId;
                 record.lastAt = now();
+                // E3 自选目标：胜利时判定当前选中目标（零倒地/无伤），达成只记一次，不涉奖励。
+                if (record.goalId && !record.goalMet) {
+                    const allyStats = (summary.unitStats ?? []).filter(u => u.side === 'ally');
+                    const met = record.goalId === 'no-downs' ? allyStats.length > 0 && allyStats.every(u => u.downedCount === 0)
+                        : record.goalId === 'full-hp' ? summary.allyHpPermille >= 1000
+                        : false;
+                    if (met) record.goalMet = true;
+                }
                 next.tower.floors[target.floor] = record;
                 if (target.duel || (floorKind(config,target.floor) !== 'normal' && towerGateOpen(config, target))) {
                     firstClear = !record.firstCleared;

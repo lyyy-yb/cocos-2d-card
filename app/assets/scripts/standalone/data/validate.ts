@@ -881,6 +881,15 @@ function validateTower(tables: SgcityTables, errors: ValidationError[], enemyIds
                     if (typeof trial.hint !== 'string' || !trial.hint.trim() || trial.hint.length > 32) {
                         problem(`第 ${last} 层守关提示须为 1 至 32 字`);
                     }
+                    if (trial.goals !== undefined) {
+                        const goals = trial.goals;
+                        if (!Array.isArray(goals) || goals.length === 0 || goals.length > 3
+                            || goals.some(g => !g || typeof g.id !== 'string' || !g.id.trim() || g.id.length > 24
+                                || typeof g.name !== 'string' || !g.name.trim() || g.name.length > 12)
+                            || new Set(goals.map(g => g.id)).size !== goals.length) {
+                            problem(`第 ${last} 层自选目标须为 1 至 3 条不重复的 id/名称`);
+                        }
+                    }
                 }
             }
         }

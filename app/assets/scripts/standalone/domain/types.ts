@@ -130,6 +130,10 @@ export interface TowerFloorRecord {
     lastSquadId?: string;
     lastAt?: number;
     mechanismTags?: string[];
+    /** E3 自选目标：已选目标 id（配置于守层试炼 goals）；null 为未选。改选会重置达成标记。 */
+    goalId?: string | null;
+    /** 当前选中目标是否已在该层达成（胜利结算时判定，只记一次）。 */
+    goalMet?: boolean;
 }
 
 /** 一层进行中的翻格小局（简化快照；具体布局由固定种子重建）。 */
@@ -666,6 +670,10 @@ export interface TowerView {
         chestTaken: boolean;
         sweepable: boolean;
         bestRounds?: number;
+        /** E3：守关层上次挑战方案（方案名 + 出战武将名）。 */
+        lastSquad?: { name: string; heroes: string[] };
+        /** E3：自选目标及其选择/达成状态。 */
+        goals?: Array<{ id: string; name: string; selected: boolean; met: boolean }>;
     }>;
 }
 
@@ -905,6 +913,8 @@ export interface GameSession {
     /** P5 试炼塔：主页读模型、开始/翻格、塔战结算与扫荡。 */
     getTowerView(): TowerView;
     getTowerFloorView(): TowerFloorView | null;
+    /** E3 自选目标：守关层胜利时判定并只记一次达成；改选重置。null 为取消选择。 */
+    setTowerGoal(floor: number, goalId: string | null): Result<import('./types').TowerFloorRecord>;
     challengeTowerFloor(floor: number): Result<string>;
     startTowerFloor(floor?: number): Result<TowerFloorView>;
     advanceTowerCell(key: string): Result<TowerAdvance>;

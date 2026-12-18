@@ -95,6 +95,27 @@ export class TowerView extends SgPage {
             labelLeft(page, line, 672, 21, Palette.text, -336, y);
             y -= 34;
         }
+        // E3：守关层展示上次挑战方案与自选目标（选中即挑战时判定，达成只记一次）。
+        const floorRow = view.floors.find(f => f.floor === floor);
+        if (floorRow?.lastSquad) {
+            labelLeft(page, '上次挑战：' + floorRow.lastSquad.name + ' · ' + floorRow.lastSquad.heroes.join('、'), 672, 20, Palette.dim, -336, y);
+            y -= 34;
+        }
+        if (floorRow?.goals?.length) {
+            labelLeft(page, '自选目标（选一处，胜利时判定，不涉奖励）', 672, 20, Palette.gold, -336, y);
+            y -= 42;
+            let gx = -220;
+            for (const goal of floorRow.goals) {
+                const met = goal.selected && goal.met;
+                inkButton(page, goal.name + (met ? ' · 已达成' : ''), 208, 58, gx, y, () => {
+                    const result = session.setTowerGoal(floor, goal.selected ? null : goal.id);
+                    if (!result.ok) { this.failToast(result, '选目标'); return; }
+                    this.render();
+                }, goal.selected ? 'primary' : 'normal', 20);
+                gx += 224;
+            }
+            y -= 76;
+        }
         y -= this.inlineGuide(page, y + 10);
         if (key || !view.maxCleared) return;
         const missed = Object.values(session.state.tower.floors).filter(f => f.firstCleared && !f.chestTaken).length;

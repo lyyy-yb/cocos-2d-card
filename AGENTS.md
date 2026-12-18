@@ -9,7 +9,7 @@
 工程在 `app/`，仓库根只有配置与工具。
 
 - Install deps: `cd app && npm ci`
-- Test: `cd app && npm run test`（Vitest，106 个 `*.test.ts` / 848 用例；2026-12-18 实跑 105 文件 / 847 用例通过，1 文件 1 用例按环境跳过）
+- Test: `cd app && npm run test`（Vitest，107 个 `*.test.ts` / 851 用例；2026-12-18 实跑 106 文件 / 850 用例通过，1 文件 1 用例按环境跳过）
 - 素材清点: `cd app && npm run check:role-assets`（武将素材映射清单，门禁 + 生成 `doc/assets/role-asset-inventory.md`）
 - Gate: `cd app && npm run check`（提交前必跑，全绿才算完成）
 - Build: `cd app && npm run build:wechat` / `build:web` / `build:android`
