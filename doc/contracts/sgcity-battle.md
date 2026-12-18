@@ -767,3 +767,98 @@ type BattleCommand = BattleSkillCommand | BattleFocusCommand | BattleTacticsComm
 e0890.skillIds 携带全部三段；八图首领阶段表全带 label；
 引擎侧阶段 2/3 时对应变体才可放（基础段不再越段施放）；
 星台装配削弱覆盖三段的 aoe。
+
+
+## 23. 【变更申请 · 待评审】动态援军：BattleInit 波次入场与 reinforce 事件（2026-12-18）
+
+> 来源：玩法总表 §5.4「粮道、辎重与援军」（Boss 袁绍「开场护盾、两轮援军和指挥增益；粮营全破后取消第二轮援军」）；
+> [sgcity-grid.md](sgcity-grid.md) §16 的登记保留项「援军若要做成真实的额外单位，需要引擎支持动态加单位并改 BattleInit 形状」；
+> 竞品对照第 1 条「已知未做的引擎项」。现行近似（粮营全破仅摘 `skill-e0590-shield`）只表达护盾压力，
+> 「两轮援军」目前没有真实单位入场。本申请把「援军」从文案落为引擎机制。
+>
+> **状态：待评审。评审通过后才改 `contract/battle.ts` 与引擎；本节在批准前是设计稿，不是已定稿契约。**
+
+### 23.1 改什么（契约面，全部可选、缺省零漂移）
+
+`BattleInit` 新增可选字段：
+
+```ts
+/** 动态援军（2026-12-18 §23，可选）。缺省不出现 = 行为与此前逐位一致。 */
+reinforcements?: BattleReinforcementSpec[];
+```
+
+```ts
+export interface BattleReinforcementSpec {
+    /** 援军 id，本场内唯一；用于事件、unitStats 追加与战报展示 */
+    id: string;
+    /** 入场 tick（含）。到点时若战斗已结束则该援军不再入场 */
+    atTick: number;
+    /** 入场单位规格，与开场单位同形（stats/skills/tactics 全量） */
+    unit: BattleUnitSpec;
+    /** 入场阵营；缺省 'enemy' */
+    side?: Side;
+}
+```
+
+`BattleEventType` 新增 **`reinforce`** 事件，data：`{ uid, side, name }`。
+**进校验和**（与 `enrage` / `tactics` 同类：改变后续结算状态）；校验和算法本身不变，
+只有实际发生援军的战斗事件流才会多出该事件——不配置 `reinforcements` 的战斗
+（含全部既有 fixture 与基线样本）事件流与校验和逐位不变。
+
+### 23.2 引擎语义（定稿候选）
+
+1. **入场时点**：tick 推进内、当轮任何行动结算之前（入场先于行动；援军入场当 tick 不行动，
+   `nextActionTick = atTick + 行动间隔`，行动间隔按其自身 spd 与 `baseActionIntervalTicks` 计算）。
+2. **入场位置**：排入所属侧单位列表尾部（不抢占开场单位的 slot）；`uid` = `spec.unit.uid` 原样
+   （装配层保证本场唯一）。若该侧存活+重伤单位已达 **12**（每侧硬上限，约 2 倍常规阵容），
+   该援军按配置顺序**静默丢弃**（不产生事件——「什么都没发生」也是一种确定性结果）。
+3. **入场条件**：到点时战斗未结束即入场；不检查入场者是否「还有队友」——援军单人入场合法。
+4. **胜负判定**：未入场的援军**不计入**存活/全灭判定。速杀主将（ death 模式清场 /
+   downed 模式对方全场重伤判胜）在下一波 `atTick` 之前结束时，该波不出现——
+   与总表「单体分支适合快速压主将」的取舍一致。
+5. **`BattleSummary.unitStats` 顺序契约扩展**：现有口径「顺序与 start 事件的 allies + enemies 一致」
+   增补为「start 名单在前，其后按 `reinforce` 事件顺序追加援军」。结算器按 uid 聚合，
+   既有战斗（无援军）顺序不变。
+6. **确定性**：入场不消耗随机数（种子流不变）；同一 BattleInit + 同一指令时间线
+   在 simulate 与分段推进下产生相同的事件流与校验和（§1 铁律沿用）。
+7. **重伤/死亡语义沿用**：援军按 `BattleInit.lethalRule` 同规处理；
+   downed 模式下援军倒地同样占位、可被治疗复活。
+
+### 23.3 不做的事（本轮非目标）
+
+- **HP/阶段触发的召唤**（总表 §4 华雄「半血召唤两名援军」）：需要监听另一单位生命阈值，
+  与 `atTick` 是两种触发器。本轮只做时间触发；华雄半血召唤留待单独申请
+  （届时可复用本节单位入场与 `reinforce` 事件，仅增触发器字段）。
+- 召唤技（单位技能带出分身）：不做。
+- 援军入场攻击/出场演出动效：播放层自行处理，本契约只定事件。
+- 存档：`reinforcements` 是 BattleInit 运行时参数，不落存档、不改存档版本。
+
+### 23.4 官渡装配口径（数值为提案，随实现评审）
+
+- 装配层（`battle-adapter`）按粮营存活数注波：**0 破 → 两轮；1 破 → 一轮；2 破 → 无**
+  （且保留现行「全破摘 `skill-e0590-shield`」不变）。`camps` 旗标已有，闸门点与现摘盾同处。
+- 提案波次（待数值评审）：第一轮 `atTick ≈ 900`、第二轮 `atTick ≈ 1800`；
+  每轮官渡护卫敌兵 2 名（e0601/e0602 系，数值由内容线按 Boss 战预算核定）。
+- 战前提示（官渡粮营预览）补一句「粮营未全破时袁绍将获援军」，与 grid §16 预览口径合并。
+
+### 23.5 影响哪些线
+
+| 线 | 改动 |
+|---|---|
+| contract/battle.ts | `BattleInit.reinforcements`、`BattleReinforcementSpec`、事件类型 `reinforce`（集成方维护） |
+| domain/battle 引擎 | 入场排程、单位 runtime 初始化、胜负判定排除未入场、unitStats 追加顺序、事件进校验和 |
+| domain/battle-adapter | 官渡按粮营数注波（数值提案实现） |
+| ui/BattleView | `reinforce` 事件表现：新单位立绘+血条入场、提示 toast（表现不参与结算） |
+| 测试 | 引擎：入场时点/上限丢弃/速杀免援军/unitStats 顺序/校验和进位；官渡集成：0/1/2 破三态 |
+| 存档/结算/塔 | 零改动 |
+
+### 23.6 必测清单（实现时逐条落）
+
+1. 不配置 `reinforcements` 时，既有基线样本校验和逐位不变（opt-in 铁律）。
+2. `atTick` 到点入场先于当轮行动；援军当 tick 不行动、次间隔行动。
+3. 侧达 12 上限时按顺序静默丢弃，不产生事件。
+4. 下一波 `atTick` 前战斗已结束 → 该波不出现、无事件。
+5. `unitStats` = start 名单 + 援军按入场顺序追加。
+6. `reinforce` 事件进校验和：同一战斗含/不含该事件校验和不同；同 BattleInit 重放校验和一致。
+7. 官渡 0/1/2 破三态：两轮/一轮/无援军；2 破同时摘盾。
+8. downed 模式下援军倒地占位、可复活、结算 `downedAtEnd` 含援军。
