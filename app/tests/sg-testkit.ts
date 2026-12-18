@@ -74,7 +74,7 @@ export interface World {
  * 建一个“新游戏”：空存储、真实表、真实引擎。时钟从固定的起点开始，测试可拨。
  * unlockAllMaps 为真时三张图全部解锁，等价于“前面的图都通了”，用来直接试后面的图。
  */
-export function newWorld(options: { startNow?: number; unlockAllMaps?: boolean } = {}): World {
+export function newWorld(options: { startNow?: number; unlockAllMaps?: boolean; herbInitial?: number } = {}): World {
     let timestamp = options.startNow ?? 1764547200000;
     const storage = createMemoryStorage();
     const world: World = {
@@ -83,22 +83,25 @@ export function newWorld(options: { startNow?: number; unlockAllMaps?: boolean }
         now: () => timestamp,
         advanceClock(ms) { timestamp += ms; },
     };
-    world.session = reopen(world);
+    // E2 单因素实验：只改新档初始草药存量（resource 表 herb 行 initial），其余配置与正式表一致。
+    const worldConfig: DomainConfig = options.herbInitial === undefined ? config
+        : { ...config, resources: config.resources.map(r => r.id === 'herb' ? { ...r, initial: options.herbInitial } : r) };
+    world.session = reopen(world, worldConfig);
     if (options.unlockAllMaps) {
         const envelope = JSON.parse(storage.get(MAIN_KEY)!);
         for (const id of Object.keys(envelope.state.maps)) envelope.state.maps[id].unlocked = true;
         storage.set(MAIN_KEY, JSON.stringify(envelope));
-        world.session = reopen(world);
+        world.session = reopen(world, worldConfig);
     }
     return world;
 }
 
 const MAIN_KEY = 'sgcity.save.main';
 
-/** 用已存在的存储重开（模拟玩家重启游戏）。 */
-export function reopen(world: World): GameSession {
-    const persistence: StatePersistence<GameState> = createSaveStore(world.storage, createSgcitySaveSchema(config));
-    return createSession({ config, engine: battleEngine, persistence, now: world.now });
+/** 用已存在的存储重开（模拟玩家重启游戏）。 herbal 覆盖只在 newWorld 建档时生效。 */
+export function reopen(world: World, worldConfig: DomainConfig = config): GameSession {
+    const persistence: StatePersistence<GameState> = createSaveStore(world.storage, createSgcitySaveSchema(worldConfig));
+    return createSession({ config: worldConfig, engine: battleEngine, persistence, now: world.now });
 }
 
 /**

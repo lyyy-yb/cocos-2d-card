@@ -25,6 +25,9 @@ if (evidenceDir && !/^[a-zA-Z0-9_][a-zA-Z0-9_\/\u4e00-\u9fa5-]*$/.test(evidenceD
 const seedNo = Number(process.env.SG_Q6_SEED ?? 0);
 if (!Number.isInteger(seedNo) || seedNo < 0 || seedNo > 999) throw new Error('无效种子');
 const lenient = process.env.SG_Q6_LENIENT === '1';
+// E2 单因素实验：初始草药 3（默认）→ 5，只动这一个数。
+const herbInitial = process.env.SG_Q6_HERB === undefined ? undefined : Number(process.env.SG_Q6_HERB);
+if (herbInitial !== undefined && (!Number.isInteger(herbInitial) || herbInitial < 0 || herbInitial > 99)) throw new Error('无效草药数');
 const WORLD_BASE = 1764547200000;
 const EVIDENCE_DIR = evidenceDir ? join(ROOT, evidenceDir) : batch ? join(ROOT, auto ? 'docs/evidence/2026-12-18-兵种克制阵法与武将协同' : 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
 const branchPolicy = process.env.SG_Q6_BRANCH;
@@ -64,7 +67,7 @@ interface LongReport {
 
 type Investment = 'search' | 'enhance' | 'profession';
 function runLong(reserve: boolean, policy?: Investment) {
-    const world = newWorld({ startNow: WORLD_BASE + seedNo * 86400000 });
+    const world = newWorld({ startNow: WORLD_BASE + seedNo * 86400000, herbInitial });
     const mix = process.env.SG_Q6_MIX;
     const route = mix === undefined ? undefined : interleavedRoute(world, Number(mix), auto);
     const jobs: Array<{step:number;uid:string;branch:string}> = [];
@@ -100,6 +103,28 @@ function runLong(reserve: boolean, policy?: Investment) {
     const waitsByMap: Record<string, number> = {};
     let firstSwap: {step:number; map:string; removed:string[]; added:string[]} | null = null;
     let previousFormation: Array<string | null> | null = null;
+    // E2 停点记录：每次等待时记下完整处境（草药/食物/银两/队伍等级/伤员/板凳健康），用于定位「第一次必须停下」。
+    const stops: Array<Record<string, unknown>> = [];
+    const mapEntries: Array<Record<string, unknown>> = [];
+    const stopSnapshot = (kind: string, mapId: string, minutes: number) => {
+        const st = session.state;
+        stops.push({
+            step: report.steps, kind, map: mapId, minutes,
+            herb: st.resources.herb, food: st.resources.food, silver: st.resources.silver,
+            levels: st.formation.filter((u): u is string => !!u).map(u => st.heroes[u].level),
+            injured: st.formation.filter(u => u && (st.heroes[u].injured ?? 0) > 0).length,
+            benchHealthy: Object.values(st.heroes).filter(h => (h.injured ?? 0) === 0 && !st.formation.includes(h.uid)).length,
+        });
+    };
+    const entrySnapshot = (mapId: string) => {
+        const st = session.state;
+        const row = config.maps.find(m => m.id === mapId);
+        mapEntries.push({
+            step: report.steps, map: mapId, recommended: row?.recommendedLevel,
+            levels: st.formation.filter((u): u is string => !!u).map(u => st.heroes[u].level),
+            herb: st.resources.herb, food: st.resources.food, silver: st.resources.silver,
+        });
+    };
     const probes: Record<string,unknown> = {};
     const trials: Record<string, unknown> = {};
     let equippedInBattle = 0;
@@ -333,12 +358,14 @@ function runLong(reserve: boolean, policy?: Investment) {
                 world.advanceClock(30 * 60 * 1000);
                 report.waits += 1;
                 report.waitedHours += 0.5;
+                stopSnapshot('idle', chapter(), 30);
                 idleSteps += 1;
                 if (idleSteps > 200) break;
                 continue;
             }
 
             if (!session.state.resources.food) {
+                stopSnapshot('food', chapter(), 30);
                 world.advanceClock(1800000);
                 report.waitedHours += 0.5;
                 report.waits++;
@@ -346,6 +373,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             }
             route?.enterMap(target.id);
             if (auto && !formationHealth(session).wounded) expectOk(session.autoDeploy(session.state.activeSquadId), '一键布阵');
+            entrySnapshot(target.id);
             expectOk(session.startExpedition(target.id), '进入 ' + target.id);
         }
         const exp = session.state.expedition!;
@@ -441,11 +469,13 @@ function runLong(reserve: boolean, policy?: Investment) {
                 if (!session.state.expedition) route?.regroup(id);
                 const minutes = route && process.env.SG_Q6_SHORT === '1' ? 5 : 60;
                 waitsByMap[id] = (waitsByMap[id] ?? 0) + minutes;
+                stopSnapshot('loss', id, minutes);
                 world.advanceClock(minutes * 60 * 1000);
                 report.waits += 1;
                 report.waitedHours += minutes/60;
             }
         } else if (move.kind === 'retreat' || move.kind === 'blocked') {
+            stopSnapshot(move.kind, exp?.mapId ?? chapter(), 30);
             world.advanceClock(30 * 60 * 1000);
             report.waits += 1;
             report.waitedHours += 0.5;
@@ -490,7 +520,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             expect(data.end.floor).toBeLessThanOrEqual((config.maps.length-1) * data.quota + Object.values(data.returns).reduce((sum, n) => sum+n*3, 0));
             if (data.quota > 0) expect(data.end.floor).toBeGreaterThan(0);
         }
-        writeFileSync(join(EVIDENCE_DIR, name+'.json'), JSON.stringify({report,...data, downsByMap, healByMap, waitsByMap, firstSwap, seed: seedNo, saveId: world.session.state.saveId},null,2)+'\n');
+        writeFileSync(join(EVIDENCE_DIR, name+'.json'), JSON.stringify({report,...data, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId},null,2)+'\n');
     }
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
     if (process.env.SG_Q6_TOWER === '1') {
@@ -498,7 +528,7 @@ function runLong(reserve: boolean, policy?: Investment) {
         climbTower(world, EVIDENCE_DIR, (reserve ? 'reserve' : 'gear') + (route ? '-mix'+mix : ''));
     }
     const tower = route?.data();
-    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, downsByMap, healByMap, waitsByMap, firstSwap, seed: seedNo, saveId: world.session.state.saveId, final: snapshot()};
+    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {
