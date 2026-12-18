@@ -73,11 +73,13 @@ export function interleavedRoute(world: World, quota: number, autoBattle = false
         wait(Math.ceil(summary.ticks / init.tickRate));
         battles++;
         const levels = team().map(h => h.level);
+        const ally = (summary.unitStats ?? []).filter(u => u.side === 'ally');
         const win = expectOk(s.settleTowerBattle(key,summary,timeline), '结算'+floor).win;
         if (!win || floorKind(config,floor)!=='normal') {
             const auto = battleEngine.simulate(init,[]).summary;
             fights.push({chapter,floor,win,enemy:init.enemies.map(e=>e.name),hp:summary.allyHpPermille,
-                ticks:summary.ticks,levels,auto:auto.outcome,autoHp:auto.allyHpPermille});
+                ticks:summary.ticks,levels,auto:auto.outcome,autoHp:auto.allyHpPermille,
+                downs:ally.reduce((n,u)=>n+u.downedCount,0), healing:ally.reduce((n,u)=>n+u.healingDone,0)});
         }
         if (!win) {
             left=0;

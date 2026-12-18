@@ -18,7 +18,15 @@ const batch = process.env.SG_Q6_BATCH;
 const auto = process.env.SG_Q6_AUTO === '1';
 const battleMode = auto ? 'auto' : 'manual';
 if (batch && !/^[a-z0-9-]+$/.test(batch)) throw new Error('无效批次');
-const EVIDENCE_DIR = batch ? join(ROOT, auto ? 'docs/evidence/2026-12-18-兵种克制阵法与武将协同' : 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
+// E1：自定义证据目录（仓库内相对路径，只允许字母数字连字符斜杠）。
+const evidenceDir = process.env.SG_Q6_DIR;
+if (evidenceDir && !/^[a-zA-Z0-9_][a-zA-Z0-9_\/\u4e00-\u9fa5-]*$/.test(evidenceDir)) throw new Error('无效证据目录');
+// E1：固定新档起点。saveId 由 now() 派生，起点=基准时间 + seed×1 天；同 seed 完全可复现。
+const seedNo = Number(process.env.SG_Q6_SEED ?? 0);
+if (!Number.isInteger(seedNo) || seedNo < 0 || seedNo > 999) throw new Error('无效种子');
+const lenient = process.env.SG_Q6_LENIENT === '1';
+const WORLD_BASE = 1764547200000;
+const EVIDENCE_DIR = evidenceDir ? join(ROOT, evidenceDir) : batch ? join(ROOT, auto ? 'docs/evidence/2026-12-18-兵种克制阵法与武将协同' : 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
 const branchPolicy = process.env.SG_Q6_BRANCH;
 const camps = process.env.SG_Q6_CAMPS === '1';
 if (branchPolicy && !['first','second','mixed'].includes(branchPolicy)) throw new Error('无效转职策略');
@@ -56,7 +64,7 @@ interface LongReport {
 
 type Investment = 'search' | 'enhance' | 'profession';
 function runLong(reserve: boolean, policy?: Investment) {
-    const world = newWorld();
+    const world = newWorld({ startNow: WORLD_BASE + seedNo * 86400000 });
     const mix = process.env.SG_Q6_MIX;
     const route = mix === undefined ? undefined : interleavedRoute(world, Number(mix), auto);
     const jobs: Array<{step:number;uid:string;branch:string}> = [];
@@ -86,6 +94,12 @@ function runLong(reserve: boolean, policy?: Investment) {
     const snapshots: Record<string, unknown> = {};
     const byMap: Record<string, number> = {};
     const defeats: Record<string,number> = {};
+    // E1 逐图指标：战损（倒地次数）、有效治疗、战败后等待分钟；另记第一次因伤换人。
+    const downsByMap: Record<string, number> = {};
+    const healByMap: Record<string, number> = {};
+    const waitsByMap: Record<string, number> = {};
+    let firstSwap: {step:number; map:string; removed:string[]; added:string[]} | null = null;
+    let previousFormation: Array<string | null> | null = null;
     const probes: Record<string,unknown> = {};
     const trials: Record<string, unknown> = {};
     let equippedInBattle = 0;
@@ -290,6 +304,17 @@ function runLong(reserve: boolean, policy?: Investment) {
             if (attempt(session.emergencyRelief())) healWounded();
             session.autoFormation();
         }
+        // E1：第一次因伤换人——编队成员变化且被换下者带伤（招募补员、装备调整不算）。
+        if (!firstSwap && previousFormation) {
+            const current = [...session.state.formation];
+            const removed = previousFormation.filter((uid): uid is string => !!uid && !current.includes(uid));
+            const added = current.filter((uid): uid is string => !!uid && !previousFormation!.includes(uid));
+            if (removed.length > 0 && added.length > 0
+                && removed.some(uid => (session.state.heroes[uid]?.injured ?? 0) > 0)) {
+                firstSwap = { step: report.steps, map: chapter(), removed, added };
+            }
+        }
+        previousFormation = [...session.state.formation];
 
         for (const uid of state.formation) {
             const hero = uid ? state.heroes[uid] : undefined;
@@ -361,6 +386,10 @@ function runLong(reserve: boolean, policy?: Investment) {
             report.battles++;
             const id = move.mapId!;
             byMap[id] = (byMap[id] ?? 0) + 1;
+            // E1：本场我方战损与有效治疗按图累计（unitStats 顺序与开场一致，只取 ally 侧）。
+            const allyStats = (move.summary?.unitStats ?? []).filter(u => u.side === 'ally');
+            downsByMap[id] = (downsByMap[id] ?? 0) + allyStats.reduce((n, u) => n + u.downedCount, 0);
+            healByMap[id] = (healByMap[id] ?? 0) + allyStats.reduce((n, u) => n + u.healingDone, 0);
             equippedInBattle = move.equippedInBattle!;
             const cell = move.encounter!;
             const battle = move.battleInit!;
@@ -411,6 +440,7 @@ function runLong(reserve: boolean, policy?: Investment) {
                 }
                 if (!session.state.expedition) route?.regroup(id);
                 const minutes = route && process.env.SG_Q6_SHORT === '1' ? 5 : 60;
+                waitsByMap[id] = (waitsByMap[id] ?? 0) + minutes;
                 world.advanceClock(minutes * 60 * 1000);
                 report.waits += 1;
                 report.waitedHours += minutes/60;
@@ -449,9 +479,9 @@ function runLong(reserve: boolean, policy?: Investment) {
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
     if (route && !policy) {
-        const name = reserve ? 'reserve' : 'gear';
+        const name = (reserve ? 'reserve' : 'gear') + '-mix' + mix + '-seed' + seedNo;
         const data = route.data();
-        if (MAX_STEPS >= 6000 && protectUnlock) {
+        if (MAX_STEPS >= 6000 && protectUnlock && !lenient) {
             expect(data.entries).toHaveLength(config.maps.length);
             expect(data.branches).toHaveLength(config.maps.length);
             expect(final.tower.floorRun).toBeNull();
@@ -460,7 +490,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             expect(data.end.floor).toBeLessThanOrEqual((config.maps.length-1) * data.quota + Object.values(data.returns).reduce((sum, n) => sum+n*3, 0));
             if (data.quota > 0) expect(data.end.floor).toBeGreaterThan(0);
         }
-        writeFileSync(join(EVIDENCE_DIR, name+'-mix'+mix+'.json'), JSON.stringify({report,...data},null,2)+'\n');
+        writeFileSync(join(EVIDENCE_DIR, name+'.json'), JSON.stringify({report,...data, downsByMap, healByMap, waitsByMap, firstSwap, seed: seedNo, saveId: world.session.state.saveId},null,2)+'\n');
     }
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
     if (process.env.SG_Q6_TOWER === '1') {
@@ -468,7 +498,7 @@ function runLong(reserve: boolean, policy?: Investment) {
         climbTower(world, EVIDENCE_DIR, (reserve ? 'reserve' : 'gear') + (route ? '-mix'+mix : ''));
     }
     const tower = route?.data();
-    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
+    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, downsByMap, healByMap, waitsByMap, firstSwap, seed: seedNo, saveId: world.session.state.saveId, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {

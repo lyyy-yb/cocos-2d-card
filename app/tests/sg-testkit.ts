@@ -162,6 +162,8 @@ export interface GridStepResult {
     eventId?: string;
     /** 战斗结果；只在 kind==='battle' 时有 */
     outcome?: string;
+    /** 本场完整结算摘要（战损倒地、有效治疗等逐单位统计就在 unitStats 里）；只在 kind==='battle' 时有 */
+    summary?: BattleSummary;
 }
 
 /**
@@ -188,6 +190,7 @@ export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFron
             kind: 'battle', settlementKey: expedition.pendingSettlementKey, outcome: played.summary.outcome,
             battleInit: init, prepared: expedition.flags?.slice(),
             hpLeft: played.summary.allyHpPermille, battleTicks: played.summary.ticks,
+            summary: played.summary,
             mapId: expedition.mapId, encounter: expedition.mapId + '/' + (expedition.pendingGridCell ?? expedition.pendingNodeId),
             equippedInBattle: init.allies.reduce((n, u) => n + Object.keys(state.heroes[u.uid].equipment).length, 0),
         };
