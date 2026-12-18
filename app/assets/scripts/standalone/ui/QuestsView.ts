@@ -160,7 +160,14 @@ export class QuestsView extends SgPage {
             }
             y -= 106;
         }
-        const explore = button(parent, '打开探索', 220, 50, 0, y, () => nav.openExpedition(), Palette.panelLight, 22);
-        this.skinNode(explore, 'btn-normal');
+        if (cleared === maps.length && maps.length > 0) {
+            const chronicle = button(parent, '出征记', 220, 50, -125, y, () => nav.openChronicle(), Palette.accent, 22);
+            this.skinNode(chronicle, 'btn-primary');
+            const explore = button(parent, '打开探索', 220, 50, 125, y, () => nav.openExpedition(), Palette.panelLight, 22);
+            this.skinNode(explore, 'btn-normal');
+        } else {
+            const explore = button(parent, '打开探索', 220, 50, 0, y, () => nav.openExpedition(), Palette.panelLight, 22);
+            this.skinNode(explore, 'btn-normal');
+        }
     }
 }

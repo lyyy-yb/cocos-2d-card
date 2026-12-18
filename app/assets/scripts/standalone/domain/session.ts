@@ -8,6 +8,7 @@ import type { CarriedBag, DomainConfig, ResourceBag, ResourceId } from './config
 import { GRID_DEFAULTS } from './config';
 import { buildNodeBattle, canHealTeam } from './battle-adapter';
 import { appendLog, serializeGridLog, serializeGridLogReport } from './gridlog';
+import { campaignChronicleView } from './campaignChronicle';
 import {
     buildGrid,
     cellKey,
@@ -3073,6 +3074,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 source: SOURCES[row.id] ?? '—',
                 usage: USAGES[row.id] ?? '—',
             }));
+        },
+
+        getCampaignChronicleView() {
+            return campaignChronicleView(current, config);
         },
 
         getManorView(): ManorView {

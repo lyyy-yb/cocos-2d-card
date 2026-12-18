@@ -856,6 +856,8 @@ export interface GameSession {
     getWarehouseView(): WarehouseResourceView[];
     /** P3-4 庄园读模型：生产线、工人与离线约束。 */
     getManorView(): ManorView;
+    /** E4 出征记：只读派生，不新增存档字段、不发奖。 */
+    getCampaignChronicleView(): import('./campaignChronicle').CampaignChronicleView;
     /** P3-6 导出信封：版本、校验和、元数据；导出只读。 */
     exportSaveText(): string;
     /** P3-6 导入预览：解析、校验、迁移后只返回摘要，不改当前档。 */

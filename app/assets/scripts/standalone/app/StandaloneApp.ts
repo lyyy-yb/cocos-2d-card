@@ -8,6 +8,7 @@ import { EquipmentDetailView } from '../ui/EquipmentDetailView';
 import { WarehouseView } from '../ui/WarehouseView';
 import { ManorView } from '../ui/ManorView';
 import { QuestsView } from '../ui/QuestsView';
+import { ChronicleView } from '../ui/ChronicleView';
 import { HeroRosterView } from '../ui/HeroRosterView';
 import { FormationView } from '../ui/FormationView';
 import { HeroDetailView } from '../ui/HeroDetailView';
@@ -156,6 +157,7 @@ export class StandaloneApp {
         reg(ROUTE.warehouse, WarehouseView);
         reg(ROUTE.manor, ManorView);
         reg(ROUTE.quests, QuestsView);
+        reg(ROUTE.chronicle, ChronicleView);
         reg(ROUTE.expedition, ExpeditionView);
         reg(ROUTE.tower, TowerView);
         reg(ROUTE.battle, BattleView);
@@ -192,6 +194,7 @@ export class StandaloneApp {
             openWarehouse: () => open(ROUTE.warehouse),
             openManor: (estateMapId) => open(ROUTE.manor, { ...this.pageParams(), estateMapId }),
             openQuests: () => open(ROUTE.quests),
+            openChronicle: () => open(ROUTE.chronicle),
             openExpedition: () => open(ROUTE.expedition),
             openTower: () => open(ROUTE.tower),
             openSettings: () => open(ROUTE.settings),

@@ -16,6 +16,7 @@ export const ROUTE = {
     manor: 'manor',
     equipmentDetail: 'equipmentDetail',
     quests: 'quests',
+    chronicle: 'chronicle',
     tower: 'tower',
     expedition: 'expedition',
     battle: 'battle',
@@ -92,6 +93,8 @@ export interface PageNav {
     openWarehouse(): void;
     openManor(estateMapId?: string): void;
     openQuests(): void;
+    /** 出征记：八图通关后常驻，只读回顾，不发奖。 */
+    openChronicle(): void;
     /** 试炼塔：城池常驻入口，首图 Boss 通关后开放第 1 层。 */
     openTower(): void;
     /** 关闭最上层功能页（页内返回按钮）。 */

@@ -1,6 +1,7 @@
 export { createSession, equipmentSet } from './session';
 export { guanduCamps, springCount } from './battle-adapter';
 export { createSgcitySaveSchema, sgcitySaveSchema } from './schema';
+export { campaignChronicleView } from './campaignChronicle';
 export { createInitialState, heroPower, trainingLimit, validateGameState, validateStateReferences } from './state';
 export { GUIDE_STEPS, createGuideState, guideStepForRoute, isGuideDone, markGuideDone, pendingGuideSteps } from './guide';
 export type { GuideState, GuideStep, GuideStepId } from './guide';
