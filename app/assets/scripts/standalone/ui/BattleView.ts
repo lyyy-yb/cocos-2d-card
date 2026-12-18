@@ -139,6 +139,8 @@ export class BattleView extends UIBase {
     private manualPaused = false;
     private autoTargetPaused = false;
     private battleHint: Node | null = null;
+    /** M1-2：我方核心技能/破招/追击时的轻量化战斗立绘切入层（不参与结算）。 */
+    private cutInNode: Node | null = null;
     /** P7：是否已经提示过「点敌人集火」；引导状态本身落档，这里只管本次战斗。 */
     private focusTaught = false;
     /** 当前集火目标：敌人框描边、技能按钮默认目标共用这份 UI 状态。 */
@@ -733,12 +735,16 @@ export class BattleView extends UIBase {
                     const name = this.initData?.allies.find(u => u.uid === data.actor)?.name;
                     const skill = this.initData?.enemies.find(u => u.uid === data.target)?.skills.find(s => s.id === data.skillId);
                     this.breakText = (name || '我方') + '打断' + (skill?.name || '蓄力');
+                    this.showAllyCutIn(data.actor, '破招打断 · ' + (skill?.name || '蓄力'));
                     if (this.before.expedition?.mapId === 'map-01') this.sessionFacade?.ackGuide('battleCharge');
                 }
                 if (e.type === 'damage' && data?.skillId === 'role-pursue') {
                     const source = (e.data as BattleDamageEventData).source;
                     const who = this.initData?.allies.find(a => a.uid === source);
-                    if (who) this.breakText += ' · ' + who.name + '追击';
+                    if (who) {
+                        this.breakText += ' · ' + who.name + '追击';
+                        this.showAllyCutIn(who.uid, '趁势追击');
+                    }
                 }
                 if (e.type === 'chargeRelease' && data?.actor) {
                     const enemy = this.initData?.enemies.find((unit) => unit.uid === data.actor);
@@ -767,7 +773,14 @@ export class BattleView extends UIBase {
                     }
                 }
                 if (e.type === 'attack') this.audio?.sfx('hit');
-                else if (e.type === 'skill') this.audio?.sfx('skill');
+                else if (e.type === 'skill') {
+                    this.audio?.sfx('skill');
+                    if (data?.actor) {
+                        const ally = this.initData?.allies.find(a => a.uid === data.actor);
+                        const sk = ally?.skills.find(s => s.id === data.skillId);
+                        if (ally && sk && sk.manual) this.showAllyCutIn(ally.uid, `施放「${sk.name}」`);
+                    }
+                }
                 else if (e.type === 'shield') this.audio?.sfx('shield');
                 // 飘字与音效分开处理：原先飘字挂在音效的 else-if 链尾，
                 // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
@@ -815,6 +828,46 @@ export class BattleView extends UIBase {
     private hideBattleHint(): void {
         if (this.battleHint?.isValid) this.battleHint.destroy();
         this.battleHint = null;
+    }
+
+    /** M1-2：展示我方释放主动技/破招/追击时的战斗立绘轻切入，纯表现不介入结算。 */
+    private showAllyCutIn(actorUid: string, caption: string): void {
+        if (!this.root?.isValid || !this.sessionFacade) return;
+        const detail = this.sessionFacade.getHeroDetail(actorUid);
+        if (!detail) return;
+        const artId = configArtId(this.sessionFacade.config, detail.heroId);
+        if (artId === undefined) return;
+        if (this.cutInNode?.isValid) this.cutInNode.destroy();
+        const card = roundRect(this.root, 540, 112, Radius.card, ThemeColors.hudSurface, 0, -96, 'ally-cutin');
+        this.cutInNode = card;
+        const frameBox = roundRect(card, 92, 92, Radius.avatar, ThemeColors.recessBg, -210, 0, 'cutin-art');
+        label(frameBox, detail.name[0], 34, Palette.gold, 0, 0);
+        void assetRepo.roleBattleFrame(artId, detail.heroId).then((frame) => {
+            if (!frameBox.isValid || !frame) return;
+            const size = frame.originalSize;
+            const k = Math.min(92 / Math.max(1, size.width), 92 / Math.max(1, size.height));
+            attachSprite(frameBox, frame, size.width * k, size.height * k, 'cutin-sprite', 0, 0);
+        });
+        labelLeft(card, detail.name, 380, 24, Palette.gold, -146, 20);
+        labelLeft(card, caption, 380, 21, Palette.text, -146, -18);
+        const op = card.addComponent(UIOpacity);
+        op.opacity = 255;
+        if (!this.sessionFacade.state.settings.reduceMotion) {
+            card.setPosition(-44, -96, 0);
+            tween(card).to(0.14, { position: new Vec3(0, -96, 0) }).start();
+        }
+        this.delay(1150, () => {
+            if (this.cutInNode !== card || !card.isValid) return;
+            if (this.sessionFacade?.state.settings.reduceMotion) {
+                card.destroy();
+                this.cutInNode = null;
+                return;
+            }
+            tween(op).to(0.22, { opacity: 0 }).call(() => {
+                if (card.isValid) card.destroy();
+                if (this.cutInNode === card) this.cutInNode = null;
+            }).start();
+        });
     }
 
     private refreshCharge(): void {
@@ -1471,6 +1524,8 @@ export class BattleView extends UIBase {
         this.ticker = null;
         this.session = null;
         this.initData = null;
+        if (this.cutInNode?.isValid) this.cutInNode.destroy();
+        this.cutInNode = null;
         this.unitBoxes.clear();
         this.eventTypes.clear();
         this.markHinted = false;

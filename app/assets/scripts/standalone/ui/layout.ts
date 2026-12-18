@@ -22,6 +22,63 @@ export function revealedCells(cells: readonly GridCellView[]): GridCellView[] {
     return cells.filter(cell => cell.state !== 'unknown');
 }
 
+/** 出征物资折算摘要（与 session.startExpedition 同口径，供选图页总览与地图卡展示）。 */
+export function expeditionSupplySummary(
+    foodStock: number,
+    rationsPerFood = 1,
+    maxRations = 60,
+    carryCapacity = 60,
+): { foodCost: number; rations: number; steps: number; capacity: number; line: string } {
+    const stock = Math.max(0, Math.floor(foodStock));
+    const rate = Math.max(1, Math.floor(rationsPerFood));
+    const rations = Math.min(stock * rate, maxRations);
+    const foodCost = Math.ceil(rations / rate);
+    return {
+        foodCost,
+        rations,
+        steps: rations,
+        capacity: carryCapacity,
+        line: `库存食物 ${stock} → 出发带粮 ${rations}（约走 ${rations} 格） · 负重上限 ${carryCapacity}`,
+    };
+}
+
+/** 探索格手绘图标解析：拆开伏兵/奇遇/线索，并为八图机关提供触发前后两态地标。 */
+export function gridCellIconOf(cell: Pick<GridCellView, 'type' | 'taken' | 'cleared' | 'danger' | 'label'>): string | null {
+    if (cell.danger) return 'sgcity-grid-ambush';
+    if (cell.type === 'fireShip') {
+        return cell.taken ? 'sgcity-landmark-fireship-cleared' : 'sgcity-landmark-fireship-active';
+    }
+    const label = cell.label ?? '';
+    if (cell.type === 'quest' && label.includes('烽火')) {
+        return cell.taken ? 'sgcity-landmark-beacon-lit' : 'sgcity-landmark-beacon-off';
+    }
+    if (cell.type === 'quest' && label.includes('水渠')) {
+        return cell.taken ? 'sgcity-landmark-canal-on' : 'sgcity-landmark-canal-off';
+    }
+    if (cell.type === 'quest' && label.includes('粮营')) {
+        return cell.taken ? 'sgcity-landmark-camp-burned' : 'sgcity-landmark-camp-active';
+    }
+    if ((cell.type === 'quest' || cell.type === 'hidden') && label.includes('阵眼')) {
+        return cell.taken ? 'sgcity-landmark-rune-lit' : 'sgcity-landmark-rune-off';
+    }
+    if (cell.type === 'quest' && label.includes('药泉')) {
+        return cell.taken ? 'sgcity-landmark-spring-on' : 'sgcity-landmark-spring-off';
+    }
+    if (cell.type === 'quest' && label.includes('星台')) {
+        return cell.taken ? 'sgcity-landmark-star-lit' : 'sgcity-landmark-star-off';
+    }
+    if (cell.taken && ['chest', 'mine', 'herb', 'forage', 'hidden'].includes(cell.type)) return null;
+    if (cell.cleared && ['battle', 'elite', 'boss'].includes(cell.type)) return null;
+    const names: Record<string, string> = {
+        battle: 'sgcity-grid-battle', elite: 'sgcity-grid-elite', boss: 'sgcity-grid-boss',
+        event: 'sgcity-grid-event', chest: 'sgcity-grid-chest', mine: 'sgcity-grid-mine',
+        herb: 'sgcity-grid-herb', forage: 'sgcity-grid-forage', hidden: 'sgcity-grid-chest',
+        entry: 'sgcity-grid-entry', gate: 'sgcity-grid-entry', quest: 'sgcity-grid-clue',
+        wind: 'sgcity-grid-event',
+    };
+    return names[cell.type] ?? null;
+}
+
 /** 卡片按可用宽度分行，预留一字给句末标点，避免整段被 SHRINK 压小。 */
 export function cardLines(text: string, width = 636, size = 22): string[] {
     const lines: string[] = [];

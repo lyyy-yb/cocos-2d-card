@@ -35,7 +35,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/4/icon.jpg"
+      "iconLocal": "role/4/icon.jpg",
+      "battle": "role/H004/battle.png"
     },
     "5": {
       "icon": "role/5/icon.jpg",
@@ -205,7 +206,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/35/icon.jpg"
+      "iconLocal": "role/35/icon.jpg",
+      "battle": "role/H035/battle.png"
     },
     "36": {
       "icon": "role/36/icon.jpg",
@@ -325,7 +327,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/56/icon.jpg"
+      "iconLocal": "role/56/icon.jpg",
+      "battle": "role/H056/battle.png"
     },
     "57": {
       "icon": "role/57/icon.jpg",
@@ -2057,7 +2060,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/10093/icon.jpg"
+      "iconLocal": "role/10093/icon.jpg",
+      "battle": "role/h10093/battle.png"
     },
     "80001": {
       "icon": "role/80001/icon.png",
@@ -2529,7 +2533,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H004/icon.jpg"
+      "iconLocal": "role/H004/icon.jpg",
+      "battle": "role/H004/battle.png"
     },
     "H005": {
       "icon": "role/H005/icon.jpg",
@@ -2699,7 +2704,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H035/icon.jpg"
+      "iconLocal": "role/H035/icon.jpg",
+      "battle": "role/H035/battle.png"
     },
     "H036": {
       "icon": "role/H036/icon.jpg",
@@ -2819,7 +2825,8 @@
       "iconSource": "ai-webp",
       "placeholder": false,
       "source": "ai",
-      "iconLocal": "role/H056/icon.jpg"
+      "iconLocal": "role/H056/icon.jpg",
+      "battle": "role/H056/battle.png"
     },
     "H057": {
       "icon": "role/H057/icon.jpg",

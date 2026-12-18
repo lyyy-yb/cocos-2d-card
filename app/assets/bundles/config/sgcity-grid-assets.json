@@ -132,6 +132,134 @@
       "seed": 6013,
       "promptSha256": "5558e55d222c29084e8945e7768c81909e09c11bbbe7d933690264d0b9edf46d",
       "sourceSha256": "f48c14e58d386e0be973aeb58c7abd73e51760a670cd51c36925249776d85328"
+    },
+    "sgcity-grid-ambush": {
+      "file": "grid/sgcity-grid-ambush.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5915,
+      "seed": 6101,
+      "sourceSha256": "b34f412eae4239e858c0dcc68712482720d226e4ce3e8bcd5369655a98fe0767"
+    },
+    "sgcity-grid-clue": {
+      "file": "grid/sgcity-grid-clue.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5964,
+      "seed": 6102,
+      "sourceSha256": "c0e36a78f3becaf6cb49b0103962331b1d8bec7e20457214bc1d648cc8e37bf9"
+    },
+    "sgcity-landmark-beacon-off": {
+      "file": "grid/sgcity-landmark-beacon-off.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4946,
+      "seed": 6103,
+      "sourceSha256": "1fa4c148f891426123337d9973f7f7c924111cf76dd0fe328a41d1d28fbe0ce6"
+    },
+    "sgcity-landmark-beacon-lit": {
+      "file": "grid/sgcity-landmark-beacon-lit.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5557,
+      "seed": 6104,
+      "sourceSha256": "dfa16750b03302b10da58019c0ac4436bd066b6a4fbf2b3514cc89d840e8c0a2"
+    },
+    "sgcity-landmark-fireship-active": {
+      "file": "grid/sgcity-landmark-fireship-active.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 6122,
+      "seed": 6105,
+      "sourceSha256": "a6523cbf838359b2b5d91c7a80a86af9e1a608325c26165cdfe722e62eb33ef2"
+    },
+    "sgcity-landmark-fireship-cleared": {
+      "file": "grid/sgcity-landmark-fireship-cleared.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4468,
+      "seed": 6106,
+      "sourceSha256": "6793b817572ec2f79f532ad23f925dba3183474f382d3e04a1eb7dd494666010"
+    },
+    "sgcity-landmark-canal-off": {
+      "file": "grid/sgcity-landmark-canal-off.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7001,
+      "seed": 6201,
+      "sourceSha256": "b645c904490132c3afe6376d7d819f4dd9c052d682a868eae76483a73c5e2c00"
+    },
+    "sgcity-landmark-canal-on": {
+      "file": "grid/sgcity-landmark-canal-on.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7098,
+      "seed": 6202,
+      "sourceSha256": "8189f933d2790657a787dadcd7256bbbc4e0f2b60d099be11b37ac27318c75a5"
+    },
+    "sgcity-landmark-camp-active": {
+      "file": "grid/sgcity-landmark-camp-active.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4806,
+      "seed": 6203,
+      "sourceSha256": "8096bef1e9fcea9b97395020e0afad2513e9ffe30328764187bf82ab543c743d"
+    },
+    "sgcity-landmark-camp-burned": {
+      "file": "grid/sgcity-landmark-camp-burned.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 4798,
+      "seed": 6204,
+      "sourceSha256": "d001a32e71e24d6990c09ce53fe643743957f11b5ea8512e3ff30243dd1e3867"
+    },
+    "sgcity-landmark-rune-off": {
+      "file": "grid/sgcity-landmark-rune-off.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5245,
+      "seed": 6205,
+      "sourceSha256": "bc2234639bbc906ec742d518a6916eeb0d0337f78d1d5bc4324c50c63498b852"
+    },
+    "sgcity-landmark-rune-lit": {
+      "file": "grid/sgcity-landmark-rune-lit.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7272,
+      "seed": 6206,
+      "sourceSha256": "4ec636c118e7175198261bd28dc5e8d88301869fade300a714d8dbdd5b3505a6"
+    },
+    "sgcity-landmark-spring-off": {
+      "file": "grid/sgcity-landmark-spring-off.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 5938,
+      "seed": 6207,
+      "sourceSha256": "cd16d67188da4128d325b1214c05f0c65974e5dfe18333907a35f82ed3b16da7"
+    },
+    "sgcity-landmark-spring-on": {
+      "file": "grid/sgcity-landmark-spring-on.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 7935,
+      "seed": 6208,
+      "sourceSha256": "6636862a23d46e3e7a008d6d0e2a80b513a49aa336f96e00659e1312ffec147b"
+    },
+    "sgcity-landmark-star-off": {
+      "file": "grid/sgcity-landmark-star-off.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 6094,
+      "seed": 6209,
+      "sourceSha256": "61f6627d828631be22f45a0f1a15f51e1022714226c54765b645dad5f452ebb8"
+    },
+    "sgcity-landmark-star-lit": {
+      "file": "grid/sgcity-landmark-star-lit.png",
+      "width": 128,
+      "height": 128,
+      "bytes": 6925,
+      "seed": 6210,
+      "sourceSha256": "f5b1ba38359737203915cdb6088328485e2881d2294982ab7a14ce0532fe232d"
     }
   }
 }

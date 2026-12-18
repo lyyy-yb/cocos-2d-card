@@ -31,7 +31,7 @@ export class RecoverView extends SgPage {
     protected renderContent(): void {
         this.countdownUpdates = [];
         this.params.session.refreshInjuries();
-        const content = this.beginRender('医帐 · 伤兵恢复', 'bg-medical-tent');
+        const content = this.beginInkRender('医帐 · 伤兵恢复', 'bg-medical-tent');
         const { session, config } = this.params;
         const state = session.state;
         const heroes = Object.values(state.heroes);

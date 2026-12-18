@@ -25,7 +25,7 @@ export class SettingsView extends SgPage {
     private dangerArmed: 'restore' | 'restart' | null = null;
 
     protected renderContent(): void {
-        const content = this.beginRender('设置', 'bg-city-round4');
+        const content = this.beginInkRender('设置', 'bg-city-round4');
         const sections: Array<[Section, string]> = [
             ['general', '常规设置'], ['assist', '辅助与引导'], ['save', '存档与关于'],
         ];

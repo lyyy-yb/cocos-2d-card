@@ -18,6 +18,8 @@ import {
     BOTTOM_SHEET_BOTTOM_GAP,
     CAPSULE_FALLBACK_RATIO,
     capsuleSafeRightInset,
+    expeditionSupplySummary,
+    gridCellIconOf,
     CITY_CLAIM_ROW_HALF,
     CITY_CLAIM_ROW_OFFSET,
     cityLayout,
@@ -242,5 +244,64 @@ describe('探索山水底图', () => {
         }
         expect(textures.size).toBe(maps.length);
         expect(images.size).toBe(maps.length);
+    });
+});
+
+describe('探索格风险分拆与两态地标图标（M0-4）', () => {
+    it('伏兵/奇遇/线索使用独立图标，烽火与火船按已触发态切换两态地标', () => {
+        const ambush = gridCellIconOf({ type: 'event', taken: false, cleared: false, danger: true, label: '奇遇' });
+        const event = gridCellIconOf({ type: 'event', taken: false, cleared: false, danger: false, label: '奇遇' });
+        const clue = gridCellIconOf({ type: 'quest', taken: false, cleared: false, danger: false, label: '线索' });
+        const beaconOff = gridCellIconOf({ type: 'quest', taken: false, cleared: false, danger: false, label: '西烽火' });
+        const beaconLit = gridCellIconOf({ type: 'quest', taken: true, cleared: false, danger: false, label: '西烽火' });
+        const shipActive = gridCellIconOf({ type: 'fireShip', taken: false, cleared: false, danger: false, label: '火船' });
+        const shipCleared = gridCellIconOf({ type: 'fireShip', taken: true, cleared: false, danger: false, label: '火船' });
+
+        expect(ambush).toBe('sgcity-grid-ambush');
+        expect(event).toBe('sgcity-grid-event');
+        expect(clue).toBe('sgcity-grid-clue');
+        expect(beaconOff).toBe('sgcity-landmark-beacon-off');
+        expect(beaconLit).toBe('sgcity-landmark-beacon-lit');
+        expect(shipActive).toBe('sgcity-landmark-fireship-active');
+        expect(shipCleared).toBe('sgcity-landmark-fireship-cleared');
+        expect(new Set([ambush, event, clue, beaconOff, beaconLit, shipActive, shipCleared]).size).toBe(7);
+
+        const gridDir = join(__dirname, '../assets/bundles/config/grid');
+        for (const name of [ambush, clue, beaconOff, beaconLit, shipActive, shipCleared]) {
+            const png = join(gridDir, name + '.png');
+            const meta = JSON.parse(readFileSync(png + '.meta', 'utf8'));
+            expect(meta.subMetas['6c48a'].displayName).toBe(name);
+        }
+
+        const lateLandmarks: Array<[Parameters<typeof gridCellIconOf>[0], string]> = [
+            [{ type: 'quest', taken: false, cleared: false, danger: false, label: '北水渠' }, 'sgcity-landmark-canal-off'],
+            [{ type: 'quest', taken: true, cleared: false, danger: false, label: '北水渠' }, 'sgcity-landmark-canal-on'],
+            [{ type: 'quest', taken: false, cleared: false, danger: false, label: '西粮营' }, 'sgcity-landmark-camp-active'],
+            [{ type: 'quest', taken: true, cleared: false, danger: false, label: '西粮营' }, 'sgcity-landmark-camp-burned'],
+            [{ type: 'hidden', taken: false, cleared: false, danger: false, label: '中阵眼' }, 'sgcity-landmark-rune-off'],
+            [{ type: 'hidden', taken: true, cleared: false, danger: false, label: '中阵眼' }, 'sgcity-landmark-rune-lit'],
+            [{ type: 'quest', taken: false, cleared: false, danger: false, label: '西药泉' }, 'sgcity-landmark-spring-off'],
+            [{ type: 'quest', taken: true, cleared: false, danger: false, label: '西药泉' }, 'sgcity-landmark-spring-on'],
+            [{ type: 'quest', taken: false, cleared: false, danger: false, label: '第一星台' }, 'sgcity-landmark-star-off'],
+            [{ type: 'quest', taken: true, cleared: false, danger: false, label: '第一星台' }, 'sgcity-landmark-star-lit'],
+        ];
+        for (const [cell, expected] of lateLandmarks) {
+            expect(gridCellIconOf(cell)).toBe(expected);
+            const meta = JSON.parse(readFileSync(join(gridDir, expected + '.png.meta'), 'utf8'));
+            expect(meta.subMetas['6c48a'].displayName).toBe(expected);
+        }
+    });
+
+    it('出征物资折算摘要按库存食物与上限计算粮草步数（M1-3）', () => {
+        const full = expeditionSupplySummary(220, 1, 60, 60);
+        expect(full.rations).toBe(60);
+        expect(full.foodCost).toBe(60);
+        expect(full.line).toContain('约走 60 格');
+        expect(full.line).toContain('负重上限 60');
+
+        const low = expeditionSupplySummary(18, 1, 60, 60);
+        expect(low.rations).toBe(18);
+        expect(low.foodCost).toBe(18);
+        expect(low.line).toContain('约走 18 格');
     });
 });

@@ -8,7 +8,7 @@ import { offerRewardReturn } from './components';
 import { formationHealth } from '../domain/session';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { bottomSheetCenterY, revealedCells, wrapText } from './layout';
+import { bottomSheetCenterY, expeditionSupplySummary, gridCellIconOf, revealedCells, wrapText } from './layout';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
@@ -137,7 +137,7 @@ export class ExpeditionView extends SgPage {
         this.mapLayer?.removeFromParent();
         this.mapLayer?.destroy();
         this.mapLayer = null;
-        const content = this.beginRender('探索', '');
+        const content = this.beginInkRender('探索', '');
         const { session } = this.params;
         const state = session.state;
         if (this.pageBackground) {
@@ -184,7 +184,15 @@ export class ExpeditionView extends SgPage {
             this.params.nav.openTactics();
         }, Palette.panelLight, 24);
         this.skinNode(tactics, 'btn-normal');
-        let y = PAGE_TOP - 116;
+        const supply = expeditionSupplySummary(
+            state.resources.food,
+            this.params.config.balance.rationsPerFood ?? 1,
+            this.params.config.balance.maxRations ?? 60,
+            this.params.config.balance.carryCapacity ?? 60,
+        );
+        const supplyBar = roundRect(content, 690, 48, Radius.chip, ThemeColors.insetBg, 0, PAGE_TOP - 62, 'supply-summary');
+        label(supplyBar, supply.line, 19, supply.rations === 0 ? Palette.hpEnemy : Palette.text, 0, 0);
+        let y = PAGE_TOP - 178;
         for (const map of this.params.config.maps.slice().sort((a, b) => a.order - b.order)) {
             const mapState = state.maps[map.id];
             const card = make(`map:${map.id}`, content, 690, 150, 0, y);
@@ -195,7 +203,7 @@ export class ExpeditionView extends SgPage {
             const limit = mapState.unlocked && !mapState.firstCleared ? trainingLimit(map.id) : 0;
             labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
             labelLeft(card, mapState.unlocked
-                ? `推荐战力 ${map.recommendedPower} · 食物 ${map.foodCost}` + (map.weaponJade ? (mapState.firstCleared ? ' · 已获' : ' · 首通') + map.weaponJade.name : '')
+                ? `推荐战力 ${map.recommendedPower} · 带粮 ${supply.rations} 格` + (map.weaponJade ? (mapState.firstCleared ? ' · 已获' : ' · 首通') + map.weaponJade.name : '')
                 : lockText(map.unlock), 450, 21, Palette.dim, -320, 2);
             labelLeft(card, mapState.firstCleared
                 ? `已首通 · ${guards} 最高分 ${mapState.bestScore}`
@@ -343,7 +351,7 @@ export class ExpeditionView extends SgPage {
                     });
                     continue;
                 }
-                const icon = gridIconOf(cell.type, cell.taken, cell.cleared);
+                const icon = gridCellIconOf(cell);
                 if (icon) {
                     const art = make('icon', node, 50, 50, 0, 8);
                     this.skinGridIcon(art, icon);
@@ -371,7 +379,7 @@ export class ExpeditionView extends SgPage {
         }
 
         roundRect(content, w - 24, 124, Radius.card, ThemeColors.hudSurface, 0, barY, 'top-hud-shade');
-        const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
+        const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : `（约${view.rations}格）`}`;
         const obj = view.objective;
         const hudBox = make('hud-left', content, 344, 100, -172, barY + 2);
         if (obj) {
@@ -1125,25 +1133,16 @@ function cellColor(cell: GridCellView, dark: boolean): Color {
     return dark ? new Color(22, 48, 57, 219) : new Color(242, 249, 238, 221);
 }
 
-/** 特殊格才返回手绘图标名；普通空地与已清/已取格返回 null，减少已扫过区域的视觉干扰。 */
-function gridIconOf(type: string, taken: boolean, cleared: boolean): string | null {
-    if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(type) >= 0) return null;
-    if (cleared && ['battle', 'elite', 'boss'].indexOf(type) >= 0) return null;
-    const names: Record<string, string> = {
-        battle: 'sgcity-grid-battle', elite: 'sgcity-grid-elite', boss: 'sgcity-grid-boss',
-        event: 'sgcity-grid-event', chest: 'sgcity-grid-chest', mine: 'sgcity-grid-mine',
-        herb: 'sgcity-grid-herb', forage: 'sgcity-grid-forage', hidden: 'sgcity-grid-chest',
-        entry: 'sgcity-grid-entry', gate: 'sgcity-grid-entry', quest: 'sgcity-grid-event',
-        wind: 'sgcity-grid-event', fireShip: 'sgcity-grid-battle',
-    };
-    return names[type] ?? null;
-}
-
 /** 重要节点显示短地标，已领取的普通格留白。 */
 function landmarkName(cell: GridCellView): string {
     if (cell.danger) return '伏兵';
     if (cell.type === 'fireShip' && cell.taken) return '已熄灭';
     if (cell.type === 'quest' && cell.label?.includes('烽火')) return cell.taken ? '已点亮' : cell.label.slice(0, 3);
+    if (cell.type === 'quest' && cell.label?.includes('水渠')) return cell.taken ? '已通水' : cell.label.slice(0, 3);
+    if (cell.type === 'quest' && cell.label?.includes('粮营')) return cell.taken ? '已焚毁' : cell.label.slice(0, 3);
+    if ((cell.type === 'quest' || cell.type === 'hidden') && cell.label?.includes('阵眼')) return cell.taken ? '已激活' : cell.label.slice(0, 3);
+    if (cell.type === 'quest' && cell.label?.includes('药泉')) return cell.taken ? '已净化' : cell.label.slice(0, 3);
+    if (cell.type === 'quest' && cell.label?.includes('星台')) return cell.taken ? '已点亮' : cell.label.slice(0, 4);
     if (cell.type === 'wind') return cell.label?.includes('东') ? '东风台' : '西风台';
     if (cell.label && (cell.label.indexOf('已取') >= 0 || cell.label.indexOf('已清') >= 0)) return '';
     const names: Record<string, string> = {

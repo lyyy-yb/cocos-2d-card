@@ -120,7 +120,7 @@ export class TowerView extends SgPage {
     private showGuide(): void {
         this.hideGuide();
         const layout = this.pageLayout;
-        const screenH = layout?.height ?? 1334;
+        const screenH = Math.max(layout?.height ?? 1334, 2400);
         const view = this.params.session.getTowerView();
         const sentences = view.playGuideText.split('。').map((s) => s.trim()).filter((s) => s.length > 0);
         const setSentence = sentences.find((s) => s.includes('：')) ?? '';

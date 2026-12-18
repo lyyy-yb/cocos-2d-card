@@ -252,9 +252,17 @@ export class HeroDetailView extends SgPage {
             () => showQuickEquip(this.root, session, () => this.render(), detail.uid), 'primary', 24);
         inkButton(identity, '属性与技能', 312, 62, 161, -height / 2 - 34,
             () => { this.tab = '属性'; this.scrollToTop(); this.render(); });
+        let textTop = top - height - 155;
+        if (detail.professionRank === 0) {
+            // M1-4：未转职武将在默认首屏直接露出「转职试演」轻量入口，避免深埋在属性页滚屏之下。
+            const trialBar = panel(content, 690, 68, 0, textTop - 34, 'hero-trial-entry');
+            labelLeft(trialBar, '30 级双分支转职 · 可免费试演两路技能', 450, 21, Palette.text, -318, 0);
+            inkButton(trialBar, '转职试演', 168, 48, 232, 0,
+                () => this.params.nav.openProfession({ heroUid: this.heroUid }), 'normal', 21);
+            textTop -= 84;
+        }
         const text = heroBiographies[hero.id] ?? '此将事迹尚待寻访。';
         const lines = cardLines(text, 622, 24);
-        const textTop = top - height - 155;
         const boxH = 102 + lines.length * 38;
         const book = panel(content, 690, boxH, 0, textTop - boxH / 2, 'biography');
         roundRect(book, 6, 24, 3, Palette.gold, -305, boxH / 2 - 42, 'bio-pill');

@@ -256,7 +256,7 @@ export abstract class SgPage extends UIBase {
      *
      * @param background 素材名。缺省铺暗色野地底；整层功能页用暗色，不抢内容。
      */
-    protected beginRender(title: string, background = 'bg-field', fixedTop = 0): Node {
+    protected beginRender(title: string, background = '', fixedTop = 0): Node {
         if (!this.chromeBuilt) {
             this.page = buildFullPage(this, title, () => this.params.nav.back(), fixedTop);
             this.content = this.page.content;
@@ -288,7 +288,7 @@ export abstract class SgPage extends UIBase {
             this.chromeBuilt = true;
             this.inkThemed = true;
             this.paintInkChrome();
-            void this.mountInkBackground(backgroundName);
+            if (backgroundName) void this.mountInkBackground(backgroundName);
         } else if (this.content) {
             clear(this.content);
         }

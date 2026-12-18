@@ -11,6 +11,7 @@ export { heroPower };
 import type { AptitudeTier, DomainConfig, GameSession, HeroState } from '../domain';
 import type { GameState } from '../domain/types';
 import { uiManager } from '../../ui/framework/UIManager';
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { pageSize } from './kit';
 
 /**
@@ -533,7 +534,13 @@ export function resourceBar(
     entries.forEach(([key, name], index) => {
         const cx = -w / 2 + cellW / 2 + index * (cellW + gap);
         const tile = roundRect(bar, cellW, 62, Radius.button, Palette.panel, cx, 0, `res-cell:${key}`);
-        iconGlyph(tile, RESOURCE_ICONS[key] ?? 'silver', -22, 13, 18, Palette.gold);
+        const glyph = iconGlyph(tile, RESOURCE_ICONS[key] ?? 'silver', -22, 13, 18, Palette.gold);
+        const iconSlot = make(`res-icon:${key}`, tile, 24, 24, -22, 13);
+        void assetRepo.uiFrame(`res-${key}`).then((frame) => {
+            if (!iconSlot.isValid || !frame) return;
+            attachSprite(iconSlot, frame, 24, 24, `res-sp:${key}`, 0, 0);
+            if (glyph.isValid) glyph.active = false;
+        });
         labelLeft(tile, name, 54, 17, Palette.dim, -8, 13);
         label(tile, String(resources[key]), 22, Palette.gold, 0, -13);
     });

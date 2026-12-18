@@ -11,7 +11,7 @@ export class WarehouseView extends SgPage {
     private tab: Tab = 'resource';
 
     protected renderContent(): void {
-        const content = this.beginRender('仓库', 'bg-warehouse-interior');
+        const content = this.beginInkRender('仓库', 'bg-warehouse-interior');
         const tabs: Array<[Tab, string]> = [['resource', '资源'], ['equipment', '装备'], ['blueprint', '蓝图'], ['items', '道具']];
         // 四个页签居中排：原来从 -330 起排，第一个页签左缘到 -408，超出 750 设计宽 33 像素（左侧被切）。
         let x = -249;

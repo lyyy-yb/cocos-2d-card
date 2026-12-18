@@ -199,7 +199,7 @@ export class ManorView extends SgPage {
     protected renderContent(): void {
         this.banner?.dispose();
         this.banner = undefined;
-        const content = this.beginRender('城务', 'bg-manor-interior', 76);
+        const content = this.beginInkRender('城务', 'bg-manor-interior', 76);
         // 页签独立于滚动视窗，离开产线或试算表底部时仍能切页。
         this.tabs?.removeFromParent();
         this.tabs?.destroy();

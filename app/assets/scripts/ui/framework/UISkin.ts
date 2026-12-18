@@ -11,9 +11,7 @@ import { findByName } from './PrefabSupport';
 
 const atlas = new Map<string, SpriteFrame>();
 const BORDER: Record<string, [number, number, number, number]> = {
-    'panel-main': [30, 30, 30, 30], 'panel-dialog': [30, 30, 30, 30],
-    'btn-primary': [12, 12, 12, 12], 'btn-normal': [12, 12, 12, 12], 'btn-disabled': [12, 12, 12, 12],
-    'hud-bar': [20, 20, 20, 20], 'tabbar': [20, 20, 20, 20], 'title-bar': [12, 12, 12, 12],
+    'hud-bar': [20, 20, 20, 20], 'tabbar': [20, 20, 20, 20],
     'card-r0': [20, 20, 20, 20], 'card-r4': [20, 20, 20, 20], 'card-r5': [20, 20, 20, 20], 'card-r6': [20, 20, 20, 20],
 };
 
@@ -25,7 +23,6 @@ export async function preloadSkin(): Promise<void> {
         assetManager.loadBundle('ui', (e, bb) => (e || !bb ? rej(e) : res(bb)));
     });
     const names = [...Object.keys(BORDER), 'badge-slot', 'red-dot', 'texture-plain',
-        'bg-city', 'bg-field', 'bg-citygate',
         'tabicon-hero', 'tabicon-formation', 'tabicon-bag', 'tabicon-stage', 'tabicon-shop'];
     await Promise.all(names.map((n) => new Promise<void>((resolve) => {
         // 直接取 texture 子资源（与 AssetRepo 同款）：原生平台 ImageAsset.data 路线会崩

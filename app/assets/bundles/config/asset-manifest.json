@@ -5,7 +5,7 @@
     "4": {
       "icon": "role/4/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H004/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/4/icon.jpg"
@@ -141,7 +141,7 @@
     "35": {
       "icon": "role/35/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H035/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/35/icon.jpg"
@@ -237,7 +237,7 @@
     "56": {
       "icon": "role/56/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H056/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/56/icon.jpg"
@@ -1233,7 +1233,7 @@
     "10093": {
       "icon": "role/10093/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/h10093/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/10093/icon.jpg"
@@ -1395,7 +1395,7 @@
     "H004": {
       "icon": "role/H004/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H004/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/H004/icon.jpg"
@@ -1531,7 +1531,7 @@
     "H035": {
       "icon": "role/H035/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H035/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/H035/icon.jpg"
@@ -1627,7 +1627,7 @@
     "H056": {
       "icon": "role/H056/icon.jpg",
       "card": null,
-      "battle": null,
+      "battle": "role/H056/battle.png",
       "placeholder": false,
       "source": "ai",
       "iconLocal": "role/H056/icon.jpg"

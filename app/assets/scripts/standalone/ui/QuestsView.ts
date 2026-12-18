@@ -13,7 +13,7 @@ export class QuestsView extends SgPage {
     private notice = '';
 
     protected renderContent(): void {
-        const content = this.beginRender('任务与图鉴', 'bg-quests-desk');
+        const content = this.beginInkRender('任务与图鉴', 'bg-quests-desk');
         const quest = button(content, '任务', 200, 50, -110, PAGE_TOP + 10, () => {
             this.group = 'quest'; this.render();
         }, this.group === 'quest' ? Palette.accent : Palette.panelLight, 22);

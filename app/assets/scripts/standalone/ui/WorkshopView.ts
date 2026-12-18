@@ -61,7 +61,7 @@ export class WorkshopView extends SgPage {
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('工坊', 'bg-workshop-interior');
+        const content = this.beginInkRender('工坊', 'bg-workshop-interior');
         // 顶部常驻持有资源摘要：4 块无边线独立色块。
         const res = this.params.session.state.resources;
         const resEntries: Array<[string, number]> = [
