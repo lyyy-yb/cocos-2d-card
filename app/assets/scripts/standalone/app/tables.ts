@@ -1,3 +1,4 @@
+import { unpackTowerTable } from '../data/towerBundle';
 import { JsonAsset, assetManager, resources } from 'cc';
 import { loadSgcityConfig, validateTermTable } from '../data';
 import type { SgcityTables, TermTable } from '../data';
@@ -91,7 +92,7 @@ export async function loadSgcityConfigFromBundle(): Promise<DomainConfig> {
         const value = name === 'towerFloor' || name === 'equipment' || name === 'skill' || name === 'hero'
             ? await loadTableFromConfigBundle(name)
             : await loadTable(name);
-        return [name, value] as const;
+        return [name, name === 'towerFloor' ? unpackTowerTable(value) : value] as const;
     }));
     const tables = Object.fromEntries(entries) as unknown as SgcityTables;
     return loadSgcityConfig(tables);

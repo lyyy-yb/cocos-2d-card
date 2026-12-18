@@ -37,6 +37,7 @@ app/node_modules/
 # 客户端配置是 shared-config 的构建产物（app/tools/sync-config.cjs）
 app/assets/resources/config/
 # 大表由 sync-config 从 shared-config/sgcity 生成。
+app/assets/bundles/config/sgcity/towerFloor.json
 app/assets/bundles/config/sgcity/equipment.json
 app/assets/bundles/config/sgcity/equipment.json.meta
 app/assets/bundles/config/sgcity/skill.json

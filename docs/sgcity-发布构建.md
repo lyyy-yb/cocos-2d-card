@@ -1,5 +1,11 @@
 # 微信小游戏构建与预览
 
+## 试炼塔配置分包（2026-12-18）
+
+`shared-config/sgcity/towerFloor.json` 是唯一编辑源。首次检出后打开 Creator 前，在 app 运行 `npm run sync-config`。命令行构建会自动执行。保留分包的 .meta 和 UUID，派生 JSON 随构建生成。不要手改或提交派生 JSON。
+
+构建时按字段顺序存一份键名表，每个对象仅保存键名表索引和对应值，数组单独标记。客户端在原有校验器接收数据前展开。未压缩的旧数组仍能读取。构建、测试保持 1500 层顺序、敌军、奖励、地形、随机种子和原始值完全一致，沿用原存档。
+
 在单机仓库根目录进入 `app/`。使用 Cocos Creator 3.8.8。首次安装依赖运行 `npm ci`。若 Creator 不在默认位置，用 `COCOS_CREATOR` 指向安装目录。微信 AppID 默认值见[构建脚本](../app/tools/creator-build.cjs)，换号用 `SG_WX_APPID`。
 
 ## 1. 从源码到微信包
