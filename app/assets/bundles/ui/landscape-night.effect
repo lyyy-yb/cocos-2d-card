@@ -1,0 +1,47 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: landscape-vs:vert
+      frag: moonlight-fs:frag
+      rasterizerState: { cullMode: none }
+      depthStencilState: { depthTest: false, depthWrite: false }
+}%
+
+CCProgram landscape-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  out vec2 uv;
+  vec4 vert () {
+    uv = a_texCoord;
+    vec4 p = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      p = cc_matWorld * p;
+    #endif
+    return cc_matViewProj * p;
+  }
+}%
+
+CCProgram moonlight-fs %{
+  precision highp float;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  in vec2 uv;
+
+  vec4 frag () {
+    vec3 wash = texture(cc_spriteTexture, uv).rgb;
+    float value = dot(wash, vec3(0.25, 0.65, 0.10));
+    // 保留近山的墨线和远处的月白雾带。朱色屋檐、桃枝与船帆留下暖色。
+    vec3 night = mix(vec3(0.018, 0.058, 0.093), vec3(0.085, 0.216, 0.260), smoothstep(0.16, 0.80, value));
+    night += vec3(0.245, 0.268, 0.283) * smoothstep(0.69, 1.04, value);
+    night += (wash - vec3(value)) * 0.27;
+    night += vec3(0.26, 0.086, 0.012) * smoothstep(0.04, 0.35, wash.r - wash.g);
+    // 天幕和下沿压深，留出中央水面映光。
+    night *= 1.0 - 0.48 * smoothstep(0.18, 0.52, abs(uv.y - 0.48));
+    return vec4(night, 1.0);
+  }
+}%
