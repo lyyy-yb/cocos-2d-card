@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T05:36:56.609Z",
+  "generatedAt": "2026-12-18T01:09:44.316Z",
   "seed": 777,
   "environment": "真实配置表 + 真实领域会话 + 真实战斗引擎；同阵容、同种子，只改战前选择",
   "tiger": {
@@ -95,12 +95,12 @@
         }
       ],
       "outcome": "win",
-      "ticks": 1596,
-      "checksum": 1689529137,
+      "ticks": 1538,
+      "checksum": 3938207375,
       "eventCounts": {
         "start": 1,
-        "attack": 318,
-        "damage": 323,
+        "attack": 312,
+        "damage": 317,
         "energy": 94,
         "skill": 10,
         "state": 4,
@@ -178,19 +178,19 @@
           ]
         }
       ],
-      "outcome": "lose",
-      "ticks": 3299,
-      "checksum": 2346451157,
+      "outcome": "win",
+      "ticks": 3893,
+      "checksum": 2583649991,
       "eventCounts": {
         "start": 1,
-        "attack": 579,
-        "damage": 613,
+        "attack": 620,
+        "damage": 663,
         "energy": 115,
         "skill": 16,
-        "state": 31,
+        "state": 32,
         "downed": 9,
         "phase": 2,
-        "chargeStart": 5,
+        "chargeStart": 4,
         "chargeRelease": 4,
         "end": 1
       }
@@ -246,13 +246,13 @@
         }
       ],
       "outcome": "win",
-      "ticks": 1072,
-      "checksum": 1456496952,
+      "ticks": 1041,
+      "checksum": 2513216874,
       "eventCounts": {
         "start": 1,
-        "attack": 306,
-        "damage": 312,
-        "energy": 94,
+        "attack": 303,
+        "damage": 309,
+        "energy": 95,
         "downed": 3,
         "phase": 2,
         "chargeStart": 1,
@@ -315,12 +315,12 @@
         }
       ],
       "outcome": "win",
-      "ticks": 487,
-      "checksum": 1972704340,
+      "ticks": 471,
+      "checksum": 1489583918,
       "eventCounts": {
         "start": 1,
-        "attack": 205,
-        "damage": 259,
+        "attack": 198,
+        "damage": 252,
         "energy": 93,
         "chargeStart": 2,
         "chargeRelease": 2,
@@ -395,12 +395,12 @@
         }
       ],
       "outcome": "win",
-      "ticks": 487,
-      "checksum": 1191655991,
+      "ticks": 471,
+      "checksum": 2376805876,
       "eventCounts": {
         "start": 1,
-        "attack": 205,
-        "damage": 259,
+        "attack": 198,
+        "damage": 252,
         "energy": 93,
         "chargeStart": 2,
         "chargeRelease": 2,
@@ -469,12 +469,12 @@
         }
       ],
       "outcome": "win",
-      "ticks": 849,
-      "checksum": 3350448853,
+      "ticks": 838,
+      "checksum": 3771919357,
       "eventCounts": {
         "start": 1,
-        "attack": 237,
-        "damage": 255,
+        "attack": 236,
+        "damage": 254,
         "energy": 83,
         "chargeStart": 3,
         "chargeRelease": 3,
@@ -552,18 +552,18 @@
         }
       ],
       "outcome": "win",
-      "ticks": 838,
-      "checksum": 1689232170,
+      "ticks": 817,
+      "checksum": 650627945,
       "eventCounts": {
         "start": 1,
-        "attack": 238,
-        "damage": 256,
+        "attack": 234,
+        "damage": 252,
         "energy": 83,
         "chargeStart": 3,
         "chargeRelease": 3,
         "state": 24,
         "phase": 2,
-        "downed": 2,
+        "downed": 1,
         "end": 1
       },
       "bossAtk": [

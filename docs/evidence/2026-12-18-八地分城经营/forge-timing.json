@@ -1,0 +1,53 @@
+[
+  {
+    "mode": "balanced",
+    "supply": {
+      "name": "团盾",
+      "current": 135,
+      "proposed": 135
+    },
+    "actualFirstForgeMinutes": 135,
+    "afterForging": {
+      "silver": 1212,
+      "food": 161,
+      "wood": 271,
+      "iron": 0,
+      "blueprint": 1,
+      "herb": 7
+    }
+  },
+  {
+    "mode": "military",
+    "supply": {
+      "name": "团盾",
+      "current": 135,
+      "proposed": 120
+    },
+    "actualFirstForgeMinutes": 120,
+    "afterForging": {
+      "silver": 1198,
+      "food": 152,
+      "wood": 268,
+      "iron": 0,
+      "blueprint": 1,
+      "herb": 7
+    }
+  },
+  {
+    "mode": "civil",
+    "supply": {
+      "name": "团盾",
+      "current": 135,
+      "proposed": 155
+    },
+    "actualFirstForgeMinutes": 155,
+    "afterForging": {
+      "silver": 1231,
+      "food": 173,
+      "wood": 276,
+      "iron": 0,
+      "blueprint": 1,
+      "herb": 8
+    }
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "policy": "enhance",
+  "battleMode": "auto",
+  "towerBattles": 105,
+  "towerCleared": 105,
+  "map-01": {
+    "worn": 7
+  },
+  "trial": {
+    "step": 9,
+    "map": "map-01",
+    "uid": "hero:H004",
+    "level": 5,
+    "enemy": "张角",
+    "paths": [
+      {
+        "branch": "固守",
+        "skill": "铁壁援护",
+        "description": "为全队提供护盾，自身嘲讽并援护最虚弱队友。",
+        "skillId": "skill-prof-ironwall-1",
+        "castSeconds": 0,
+        "outcome": "win",
+        "hp": 93,
+        "damage": 440,
+        "healing": 19,
+        "absorbed": 176,
+        "interrupts": 1,
+        "first": ""
+      },
+      {
+        "branch": "反击",
+        "skill": "反击挑衅",
+        "description": "嘲讽敌人并进入反击姿态，仍保留基础承伤职责。",
+        "skillId": "skill-prof-warrior-1",
+        "castSeconds": 0,
+        "outcome": "win",
+        "hp": 89.9,
+        "damage": 530,
+        "healing": 0,
+        "absorbed": 0,
+        "interrupts": 1,
+        "first": ""
+      }
+    ]
+  },
+  "enhanced": {
+    "step": 9,
+    "map": "map-02",
+    "worn": 7
+  },
+  "hired": {
+    "step": 11,
+    "map": "map-02",
+    "worn": 9,
+    "price": {
+      "silver": 240,
+      "essence": 10
+    }
+  },
+  "jades": [
+    {
+      "step": 17,
+      "mapId": "map-01",
+      "uid": "hero:h10001",
+      "name": "桃园玉"
+    },
+    {
+      "step": 32,
+      "mapId": "map-02",
+      "uid": "hero:H004",
+      "name": "破关玉"
+    },
+    {
+      "step": 54,
+      "mapId": "map-03",
+      "uid": "hero:H001",
+      "name": "东风玉"
+    }
+  ],
+  "ready": {
+    "map": "map-02",
+    "cell": "8,0",
+    "fight": 2,
+    "level": 10,
+    "leader": 13,
+    "worn": 42,
+    "hp": [
+      926,
+      877
+    ]
+  },
+  "map-02": {
+    "worn": 42,
+    "level": 11
+  },
+  "map-03": {
+    "worn": 42,
+    "level": 13
+  },
+  "map-04": {
+    "worn": 42,
+    "level": 16
+  },
+  "map-05": {
+    "worn": 42,
+    "level": 18
+  },
+  "map-06": {
+    "worn": 42,
+    "level": 20
+  },
+  "map-07": {
+    "worn": 42,
+    "level": 22
+  },
+  "map-08": {
+    "worn": 42,
+    "level": 24
+  },
+  "firstJob": {
+    "step": 156,
+    "uid": "hero:H004",
+    "branch": "branch-ironwall"
+  },
+  "clears": {
+    "map-01": 8,
+    "map-02": 31,
+    "map-03": 53,
+    "map-04": 77,
+    "map-05": 103,
+    "map-06": 124,
+    "map-07": 148,
+    "map-08": 169
+  },
+  "final": [
+    "H001:Lv32+2",
+    "H008:Lv32+1",
+    "h10001:Lv32+1",
+    "H014:Lv32+1",
+    "H140:Lv32+1",
+    "H004:Lv32+2"
+  ],
+  "battles": 23,
+  "losses": 0,
+  "forged": 42
+}

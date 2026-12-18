@@ -1,0 +1,86 @@
+{
+  "policy": "enhance",
+  "map-01": {
+    "worn": 7
+  },
+  "enhanced": {
+    "step": 9,
+    "map": "map-02",
+    "worn": 7
+  },
+  "hired": {
+    "step": 11,
+    "map": "map-02",
+    "worn": 9,
+    "price": {
+      "silver": 240,
+      "essence": 10
+    }
+  },
+  "map-02": {
+    "worn": 36,
+    "level": 9
+  },
+  "ready": {
+    "map": "map-03",
+    "cell": "1,8",
+    "fight": 3,
+    "level": 11,
+    "leader": 14,
+    "worn": 42,
+    "hp": [
+      919,
+      918
+    ]
+  },
+  "map-03": {
+    "worn": 42,
+    "level": 12
+  },
+  "map-04": {
+    "worn": 42,
+    "level": 14
+  },
+  "map-05": {
+    "worn": 42,
+    "level": 16
+  },
+  "map-06": {
+    "worn": 42,
+    "level": 18
+  },
+  "map-07": {
+    "worn": 42,
+    "level": 23
+  },
+  "map-08": {
+    "worn": 42,
+    "level": 24
+  },
+  "firstJob": {
+    "step": 138,
+    "uid": "hero:h10001",
+    "branch": "branch-spear"
+  },
+  "clears": {
+    "map-01": 8,
+    "map-02": 26,
+    "map-03": 43,
+    "map-04": 62,
+    "map-05": 83,
+    "map-06": 99,
+    "map-07": 137,
+    "map-08": 154
+  },
+  "final": [
+    "H001:Lv32+1",
+    "H008:Lv32+2",
+    "h10001:Lv32+2",
+    "H014:Lv32+1",
+    "H140:Lv31+1",
+    "H004:Lv32+1"
+  ],
+  "battles": 29,
+  "losses": 2,
+  "forged": 42
+}

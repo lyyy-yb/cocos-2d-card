@@ -1,44 +1,24 @@
 {
-  "scenario": "默认五将 Lv1 教学战（F04 口径）；走整条网格会练到 Lv3+ 而不打断也能赢，故直接落到 Boss",
+  "scenario": "周仓单人战败、治疗、恢复五将全自动再战",
   "missedInterrupt": {
     "outcome": "lose",
     "interruptTicks": [],
-    "chargeReleases": 3,
+    "chargeReleases": 1,
     "woundedAfterDefeat": [
       {
         "uid": "hero:H001",
-        "injured": 1
-      },
-      {
-        "uid": "hero:H008",
-        "injured": 1
-      },
-      {
-        "uid": "hero:h10001",
-        "injured": 1
-      },
-      {
-        "uid": "hero:H014",
-        "injured": 1
-      },
-      {
-        "uid": "hero:H140",
         "injured": 1
       }
     ]
   },
   "healed": [
-    "hero:H001",
-    "hero:H008",
-    "hero:h10001",
-    "hero:H014",
-    "hero:H140"
+    "hero:H001"
   ],
   "retry": {
     "outcome": "win",
     "interruptTicks": [
-      112,
-      532,
+      84,
+      504,
       952
     ],
     "chargeReleases": 0

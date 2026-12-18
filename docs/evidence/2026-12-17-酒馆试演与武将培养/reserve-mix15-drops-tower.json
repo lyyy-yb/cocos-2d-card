@@ -1,0 +1,3606 @@
+{
+  "start": [
+    {
+      "id": "h10001",
+      "level": 33,
+      "promotion": 2,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-se",
+        "eq-01-mt",
+        "eq-01-spear"
+      ],
+      "enhance": 29
+    },
+    {
+      "id": "H008",
+      "level": 33,
+      "promotion": 2,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-spear"
+      ],
+      "enhance": 19
+    },
+    {
+      "id": "H001",
+      "level": 33,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-ar",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-shield",
+        "eq-01-mt",
+        "eq-01-se"
+      ],
+      "enhance": 17
+    },
+    {
+      "id": "h10093",
+      "level": 23,
+      "promotion": 1,
+      "rank": 0,
+      "gear": [
+        "eq-01-cloth",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-bow",
+        "m8-renxin-boots",
+        "m8-renxin-helmet",
+        "m8-renxin-leggings"
+      ],
+      "enhance": 0
+    },
+    {
+      "id": "H035",
+      "level": 23,
+      "promotion": 1,
+      "rank": 0,
+      "gear": [
+        "eq-01-fan",
+        "m8-renxin-armor",
+        "m8-youlie-boots",
+        "m8-youlie-helmet",
+        "m8-youlie-leggings",
+        "eq-02-se",
+        "eq-01-mt"
+      ],
+      "enhance": 0
+    },
+    {
+      "id": "H014",
+      "level": 33,
+      "promotion": 1,
+      "rank": 1,
+      "gear": [
+        "eq-01-cloth",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-bow",
+        "m8-renxin-boots",
+        "m8-renxin-helmet",
+        "m8-renxin-leggings"
+      ],
+      "enhance": 12
+    }
+  ],
+  "herb": 0,
+  "battles": 1392,
+  "cleared": 1500,
+  "results": [
+    {
+      "floor": 150,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 36,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 36,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 36,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 28,
+          "promotion": 2,
+          "rank": 0,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 28,
+          "promotion": 2,
+          "rank": 0,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 36,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "洛阳守军",
+        "洛阳弓手",
+        "洛阳守军",
+        "洛阳弓手",
+        "洛阳弓手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 876,
+        "ticks": 373,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 700,
+        "ticks": 409,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 104,
+      "herb": 33
+    },
+    {
+      "floor": 200,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 42,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "set-fentian-helm",
+            "eq-01-lg",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 42,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 42,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 34,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 34,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 42,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "华雄",
+        "周瑜",
+        "西凉刀兵",
+        "西凉骑卒",
+        "西凉刀兵",
+        "西凉骑卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 882,
+        "ticks": 463,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 659,
+        "ticks": 485,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 110,
+      "herb": 33
+    },
+    {
+      "floor": 250,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "set-fentian-armor",
+            "eq-01-bt",
+            "set-fentian-helm",
+            "eq-01-lg",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 41,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "周瑜",
+        "西凉铁骑",
+        "洛阳弓手",
+        "洛阳弓手",
+        "洛阳守军"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 935,
+        "ticks": 501,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 664,
+        "ticks": 551,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 132,
+      "herb": 33
+    },
+    {
+      "floor": 300,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 55,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "set-fentian-armor",
+            "eq-01-bt",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 55,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 55,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 48,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 55,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "董卓",
+        "火油舟师",
+        "江东水卒",
+        "赤壁弩手",
+        "赤壁弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 980,
+        "ticks": 441,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 585,
+        "ticks": 493,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 154,
+      "herb": 33
+    },
+    {
+      "floor": 350,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 56,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 56,
+          "promotion": 2,
+          "rank": 1,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 62,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "铁甲先锋",
+        "西凉铁骑",
+        "洛阳弓手",
+        "洛阳守军",
+        "洛阳弓手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 990,
+        "ticks": 204,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 870,
+        "ticks": 218,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 80,
+      "herb": 33
+    },
+    {
+      "floor": 400,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 63,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 63,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 69,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "董卓",
+        "袁军步卒",
+        "袁军弩手",
+        "袁军弩手",
+        "袁军步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 914,
+        "ticks": 323,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 719,
+        "ticks": 358,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 54,
+      "herb": 33
+    },
+    {
+      "floor": 450,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 71,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 71,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 76,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "粮道护卫",
+        "西凉铁骑",
+        "江东水卒",
+        "赤壁弩手",
+        "赤壁弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 190,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 949,
+        "ticks": 204,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 76,
+      "herb": 33
+    },
+    {
+      "floor": 500,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 78,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 78,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 83,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "周瑜",
+        "袁绍",
+        "江东水卒",
+        "赤壁弩手",
+        "江东水卒",
+        "赤壁弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 985,
+        "ticks": 291,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 796,
+        "ticks": 343,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 98,
+      "herb": 33
+    },
+    {
+      "floor": 550,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 86,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 86,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "西凉铁骑",
+        "幻术师",
+        "八阵步卒",
+        "八阵步卒",
+        "荆州守军"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 211,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 828,
+        "ticks": 269,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 60,
+      "herb": 33
+    },
+    {
+      "floor": 600,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "董卓",
+        "诸葛亮",
+        "洛阳守军",
+        "洛阳守军",
+        "洛阳弓手",
+        "洛阳弓手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 972,
+        "ticks": 295,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 763,
+        "ticks": 354,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 22,
+      "herb": 33
+    },
+    {
+      "floor": 650,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "诸葛亮",
+        "粮道护卫",
+        "袁军弩手",
+        "袁军步卒",
+        "袁军弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 337,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 761,
+        "ticks": 402,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 44,
+      "herb": 33
+    },
+    {
+      "floor": 700,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "set-shenji-helm",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "周瑜",
+        "荆州守军",
+        "八阵步卒",
+        "八阵步卒",
+        "荆州守军"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 913,
+        "ticks": 346,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 694,
+        "ticks": 374,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 6,
+      "herb": 33
+    },
+    {
+      "floor": 750,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "set-shenji-helm",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "幻术师",
+        "诸葛亮",
+        "袁军步卒",
+        "袁军弩手",
+        "袁军弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 291,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 842,
+        "ticks": 353,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 28,
+      "herb": 33
+    },
+    {
+      "floor": 800,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "袁绍",
+        "周瑜",
+        "八阵步卒",
+        "荆州守军",
+        "八阵步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 972,
+        "ticks": 367,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 664,
+        "ticks": 392,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 50,
+      "herb": 33
+    },
+    {
+      "floor": 850,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "蛮王护卫",
+        "粮道护卫",
+        "袁军弩手",
+        "袁军弩手",
+        "袁军步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 204,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 875,
+        "ticks": 246,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 12,
+      "herb": 33
+    },
+    {
+      "floor": 900,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "祝融",
+        "袁军步卒",
+        "袁军步卒",
+        "袁军弩手",
+        "袁军弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 962,
+        "ticks": 330,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 702,
+        "ticks": 397,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 34,
+      "herb": 33
+    },
+    {
+      "floor": 950,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "诸葛亮",
+        "粮道护卫",
+        "袁军弩手",
+        "袁军步卒",
+        "袁军弩手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 329,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 678,
+        "ticks": 388,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 56,
+      "herb": 33
+    },
+    {
+      "floor": 1000,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "袁绍",
+        "司马懿",
+        "袁军步卒",
+        "袁军弩手",
+        "袁军弩手",
+        "袁军步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 358,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 650,
+        "ticks": 421,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 18,
+      "herb": 33
+    },
+    {
+      "floor": 1050,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 2,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "孟获",
+        "幻术师",
+        "荆州守军",
+        "八阵步卒",
+        "八阵步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 409,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 587,
+        "ticks": 458,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 40,
+      "herb": 33
+    },
+    {
+      "floor": 1100,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "诸葛亮",
+        "祝融",
+        "幻术师",
+        "八阵步卒",
+        "荆州守军",
+        "八阵步卒"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 351,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 660,
+        "ticks": 423,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 2,
+      "herb": 33
+    },
+    {
+      "floor": 1150,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "祝融",
+        "蛮王护卫",
+        "毒瘴猎手",
+        "毒瘴猎手",
+        "南中蛮兵"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 400,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 633,
+        "ticks": 457,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 24,
+      "herb": 33
+    },
+    {
+      "floor": 1200,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "set-zhenguo-helm",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "祝融",
+        "周瑜",
+        "蛮王护卫",
+        "南中蛮兵",
+        "毒瘴猎手",
+        "毒瘴猎手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 323,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 792,
+        "ticks": 358,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 46,
+      "herb": 33
+    },
+    {
+      "floor": 1250,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "eq-01-bt",
+            "set-zhenguo-helm",
+            "eq-01-lg",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "袁绍",
+        "蛮王护卫",
+        "毒瘴猎手",
+        "南中蛮兵",
+        "毒瘴猎手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 358,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 718,
+        "ticks": 414,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 68,
+      "herb": 33
+    },
+    {
+      "floor": 1300,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "eq-01-bt",
+            "set-zhenguo-helm",
+            "set-zhenguo-legs",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "祝融",
+        "蛮王护卫",
+        "毒瘴猎手",
+        "毒瘴猎手",
+        "南中蛮兵"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 372,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 726,
+        "ticks": 438,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 90,
+      "herb": 33
+    },
+    {
+      "floor": 1350,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "set-zhenguo-boots",
+            "set-zhenguo-helm",
+            "set-zhenguo-legs",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "司马懿",
+        "蛮王护卫",
+        "南中蛮兵",
+        "毒瘴猎手",
+        "毒瘴猎手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 421,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 546,
+        "ticks": 497,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 112,
+      "herb": 33
+    },
+    {
+      "floor": 1400,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "set-zhenguo-boots",
+            "set-zhenguo-helm",
+            "set-zhenguo-legs",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "孟获",
+        "诸葛亮",
+        "幻术师",
+        "毒瘴猎手",
+        "南中蛮兵",
+        "毒瘴猎手"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 349,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 639,
+        "ticks": 423,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 134,
+      "herb": 33
+    },
+    {
+      "floor": 1450,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "set-zhenguo-boots",
+            "set-zhenguo-helm",
+            "set-zhenguo-legs",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "司马懿",
+        "袁绍",
+        "五丈原亲卫",
+        "星台术士",
+        "星台术士",
+        "魏军锐士"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 379,
+        "downs": 0,
+        "interrupts": 1
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 767,
+        "ticks": 456,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 156,
+      "herb": 33
+    },
+    {
+      "floor": 1500,
+      "roster": [
+        {
+          "id": "h10001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-fentian-armor",
+            "set-fentian-boots",
+            "set-fentian-helm",
+            "set-fentian-legs",
+            "eq-01-se",
+            "eq-01-mt",
+            "eq-01-spear"
+          ],
+          "enhance": 29
+        },
+        {
+          "id": "H008",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-ar",
+            "eq-01-bt",
+            "eq-01-he",
+            "eq-01-lg",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-spear"
+          ],
+          "enhance": 19
+        },
+        {
+          "id": "H001",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-zhenguo-armor",
+            "set-zhenguo-boots",
+            "set-zhenguo-helm",
+            "set-zhenguo-legs",
+            "eq-01-shield",
+            "eq-01-mt",
+            "eq-01-se"
+          ],
+          "enhance": 17
+        },
+        {
+          "id": "h10093",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-cloth",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "m8-renxin-boots",
+            "m8-renxin-helmet",
+            "m8-renxin-leggings"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H035",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "eq-01-fan",
+            "m8-renxin-armor",
+            "m8-youlie-boots",
+            "m8-youlie-helmet",
+            "m8-youlie-leggings",
+            "eq-02-se",
+            "eq-01-mt"
+          ],
+          "enhance": 0
+        },
+        {
+          "id": "H014",
+          "level": 90,
+          "promotion": 2,
+          "rank": 3,
+          "gear": [
+            "set-shenji-armor",
+            "eq-01-mt",
+            "eq-01-se",
+            "eq-01-bow",
+            "set-shenji-boots",
+            "set-shenji-helm",
+            "set-shenji-legs"
+          ],
+          "enhance": 12
+        }
+      ],
+      "enemies": [
+        "司马懿",
+        "诸葛亮",
+        "祝融",
+        "魏军锐士",
+        "星台术士",
+        "星台术士"
+      ],
+      "manual": {
+        "outcome": "win",
+        "hp": 1000,
+        "ticks": 401,
+        "downs": 0,
+        "interrupts": 2
+      },
+      "auto": {
+        "outcome": "win",
+        "hp": 629,
+        "ticks": 521,
+        "downs": 0,
+        "interrupts": 0
+      },
+      "essence": 178,
+      "herb": 33
+    }
+  ],
+  "useDrops": true
+}

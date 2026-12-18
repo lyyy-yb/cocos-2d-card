@@ -1,0 +1,56 @@
+
+> check
+> npm run check:parse && npm run check:deps && npm run check:types && npm run check:ui-types && npm run check:ui-copy && npm run check:ui-layout && npm run test
+
+
+> check:parse
+> node tools/check-ts-parse.cjs
+
+[check-ts-parse] 109 个文件，0 条解析诊断
+
+> check:deps
+> node tools/check-standalone-deps.cjs
+
+依赖方向门禁通过：109 个文件，0 违规
+
+> check:types
+> node tools/check-standalone-types.cjs
+
+类型门禁通过（standalone/contract|domain|save|data：tsc --noEmit 0 错）
+
+> check:ui-types
+> node tools/check-ui-types.cjs
+
+类型门禁通过（客户端 UI 层：assets/scripts/ui|standalone/ui|core|reddot）
+
+> check:ui-copy
+> node tools/check-ui-copy.cjs
+
+文案门禁通过（UI 层无内部键直出）
+
+> check:ui-layout
+> node tools/check-ui-layout.cjs
+
+布局门禁通过（触控目标/字号/固定位置静态检查；0 处显式豁免）
+
+> test
+> vitest run
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 E:/youxiworkspace/game-sg/app
+
+(node:16776) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8068) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  103 passed (103)
+      Tests  838 passed (838)
+   Start at  09:09:35
+   Duration  19.56s (tests 48%, import 39%, transform 12%)
+
+    Isolate  103 workers spawned · ~552ms startup each (spawn + environment, per file)
+             at least ~3.24s faster with isolate: false — reuses workers across files instead of one per file

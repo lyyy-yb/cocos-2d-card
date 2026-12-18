@@ -19,7 +19,7 @@ npm run check
 npm run check:remote
 ```
 
-每项独立确认成功。构建先同步配置，普通表进入 resources，塔层大表进入 config 分包，再由 Creator 生成完整包、拆出远程版。只需完整包时可用 `npm run build:wechat`，配合 `npm run check:size` 和 `npm run check:release`。Creator 退出码 36 代表构建成功，仍须检查产物。本次构建结束后恢复窗口时报告本机 `window.json` 无法解析，未影响产物校验。
+每项独立确认成功。构建先同步配置，普通表进入 resources，塔层、装备、技能三张表进入本地 config 分包，再由 Creator 生成完整包、拆出远程版。只需完整包时可用 `npm run build:wechat`，配合 `npm run check:size` 和 `npm run check:release`。Creator 退出码 36 代表构建成功，仍须检查产物。本次构建结束后恢复窗口时报告本机 `window.json` 无法解析，未影响产物校验。
 
 统一检查对完整包执行体积与发布扫描，再核对派生包、分包图、独立高清图及本地历史资源。图片有变更时，先核对服务器对应独立版本已就绪。检查输出 `app/build/remote-version-record.json`，需另记 Git 提交、实际包路径，以及旧版是否真实存在并可回退。
 

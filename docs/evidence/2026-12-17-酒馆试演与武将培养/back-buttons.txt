@@ -1,0 +1,21 @@
+tab equip equip
+tab back city
+tab enhance enhance
+tab back city
+tab items items
+tab back city
+openWorkshop workshop city []
+openWarehouse warehouse city []
+openFormation formation city []
+openHeroRoster heroRoster city []
+openHeroDetail heroDetail city []
+openTactics tactics city []
+openTavern tavern city []
+openRecover recover city []
+openSettings settings city []
+openQuests quests city []
+openManor manor city []
+openTower tower city []
+openEquipmentDetail equipmentDetail city []
+openProfession profession city []
+openExpedition expedition city []

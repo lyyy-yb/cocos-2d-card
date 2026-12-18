@@ -1,0 +1,5 @@
+
+> check:release
+> node ../tools/asset-pipeline/check-sgcity-release.cjs build/wechatgame
+
+[禁止项][OK] 1071 个文件（文本匹配 589 个）零命中，新入口特征在包内

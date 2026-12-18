@@ -1,0 +1,132 @@
+{
+  "policy": "profession",
+  "map-01": {
+    "worn": 7
+  },
+  "trial": {
+    "step": 9,
+    "map": "map-01",
+    "uid": "hero:h10001",
+    "level": 5,
+    "enemy": "张角",
+    "paths": [
+      {
+        "branch": "破锋",
+        "skill": "破阵劈",
+        "description": "单体高伤并削弱目标防御，可打断蓄力。",
+        "skillId": "skill-prof-spear-1",
+        "castSeconds": 0,
+        "outcome": "win",
+        "hp": 73.9,
+        "damage": 6206,
+        "healing": 0,
+        "absorbed": 0,
+        "interrupts": 0,
+        "first": ""
+      },
+      {
+        "branch": "横扫",
+        "skill": "横扫千军",
+        "description": "攻击敌方前排并产生范围溅射。",
+        "skillId": "skill-prof-firespear-1",
+        "castSeconds": 0,
+        "outcome": "win",
+        "hp": 73.9,
+        "damage": 6140,
+        "healing": 0,
+        "absorbed": 0,
+        "interrupts": 0,
+        "first": ""
+      }
+    ]
+  },
+  "jades": [
+    {
+      "step": 18,
+      "mapId": "map-01",
+      "uid": "hero:h10001",
+      "name": "桃园玉"
+    },
+    {
+      "step": 32,
+      "mapId": "map-02",
+      "uid": "hero:H008",
+      "name": "破关玉"
+    },
+    {
+      "step": 54,
+      "mapId": "map-03",
+      "uid": "hero:H004",
+      "name": "东风玉"
+    }
+  ],
+  "map-02": {
+    "worn": 42
+  },
+  "map-03": {
+    "worn": 42
+  },
+  "map-04": {
+    "worn": 42
+  },
+  "map-05": {
+    "worn": 42
+  },
+  "map-06": {
+    "worn": 42
+  },
+  "map-07": {
+    "worn": 42
+  },
+  "hired": {
+    "step": 157,
+    "map": "map-08",
+    "worn": 42,
+    "price": {
+      "silver": 240,
+      "essence": 10
+    }
+  },
+  "ready": {
+    "map": "map-08",
+    "cell": "2,6",
+    "fight": 20,
+    "level": 10,
+    "leader": 30,
+    "worn": 42,
+    "hp": [
+      960,
+      901
+    ]
+  },
+  "map-08": {
+    "worn": 42,
+    "level": 13
+  },
+  "firstJob": {
+    "step": 156,
+    "uid": "hero:h10001",
+    "branch": "branch-spear"
+  },
+  "clears": {
+    "map-01": 8,
+    "map-02": 31,
+    "map-03": 53,
+    "map-04": 77,
+    "map-05": 103,
+    "map-06": 124,
+    "map-07": 148,
+    "map-08": 169
+  },
+  "final": [
+    "H001:Lv32+2",
+    "H008:Lv32+2",
+    "h10001:Lv32+2",
+    "H014:Lv32+2",
+    "H140:Lv32+2",
+    "H004:Lv32+2"
+  ],
+  "battles": 23,
+  "losses": 0,
+  "forged": 42
+}
