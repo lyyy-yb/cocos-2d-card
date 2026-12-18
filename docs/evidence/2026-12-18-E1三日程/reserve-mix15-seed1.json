@@ -1,0 +1,1191 @@
+{
+  "report": {
+    "steps": 167,
+    "battles": 22,
+    "losses": 0,
+    "waits": 0,
+    "waitedHours": 0,
+    "forged": 42,
+    "promoted": 6,
+    "recruited": 3,
+    "firstClearSteps": {
+      "map-01": 9,
+      "map-02": 35,
+      "map-03": 58,
+      "map-04": 81,
+      "map-05": 102,
+      "map-06": 124,
+      "map-07": 146,
+      "map-08": 167
+    },
+    "lossMap": {},
+    "finalMaps": {
+      "map-01": "首通",
+      "map-02": "首通",
+      "map-03": "首通",
+      "map-04": "首通",
+      "map-05": "首通",
+      "map-06": "首通",
+      "map-07": "首通",
+      "map-08": "首通"
+    },
+    "finalRoster": [
+      "H001:Lv32+1",
+      "H008:Lv32+1",
+      "h10001:Lv32+1",
+      "H014:Lv32+1",
+      "H004:Lv32+1",
+      "h10093:Lv32+1"
+    ],
+    "finalResources": {
+      "silver": 895,
+      "food": 131,
+      "wood": 1760,
+      "iron": 794,
+      "blueprint": 32,
+      "herb": 32
+    }
+  },
+  "quota": 15,
+  "adaptive": false,
+  "branches": [
+    {
+      "map": "map-01",
+      "floor": 0,
+      "levels": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "promoted": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 0,
+      "silver": 982,
+      "food": 76,
+      "wood": 20,
+      "iron": 120,
+      "blueprint": 1,
+      "herb": 2,
+      "essence": 10,
+      "buildings": {
+        "manor": 1,
+        "tavern": 1,
+        "workshop": 2,
+        "warehouse": 2
+      }
+    },
+    {
+      "map": "map-02",
+      "floor": 15,
+      "levels": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "promoted": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 19,
+      "silver": 815,
+      "food": 87,
+      "wood": 95,
+      "iron": 497,
+      "blueprint": 22,
+      "herb": 11,
+      "essence": 23,
+      "buildings": {
+        "manor": 3,
+        "tavern": 3,
+        "workshop": 3,
+        "warehouse": 3
+      }
+    },
+    {
+      "map": "map-03",
+      "floor": 30,
+      "levels": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 30,
+      "silver": 923,
+      "food": 87,
+      "wood": 56,
+      "iron": 710,
+      "blueprint": 27,
+      "herb": 17,
+      "essence": 39,
+      "buildings": {
+        "manor": 4,
+        "tavern": 3,
+        "workshop": 4,
+        "warehouse": 4
+      }
+    },
+    {
+      "map": "map-04",
+      "floor": 45,
+      "levels": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 38,
+      "silver": 2196,
+      "food": 96,
+      "wood": 333,
+      "iron": 713,
+      "blueprint": 27,
+      "herb": 23,
+      "essence": 52,
+      "buildings": {
+        "manor": 5,
+        "tavern": 4,
+        "workshop": 4,
+        "warehouse": 4
+      }
+    },
+    {
+      "map": "map-05",
+      "floor": 60,
+      "levels": [
+        23,
+        23,
+        23,
+        23,
+        23,
+        23
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 723,
+      "food": 104,
+      "wood": 289,
+      "iron": 825,
+      "blueprint": 32,
+      "herb": 31,
+      "essence": 75,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-06",
+      "floor": 75,
+      "levels": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 460,
+      "food": 115,
+      "wood": 1590,
+      "iron": 796,
+      "blueprint": 32,
+      "herb": 32,
+      "essence": 88,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-07",
+      "floor": 90,
+      "levels": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 726,
+      "food": 127,
+      "wood": 1760,
+      "iron": 800,
+      "blueprint": 32,
+      "herb": 33,
+      "essence": 104,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-08",
+      "floor": 105,
+      "levels": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 895,
+      "food": 131,
+      "wood": 1760,
+      "iron": 794,
+      "blueprint": 32,
+      "herb": 32,
+      "essence": 124,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    }
+  ],
+  "entries": [
+    {
+      "map": "map-01",
+      "floor": 0,
+      "levels": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "promoted": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 0,
+      "silver": 660,
+      "food": 80,
+      "wood": 30,
+      "iron": 70,
+      "blueprint": 1,
+      "herb": 3,
+      "essence": 0,
+      "buildings": {
+        "manor": 1,
+        "tavern": 1,
+        "workshop": 2,
+        "warehouse": 2
+      }
+    },
+    {
+      "map": "map-02",
+      "floor": 15,
+      "levels": [
+        13,
+        12,
+        13,
+        13,
+        13,
+        12
+      ],
+      "promoted": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 19,
+      "silver": 609,
+      "food": 85,
+      "wood": 28,
+      "iron": 377,
+      "blueprint": 22,
+      "herb": 10,
+      "essence": 13,
+      "buildings": {
+        "manor": 3,
+        "tavern": 3,
+        "workshop": 3,
+        "warehouse": 3
+      }
+    },
+    {
+      "map": "map-03",
+      "floor": 30,
+      "levels": [
+        16,
+        16,
+        17,
+        17,
+        17,
+        16
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 30,
+      "silver": 296,
+      "food": 98,
+      "wood": 2,
+      "iron": 589,
+      "blueprint": 27,
+      "herb": 16,
+      "essence": 29,
+      "buildings": {
+        "manor": 4,
+        "tavern": 3,
+        "workshop": 4,
+        "warehouse": 4
+      }
+    },
+    {
+      "map": "map-04",
+      "floor": 45,
+      "levels": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 38,
+      "silver": 1924,
+      "food": 101,
+      "wood": 304,
+      "iron": 712,
+      "blueprint": 27,
+      "herb": 23,
+      "essence": 42,
+      "buildings": {
+        "manor": 5,
+        "tavern": 4,
+        "workshop": 4,
+        "warehouse": 4
+      }
+    },
+    {
+      "map": "map-05",
+      "floor": 60,
+      "levels": [
+        23,
+        22,
+        23,
+        23,
+        23,
+        22
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 18,
+      "food": 113,
+      "wood": 265,
+      "iron": 820,
+      "blueprint": 32,
+      "herb": 30,
+      "essence": 65,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-06",
+      "floor": 75,
+      "levels": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 31,
+      "food": 121,
+      "wood": 1561,
+      "iron": 800,
+      "blueprint": 32,
+      "herb": 32,
+      "essence": 78,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-07",
+      "floor": 90,
+      "levels": [
+        27,
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 7,
+      "food": 131,
+      "wood": 1760,
+      "iron": 820,
+      "blueprint": 32,
+      "herb": 33,
+      "essence": 94,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    },
+    {
+      "map": "map-08",
+      "floor": 105,
+      "levels": [
+        31,
+        31,
+        31,
+        31,
+        31,
+        31
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 42,
+      "silver": 26,
+      "food": 144,
+      "wood": 1760,
+      "iron": 808,
+      "blueprint": 32,
+      "herb": 32,
+      "essence": 114,
+      "buildings": {
+        "manor": 5,
+        "tavern": 5,
+        "workshop": 5,
+        "warehouse": 5
+      }
+    }
+  ],
+  "fights": [
+    {
+      "chapter": "map-01",
+      "floor": 10,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾力士",
+        "黄巾弓手",
+        "黄巾弓手",
+        "黄巾义军"
+      ],
+      "hp": 817,
+      "ticks": 541,
+      "levels": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        10
+      ],
+      "auto": "win",
+      "autoHp": 817,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-02",
+      "floor": 20,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾义军",
+        "黄巾弓手"
+      ],
+      "hp": 842,
+      "ticks": 421,
+      "levels": [
+        14,
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "auto": "win",
+      "autoHp": 842,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-02",
+      "floor": 30,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾弓手"
+      ],
+      "hp": 891,
+      "ticks": 339,
+      "levels": [
+        16,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "auto": "win",
+      "autoHp": 891,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-03",
+      "floor": 40,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾弓手",
+        "黄巾义军"
+      ],
+      "hp": 873,
+      "ticks": 286,
+      "levels": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        18
+      ],
+      "auto": "win",
+      "autoHp": 873,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-04",
+      "floor": 50,
+      "win": true,
+      "enemy": [
+        "张角",
+        "黄巾力士",
+        "黄巾弓手",
+        "黄巾弓手",
+        "黄巾义军",
+        "黄巾弓手"
+      ],
+      "hp": 895,
+      "ticks": 341,
+      "levels": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "auto": "win",
+      "autoHp": 895,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-04",
+      "floor": 60,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾义军",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾弓手"
+      ],
+      "hp": 882,
+      "ticks": 261,
+      "levels": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "auto": "win",
+      "autoHp": 882,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-05",
+      "floor": 70,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾力士",
+        "黄巾弓手",
+        "黄巾弓手",
+        "黄巾义军"
+      ],
+      "hp": 886,
+      "ticks": 265,
+      "levels": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "auto": "win",
+      "autoHp": 886,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-06",
+      "floor": 80,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾义军",
+        "黄巾弓手"
+      ],
+      "hp": 897,
+      "ticks": 239,
+      "levels": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "auto": "win",
+      "autoHp": 897,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-06",
+      "floor": 90,
+      "win": true,
+      "enemy": [
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾力士",
+        "黄巾义军",
+        "黄巾弓手",
+        "黄巾弓手"
+      ],
+      "hp": 878,
+      "ticks": 265,
+      "levels": [
+        27,
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "auto": "win",
+      "autoHp": 878,
+      "downs": 0,
+      "healing": 0
+    },
+    {
+      "chapter": "map-07",
+      "floor": 100,
+      "win": true,
+      "enemy": [
+        "华雄",
+        "西凉骑卒",
+        "铁甲先锋",
+        "西凉骑卒",
+        "西凉骑卒",
+        "西凉刀兵"
+      ],
+      "hp": 878,
+      "ticks": 301,
+      "levels": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "auto": "win",
+      "autoHp": 878,
+      "downs": 0,
+      "healing": 0
+    }
+  ],
+  "bosses": [
+    {
+      "map": "map-01",
+      "floor": 0,
+      "win": true,
+      "levels": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "hp": 718,
+      "ticks": 953
+    },
+    {
+      "map": "map-02",
+      "floor": 15,
+      "win": true,
+      "levels": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "hp": 719,
+      "ticks": 813
+    },
+    {
+      "map": "map-03",
+      "floor": 30,
+      "win": true,
+      "levels": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "hp": 752,
+      "ticks": 806
+    },
+    {
+      "map": "map-04",
+      "floor": 45,
+      "win": true,
+      "levels": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "hp": 867,
+      "ticks": 409
+    },
+    {
+      "map": "map-05",
+      "floor": 60,
+      "win": true,
+      "levels": [
+        23,
+        23,
+        23,
+        23,
+        23,
+        23
+      ],
+      "hp": 847,
+      "ticks": 445
+    },
+    {
+      "map": "map-06",
+      "floor": 75,
+      "win": true,
+      "levels": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "hp": 804,
+      "ticks": 533
+    },
+    {
+      "map": "map-07",
+      "floor": 90,
+      "win": true,
+      "levels": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "hp": 471,
+      "ticks": 721
+    },
+    {
+      "map": "map-08",
+      "floor": 105,
+      "win": true,
+      "levels": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "hp": 505,
+      "ticks": 937
+    }
+  ],
+  "battles": 105,
+  "seconds": 933,
+  "gains": {
+    "silver": 35828,
+    "food": 0,
+    "wood": 5900,
+    "iron": 4803,
+    "blueprint": 31,
+    "herb": 27,
+    "essence": 44
+  },
+  "returns": {},
+  "end": {
+    "floor": 105,
+    "levels": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ],
+    "promoted": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "ranks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gear": 42,
+    "silver": 895,
+    "food": 131,
+    "wood": 1760,
+    "iron": 794,
+    "blueprint": 32,
+    "herb": 32,
+    "essence": 124,
+    "buildings": {
+      "manor": 5,
+      "tavern": 5,
+      "workshop": 5,
+      "warehouse": 5
+    }
+  },
+  "downsByMap": {
+    "map-01": 2,
+    "map-02": 1,
+    "map-03": 1,
+    "map-04": 0,
+    "map-05": 0,
+    "map-06": 0,
+    "map-07": 3,
+    "map-08": 2
+  },
+  "healByMap": {
+    "map-01": 564,
+    "map-02": 0,
+    "map-03": 0,
+    "map-04": 0,
+    "map-05": 0,
+    "map-06": 0,
+    "map-07": 0,
+    "map-08": 0
+  },
+  "waitsByMap": {},
+  "firstSwap": null,
+  "seed": 1,
+  "saveId": "save-1764633600000"
+}
