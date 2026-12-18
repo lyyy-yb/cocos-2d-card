@@ -506,7 +506,9 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         });
     }
     const scale = guardScale(config, run, cell.type);
-    const linked = cell.enemyIds?.includes('e0790') && cell.enemyIds.includes('e0791');
+    // 南中联动：地图原班（e0790+e0791）与塔尾守关变体（e0792+e0791，2026-12-18 守关机制化）同享。
+    const linked = (cell.enemyIds?.includes('e0790') || cell.enemyIds?.includes('e0792'))
+        && cell.enemyIds.includes('e0791');
     const enemies: BattleUnitSpec[] = (cell.enemyIds || []).map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         // 守军六人分摊普通敌组的血攻预算。精英与首领保留原有主将倍率。

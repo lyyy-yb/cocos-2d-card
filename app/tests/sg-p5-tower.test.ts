@@ -383,7 +383,7 @@ describe('P5 · 收口门禁', () => {
         world.session = reopen(world);
     }
 
-    it.each([[150,40],[650,65],[1150,90]])('第 %i 层：初始五人无红装连战双哨与守将、开门并获得图纸', (floor,level)=>{
+    it.each([[150,40],[650,90],[1150,90]])('第 %i 层：初始五人无红装连战双哨与守将、开门并获得图纸', (floor,level)=>{
         const world = newWorld();
         unlockToFloor(world, floor);
         const key = 'sgcity.save.main';
@@ -418,7 +418,8 @@ describe('P5 · 收口门禁', () => {
             const battle = session.nodeBattle()!;
             if (cell==='3,4') {
                 expect(session.getTowerFloorView()!.guardTargets?.filter(g=>!g.won).map(g=>g.key)).toEqual(['3,4']);
-                const bossIds = floor===150 ? ['e0490','e0401','e0402'] : floor===650 ? ['e0590','e0690'] : ['e0790','e0791'];
+                // 650/1150 用守关变体试炼名单（2026-12-18 守关机制化）。
+                const bossIds = floor===150 ? ['e0490','e0401','e0402'] : floor===650 ? ['e0590','e0591','e0501'] : ['e0792','e0791'];
                 expect(battle.enemies.map(u=>u.uid.split(':')[0])).toEqual(bossIds);
                 if (floor===1150) expect(battle.enemies.every(u=>!!u.enrageOnBossDowned)).toBe(true);
             }

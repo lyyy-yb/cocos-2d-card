@@ -4632,5 +4632,109 @@
         "target": "randomEnemy"
       }
     ]
+  },
+  {
+    "id": "skill-e0591-grain",
+    "name": "军师祭酒·粮道",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 150,
+    "auto": "autoCast",
+    "target": "allAllies",
+    "autoEnergyThreshold": 0,
+    "priority": 30,
+    "effects": [
+      {
+        "type": "heal",
+        "power": 400,
+        "target": "allAllies"
+      },
+      {
+        "type": "shield",
+        "power": 600,
+        "durationTicks": 140,
+        "target": "allAllies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0792-charge",
+    "name": "守关·兽潮冲锋",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 240,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 200,
+    "priority": 20,
+    "charge": {
+      "ticks": 45
+    },
+    "effects": [
+      {
+        "type": "aoeDamage",
+        "power": 420,
+        "target": "allEnemies"
+      },
+      {
+        "type": "delayAction",
+        "ticks": 80,
+        "target": "allEnemies"
+      },
+      {
+        "type": "dot",
+        "power": 220,
+        "durationTicks": 240,
+        "intervalTicks": 60,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0891-skyfall",
+    "name": "守关·天变落星",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 160,
+    "auto": "autoCast",
+    "target": "allEnemies",
+    "autoEnergyThreshold": 200,
+    "priority": 20,
+    "phase": 3,
+    "charge": {
+      "ticks": 60
+    },
+    "effects": [
+      {
+        "type": "multiHit",
+        "power": 420,
+        "hits": 2,
+        "target": "allEnemies"
+      }
+    ]
+  },
+  {
+    "id": "skill-e0892-guard",
+    "name": "守关·星台祝祷",
+    "manual": false,
+    "energyCost": 0,
+    "cooldownTicks": 150,
+    "auto": "autoCast",
+    "target": "allAllies",
+    "autoEnergyThreshold": 0,
+    "priority": 30,
+    "effects": [
+      {
+        "type": "heal",
+        "power": 400,
+        "target": "allAllies"
+      },
+      {
+        "type": "shield",
+        "power": 300,
+        "durationTicks": 140,
+        "target": "allAllies"
+      }
+    ]
   }
 ]

@@ -38,6 +38,7 @@ export const enemyTroop: Readonly<Record<string, Troop>> = {
     e0601:'foot', e0602:'foot', e0603:'plan', e0690:'plan',
     e0701:'foot', e0702:'bow', e0703:'foot', e0790:'foot', e0791:'bow',
     e0801:'foot', e0802:'plan', e0803:'foot', e0890:'plan',
+    e0591:'plan', e0792:'foot', e0891:'plan', e0892:'plan',
 };
 export const links = {
     coverFire: { name: '掩射', desc: '后排普攻 +10%' },

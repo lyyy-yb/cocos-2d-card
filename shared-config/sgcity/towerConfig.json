@@ -8,49 +8,397 @@
     "bossEvery": 50,
     "layoutRevision": 1,
     "eliteSteps": [
-      {"floor": 20, "hpPercent": 135, "atkPercent": 180},
-      {"floor": 40, "hpPercent": 160, "atkPercent": 300},
-      {"floor": 60, "hpPercent": 210, "atkPercent": 400},
-      {"floor": 90, "hpPercent": 240, "atkPercent": 490},
-      {"floor": 110, "hpPercent": 275, "atkPercent": 530},
-      {"floor": 160, "hpPercent": 335, "atkPercent": 630},
-      {"floor": 210, "hpPercent": 130, "atkPercent": 185},
-      {"floor": 410, "hpPercent": 185, "atkPercent": 325},
-      {"floor": 610, "hpPercent": 220, "atkPercent": 375},
-      {"floor": 1010, "hpPercent": 185, "atkPercent": 340},
-      {"floor": 1210, "hpPercent": 165, "atkPercent": 285}
+      {
+        "floor": 20,
+        "hpPercent": 135,
+        "atkPercent": 180
+      },
+      {
+        "floor": 40,
+        "hpPercent": 160,
+        "atkPercent": 300
+      },
+      {
+        "floor": 60,
+        "hpPercent": 210,
+        "atkPercent": 400
+      },
+      {
+        "floor": 90,
+        "hpPercent": 240,
+        "atkPercent": 490
+      },
+      {
+        "floor": 110,
+        "hpPercent": 275,
+        "atkPercent": 530
+      },
+      {
+        "floor": 160,
+        "hpPercent": 335,
+        "atkPercent": 630
+      },
+      {
+        "floor": 210,
+        "hpPercent": 130,
+        "atkPercent": 185
+      },
+      {
+        "floor": 410,
+        "hpPercent": 185,
+        "atkPercent": 325
+      },
+      {
+        "floor": 610,
+        "hpPercent": 220,
+        "atkPercent": 375
+      },
+      {
+        "floor": 1010,
+        "hpPercent": 185,
+        "atkPercent": 340
+      },
+      {
+        "floor": 1210,
+        "hpPercent": 165,
+        "atkPercent": 285
+      }
     ],
     "guardTrials": [
-      {"floor":50,"enemyIds":["e0190","e0103","e0102"],"sentries":["e0101","e0102","e0103"],"hpPercent":130,"atkPercent":240,"hint":"骑军克制黄巾弓手，带关羽可自动应对张角。"},
-      {"floor":100,"enemyIds":["e0290","e0202","e0203"],"sentries":["e0201","e0202","e0203"],"hpPercent":135,"atkPercent":280,"hint":"先清骑卒，华雄点名时给目标补盾。"},
-      {"floor":150,"enemyIds":["e0490","e0401","e0402"],"hpPercent":125,"atkPercent":305,"hint":"董卓护住后排，先用群攻清掉两名护卫。"},
-      {"floor":200,"enemyIds":["e0290","e0390"],"sentries":["e0201","e0202","e0203"],"hpPercent":140,"atkPercent":392,"hint":"华雄点名后会追击，步军克骑，带护盾抵挡。"},
-      {"floor":250,"enemyIds":["e0490","e0390"],"hpPercent":135,"atkPercent":430,"hint":"群攻可绕过董卓的嘲讽，搭配群疗应对火攻。"},
-      {"floor":300,"enemyIds":["e0390","e0490","e0303"],"hpPercent":150,"atkPercent":672,"hint":"先压火油舟师，搭配群疗应对持续灼烧。"},
-      {"floor":350,"enemyIds":["e0490","e0203","e0403"],"hpPercent":170,"atkPercent":702,"hint":"先破前排护卫，再集火董卓。"},
-      {"floor":400,"enemyIds":["e0590","e0490"],"hpPercent":160,"atkPercent":675,"hint":"步军克制两名骑将，群攻可绕过董卓的嘲讽。"},
-      {"floor":450,"enemyIds":["e0390","e0503","e0403"],"hpPercent":210,"atkPercent":950,"hint":"护卫拖住前排，后排弓军可借掩射压制步军。"},
-      {"floor":500,"enemyIds":["e0390","e0590"],"hpPercent":200,"atkPercent":850,"hint":"袁绍开盾后战斗会拖长，带治疗和护盾抵挡火攻。"},
-      {"floor":550,"enemyIds":["e0690","e0403","e0603"],"hpPercent":170,"atkPercent":730,"hint":"先清幻术师，带能自动破招的武将应对布阵。"},
-      {"floor":600,"enemyIds":["e0490","e0690"],"hpPercent":185,"atkPercent":630,"hint":"董卓嘲讽时，鱼鳞阵和军谋能帮前排分担压力。"},
-      {"floor":650,"enemyIds":["e0590","e0690"],"hpPercent":175,"atkPercent":565,"hint":"袁绍开盾，诸葛亮布阵。带两名能破招的武将。"},
-      {"floor":700,"enemyIds":["e0690","e0390"],"hpPercent":195,"atkPercent":940,"hint":"火攻与布阵接连蓄力，建议带两名能破招的武将。"},
-      {"floor":750,"enemyIds":["e0590","e0603","e0690"],"hpPercent":145,"atkPercent":595,"hint":"先破袁绍护盾，群攻压低后排血量。"},
-      {"floor":800,"enemyIds":["e0690","e0590","e0390"],"hpPercent":135,"atkPercent":725,"hint":"布阵和火攻交替出现，护盾可降低战损。"},
-      {"floor":850,"enemyIds":["e0590","e0703","e0503"],"hpPercent":190,"atkPercent":785,"hint":"弓军克制蛮王护卫，带军谋保护前排。"},
-      {"floor":900,"enemyIds":["e0590","e0791"],"hpPercent":180,"atkPercent":525,"hint":"先压祝融，留治疗消化飞刀灼烧。"},
-      {"floor":950,"enemyIds":["e0590","e0690","e0503"],"hpPercent":175,"atkPercent":795,"hint":"严阵和布阵交错，优先集火诸葛亮。"},
-      {"floor":1000,"enemyIds":["e0590","e0890"],"hpPercent":150,"atkPercent":455,"hint":"司马懿多次蓄力，建议带自动破招和护盾。"},
-      {"floor":1050,"enemyIds":["e0690","e0790"],"hpPercent":155,"atkPercent":590,"hint":"用护盾应对兽群，自动破招可干扰诸葛亮布阵。"},
-      {"floor":1100,"enemyIds":["e0690","e0791","e0603"],"hpPercent":155,"atkPercent":435,"hint":"后排火力密集，先集火祝融，留一次群疗。"},
-      {"floor":1150,"enemyIds":["e0790","e0791"],"hpPercent":140,"atkPercent":453,"hint":"双将联动。同步压血，留盾应对另一人加攻。"},
-      {"floor":1200,"enemyIds":["e0791","e0390","e0703"],"hpPercent":145,"atkPercent":505,"hint":"祝融与周瑜叠火，先断火攻再集火祝融。"},
-      {"floor":1250,"enemyIds":["e0790","e0590","e0703"],"hpPercent":140,"atkPercent":550,"hint":"先断严阵，兽群来袭前保护前排。"},
-      {"floor":1300,"enemyIds":["e0790","e0791","e0703"],"hpPercent":130,"atkPercent":382,"hint":"先清护卫，两将同步压血，击倒后留盾。"},
-      {"floor":1350,"enemyIds":["e0790","e0890"],"hpPercent":140,"atkPercent":425,"hint":"星坠与兽群突击接连出现，建议搭配护盾与群疗。"},
-      {"floor":1400,"enemyIds":["e0790","e0690","e0603"],"hpPercent":145,"atkPercent":610,"hint":"带自动破招应对布阵，搭配群疗应对兽群。"},
-      {"floor":1450,"enemyIds":["e0890","e0590","e0803"],"hpPercent":145,"atkPercent":455,"hint":"先压亲卫，带护盾应对延迟伤害。"},
-      {"floor":1500,"enemyIds":["e0890","e0690","e0791"],"hpPercent":120,"atkPercent":390,"hint":"天变与布阵错峰蓄力，骑军克制祝融，注意群疗。"}
+      {
+        "floor": 50,
+        "enemyIds": [
+          "e0190",
+          "e0103",
+          "e0102"
+        ],
+        "sentries": [
+          "e0101",
+          "e0102",
+          "e0103"
+        ],
+        "hpPercent": 130,
+        "atkPercent": 240,
+        "hint": "骑军克制黄巾弓手，带关羽可自动应对张角。"
+      },
+      {
+        "floor": 100,
+        "enemyIds": [
+          "e0290",
+          "e0202",
+          "e0203"
+        ],
+        "sentries": [
+          "e0201",
+          "e0202",
+          "e0203"
+        ],
+        "hpPercent": 135,
+        "atkPercent": 280,
+        "hint": "先清骑卒，华雄点名时给目标补盾。"
+      },
+      {
+        "floor": 150,
+        "enemyIds": [
+          "e0490",
+          "e0401",
+          "e0402"
+        ],
+        "hpPercent": 125,
+        "atkPercent": 305,
+        "hint": "董卓护住后排，先用群攻清掉两名护卫。"
+      },
+      {
+        "floor": 200,
+        "enemyIds": [
+          "e0290",
+          "e0390"
+        ],
+        "sentries": [
+          "e0201",
+          "e0202",
+          "e0203"
+        ],
+        "hpPercent": 140,
+        "atkPercent": 392,
+        "hint": "华雄点名后会追击，步军克骑，带护盾抵挡。"
+      },
+      {
+        "floor": 250,
+        "enemyIds": [
+          "e0490",
+          "e0390"
+        ],
+        "hpPercent": 135,
+        "atkPercent": 430,
+        "hint": "群攻可绕过董卓的嘲讽，搭配群疗应对火攻。"
+      },
+      {
+        "floor": 300,
+        "enemyIds": [
+          "e0390",
+          "e0490",
+          "e0303"
+        ],
+        "hpPercent": 150,
+        "atkPercent": 672,
+        "hint": "先压火油舟师，搭配群疗应对持续灼烧。"
+      },
+      {
+        "floor": 350,
+        "enemyIds": [
+          "e0490",
+          "e0203",
+          "e0403"
+        ],
+        "hpPercent": 170,
+        "atkPercent": 702,
+        "hint": "先破前排护卫，再集火董卓。"
+      },
+      {
+        "floor": 400,
+        "enemyIds": [
+          "e0590",
+          "e0490"
+        ],
+        "hpPercent": 160,
+        "atkPercent": 675,
+        "hint": "步军克制两名骑将，群攻可绕过董卓的嘲讽。"
+      },
+      {
+        "floor": 450,
+        "enemyIds": [
+          "e0390",
+          "e0503",
+          "e0403"
+        ],
+        "hpPercent": 210,
+        "atkPercent": 950,
+        "hint": "护卫拖住前排，后排弓军可借掩射压制步军。"
+      },
+      {
+        "floor": 500,
+        "enemyIds": [
+          "e0390",
+          "e0590"
+        ],
+        "hpPercent": 200,
+        "atkPercent": 850,
+        "hint": "袁绍开盾后战斗会拖长，带治疗和护盾抵挡火攻。"
+      },
+      {
+        "floor": 550,
+        "enemyIds": [
+          "e0690",
+          "e0403",
+          "e0603"
+        ],
+        "hpPercent": 170,
+        "atkPercent": 730,
+        "hint": "先清幻术师，带能自动破招的武将应对布阵。"
+      },
+      {
+        "floor": 600,
+        "enemyIds": [
+          "e0490",
+          "e0690"
+        ],
+        "hpPercent": 185,
+        "atkPercent": 630,
+        "hint": "董卓嘲讽时，鱼鳞阵和军谋能帮前排分担压力。"
+      },
+      {
+        "floor": 650,
+        "enemyIds": [
+          "e0590",
+          "e0591",
+          "e0501"
+        ],
+        "hpPercent": 175,
+        "atkPercent": 565,
+        "hint": "祭酒群疗上盾，设目标偏好「最低血」先断粮道。"
+      },
+      {
+        "floor": 700,
+        "enemyIds": [
+          "e0690",
+          "e0390"
+        ],
+        "hpPercent": 195,
+        "atkPercent": 940,
+        "hint": "火攻与布阵接连蓄力，建议带两名能破招的武将。"
+      },
+      {
+        "floor": 750,
+        "enemyIds": [
+          "e0590",
+          "e0603",
+          "e0690"
+        ],
+        "hpPercent": 145,
+        "atkPercent": 595,
+        "hint": "先破袁绍护盾，群攻压低后排血量。"
+      },
+      {
+        "floor": 800,
+        "enemyIds": [
+          "e0690",
+          "e0590",
+          "e0390"
+        ],
+        "hpPercent": 135,
+        "atkPercent": 725,
+        "hint": "布阵和火攻交替出现，护盾可降低战损。"
+      },
+      {
+        "floor": 850,
+        "enemyIds": [
+          "e0590",
+          "e0703",
+          "e0503"
+        ],
+        "hpPercent": 190,
+        "atkPercent": 785,
+        "hint": "弓军克制蛮王护卫，带军谋保护前排。"
+      },
+      {
+        "floor": 900,
+        "enemyIds": [
+          "e0590",
+          "e0791"
+        ],
+        "hpPercent": 180,
+        "atkPercent": 525,
+        "hint": "先压祝融，留治疗消化飞刀灼烧。"
+      },
+      {
+        "floor": 950,
+        "enemyIds": [
+          "e0590",
+          "e0690",
+          "e0503"
+        ],
+        "hpPercent": 175,
+        "atkPercent": 795,
+        "hint": "严阵和布阵交错，优先集火诸葛亮。"
+      },
+      {
+        "floor": 1000,
+        "enemyIds": [
+          "e0590",
+          "e0890"
+        ],
+        "hpPercent": 150,
+        "atkPercent": 455,
+        "hint": "司马懿多次蓄力，建议带自动破招和护盾。"
+      },
+      {
+        "floor": 1050,
+        "enemyIds": [
+          "e0690",
+          "e0790"
+        ],
+        "hpPercent": 155,
+        "atkPercent": 590,
+        "hint": "用护盾应对兽群，自动破招可干扰诸葛亮布阵。"
+      },
+      {
+        "floor": 1100,
+        "enemyIds": [
+          "e0690",
+          "e0791",
+          "e0603"
+        ],
+        "hpPercent": 155,
+        "atkPercent": 435,
+        "hint": "后排火力密集，先集火祝融，留一次群疗。"
+      },
+      {
+        "floor": 1150,
+        "enemyIds": [
+          "e0792",
+          "e0791"
+        ],
+        "hpPercent": 140,
+        "atkPercent": 453,
+        "hint": "守关孟获连环蓄力，破招设「始终」或手动掐时。"
+      },
+      {
+        "floor": 1200,
+        "enemyIds": [
+          "e0791",
+          "e0390",
+          "e0703"
+        ],
+        "hpPercent": 145,
+        "atkPercent": 505,
+        "hint": "祝融与周瑜叠火，先断火攻再集火祝融。"
+      },
+      {
+        "floor": 1250,
+        "enemyIds": [
+          "e0790",
+          "e0590",
+          "e0703"
+        ],
+        "hpPercent": 140,
+        "atkPercent": 550,
+        "hint": "先断严阵，兽群来袭前保护前排。"
+      },
+      {
+        "floor": 1300,
+        "enemyIds": [
+          "e0790",
+          "e0791",
+          "e0703"
+        ],
+        "hpPercent": 130,
+        "atkPercent": 382,
+        "hint": "先清护卫，两将同步压血，击倒后留盾。"
+      },
+      {
+        "floor": 1350,
+        "enemyIds": [
+          "e0790",
+          "e0890"
+        ],
+        "hpPercent": 140,
+        "atkPercent": 425,
+        "hint": "星坠与兽群突击接连出现，建议搭配护盾与群疗。"
+      },
+      {
+        "floor": 1400,
+        "enemyIds": [
+          "e0790",
+          "e0690",
+          "e0603"
+        ],
+        "hpPercent": 145,
+        "atkPercent": 610,
+        "hint": "带自动破招应对布阵，搭配群疗应对兽群。"
+      },
+      {
+        "floor": 1450,
+        "enemyIds": [
+          "e0890",
+          "e0590",
+          "e0803"
+        ],
+        "hpPercent": 145,
+        "atkPercent": 455,
+        "hint": "先压亲卫，带护盾应对延迟伤害。"
+      },
+      {
+        "floor": 1500,
+        "enemyIds": [
+          "e0891",
+          "e0892",
+          "e0690"
+        ],
+        "hpPercent": 120,
+        "atkPercent": 390,
+        "hint": "星台祝祷护体，设目标偏好「最低血」先断祝祷，拖久必败。"
+      }
     ]
   }
 ]

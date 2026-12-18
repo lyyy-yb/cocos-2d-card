@@ -48,7 +48,8 @@ const enrageEvents = (run: ReturnType<typeof battleEngine.simulate>) =>
 describe('南中双首领 · 倒下联动', () => {
     it('配置侧：仅孟获与祝融带联动字段，其余敌人不配（防外溢）', () => {
         const withField = config.enemies.filter((e) => e.enrageOnBossDowned);
-        expect(withField.map((e) => e.id).sort()).toEqual(['e0790', 'e0791']);
+        // e0792 是塔尾守关的孟获变体（2026-12-18 守关机制化），沿用南中联动，不算外溢。
+        expect(withField.map((e) => e.id).sort()).toEqual(['e0790', 'e0791', 'e0792']);
         for (const row of withField) expect(row.enrageOnBossDowned!.atkPermille).toBe(250);
     });
 
