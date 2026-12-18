@@ -1,3 +1,4 @@
+import { openProfessionTrial } from './lineupTrial';
 import { SgPage, PAGE_TOP } from './page';
 import { label, labelLeft } from '../../ui/Ui';
 import { Ink, inkButton, inkPanel, inkTab } from './inkstyle';
@@ -45,7 +46,7 @@ export class ProfessionView extends SgPage {
         const usage = detail && squadUsageText(session.state.squads, detail.squadUsage);
         const head = card(136);
         labelLeft(head, `${detail?.name ?? this.heroUid}   Lv.${p.level}`, 340, 30, Ink.paper, -318, 37);
-        label(head, `${current?.name ?? p.professionName} · ${rank}`, 25, Ink.gold, 198, 37);
+        label(head, current ? `${current.name} · ${rank}` : rank, 25, Ink.gold, 198, 37);
         labelLeft(head, `${p.professionName}  ·  资质 ${detail?.aptitudeName ?? '—'}` + (usage ? '  ·  ' + usage : ''), 636, 21, Ink.dim, -318, -2);
         const { silver, iron } = session.state.resources;
         labelLeft(head, `持有    银两 ${silver}     精铁 ${iron}     精髓 ${session.state.essence}`, 636, 22, Ink.gold, -318, -38);
@@ -59,7 +60,16 @@ export class ProfessionView extends SgPage {
             }, 24);
         });
         y -= 82;
-        for (const line of cardLines([this.notice, branch.guide].filter(Boolean).join('\n'))) {
+        labelLeft(content, '沿用最近一战，提前试用两路一阶技能', 437, 21, Ink.dim, -320, y - 30);
+        inkButton(content, '两路试演', 196, 60, 224, y - 30,
+            () => openProfessionTrial(this.root, session, this.heroUid), 'primary');
+        y -= 78;
+        const other = p.branches.find(b => b !== branch);
+        const trade = switching && current
+            ? '重修会失去' + current.name + '的' + current.stages.filter(s => s.rank <= p.currentRank).map(s => s.skillName).join('、') + '，从一阶开始。'
+            : other && !current ? '暂不学习' + other.name + '的「' + other.stages[0].skillName + '」。' : '';
+        const gain = '一阶获得「' + branch.stages[0].skillName + '」';
+        for (const line of cardLines([this.notice, branch.guide, trade && gain + '，' + trade].filter(Boolean).join('\n'))) {
             labelLeft(content, line, 636, 22, Ink.paper, -318, y - 14);
             y -= 32;
         }

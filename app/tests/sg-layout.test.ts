@@ -7,6 +7,7 @@
  * 2. 长屏（1080×2400 → 可见高约 1667）上标题栏贴着安全区下缘，不再空出 260；
  * 3. 任何屏高下首行都落在内容区上沿下方 97（页面行距口径不变）。
  */
+import type { GridCellView } from '../assets/scripts/standalone/domain/types';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
@@ -22,6 +23,8 @@ import {
     cityLayout,
     citySceneShift,
     galleryLayout,
+    landscapeCover,
+    revealedCells,
     computePageLayout,
     CONTENT_FRAME_HALF,
     FIRST_ROW_GAP,
@@ -102,13 +105,14 @@ describe('布局 · 微信胶囊预留与探索页右上操作列', () => {
     });
 });
 
-describe('布局 · 未知格的雾块连成片（探索页不再是棋盘格）', () => {
-    it('雾块按格距铺满，不用格宽', () => {
-        const src = readFileSync(
-            join(__dirname, '..', 'assets', 'scripts', 'standalone', 'ui', 'ExpeditionView.ts'),
-            'utf8',
-        );
-        expect(src).toContain('fog ? STEP : CELL');
+describe('探索页的视野', () => {
+    it('绘制道路和地标前滤掉未知格，保留相邻可走格、记忆格和受阻格', () => {
+        const states = ['current', 'openable', 'unknown', 'memory', 'visible', 'blocked'] as const;
+        const cells: GridCellView[] = states.map((state, x) => ({
+            x, y: 1, state, type: state === 'unknown' ? 'boss' : 'plain', taken: false, cleared: false,
+        }));
+        expect(revealedCells(cells).map(c => c.x)).toEqual([0, 1, 3, 4, 5]);
+        expect(revealedCells([cells[2]])).toEqual([]);
     });
 });
 
@@ -211,5 +215,32 @@ describe('转职与装备说明分行', () => {
             expect(lines.join('').replace(/ /g, '')).toBe(effect.replace(/ /g, ''));
             expect(lines.every(line => estimateTextWidth(line, 22) <= width)).toBe(true);
         }
+    });
+});
+
+describe('探索山水底图', () => {
+    it.each([[375, 550], [360, 640], [390, 844], [412, 915]])('%i×%i 靠上铺满且不拉伸', (w, h) => {
+        const size = landscapeCover(w, h, 546, 970);
+        expect(size.y + size.height / 2).toBeCloseTo(h / 2);
+        expect(size.width).toBeGreaterThanOrEqual(w - 0.001);
+        expect(size.height).toBeGreaterThanOrEqual(h - 0.001);
+        expect(Math.min(size.width / w, size.height / h)).toBeCloseTo(1);
+        expect(size.width / size.height).toBeCloseTo(546 / 970);
+    });
+
+    it('已开放章节使用不同的本地山水画与独立的纹理标识', () => {
+        const atlas = join(__dirname, '../assets/bundles/ui/atlas');
+        const maps: { id: string }[] = JSON.parse(readFileSync(join(__dirname, '../../shared-config/sgcity/map.json'), 'utf8'));
+        const images = new Set<string>(), textures = new Set<string>();
+        for (const map of maps) {
+            const name = 'bg-landscape-' + map.id;
+            const file = join(atlas, name + '.jpg');
+            const meta = JSON.parse(readFileSync(file + '.meta', 'utf8'));
+            expect(meta.subMetas['6c48a'].displayName).toBe(name);
+            textures.add(meta.subMetas['6c48a'].uuid);
+            images.add(readFileSync(file, 'base64'));
+        }
+        expect(textures.size).toBe(maps.length);
+        expect(images.size).toBe(maps.length);
     });
 });

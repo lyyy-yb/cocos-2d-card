@@ -1,5 +1,12 @@
+import { links, styles, tacticReport, troopName } from '../domain/fieldTactics';
+import { guardArt } from './guardArt';
 import { interruptBlock } from './actionHints';
-import { offerRewardReturn } from './components';
+import { earlyIntel, fireShips } from '../domain/battle-adapter';
+import { formationHealth } from '../domain/session';
+import { spotlight } from '../domain/battle/contribution';
+import { showGearTrial } from './gearTrial';
+import type { GameState } from '../domain';
+import { offerRewardReturn, resourceName } from './components';
 import { BlockInputEvents, Color, Component, EventTouch, Graphics, Label, Mask, Node, UITransform, UIOpacity, Vec3, tween } from 'cc';
 import type { BattleDamageEventData, BattleCommand, BattleInit, BattleSession, BattleSkillSpec, BattleSummary, BattleUnitView, CommandRejection, CommandResult, TimedCommand } from '../contract/battle';
 import { battleEngine, battleReview, rehearse } from '../domain/battle';
@@ -112,17 +119,17 @@ export class BattleView extends UIBase {
     private chargeNode: Node | null = null;
     /** 本场的敌方站位（页面坐标），蓄力读条要按它贴首领头顶。 */
     private enemyStage: Array<{ x: number; y: number; scale: number }> = [];
-    private chargeTag: Label | null = null;
     private chargeLabel: Label | null = null;
     private chargeBar: Node | null = null;
     private chargeKey = '';
     private chargeDuration = 1;
-    /** 头像上方的打断技能角标：uid → 角标（节点、文字、技）。 */
-    private interruptBadges = new Map<string, { node: Node; text: Label; skill: BattleSkillSpec }>();
     /** 本轮蓄力的结局：'interrupted' 打断成功；窗口自然关闭即招式已释放。 */
     private chargeOutcome = '';
     /** 华雄点名/追魂斩每场只提示一次，避免自动战斗刷屏。 */
     private markHinted = false;
+    private marked: { until: number; text: Label; tag: Node } | null = null;
+    private before!: Readonly<GameState>;
+    private breakText = '';
     private delayHinted = false;
     /** 上一帧是否处在蓄力窗口里：窗口关闭时只提示一次。 */
     private chargeWasActive = false;
@@ -131,11 +138,7 @@ export class BattleView extends UIBase {
     private pausePanel: Node | null = null;
     private manualPaused = false;
     private autoTargetPaused = false;
-    private tutorialPaused = false;
-    private autoTaught = false;
-    private firstChargeSeen = false;
-    private skipConfirm: Node | null = null;
-    private skipGuide: Node | null = null;
+    private battleHint: Node | null = null;
     /** P7：是否已经提示过「点敌人集火」；引导状态本身落档，这里只管本次战斗。 */
     private focusTaught = false;
     /** 当前集火目标：敌人框描边、技能按钮默认目标共用这份 UI 状态。 */
@@ -161,11 +164,12 @@ export class BattleView extends UIBase {
         this.pendingTarget = null;
         this.manualPaused = false;
         this.autoTargetPaused = false;
-        this.tutorialPaused = false;
         if (this.pausePanel?.isValid) this.pausePanel.destroy();
         this.pausePanel = null;
-        this.autoTaught = false;
-        this.firstChargeSeen = false;
+        this.before = p.session.state;
+        this.marked = null;
+        this.breakText = '';
+        this.battleHint = null;
         this.focusTaught = false;
         this.manualCost.clear();
         this.cooldownReadyAt.clear();
@@ -209,15 +213,16 @@ export class BattleView extends UIBase {
         roundRect(focusBanner, 324, 12, Radius.chip, Palette.bg, 0, -6);
         this.focusHpBar = rect(focusBanner, 320, 8, Palette.hpEnemy, 0, -6, 'focus-hp');
         this.focusHpText = label(focusBanner, '', FontSize.XS, Palette.text, 0, -23);
-        // 赤壁样板：战前准备直接写在顶栏下方一行，玩家能把地图上的选择和对面阵容对起来。
-        const prepExpedition = p.session.state.expedition;
-        if (prepExpedition?.mapId === 'map-03' && this.battleKind === 'boss') {
-            const prepFlags = new Set(prepExpedition.flags || []);
-            const shipsCleared = ['fire-ship-1', 'fire-ship-2'].filter((id) => prepFlags.has(id)).length;
-            const windText = prepFlags.has('wind-east') ? '东风·火势偏移'
-                : prepFlags.has('wind-west') ? '西风·火势顺势' : '无风·未准备';
-            label(this.root, `战前：${windText} · 火船剩 ${2 - shipsCleared}/2`,
-                17, Palette.dim, -46, topY - 46);
+        const prep = this.before.expedition;
+        if (prep && this.battleKind === 'boss' && this.battleSource !== 'tower') {
+            const info = earlyIntel(prep.mapId, prep.flags);
+            if (info.length) {
+                const chip = roundRect(this.root, 590, 41, Radius.chip, ThemeColors.hudSurface, 0, topY - 64, 'battle-intel');
+                const ships = fireShips(prep.flags);
+                label(chip, prep.mapId === 'map-03' ? info[0] + ' · ' + (!ships.left ? '焚舟已解除' : ships.weakened ? '焚舟减弱' : '留意焚舟') : info[0],
+                    20, Palette.text, 0, 0);
+                this.delay(4200, () => { if (chip.isValid) chip.destroy(); });
+            }
         }
         const speedNode = button(this.root, `×${this.speed}`, 94, 54, 198, topY, () => {
             this.cycleSpeed();
@@ -229,11 +234,6 @@ export class BattleView extends UIBase {
         }, Palette.panelLight, 21);
         this.skin.onto(skipNode, 'btn-normal');
         const pauseNode = button(this.root, '暂停', 94, 54, -304, topY, () => {
-            // 教学暂停只能由「继续（跳过引导）」解除，普通暂停按钮不覆盖它。
-            if (this.tutorialPaused) {
-                uiManager.toast('请先选择「继续（跳过引导）」解除教学暂停');
-                return;
-            }
             this.manualPaused = !this.manualPaused;
             if (this.pauseLabel) this.pauseLabel.string = this.manualPaused ? '继续' : '暂停';
             if (this.manualPaused) this.openPausePanel();
@@ -242,22 +242,12 @@ export class BattleView extends UIBase {
         }, Palette.panelLight, 19);
         this.pauseLabel = pauseNode.getChildByName('label')!.getComponent(Label)!;
         this.skin.onto(pauseNode, 'btn-normal');
-        const skipGuide = button(this.root, '跳过蓄力教学', 200, 56, -235, this.bottomBarY + 150, () => {
-            if (!this.tutorialPaused) return;
-            this.tutorialPaused = false;
-            this.autoTaught = true;
-            uiManager.toast('已跳过蓄力教学，战斗继续');
-        }, Palette.panelLight, 19);
-        this.skin.onto(skipGuide, 'btn-normal');
-        this.skipGuide = skipGuide;
-        skipGuide.active = this.tutorialPaused;
-
-        // Boss 蓄力条：朱红无边线横幅 + 右侧「可打断」深红胶囊。
+        // Boss 蓄力条：仅展示倒计时，不接管玩家操作。
         const charge = roundRect(this.root, 560, 74, Radius.card, new Color(188, 52, 42, 244), 0, 350, 'boss-charge');
         charge.active = false;
         this.chargeNode = charge;
         const chargeTag = roundRect(charge, 96, 30, Radius.chip, new Color(128, 26, 22, 245), 218, 12, 'charge-tag');
-        this.chargeTag = label(chargeTag, '可打断', FontSize.XS, new Color(255, 244, 214, 255), 0, 0);
+        label(chargeTag, '蓄力中', FontSize.XS, new Color(255, 244, 214, 255), 0, 0);
         this.chargeLabel = labelLeft(charge, '', 410, FontSize.S, new Color(255, 255, 255, 255), -260, 12);
         roundRect(charge, 520, 12, Radius.chip, new Color(64, 18, 16, 220), 0, -20);
         this.chargeBar = rect(charge, 516, 8, Palette.crit, 0, -20);
@@ -272,7 +262,14 @@ export class BattleView extends UIBase {
         const k = rootSize.h / 1334;
         const groundLine = -rootSize.h * GROUND_LINE_RATIO;
         const rawStage = stageEnemies(init.enemies, this.battleKind);
+        // 六人分两排。用安全区之间的净高分配身高，铭牌保持原字号，前排靠近我方。
+        const full = init.enemies.length === 6;
+        const lower = this.bottomBarY + 130;
+        const reserve = this.battleKind === 'battle' ? 52 : 134;
+        const pitch = Math.floor((topY - reserve - lower) / 2);
+        const figureHeight = Math.max(88, Math.min(STAND_HEIGHT, pitch - 114));
         const enemyStage = rawStage.map((place, idx) => {
+            if (full) return { x:(idx % 3 - 1) * 234, y:lower + 126 + (idx < 3 ? 0 : pitch), scale:1 };
             // 普通多人战加前后错落纵深：中路近战略大靠前，两侧弓手略小靠后。
             let depthScale = place.scale;
             let depthDy = 0;
@@ -290,8 +287,8 @@ export class BattleView extends UIBase {
         this.enemyStage = enemyStage;
         init.enemies.forEach((spec, i) => {
             const place = enemyStage[i];
-            const box = new UnitBox(this.root, spec.uid, spec.name, spec.stats.hp, place,
-                () => this.layoutChargeBar());
+            const box = new UnitBox(this.root, spec.uid, spec.troop ? troopName[spec.troop] + '·' + spec.name : spec.name, spec.stats.hp, place,
+                () => this.layoutChargeBar(), full ? figureHeight : undefined);
             box.node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.onUnitTap(spec.uid, true);
@@ -303,7 +300,7 @@ export class BattleView extends UIBase {
             for (const spec of init.enemies) {
                 // art 允许缺省（没有立绘素材的单位保留色块）。
                 if (spec.art !== undefined) {
-                    this.unitBoxes.get(spec.uid)?.mountArt(spec.art, assets);
+                    this.unitBoxes.get(spec.uid)?.mountArt(this.battleSource === 'tower' ? guardArt(spec.art) : spec.art, assets);
                 }
             }
         });
@@ -369,19 +366,6 @@ export class BattleView extends UIBase {
             cg.moveTo(-9, 7); cg.lineTo(9, 7); cg.lineTo(0, -7); cg.close(); cg.fill();
             caret.active = false;
             this.slotCarets.set(ally.uid, caret);
-            // 打断技角标：头像正上方亮起发光打断按钮，与顶部 Boss 蓄力横幅呼应。
-            const interruptSkill = ally.skills.find((s) => s.manual && hasInterrupt(s));
-            if (interruptSkill) {
-                const badge = roundRect(bar, Math.max(122, cardW + 6), 34, Radius.button, Palette.vermilion,
-                    x, 46 + 56 + 22, 'interrupt-badge');
-                const badgeText = label(badge, interruptSkill.name, 17, ThemeColors.white, 0, 0);
-                badge.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-                    e.propagationStopped = true;
-                    this.selectAlly(ally.uid);
-                    this.onSkillTap(ally.uid, interruptSkill);
-                });
-                this.interruptBadges.set(ally.uid, { node: badge, text: badgeText, skill: interruptSkill });
-            }
             slot.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.selectAlly(ally.uid);
@@ -538,6 +522,11 @@ export class BattleView extends UIBase {
         const place = this.enemyStage[bossIdx];
         const box = this.unitBoxes.get(specs[bossIdx].uid);
         const head = (box ? box.headY() : 88) * place.scale;
+        if (this.enemyStage.length === 6) {
+            const y = computePageLayout(pageSize(this.root).h, pageInsets()).titleY;
+            this.chargeNode.setPosition(0, y - 85);
+            return;
+        }
         this.chargeNode.setPosition(0, place.y + head + 84);
     }
 
@@ -621,7 +610,7 @@ export class BattleView extends UIBase {
 
         const status = label(panel, '', 19, Palette.heal, 0, 206);
         const skills: Array<{ id: string; name: string; heal: boolean }> = heroRow ? [
-            { id: heroRow.basicSkillId, name: this.skillNameOf(heroRow.basicSkillId, '普攻'), heal: false },
+            { id: heroRow.basicSkillId, name: heroRow.basicName ? '普攻：' + heroRow.basicName : this.skillNameOf(heroRow.basicSkillId, '普攻'), heal: false },
             ...(heroRow.manualSkillId ? [{ id: heroRow.manualSkillId, name: this.skillNameOf(heroRow.manualSkillId, '手动技'), heal: this.skillHeals(heroRow.manualSkillId) }] : []),
         ] : [];
         if (skills.length === 0) label(panel, '没有可编辑的战术技能。', 20, Palette.dim, 0, 140);
@@ -679,13 +668,11 @@ export class BattleView extends UIBase {
         this.refreshBars();
     }
 
-    /** F-01：唯一有效暂停判定；手动/自动目标/教学三来源互不覆盖。 */
     private isPaused(): boolean {
-        return this.manualPaused || this.autoTargetPaused || this.tutorialPaused || this.skipConfirm !== null;
+        return this.manualPaused || this.autoTargetPaused;
     }
 
     private pauseReason(): string {
-        if (this.tutorialPaused) return 'Boss 蓄力教学暂停';
         if (this.autoTargetPaused) return '等待选择技能目标';
         if (this.manualPaused) return '手动暂停';
         return '';
@@ -697,31 +684,12 @@ export class BattleView extends UIBase {
         this.sessionFacade?.setNumericSetting('defaultBattleSpeed', this.speed);
     }
 
-    private skipBattle(confirmed = false): void {
+    private skipBattle(): void {
         const session = this.session;
         if (!session || session.over) return;
-        if (!confirmed && this.battleKind !== 'battle') {
-            if (this.skipConfirm) return;
-            const { w, h } = pageSize(this.root);
-            const mask = rect(this.root, w, h, new Color(0, 0, 0, 175));
-            mask.addComponent(BlockInputEvents);
-            this.skipConfirm = mask;
-            const panel = rect(mask, 610, 206, Palette.panelLight);
-            label(panel, '按当前战术打完本场？', 26, Palette.gold, 0, 54);
-            label(panel, '依实际胜负、奖励与重伤结果结算', 22, Palette.text, 0, 12);
-            const close = () => {
-                mask.destroy();
-                this.skipConfirm = null;
-            };
-            button(panel, '返回战斗', 180, 52, -120, -53, close);
-            button(panel, '确认跳过', 180, 52, 120, -53, () => {
-                close();
-                this.skipBattle(true);
-            }, Palette.accent);
-            return;
-        }
         this.cancelTargeting();
-        const summary = session.skip(this.timeline.slice());
+        // 当前会话已经接收过玩家指令，跳过时不重复发出本刻指令。
+        const summary = session.skip();
         this.finish(summary);
     }
 
@@ -743,19 +711,39 @@ export class BattleView extends UIBase {
                 const data = e.data as { actor?: string; caster?: string; target?: string; amount?: number; skillId?: string; kind?: string } | undefined;
                 if (data?.caster) this.eventTypes.set(data.caster, e.type);
                 if (data?.target) this.eventTypes.set(data.target, e.type);
-                if (e.type === 'skill' && data?.skillId === 'skill-e0290-mark' && !this.markHinted) {
-                    this.markHinted = true;
-                    const name = data.target && this.unitBoxes.get(data.target)?.unitName;
-                    uiManager.toast(`华雄点名${name || ''}，2 秒后追魂斩落下，快治疗或加盾`);
+                if (e.type === 'skill' && data?.skillId === 'skill-e0290-mark' && data.target) {
+                    const foe = this.initData?.enemies.find(u => u.uid === data.actor);
+                    const effect = foe?.skills.find(s => s.id === data.skillId)?.effects.find(f => f.type === 'delayDamage');
+                    const slot = this.allySlots.get(data.target)?.hp.parent;
+                    if (slot && effect?.type === 'delayDamage') {
+                        this.marked?.tag.destroy();
+                        const tag = roundRect(slot, 104, 32, Radius.chip, Palette.accent, 0, 19, 'pursuit-mark');
+                        const text = label(tag, '点名', 19, Color.WHITE, 0, 0);
+                        this.marked = { until: e.tick + effect.delayTicks, text, tag };
+                        if (!this.markHinted) this.showBattleHint('华雄点名' + (this.allySlots.get(data.target)?.name ?? '队友') + '，留意追魂斩');
+                        this.markHinted = true;
+                    }
                 }
-                if (e.type === 'damage' && data?.kind === 'delay' && !this.delayHinted) {
+                if (e.type === 'damage' && data?.kind === 'delay' && data.skillId === 'skill-e0290-mark' && !this.delayHinted) {
                     this.delayHinted = true;
-                    uiManager.toast('追魂斩已落下：被点名者承受了延迟伤害');
+                    this.showBattleHint('追魂斩已落下，可在战报查看受击');
+                }
+                if (e.type === 'chargeInterrupt' && data?.actor) {
+                    this.chargeOutcome = 'interrupted';
+                    const name = this.initData?.allies.find(u => u.uid === data.actor)?.name;
+                    const skill = this.initData?.enemies.find(u => u.uid === data.target)?.skills.find(s => s.id === data.skillId);
+                    this.breakText = (name || '我方') + '打断' + (skill?.name || '蓄力');
+                    if (this.before.expedition?.mapId === 'map-01') this.sessionFacade?.ackGuide('battleCharge');
+                }
+                if (e.type === 'damage' && data?.skillId === 'role-pursue') {
+                    const source = (e.data as BattleDamageEventData).source;
+                    const who = this.initData?.allies.find(a => a.uid === source);
+                    if (who) this.breakText += ' · ' + who.name + '追击';
                 }
                 if (e.type === 'chargeRelease' && data?.actor) {
                     const enemy = this.initData?.enemies.find((unit) => unit.uid === data.actor);
-                    if (enemy) this.lastEnemyThreat = `第 ${Math.ceil(e.tick / 30)} 秒，${enemy.name}释放蓄力技。下次留打断技`;
-                } else if (e.type === 'damage' && data?.kind === 'delay' && this.markHinted) {
+                    if (enemy) this.lastEnemyThreat = `第 ${Math.ceil(e.tick / 30)} 秒，${enemy.name}释放蓄力技，可调整站位或增加治疗`;
+                } else if (e.type === 'damage' && data?.kind === 'delay' && data.skillId === 'skill-e0290-mark' && this.markHinted) {
                     const ally = this.initData?.allies.find((unit) => unit.uid === data.target);
                     if (ally) this.lastEnemyThreat = `${ally.name}吃到追魂斩，下次可提前治疗或加盾`;
                 }
@@ -781,25 +769,6 @@ export class BattleView extends UIBase {
                 if (e.type === 'attack') this.audio?.sfx('hit');
                 else if (e.type === 'skill') this.audio?.sfx('skill');
                 else if (e.type === 'shield') this.audio?.sfx('shield');
-                else if (e.type === 'chargeStart') {
-                    this.firstChargeSeen = true;
-                    if (!this.autoTaught && this.battleKind === 'boss') {
-                        this.autoTaught = true;
-                        const party = session.view().units;
-                        const interrupter = this.initData?.allies.find((ally) => {
-                            const unit = party.find((entry) => entry.uid === ally.uid);
-                            return ally.skills.some((skill) => skill.manual && hasInterrupt(skill)
-                                && !interruptBlock(unit, skill, (this.cooldownReadyAt.get(`${ally.uid}:${skill.id}`) ?? 0) - session.tick));
-                        });
-                        if (interrupter) {
-                            this.tutorialPaused = true;
-                            this.selectAlly(interrupter.uid);
-                            uiManager.toast('敌将蓄力 · 点打断技能，再选中敌将');
-                        }
-                    } else {
-                        uiManager.toast('敌将开始蓄力，留意上方倒计时');
-                    }
-                }
                 // 飘字与音效分开处理：原先飘字挂在音效的 else-if 链尾，
                 // 'heal' 已被前面的分支吃掉，治疗飘字永远不出现。
                 if (e.type === 'heal') this.audio?.sfx('heal');
@@ -818,7 +787,8 @@ export class BattleView extends UIBase {
                             this.impact(d.target, hit, blocked);
                         }
                         if (settings?.damageNumbers !== false) {
-                            this.floatText(d.target, text, blocked ? Palette.gold : color);
+                            const tag = hit?.cooperation ? links[hit.cooperation].name : hit?.counter ? '克' : '';
+                            this.floatText(d.target, tag + text, blocked ? Palette.gold : color);
                         }
                     }
                 }
@@ -833,8 +803,20 @@ export class BattleView extends UIBase {
         this.refreshCharge();
     }
 
-    /** 常驻蓄力条：直接从 view 的权威快照读剩余 tick，不靠事件计时器。 */
-    /** 常驻蓄力条：直接从 view 的权威快照读剩余 tick，不靠事件计时器。 */
+    /** 机制提示只属于这一场战斗，结算、打断或出现下一条提示时立即收起。 */
+    private showBattleHint(text: string): void {
+        this.hideBattleHint();
+        const chip = roundRect(this.root, 576, 56, Radius.card, ThemeColors.hudSurface, 0, -115, 'battle-hint');
+        this.battleHint = chip;
+        label(chip, text, 23, Palette.text, 0, 0);
+        this.delay(2200, () => { if (this.battleHint === chip) this.hideBattleHint(); });
+    }
+
+    private hideBattleHint(): void {
+        if (this.battleHint?.isValid) this.battleHint.destroy();
+        this.battleHint = null;
+    }
+
     private refreshCharge(): void {
         if (!this.session || !this.chargeNode || !this.chargeLabel || !this.chargeBar) return;
         const charging = this.session.view().units.find((u) => u.charge);
@@ -847,10 +829,12 @@ export class BattleView extends UIBase {
                 const interrupted = this.chargeOutcome === 'interrupted';
                 this.chargeOutcome = '';
                 if (interrupted) {
+                    this.hideBattleHint();
                     this.audio?.sfx('skill');
                     this.spawnInterruptFx();
                 }
-                uiManager.toast(interrupted ? '破招成功！Boss 蓄力被打断' : '招式已释放，打断窗口已关闭');
+                if (!interrupted && !this.breakText) this.showBattleHint('招式已释放');
+                this.breakText = '';
             }
             return;
         }
@@ -865,15 +849,8 @@ export class BattleView extends UIBase {
         }
         const ratio = Math.max(0, Math.min(1, charge.remainingTicks / this.chargeDuration));
         fillRect(this.chargeBar, Palette.crit, 516 * ratio);
-        const party = this.session.view().units;
-        const tick = this.session.tick;
-        const ready = this.initData?.allies.find(ally => ally.skills.some(skill =>
-            skill.manual && hasInterrupt(skill) && !interruptBlock(party.find(u => u.uid === ally.uid),
-                skill, (this.cooldownReadyAt.get(`${ally.uid}:${skill.id}`) ?? 0) - tick)));
-        const canInterrupt = !!ready;
-        if (this.chargeTag) this.chargeTag.string = ready ? '可打断' : '暂不可用';
-        this.chargeLabel.string = `${this.unitBoxes.get(charging.uid)?.unitName ?? '敌将'} ${charge.skillName} · ${Math.ceil(charge.remainingTicks / 30)} 秒 · ${ready ? '点' + ready.name : '无人可打断'}`;
-        this.chargeLabel.color = canInterrupt ? Palette.gold : Palette.hpEnemy;
+        this.chargeLabel.string = `${this.unitBoxes.get(charging.uid)?.unitName ?? '敌将'} · ${charge.skillName} · ${Math.ceil(charge.remainingTicks / 30)} 秒`;
+        this.chargeLabel.color = Color.WHITE;
     }
 
     private cast(uid: string, skillId: string, targetUids?: string[]): void {
@@ -895,11 +872,6 @@ export class BattleView extends UIBase {
                 // 真的打断了 Boss 蓄力，「蓄力可打断」这一步才算学会。
                 this.sessionFacade?.ackGuide('battleCharge');
                 this.chargeOutcome = 'interrupted';
-                // 以实际打断事件解除教学暂停：玩家做对了就不该还在等「跳过蓄力教学」。
-                if (this.tutorialPaused) {
-                    this.tutorialPaused = false;
-                    this.autoTaught = true;
-                }
             }
             this.audio?.sfx('click');
             this.timeline.push({ ...issued, tick: session.tick });
@@ -914,8 +886,11 @@ export class BattleView extends UIBase {
     }
 
     private refreshBars(): void {
-        if (this.skipGuide) this.skipGuide.active = this.tutorialPaused;
-        this.refreshInterruptBadges();
+        if (this.marked) {
+            const left = this.marked.until - this.session!.tick;
+            if (left <= 0) { this.marked.tag.destroy(); this.marked = null; }
+            else this.marked.text.string = '斩 · ' + (Math.ceil(left / 3) / 10).toFixed(1) + '秒';
+        }
         this.refreshCharge();
         const view = this.session!.view();
         for (const unit of view.units) {
@@ -958,26 +933,6 @@ export class BattleView extends UIBase {
         if (this.focusReason) {
             this.focusReason.string = this.pauseReason();
             this.focusReason.color = this.focusReason.string ? Palette.gold : Palette.dim;
-        }
-    }
-
-    /** 打断角标：选中或有蓄力时点亮；阵亡的队员不再显示。 */
-    private refreshInterruptBadges(): void {
-        if (!this.session) return;
-        const view = this.session.view();
-        const charging = view.units.some((u) => u.charge);
-        for (const entry of this.interruptBadges) {
-            const uid = entry[0];
-            const badge = entry[1];
-            if (!badge.node.isValid) continue;
-            const unit = view.units.find((u) => u.uid === uid);
-            // 仅在敌方进入蓄力窗口时亮起打断角标，避免非蓄力期常驻红标误导玩家。
-            badge.node.active = charging && !!unit && unit.alive && !unit.downed;
-            if (!badge.node.active) continue;
-            const reason = interruptBlock(unit, badge.skill,
-                (this.cooldownReadyAt.get(`${uid}:${badge.skill.id}`) ?? 0) - this.session.tick);
-            badge.text.string = reason || '打断';
-            badge.text.color = !reason ? Palette.gold : Palette.dim;
         }
     }
 
@@ -1027,7 +982,7 @@ export class BattleView extends UIBase {
      * 在归属单位旁边飘一条战斗数字（伤害 / 治疗）。场上最多 24 条，多了丢弃保帧率。
      *
      * <p>敌人数字贴人物、我方数字贴底栏头像，并带一个指向归属的小箭头：
-     * 先前只按 x 对齐，又和打断角标、选目标提示挤在同一条 y 上，密集战斗里分不清是谁挨打。
+     * 先前只按 x 对齐，又和选目标提示挤在同一条 y 上，密集战斗里分不清是谁挨打。
      */
     private floatText(unitUid: string, text: string, color: Color): void {
         if (this.activeFloats >= 24) {
@@ -1193,9 +1148,8 @@ export class BattleView extends UIBase {
         g.strokeColor = new Color(255, 240, 186, 180);
         g.circle(0, 0, 74);
         g.stroke();
-        const banner = roundRect(fx, 290, 52, Radius.card, new Color(48, 22, 12, 238), 0, 0);
-        outline(banner, 290, 52, Palette.gold, 2);
-        label(banner, '破招 · 打断成功', 26, Palette.gold, 0, 0);
+        const banner = roundRect(fx, 530, 52, Radius.card, ThemeColors.hudSurface, 0, 0);
+        label(banner, this.breakText || '破招 · 打断成功', 24, Palette.jade, 0, 0);
 
         const op = fx.addComponent(UIOpacity);
         op.opacity = 255;
@@ -1207,7 +1161,7 @@ export class BattleView extends UIBase {
                 .start();
         }
         tween(op)
-            .delay(0.55)
+            .delay(1.45)
             .to(0.28, { opacity: 0 })
             .call(() => { if (fx.isValid) fx.destroy(); })
             .start();
@@ -1215,6 +1169,7 @@ export class BattleView extends UIBase {
 
     /** 战斗结束：结算 + 结果面板。settle 幂等，重复结算不会重复发奖。 */
     private finish(result?: BattleSummary): void {
+        this.hideBattleHint();
         this.settledAt = Date.now();
         const summary = result ?? this.session!.summary!;
         this.ticker?.stop();
@@ -1241,16 +1196,25 @@ export class BattleView extends UIBase {
             uiManager.toast(`塔战结算失败：${settledTower.message}`);
         }
 
-        const panelHeight = mainObjectiveDone ? 590 : win ? 534 : 680;
-        const node = make('over', this.root, 700, panelHeight, 0, 100);
+        if (this.marked) { this.marked.tag.destroy(); this.marked = null; }
+        if (this.chargeNode) this.chargeNode.active = false;
+        const replay = this.initData && settled.ok && (!settledTower || settledTower.ok)
+            ? rehearse(this.initData, this.timeline) : null;
+        const verified = replay?.summary.checksum === summary.checksum ? replay : null;
+        const highlight = this.initData && verified ? spotlight(this.initData, verified, this.before.expedition?.mapId) : undefined;
+        const panelHeight = mainObjectiveDone ? 620 : win ? 534 : highlight ? 896 : 760;
+        const size = pageSize(this.root);
+        const backdrop = rect(this.root, size.w, size.h, new Color(0, 0, 0, 128), 0, 0, 'battle-result-mask');
+        backdrop.addComponent(BlockInputEvents);
+        const node = make('over', backdrop, 700, panelHeight, 0, 0);
         this.overNode = node;
-        rect(node, 700, panelHeight, Palette.panel);
+        roundRect(node, 700, panelHeight, Radius.sheet, Palette.panel);
         this.skin.onto(node, 'panel-dialog');
-        const initNames = (): Array<[string, string]> =>
-            [...(this.initData?.allies ?? []), ...(this.initData?.enemies ?? [])].map((unit) => [unit.uid, unit.name]);
-        label(node, win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
-        label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 存活 ${summary.allyAlive} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
-        if (score !== undefined) {
+        const towerClear = settledTower?.ok && settledTower.value.unlockedNext !== null;
+        label(node, towerClear ? '第 ' + this.before.tower.floorRun?.floor + ' 层通关' : win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
+        const downAtEnd = this.initData?.allies.filter(u => summary.downedAtEnd?.includes(u.uid)).length ?? 0;
+        label(node, `剩余生命 ${Math.round(summary.allyHpPermille / 10)}% · 在场 ${summary.allyAlive - downAtEnd} 人 · ${Math.round(summary.ticks / 30)} 秒`, 24, Palette.text, 0, 20);
+        if (!mainObjectiveDone && score !== undefined) {
             label(node, `Boss 挑战分 ${score}`, 26, Palette.gold, 0, -30);
         }
         const stats = summary.unitStats ?? [];
@@ -1259,60 +1223,102 @@ export class BattleView extends UIBase {
         const healing = mine.reduce((sum, s) => sum + s.healingDone, 0);
         const downs = mine.reduce((sum,u)=>sum+u.downedCount,0);
         const fallen = (this.initData?.enemies ?? []).filter(u=>summary.downedAtEnd?.includes(u.uid)).length;
-        label(node, `输出 ${damage} · 治疗 ${healing} · 我方倒地 ${downs} 次 · 击倒敌军 ${fallen} 人`, 20, Palette.text, 0, -58);
-        // 排行榜按伤害降序；只给前两位，结果面板保持紧凑。
-        const leaders = mine.slice().sort((a, b) => b.damageDealt - a.damageDealt).slice(0, 2);
-        if (leaders.length > 0) {
-            const names = new Map(initNames());
-            label(node, leaders.map((s) => `${names.get(s.uid) ?? s.uid} ${s.damageDealt}`).join(' · '),
-                18, Palette.dim, 0, -86);
+        if (!mainObjectiveDone) label(node, `输出 ${damage} · 治疗 ${healing} · 我方倒地 ${downs} 次 · 击倒敌军 ${fallen} 人`, 20, Palette.text, 0, -58);
+        let inspecting = false;
+        if (highlight) {
+            const y = mainObjectiveDone ? -40 : win ? 191 : 403;
+            button(node, highlight.text + '  ›', 608, 54, 0, y, () => {
+                inspecting = true;
+                this.nav!.openHeroDetail({ heroUid: highlight.uid });
+            }, Palette.panelLight, 22);
+        }
+        if (this.initData && mine.length && !(mainObjectiveDone && highlight)) {
+            const allies = this.initData.allies;
+            const top = mine.slice().sort((a,b) => b.damageDealt - a.damageDealt).slice(0,2);
+            const names = top.map(s => (allies.find(a => a.uid === s.uid)?.name ?? '武将') + ' ' + s.damageDealt);
+            label(node, names.join('  ·  '), 19, Palette.dim, 0, mainObjectiveDone ? -40 : 57);
+        }
+        if (verified && this.initData) {
+            const usage = tacticReport(this.initData, verified.events);
+            const effects = Array.from(usage.activity, ([key,n]) => links[key].name + n).join('  ');
+            const name = styles[this.initData.allies[0]?.arrayStyle ?? 'plain'].name;
+            label(node, `${name}  ·  克敌 ${usage.dealt}  受克 ${usage.taken}${effects ? '  ·  ' + effects : ''}`,
+                20, Palette.jade, 0, mainObjectiveDone ? 247 : -91);
+        }
+        if (mainObjectiveDone && this.initData) {
+            const preview = this.sessionFacade!.previewRewardReturn();
+            if (preview.ok) {
+                const loot = Object.entries(preview.value.gained).map(([k,n]) => resourceName(k) + n);
+                const overflow = Object.keys(preview.value.overflow).length > 0;
+                label(node, overflow ? '仓库将满 · 回城前请确认溢出明细' : '回城可入仓 · ' + (loot.join('  ') || '暂无新增物资'),
+                    19, overflow ? Palette.hpEnemy : Palette.text, 0, 192);
+            }
         }
         if (!win) {
             const init = this.initData;
             if (init && settled.ok && (!settledTower || settledTower.ok)) {
-                const run = rehearse(init, this.timeline);
-                if (run.summary.checksum === summary.checksum) {
-                    const report = battleReview(init, run);
+                if (verified) {
+                    const report = battleReview(init, verified);
                     const history = lastAttempts.get(this.sessionFacade!) ?? new Map();
                     const key = this.encounterKey + '/' + init.enemies.map(u=>u.uid).join(',');
                     const previous = history.get(key);
                     history.set(key, {downs: report.downs, damage: report.damage});
                     lastAttempts.set(this.sessionFacade!, history);
-                    label(node, report.first ? `最先倒地 · ${report.first}` : '全员坚持到战斗结束',
+                    label(node, report.first ? `最先倒地 · ${report.first}  ${report.firstHit ? '最后受击 ' + report.firstHit : ''}` : '全员坚持到战斗结束',
                         24, Palette.gold, 0, 280);
                     label(node, report.biggest ? `最大受击 · ${report.victim} 受到${report.threat} ${report.biggest} 伤害`
                         : '未受到直接伤害', 20, Palette.text, 0, 234);
+                    const health = formationHealth(this.sessionFacade!);
+                    const current = this.sessionFacade!.state;
+                    const subs = Object.values(current.heroes).filter(h => !h.injured && !current.formation.includes(h.uid)).length;
+                    const camp = this.sessionFacade!.gridView();
+                    const next = camp && camp.camps < camp.maxCamps ? '回地图可扎营' : subs ? '健康替补 ' + subs + ' 人'
+                        : !health.ready && health.missing ? '到医帐查看救助' : '可去医帐疗伤';
+                    if (health.wounded) label(node, `还缺草药 ${health.missing} 份 · 自然恢复全队约 ${Math.ceil(health.seconds / 60)} 分 · ${next}`,
+                        19, Palette.dim, 0, 338);
                     const action = button(node, '战报与免费演练', 280, 54, 0, 176,
                         () => this.openRehearsal(init, report, previous), Palette.panelLight, 22);
                     this.skin.onto(action, 'btn-normal');
                 } else label(node, '本场回放不一致，无法演练', 20, Palette.dim, 0, 220);
             } else label(node, '没有可用的战前记录', 20, Palette.dim, 0, 220);
             // 诊断基于战斗摘要，不是战力差：至少给出一条可执行的下一步。
-            label(node, this.lastEnemyThreat || defeatDiagnosis(summary, this.battleKind), FontSize.S, Palette.gold, 0, -118);
+            const tip = this.before.expedition?.mapId === 'map-02' && this.battleKind === 'boss'
+                ? '可试换防具，或调整前排保护被点名的队友' : this.lastEnemyThreat || defeatDiagnosis(summary, this.battleKind);
+            label(node, tip, 20, Palette.gold, 0, -124);
         }
-        if (win && this.battleKind === 'battle') {
+        if (towerClear) {
+            const gained = Object.entries(this.sessionFacade!.state.resources).map(([id, n]) => {
+                const delta = n - this.before.resources[id as keyof typeof this.before.resources];
+                return delta > 0 ? resourceName(id) + '+' + delta : '';
+            }).filter(Boolean);
+            label(node, gained.join('  ') || '本层已通关', 20, Palette.jade, 0, -22);
+        }
+        if (win && !settledTower && this.battleKind === 'battle') {
             // 普通战：简短奖励条 + 自动返回，不把统计面板拦在玩家面前。
             this.delay(1800, () => {
-                if (this.overNode === node && node.isValid) {
+                if (!inspecting && this.overNode === node && node.isValid) {
                     leave();
                 }
             });
         }
         if (mainObjectiveDone) {
-            label(node, '主目标已达成，离开地图时奖励与剩余粮草入仓。', 19, Palette.heal, 0, -118);
+            const mapId = this.before.expedition?.mapId;
+            const jade = mapId && !this.before.maps[mapId]?.firstCleared && this.sessionFacade!.state.maps[mapId]?.firstCleared
+                ? this.sessionFacade!.config.maps.find(m => m.id === mapId)?.weaponJade : undefined;
+            label(node, jade ? '首通获得' + jade.name + ' · 回城后在「武将 → 装备 → 武器镶玉」使用'
+                : '主目标已达成，离开地图时奖励与剩余粮草入仓。', 19, Palette.heal, 0, -118);
             this.skin.onto(button(node, '继续探索', 250, 58, -135, -174, () => {
                 this.teardown();
                 this.nav!.back();
             }, Palette.panelLight, 24), 'btn-normal');
             const returnWithLoot = (tower: boolean) => {
-                const focus = !tower && this.rewardBlueprintId();
+                // 玩家可自行去工坊比较，带奖回城不强制转页。
                 offerRewardReturn(this.root, this.sessionFacade!, () => {
                     const nav = this.nav!;
                     this.teardown();
                     nav.back();
                     nav.back();
                     if (tower) nav.openTower();
-                    else if (focus) nav.openWorkshop(focus);
                 });
             };
             this.skin.onto(button(node, '带奖励回城', 250, 58, 135, -174,
@@ -1322,8 +1328,8 @@ export class BattleView extends UIBase {
                     () => returnWithLoot(true), Palette.panelLight, 22), 'btn-normal');
             }
         } else {
-            const next = button(node, returnedToCity ? '返回城池' : win ? '继续' : this.battleSource === 'tower' ? '返回塔页整备' : '返回地图再战',
-                360, 64, 0, -156, leave, Palette.accent, 26);
+            const next = button(node, returnedToCity ? '返回城池' : towerClear ? '返回试炼塔' : win ? '继续' : this.battleSource === 'tower' ? '返回塔页整备' : '返回地图再战',
+                360, 60, 0, win ? -156 : -180, leave, Palette.accent, 26);
             this.skin.onto(next, 'btn-primary');
         }
         if (!win && this.battleSource === 'tower') {
@@ -1336,7 +1342,7 @@ export class BattleView extends UIBase {
             const gap = 168;
             entries.forEach(([text, action], i) => {
                 const x = -((entries.length - 1) * gap) / 2 + i * gap;
-                const btn = button(node, text, 158, 54, x, -220, action, Palette.panelLight, 19);
+                const btn = button(node, text, 158, 54, x, -251, action, Palette.panelLight, 19);
                 this.skin.onto(btn, 'btn-normal');
             });
         } else if (mainObjectiveDone) {
@@ -1344,9 +1350,8 @@ export class BattleView extends UIBase {
         } else if (!win && this.battleKind === 'boss') {
             const state = this.sessionFacade?.state;
             const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
-            uiManager.toast(this.woundedBrief());
             if (returnedToCity && this.sessionFacade!.getTowerView().unlocked) {
-                this.skin.onto(button(node, '先去试炼塔整备', 320, 50, 0, -286, () => {
+                this.skin.onto(button(node, '先去试炼塔整备', 320, 50, 0, -318, () => {
                     const nav = this.nav!;
                     leave();
                     nav.openTower();
@@ -1361,14 +1366,14 @@ export class BattleView extends UIBase {
             const gap = 168;
             entries.forEach(([text, action], i) => {
                 const x = -((entries.length - 1) * gap) / 2 + i * gap;
-                const btn = button(node, text, 158, 54, x, -220, action, Palette.panelLight, 19);
+                const btn = button(node, text, 158, 54, x, -251, action, Palette.panelLight, 19);
                 this.skin.onto(btn, 'btn-normal');
             });
         } else {
             const state = this.sessionFacade?.state;
             const wounded = state ? Object.values(state.heroes).filter((h) => (h.injured || 0) > 0).length : 0;
             if (wounded === 0) return;
-            const detail = button(node, `恢复 · 重伤 ${wounded} 人`, 280, 52, 0, -222, () => {
+            const detail = button(node, `恢复 · 重伤 ${wounded} 人`, 280, 52, 0, win ? -222 : -251, () => {
                 uiManager.toast(this.woundedBrief());
                 this.nav!.openRecover();
             }, Palette.panelLight, 20);
@@ -1379,11 +1384,17 @@ export class BattleView extends UIBase {
     private openRehearsal(init: BattleInit, report: ReturnType<typeof battleReview>,
         previous?: {downs: number; damage: number}): void {
         const game = this.sessionFacade!;
-        const panel = make('rehearsal', this.root, 750, 1500, 0, 0);
+        const size = pageSize(this.root);
+        const panel = rect(this.root, size.w, size.h, new Color(0, 0, 0, 190), 0, 0, 'rehearsal');
         panel.addComponent(BlockInputEvents);
-        rect(panel, 750, 1500, new Color(0, 0, 0, 190));
-        rect(panel, 700, 810, Palette.panel);
-        label(panel, '战报与免费演练', 32, Palette.gold, 0, 348);
+        roundRect(panel, 700, 810, Radius.sheet, Palette.panel);
+        label(panel, '战报与免费演练', 30, Palette.gold, -102, 348);
+        button(panel, '试换一件装备', 200, 54, 218, 348, () => {
+            showGearTrial(this.root, game, this.before, init, this.timeline, (itemUid, previewHeroUid) => {
+                panel.destroy();
+                this.nav!.openEquipmentDetail({ itemUid, previewHeroUid, from: 'workshop' });
+            });
+        }, Palette.jade, 21);
         label(panel, `开盾 ${report.shields} 次 · 吸收 ${report.absorbed} · 有效治疗 ${report.healing}`, 22, Palette.text, 0, 284);
         const wounds = init.allies.reduce((n,u) => n + (game.state.heroes[u.uid]?.injured ?? 0), 0);
         label(panel, `追击 ${report.follow} 次 · 打断 ${report.interrupts} 次 · 敌方蓄力释放 ${report.missed} 次 · 伤 ${wounds} 层`,
@@ -1416,7 +1427,8 @@ export class BattleView extends UIBase {
                 const test = battleReview(init, trial);
                 const outcome = trial.summary.outcome === 'win' ? '胜利' : trial.summary.outcome === 'lose' ? '战败' : '超时';
                 result.string = `${name} · ${outcome} · 输出 ${test.damage} · 倒地 ${test.downs} 次`;
-                detail.string = `有效治疗 ${test.healing} · 打断 ${test.interrupts} 次 · 护盾吸收 ${test.absorbed}`;
+                const missed = test.rejected + this.timeline.filter(cmd => cmd.tick >= trial.summary.ticks).length;
+                detail.string = `治疗 ${test.healing} · 打断 ${test.interrupts} 次 · 吸收 ${test.absorbed} · 未执行 ${missed} 条`;
             }, Palette.panelLight, 21);
         });
         const squads = game.state.squads;
@@ -1442,20 +1454,7 @@ export class BattleView extends UIBase {
 
     private bossMechanicText(): string {
         const charge = this.initData?.enemies.find((spec) => spec.skills.some((s) => s.charge));
-        return charge ? `${charge.name} 会蓄力大招；带「打断」标签的技能在蓄力窗口内可插队打断。` : 'Boss 有阶段与蓄力机制，优先保证治疗与打断。';
-    }
-
-    /** 战后奖励要落到玩家能继续办事的地方：优先定位本图首领给的蓝图。 */
-    private rewardBlueprintId(): string | null {
-        const facade = this.sessionFacade;
-        if (!facade) return null;
-        const mapId = facade.state.expedition?.mapId;
-        if (!mapId) return null;
-        const map = facade.config.maps.find((m) => m.id === mapId);
-        const bossCell = map?.grid?.cells.find((c) => c.type === 'boss');
-        const ids = bossCell?.blueprintIds ?? [];
-        const id = ids.find((candidate) => /-se$/.test(candidate)) ?? ids[0] ?? null;
-        return id && facade.state.knownBlueprintIds.indexOf(id) >= 0 ? id : null;
+        return charge ? `${charge.name} 会蓄力，武将自动行动时会尝试破招。` : '优先保证前排防护和后排治疗。';
     }
 
     /** 战败面板只给可执行信息：谁重伤、差几份草药、从哪里继续。 */
@@ -1487,10 +1486,8 @@ export class BattleView extends UIBase {
         this.pendingTarget = null;
         this.manualPaused = false;
         this.autoTargetPaused = false;
-        this.tutorialPaused = false;
         this.activeFloats = 0;
         this.chargeNode = null;
-        this.chargeTag = null;
         this.chargeLabel = null;
         this.chargeBar = null;
         this.targetHint = null;
@@ -1553,7 +1550,7 @@ class UnitBox {
     private lastEventTick = 0;
 
     constructor(parent: Node, uid: string, name: string, maxHp: number, place: { x: number; y: number; scale: number },
-                   private readonly onStand?: () => void) {
+                   private readonly onStand?: () => void, private readonly fittedHeight?: number) {
         this.uid = uid;
         this.unitName = name;
         this.maxHp = Math.max(1, maxHp);
@@ -1612,7 +1609,7 @@ class UnitBox {
             if (!this.node.isValid) return;
             if (stand) {
                 const size = stand.originalSize;
-                const scale = STAND_HEIGHT / Math.max(1, size.height);
+                const scale = (this.fittedHeight ?? STAND_HEIGHT) / Math.max(1, size.height);
                 const h = size.height * scale;
                 // 脚底对齐地面线（影子就在这条线上），人物才像站在地上。
                 this.artNode = attachSprite(this.node, stand, size.width * scale, h, 'art-stand',
@@ -1623,7 +1620,7 @@ class UnitBox {
                 this.card.active = false;
                 this.portrait.active = false;
                 this.ground.active = true;
-                this.plate.setPosition(0, PLATE_Y - 56);
+                this.plate.setPosition(0, this.fittedHeight ? -78 : PLATE_Y - 56);
                 this.standHeight = h;
                 this.onStand?.();
                 return;
@@ -1769,7 +1766,7 @@ function defeatDiagnosis(summary: BattleSummary, kind: 'battle' | 'elite' | 'bos
     const seconds = Math.round(summary.ticks / 30);
     if (summary.outcome === 'timeout' || damage < seconds * 8) return '输出不足：考虑换高输出武将或提升装备';
     if (healing < damage / 8 || downs > 0) return '治疗不足：增加治疗/护盾或回城恢复伤兵';
-    if (kind === 'boss') return '留意敌将蓄力，预留能量和打断技能';
+    if (kind === 'boss') return '可用一键布阵调整前排和协同';
     return '速度不适配：调整出手顺序与目标偏好';
 }
 

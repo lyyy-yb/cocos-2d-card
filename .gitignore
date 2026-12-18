@@ -36,6 +36,13 @@ app/node_modules/
 
 # 客户端配置是 shared-config 的构建产物（app/tools/sync-config.cjs）
 app/assets/resources/config/
+# 大表由 sync-config 从 shared-config/sgcity 生成。
+app/assets/bundles/config/sgcity/equipment.json
+app/assets/bundles/config/sgcity/equipment.json.meta
+app/assets/bundles/config/sgcity/skill.json
+app/assets/bundles/config/sgcity/skill.json.meta
+app/assets/bundles/config/sgcity/hero.json
+app/assets/bundles/config/sgcity/hero.json.meta
 # 在 serve/ 下跑 BattleDumpMain 时的默认输出（正式对拍样例在根目录 build/）
 serve/build/
 # Cocos 编辑器的个人偏好（窗口布局、最近构建参数等），只保留 2D 场景视图这一项工程级设定

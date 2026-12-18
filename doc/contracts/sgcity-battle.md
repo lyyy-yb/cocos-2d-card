@@ -1,5 +1,7 @@
 # 《三国模拟城池》战斗契约（sgcity-battle）
 
+2026-12-18 接缝变更申请与兼容性复核。BattleUnitSpec 增加可选 troop、arrayStyle，BattleDamageEventData 增加可选 counter 与 cooperation，用于确定性普攻与回放。本轮按自动战斗优先的要求取消 F04 强制打断和额外固定伤害。新增可选 autoBreak 让自动模式在自身行动时尝试破招。未传新字段的旧输入行为不变，不增加事件类型或随机数调用。编队和塔层快照以可选阵法字段兼容旧存档。[规则与验收](../../docs/2026-12-18-兵种克制阵法与武将协同.md)。
+
 2026-12-17 塔战校准。仅新版塔层的固定首领与精英战在装配时对表中生命和攻击乘配置百分比并向下取整，至少为 1。保留敌人原技能、速度、能量和防御。孟获和祝融同时出场才启用倒下一人后的联动。新旧均不按玩家战力浮动，不套用主线折减。
 
 > 早期切片与线性节点示例保留作兼容说明。后续变更见[接缝契约](sgcity-seams.md)，配置查 [sgcity](../../shared-config/sgcity/)，领域状态与命令签名查 [types.ts](../../app/assets/scripts/standalone/domain/types.ts)。

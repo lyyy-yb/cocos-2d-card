@@ -1,4 +1,4 @@
-/** 名册和候选只加载方图，站位和详情复用画卷，离线时也必须能认出本人。 */
+/** 名册和候选只加载方图，站位复用头像，详情复用画卷，离线时也必须能认出本人。 */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -41,9 +41,10 @@ describe('武将头像与立绘 · 分档', () => {
         expect(src).not.toContain('roleDetailPortraitFrame(');
     });
 
-    it('编队站位卡用详情肖像，候选行用头像', () => {
+    it('编队站位与候选用本人头像，技能信息独占右侧', () => {
         const src = srcOf('FormationView');
-        expect(src).toMatch(/private mountFigure\([^}]*assetRepo\.roleDetailPortraitFrame\(/);
+        expect(src).toContain('this.mountAvatar(frame, hero.heroId, 96, 96)');
+        expect(src).toContain('this.mountAvatar(strip, hero.heroId, 44, 44');
         expect(src).toMatch(/private mountAvatar\([^}]*assetRepo\.roleIconFrame\(/);
     });
 

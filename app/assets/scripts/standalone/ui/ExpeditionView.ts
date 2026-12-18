@@ -1,14 +1,19 @@
+import { enemyTroop, styles, squadStyle, troopName } from '../domain/fieldTactics';
+import { heroJobs } from '../contract/heroJobs';
 import { guanduCamps, rescueEvent, springCount, trainingLimit } from '../domain';
+import { CHIBI_PLAN_FLAG } from '../domain/personalStories';
+import { beaconFog, earlyIntel, fireShips } from '../domain/battle-adapter';
 import { marchWarning } from './actionHints';
 import { offerRewardReturn } from './components';
 import { formationHealth } from '../domain/session';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { bottomSheetCenterY, wrapText } from './layout';
+import { bottomSheetCenterY, revealedCells, wrapText } from './layout';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
-import { ThemeColors } from '../../ui/framework/Theme';
+import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
+import { ExpeditionLandscape } from './expeditionLandscape';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
 import { buildGrid, cellKey, parseCellKey } from '../domain/grid';
 import type { GameSession } from '../domain/types';
@@ -17,8 +22,7 @@ import { onAppHide, onAppShow } from '../platform/lifecycle';
 /**
  * 网格交互保持固定步进，根据可见高度和地图大小计算视窗。
  */
-/** 未知区的深墨浓雾（对齐《地下城堡2》：未探区压进黑雾，火光才显得强烈）。 */
-const FOG_COLOR = new Color(6, 9, 13, 242);
+// 以底图留白表示未探索区域。格子只在已知位置绘制，远山不会透露隐藏点位。
 const CELL = 82;
 const STEP = 84;
 const WINDOW_Y = 0;
@@ -35,6 +39,7 @@ const LONG_PRESS_MS = 600;
 export class ExpeditionView extends SgPage {
     private notice = '';
     private mapLayer: Node | null = null;
+    private readonly landscape = new ExpeditionLandscape();
     private overviewOpen = false;
     /** P6：true 时镜头不再抢回队伍位置，玩家拖动画面后进入自由查看。 */
     private freeCamera = false;
@@ -58,6 +63,7 @@ export class ExpeditionView extends SgPage {
     private scrollConfirm = false;
     private marching: { x: number; y: number; runId: string; battleKey: string } | null = null;
     private pendingTransition = '';
+    private westHintRun = '';
 
     init(params: unknown): void {
         super.init(params);
@@ -123,6 +129,7 @@ export class ExpeditionView extends SgPage {
     destroy(): void {
         if (this.longPressTimer !== null) clearTimeout(this.longPressTimer);
         this.longPressTimer = null;
+        this.landscape.dispose();
         super.destroy();
     }
 
@@ -130,9 +137,16 @@ export class ExpeditionView extends SgPage {
         this.mapLayer?.removeFromParent();
         this.mapLayer?.destroy();
         this.mapLayer = null;
-        const content = this.beginRender('探索', 'bg-field-march');
+        const content = this.beginRender('探索', '');
         const { session } = this.params;
         const state = session.state;
+        if (this.pageBackground) {
+            const { w, h } = pageSize(this.root);
+            // 地图列表也使用下一个开放章节的景色，不额外打包一张通用行军图。
+            const next = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id].firstCleared);
+            const scene = state.expedition?.mapId ?? next?.id ?? 'map-01';
+            void this.landscape.mount(this.pageBackground, scene, w, h, isDarkTheme());
+        }
 
         if (state.expedition) {
             if (state.expedition.mode === 'grid') {
@@ -181,14 +195,20 @@ export class ExpeditionView extends SgPage {
             const limit = mapState.unlocked && !mapState.firstCleared ? trainingLimit(map.id) : 0;
             labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
             labelLeft(card, mapState.unlocked
-                ? `推荐战力 ${map.recommendedPower} · 食物 ${map.foodCost}`
+                ? `推荐战力 ${map.recommendedPower} · 食物 ${map.foodCost}` + (map.weaponJade ? (mapState.firstCleared ? ' · 已获' : ' · 首通') + map.weaponJade.name : '')
                 : lockText(map.unlock), 450, 21, Palette.dim, -320, 2);
             labelLeft(card, mapState.firstCleared
                 ? `已首通 · ${guards} 最高分 ${mapState.bestScore}`
                 : `守将 ${guards}` + (limit ? ` · 普通与精英战4倍经验至${limit}级` : ''), 480, limit ? 18 : 21,
                 mapState.firstCleared ? Palette.heal : Palette.text, -320, -36);
             if (mapState.unlocked) {
-                const go = button(card, mapState.firstCleared ? '再战' : '出征', 150, 60, 250, 0, () => {
+                const estate = mapState.firstCleared && map.estate;
+                if (estate) {
+                    const manage = button(card, '分城经营', 150, 52, 250, -32,
+                        () => this.params.nav.openManor(map.id), Palette.panelLight, 21);
+                    this.skinNode(manage, 'btn-normal');
+                }
+                const go = button(card, mapState.firstCleared ? '再战' : '出征', 150, 60, 250, estate ? 32 : 0, () => {
                     const r = session.startExpedition(map.id);
                     this.params.audio.sfx(r.ok ? 'victory' : 'click');
                     if (!r.ok) this.failToast(r, '出征');
@@ -229,9 +249,8 @@ export class ExpeditionView extends SgPage {
 
         const { w, h } = pageSize(this.root);
         const insets = pageInsets();
-        const top = h / 2 - Math.max(122, insets.top + 62);
-        // 顶部紧凑 HUD 与圆形铜徽操作栏共占屏幕最上方，中下整屏 100% 让给居中探索世界。
-        const barY = Math.min(top - 34, h / 2 - menuBottomInset() - 48);
+        // 顶栏高 124，留出半高和间距，让按钮完整避开微信胶囊、刘海与状态栏。
+        const barY = h / 2 - Math.max(102, insets.top + 78, menuBottomInset() + 78);
         const hudBottomY = barY - 62;
         const hasDismissibleOverlay = this.overviewOpen || this.infoOpen || this.crewOpen || this.scrollConfirm
             || this.objectiveOpen || !!this.battleConfirm || this.retreatConfirm || this.campOpen || !!this.previewResult;
@@ -239,53 +258,41 @@ export class ExpeditionView extends SgPage {
         const mapBottom = -h/2 + insets.bottom + (guide ? GUIDE_BANNER_HEIGHT + 36 : 0);
         const miniX = w/2-80;
         const miniY = mapBottom + 148;
-        const showMini = canAct && !hasDismissibleOverlay;
+        const showMini = canAct && !hasDismissibleOverlay && h >= 1180;
+        const canLeave = canAct && !hasDismissibleOverlay;
 
-        // 全屏深墨底 + 随镜头滚动的俯视暗土石地貌平铺层（火炬永远居中，世界跟着人物走）。
-        const viewport = rect(content, w, h, new Color(5, 7, 10, 255), 0, 0, 'map-viewport');
-        const tileSize = 512;
-        const groundLayer = make('ground-tiles', viewport, w, h, 0, 0);
-        const offX = -(((centerX * STEP) % tileSize) + tileSize) % tileSize;
-        const offY = -(((centerY * STEP) % tileSize) + tileSize) % tileSize;
-        const groundName = groundThemeForMap(map.id);
-        for (let gx = -1; gx <= 2; gx += 1) {
-            for (let gy = -2; gy <= 2; gy += 1) {
-                const tile = make(`ground:${gx}:${gy}`, groundLayer, tileSize, tileSize,
-                    offX + gx * tileSize, offY + gy * tileSize);
-                this.skinNode(tile, groundName);
-            }
-        }
+        const dark = isDarkTheme();
+        const viewport = make('map-viewport', content, w, h);
 
-        const cells = new Map(view.cellStates.map((c) => [cellKey(c.x, c.y), c]));
+        const known = revealedCells(view.cellStates);
+        const cells = new Map(known.map((c) => [cellKey(c.x, c.y), c]));
         const openable = new Set(view.openable);
         const route = new Set(this.previewResult?.path ?? []);
         const { width, height } = map.grid!;
         const halfCols = Math.ceil(w / (2 * STEP)) + 1;
         const halfRows = Math.ceil(h / (2 * STEP)) + 1;
 
-        // 已探相邻格子间绘制暗石径连线，强化《地下城堡2》行军路径感。
+        // 只连通已经揭示的格子，给山水留出完整的轮廓。
         const roadNode = make('road-links', viewport, w, h, 0, 0);
         const roadG = roadNode.addComponent(Graphics);
         roadG.lineWidth = 10;
-        roadG.strokeColor = new Color(172, 146, 96, 42);
+        const edge = (CELL - 4) / 2;
+        roadG.strokeColor = dark ? new Color(154, 208, 199, 138) : new Color(64, 133, 122, 142);
         for (let dy = -halfRows; dy <= halfRows; dy += 1) {
             for (let dx = -halfCols; dx <= halfCols; dx += 1) {
                 const x = centerX + dx;
                 const y = centerY + dy;
                 if (x < 0 || y < 0 || x >= width || y >= height) continue;
-                const cur = cells.get(cellKey(x, y));
-                if (!cur || cur.state === 'unknown') continue;
+                if (!cells.has(cellKey(x, y))) continue;
                 const cx = dx * STEP;
                 const cy = dy * STEP - 18;
-                const right = cells.get(cellKey(x + 1, y));
-                if (right && right.state !== 'unknown') {
-                    roadG.moveTo(cx, cy);
-                    roadG.lineTo(cx + STEP, cy);
+                if (cells.has(cellKey(x + 1, y))) {
+                    roadG.moveTo(cx + edge, cy);
+                    roadG.lineTo(cx + STEP - edge, cy);
                 }
-                const up = cells.get(cellKey(x, y + 1));
-                if (up && up.state !== 'unknown') {
-                    roadG.moveTo(cx, cy);
-                    roadG.lineTo(cx, cy + STEP);
+                if (cells.has(cellKey(x, y + 1))) {
+                    roadG.moveTo(cx, cy + edge);
+                    roadG.lineTo(cx, cy + STEP - edge);
                 }
             }
         }
@@ -297,107 +304,76 @@ export class ExpeditionView extends SgPage {
                 const y = centerY + dy;
                 const cx = dx * STEP;
                 const cy = dy * STEP - 18;
-                // 越出地图边界的区域铺纯黑渊雾，无缝融入屏幕边缘（彻底告别贴纸大方块）。
-                if (x < 0 || y < 0 || x >= width || y >= height) {
-                    rect(viewport, STEP + 2, STEP + 2, new Color(5, 7, 10, 246), cx, cy, 'oob');
-                    continue;
-                }
+                if (x < 0 || y < 0 || x >= width || y >= height) continue;
                 const key = cellKey(x, y);
                 const cell = cells.get(key);
-                const state = cell?.state ?? 'unknown';
-                const fog = state === 'unknown';
-                const node = rect(viewport, fog ? STEP : CELL, fog ? STEP : CELL,
-                    cellColor(cell, state), cx, cy, `cell:${key}`);
-                if (state === 'openable') {
-                    const edge = make(`frame:${key}`, node, CELL + 2, CELL + 2, 0, 0);
-                    const g = edge.addComponent(Graphics);
-                    g.lineWidth = 2;
-                    g.strokeColor = new Color(230, 184, 98, 215);
-                    g.rect(-CELL / 2 - 1, -CELL / 2 - 1, CELL + 2, CELL + 2);
-                    g.stroke();
-                } else if (!fog) {
-                    const gridLine = make(`grid:${key}`, node, CELL, CELL, 0, 0);
-                    const g = gridLine.addComponent(Graphics);
-                    g.lineWidth = 1;
-                    g.strokeColor = new Color(156, 134, 88, 38);
-                    g.rect(-CELL / 2, -CELL / 2, CELL, CELL);
+                if (!cell) continue;
+                const state = cell.state;
+                const node = roundRect(viewport, edge * 2, edge * 2, 12, cellColor(cell, dark), cx, cy, `cell:${key}`);
+                if (state === 'openable' || state === 'current') {
+                    const g = make(`frame:${key}`, node, CELL, CELL).addComponent(Graphics);
+                    g.lineWidth = 4;
+                    g.strokeColor = state === 'current'
+                        ? dark ? new Color(249, 199, 110) : new Color(181, 106, 28)
+                        : dark ? new Color(112, 218, 195) : new Color(29, 125, 112);
+                    g.roundRect(-edge, -edge, edge * 2, edge * 2, 12);
                     g.stroke();
                 }
 
-                const distance = Math.hypot(x - view.pos.x, y - view.pos.y);
-                if (!fog && distance < 2.6) {
-                    const light = make('torch-light', node, CELL, CELL);
-                    const glow = light.addComponent(Graphics);
-                    glow.fillColor = new Color(242, 168, 62, Math.round(36 * (2.6 - distance)));
-                    glow.rect(-CELL / 2, -CELL / 2, CELL, CELL);
-                    glow.fill();
-                }
+                // 火炬和其他格子共享安全区，拖动后可露出半格，但不能点到被挡住的格子。
+                const canTap = canAct && !hasDismissibleOverlay
+                    && cy + CELL / 2 <= hudBottomY && cy - CELL / 2 >= mapBottom && Math.abs(cx) + CELL / 2 <= w / 2
+                    && !(showMini && Math.abs(cx - miniX) < 64 + CELL / 2 && Math.abs(cy - miniY) < 64 + CELL / 2)
+                    && !(canLeave && Math.abs(cx - (-w / 2 + 96)) < 80 + CELL / 2 && Math.abs(cy - miniY + 38) < 41 + CELL / 2);
                 if (state === 'current') {
-                    // 居中火炬多层径向暖光晕（还原地堡2举火探黑雾的视觉锚点）。
-                    const fire = make('party-torch', node, 58, 64);
-                    const halo = fire.addComponent(Graphics);
-                    halo.fillColor = new Color(238, 152, 46, 26);
-                    halo.circle(0, 2, 136);
+                    // 光圈在火炬下方，避免遮住邻格标签。
+                    const halo = make('torch-light', node, CELL, CELL).addComponent(Graphics);
+                    halo.fillColor = new Color(255, 187, 74, dark ? 46 : 35);
+                    halo.circle(0, 0, 46);
                     halo.fill();
-                    halo.fillColor = new Color(246, 176, 64, 48);
-                    halo.circle(0, 2, 74);
+                    halo.fillColor = new Color(255, 208, 112, dark ? 105 : 86);
+                    halo.circle(0, 0, 30);
                     halo.fill();
-                    halo.fillColor = new Color(255, 212, 118, 78);
-                    halo.circle(0, 4, 30);
-                    halo.fill();
+                    const fire = make('party-torch', node, 64, 64);
                     this.skinGridIcon(fire, 'sgcity-item-torch');
-                    if (canAct && !hasDismissibleOverlay) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+                    if (canTap) node.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                         if (this.dragged) return;
                         e.propagationStopped = true;
                         this.openCamp();
                     });
                     continue;
                 }
-                if (state === 'memory') rect(node, CELL, CELL, new Color(5, 8, 12, 136));
-
-                if (cell && !fog) {
-                    const icon = gridIconOf(cell.type, cell.taken, cell.cleared);
-                    if (icon) {
-                        const art = make('icon', node, 50, 50, 0, 8);
-                        this.skinGridIcon(art, icon);
-                    }
-                    const mark = landmarkName(cell);
-                    if (mark) {
-                        const isThreat = cell.danger || cell.type === 'boss' || cell.type === 'elite' || cell.type === 'battle';
-                        const markColor = state === 'memory'
-                            ? new Color(172, 192, 188, 255)
-                            : isThreat ? new Color(255, 134, 114, 255) : new Color(246, 216, 136, 255);
-                        const pillW = Math.max(42, mark.length * 17 + 12);
-                        const pill = roundRect(node, pillW, 22, Radius.chip, new Color(12, 20, 22, 216), 0, -27);
-                        label(pill, mark, FontSize.XS, markColor, 0, 0);
-                    }
-                    const gateBlocked = cell.gate
-                        && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required);
-                    if (cell.gate && gateBlocked) {
-                        const reason = cell.gate.requiresFlag && !cell.gate.hasFlag
-                            ? '缺军令符' : `缺${cell.gate.required - cell.gate.current}`;
-                        label(node, reason, FontSize.XS, Palette.hpEnemy, 0, -28);
-                    }
+                const icon = gridIconOf(cell.type, cell.taken, cell.cleared);
+                if (icon) {
+                    const art = make('icon', node, 50, 50, 0, 8);
+                    this.skinGridIcon(art, icon);
                 }
-                if (!fog && route.has(key)) {
+                const mark = cell.gate?.requiresFlag === 'tiger-token' && !cell.gate.hasFlag ? '缺军令'
+                    : cell.gate && cell.gate.current < cell.gate.required ? '未达标' : landmarkName(cell);
+                if (mark) {
+                    const isThreat = cell.danger || cell.type === 'boss' || cell.type === 'elite' || cell.type === 'battle';
+                    const markColor = isThreat ? (dark ? new Color(255, 179, 157) : new Color(150, 53, 39))
+                        : state === 'memory' ? Palette.dim : dark ? new Color(207, 240, 230) : new Color(20, 84, 78);
+                    const pillW = Math.max(44, mark.length * 18 + 10);
+                    const pillColor = isThreat ? (dark ? new Color(74, 36, 34) : new Color(255, 237, 228))
+                        : dark ? new Color(16, 43, 50, 249) : new Color(246, 253, 248, 250);
+                    const pill = roundRect(node, pillW, 24, Radius.chip, pillColor, 0, -24);
+                    label(pill, mark, FontSize.XS, markColor, 0, 0);
+                }
+                if (route.has(key)) {
                     const target = x === this.previewTarget?.x && y === this.previewTarget?.y;
                     outline(node, CELL - 6, CELL - 6, target ? Palette.heal : Palette.gold, target ? 5 : 3);
                     roundRect(node, 12, 12, 6, Palette.gold, -CELL / 2 + 12, CELL / 2 - 12);
                 }
-                // 移动镜头时保留边缘画面，但遮罩、缩略图、左下角回城钮和屏幕外不接受底层格子点击。
-                if (!canAct || fog || hasDismissibleOverlay || cy + CELL/2 > hudBottomY
-                    || cy - CELL/2 < mapBottom || Math.abs(cx)+CELL/2 > w/2) continue;
-                if (showMini && Math.abs(cx-miniX)<64+CELL/2 && Math.abs(cy-miniY)<64+CELL/2) continue;
-                if (showMini && Math.abs(cx - (-w / 2 + 96)) < 80 + CELL / 2 && Math.abs(cy - miniY) < 34 + CELL / 2) continue;
+                if (!canTap) continue;
                 this.bindCell(node, x, y, openable.has(key));
             }
         }
 
-        // 顶部暗渐变承托条（探索深色迷雾上固定用月白/暖金亮色字，保证高对比可读）。
-        rect(content, w, 178, new Color(14, 22, 24, 224), 0, top - 16, 'top-hud-shade');
+        roundRect(content, w - 24, 124, Radius.card, ThemeColors.hudSurface, 0, barY, 'top-hud-shade');
         const rationText = `粮草 ${view.rations}${view.stepsAfterEmpty ? `（断粮 ${view.stepsAfterEmpty}/${config.balance.rationGraceSteps}）` : ''}`;
         const obj = view.objective;
-        const hudBox = make('hud-left', content, 360, 100, -175, barY + 2);
+        const hudBox = make('hud-left', content, 344, 100, -172, barY + 2);
         if (obj) {
             hudBox.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
@@ -407,25 +383,31 @@ export class ExpeditionView extends SgPage {
             });
         }
         labelLeft(hudBox, clip(`${this.freeCamera ? '自由查看 · ' : ''}${map.name}（${view.pos.x},${view.pos.y}）`, 18),
-            346, 22, new Color(244, 214, 134, 255), -172, 32);
+            346, 24, Palette.text, -172, 32);
         labelLeft(hudBox, `负重 ${view.load}/${view.capacity} · ${rationText}`,
-            346, 19, view.rations === 0 ? new Color(255, 134, 114, 255) : new Color(242, 248, 246, 255), -172, 2);
+            346, 19, view.rations === 0 ? Palette.hpEnemy : Palette.text, -172, 2);
         if (obj) {
             labelLeft(hudBox, clip(`目标：${obj.main.done ? '主目标达成' : obj.main.text}`, 18),
-                346, 18, obj.main.done ? new Color(118, 224, 176, 255) : new Color(178, 200, 196, 255), -172, -26);
+                346, 18, obj.main.done ? Palette.heal : Palette.dim, -172, -26);
+        }
+        const west = known.find(c => c.type === 'quest' && c.label?.includes('西烽火'));
+        if (map.id === 'map-01' && west && !west.taken && this.westHintRun !== expedition.id && canLeave) {
+            this.westHintRun = expedition.id;
+            this.notice = '点亮西烽火，看得更远，也能削弱张角的妖雾';
         }
         if (this.notice) {
-            const noticePill = roundRect(content, 440, 34, Radius.chip, new Color(168, 48, 42, 236), 0, hudBottomY - 12, 'expedition-notice');
-            label(noticePill, clip(this.notice, 24), 19, new Color(255, 248, 244, 255), 0, 0);
+            const noticePill = roundRect(content, 576, 42, Radius.chip, new Color(28, 69, 66, 246), 0, hudBottomY - 12, 'expedition-notice');
+            label(noticePill, clip(this.notice, 28), 19, new Color(255, 248, 244, 255), 0, 0);
         }
 
-        // ---- 顶部右侧紧凑一排圆形青瓷徽标操作栏 ----
+        // 顶部操作区与地图使用同一套明暗主题。
         this.renderSideActions(content, canAct, barY + 6, w, !!obj?.main.done);
 
         // ---- 左下角「暂离回城」无边线明暗自适应色块胶囊 ----
-        if (showMini) {
-            const leaveBtn = roundRect(content, 152, 54, Radius.button, ThemeColors.hudSurface, -w / 2 + 96, miniY - 26, 'btn:暂离回城');
-            label(leaveBtn, '‹ 暂离回城', 21, ThemeColors.btnNormalText, 0, 0);
+        if (canLeave) {
+            const leaveBtn = roundRect(content, 152, 82, Radius.card, ThemeColors.hudSurface, -w / 2 + 96, miniY - 38, 'btn:暂离回城');
+            label(leaveBtn, '‹ 暂离回城', 22, ThemeColors.btnNormalText, 0, 16);
+            label(leaveBtn, '保留进度与行囊', 17, Palette.dim, 0, -17);
             leaveBtn.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 this.params.audio.sfx('click');
@@ -435,7 +417,7 @@ export class ExpeditionView extends SgPage {
 
         // ---- 右下角实时缩略小地图（点击展开全图总览） ----
         if (showMini) {
-            this.renderMiniMap(content, view, width, height, miniX, miniY);
+            this.renderMiniMap(content, known, width, height, miniX, miniY);
         }
 
         // P6：拖动查看地图——只在拖动结束时进入自由镜头，不误触移动。
@@ -491,13 +473,12 @@ export class ExpeditionView extends SgPage {
             const sheetH = height * step + 170;
             const sheet = rect(content, 680, sheetH, Palette.panel, 0, 0, 'overview-sheet');
             this.skinNode(sheet, 'panel-dialog');
-            const pct = obj ? obj.full.percent : Math.round((view.cellStates.filter((c) => c.state !== 'unknown').length / Math.max(1, width * height)) * 100);
+            const pct = obj ? obj.full.percent : Math.round((known.length / Math.max(1, width * height)) * 100);
             label(sheet, `${map.name} · 已探 ${pct}%`, 26, Palette.gold, 0, height * step / 2 + 48);
-            for (const cell of view.cellStates) {
-                if (cell.state === 'unknown') continue;
+            for (const cell of known) {
                 const x = (cell.x - (width - 1) / 2) * step;
                 const y = (cell.y - (height - 1) / 2) * step + 6;
-                const tile = rect(sheet, step - 3, step - 3, cellColor(cell, cell.state), x, y);
+                const tile = rect(sheet, step - 3, step - 3, cellColor(cell, dark), x, y);
                 if (cell.state === 'current') outline(tile, step - 3, step - 3, Palette.gold, 2);
                 label(tile, cell.state === 'current' ? '队' : cellGlyph(cell), 17,
                     cell.state === 'current' ? Palette.gold : Palette.text);
@@ -519,7 +500,8 @@ export class ExpeditionView extends SgPage {
             session.state.formation.filter((uid): uid is string => !!uid).forEach((uid, i) => {
                 const hero = session.getHeroDetail(uid);
                 if (!hero) return;
-                const role = config.classes.find((row) => row.id === hero.classId)?.name ?? '';
+                const row = config.heroes.find(h => h.id === hero.heroId);
+                const role = row ? heroJobs[row.jobId].job : '';
                 labelLeft(sheet, `${hero.name} · ${role} · ${hero.injured ? `重伤 ${hero.injured} 层` : '健康'}`,
                     554, 22, hero.injured ? Palette.hpEnemy : Palette.text, -277, 122 - i * 46);
             });
@@ -527,7 +509,8 @@ export class ExpeditionView extends SgPage {
         } else if (this.scrollConfirm && canAct) {
             const sheet = rect(content, 640, 218, Palette.panelLight, 0, 0, 'scroll-confirm');
             this.skinNode(sheet, 'panel-dialog');
-            label(sheet, '消耗银两 1，保留携带和已入仓物资', 22, Palette.text, 0, 52);
+            label(sheet, '结束本次远征 · 消耗银两 1', 23, Palette.text, 0, 61);
+            label(sheet, '保留已入仓物资，行囊按仓库容量带回', 20, Palette.dim, 0, 18);
             button(sheet, '确认回城', 180, 52, -112, -46, () => {
                 this.scrollConfirm = false;
                 const result = session.useScroll();
@@ -539,9 +522,9 @@ export class ExpeditionView extends SgPage {
         } else if (this.objectiveOpen && obj) this.renderObjective(content, obj);
         else if (this.battleConfirm && canAct) this.renderBattleConfirm(content);
         else if (this.retreatConfirm && canAct) this.renderRetreatConfirm(content, view);
-        else this.renderBottom(content, canAct, view, pendingBattle, pendingEvent);
+        else this.renderBottom(content, canAct, view, pendingBattle, pendingEvent, guide ? mapBottom : null);
         if (this.marching && !pendingBattle) {
-            button(content, '停止行军', 180, 56, 0, Math.max(-h / 2 + insets.bottom + 70, (this.guideTopY() ?? -h / 2) + 40), () => {
+            button(content, '停止行军', 180, 56, 0, Math.max(-h / 2 + insets.bottom + 70, mapBottom + 40), () => {
                 this.marching = null;
                 this.render();
             });
@@ -571,7 +554,7 @@ export class ExpeditionView extends SgPage {
     /** 右下角实时缩略雷达小地图：显示已探区域、队伍金点与 Boss/精英红点，点击展开全图。 */
     private renderMiniMap(
         content: Node,
-        view: NonNullable<ReturnType<GameSession['gridView']>>,
+        known: readonly GridCellView[],
         width: number,
         height: number,
         cx: number,
@@ -579,13 +562,11 @@ export class ExpeditionView extends SgPage {
     ): void {
         const boxW = 128;
         const boxH = 128;
-        const mini = roundRect(content, boxW, boxH, Radius.card, new Color(10, 13, 18, 218), cx, cy, 'mini-map');
-        outline(mini, boxW, boxH, Palette.goldDim, 1.5);
+        const mini = roundRect(content, boxW, boxH, Radius.card, ThemeColors.hudSurface, cx, cy, 'mini-map');
         const pad = 12;
         const dot = Math.max(5, Math.floor(Math.min((boxW - pad * 2) / width, (boxH - pad * 2 - 14) / height)));
         const g = make('mini-dots', mini, boxW, boxH, 0, 8).addComponent(Graphics);
-        for (const cell of view.cellStates) {
-            if (cell.state === 'unknown') continue;
+        for (const cell of known) {
             const px = (cell.x - (width - 1) / 2) * dot;
             const py = (cell.y - (height - 1) / 2) * dot;
             if (cell.state === 'current') {
@@ -598,12 +579,12 @@ export class ExpeditionView extends SgPage {
                 g.fillColor = new Color(230, 178, 72, 230);
                 g.rect(px - dot / 2 + 0.5, py - dot / 2 + 0.5, dot - 1, dot - 1);
             } else {
-                g.fillColor = cell.state === 'memory' ? new Color(74, 82, 92, 165) : new Color(138, 128, 106, 210);
+                g.fillColor = cell.state === 'memory' ? Palette.dim : Palette.jade;
                 g.rect(px - dot / 2 + 1, py - dot / 2 + 1, Math.max(2, dot - 2), Math.max(2, dot - 2));
             }
             g.fill();
         }
-        label(mini, '缩略图', FontSize.XS, new Color(188, 210, 206, 255), 0, -boxH / 2 + 11);
+        label(mini, '缩略图', FontSize.XS, Palette.dim, 0, -boxH / 2 + 15);
         mini.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
             this.closeOverlays();
@@ -631,24 +612,21 @@ export class ExpeditionView extends SgPage {
         if (this.freeCamera) {
             actions.push(['回队', 'explore', () => { this.freeCamera = false; this.cameraPos = null; this.render(); }]);
         }
-        // 顶部右侧单排圆形旧铜徽（对齐《地下城堡2》顶栏，彻底释放地图视野）。
-        const stepX = 66;
-        const rightEdge = pageW / 2 - 42;
+        const dark = isDarkTheme();
+        const stepX = actions.length > 5 ? 58 : 66;
+        const rightEdge = pageW / 2 - 54;
         const startX = rightEdge - (actions.length - 1) * stepX;
         actions.forEach(([text, icon, run, danger], i) => {
             const x = startX + i * stepX;
             const holder = make(`hud-act:${text}`, content, 58, 76, x, barY);
             const g = holder.addComponent(Graphics);
-            g.fillColor = danger ? new Color(64, 22, 20, 236) : new Color(20, 36, 38, 236);
+            g.fillColor = danger ? (dark ? new Color(79, 44, 42) : new Color(253, 232, 225))
+                : dark ? new Color(36, 66, 71) : new Color(221, 240, 235);
             g.circle(0, 10, 26);
             g.fill();
-            g.lineWidth = 2;
-            g.strokeColor = danger ? new Color(242, 114, 102, 235) : new Color(118, 204, 194, 235);
-            g.circle(0, 10, 26);
-            g.stroke();
-            const tint = danger ? new Color(255, 146, 134, 255) : new Color(148, 224, 214, 255);
+            const tint = danger ? (dark ? new Color(255, 165, 148) : new Color(171, 62, 44)) : Palette.jade;
             iconGlyph(holder, icon, 0, 10, 24, tint);
-            label(holder, text, FontSize.XS, danger ? tint : new Color(240, 248, 246, 255), 0, -28);
+            label(holder, text, 18, danger ? tint : Palette.text, 0, -28);
             holder.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
                 e.propagationStopped = true;
                 run();
@@ -657,21 +635,24 @@ export class ExpeditionView extends SgPage {
     }
 
     private renderObjective(content: Node, obj: ExpeditionObjective): void {
-        const sheet = rect(content, 640, 250, Palette.panelLight, 0, WINDOW_Y, 'objective-sheet');
+        const sheet = rect(content, 660, 316, Palette.panelLight, 0, WINDOW_Y, 'objective-sheet');
         this.skinNode(sheet, 'panel-dialog');
-        label(sheet, `主目标：${obj.main.text}`, 24, obj.main.done ? Palette.heal : Palette.gold, 0, 90);
-        label(sheet, clip(obj.main.hint, 32), FontSize.S, Palette.text, 0, 50);
+        label(sheet, `主目标：${obj.main.text}`, 24, obj.main.done ? Palette.heal : Palette.gold, 0, 118);
+        label(sheet, clip(obj.main.hint, 27), FontSize.S, Palette.text, 0, 77);
         label(sheet, `全探索：${obj.full.text} · ${obj.full.revealed}/${obj.full.total}（${obj.full.percent}%）`,
-            19, Palette.text, 0, 12);
+            19, Palette.text, 0, 39);
         label(sheet, obj.mechanic ? clip(`${obj.mechanic.name}：${obj.mechanic.text}`, 32) : '暂无额外机制提示',
-            FontSize.XS, Palette.dim, 0, -26);
+            FontSize.XS, Palette.dim, 0, 4);
         const exp = this.params.session.state.expedition;
         if (exp?.mapId === 'map-03') {
-            const flags = new Set(exp.flags || []);
-            const cleared = ['fire-ship-1', 'fire-ship-2'].filter((id) => flags.has(id)).length;
-            const wind = flags.has('wind-east') ? '东风' : flags.has('wind-west') ? '西风' : '无风';
-            label(sheet, `当前准备：${wind} · 火船已清 ${cleared}/2（只影响本次远征）`,
-                FontSize.XS, Palette.dim, 0, -55);
+            const ships = fireShips(exp.flags);
+            label(sheet, earlyIntel(exp.mapId, exp.flags)[0] + ` · 已清 ${2 - ships.left}/2`, 20, Palette.gold, 0, -32);
+            if (exp.flags?.includes(CHIBI_PLAN_FLAG)) label(sheet, '个人剧情 · 已读火攻图，带周瑜击败守将', 19, Palette.dim, 0, -68);
+        } else if (exp?.mapId === 'map-01') {
+            label(sheet, earlyIntel(exp.mapId, exp.flags)[0], 20, Palette.gold, 0, -45);
+        } else if (exp?.mapId === 'map-02') {
+            label(sheet, exp.flags?.includes('tiger-token') ? '正门可通行 · 佩戴军令符可手动开全队盾' : '正门需本次取令，也可寻找侧路绕行',
+                19, Palette.gold, 0, -55);
         } else if (exp) {
             const map = this.params.config.maps.find((row) => row.id === exp.mapId);
             const markers = map?.grid?.cells.filter((cell) => cell.type === 'quest' && cell.flagOnTake) ?? [];
@@ -682,7 +663,7 @@ export class ExpeditionView extends SgPage {
                     FontSize.XS, Palette.dim, 0, -55);
             }
         }
-        this.skinNode(button(sheet, '关闭', 140, 44, 0, -84, () => {
+        this.skinNode(button(sheet, '关闭', 156, 50, 0, -115, () => {
             this.objectiveOpen = false;
             this.render();
         }, Palette.panelLight, 20), 'btn-normal');
@@ -694,14 +675,22 @@ export class ExpeditionView extends SgPage {
         const exp = this.params.session.state.expedition;
         const south = exp?.mapId === 'map-07' && target.kind === 'boss';
         const camps = exp?.mapId === 'map-05' && target.kind === 'boss' ? guanduCamps(exp.flags) : undefined;
-        const expanded = south || !!camps;
+        const intel = target.kind === 'boss' && exp ? earlyIntel(exp.mapId, exp.flags) : [];
+        const expanded = south || !!camps || intel.length > 0;
         const sheet = rect(content, 620, expanded ? 320 : 230, Palette.panelLight, 0, WINDOW_Y, 'battle-confirm');
         this.skinNode(sheet, 'panel-dialog');
-        const title = camps ? '袁绍' : south ? '孟获、祝融' : target.kind === 'boss' ? '强敌守关' : '精英伏兵';
-        label(sheet, `${title} · ${target.x},${target.y}`, 26, Palette.hpEnemy, 0, expanded ? 121 : 76);
+        const map = this.params.config.maps.find(m => m.id === exp?.mapId);
+        const title = intel.length ? this.params.config.enemies.find(e => e.id === map?.bossEnemyId)?.name ?? '首领' : camps ? '袁绍' : south ? '孟获、祝融' : target.kind === 'boss' ? '强敌守关' : '精英伏兵';
+        const troop = target.kind === 'boss' && map && enemyTroop[map.bossEnemyId];
+        const style = styles[squadStyle(this.params.session.state)].name;
+        label(sheet, `${title}${troop ? ' · ' + troopName[troop] + '军' : ''}  ${target.x},${target.y}  /  我方${style}`, 26, Palette.hpEnemy, 0, expanded ? 121 : 76);
+        if (intel.length) {
+            label(sheet, intel[0], 24, Palette.gold, 0, 75);
+            label(sheet, intel[1], 21, Palette.text, 0, 31);
+        }
         if (camps) {
             label(sheet, `粮营已破 ${camps.count}/2 · 防御降低 ${camps.defLoss} · ${camps.shieldRemoved ? '护盾已断' : '仍能开盾'}`, 21, Palette.heal, 0, 74);
-            label(sheet, camps.shieldRemoved ? '袁绍仍会蓄力和变阵，留能量打断。' : '每破一营削减 9 点防御。攻破东西两营，袁绍无法开盾。', 18, Palette.gold, 0, 33);
+            label(sheet, camps.shieldRemoved ? '袁绍无法开盾，步军普攻克制骑军。' : '每破一营削减 9 点防御。攻破东西两营，袁绍无法开盾。', 18, Palette.gold, 0, 33);
         }
         if (south) {
             const wells = springCount(exp?.flags);
@@ -713,7 +702,13 @@ export class ExpeditionView extends SgPage {
         const warning = `可出战 ${health.ready} 人 · 重伤 ${health.wounded} 人 · ${health.missing ? '还缺草药 ' + health.missing + ' 份' : '草药充足，可先疗伤'}`;
         label(sheet, health.wounded ? warning : '进入后将锁定当前格，打赢才能继续前进。',
             FontSize.S, health.wounded ? Palette.hpEnemy : Palette.text, 0, expanded ? -12 : 34);
-        const buttonY = expanded ? -90 : -40;
+        if (intel.length) {
+            const path = this.params.session.previewPath(target.x, target.y);
+            const cost = path ? `已探路线 ${path.steps} 步 · 粮草 ${path.rationCost}` : '尚无已探明的路线';
+            const risk = path?.risks.length ? ' · ' + path.risks.map(r => r === 'Boss 战' ? '首领战' : r).join('、') : '';
+            label(sheet, clip(cost + risk, 29), 19, Palette.dim, 0, -49);
+        }
+        const buttonY = intel.length ? -106 : expanded ? -90 : -40;
         const width = health.wounded ? 174 : 220;
         const gap = health.wounded ? 190 : 130;
         this.skinNode(button(sheet, '进入战斗', width, 54, -gap, buttonY, () => {
@@ -813,7 +808,12 @@ export class ExpeditionView extends SgPage {
             this.battleConfirm = { x, y, kind };
             this.previewTarget = null;
             this.previewResult = null;
-            this.notice = '高难战斗需先确认';
+            this.notice = '';
+            this.render();
+            return;
+        }
+        if (cell?.gate?.requiresFlag === 'tiger-token' && !cell.gate.hasFlag) {
+            this.notice = '正门需本次取得军令符，也可绕行侧路';
             this.render();
             return;
         }
@@ -839,6 +839,9 @@ export class ExpeditionView extends SgPage {
     /** 先画出已提交的落脚格，再打开战斗。剩余目的地只随普通战胜利续接。 */
     private moveOnMap(x: number, y: number, resume = false): void {
         const { session, nav } = this.params;
+        const before = session.state.expedition;
+        const previous = before?.flags ?? [];
+        const owned = session.state.ownedUniqueEquipment.includes('uq-army-token');
         const result = session.moveTo(x, y);
         this.previewTarget = null;
         this.previewResult = null;
@@ -852,7 +855,27 @@ export class ExpeditionView extends SgPage {
         this.cameraPos = null;
         session.ackGuide('explore');
         const { settlementKey, pos, forcedReturn, uncollected } = result.value;
-        if (uncollected) this.notice = '负重不足，未取得 ' + bagText(uncollected);
+        const run = session.state.expedition;
+        const flags = run?.flags ?? [];
+        const tookChest = run?.mapId === 'map-02' && run.takenCells?.length !== before?.takenCells?.length
+            && this.params.config.maps.find(m => m.id === run.mapId)?.grid?.cells.some(c =>
+                c.x === pos?.x && c.y === pos.y && c.flagOnTake === 'tiger-token');
+        if (run && (tookChest || flags.some(flag => !previous.includes(flag)))) {
+            if (run.mapId === 'map-01' && beaconFog(flags).count > beaconFog(previous).count) {
+                this.notice = '视野扩大 · ' + earlyIntel(run.mapId, flags)[0];
+            } else if (run.mapId === 'map-02' && flags.includes('tiger-token')) {
+                const found = session.state.ownedUniqueEquipment.includes('uq-army-token');
+                const silver = (run.carried?.silver ?? 0) - (before?.carried?.silver ?? 0);
+                const pages = (run.carried?.blueprint ?? 0) - (before?.carried?.blueprint ?? 0);
+                this.notice = '正门已通 · ' + (!tookChest ? '可回头取宝箱' : owned ? '已有饰品' : found ? '取得饰品' : '军令生效')
+                    + (silver || pages ? ` · 携带银${silver} 残页${pages}` : '');
+            } else if (run.mapId === 'map-03' && flags.some(f => !previous.includes(f) && (f.startsWith('wind-') || f.startsWith('fire-ship-')))) {
+                const info = earlyIntel(run.mapId, flags);
+                this.notice = fireShips(flags).left ? info[0] : info[1];
+            }
+            if (this.notice) this.params.audio.sfx('material');
+        }
+        if (uncollected) this.notice = (this.notice ? this.notice + ' · ' : '') + '超重未取 ' + bagText(uncollected);
         if (forcedReturn) { nav.back(); return; }
         if (settlementKey && pos) {
             const kind = battleKindFromPending(session);
@@ -875,7 +898,7 @@ export class ExpeditionView extends SgPage {
      * 预览、待战、事件和扎营面板在需要时浮在地图下缘。
      */
     private renderBottom(content: Node, canAct: boolean, view: NonNullable<ReturnType<GameSession['gridView']>>,
-                         pendingBattle: boolean, pendingEvent: boolean): void {
+                         pendingBattle: boolean, pendingEvent: boolean, guideTopY: number | null): void {
         const { session, config } = this.params;
         const expedition = session.state.expedition!;
         // 悬浮面板：盖在地图下方约两行，离开后地图照常显示。
@@ -894,9 +917,9 @@ export class ExpeditionView extends SgPage {
                 pageHeight: pageSize(this.root).h,
                 bottomInset: pageInsets().bottom,
                 sheetHeight: sheetH,
-                guideTopY: this.guideTopY(),
+                guideTopY, // 全屏地图与根节点同坐标，首帧引导条在此之后才挂载。
             });
-            const panel = rect(content, 690, sheetH, new Color(10, 12, 18, 238), 0, sheetCenterY, 'bottom-sheet');
+            const panel = roundRect(content, 690, sheetH, Radius.card, Palette.panel, 0, sheetCenterY, 'bottom-sheet');
             this.skinNode(panel, 'panel-dialog');
 
             if (this.previewTarget && this.previewResult && canAct) {
@@ -1089,23 +1112,20 @@ export class ExpeditionView extends SgPage {
     }
 }
 
-/** 六态格子配色：空白已探路格极淡透出荒道底图，特殊格/危险格给语义底色。 */
-function cellColor(cell: GridCellView | undefined, state: GridCellView['state']): Color {
-    if (!cell || state === 'unknown') return FOG_COLOR;
-    if (state === 'current') return new Color(138, 88, 36, 78);
-    if (cell.type === 'gate' && cell.gate
-        && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required)) return Palette.accent;
-    // 赤壁样板：风向台偏冷、未清火船偏暖，关掉粒子也能在地图上认出来。
-    if (cell.type === 'wind') return new Color(38, 72, 88, 96);
-    if (cell.type === 'fireShip' && !cell.taken) return new Color(96, 48, 32, 96);
-    // 伏兵预警（契约 §19）：偏暗红与火船同族，字形「伏」兜底，色弱也能靠字形区分。
-    if (cell.danger) return new Color(96, 36, 32, 110);
-    if (state === 'openable') return new Color(118, 94, 56, 48);
-    if (state === 'memory') return new Color(10, 16, 20, 82);
-    return new Color(16, 22, 26, 26);
+/** 浅色用青白玉，深色用墨青。火船、伏兵与阻塞关口配朱色，便于从山水上快速找路。 */
+function cellColor(cell: GridCellView, dark: boolean): Color {
+    if (cell.state === 'current') return dark ? new Color(104, 73, 37, 243) : new Color(255, 238, 192, 249);
+    const locked = cell.gate && ((cell.gate.requiresFlag && !cell.gate.hasFlag) || cell.gate.current < cell.gate.required);
+    if (locked || cell.danger || (cell.type === 'fireShip' && !cell.taken)) {
+        return dark ? new Color(97, 48, 45, 239) : new Color(251, 216, 196, 242);
+    }
+    if (cell.type === 'wind') return dark ? new Color(36, 75, 96, 231) : new Color(195, 229, 241, 242);
+    if (cell.state === 'openable') return dark ? new Color(36, 84, 82, 236) : new Color(208, 245, 229, 247);
+    if (cell.state === 'memory') return dark ? new Color(19, 37, 44, 184) : new Color(185, 208, 202, 196);
+    return dark ? new Color(22, 48, 57, 219) : new Color(242, 249, 238, 221);
 }
 
-/** 特殊格才返回手绘图标名；普通空地与已清/已取格返回 null，把荒道风景完整留出来。 */
+/** 特殊格才返回手绘图标名；普通空地与已清/已取格返回 null，减少已扫过区域的视觉干扰。 */
 function gridIconOf(type: string, taken: boolean, cleared: boolean): string | null {
     if (taken && ['chest', 'mine', 'herb', 'forage', 'hidden', 'fireShip'].indexOf(type) >= 0) return null;
     if (cleared && ['battle', 'elite', 'boss'].indexOf(type) >= 0) return null;
@@ -1119,9 +1139,12 @@ function gridIconOf(type: string, taken: boolean, cleared: boolean): string | nu
     return names[type] ?? null;
 }
 
-/** 格子地标名（对齐《地下城堡2》：重要节点直接亮出短地标，普通已清格留白）。 */
+/** 重要节点显示短地标，已领取的普通格留白。 */
 function landmarkName(cell: GridCellView): string {
     if (cell.danger) return '伏兵';
+    if (cell.type === 'fireShip' && cell.taken) return '已熄灭';
+    if (cell.type === 'quest' && cell.label?.includes('烽火')) return cell.taken ? '已点亮' : cell.label.slice(0, 3);
+    if (cell.type === 'wind') return cell.label?.includes('东') ? '东风台' : '西风台';
     if (cell.label && (cell.label.indexOf('已取') >= 0 || cell.label.indexOf('已清') >= 0)) return '';
     const names: Record<string, string> = {
         battle: '敌军', elite: '精英', boss: '首领', event: '奇遇', chest: '宝箱', mine: '铁矿',
@@ -1137,6 +1160,7 @@ function cellGlyph(cell: GridCellView): string {
         herb: '药', forage: '粮', quest: '任', entry: '入', wind: '风', fireShip: '船',
     };
     if (cell.danger) return '伏';
+    if (cell.type === 'fireShip' && cell.taken) return '熄';
     if (cell.label && (cell.label.indexOf('已取') >= 0 || cell.label.indexOf('已清') >= 0)) return '';
     return glyphs[cell.type] ?? (cell.type === 'gate' ? '关' : '');
 }
@@ -1198,12 +1222,4 @@ function bagText(bag: Record<string, number | undefined>): string {
 function kName(id: string): string {
     return ({ silver: '银两', food: '食物', wood: '木材', iron: '精铁', blueprint: '蓝图',
         herb: '草药', ingredient: '食材' } as Record<string, string>)[id] ?? id;
-}
-
-/** 按章节地貌切换四套探索俯视地表：泥石(1-2)/水寨湿地(3,6)/焦土火城(4-5)/南中苔石(7-8)。 */
-function groundThemeForMap(mapId: string): string {
-    if (mapId === 'map-03' || mapId === 'map-06') return 'bg-grid-ground-water';
-    if (mapId === 'map-04' || mapId === 'map-05') return 'bg-grid-ground-fire';
-    if (mapId === 'map-07' || mapId === 'map-08') return 'bg-grid-ground-jungle';
-    return 'bg-grid-ground';
 }

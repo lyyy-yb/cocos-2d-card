@@ -175,6 +175,7 @@ interface ExpeditionStateV3 {
 | `nodeBattle()` | 返回当前待结算战斗格的 `BattleInit`（见 §8） |
 | `settleBattle(key, summary, timeline)` | 保留 v2 语义；重伤结算见 §8.2 |
 
+- 网格战斗已有结算键时，卷轴与主动撤退均返回 `NODE_PENDING`，不得扣银、移除远征或跳过战斗。重开延续同一战斗。
 - 主目标完成前仍可用卷轴。主目标完成后，战后和继续探索时均可免费带奖回城。普通撤退仍按 §7.4 处理。
 - `moveTo` 的批量路径若中途遇到新解锁的事件/战斗，停在该格并返回 `NodeAdvance`，剩余路径由页面再次调用 `moveTo` 继续；不许一命令跨过多格待处理事件。
 

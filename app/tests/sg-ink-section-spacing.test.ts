@@ -60,7 +60,7 @@ describe('暖墨分区标题 · 留位', () => {
 
     it('武将页的网格标题与首行卡片之间也要留净空', () => {
         const src = readFileSync(join(UI_DIR, 'HeroRosterView.ts'), 'utf8');
-        expect(src).toContain('const firstRowY = inkSectionContentY(row, 190)');
-        expect(src).toContain('firstRowY - Math.floor(i / 2)');
+        expect(src).toContain('const firstRowY = inkSectionContentY(row, 254)');
+        expect(src).toContain('firstRowY - Math.floor(i / 4)');
     });
 });

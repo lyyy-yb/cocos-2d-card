@@ -1,3 +1,6 @@
+import { enemyTroop, heroTroop, squadStyle } from './fieldTactics';
+import { techniqueName } from '../contract/heroJobs';
+import { equipProblem } from './weaponRules';
 import type { BattleEffectSpec, BattleInit, BattleSkillRule, BattleSkillSpec, BattleTactics, BattleUnitSpec } from '../contract/battle';
 import type { DomainConfig } from './config';
 import type { GameState, HeroState } from './types';
@@ -98,30 +101,48 @@ function professionSkills(
         }
         const spec = clone<BattleSkillSpec>(row);
         delete (spec as unknown as { passive?: boolean }).passive;
+        const owner = config.heroes.find(h => h.id === hero.heroId);
+        if (owner) spec.name = techniqueName(owner.jobId, stage.skillId, row.name);
         active.push(spec);
     }
     return { active, passive };
 }
 
 /**
- * 教学战专属的蓄力威力：张角的「太平道·呼风」在首关教学战里额外加 130 点固定伤害，
- * 于是「不打断就过不了这张图」——打断是这个 Boss 唯一要教的东西。
- *
- * <p>为什么只在这里加、而不写进 skill.json：蓄力技是张角的全档通用配置，写进配置表会连累
- * 正常数值的张角（22000/80）。实测全局 flat 130 会把「改动阵容」档从 20/20 打到 0/20，
- * 成长线被堵死。口径与实测见 docs/2026-12-07-F04-首关打断口径定案-plan.md。
- *
- * <p>130 是实测挑出来的：门槛要盖住推荐等级（首发五人在 Lv1/Lv2 不打断都 0/20 胜），
- * 又不能把「队伍里有打断源但其他配置更弱」的情况打死——见下面 withTeachingCharge 的使用条件。
- */
-const TEACHING_CHARGE_FLAT = 130;
-
-/**
  * 妖雾（契约 sgcity-grid.md §15）：未点燃烽火时张角蓄力罩一层护盾，
  * 点燃一座减半、两座全亮散去。挂在蓄力技上而不是新增行动，
  * 打断窗口不变；用 flat 固定值而非最大生命千分比，避免整体抬走教学难度。
  */
-const FOG_FLAT = 300;
+export function beaconFog(flags: readonly string[] = []) {
+    const count = Number(flags.includes('zhuojun-beacon-west')) + Number(flags.includes('zhuojun-beacon-east'));
+    return { count, shield: 300 - 150 * count };
+}
+
+export function fireShips(flags: readonly string[] = []) {
+    const left = 2 - Number(flags.includes('fire-ship-1')) - Number(flags.includes('fire-ship-2'));
+    const wind = flags.includes('wind-east') ? '东风' : flags.includes('wind-west') ? '西风' : '无风';
+    return { left, wind, weakened: left > 0 && wind === '东风' };
+}
+
+export function earlyIntel(mapId: string, flags: readonly string[] = []): string[] {
+    if (mapId === 'map-01') {
+        const { count, shield } = beaconFog(flags);
+        return [`烽火 ${count}/2  ·  ${shield ? '妖雾护盾 ' + shield : '妖雾已散'}`,
+            shield ? '点燃烽火扩大视野，每座削弱一半护盾' : '护盾已散，自动出战即可'];
+    }
+    if (mapId === 'map-02') return [
+        flags.includes('tiger-token') ? '军令在手 · 正门已通' : '未取军令 · 可绕侧路',
+        '华雄点名后会出追魂斩，注意保护被点名的队友',
+    ];
+    if (mapId === 'map-03') {
+        const { left, wind, weakened } = fireShips(flags);
+        return [wind + (left ? `  ·  火油舟师 ${left} 队在场` : '  ·  舟师已撤'),
+            !left ? '两艘火船已清，周瑜不再施放焚舟' : weakened
+                ? '东风削弱焚舟，每清一船再少一队舟师' : '借东风削弱焚舟，清除火船可撤掉舟师'];
+    }
+    return [];
+}
+
 function withFog(skills: BattleSkillSpec[], flat: number): BattleSkillSpec[] {
     if (flat <= 0) return skills;
     return skills.map((spec) => spec.charge && !spec.effects.some((e) => e.type === 'shield') ? {
@@ -131,19 +152,6 @@ function withFog(skills: BattleSkillSpec[], flat: number): BattleSkillSpec[] {
             { type: 'shield' as const, power: 0, flat, durationTicks: 300, target: 'self' as const },
         ],
     } : spec);
-}
-
-/** 给蓄力技加教学战的固定伤害。非蓄力技原样返回；不改原对象。 */
-function withTeachingCharge(skills: BattleSkillSpec[]): BattleSkillSpec[] {
-    return skills.map((spec) => {
-        if (!spec.charge) return spec;
-        return {
-            ...spec,
-            effects: spec.effects.map((effect) => effect.type === 'aoeDamage'
-                ? { ...effect, flat: (effect.flat ?? 0) + TEACHING_CHARGE_FLAT }
-                : effect),
-        };
-    });
 }
 
 /**
@@ -160,9 +168,7 @@ function chibiPreparation(
     enemyIds: string[],
 ): { enemyIds: string[]; skillIds: Record<string, string[]> } | null {
     if (mapId !== 'map-03' || nodeKind !== 'boss') return null;
-    const taken = new Set(flags || []);
-    const cleared = (['fire-ship-1', 'fire-ship-2'] as const).filter((id) => taken.has(id)).length;
-    const shipsLeft = Math.max(0, 2 - cleared);
+    const { left: shipsLeft, weakened } = fireShips(flags);
     const others = enemyIds.filter((id) => id !== 'e0303');
     const lead = others.slice(0, 1);
     const rest = others.slice(1);
@@ -171,7 +177,7 @@ function chibiPreparation(
     const bossSkills = ['skill-e0390-phase', 'skill-e0390-fire'];
     if (shipsLeft === 0) {
         skillIds.e0390 = ['skill-e0390-phase-cleared'];
-    } else if (taken.has('wind-east')) {
+    } else if (weakened) {
         skillIds.e0390 = ['skill-e0390-phase', 'skill-e0390-fire-east'];
     } else {
         skillIds.e0390 = bossSkills;
@@ -249,6 +255,34 @@ function uniqueFixedSkills(state: GameState, config: DomainConfig, hero: HeroSta
     return out;
 }
 
+/** 按原战前存档重装一件普通装备。只复制变化的佩戴者，不借用正式会话。 */
+export function trialLoadout(before: Readonly<GameState>, config: DomainConfig, uid: string, itemUid: string) {
+    const item = before.items[itemUid];
+    const target = before.heroes[uid];
+    const row = item && config.equipment.find(e => e.id === item.blueprintId);
+    if (!row || row.unique || row.ownerHeroId || row.fixedSkillId || !target || equipProblem(config, target.heroId, row, item) || target.injured
+        || !before.formation.includes(uid) || target.equipment[row.slot] === itemUid) return null;
+    const owner = Object.values(before.heroes).find(h => h.equipment[row.slot] === itemUid);
+    const heroes = { ...before.heroes, [uid]: { ...target, equipment: { ...target.equipment, [row.slot]: itemUid } } };
+    if (owner) {
+        const equipment = { ...owner.equipment };
+        delete equipment[row.slot];
+        heroes[owner.uid] = { ...owner, equipment };
+    }
+    return buildNodeBattle({ ...before, heroes }, config);
+}
+
+/** 校验玩家看到的两侧装备与正式状态一致，防止在过期方案上确认。 */
+export function equipConflict(before: Readonly<GameState>, now: Readonly<GameState>, uid: string, itemUid: string): string {
+    if (now.expedition?.pendingSettlementKey || now.tower.pendingSettlementKey) return '请先结束待战，再换装';
+    const involved = (s: Readonly<GameState>) => {
+        const owner = Object.values(s.heroes).find(h => Object.values(h.equipment).includes(itemUid));
+        const squads = s.squads.filter(squad => squad.slots.includes(uid) || (owner && squad.slots.includes(owner.uid)));
+        return JSON.stringify([s.items[itemUid], s.heroes[uid]?.equipment, owner?.uid, owner?.equipment, squads]);
+    };
+    return now.heroes[uid] && now.items[itemUid] && involved(before) === involved(now) ? '' : '装备或编队已变化，请重新查看';
+}
+
 export function buildNodeBattle(state: GameState, config: DomainConfig): BattleInit | null {
     if (state.tower.pendingSettlementKey) {
         return buildTowerBattle(state, config);
@@ -284,8 +318,6 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         // sg4c-3（Q1）：重伤武将不出战。出征校验允许「带健康成员」出征（伤员留在编队占位，
         // 玩家用替补换人），但战斗装配必须把伤员摘掉——否则两层重伤的武将照样满血参战
         // （2026-12-16 复核 Q1：injured=2 的关羽进张角战还放了三轮手动技）。
-        // 打断能力（squadCanInterrupt）、教学蓄力加成等都按 allies 实际参战者推导，
-        // 在这里摘掉后自然跟着正确。
         if (!hero || (hero.injured || 0) > 0) continue;
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
@@ -296,6 +328,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             : row.startEnergy;
         allies.push({
             ...traits(state, config, hero),
+            troop: heroTroop(row), arrayStyle: squadStyle(state), autoBreak: true,
             uid,
             side: 'ally',
             slot,
@@ -309,6 +342,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             ...(() => {
                 const prof = professionSkills(config, hero);
                 const basic = skill(config, row.basicSkillId);
+                if (row.basicName) basic.name = row.basicName;
                 if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
                 const fixed = uniqueFixedSkills(state, config, hero);
                 return { skills: [basic, ...(manual ? [manual] : []), ...prof.active, ...fixed] };
@@ -326,11 +360,6 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             })(),
         });
     }
-    // 致命蓄力只加给「队伍里有打断源」的队伍：教学压力只加在玩家有对策的地方。
-    // 没有打断源的队伍（比如把关羽换掉的最弱队）不吃这一击，否则它们会被惩罚成死墙——
-    // 实测最弱队 Lv1 在 flat 80 以上就 0/20 了。口径见 docs/2026-12-07-首图boss教学范围与死墙修复-plan.md。
-    const squadCanInterrupt = allies.some((ally) => ally.skills.some(
-        (spec) => spec.effects.some((effect) => effect.type === 'interruptCharge')));
     const preparation = expedition.mode === 'grid' && node.kind === 'boss' ? BOSS_PREPARATION[map.id] : undefined;
     const flags = expedition.flags || [];
     // 貂蝉《闭月离间》：连环计离间董卓军心，带 flag 的 Boss 战只移除其焚城令蓄力群伤技。
@@ -342,13 +371,11 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         ? flags.filter((flag) => flag.startsWith(preparation.prefix)).length : 0;
     const starCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-08'
         ? flags.filter((flag) => flag.startsWith('wuzhang-star-')).length : 0;
-    const beaconCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-01'
-        ? flags.filter((flag) => flag.startsWith('zhuojun-beacon-')).length : 0;
     // 洛阳水渠（契约 grid §18）：每通一条渠，火势阶段阈值下移，变阵与终段更晚到来
     const canalCount = expedition.mode === 'grid' && node.kind === 'boss' && map.id === 'map-04'
         ? flags.filter((flag) => flag.startsWith('luoyang-canal-')).length : 0;
     const fogFlat = map.id === 'map-01'
-        ? Math.max(0, FOG_FLAT - beaconCount * (FOG_FLAT / 2)) : 0;
+        ? beaconFog(expedition.mode === 'grid' && node.kind === 'boss' ? flags : []).shield : 0;
     const enemies: BattleUnitSpec[] = enemyIds.map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
         const isTeachingBoss = teachingBoss && row.id === map.bossEnemyId;
@@ -391,6 +418,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
         } : spec);
         const unit: BattleUnitSpec = {
             uid: `${enemyId}:${index}`,
+            troop: enemyTroop[row.id],
             ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
             side: 'enemy',
             slot: index,
@@ -398,7 +426,7 @@ export function buildNodeBattle(state: GameState, config: DomainConfig): BattleI
             art: row.artId,
             stats,
             skills: withFog(
-                isTeachingBoss && squadCanInterrupt ? withTeachingCharge(skills) : skills,
+                skills,
                 row.id === map.bossEnemyId ? fogFlat : 0,
             ),
             ...(row.startEnergy !== undefined ? { startEnergy: row.startEnergy } : {}),
@@ -455,10 +483,12 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
         const cooldowns = allyCooldowns[uid];
         const prof = professionSkills(config, hero);
         const basic = skill(config, row.basicSkillId);
+        if (row.basicName) basic.name = row.basicName;
         if (prof.passive.length > 0) basic.effects = basic.effects.concat(prof.passive);
         const manual = optionalSkill(config, row.manualSkillId);
         allies.push({
             ...traits(state, config, hero),
+            troop: heroTroop(row), arrayStyle: run.arrayStyle ?? 'plain', autoBreak: true,
             uid, side: 'ally', slot, name: row.name, art: row.artId,
             stats: heroStats(state, config, hero),
             skills: [basic, ...(manual ? [manual] : []), ...prof.active, ...uniqueFixedSkills(state, config, hero)],
@@ -479,13 +509,18 @@ export function buildTowerBattle(state: GameState, config: DomainConfig): Battle
     const linked = cell.enemyIds?.includes('e0790') && cell.enemyIds.includes('e0791');
     const enemies: BattleUnitSpec[] = (cell.enemyIds || []).map((enemyId, index) => {
         const row = config.enemies.find((e) => e.id === enemyId)!;
+        // 守军六人分摊普通敌组的血攻预算。精英与首领保留原有主将倍率。
+        const reinforcement = run.duel && (cell.type === 'battle' || (index > 0 && !/9[01]$/.test(enemyId)));
+        const ratio = 32 + Math.min(43, Math.floor(run.floor / 30));
+        const unitScale = reinforcement ? { hpPercent:ratio, atkPercent:ratio + 14 } : scale;
         return {
             uid: `${enemyId}:${index}`, side: 'enemy', slot: index, name: row.name, art: row.artId,
+            troop: enemyTroop[row.id],
             ranged: row.id === 'e0102' || row.id === 'e0202' || row.id === 'e0302',
-            stats: scale ? {
+            stats: unitScale ? {
                 ...row.stats,
-                hp: Math.max(1, Math.floor(row.stats.hp * scale.hpPercent / 100)),
-                atk: Math.max(1, Math.floor(row.stats.atk * scale.atkPercent / 100)),
+                hp: Math.max(1, Math.floor(row.stats.hp * unitScale.hpPercent / 100)),
+                atk: Math.max(1, Math.floor(row.stats.atk * unitScale.atkPercent / 100)),
             } : { ...row.stats },
             skills: [skill(config, row.basicSkillId), ...row.skillIds.map((id) => skill(config, id))],
             ...(linked && row.enrageOnBossDowned ? { enrageOnBossDowned: row.enrageOnBossDowned } : {}),

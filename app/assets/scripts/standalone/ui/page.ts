@@ -31,7 +31,9 @@ export interface PageParams {
     nav: PageNav;
     /** 工坊定位用：从结算/奖励入口跳入时高亮这件蓝图的打造行。 */
     focusBlueprintId?: string;
-    workshopTab?: 'equip';
+    workshopTab?: 'equip' | 'enhance';
+    forgeHeroUid?: string;
+    estateMapId?: string;
 }
 
 /**
@@ -50,8 +52,11 @@ export abstract class SgPage extends UIBase {
     protected readonly skin = new Skin(new AssetRepo());
     private chromeBuilt = false;
     private page: FullPage | null = null;
+    /** 供底图随章节变化的页面使用，标题、列表和遮罩仍由骨架管理。 */
+    protected get pageBackground(): Node | undefined { return this.page?.background; }
     /** 当前页的引导条节点（没有引导时为 null）。 */
     private guideNode: Node | null = null;
+    private guideInContent = false;
     /** 没有引导时内容区的原始高度，用来在引导出现/消失时复原。 */
     private baseViewportHeight = 0;
     /** 本页是不是暖墨主题（引导条要跟着换色）。 */
@@ -96,6 +101,7 @@ export abstract class SgPage extends UIBase {
      * 偏移会被夹在合法区间内，所以重绘不会跳回顶部（基线 §3.5.3）。
      */
     protected render(): void {
+        this.guideInContent = false;
         this.renderContent();
         this.applyGuide();
         this.syncScroll();
@@ -137,16 +143,35 @@ export abstract class SgPage extends UIBase {
     /**
      * 按当前页取引导步骤并挂出引导条（基线 §6）。
      *
-     * <p>引导条占页面底部一条固定高度，内容区同步收矮——
-     * 这样引导不会盖住任何一行的内容，也不会制造点击穿透。
+     * <p>普通页收矮内容区，为底部引导留出空间。已经在滚动区排过引导的页面不重复挂载。
      */
     private applyGuide(): void {
+        if (this.guideInContent) {
+            this.removeGuide();
+            return;
+        }
         const step = this.routeName ? this.params.session.getGuideStep(this.routeName) : null;
         if (!step) {
             this.removeGuide();
             return;
         }
-            this.mountGuide(step);
+        this.mountGuide(step);
+    }
+
+    /** 表单长页把引导放在对应操作旁，随内容滚动，不遮住短屏按钮。返回占用高度。 */
+    protected inlineGuide(parent: Node, top: number): number {
+        this.guideInContent = true;
+        const step = this.params.session.getGuideStep(this.routeName);
+        if (!step) return 0;
+        const guide = guideBanner(parent, step, {
+            theme: this.inkThemed ? 'ink' : 'default',
+            onDismiss: () => {
+                this.params.session.ackGuide(step.id);
+                this.render();
+            },
+        });
+        guide.setPosition(0, top - GUIDE_BANNER_HEIGHT / 2);
+        return GUIDE_BANNER_HEIGHT + 20;
     }
 
     /** 挂出（或更新）引导条。 */
@@ -239,7 +264,7 @@ export abstract class SgPage extends UIBase {
             this.inkThemed = true;
             // 全站统一暖墨描金骨架与等比 cover 底图，消除冷蓝黑皮肤割裂与背景拉伸。
             this.paintInkChrome();
-            void this.mountInkBackground(background);
+            if (background) void this.mountInkBackground(background);
         } else if (this.content) {
             clear(this.content);
         }

@@ -291,9 +291,10 @@ async function main() {
         writeImageMeta(`${dst}.meta`, uuidFor(`atlas/${job.name}.jpg`), job.name, '.jpg', false);
     }
 
+    // 旧探索地表只存草稿区，不影响战斗背景的生成路径。
     for (const job of GROUND_JOBS) {
         const raw = path.join(STAGE, `${job.name}-raw.png`);
-        const dst = path.join(ATLAS_DIR, `${job.name}.jpg`);
+        const dst = path.join(STAGE, `${job.name}.jpg`);
         const r = await generateImage(job.prompt, 1024, 1024, job.seed, raw);
         console.log(`[ground] ${job.name}: ${r.skipped ? 'cached' : `${r.sec}s`}`);
         resizeJpg(raw, dst, 512, 512, 84);

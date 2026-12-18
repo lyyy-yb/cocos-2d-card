@@ -25,7 +25,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "卧牛山铁盾"
   },
   {
     "id": "h10002",
@@ -53,7 +56,9 @@
     "basicSkillId": "skill-h10002-basic",
     "manualSkillId": "skill-h10002-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "蛇矛"
   },
   {
     "id": "H003",
@@ -81,7 +86,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H003",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "挺枪回击"
   },
   {
     "id": "H004",
@@ -109,7 +117,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "葭萌坚盾"
   },
   {
     "id": "H005",
@@ -137,7 +148,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "永安孤城盾"
   },
   {
     "id": "H006",
@@ -165,7 +179,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "汉中列阵盾"
   },
   {
     "id": "h10001",
@@ -193,7 +210,9 @@
     "basicSkillId": "skill-h10001-basic",
     "manualSkillId": "skill-h10001-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "blade",
+    "weaponForm": "长柄刀"
   },
   {
     "id": "H008",
@@ -221,7 +240,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "weaponTitle": "麦城突围枪"
   },
   {
     "id": "H009",
@@ -249,7 +271,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H009",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "奇袭横斩"
   },
   {
     "id": "h10091",
@@ -277,7 +302,11 @@
     "basicSkillId": "skill-h10031-basic",
     "manualSkillId": "skill-sig-h10091",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "长柄刀",
+    "basicName": "承刀斩",
+    "weaponTitle": "麦城守义刀"
   },
   {
     "id": "H011",
@@ -305,7 +334,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H011",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "蛇矛",
+    "weaponTitle": "点钢蛇矛"
   },
   {
     "id": "h10092",
@@ -333,7 +365,11 @@
     "basicSkillId": "skill-h10027-basic",
     "manualSkillId": "skill-sig-h10092",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "骑枪",
+    "basicName": "回马刺",
+    "weaponTitle": "西凉回锋枪"
   },
   {
     "id": "h10022",
@@ -361,7 +397,9 @@
     "basicSkillId": "skill-h10022-basic",
     "manualSkillId": "skill-sig-h10022",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "bow",
+    "weaponForm": "弓"
   },
   {
     "id": "H014",
@@ -389,7 +427,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "街亭定军弩"
   },
   {
     "id": "H015",
@@ -417,7 +458,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "南中巡山弓"
   },
   {
     "id": "H016",
@@ -445,7 +489,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "越巂开路弩"
   },
   {
     "id": "H017",
@@ -473,7 +520,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "祁山互援弓"
   },
   {
     "id": "H018",
@@ -501,7 +551,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "夷陵诱敌弩"
   },
   {
     "id": "h10004",
@@ -529,7 +582,9 @@
     "basicSkillId": "skill-h10004-basic",
     "manualSkillId": "skill-h10004-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H020",
@@ -557,7 +612,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H020",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H021",
@@ -585,7 +642,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H021",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "新野荐贤扇"
   },
   {
     "id": "H022",
@@ -613,7 +673,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H022",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "白眉五常扇"
   },
   {
     "id": "H023",
@@ -641,7 +704,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "安蜀经略扇"
   },
   {
     "id": "H024",
@@ -669,7 +735,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H024",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "文衡安蜀扇"
   },
   {
     "id": "h10003",
@@ -697,7 +766,9 @@
     "basicSkillId": "skill-h10003-basic",
     "manualSkillId": "skill-h10003-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "长枪"
   },
   {
     "id": "H026",
@@ -725,7 +796,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H026",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "长枪",
+    "basicName": "麒麟连刺"
   },
   {
     "id": "H027",
@@ -753,7 +827,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H027",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "大刀",
+    "weaponTitle": "承志青锋刀"
   },
   {
     "id": "H028",
@@ -781,7 +858,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "南中整旅刀"
   },
   {
     "id": "H029",
@@ -809,7 +889,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H029",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "镇远奇袭刀"
   },
   {
     "id": "H030",
@@ -837,7 +920,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "疾驰连刺",
+    "weaponTitle": "上庸先锋枪"
   },
   {
     "id": "h10011",
@@ -865,7 +952,10 @@
     "basicSkillId": "skill-h10011-basic",
     "manualSkillId": "skill-h10011-manual",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "双剑",
+    "basicName": "仁德剑令"
   },
   {
     "id": "H032",
@@ -893,7 +983,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H032",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "策算一击"
   },
   {
     "id": "H033",
@@ -921,7 +1014,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H033",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "staff",
+    "weaponForm": "机关杖",
+    "basicName": "机巧飞弹"
   },
   {
     "id": "H034",
@@ -949,7 +1045,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "徐州济急扇"
   },
   {
     "id": "H035",
@@ -977,7 +1076,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "奔走和盟扇"
   },
   {
     "id": "H036",
@@ -1005,7 +1107,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "谈笑安军扇"
   },
   {
     "id": "H037",
@@ -1033,7 +1138,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H037",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "重剑",
+    "basicName": "执剑固守"
   },
   {
     "id": "h10006",
@@ -1061,7 +1169,9 @@
     "basicSkillId": "skill-h10006-basic",
     "manualSkillId": "skill-h10006-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "blade",
+    "weaponForm": "战刀"
   },
   {
     "id": "H039",
@@ -1089,7 +1199,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H039",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "halberd",
+    "weaponForm": "双戟",
+    "basicName": "双戟反击"
   },
   {
     "id": "H040",
@@ -1117,7 +1230,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H040",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "大刀",
+    "basicName": "横刀反击"
   },
   {
     "id": "H041",
@@ -1145,7 +1261,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H041",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "严整军阵盾"
   },
   {
     "id": "H042",
@@ -1173,7 +1292,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "合肥同心盾"
   },
   {
     "id": "h10014",
@@ -1201,7 +1323,9 @@
     "basicSkillId": "skill-h10014-basic",
     "manualSkillId": "skill-h10014-manual",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "halberd",
+    "weaponForm": "月牙戟"
   },
   {
     "id": "H044",
@@ -1229,7 +1353,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H044",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "heavy",
+    "weaponForm": "大斧",
+    "basicName": "开山劈",
+    "weaponTitle": "樊城开山斧"
   },
   {
     "id": "H045",
@@ -1257,7 +1385,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H045",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩"
   },
   {
     "id": "H046",
@@ -1285,7 +1416,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H046",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "枪矛"
   },
   {
     "id": "H047",
@@ -1313,7 +1446,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "先登短刀"
   },
   {
     "id": "H048",
@@ -1341,7 +1478,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "泰山横锋刀"
   },
   {
     "id": "H049",
@@ -1369,7 +1510,9 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H049",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "bow",
+    "weaponForm": "弓"
   },
   {
     "id": "H050",
@@ -1397,7 +1540,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H050",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "千里驹弓"
   },
   {
     "id": "H051",
@@ -1425,7 +1571,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H051",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "关右督军弩"
   },
   {
     "id": "H052",
@@ -1453,7 +1602,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "江夏镇江弩"
   },
   {
     "id": "H053",
@@ -1481,7 +1633,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "冀州劲弓"
   },
   {
     "id": "H054",
@@ -1509,7 +1664,11 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "长驱突刺",
+    "weaponTitle": "江陵突围枪"
   },
   {
     "id": "h10005",
@@ -1537,7 +1696,9 @@
     "basicSkillId": "skill-h10005-basic",
     "manualSkillId": "skill-h10005-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "sword",
+    "weaponForm": "佩剑"
   },
   {
     "id": "H056",
@@ -1565,7 +1726,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H056",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "王佐清风扇"
   },
   {
     "id": "H057",
@@ -1593,7 +1757,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H057",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "官渡奇策扇"
   },
   {
     "id": "H058",
@@ -1621,7 +1788,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H058",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H059",
@@ -1649,7 +1818,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H059",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "捧日伏兵扇"
   },
   {
     "id": "H060",
@@ -1677,7 +1849,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H060",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H061",
@@ -1705,7 +1879,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "骑弓",
+    "basicName": "疾驰连射",
+    "weaponTitle": "黄须骑射弓"
   },
   {
     "id": "H062",
@@ -1733,7 +1911,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "汴水救主刀"
   },
   {
     "id": "H063",
@@ -1761,7 +1942,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "疾驰连刺",
+    "weaponTitle": "汝南冲锋枪"
   },
   {
     "id": "H064",
@@ -1789,7 +1974,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "随驾护军刀"
   },
   {
     "id": "H065",
@@ -1817,7 +2005,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H065",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "basicName": "坚城反击",
+    "weaponTitle": "陈仓拒敌盾"
   },
   {
     "id": "H066",
@@ -1845,7 +2037,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "陈仓大砍刀"
   },
   {
     "id": "H067",
@@ -1873,7 +2068,9 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H067",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "fan",
+    "weaponForm": "舞扇"
   },
   {
     "id": "H068",
@@ -1901,7 +2098,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "安众素罗扇"
   },
   {
     "id": "H069",
@@ -1929,7 +2129,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "明断绢扇"
   },
   {
     "id": "H070",
@@ -1957,7 +2160,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "守玺团扇"
   },
   {
     "id": "H071",
@@ -1985,7 +2191,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "许都双纹扇"
   },
   {
     "id": "H072",
@@ -2013,7 +2222,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "同心小绢扇"
   },
   {
     "id": "H073",
@@ -2041,7 +2253,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H073",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "heavy",
+    "weaponForm": "铁鞭",
+    "basicName": "铁鞭回击"
   },
   {
     "id": "H074",
@@ -2069,7 +2284,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H074",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "横刀反击"
   },
   {
     "id": "H075",
@@ -2097,7 +2315,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H075",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "蛇矛",
+    "basicName": "执枪反击",
+    "weaponTitle": "铁脊蛇矛"
   },
   {
     "id": "H076",
@@ -2125,7 +2347,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H076",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "江陵坚城盾"
   },
   {
     "id": "H077",
@@ -2153,7 +2378,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "濡须拒阵盾"
   },
   {
     "id": "H078",
@@ -2181,7 +2409,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H078",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "横刀反击",
+    "weaponTitle": "雪夜短刀"
   },
   {
     "id": "H079",
@@ -2209,7 +2441,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H079",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "blade",
+    "weaponForm": "古锭刀式",
+    "basicName": "长驱横斩"
   },
   {
     "id": "h10027",
@@ -2237,7 +2472,10 @@
     "basicSkillId": "skill-h10027-basic",
     "manualSkillId": "skill-sig-h10027",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "铃刀",
+    "basicName": "锦帆连斩"
   },
   {
     "id": "H081",
@@ -2265,7 +2503,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "weaponTitle": "夏口先锋枪"
   },
   {
     "id": "H082",
@@ -2293,7 +2534,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H082",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "擒龙钩刀"
   },
   {
     "id": "H083",
@@ -2321,7 +2566,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H083",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "basicName": "固守反击",
+    "weaponTitle": "疑城重盾"
   },
   {
     "id": "H084",
@@ -2349,7 +2598,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "weaponTitle": "合肥奋战枪"
   },
   {
     "id": "H085",
@@ -2377,7 +2629,9 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H085",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "bow",
+    "weaponForm": "弓"
   },
   {
     "id": "h10093",
@@ -2405,7 +2659,10 @@
     "basicSkillId": "skill-h10022-basic",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "辽西强弓"
   },
   {
     "id": "H087",
@@ -2433,7 +2690,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H087",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "九江连弩"
   },
   {
     "id": "H088",
@@ -2461,7 +2721,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "锦帆彩弓"
   },
   {
     "id": "H089",
@@ -2489,7 +2752,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "钱塘援军弩"
   },
   {
     "id": "H090",
@@ -2517,7 +2783,11 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "策算一击",
+    "weaponTitle": "交州经略扇"
   },
   {
     "id": "H091",
@@ -2545,7 +2815,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H091",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H092",
@@ -2573,7 +2845,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H092",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H093",
@@ -2601,7 +2875,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H093",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H094",
@@ -2629,7 +2905,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H094",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H095",
@@ -2657,7 +2935,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H095",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "直谏定策扇"
   },
   {
     "id": "H096",
@@ -2685,7 +2966,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "通使和盟扇"
   },
   {
     "id": "H097",
@@ -2713,7 +2997,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H097",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "长枪",
+    "basicName": "疾驰连刺"
   },
   {
     "id": "H098",
@@ -2741,7 +3028,9 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H098",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "双刀"
   },
   {
     "id": "H099",
@@ -2769,7 +3058,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "交州远征刀"
   },
   {
     "id": "H100",
@@ -2797,7 +3089,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "丹阳烈风刀"
   },
   {
     "id": "H101",
@@ -2825,7 +3120,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "basicName": "固守反击",
+    "weaponTitle": "夷陵孤垒盾"
   },
   {
     "id": "H102",
@@ -2853,7 +3152,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "疾驰连刺",
+    "weaponTitle": "淮南破围枪"
   },
   {
     "id": "h10031",
@@ -2881,7 +3184,10 @@
     "basicSkillId": "skill-h10031-basic",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "皖城琼花扇"
   },
   {
     "id": "H104",
@@ -2909,7 +3215,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "顾曲流音扇"
   },
   {
     "id": "H105",
@@ -2937,7 +3246,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "甘露寺团扇"
   },
   {
     "id": "H106",
@@ -2965,7 +3277,9 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H106",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "fan",
+    "weaponForm": "符扇"
   },
   {
     "id": "H107",
@@ -2993,7 +3307,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H107",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓",
+    "basicName": "弓腰速射",
+    "weaponTitle": "江东劲弓"
   },
   {
     "id": "H108",
@@ -3021,7 +3339,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "staff",
+    "weaponForm": "法杖",
+    "basicName": "引杖施术",
+    "weaponTitle": "易象竹杖"
   },
   {
     "id": "H109",
@@ -3049,7 +3371,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H109",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "执枪反击"
   },
   {
     "id": "H110",
@@ -3077,7 +3402,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H110",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "横刀反击"
   },
   {
     "id": "H111",
@@ -3105,7 +3433,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "三尖刀",
+    "basicName": "横刀反击",
+    "weaponTitle": "三尖两刃刀"
   },
   {
     "id": "H112",
@@ -3133,7 +3465,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "骑枪",
+    "basicName": "白马突刺",
+    "weaponTitle": "白马义从枪"
   },
   {
     "id": "H113",
@@ -3161,7 +3497,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "执枪反击",
+    "weaponTitle": "西凉镇军枪"
   },
   {
     "id": "H114",
@@ -3189,7 +3529,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守",
+    "weaponTitle": "凉州盟主剑"
   },
   {
     "id": "H115",
@@ -3217,7 +3561,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H115",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "halberd",
+    "weaponForm": "长戟",
+    "basicName": "画戟横扫"
   },
   {
     "id": "H116",
@@ -3245,7 +3592,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H116",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "汜水斩将刀"
   },
   {
     "id": "H117",
@@ -3273,7 +3624,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H117",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩"
   },
   {
     "id": "H118",
@@ -3301,7 +3655,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H118",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "铁枪"
   },
   {
     "id": "H119",
@@ -3329,7 +3685,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H119",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "骑枪"
   },
   {
     "id": "H120",
@@ -3357,7 +3715,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "北海破阵刀"
   },
   {
     "id": "H121",
@@ -3385,7 +3747,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H121",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "落凤伏弩"
   },
   {
     "id": "H122",
@@ -3413,7 +3778,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "小沛暗弓"
   },
   {
     "id": "H123",
@@ -3441,7 +3809,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H123",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "界桥先登弩"
   },
   {
     "id": "H124",
@@ -3469,7 +3840,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "黑山飞燕弓"
   },
   {
     "id": "H125",
@@ -3497,7 +3871,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "阳城骑弓"
   },
   {
     "id": "H126",
@@ -3525,7 +3902,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "凉州猎弓"
   },
   {
     "id": "H127",
@@ -3553,7 +3933,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H127",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "staff",
+    "weaponForm": "法杖",
+    "basicName": "引杖施术"
   },
   {
     "id": "H128",
@@ -3581,7 +3964,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H128",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "兖州迟策扇"
   },
   {
     "id": "H129",
@@ -3609,7 +3995,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H129",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "鸩羽扇"
   },
   {
     "id": "H130",
@@ -3637,7 +4026,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H130",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "刚谏白羽扇"
   },
   {
     "id": "H131",
@@ -3665,7 +4057,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H131",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "监军持重扇"
   },
   {
     "id": "H132",
@@ -3693,7 +4088,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "邺城筹防扇"
   },
   {
     "id": "H133",
@@ -3721,7 +4119,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H133",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "流云扇舞"
   },
   {
     "id": "H134",
@@ -3749,7 +4150,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H134",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "疾驰连刺"
   },
   {
     "id": "H135",
@@ -3777,7 +4181,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "heavy",
+    "weaponForm": "重锤",
+    "basicName": "追身重击",
+    "weaponTitle": "南中裂石锤"
   },
   {
     "id": "H136",
@@ -3805,7 +4213,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H136",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "飞刀",
+    "basicName": "飞刀连掷"
   },
   {
     "id": "H137",
@@ -3833,7 +4244,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "heavy",
+    "weaponForm": "重槌",
+    "basicName": "重击反制",
+    "weaponTitle": "乌戈重槌"
   },
   {
     "id": "H138",
@@ -3861,7 +4276,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "heavy",
+    "weaponForm": "骨朵",
+    "basicName": "追身重击",
+    "weaponTitle": "五溪铁蒺藜骨朵"
   },
   {
     "id": "H139",
@@ -3889,7 +4308,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H139",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "needle",
+    "weaponForm": "银针",
+    "basicName": "银针轻刺"
   },
   {
     "id": "H140",
@@ -3917,7 +4339,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "蒲扇",
+    "basicName": "五禽调息",
+    "weaponTitle": "五禽养生扇"
   },
   {
     "id": "H141",
@@ -3945,7 +4371,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "needle",
+    "weaponForm": "针匣",
+    "basicName": "银针轻刺",
+    "weaponTitle": "青囊传习针"
   },
   {
     "id": "H142",
@@ -3973,7 +4403,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H142",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "needle",
+    "weaponForm": "针匣",
+    "basicName": "银针轻刺",
+    "weaponTitle": "伤寒济世针"
   },
   {
     "id": "H143",
@@ -4001,7 +4435,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "needle",
+    "weaponForm": "针匣",
+    "basicName": "银针轻刺",
+    "weaponTitle": "太医藏锋针"
   },
   {
     "id": "H144",
@@ -4029,7 +4467,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H144",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "staff",
+    "weaponForm": "法杖",
+    "basicName": "引杖施术"
   },
   {
     "id": "H145",
@@ -4057,7 +4498,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H145",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守"
   },
   {
     "id": "H146",
@@ -4085,7 +4529,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H146",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守"
   },
   {
     "id": "H147",
@@ -4113,7 +4560,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": "skill-sig-H147",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守"
   },
   {
     "id": "H148",
@@ -4141,7 +4591,11 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守",
+    "weaponTitle": "楼船东下剑"
   },
   {
     "id": "H149",
@@ -4169,7 +4623,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "辽东征尘盾"
   },
   {
     "id": "H150",
@@ -4197,7 +4654,10 @@
     "basicSkillId": "skill-basic-guard",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "shield",
+    "weaponForm": "盾牌",
+    "weaponTitle": "淮南突围盾"
   },
   {
     "id": "H151",
@@ -4225,7 +4685,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H151",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "枪矛"
   },
   {
     "id": "H152",
@@ -4253,7 +4715,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H152",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "spear",
+    "weaponForm": "枪矛"
   },
   {
     "id": "H153",
@@ -4281,7 +4745,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H153",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩"
   },
   {
     "id": "H154",
@@ -4309,7 +4776,9 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": "skill-sig-H154",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "spear",
+    "weaponForm": "枪矛"
   },
   {
     "id": "H155",
@@ -4337,7 +4806,11 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "basicName": "长驱横斩",
+    "weaponTitle": "成都破围刀"
   },
   {
     "id": "H156",
@@ -4365,7 +4838,10 @@
     "basicSkillId": "skill-basic-warrior",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "weaponTitle": "北疆巡防枪"
   },
   {
     "id": "H157",
@@ -4393,7 +4869,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H157",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "东武强弓"
   },
   {
     "id": "H158",
@@ -4421,7 +4900,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "荆州疾行弓"
   },
   {
     "id": "H159",
@@ -4449,7 +4931,11 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "执剑固守",
+    "weaponTitle": "淮北督军剑"
   },
   {
     "id": "H160",
@@ -4477,7 +4963,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "辽东穿雨弩"
   },
   {
     "id": "H161",
@@ -4505,7 +4994,11 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "长驱突刺",
+    "weaponTitle": "阴平险道枪"
   },
   {
     "id": "H162",
@@ -4533,7 +5026,10 @@
     "basicSkillId": "skill-basic-archer",
     "manualSkillId": "skill-sig-H162",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "bow",
+    "weaponForm": "弓弩",
+    "weaponTitle": "洮西骑弓"
   },
   {
     "id": "h10007",
@@ -4561,7 +5057,9 @@
     "basicSkillId": "skill-h10007-basic",
     "manualSkillId": "skill-h10007-manual",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H164",
@@ -4589,7 +5087,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H164",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "挥剑发令"
   },
   {
     "id": "H165",
@@ -4617,7 +5118,9 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H165",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "feather",
+    "weaponForm": "羽扇"
   },
   {
     "id": "H166",
@@ -4645,7 +5148,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H166",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "鲁公刑令扇"
   },
   {
     "id": "H167",
@@ -4673,7 +5179,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": "skill-sig-H167",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "监军密诏扇"
   },
   {
     "id": "H168",
@@ -4701,7 +5210,10 @@
     "basicSkillId": "skill-basic-strategist",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "weaponTitle": "禹贡舆图扇"
   },
   {
     "id": "H169",
@@ -4729,7 +5241,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H169",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "sword",
+    "weaponForm": "佩剑",
+    "basicName": "挥剑追击",
+    "weaponTitle": "横江统军剑"
   },
   {
     "id": "H170",
@@ -4757,7 +5273,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H170",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "义兴斩蛟刀"
   },
   {
     "id": "H171",
@@ -4785,7 +5304,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "策算一击",
+    "weaponTitle": "道旁识李扇"
   },
   {
     "id": "H172",
@@ -4813,7 +5336,10 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "blade",
+    "weaponForm": "战刀",
+    "weaponTitle": "巴东破浪刀"
   },
   {
     "id": "H173",
@@ -4841,7 +5367,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": "skill-sig-H173",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "策算一击",
+    "weaponTitle": "平凉磁阵扇"
   },
   {
     "id": "H174",
@@ -4869,7 +5399,11 @@
     "basicSkillId": "skill-basic-ranger",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "spear",
+    "weaponForm": "枪矛",
+    "basicName": "疾驰连刺",
+    "weaponTitle": "西北先登枪"
   },
   {
     "id": "H175",
@@ -4897,7 +5431,9 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H175",
     "aptitudeTier": 4,
-    "essenceCost": 12
+    "essenceCost": 12,
+    "jobId": "fan",
+    "weaponForm": "符扇"
   },
   {
     "id": "H176",
@@ -4925,7 +5461,9 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H176",
     "aptitudeTier": 5,
-    "essenceCost": 24
+    "essenceCost": 24,
+    "jobId": "fan",
+    "weaponForm": "符扇"
   },
   {
     "id": "H177",
@@ -4953,7 +5491,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": "skill-sig-H177",
     "aptitudeTier": 3,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "fan",
+    "weaponForm": "符扇",
+    "weaponTitle": "景献慈心扇"
   },
   {
     "id": "H178",
@@ -4981,7 +5522,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 2,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "策算一击",
+    "weaponTitle": "明鉴决疑扇"
   },
   {
     "id": "H179",
@@ -5009,7 +5554,11 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "咏怀清歌",
+    "weaponTitle": "竹林咏怀扇"
   },
   {
     "id": "H180",
@@ -5037,6 +5586,10 @@
     "basicSkillId": "skill-basic-healer",
     "manualSkillId": null,
     "aptitudeTier": 1,
-    "essenceCost": 0
+    "essenceCost": 0,
+    "jobId": "feather",
+    "weaponForm": "羽扇",
+    "basicName": "广陵清音",
+    "weaponTitle": "广陵清音扇"
   }
 ]

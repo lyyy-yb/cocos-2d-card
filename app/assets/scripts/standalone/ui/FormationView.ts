@@ -1,3 +1,7 @@
+import { uiManager } from '../../ui/framework/UIManager';
+import { heroTroop, squadStyle, styles, troopName } from '../domain/fieldTactics';
+import { openArrayTrial, openPositionTrial } from './lineupTrial';
+import { showQuickEquip } from './quickEquip';
 import { Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { AptitudeColor, label, labelLeft, Radius, rect, roundRect } from '../../ui/Ui';
@@ -46,7 +50,24 @@ export class FormationView extends SgPage {
 
         // 武将册入口：内容帧上沿有整条空白带（PAGE_TOP 之上没人用），
         // 入口放这里不挤方案页签。
-        inkButton(content, '武将册', 130, 48, 272, PAGE_TOP + 30, () => {
+        if (squad.id === state.activeSquadId) inkButton(content, '一键装备', 158, 54, -262, PAGE_TOP + 30,
+            () => showQuickEquip(this.root, this.params.session, () => this.render()), 'primary', 22);
+        if (squad.id === state.activeSquadId) {
+            inkButton(content, '换位试阵', 158, 54, -89, PAGE_TOP + 30, () => {
+                openPositionTrial(this.root, this.params.session, () => {
+                    this.pickedUid = this.swapUid = '';
+                    this.render();
+                });
+            });
+        } else label(content, '备用编队', 23, Ink.gold, -160, PAGE_TOP + 30);
+        inkButton(content, '一键布阵', 158, 54, 84, PAGE_TOP + 30, () => {
+            const result = this.params.session.autoDeploy(squad.id);
+            if (!result.ok) return uiManager.toast(result.message);
+            this.swapUid = this.pickedUid = '';
+            this.render();
+            uiManager.toast('已布' + styles[result.value.arrayStyle ?? 'plain'].name + ' · 上阵武将不变');
+        }, 'primary', 22);
+        inkButton(content, '武将册', 158, 54, 257, PAGE_TOP + 30, () => {
             this.params.nav.openHeroRoster();
         }, 'normal', 21);
         let y = PAGE_TOP - 40;
@@ -59,6 +80,7 @@ export class FormationView extends SgPage {
         y -= 312;
         y = this.renderSelected(content, squad, y);
         // 让页内滚动容器量取真实高度，短屏和引导条都不能裁掉候选。
+        y -= this.inlineGuide(content, y + 24);
         const manageY = this.renderCandidates(content, squad, y);
         this.renderManagement(content, squad, manageY);
         this.renderActions(content, squad, manageY - 72);
@@ -75,6 +97,7 @@ export class FormationView extends SgPage {
             const isViewing = squad.id === this.squadId;
             const text = squad.name + (isActive ? '（出征）' : '');
             inkTab(parent, text, isViewing, 208, 52, x, y, () => {
+                this.scrollToTop();
                 this.squadId = squad.id;
                 this.pickedUid = '';
                 this.swapUid = '';
@@ -101,9 +124,10 @@ export class FormationView extends SgPage {
             if ((hero.injured ?? 0) > 0) wounded += 1;
         }
         const max = this.params.config.balance.maxFormation;
-        const bar = roundRect(parent, 690, 46, Radius.chip, Ink.panel, 0, y, 'squad-summary-bar');
-        label(bar, `总战力 ${power}  ·  上阵 ${members.length}/${max}  ·  伤兵 ${wounded}`,
-            22, Ink.gold, 0, 0);
+        const bar = roundRect(parent, 448, 52, Radius.chip, Ink.panel, -118, y, 'squad-summary-bar');
+        label(bar, `战力 ${power}  ·  上阵 ${members.length}/${max}  ·  伤兵 ${wounded}`, 22, Ink.gold, 0, 0);
+        inkButton(parent, styles[squadStyle(state, squad.id)].name + ' · 阵法协同', 218, 52, 232, y,
+            () => openArrayTrial(this.root, this.params.session, squad.id, () => this.render()), 'normal', 22);
     }
 
     // ---------------------------------------------------------------- 前后排大卡
@@ -166,19 +190,21 @@ export class FormationView extends SgPage {
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
         const aptColor = AptitudeColor[(row?.aptitudeTier ?? 1) - 1] ?? Ink.goldDim;
         roundRect(card, w - 28, 5, 2.5, aptColor, 0, h / 2 - 2.5, 'slot-ribbon');
-        const frame = roundRect(card, 100, 96, Radius.avatar, Ink.deep, 0, 24, 'slot-art-frame');
-        // 立绘挂在 frame 内部（attachSprite 会插到 index 0），压在 frame 色块上不被遮挡。
-        this.mountFigure(frame, hero.heroId, 92, 92, 0, 0);
-        label(card, this.heroName(hero.heroId), 22, Ink.paper, 0, -42);
-        label(card, classNameOf(row?.classId ?? ''), 18, Ink.gold, 0, -66);
+        const frame = roundRect(card, 98, 98, Radius.avatar, Ink.deep, -43, 14, 'slot-art-frame');
+        this.mountAvatar(frame, hero.heroId, 96, 96);
+        label(card, 'Lv.' + hero.level, 20, Ink.gold, 54, 37);
+        label(card, classNameOf(row?.jobId ?? ''), 19, Ink.dim, 54, 6);
+        if (row) label(card, troopName[heroTroop(row)] + '军', 19, Ink.jade, 54, -25);
+        label(card, this.heroName(hero.heroId), 23, Ink.paper, -48, -58);
+        label(card, String(heroPower(this.params.config, hero, state)), 19, Ink.gold, 54, -58);
 
         const injured = hero.injured ?? 0;
         if (injured > 0) {
             const badge = roundRect(card, 36, 30, 6, new Color(201, 74, 61, 255), w / 2 - 26, h / 2 - 22, 'wound-badge');
             label(badge, '伤', 19, new Color(255, 255, 255, 255), 0, 0);
-            rect(card, 96, 8, Ink.deep, 0, -28, 'wound-bar');
+            rect(card, 96, 8, Ink.deep, -43, -34, 'wound-bar');
             rect(card, Math.max(16, 96 - Math.min(80, injured * 16)), 8, new Color(192, 57, 43, 255),
-                -48 + Math.max(16, 96 - Math.min(80, injured * 16)) / 2, -28, 'wound-fill');
+                -91 + Math.max(16, 96 - Math.min(80, injured * 16)) / 2, -34, 'wound-fill');
         }
 
         card.on(Node.EventType.TOUCH_END, () => {
@@ -200,7 +226,7 @@ export class FormationView extends SgPage {
     private renderSelected(parent: Node, squad: SquadPreset, y: number): number {
         const picked = this.pickedUid ? squad.slots.includes(this.pickedUid) : false;
         if (!picked || !this.pickedUid) {
-            label(parent, '点卡片选队员；满队先点要换下的人再点「替换」；候选可翻页。',
+            label(parent, '点队员查看操作，点空位筛选替补。数字为个人战力。',
                 19, Ink.dim, 0, y);
             return y - 60;
         }
@@ -211,7 +237,7 @@ export class FormationView extends SgPage {
         const isSwap = this.swapUid === this.pickedUid;
         const prefix = isSwap ? '待换下：' : '当前选中：';
         label(parent, prefix + this.heroName(hero.heroId) + ' · '
-            + classNameOf(row?.classId ?? '') + ' · 战力 ' + power,
+            + classNameOf(row?.jobId ?? '') + ' · 战力 ' + power,
         21, isSwap ? Ink.gold : Ink.paper, 0, y);
 
         const by = y - 46;
@@ -303,7 +329,7 @@ export class FormationView extends SgPage {
         const injured = (hero.injured ?? 0) > 0;
         const strip = inkPanel(parent, 330, 64, cx, cy, 'candidate');
         this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
-        labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.classId ?? ''),
+        labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.jobId ?? ''),
             146, 18, Ink.paper, -96, 16);
         labelLeft(strip, '战力 ' + heroPower(this.params.config, hero, this.params.session.state),
             146, 17, Ink.gold, -96, -14);
@@ -425,15 +451,15 @@ export class FormationView extends SgPage {
         if (!from || !to) return;
         const fromRow = this.params.config.heroes.find((h) => h.id === from.heroId);
         const toRow = this.params.config.heroes.find((h) => h.id === to.heroId);
-        const fromClass = fromRow?.classId ?? '';
-        const toClass = toRow?.classId ?? '';
+        const fromClass = fromRow?.jobId ?? '';
+        const toClass = toRow?.jobId ?? '';
         const fromCount = squad.slots.filter((uid) => {
             const h = uid ? state.heroes[uid] : null;
-            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.classId === fromClass;
+            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.jobId === fromClass;
         }).length;
         const toCount = squad.slots.filter((uid) => {
             const h = uid ? state.heroes[uid] : null;
-            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.classId === toClass;
+            return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.jobId === toClass;
         }).length;
         const index = squad.slots.indexOf(this.swapUid);
         const onField = squad.slots.filter((uid) => !!uid).length;
@@ -508,21 +534,4 @@ export class FormationView extends SgPage {
         });
     }
 
-    /**
-     * 把武将立绘贴到格子里：完整显示、比例不变形。
-     *
-     * <p>素材缺失时保留「姓」字占位——不画通用剪影，
-     * 免得所有武将长得一模一样。
-     */
-    private mountFigure(node: Node, heroId: string, boxW: number, boxH: number, x = 0, y = 0): void {
-        const row = this.params.config.heroes.find((h) => h.id === heroId);
-        if (!row) return;
-        const seal = label(node, row.name.slice(0, 1), 24, Ink.goldDim, x, y);
-        assetRepo.roleDetailPortraitFrame(row.artId, heroId, frame => {
-            if (!frame || !node.isValid) return;
-            seal.node.active = false;
-            node.getChildByName('hero-figure')?.destroy();
-            inkFigure(node, frame, boxW, boxH, x, y, 'hero-figure');
-        });
-    }
 }

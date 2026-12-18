@@ -1,9 +1,11 @@
+import { heroWeaponName } from '../domain/weaponRules';
+import { candidateDuty } from '../domain/lineupTrial';
+import { openCandidateTrial } from './lineupTrial';
 import { showPortraitGallery } from './portraitGallery';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
 import { aptitudeName, campName, classNameOf, textField } from './components';
 import { Color, EventTouch, Graphics, Node } from 'cc';
 import { SgPage, renderResources, PAGE_TOP } from './page';
-import { GUIDE_BANNER_HEIGHT } from './guide';
 import { AptitudeColor, accentBar, chip, label, labelLeft, make, rect, roundRect, Radius } from '../../ui/Ui';
 import { ThemeColors } from '../../ui/framework/Theme';
 import type { CandidatePreview, RecruitCandidateResult } from '../domain';
@@ -74,31 +76,17 @@ export class TavernView extends SgPage {
 
         const sectionY = level >= 2 ? PAGE_TOP - 236 : PAGE_TOP - 176;
         inkSectionTitle(content, '今日招贤', -345, sectionY, 24);
-        label(content, '点「详情」查属性与技能', 18, Ink.dim, 224, sectionY);
+        label(content, '点「试演」看换人战果', 18, Ink.dim, 224, sectionY);
 
         const cardW = 220;
         const cardH = 472;
-        let cardY = inkSectionContentY(sectionY, cardH);
-        // 引导条挂在根节点最后画并吞掉落在其上的触摸；超短屏下保证底部换一批按钮不落入引导条。
-        const layout = this.pageLayout;
-        const hasGuide = !!this.params.session.getGuideStep(this.routeName);
-        if (layout && hasGuide) {
-            const guideTopRoot = layout.regionTop - layout.regionHeight + GUIDE_BANNER_HEIGHT;
-            const guideTop = guideTopRoot - this.contentOriginY;
-            const bottomY = cardY - cardH / 2 - 46 - 28;
-            const maxLift = Math.max(0, (sectionY - 26) - (cardY + cardH / 2));
-            const lift = Math.min(maxLift, Math.max(0, guideTop - bottomY + 12));
-            cardY += lift;
-        }
+        const cardY = inkSectionContentY(sectionY, cardH);
         const candidates = session.state.tavern.candidates;
         if (candidates.length === 0) {
             label(content, '酒馆暂无候选，明日 0 点自动刷新。', 24, Ink.dim, 0, cardY);
             return;
         }
         const colX = candidates.length === 1 ? [0] : candidates.length === 2 ? [-120, 120] : [-235, 0, 235];
-        const roles: Record<string, string> = {
-            H004: '半血开盾自保', h10093: '追杀残血目标', H035: '群疗多名队友',
-        };
         candidates.forEach((cand, idx) => {
             const preview = session.getCandidatePreview(cand.candidateId);
             if (!preview) return;
@@ -110,26 +98,27 @@ export class TavernView extends SgPage {
 
             const heroRow = this.params.config.heroes.find((h) => h.id === preview.heroId);
             const artId = heroRow?.artId;
-            const artBox = roundRect(card, 174, 156, Radius.avatar, ThemeColors.recessBg, 0, 142,
+            const artBox = roundRect(card, 174, 136, Radius.avatar, ThemeColors.recessBg, 0, 153,
                 `cand-art:${cand.candidateId}`);
 
             const initial = label(artBox, preview.name.slice(0, 1), 46, aptitudeColor);
             if (artId && heroRow) {
                 void assetRepo.roleIconFrame(artId, heroRow.id).then((frame) => {
                     if (!artBox.isValid || !frame) return;
-                    inkFigure(artBox, frame, 144, 144, 0, 0, 'cand-avatar');
+                    inkFigure(artBox, frame, 128, 128, 0, 0, 'cand-avatar');
                     initial.node.active = false;
                 });
             }
 
-            chip(card, preview.aptitudeName, 0, 42, {
+            chip(card, preview.aptitudeName, 0, 62, {
                 color: Ink.deep, textColor: aptitudeColor, size: 18, width: 112,
             });
-            inkCenterText(card, preview.name, 196, 26, Ink.paper, 0, 6);
-            inkCenterText(card, `${campName(preview.camp || '群')} · ${classNameOf(preview.classId)}`,
-                196, 18, Ink.gold, 0, -24);
-            inkCenterText(card, roles[cand.heroId] ?? (cand.duplicate ? '已拥有 · 可转精髓' : '点详情查成长技能'),
-                196, 17, Ink.dim, 0, -52);
+            inkCenterText(card, preview.name, 196, 26, Ink.paper, 0, 28);
+            inkCenterText(card, `${campName(preview.camp || '群')} · ${classNameOf(preview.jobId)}`,
+                196, 18, Ink.gold, 0, 0);
+            const [role, limit] = candidateDuty(cand.heroId, preview.classId);
+            inkCenterText(card, role, 202, 19, Ink.jade, 0, -26);
+            inkCenterText(card, limit, 202, 18, Ink.dim, 0, -51);
 
             const bought = session.state.tavern.recruitedCandidateIds.includes(cand.candidateId);
             const costBox = inkInset(card, 194, 52, 0, -96, 'cand-cost-box');
@@ -145,7 +134,12 @@ export class TavernView extends SgPage {
                 inkCenterText(costBox, `银两 ${cand.silverCost}`, 180, 20, Ink.paper, 0, 0);
             }
 
-            inkButton(card, '详情', 194, 44, 0, -154, () => {
+            const canTry = !bought && !cand.duplicate && !preview.owned;
+            if (canTry) inkButton(card, '试演', 92, 44, 51, -154, () => {
+                this.clearPreview();
+                this.previewNode = openCandidateTrial(this.root, session, cand.candidateId);
+            }, 'normal', 20);
+            inkButton(card, '详情', canTry ? 92 : 194, 44, canTry ? -51 : 0, -154, () => {
                 this.previewId = cand.candidateId;
                 this.render();
             }, 'normal', 20);
@@ -160,6 +154,7 @@ export class TavernView extends SgPage {
         });
 
         let y = cardY - cardH / 2 - 46;
+        y -= this.inlineGuide(content, y + 26);
         // 刷新按钮直接显示本次费用与余额缺口。
         const free = session.state.tavern.manualRefreshCount === 0;
         const cost = free ? 0 : 8;
@@ -196,7 +191,7 @@ export class TavernView extends SgPage {
         const {session, config} = this.params;
         const top = PAGE_TOP - 248;
         textField(content, {name:'tavern-filter', x:-95, y:top, width:465, height:54,
-            placeholder:'姓名、阵营、职业、资质，空格组合', value:this.searchDraft, maxLength:24,
+            placeholder:'姓名、阵营、职业、兵器、资质', value:this.searchDraft, maxLength:24,
             onChange:value => { this.searchDraft = value; }});
         inkButton(content, '查找', 160, 54, 230, top, () => {
             this.searchFilter = this.searchDraft;
@@ -208,7 +203,7 @@ export class TavernView extends SgPage {
         const pool = config.heroes.filter(h => {
             if (h.acquire !== 'tavern' || h.requiredTavernLevel > session.state.buildings.tavern
                 || session.state.heroes['hero:' + h.id]) return false;
-            const text = [h.name, campName(h.camp ?? '群'), classNameOf(h.classId), aptitudeName(h.aptitudeTier ?? 1)].join(' ');
+            const text = [h.name, campName(h.camp ?? '群'), classNameOf(h.jobId), h.weaponForm, heroWeaponName(config, h), aptitudeName(h.aptitudeTier ?? 1)].join(' ');
             return keywords.every(word => text.includes(word));
         });
         const pages = Math.max(1, Math.ceil(pool.length / 6));
@@ -217,7 +212,7 @@ export class TavernView extends SgPage {
         pool.slice(this.searchPage * 6, this.searchPage * 6 + 6).forEach((hero,i) => {
             const price = session.searchPrice(hero.id)!;
             const row = inkPanel(content, 680, 92, 0, top - 136 - i * 104, 'search-' + hero.id);
-            const detail = [hero.name,campName(hero.camp ?? '群'),classNameOf(hero.classId),aptitudeName(hero.aptitudeTier ?? 1)];
+            const detail = [hero.name,campName(hero.camp ?? '群'),classNameOf(hero.jobId),aptitudeName(hero.aptitudeTier ?? 1)];
             labelLeft(row, detail.join(' · '), 450, 23, Ink.paper, -316, 18);
             labelLeft(row, `共需银两 ${price.silver} · 精髓 ${price.essence}`, 450, 20, Ink.gold, -316, -18);
             inkButton(row, this.confirmHero === hero.id ? '确认寻访' : '寻访', 154, 52, 244, 0, () => {
@@ -304,9 +299,10 @@ export class TavernView extends SgPage {
                 size: 22,
             },
         ];
-        if (p.aptitudeTier >= 4) {
+        if (pHeroRow) {
+            const name = heroWeaponName(this.params.config, pHeroRow);
             skillLines.push({
-                text: '专属装备：可解锁唯一彩色武器与战马',
+                text: p.aptitudeTier >= 4 ? '彩色专武 · ' + name + '　另有专属战马' : '兵器题名 · ' + name + '　武器强化至 +1 解锁',
                 color: Ink.gold,
                 size: 19,
             });
@@ -357,7 +353,7 @@ export class TavernView extends SgPage {
         chip(header, p.aptitudeName, -122, 0, {
             color: Ink.panel, textColor: aptitudeColor, size: 18, width: 100,
         });
-        labelLeft(header, `${campName(p.camp || '群')} · ${classNameOf(p.classId)}`, hasArt ? 220 : 340, 20, Ink.gold, -60, 0);
+        labelLeft(header, `${campName(p.camp || '群')} · ${classNameOf(p.jobId)}`, hasArt ? 220 : 340, 20, Ink.gold, -60, 0);
         const baseSum = p.base.hp + p.base.atk + p.base.def + p.base.spd;
         labelLeft(header, `${p.owned ? '已拥有 · 重复转精髓' : '未拥有'} · 初始四维 ${baseSum}`,
             infoW, 19, p.owned ? Ink.jade : Ink.dim, -172, -40);

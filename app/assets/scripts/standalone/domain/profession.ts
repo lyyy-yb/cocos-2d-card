@@ -1,3 +1,4 @@
+import { heroJobs, tacticNames, techniqueName } from '../contract/heroJobs';
 /**
  * 职业树领域逻辑。30 级选分支，60/90 级沿分支进阶。
  *
@@ -103,18 +104,18 @@ export function stageReachable(hero: HeroState, branch: DomainProfession, stage:
  * 候选与已招募武将共用这一个视图模型，只是命令权限不同。
  */
 const branchGuides: Record<string, string> = {
-    'branch-ironwall': '铁卫保全队，群伤前开盾 · 推荐镇国',
-    'branch-warrior': '战卫嘲讽反伤，迎战多段攻击 · 推荐不灭',
-    'branch-spear': '锐枪打断破甲，集火首领 · 推荐破阵',
-    'branch-firespear': '烈枪横扫群敌，残血吸血 · 推荐无双',
-    'branch-hunter': '猎人打断点杀，压低首领血线 · 推荐无双',
-    'branch-crossbow': '弩弓手全体减防，配合群攻 · 推荐疾风',
-    'branch-junshi': '军师先手提速，给弱友回能 · 推荐天策',
-    'branch-talisman': '符师群体灼烧，终阶引爆 · 推荐焚天',
-    'branch-lightcav': '轻骑追击残血，击杀回能 · 推荐无双',
-    'branch-heavycav': '骁骑四次随机突袭，进阶闪避 · 推荐幻影',
-    'branch-medic': '医官群疗续航，进阶普攻净化 · 推荐神机',
-    'branch-taoshi': '术士群毒减疗，压制敌医 · 推荐毒巢',
+    'branch-ironwall': '固守保全队，群伤前开盾 · 推荐镇国',
+    'branch-warrior': '反击嘲讽反伤，迎战多段攻击 · 推荐不灭',
+    'branch-spear': '破锋打断破甲，集火首领 · 推荐破阵',
+    'branch-firespear': '横扫群敌，残血吸血 · 推荐无双',
+    'branch-hunter': '狙击打断点杀，压低首领血线 · 推荐无双',
+    'branch-crossbow': '齐射全体减防，配合群攻 · 推荐疾风',
+    'branch-junshi': '军略先手提速，给弱友回能 · 推荐天策',
+    'branch-talisman': '火攻群体灼烧，终阶引爆 · 推荐焚天',
+    'branch-lightcav': '追击残血，击杀回能 · 推荐无双',
+    'branch-heavycav': '迂回四次随机突袭，进阶闪避 · 推荐幻影',
+    'branch-medic': '回春群疗续航，进阶普攻净化 · 推荐神机',
+    'branch-taoshi': '丹毒减疗，压制敌医 · 推荐毒巢',
 };
 
 export function buildProfessionPreview(
@@ -124,7 +125,7 @@ export function buildProfessionPreview(
 ): ProfessionPreview | null {
     const professionId = professionIdOf(config, hero);
     if (!professionId) return null;
-    const classRow = config.classes.find((c) => c.id === professionId);
+    const owner = config.heroes.find(h => h.id === hero.heroId)!;
     const branches = branchesOf(config, professionId);
     const rank = hero.professionRank ?? 0;
     const previews: ProfessionBranchPreview[] = branches.map((branch) => ({
@@ -156,7 +157,7 @@ export function buildProfessionPreview(
                 rank: stage.rank,
                 level: stage.level,
                 skillId: stage.skillId,
-                skillName: stage.name,
+                skillName: techniqueName(owner.jobId, stage.skillId, stage.name),
                 desc: stage.desc,
                 cost: stage.cost,
                 statBonus: stage.statBonus,
@@ -195,7 +196,7 @@ export function buildProfessionPreview(
     return {
         heroUid: hero.uid,
         professionId,
-        professionName: classRow ? classRow.name : professionId,
+        professionName: heroJobs[owner.jobId].job + ' · ' + tacticNames[professionId],
         currentRank: rank,
         currentBranchId: hero.branchId,
         level: hero.level,

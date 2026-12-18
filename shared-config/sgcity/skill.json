@@ -17,7 +17,7 @@
   },
   {
     "id": "skill-h10002-manual",
-    "name": "铁壁盾阵",
+    "name": "横矛断桥",
     "manual": true,
     "energyCost": 480,
     "cooldownTicks": 360,
@@ -1272,7 +1272,7 @@
   },
   {
     "id": "skill-prof-spear-1",
-    "name": "破阵突刺",
+    "name": "破阵一击",
     "manual": true,
     "energyCost": 540,
     "cooldownTicks": 300,
@@ -1312,7 +1312,7 @@
   },
   {
     "id": "skill-prof-spear-3",
-    "name": "无双绝刺",
+    "name": "无双绝击",
     "manual": true,
     "energyCost": 840,
     "cooldownTicks": 480,
@@ -1520,7 +1520,7 @@
   },
   {
     "id": "skill-prof-lightcav-1",
-    "name": "追风连刺",
+    "name": "追风连击",
     "manual": true,
     "energyCost": 540,
     "cooldownTicks": 300,

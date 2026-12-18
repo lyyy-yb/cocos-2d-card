@@ -1,4 +1,4 @@
-import type { BattleInit, BattleSummary, BattleEngine, TimedCommand } from '../contract/battle';
+import type { ArrayStyle, BattleInit, BattleSummary, BattleEngine, TimedCommand } from '../contract/battle';
 import type { StatePersistence } from '../contract/persistence';
 import type { CarriedBag, DomainConfig, EquipmentSlot, ResourceBag, ResourceId } from './config';
 import type { GuideState } from './guide';
@@ -35,6 +35,8 @@ export const APTITUDE_NAMES: Record<AptitudeTier, string> = {
 };
 
 export interface HeroState {
+    /** 以来源地图为唯一标识，空手保留镶嵌但不加属性。 */
+    weaponJadeMapId?: string;
     slotLevels?: Partial<Record<EquipmentSlot, number>>;
     uid: string;
     heroId: string;
@@ -59,6 +61,7 @@ export interface HeroState {
 
 /** 一套完整的编队方案。槽位数由 balance.maxFormation 决定，切换时原子保存。 */
 export interface SquadPreset {
+    arrayStyle?: ArrayStyle;
     id: string;
     name: string;
     /** 六（当前表为四）个站位；null 为空位。 */
@@ -131,8 +134,11 @@ export interface TowerFloorRecord {
 
 /** 一层进行中的翻格小局（简化快照；具体布局由固定种子重建）。 */
 export interface TowerFloorRun {
+    arrayStyle?: ArrayStyle;
     /** 缺省为旧档正在探索的层，保持原始守军和数值。 */
     guardRevision?: 1 | 2;
+    /** 直接守层战。缺省沿用旧档的翻格战。 */
+    duel?: boolean;
     floor: number;
     seed: number;
     pos: GridPos;
@@ -206,6 +212,10 @@ export interface ItemAffix {
 }
 
 export interface ItemState {
+    /** 旧防具免费裁制后改穿戴类别，保留原蓝图套装和强化。 */
+    tailoredArmor?: 'iron' | 'cloth';
+    /** 旧仓库未定型的扇，第一次实际穿上后定型。 */
+    unboundFan?: boolean;
     uid: string;
     blueprintId: string;
     enhanceLevel: number;
@@ -219,7 +229,22 @@ export interface ItemState {
     equipmentId?: string;
 }
 
+export type Decree = 'balanced' | 'civil' | 'military';
+export type EstateDraft = Record<string, Decree>;
+export type SupplyWait = number | 'capacity' | 'source' | 'limit';
+export interface EstatePreview {
+    supply?: { name: string; current: SupplyWait; proposed: SupplyWait };
+    changes: number;
+    pending: ResourceBag;
+    seconds: number;
+    cities: Array<{ id: string; name: string; mapName: string; cleared: boolean; decree: Decree;
+        civil: ResourceId; military: ResourceId; amount: number }>;
+    lines: Array<{ key: ResourceId; stock: number; capacity: number; before: number; after: number;
+        currentGain: number; proposedGain: number; overflow: number }>;
+}
+
 export interface MapState {
+    decree?: Decree;
     unlocked: boolean;
     firstCleared: boolean;
     bestScore: number;
@@ -282,7 +307,21 @@ export interface SettlementState {
     checksum: number;
 }
 
+/** 只存复原最近一次敌情所需的字段。没有结算键，不能据此领取任何奖励。 */
+export interface LastEncounter {
+    mapId: string;
+    nodeId: string;
+    seed: number;
+    attempt: number;
+    grid: boolean;
+    cell?: string;
+    flags: string[];
+    cleared: boolean;
+}
+
 export interface GameState {
+    weaponJobsMigrated?: boolean;
+    lastEncounter?: LastEncounter;
     traineeUid?: string;
     enhancementRefund?: {silver: number; iron: number};
     /** 当前契约版本；旧版本经逐版本迁移补齐全字段。 */
@@ -682,6 +721,7 @@ export interface SessionLoadInfo {
 
 /** 酒馆候选摘要：点卡看属性/成长/技能/费用/转化，不与招募按钮同区。 */
 export interface CandidatePreview {
+    jobId: import('../contract/heroJobs').JobId;
     candidateId: string;
     heroId: string;
     name: string;
@@ -732,6 +772,8 @@ export interface GameSession {
     flush(): boolean;
     upgradeBuilding(buildingId: string): Result<number>;
     collectProduction(): Result<ProductionResult>;
+    previewEstates(draft: EstateDraft, hours: 1 | 8): Result<EstatePreview>;
+    issueDecrees(draft: EstateDraft): Result<ProductionResult>;
     recruitHero(heroId: string): Result<HeroState>;
     setTrainee(heroUid: string | null): Result<string | null>;
     searchHero(heroId: string): Result<HeroState>;
@@ -745,6 +787,8 @@ export interface GameSession {
     /** v4 编队：三套方案管理，指定位置替换/交换/下阵，切换时原子保存冲突清单。 */
     renameSquad(squadId: string, name: string): Result<SquadPreset>;
     replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
+    autoDeploy(squadId: string, towerFloor?: number): Result<SquadPreset>;
+    setSquadStyle(squadId: string, style: ArrayStyle): Result<SquadPreset>;
     swapFormationSlots(squadId: string, fromIndex: number, toIndex: number): Result<SquadPreset>;
     applySquad(squadId: string): Result<SquadPreset>;
     /** CA-03：只读方案预览；切换前显示站位、自动模式与期望装备差异。 */
@@ -753,6 +797,7 @@ export interface GameSession {
     setSquadTactics(squadId: string, heroUid: string, rules: TacticsRules, scope: 'preset' | 'battle-only'): Result<TacticsRules>;
     getHeroDetail(heroUid: string): HeroDetailView | null;
     setHeroAutoMode(heroUid: string, auto: boolean, squadId?: string): Result<boolean>;
+    quickEquip(heroUid?: string): Result<number>;
     equipItem(heroUid: string, itemUid: string): Result<HeroState>;
     /** 换装差值读模型（契约 session §11）：双方四维差值、被顶装备、奇物技能变化。 */
     previewEquipDelta(itemUid: string, heroUid: string): EquipDeltaPreview | null;
@@ -792,6 +837,7 @@ export interface GameSession {
     nodeBattle(): BattleInit | null;
     settleBattle(settlementKey: string, summary: BattleSummary, timeline: readonly TimedCommand[]): Result<SettlementResult>;
     forge(blueprintId: string): Result<ItemState>;
+    setWeaponJade(heroUid: string, mapId: string | null): Result<void>;
     enhanceEquipment(itemUid: string): Result<ItemState>;
     claimEnhancementRefund(): Result<ResourceBag>;
     decomposeEquipment(itemUid: string): Result<ResourceBag>;
@@ -857,6 +903,7 @@ export interface GameSession {
     /** P5 试炼塔：主页读模型、开始/翻格、塔战结算与扫荡。 */
     getTowerView(): TowerView;
     getTowerFloorView(): TowerFloorView | null;
+    challengeTowerFloor(floor: number): Result<string>;
     startTowerFloor(floor?: number): Result<TowerFloorView>;
     advanceTowerCell(key: string): Result<TowerAdvance>;
     sweepTower(floor: number, continuous?: boolean): Result<TowerSweepResult>;

@@ -134,7 +134,16 @@ export class RecoverView extends SgPage {
             }, canRelief ? Palette.accent : Palette.panelLight, 24);
         this.skinNode(relief, canRelief ? 'btn-primary' : 'btn-disabled');
 
-        label(content, '草药来自地图上的草药节点与回城的产出。', 20, Palette.dim, 0, y - 50);
-        label(content, '全队重伤回城时，未入仓的收获会丢。', 20, Palette.dim, 0, y - 80);
+        const grid = session.gridView();
+        const canRest = grid && grid.camps < grid.maxCamps && !session.state.expedition?.pendingSettlementKey
+            && !session.state.expedition?.pendingEventId && session.state.formation.some(u => u && session.state.heroes[u]?.injured);
+        label(content, canRest ? '回地图点队伍火炬扎营，上阵伤员可各恢复一层。' : '可探索采药、挑战补给塔层，也可等伤势自然恢复。',
+            20, Palette.dim, 0, y - 50);
+        if (need > 0 && !allWounded) {
+            const available = Object.values(session.state.heroes).filter(h => !h.injured && !session.state.formation.includes(h.uid));
+            if (available.length) button(content, `换上健康替补 · 可选 ${available.length} 人`, 420, 54, 0, y - 148,
+                () => this.params.nav.openFormation(), Palette.panelLight, 22);
+        }
+        label(content, canRelief ? '应急救助补足一人用药，领取后点恢复。' : '战败回城会失去尚未入仓的行囊物资。', 20, Palette.dim, 0, y - 80);
     }
 }

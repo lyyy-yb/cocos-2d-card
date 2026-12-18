@@ -100,9 +100,8 @@ if (!resourcesDir) {
     for (const table of tables) {
         const name = table.replace(/\.json$/, '');
         const rel = `config/sgcity/${name}`;
-        // 塔层表太大，按分包方案放 config；其余表仍在 resources。
-        const inConfig = table === 'towerFloor.json';
-        const uuid = (inConfig ? configPathToUuid[`sgcity/${name}`] : undefined) || pathToUuid[rel];
+        const inConfig = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json'].includes(table);
+        const uuid = inConfig ? configPathToUuid[`sgcity/${name}`] : pathToUuid[rel];
         if (!uuid) {
             fail(`配置表 ${table} 不在包里（${inConfig ? 'config 分包' : 'resources'} 路径 ${rel}）`);
         } else if (inConfig) {

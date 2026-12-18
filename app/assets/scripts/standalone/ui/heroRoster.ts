@@ -1,11 +1,18 @@
+import { heroWeaponName } from '../domain/weaponRules';
 /**
  * 武将名册的筛选与页面会话状态。
  *
  * <p>这里不依赖 cc：筛选结果可在 Node 下单测。页面状态按 GameSession 弱引用保存，
  * 进详情再返回还在，重开会话自然失效，不写存档也不参与战斗结算。
  */
-import type { DomainConfig } from '../domain/config';
+import type { DomainConfig, DomainHero } from '../domain/config';
+import { heroJobs, jobIds } from '../contract/heroJobs';
 import type { GameSession, GameState } from '../domain';
+
+export function rosterMatch(row: DomainHero, input: string, config?: DomainConfig): boolean {
+    const job = heroJobs[row.jobId];
+    return [row.name, row.weaponForm, job.name, job.job, config ? heroWeaponName(config, row) : row.weaponTitle ?? ''].some(t => t.includes(input.trim()));
+}
 
 /** 每页 8 人：两列四行，与现有名册卡面一致。 */
 export const ROSTER_PAGE_SIZE = 8;
@@ -55,9 +62,9 @@ export function filterRosterHeroes(config: DomainConfig, state: GameState, filte
         const row = config.heroes.find((h) => h.id === hero.heroId);
         if (!row) continue;
         const onField = state.formation.indexOf(hero.uid) >= 0;
-        if (name && row.name.indexOf(name) < 0) continue;
+        if (name && !rosterMatch(row, name, config)) continue;
         if (filter.camp && row.camp !== filter.camp) continue;
-        if (filter.classId && row.classId !== filter.classId) continue;
+        if (filter.classId && row.jobId !== filter.classId) continue;
         if (filter.aptitude && (hero.aptitudeTier ?? 1) !== filter.aptitude) continue;
         if (filter.onField === 'yes' && !onField) continue;
         if (filter.onField === 'no' && onField) continue;
@@ -87,9 +94,9 @@ export function rosterCampOptions(config: DomainConfig): string[] {
     return ['', ...Array.from(camps).sort()];
 }
 
-/** 名册可选职业：来自 class 表，空串表示「全部」。 */
+/** 名册可选职业：按兵器职业排列，空串表示「全部」。 */
 export function rosterClassOptions(config: DomainConfig): string[] {
-    return ['', ...config.classes.map((c) => c.id)];
+    return ['', ...jobIds.filter(id => config.heroes.some(h => h.jobId === id))];
 }
 
 const states = new WeakMap<GameSession, RosterUiState>();

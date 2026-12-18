@@ -1,6 +1,7 @@
 /**
  * 效果结算。所有数值都是整数，不产生浮点。
  */
+import { beats, columnLink } from '../fieldTactics';
 import type {
     BattleAilmentKind,
     BattleDamageEventData,
@@ -306,6 +307,36 @@ export function dealDamage(
     if (kind === 'attack' && source && source.side !== target.side && isMarkedOf(target)) {
         raw = Math.floor(raw * 110 / 100);
     }
+    let counter = false;
+    let cooperation: BattleDamageEventData['cooperation'];
+    if (kind === 'attack' && source && source.side !== target.side && source.spec.troop && target.spec.troop) {
+        const ally = source.side === 'ally' ? source : target;
+        const attacking = source === ally;
+        const front = ally.slot < 3;
+        const style = ally.spec.arrayStyle;
+        let delta = 0;
+        if (beats[source.spec.troop] === target.spec.troop) {
+            counter = true;
+            delta += 120;
+        }
+        if (style === 'scale' && !attacking) delta += front ? -120 : 120;
+        if (style === 'arrow' && front) delta += 120;
+        if (style === 'wing') delta += attacking ? (front ? 0 : 150) : (front ? 100 : 0);
+
+        // 按实时站位查搭档，不能按存活列表下标配对。倒地、复起在下一击立即体现。
+        const mate = rt.allies.find(u => u.slot === ally.slot + (front ? 3 : -3));
+        if (mate && canAct(mate) && canAct(ally)) {
+            const link = front ? columnLink(ally.spec.troop, mate.spec.troop) : columnLink(mate.spec.troop, ally.spec.troop);
+            const half = target.hp * 2 <= target.maxHp;
+            const amount = !front && attacking ? (link === 'coverFire' ? 100 : link === 'pincer' && half ? 180 : 0)
+                : front && !attacking ? (link === 'counsel' ? -80 : link === 'relief' && half ? -150 : 0) : 0;
+            if (amount) {
+                cooperation = link;
+                delta += amount;
+            }
+        }
+        if (delta) raw = Math.max(1, Math.floor(raw * (1000 + delta) / 1000));
+    }
     let remaining = raw;
     if (target.spec.whiteSets?.shield && !target.shieldTriggered && !target.downed
         && raw * 5 >= target.maxHp && kind !== 'dot' && kind !== 'reflect') {
@@ -350,6 +381,8 @@ export function dealDamage(
         overkill,
         kind,
     };
+    if (counter) data.counter = true;
+    if (cooperation) data.cooperation = cooperation;
     if (skillId) {
         data.skillId = skillId;
     }

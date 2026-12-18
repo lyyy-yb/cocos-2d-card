@@ -8,6 +8,10 @@ import { battleReview, rehearse } from '../assets/scripts/standalone/domain/batt
 import { applyState, dealDamage, healUnit } from '../assets/scripts/standalone/domain/battle/effects';
 
 function setup(id: string, ...sets: string[]) {
+    return probe(id, sets, config.equipment);
+}
+
+function probe(id: string, sets: string[], equipment: typeof config.equipment) {
     const state = createInitialState(config, 1764547200000);
     const hero = state.heroes['hero:' + id];
     for (const [i, slot] of (['helmet','armor','leggings','boots'] as const).entries()) {
@@ -24,7 +28,7 @@ function setup(id: string, ...sets: string[]) {
         pendingNodeId:boss.nodeId!, pendingGridCell:boss.x + ',' + boss.y,
         pendingSettlementKey:'probe', pendingEventId:null,
     };
-    return buildNodeBattle(state, config)!;
+    return buildNodeBattle(state, { ...config, equipment })!;
 }
 
 describe('S2 首组、补发与战斗', () => {
@@ -180,16 +184,16 @@ describe('S2 首组、补发与战斗', () => {
         expectOk(next.refreshTavern('manual'), '换组');
         expect(next.state.tavern.groupNo).toBe(2);
     });
-    it('按地图和塔层并集补齐 73 件，旧档只补配方', () => {
+    it('按地图和塔层并集补齐 104 件，旧档只补配方', () => {
         const state = createInitialState(config, 1764547200000);
         const ordinary = config.equipment.filter(e => e.quality >= 1 && e.quality <= 5);
         expect(ordinary.filter(e => e.quality <= 3).every(e => !e.forgeCost.blueprint)).toBe(true);
-        expect(state.knownBlueprintIds).toHaveLength(19);
+        expect(state.knownBlueprintIds).toHaveLength(30);
         state.knownBlueprintIds = ['eq-02-wp', 'eq-02-wp'];
         reconcileState(state, config);
-        expect(state.knownBlueprintIds).toHaveLength(20);
+        expect(state.knownBlueprintIds).toHaveLength(31);
         expect(state.knownBlueprintIds).toContain('eq-02-wp');
-        for (const [i,n] of [34,49,53,57,61].entries()) {
+        for (const [i,n] of [55,80,84,88,92].entries()) {
             state.maps[config.maps[i+1].id].firstCleared = true;
             grantEarnedRecipes(state, config);
             expect(state.knownBlueprintIds).toHaveLength(n);
@@ -202,6 +206,41 @@ describe('S2 首组、补发与战斗', () => {
         expect(state.knownBlueprintIds.slice().sort()).toEqual(ordinary.map(e => e.id).sort());
         expect(grantEarnedRecipes(state,config)).toBe(false);
         expect(JSON.stringify(state.items)).toBe(items);
+    });
+    it('四个部位词条相同，比较两件、四件和无成套效果时的实际战果', () => {
+        // 三套白装各部位属性一致。把套装标记拆开作基线，排除换一件装备本身的数值差。
+        const sample = (id: string, set: string, count: number) => {
+            const keep = ['helmet','armor','leggings','boots'].slice(0,count);
+            const equipment = config.equipment.map(row => row.setId === set && !keep.includes(row.slot)
+                ? {...row, setId:undefined} : row);
+            return probe(id, [set], equipment);
+        };
+        const armor = [0,2,4].map(n => createBattleRuntime(sample('H001','SET-YIYONG',n)));
+        const tanks = armor.map(rt => rt.byUid.get('hero:H001')!);
+        expect(tanks[1].maxHp).toBe(Math.floor(tanks[0].maxHp * 11 / 10));
+        expect(tanks[1].spec.stats.def).toBe(Math.floor(tanks[0].spec.stats.def * 11 / 10));
+        expect(tanks[2].maxHp).toBe(tanks[1].maxHp);
+        const absorbed = tanks.map((tank,i) => {
+            const hit = Math.ceil(tank.maxHp / 5);
+            dealDamage(armor[i],armor[i].enemies[0],tank,hit,'attack',null,null);
+            return hit - (tank.maxHp - tank.hp);
+        });
+        expect(absorbed).toEqual([0,0,Math.floor(tanks[2].maxHp*15/100)]);
+        const hunting = [0,2,4].map(n => sample('H014','SET-YOULIE',n));
+        const speed = hunting.map(init => init.allies.find(a=>a.uid==='hero:H014')!.stats.spd);
+        expect(speed[1]).toBe(Math.floor(speed[0]*11/10));
+        expect(speed[2]).toBe(speed[1]);
+        expect(hunting.map(init => rehearse(init,[]).events.filter(e => e.type === 'damage'
+            && (e.data as {skillId?:string}).skillId === 'set-youlie').length)).toEqual([0,0,1]);
+        const heal = [0,2,4].map(n => {
+            const rt = createBattleRuntime(sample('H140','SET-RENXIN',n));
+            const ally = rt.allies[0];
+            ally.hp -= 250;
+            applyState(rt,rt.enemies[0],ally,'defDown',10,600,{polarity:'debuff'});
+            healUnit(rt,rt.byUid.get('hero:H140')!,ally,100);
+            return [ally.hp - (ally.maxHp - 250), ally.states.some(s => s.polarity === 'debuff')];
+        });
+        expect(heal).toEqual([[100,true],[120,true],[120,false]]);
     });
     it('仁心急救有实际治疗，满血和无减益都不消耗净化', () => {
         const init = setup('H140','SET-RENXIN');

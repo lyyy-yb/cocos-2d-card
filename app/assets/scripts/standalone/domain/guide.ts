@@ -58,7 +58,7 @@ export const GUIDE_STEPS: Record<GuideStepId, GuideStep> = {
     tavern: {
         id: 'tavern',
         title: '先看再招',
-        text: '点候选卡看「详情」：资质、职业与核心技能。看完再点「招募」才会扣费；已拥有的重复候选只转化精髓。',
+        text: '打过主线后，可点「试演」免费换人试一场。点「招募」才会扣费，重复武将只转为精髓。',
         route: 'tavern',
     },
     formation: {
@@ -69,8 +69,8 @@ export const GUIDE_STEPS: Record<GuideStepId, GuideStep> = {
     },
     explore: {
         id: 'explore',
-        title: '点金色边框的格子',
-        text: '金色边框的格子是可翻开的。点一下走一格；走完第一格，相邻格子才会解锁。',
+        title: '点青绿色边框走一步',
+        text: '金色火炬是你的队伍。点旁边的青绿框，走一格就能看清前面的路。',
         route: 'expedition',
     },
     pathPreview: {
@@ -87,8 +87,8 @@ export const GUIDE_STEPS: Record<GuideStepId, GuideStep> = {
     },
     battleCharge: {
         id: 'battleCharge',
-        title: 'Boss 蓄力可打断',
-        text: 'Boss 开始蓄力时会自动暂停。看蓄力条上的「可打断」技能，点它再点 Boss 就能打断。',
+        title: '自动应对蓄力',
+        text: '敌将蓄力时，自动出战的武将会在行动时尝试破招。无需手动操作。',
         route: 'battle',
     },
     recover: {
@@ -119,7 +119,7 @@ export const GUIDE_STEPS: Record<GuideStepId, GuideStep> = {
     tower: {
         id: 'tower',
         title: '试炼塔已开放',
-        text: '翻格找出口，塔战不耗粮草、不添持久重伤，只有首通有奖励。',
+        text: '每层击败一支六人守军。塔战不耗粮草，不添持久重伤。',
         // 挂在试炼塔页而不是城池页：城池页自己搭骨架、不走 beginRender，挂不出引导条
         // （这条以前永远不显示，见 app/tests/sg-guide-steps.test.ts 的门禁）。
         route: 'tower',

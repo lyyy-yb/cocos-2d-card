@@ -452,6 +452,17 @@
         "name": "烽火视野",
         "text": "每座烽火扩大一格行军视野；未点燃时张角蓄力带妖雾护盾，全亮后散去"
       }
+    },
+    "weaponJade": {
+      "name": "桃园玉",
+      "stat": "hp",
+      "value": 120
+    },
+    "estate": {
+      "name": "涿郡",
+      "civil": "silver",
+      "military": "iron",
+      "amount": 1
     }
   },
   {
@@ -896,6 +907,17 @@
         "name": "虎牢令与关口",
         "text": "持令可开正门，令牌格有补给，侧路可直接抵达华雄"
       }
+    },
+    "weaponJade": {
+      "name": "破关玉",
+      "stat": "atk",
+      "value": 10
+    },
+    "estate": {
+      "name": "虎牢",
+      "civil": "wood",
+      "military": "iron",
+      "amount": 1
     }
   },
   {
@@ -1391,6 +1413,17 @@
         "name": "风向与火船",
         "text": "风向改变火船连锁路径，未处理时周瑜全体灼烧更强"
       }
+    },
+    "weaponJade": {
+      "name": "东风玉",
+      "stat": "spd",
+      "value": 8
+    },
+    "estate": {
+      "name": "赤壁",
+      "civil": "wood",
+      "military": "food",
+      "amount": 2
     }
   },
   {
@@ -1940,6 +1973,12 @@
           }
         ]
       }
+    },
+    "estate": {
+      "name": "洛阳",
+      "civil": "silver",
+      "military": "food",
+      "amount": 4
     }
   },
   {
@@ -2523,6 +2562,12 @@
           }
         ]
       }
+    },
+    "estate": {
+      "name": "官渡",
+      "civil": "silver",
+      "military": "food",
+      "amount": 6
     }
   },
   {
@@ -3159,6 +3204,12 @@
           }
         ]
       }
+    },
+    "estate": {
+      "name": "荆州",
+      "civil": "wood",
+      "military": "food",
+      "amount": 3
     }
   },
   {
@@ -3736,6 +3787,12 @@
           }
         ]
       }
+    },
+    "estate": {
+      "name": "南中",
+      "civil": "silver",
+      "military": "iron",
+      "amount": 1
     }
   },
   {
@@ -4356,6 +4413,12 @@
           }
         ]
       }
+    },
+    "estate": {
+      "name": "五丈原",
+      "civil": "wood",
+      "military": "iron",
+      "amount": 1
     }
   }
 ]

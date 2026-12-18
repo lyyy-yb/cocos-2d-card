@@ -15,6 +15,12 @@
  */
 
 import { estimateTextWidth } from './auditMath';
+import type { GridCellView } from '../domain/types';
+
+/** 主图、道路、缩略图与全图仅绘制同一批已揭示的格子。 */
+export function revealedCells(cells: readonly GridCellView[]): GridCellView[] {
+    return cells.filter(cell => cell.state !== 'unknown');
+}
 
 /** 卡片按可用宽度分行，预留一字给句末标点，避免整段被 SHRINK 压小。 */
 export function cardLines(text: string, width = 636, size = 22): string[] {
@@ -327,4 +333,11 @@ export function citySceneShift(scale: number, headerY: number, sceneH: number): 
     const headerBottom = headerY / scale - CITY_CLAIM_ROW_OFFSET - CITY_CLAIM_ROW_HALF;
     const towerTop = sceneH * (0.5 - TOWER_ANCHOR_Y / 2720) + TOWER_HIT_HALF;
     return Math.max(0, towerTop + CITY_PLACE_CLEARANCE - headerBottom);
+}
+
+/** 居中等比铺满，短屏裁去下方近景，保留上方的关楼、星台等地标。 */
+export function landscapeCover(w: number, h: number, pictureW: number, pictureH: number) {
+    const scale = Math.max(w / pictureW, h / pictureH);
+    const height = pictureH * scale;
+    return { width: pictureW * scale, height, y: (h - height) / 2 };
 }

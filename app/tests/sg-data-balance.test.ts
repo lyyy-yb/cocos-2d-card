@@ -108,6 +108,7 @@ function nodeDurations(mapId: string) {
     // 终局图的推荐口径包含第一轮锻造装备（任务书数值目标）。
     const world = withProgress(mapId, { level: recommended, forged: recommended >= 12 });
     const map = config.maps.find((m) => m.id === mapId)!;
+    expect(world.session.autoDeploy(world.session.state.activeSquadId).ok).toBe(true);
     world.session.startExpedition(mapId);
     asLinearExpedition(world);
     const rows: Array<{ node: string; kind: string; seconds: number; outcome: string; manuals: number }> = [];
@@ -245,7 +246,7 @@ describe('sg2c-2 · 数值测量表', () => {
         expect(wins).toBeGreaterThanOrEqual(16);
     });
 
-    it('推荐等级下每个战斗节点的时长与操作次数', () => {
+    it('推荐等级下一键布阵，测每个战斗节点的时长与操作次数', () => {
         const rows = config.maps.map((map) => ({ map: map.id, level: map.recommendedLevel, nodes: nodeDurations(map.id) }));
         console.log('[测量表 1 · 节点时长]', JSON.stringify(rows));
         expect(rows.length).toBe(config.maps.length);
@@ -296,12 +297,8 @@ describe('sg2c-2 · 数值测量表', () => {
         expect(byBoss.e0290.mark, '华雄要点名').toBeGreaterThan(0);
         expect(byBoss.e0390.phase, '周瑜要切阶段').toBeGreaterThan(0);
         expect(byBoss.e0390.aoe, '周瑜的范围技要真的释放').toBeGreaterThan(0);
-        // 打断的方向性（sg4c-8）：带打断的大招只有「攒着等读条」才打得出来。
-        // 全自动一次都不该有；手动必须真的打断过终局 Boss 的蓄力，否则「排入大招打断蓄力」
-        // 这条策略等于没写——只是把技能从头到尾一律按掉。
-        for (const row of rows) {
-            expect(row.auto.chargeInterrupt, `${row.boss} 全自动也打断了蓄力`).toBe(0);
-        }
+        expect(rows.find(row => row.boss === 'e0190')!.auto.chargeInterrupt).toBeGreaterThan(0);
+        for (const row of rows) expect(row.auto.timeline).toBe(0);
         expect(byBoss.e0390.chargeInterrupt, '周瑜的蓄力一次都没被打断').toBeGreaterThan(0);
         expect(byBoss.e0390.chargeRelease, '周瑜的蓄力一次都没被打断').toBeLessThan(byBoss.e0390.chargeStart);
     });

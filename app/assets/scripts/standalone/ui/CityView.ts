@@ -33,9 +33,7 @@ export class CityView extends SgPage {
         clear(this.stage);
         const hud = make('city-hud', this.stage, w / scale, h / scale);
         hud.setScale(scale, scale, 1);
-        // Q4（2026-12-16 复核）：短屏（含浏览器胶囊兜底）时头部「领取产出」行会压进
-        // 场景最高处匾额（试炼塔）的热区。位移量由纯函数 citySceneShift 统一算
-        // （layout.test.ts 有三视口回归）；场景画与全部匾额一起下移，匾额不脱锚。
+        // 场景画与匾额同移，保留短屏进度条安全区。
         const hudH = h / scale;
         this.placeShift = citySceneShift(scale, headerY, hudH);
         this.hudScale = scale;
@@ -112,17 +110,14 @@ export class CityView extends SgPage {
             [resources.iron, 144], [resources.blueprint, 258],
         ] as const;
         for (const [value, x] of entries) labelLeft(bar, String(value), 84, 26, PAPER, x, -15);
-        const claim = roundRect(parent, 192, 44, 5, INK, 251, y - 65, 'claim-income');
-        label(claim, '领取产出', 22, PAPER);
-        this.onTap(claim, () => this.collectIncome(true));
         const cleared = config.maps.filter(map => maps[map.id]?.firstCleared).length;
         const current = config.maps.find(map => map.id === session.state.expedition?.mapId)
             ?? config.maps.find(map => maps[map.id]?.unlocked && !maps[map.id]?.firstCleared);
         const wounded = session.state.formation.filter(uid => !!uid && (heroes[uid]?.injured ?? 0) > 0).length;
-        const progress = roundRect(parent, 483, 41, 5, new Color(41, 39, 33, 198), -108, y - 65, 'campaign-progress');
+        const progress = roundRect(parent, 702, 41, 5, new Color(41, 39, 33, 198), 0, y - 65, 'campaign-progress');
         const location = current?.name ?? (cleared === config.maps.length ? '全境通关' : '待出征');
         labelLeft(progress, '行军进度：' + cleared + '/' + config.maps.length + '  ' + location + ' ｜ ' +
-            (wounded ? '伤兵 ' + wounded + ' 人' : '全队健康'), 463, 23, PAPER, -231, 0);
+            (wounded ? '伤兵 ' + wounded + ' 人' : '全队健康'), 674, 23, PAPER, -337, 0);
     }
 
     private renderPlaces(parent: Node, w: number, h: number): void {
@@ -179,11 +174,6 @@ export class CityView extends SgPage {
         });
         const goal = session.getTrackedGoalView();
         const state = session.state;
-        const wounded = state.formation.filter(uid => uid && state.heroes[uid]?.injured).length;
-        const sealId = 'eq-01-se';
-        const seals = Object.values(state.items).filter(item => item.blueprintId === sealId);
-        const worn = seals.some(item => Object.values(state.heroes).some(hero =>
-            Object.values(hero.equipment).includes(item.uid)));
         const map = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
         let title = map ? '出征 · ' + map.name : '挑战试炼塔';
         let action = map ? () => nav.openExpedition() : () => nav.openTower();
@@ -191,19 +181,11 @@ export class CityView extends SgPage {
             title = '继续守关战';
             action = () => nav.openTower();
         } else if (state.expedition) {
-            title = state.expedition.pendingSettlementKey ? '继续遭遇战' : '继续探索';
+            const location = this.params.config.maps.find(m => m.id === state.expedition?.mapId)?.name;
+            title = (state.expedition.pendingSettlementKey ? '继续遭遇战' : '继续探索') + (location ? ' · ' + location : '');
             action = () => nav.openExpedition();
-        } else if (wounded) {
-            title = `${wounded} 人重伤 · 前往医帐`;
-            action = () => nav.openRecover();
-        } else if (!worn && seals.length) {
-            title = '试穿行军印';
-            action = () => nav.openEquipmentDetail({ itemUid: seals[0].uid, from: 'workshop' });
-        } else if (!worn && state.knownBlueprintIds.includes(sealId)) {
-            title = '打造行军印';
-            action = () => nav.openWorkshop(sealId);
         }
-        const order = roundRect(dock, 426, 66, 8, INK, 0, goal ? 187 : 108, 'city-order');
+        const order = roundRect(dock, 480, 66, 8, INK, 0, goal ? 187 : 108, 'city-order');
         label(order, '军令   ' + title + '  ›', 25, PAPER);
         this.onTap(order, action);
         if (goal) {

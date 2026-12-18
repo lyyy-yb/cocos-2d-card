@@ -285,6 +285,7 @@ function main() {
         const old = oldByName.get(row.name);
         // id：老武将保留旧 id（存档与美术都指着它），新武将用总表主键。
         const id = old ? old.id : row.key;
+        if (!old?.jobId || !old.weaponForm) throw new Error(row.name + ' 缺少兵器职业或外形');
         const profile = CLASS_PROFILE[row.classId];
         const mul = TIER_BASE_MUL[row.tier];
         const growthMul = TIER_GROWTH_MUL[row.tier];
@@ -365,6 +366,7 @@ function main() {
             artId: artId || artOf.get(row.name) || '',
             camp: row.camp,
             classId: row.classId,
+            jobId: old.jobId, weaponForm: old.weaponForm, basicName: old.basicName, weaponTitle: old.weaponTitle,
             acquire: isInitial ? 'initial' : 'tavern',
             requiredTavernLevel,
             recruitCost: {

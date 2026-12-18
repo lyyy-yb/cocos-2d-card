@@ -1,50 +1,122 @@
+import { uiManager } from '../../ui/framework/UIManager';
+import { enemyTroop, styles, squadStyle, troopName } from '../domain/fieldTactics';
+import { guardArt } from './guardArt';
 import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, clear, outline, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
-import { cardLines, wrapText } from './layout';
-import { inkPanel } from './inkstyle';
-import { trialFor } from '../domain/tower';
+import { button, clear, label, labelLeft, Palette, rect, roundRect, Radius } from '../../ui/Ui';
+import { assetRepo } from '../../core/AssetRepo';
+import { cardLines } from './layout';
+import { inkPanel, inkButton, inkFigure } from './inkstyle';
+import { floorKind, towerGuard, towerCellAt, towerFloorOf, trialFor } from '../domain/tower';
 import { formationHealth } from '../domain/session';
+import { resourceName } from './components';
 
-/** P5 试炼塔主页 + 楼层页：固定 10 层小组、7×9 翻格与战后入口。 */
 export class TowerView extends SgPage {
-    private inFloor = false;
     private overlay: Node | null = null;
-    private notice = '';
-
-    init(params: unknown): void {
-        const p = params as { session: import('../domain').GameSession };
-        // 若存档或当前会话已有进行中的塔层，重进试炼塔直接回到该层，避免被踢回塔外主页。
-        this.inFloor = !!p?.session?.getTowerFloorView?.();
-        super.init(params);
-    }
+    private selected = 0;
 
     onShow(params?: unknown): void {
-        // 从编队/战术/仓库/战斗返回时先清掉旧弹层，防止战前准备弹层卡在屏幕上。
         this.hideGuide();
-        if (this.params?.session?.getTowerFloorView?.()) {
-            this.inFloor = true;
-        }
+        this.selected = 0;
         super.onShow(params);
+        this.scrollToTop();
     }
 
     protected renderContent(): void {
-        const content = this.beginRender('试炼塔', 'bg-tower-exterior');
-        if (this.inFloor && this.params.session.getTowerFloorView()) {
-            this.renderFloor(content);
-        } else {
-            this.inFloor = false;
-            this.renderHome(content);
+        const page = this.beginInkRender('试炼塔', 'bg-tower-exterior');
+        const { session, config, nav } = this.params;
+        const view = session.getTowerView();
+        const { floorRun: run, pendingSettlementKey: key } = session.state.tower;
+        const floor = key && run ? run.floor : this.selected || view.resumeFloor;
+        const kind = floorKind(config, floor);
+        const title = kind === 'boss' ? '首领' : kind === 'elite' ? '精英' : '守军';
+        const row = towerFloorOf(config, floor);
+        const record = session.state.tower.floors[floor];
+        const guard = key && run ? towerCellAt(config, run, key.split(':')[2]) : towerGuard(config, floor);
+        let y = PAGE_TOP + 37;
+        labelLeft(page, '第 ' + floor + ' 层  ·  ' + title, 432, 34, Palette.text, -340, y);
+        inkButton(page, '玩法与红装', 190, 54, 246, y, () => this.showGuide(), 'normal', 21);
+        y -= 66;
+        if (!view.unlocked || !guard || !row) {
+            label(page, view.unlockText || '守军尚未就绪', 25, Palette.gold, 0, y - 64);
+            inkButton(page, '前往探索', 300, 62, 0, y - 166, () => nav.openExpedition(), 'primary');
+            return;
         }
+        labelLeft(page, '最高通关 ' + view.maxCleared + ' / ' + view.maxFloor + '    ·    ' + view.nextMilestoneText, 678, 22, Palette.gold, -339, y);
+        const ids = guard.enemyIds ?? [];
+        // 敌方后排离我方最远。阵位索引和战斗装配相同。
+        ids.forEach((id, i) => {
+            const enemy = config.enemies.find(e => e.id === id);
+            if (!enemy) return;
+            const card = roundRect(page, 218, 166, Radius.card, Palette.panel, (i % 3 - 1) * 234,
+                y - (i < 3 && ids.length > 3 ? 294 : 116), 'guard-' + i);
+            const seal = label(card, enemy.name.slice(0, 1), 42, Palette.gold, 0, 17);
+            void assetRepo.roleStandFrame(guardArt(enemy.artId)).then(frame => {
+                if (!card.isValid || !frame) return;
+                seal.node.active = false;
+                inkFigure(card, frame, 138, 106, 0, 18);
+            });
+            label(card, i < 3 ? '前' : '后', 18, Palette.dim, -84, 58);
+            label(card, troopName[enemyTroop[enemy.id]], 21, Palette.gold, 84, 58);
+            label(card, enemy.name, 23, i === 0 ? Palette.gold : Palette.text, 0, -54);
+        });
+        y -= ids.length > 3 ? 413 : 235;
+        const health = formationHealth(session);
+        const squad = (key && run ? run.formation : session.state.formation).map(id =>
+            id ? session.getHeroDetail(id)?.name || '空位' : '空位');
+        const team = inkPanel(page, 686, 116, 0, y - 32);
+        const style = key && run ? run.arrayStyle ?? 'plain' : squadStyle(session.state);
+        labelLeft(team, styles[style].name + '前排    ' + squad.slice(0,3).join('   ·   '), 476, 22, Palette.text, -320, 22);
+        labelLeft(team, styles[style].name + '后排    ' + squad.slice(3).join('   ·   '), 476, 22, Palette.text, -320, -22);
+        if (!key && !health.wounded) inkButton(team, '一键布阵', 152, 60, 246, 0, () => {
+            const result = session.autoDeploy(session.state.activeSquadId, floor);
+            if (!result.ok) return uiManager.toast(result.message);
+            this.render();
+            uiManager.toast('已按第 ' + floor + ' 层守军布' + styles[result.value.arrayStyle ?? 'plain'].name);
+        }, 'normal', 22);
+        else label(team, health.ready + '/6', 26, Palette.jade, 284, 0);
+        y -= 144;
+        const start = key ? '继续守关战' : health.wounded ? '前往医帐' : record?.firstCleared ? '重战本层' : '挑战第 ' + floor + ' 层';
+        inkButton(page, start, 302, 72, -192, y, () => {
+            if (!key && health.wounded) { nav.openRecover(); return; }
+            const result = key ? { ok:true as const, value:key } : session.challengeTowerFloor(floor);
+            if (!result.ok) { this.failToast(result, '挑战'); return; }
+            nav.openBattle({ settlementKey: result.value, nodeLabel: '第 ' + floor + ' 层 · ' + title,
+                source:'tower', floor, kind:kind === 'normal' ? 'battle' : kind });
+        }, 'primary', 26);
+        inkButton(page, '编辑队伍', 178, 72, 65, y, () => nav.openFormation());
+        inkButton(page, '战术', 168, 72, 259, y, () => nav.openTactics());
+        y -= 82;
+        const rewards = Object.entries(row.firstClearReward).filter(([,n]) => n).map(([k,n]) => resourceName(k) + n);
+        labelLeft(page, record?.firstCleared ? '已通关 · 重战不重复发放首通奖励' : '首通  ' + rewards.join('  '), 686, 21, Palette.gold, -343, y);
+        y -= 43;
+        const hint = trialFor(config, {floor,guardRevision:2})?.hint;
+        if (hint) for (const line of cardLines(hint,672,21)) {
+            labelLeft(page, line, 672, 21, Palette.text, -336, y);
+            y -= 34;
+        }
+        y -= this.inlineGuide(page, y + 10);
+        if (key || !view.maxCleared) return;
+        const missed = Object.values(session.state.tower.floors).filter(f => f.firstCleared && !f.chestTaken).length;
+        y -= 19;
+        inkButton(page, '上一层', 165, 54, -258, y, () => this.select(Math.max(1, floor - 1)));
+        inkButton(page, '最高层', 165, 54, -82, y, () => this.select(view.maxUnlocked));
+        inkButton(page, '下一层', 165, 54, 94, y, () => this.select(Math.min(view.maxUnlocked, floor + 1)));
+        inkButton(page, '扫荡', 152, 54, 266, y, () => {
+            if (!missed) { this.failToast({ok:false,message:'已通关楼层的宝箱均已领取'}, '扫荡'); return; }
+            const result = session.sweepTower(1, true);
+            if (!result.ok) { this.failToast(result, '扫荡'); return; }
+            this.select(view.maxUnlocked);
+        });
+        label(page, '已通关楼层还有 ' + missed + ' 个宝箱可扫荡补领', 20, Palette.dim, 0, y - 60);
     }
 
-    /**
-     * 玩法说明与红色套装里程碑；未解锁时也能点开，不靠 toast 一闪而过。
-     *
-     * <p>按段拆开：「开放条件」「楼层玩法」「红色套装」，长句按字数折行，
-     * 三套红装各占一行（原来一长串横排读不出来）。弹层高度由行数决定，
-     * 遮罩盖住整屏并拦住底下的触控。
-     */
+    private select(floor: number): void {
+        this.selected = floor;
+        this.scrollToTop();
+        this.render();
+    }
+
     private showGuide(): void {
         this.hideGuide();
         const layout = this.pageLayout;
@@ -105,271 +177,4 @@ export class TowerView extends SgPage {
         this.overlay = null;
     }
 
-    /** 战前准备：进层前先给换编队/战术/装备的入口，不把玩家直接丢进 7×9。 */
-    private showPrep(floor: number, failed: boolean): void {
-        this.hideGuide();
-        const screenH = this.pageLayout?.height ?? 1334;
-        // 补齐整屏半透遮罩与 BlockInputEvents，避免点弹层外部穿透到底下棋盘或按钮。
-        const mask = rect(this.root, 750, Math.max(screenH, 2400), new Color(4, 6, 10, 210), 0, 0, 'tower-prep-mask');
-        mask.addComponent(BlockInputEvents);
-        mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-            e.propagationStopped = true;
-            this.hideGuide();
-        });
-        this.overlay = mask;
-
-        const overlay = rect(mask, 700, 560, Palette.panel, 0, 0, 'tower-prep');
-        this.skinNode(overlay, 'panel-dialog');
-        overlay.addComponent(BlockInputEvents);
-        label(overlay, `${floor} 层 · 战前准备`, 34, Palette.gold, 0, 216);
-        const { config, session } = this.params;
-        const run = session.state.tower.floorRun;
-        const trial = trialFor(config, run?.floor === floor ? run : { floor, guardRevision: 2 });
-        session.refreshInjuries();
-        const health = formationHealth(session);
-        const hint = health.wounded
-            ? `编队重伤 ${health.wounded} 人，需草药 ${health.need} 份${health.missing ? '，缺 ' + health.missing + ' 份' : ''}。可换健康武将，或等 ${Math.ceil(health.seconds / 60)} 分钟自然恢复。`
-            : failed
-            ? '上次挑战失败：可先换编队、装备与战术，再从本层开始。'
-            : '入塔要求出战武将无重伤；层内生命、能量与冷却在连续遭遇间保留。';
-        wrapText(hint, 26).forEach((line, idx) => {
-            label(overlay, line, 20, Palette.text, 0, 158 - idx * 30);
-        });
-        const start = button(overlay, health.wounded ? '去医帐' : '开始挑战', 280, 58, 0, 62, () => {
-            if (health.wounded) {
-                this.hideGuide();
-                this.params.nav.openRecover();
-                return;
-            }
-            const result = this.params.session.startTowerFloor(floor);
-            this.hideGuide();
-            if (this.failToast(result, '进入试炼塔')) return;
-            this.inFloor = true;
-            this.notice = '';
-            this.render();
-        }, Palette.accent, 25);
-        this.skinNode(start, 'btn-primary');
-        const entries: Array<[string, () => void]> = [
-            ['换编队', () => { this.hideGuide(); this.params.nav.openFormation(); }],
-            ['调整战术', () => { this.hideGuide(); this.params.nav.openTactics(); }],
-            ['查看装备', () => { this.hideGuide(); this.params.nav.openWarehouse(); }],
-        ];
-        entries.forEach(([text, action], index) => {
-            const btn = button(overlay, text, 196, 54, (index - 1) * 214, -36, action, Palette.panelLight, 21);
-            this.skinNode(btn, 'btn-normal');
-        });
-        if (trial) {
-            const names = trial.enemyIds.map(id => config.enemies.find(e => e.id === id)!.name);
-            label(overlay, '守将  ·  ' + names.join('、'), 23, Palette.gold, 0, -96);
-            labelLeft(overlay, trial.hint, 632, 21, Palette.text, -316, -134);
-        }
-        const close = button(overlay, '返回塔页', 220, 52, 0, -196, () => this.hideGuide(), Palette.panelLight, 21);
-        this.skinNode(close, 'btn-normal');
-    }
-
-    destroy(): void {
-        this.hideGuide();
-        super.destroy();
-    }
-
-    private renderHome(parent: Node): void {
-        const view = this.params.session.getTowerView();
-        // 左对齐并给固定宽度：去掉重复的境数前缀。
-        labelLeft(parent, `第 ${view.realm} 重天（${view.realm}/15）`, 600, 26, Palette.gold, -320, PAGE_TOP);
-        labelLeft(parent, `最高解锁 ${view.maxUnlocked} / ${view.maxFloor} 层 · 最高通关 ${view.maxCleared} 层`, 600, 22, Palette.text, -320, PAGE_TOP - 42);
-        const finished = view.maxCleared >= view.maxFloor;
-        labelLeft(parent, finished ? '试炼塔已通关，可回看各层战绩' : view.unlocked ? view.nextMilestoneText : view.unlockText, 390, 20,
-            view.unlocked ? Palette.heal : Palette.dim, -320, PAGE_TOP - 80);
-        const guide = button(parent, '玩法说明 / 红色套装', 230, 44, 200, PAGE_TOP - 78,
-            () => this.showGuide(), Palette.panelLight, 18);
-        this.skinNode(guide, 'btn-normal');
-        const resumeFloor = view.lastFailedFloor ?? view.resumeFloor;
-        const resume = !view.unlocked ? '前往涿郡解锁 ›'
-            : finished ? '重挑战终层'
-            : view.lastFailedFloor !== null ? `从第 ${view.lastFailedFloor} 层继续` : `从第 ${view.resumeFloor} 层继续`;
-        const start = button(parent, resume, 220, 56, -210, PAGE_TOP - 140, () => {
-            if (!view.unlocked) {
-                this.params.nav.back();
-                this.params.nav.openExpedition();
-                return;
-            }
-            this.showPrep(finished ? view.maxFloor : resumeFloor, !finished && view.lastFailedFloor !== null);
-        }, Palette.accent, 22);
-        this.skinNode(start, 'btn-primary');
-        // 扫荡必须指向已首通的最高层（maxCleared），不能传尚未通关的 resumeFloor。
-        const canSweep = view.unlocked && view.maxCleared >= 1;
-        const sweepTarget = Math.max(1, view.maxCleared);
-        const sweep = button(parent, canSweep ? `扫荡第 ${sweepTarget} 层` : '首通后可扫荡', 220, 56, 20, PAGE_TOP - 140, () => {
-            if (!view.unlocked) { this.showGuide(); return; }
-            if (!canSweep) return;
-            const result = this.params.session.sweepTower(sweepTarget);
-            if (!this.failToast(result, '扫荡')) {
-                this.notice = `已扫荡第 ${sweepTarget} 层`;
-            }
-            this.render();
-        }, canSweep ? Palette.panelLight : Palette.panel, 21);
-        this.skinNode(sweep, canSweep ? 'btn-normal' : 'btn-disabled');
-        const continuous = button(parent, '连续扫荡', 180, 56, 230, PAGE_TOP - 140, () => {
-            if (!view.unlocked) {
-                this.showGuide();
-                return;
-            }
-            if (!canSweep) return;
-            const result = this.params.session.sweepTower(1, true);
-            if (!this.failToast(result, '连续扫荡') && result.ok) {
-                const next = result.value.reason === 'next-uncleared' && this.params.session.getTowerFloorView();
-                this.inFloor = !!next;
-                this.notice = `已连续扫荡 ${result.value.floors.length} 层` + (next ? ` · 进入第 ${next.floor} 层` : '');
-            }
-            this.render();
-        }, canSweep ? Palette.panelLight : Palette.panel, 21);
-        this.skinNode(continuous, canSweep ? 'btn-normal' : 'btn-disabled');
-
-        let listTop = PAGE_TOP - 210;
-        if (this.notice) {
-            labelLeft(parent, this.notice, 640, 19, Palette.heal, -320, PAGE_TOP - 188);
-            listTop = PAGE_TOP - 224;
-        }
-        // 用 labelLeft：居中标签放在 -320 会把文字左半截出屏（运行时体检报过这一条）。
-        labelLeft(parent, `第 ${view.groupStart}—${view.groupEnd} 层`, 300, 24, Palette.gold, -320, listTop);
-        const state = this.params.session.state;
-        const next = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
-        if (next && !state.tower.floorRun && !state.expedition) {
-            this.skinNode(button(parent, '去主线 · ' + next.name, 286, 46, 177, listTop, () => {
-                this.params.nav.back();
-                this.params.nav.openExpedition();
-            }, Palette.panelLight, 20), 'btn-normal');
-        }
-        let y = listTop - 52;
-        for (const row of view.floors) {
-            const text = `${String(row.floor).padStart(3, '0')} 层 · ${row.kind === 'boss' ? '首领' : row.kind === 'elite' ? '精英' : '普通'}`
-                + `${row.cleared ? ' · 已首通' : row.sweepable ? ' · 可扫荡' : ''}`
-                + `${row.chestTaken ? ' · 宝箱已取' : ' · 宝箱未取'}`
-                + `${row.bestRounds !== undefined ? ` · 最佳 ${row.bestRounds} 回合` : ''}`;
-            const card = rect(parent, 690, 54, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
-            labelLeft(parent, text, 520, 20, row.available ? Palette.text : Palette.dim, -320, y);
-            if (row.sweepable) {
-                const btn = button(parent, '扫荡', 120, 48, 260, y, () => {
-                    const result = this.params.session.sweepTower(row.floor);
-                    this.failToast(result, '扫荡');
-                    this.render();
-                }, Palette.panelLight, 19);
-                this.skinNode(btn, 'btn-normal');
-            } else if (!row.cleared && row.configured) {
-                const herbs = this.params.config.towerFloors.find(r => r.floor === row.floor)?.firstClearReward.herb;
-                if (herbs) label(parent, '首通草药 +' + herbs, 18, Palette.heal, 260, y);
-            } else if (!row.configured) {
-                label(parent, '尚未开放', 18, Palette.dim, 260, y);
-            }
-            y -= 62;
-        }
-    }
-
-    private renderFloor(parent: Node): void {
-        const view = this.params.session.getTowerFloorView()!;
-        const pendingKey = this.params.session.state.tower.pendingSettlementKey
-            ?? this.params.session.state.tower.floorRun?.pendingCell
-            ?? null;
-        labelLeft(parent, view.name, 600, 24, Palette.gold, -320, PAGE_TOP);
-        const goal = view.guardTargets ? '待击败 ' + view.guardTargets.filter(g=>!g.won).map(g=>g.key).join(' / ')
-            : '出口 ' + (view.gateOpen ? '已开启' : '守门未破');
-        labelLeft(parent, `${goal} · 宝箱 ${view.chestTaken ? '已取' : '未取'} · 当前 ${view.pos.x},${view.pos.y}`,
-            640, 19, Palette.text, -320, PAGE_TOP - 36);
-        const hint = this.notice || (!view.gateOpen && view.guardHint);
-        if (hint) {
-            labelLeft(parent, hint, 640, 19, Palette.gold, -320, PAGE_TOP - 68);
-        }
-        const size = 64;
-        const startY = PAGE_TOP - (hint ? 132 : 102);
-        const board = rect(parent, size * 7 + 24, size * 9 + 24, new Color(18, 24, 30, 230), 0, startY - 4 * size);
-        outline(board, size * 7 + 24, size * 9 + 24, Palette.goldDim, 2);
-        for (const cell of view.cells) {
-            // 7 列（0..6）严格居中对齐，消除原硬编码 -180 造成的偏心。
-            const x = (cell.x - 3) * size;
-            const y = startY - cell.y * size;
-            const visible = cell.state !== 'unknown';
-            const text = cell.state === 'current' ? '队' : !visible ? '·'
-                : cell.type === 'gate' && view.gateOpen ? '开' : this.cellText(cell.type, cell.cleared);
-            const color = cell.state === 'current' ? Palette.gold
-                : cell.state === 'openable' ? Palette.heal
-                    : visible ? Palette.text : Palette.dim;
-            const btn = button(parent, text, size - 6, size - 6, x, y, () => {
-                if (pendingKey) {
-                    this.notice = '本层有未完成的守关战，请先点下方「继续守关战」';
-                    this.render();
-                    return;
-                }
-                if (cell.state !== 'openable') {
-                    this.notice = cell.type === 'gate' && !view.gateOpen
-                        ? '请先击败本层守关敌人再开启登塔门'
-                        : '只能翻开相邻高亮的格子';
-                    this.render();
-                    return;
-                }
-                const result = this.params.session.advanceTowerCell(`${cell.x},${cell.y}`);
-                if (this.failToast(result, '翻格')) return;
-                this.notice = '';
-                if (result.ok && result.value.settlementKey) {
-                    this.params.nav.openBattle({
-                        settlementKey: result.value.settlementKey,
-                        nodeLabel: `${view.floor} 层 · 守关战`,
-                        source: 'tower',
-                        floor: view.floor,
-                        // 战斗页的 kind 没有 'normal'，塔里的普通层按普通战处理。
-                        kind: view.kind === 'normal' ? 'battle' : view.kind,
-                    });
-                    return;
-                }
-                if (result.ok && result.value.completed && !this.params.session.getTowerFloorView()) {
-                    this.inFloor = false;
-                    this.notice = `第 ${view.floor} 层已通关`;
-                }
-                this.render();
-            }, color, 20);
-            this.skinNode(btn, cell.state === 'openable' ? 'btn-primary' : visible ? 'btn-normal' : 'btn-disabled');
-            if (cell.state === 'current' || cell.state === 'openable') {
-                outline(btn, size - 8, size - 8, cell.state === 'current' ? Palette.gold : Palette.heal, 3);
-            }
-        }
-        const footerY = startY - 9 * size - 24;
-        if (pendingKey) {
-            const resumeBattle = button(parent, '继续守关战', 320, 54, 0, footerY, () => {
-                this.params.nav.openBattle({
-                    settlementKey: pendingKey,
-                    nodeLabel: `${view.floor} 层 · 守关战`,
-                    source: 'tower',
-                    floor: view.floor,
-                    kind: view.kind === 'normal' ? 'battle' : view.kind,
-                });
-            }, Palette.accent, 23);
-            this.skinNode(resumeBattle, 'btn-primary');
-            return;
-        }
-        const back = button(parent, '返回塔页', 180, 52, -110, footerY, () => {
-            this.inFloor = false;
-            this.render();
-        }, Palette.panelLight, 21);
-        this.skinNode(back, 'btn-normal');
-        const prep = button(parent, '战前准备', 180, 52, 110, footerY, () => {
-            this.showPrep(view.floor, false);
-        }, Palette.panelLight, 21);
-        this.skinNode(prep, 'btn-normal');
-    }
-
-    private cellText(type: string, cleared: boolean): string {
-        if (cleared) return '·';
-        switch (type) {
-            case 'entry': return '入';
-            case 'battle': return '敌';
-            case 'elite': return '精';
-            case 'boss': return '首';
-            case 'chest': return '箱';
-            case 'hidden': return '?';
-            case 'gate': return '门';
-            case 'event': return '事';
-            case 'herb': return '药';
-            default: return '·';
-        }
-    }
 }

@@ -1,3 +1,4 @@
+import { equipProblem } from '../assets/scripts/standalone/domain/weaponRules';
 /**
  * 无头机器人：用真实配置表、真实领域会话、真实战斗引擎、真实存档引擎，从新档把切片全程玩通。
  * 计划 §8 M2 的验收路径与 §9.1 的死局、重复发奖断言，只有在这条链上才真正落地。
@@ -92,7 +93,7 @@ function play(policy: ManualPolicy, onStep?: (world: World, step: number) => voi
             const row = config.equipment.find((e) => e.id === blueprintId)!;
             const current = session.state;
             const wearer = current.formation.map(uid => uid && current.heroes[uid])
-                .find(hero => hero && !hero.equipment[row.slot] && (!row.ownerHeroId || row.ownerHeroId === hero.heroId));
+                .find(hero => hero && !hero.equipment[row.slot] && !equipProblem(config,hero.heroId,row));
             if (!wearer) continue;
             const forged = session.forge(blueprintId);
             if (!forged.ok) continue;
@@ -275,19 +276,11 @@ function playBoss(
     return playBattle(bossBattleInit(mapId, world, squad), policy);
 }
 
-/**
- * 本组原来是两条「已知未达标」的 it.fails 哨兵，口径调整后都已转正为普通断言。
- * 2026-12-07 拍板后首图口径回到「教学队伍不打断就打不过、打断才过得去」——首关要教的就是打断；
- * 末图仍要求初始阵容全自动打不过。
- * 依据与实测：docs/2026-12-07-F04-首关打断口径定案-plan.md、计划 §2.1“不允许出现自动战斗永远优于
- * 手动的假选择”、§2.3 首个 Boss“教学手动打断与护盾”。
- */
-describe('集成 · 手动操作必须有意义（数值哨兵）', () => {
-    // 首图是教学战（2026-12-07 拍板）：教学队伍（默认五将）不打断就打不过首图 Boss，
-    // 打断才打得过——打断是这个 Boss 唯一要教的东西。
-    it('教学队伍（默认五将）不打断打不过第一张图的 Boss', () => {
-        const auto = playBoss('map-01', 'auto', newWorld({ unlockAllMaps: true }), 'initial');
-        expect(auto.summary.outcome, '教学队伍不打断也能赢，首关的打断教学形同虚设').not.toBe('win');
+describe('集成 · 首关可自动通关，末图仍有成长要求', () => {
+    it('首发队能自动战胜张角', () => {
+        const auto = playBoss('map-01', 'auto', newWorld(), 'initial');
+        expect(auto.summary.outcome).toBe('win');
+        expect(auto.timeline).toHaveLength(0);
     });
 
     it('教学队伍（默认五将）打断后能打过第一张图的 Boss', () => {
@@ -295,10 +288,10 @@ describe('集成 · 手动操作必须有意义（数值哨兵）', () => {
         expect(manual.summary.outcome, '教学队伍打断后仍打不过首图 Boss，首关过不去').toBe('win');
     });
 
-    // 初始站位修正（B11）后，首图 Boss 战已能攒够一次手动技；这条哨兵转绿。
-    it('初始阵容打第一张图的 Boss 时放得出至少一次手动技', () => {
-        const manual = playBoss('map-01', 'manual', newWorld({ unlockAllMaps: true }), 'initial');
-        expect(manual.timeline.length, '整场 Boss 战能量都没攒够一次手动技').toBeGreaterThan(0);
+    it('主动选择手动模式时仍可亲自释放大招', () => {
+        const init = bossBattleInit('map-01', newWorld(), 'initial');
+        init.allies.forEach(a => a.autoModeDefault = false);
+        expect(playBattle(init, 'manual').timeline.length).toBeGreaterThan(0);
     });
 
     it('初始阵容全自动打不过最后一张图的 Boss', () => {

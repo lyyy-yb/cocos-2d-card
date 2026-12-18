@@ -5,10 +5,11 @@
  * 能知道去庄园哪条生产线、或者去哪里采集。来源知识集中在这里，
  * 转职页与后续其他缺料入口共用，不要在各页面各写一份。
  *
- * 庄园时速按当前庄园等级与 building.json 现算，与 getManorView 同一公式；
+ * 庄园时速合并等级、工人和分城政令，与 getManorView 同一公式；
  * 探索侧只写格型来源（矿点/草药格/食材格/宝箱事件），不保证具体坐标。
  */
-import type { DomainConfig } from './config';
+import { productionRates } from './production';
+import type { DomainConfig, ResourceId } from './config';
 import type { GameState } from './types';
 
 /** 各资源的中文显示名（与 getManorView 的容量清单同表，勿改出两份）。 */
@@ -34,10 +35,8 @@ const EXPEDITION_SOURCES: Record<string, string> = {
 
 /** 庄园某资源当前时速。与 getManorView 的 rate 公式同源：表值优先，草药按等级兜底。 */
 export function manorRatePerHour(state: GameState, config: DomainConfig, key: string): number {
-    const level = state.buildings.manor || 1;
-    const levelRow = config.buildings.find((b) => b.id === 'manor')?.levels[level - 1];
-    if (key === 'herb') return levelRow?.productionPerHour.herb || 2 * level;
-    return levelRow?.productionPerHour[key as 'silver' | 'food' | 'wood' | 'iron'] || 0;
+    if (!MANOR_LINE_NAMES[key]) return 0;
+    return productionRates(state, config)[key as ResourceId] / 4;
 }
 
 /**

@@ -618,6 +618,7 @@ function main() {
 
         const mapRow = {
             id: scene.id,
+            estate: maps.find(m => m.id === scene.id)?.estate,
             name: info.name,
             order: scene.order,
             recommendedLevel: level,

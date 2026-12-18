@@ -1,9 +1,9 @@
 /** 在八图路线内穿插爬塔。与主线共用一个正式会话、时钟与资源账，不跳层。 */
 import { config, expectOk, playBattle, type World, type GridStepResult } from './sg-testkit';
 import { battleEngine } from '../assets/scripts/standalone/domain/battle';
-import { towerPath } from './sg-tower-route';
+import { floorKind } from '../assets/scripts/standalone/domain/tower';
 
-export function interleavedRoute(world: World, quota: number) {
+export function interleavedRoute(world: World, quota: number, autoBattle = false) {
     if (!Number.isInteger(quota) || quota < 0 || quota > 150) throw Error('无效的穿插层数');
     const s = world.session;
     const team = () => s.state.formation.filter((id): id is string => !!id).map(id => s.state.heroes[id]);
@@ -56,7 +56,8 @@ export function interleavedRoute(world: World, quota: number) {
         }
         if (s.state.expedition || s.state.tower.pendingSettlementKey) throw Error('未结算不能切换玩法');
         const floor = s.state.tower.maxCleared+1;
-        const start = s.startTowerFloor(floor);
+        if (autoBattle && team().every(h => !h.injured)) expectOk(s.autoDeploy(s.state.activeSquadId, floor), '守军试排');
+        const start = s.challengeTowerFloor(floor);
         if (!start.ok) {
             if (start.code !== 'EXPEDITION_INJURED') throw Error(start.message);
             fights.push({chapter,floor,blocked:start.code});
@@ -64,25 +65,23 @@ export function interleavedRoute(world: World, quota: number) {
             return false;
         }
         const before = {...s.state.resources, essence:s.state.essence};
-        for (const cell of towerPath(start.value.kind)) {
-            wait(3);
-            const key = expectOk(s.advanceTowerCell(cell), '翻格'+floor+'/'+cell).settlementKey;
-            if (!key) continue;
-            const init = s.nodeBattle()!;
-            const {summary, timeline} = playBattle(init, 'manual');
-            wait(Math.ceil(summary.ticks / init.tickRate));
-            battles++;
-            const levels = team().map(h => h.level);
-            const win = expectOk(s.settleTowerBattle(key,summary,timeline), '结算'+floor).win;
-            if (!win || (start.value.kind!=='normal' && cell==='3,4')) {
-                const auto = battleEngine.simulate(init,[]).summary;
-                fights.push({chapter,floor,cell,win,enemy:init.enemies.map(e=>e.name),hp:summary.allyHpPermille,
-                    ticks:summary.ticks,levels,auto:auto.outcome,autoHp:auto.allyHpPermille});
-            }
-            if (!win) {
-                left=0;
-                return true;
-            }
+        wait(3);
+        const key = start.value;
+        const init = s.nodeBattle()!;
+        const {summary, timeline} = playBattle(init, autoBattle ? 'auto' : 'manual');
+        if (autoBattle && timeline.length) throw Error('试炼塔出现额外指令');
+        wait(Math.ceil(summary.ticks / init.tickRate));
+        battles++;
+        const levels = team().map(h => h.level);
+        const win = expectOk(s.settleTowerBattle(key,summary,timeline), '结算'+floor).win;
+        if (!win || floorKind(config,floor)!=='normal') {
+            const auto = battleEngine.simulate(init,[]).summary;
+            fights.push({chapter,floor,win,enemy:init.enemies.map(e=>e.name),hp:summary.allyHpPermille,
+                ticks:summary.ticks,levels,auto:auto.outcome,autoHp:auto.allyHpPermille});
+        }
+        if (!win) {
+            left=0;
+            return true;
         }
         if (s.state.tower.maxCleared !== floor) throw Error('未通关 '+floor);
         left--;

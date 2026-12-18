@@ -1,3 +1,4 @@
+import { equipProblem } from '../assets/scripts/standalone/domain/weaponRules';
 /**
  * M1-4 门禁：职业树与转职。
  *
@@ -118,7 +119,7 @@ describe('M1-4 · 转职命令', () => {
         const raw=w.raw();
         const row=config.heroes.find(h=>h.classId===branch.classId)!;
         const uid='hero:'+row.id;
-        const gear=config.equipment.find(e=>e.slot==='armor')!;
+        const gear=config.equipment.find(e=>e.slot==='armor' && !equipProblem(config,row.id,e))!;
         raw.items['test-armor']={uid:'test-armor',blueprintId:gear.id,affixes:[],enhanceLevel:0};
         raw.heroes[uid]={uid,heroId:row.id,level:90,exp:0,equipment:{armor:'test-armor'},slotLevels:{armor:3},
             promotion:2,injured:0,professionId:row.classId,professionRank:0};

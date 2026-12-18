@@ -1,3 +1,6 @@
+import { validStyle } from './fieldTactics';
+import { isTowerUnlocked } from './tower';
+import { equipProblem, migrateJobGear } from './weaponRules';
 import type { DomainConfig, ResourceId } from './config';
 import type {
     AptitudeTier, GameState, HeroState, ItemState, MapState, SettingsState, SquadPreset,
@@ -84,6 +87,19 @@ function emptySquads(config: DomainConfig, initialUids: string[]): SquadPreset[]
     }))];
 }
 
+/** 实际结算传入参战成员，详情页用当前健康首发作估计。 */
+export function reserveCap(state: Readonly<GameState>, config: DomainConfig, participants?: readonly string[]): number {
+    const levels: number[] = [];
+    for (const uid of participants ?? state.formation) {
+        const hero = uid && state.heroes[uid];
+        if (hero && (participants || !hero.injured)) levels.push(hero.level);
+    }
+    if (!levels.length) return 1;
+    levels.sort((a, b) => a - b);
+    const median = Math.floor((levels[Math.floor((levels.length - 1) / 2)] + levels[Math.floor(levels.length / 2)]) / 2);
+    return Math.max(1, Math.min(config.balance.maxLevel, median - 1));
+}
+
 function record(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -105,6 +121,11 @@ export function validateGameState(value: unknown): value is GameState {
         if (!nonnegativeInt(value.productionRemainder[key])) return false;
     }
     if (!record(value.buildings) || !record(value.heroes) || !record(value.items) || !record(value.maps) || !record(value.settlements)) return false;
+    const battle = value.lastEncounter;
+    if (battle !== undefined && (!record(battle) || typeof battle.mapId !== 'string' || typeof battle.nodeId !== 'string'
+        || !nonnegativeInt(battle.seed) || !nonnegativeInt(battle.attempt) || typeof battle.grid !== 'boolean'
+        || typeof battle.cleared !== 'boolean' || (battle.cell !== undefined && typeof battle.cell !== 'string')
+        || !Array.isArray(battle.flags) || !battle.flags.every(flag => typeof flag === 'string'))) return false;
     if (value.traineeUid !== undefined && (typeof value.traineeUid !== 'string' || !value.heroes[value.traineeUid])) return false;
     if (value.enhancementRefund !== undefined && (!record(value.enhancementRefund)
         || !nonnegativeInt(value.enhancementRefund.silver) || !nonnegativeInt(value.enhancementRefund.iron))) return false;
@@ -123,6 +144,7 @@ export function validateGameState(value: unknown): value is GameState {
         // injured 是 sg4c-3 新增的可选字段；存在时必须是 0~3 的整数。
         if (raw.injured !== undefined && (!nonnegativeInt(raw.injured) || (raw.injured as number) > 3)) return false;
         if (raw.recoverySince !== undefined && !nonnegativeInt(raw.recoverySince)) return false;
+        if (raw.weaponJadeMapId !== undefined && typeof raw.weaponJadeMapId !== 'string') return false;
         if (raw.slotLevels !== undefined && (!record(raw.slotLevels) || Object.entries(raw.slotLevels)
             .some(([slot, n]) => !['weapon','armor','helmet','boots','leggings','mount','trinket'].includes(slot)
                 || !nonnegativeInt(n) || (n as number) > 20))) return false;
@@ -290,6 +312,7 @@ export function createInitialState(config: DomainConfig, now: number): GameState
         heroes,
         formation,
         items: {},
+        weaponJobsMigrated: true,
         knownBlueprintIds: config.equipment.filter(row => row.quality === 1).map(row => row.id),
         maps,
         expedition: null,
@@ -427,6 +450,11 @@ export function heroStats(state: GameState, config: DomainConfig, hero: HeroStat
             result.def = Math.floor(result.def * 112 / 100);
         }
     }
+    // 只在武器在手时生效，固定加成不被强化、进阶或套装乘算。
+    if (hero.weaponJadeMapId && hero.equipment.weapon && state.items[hero.equipment.weapon]) {
+        const jade = config.maps.find(m => m.id === hero.weaponJadeMapId)?.weaponJade;
+        if (jade) result[jade.stat] += jade.value;
+    }
     return result;
 }
 
@@ -447,7 +475,25 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         }
     }
     for (const id of Object.keys(state.maps)) {
-        if (!mapIds.has(id)) { delete state.maps[id]; changed = true; }
+        if (!mapIds.has(id)) { delete state.maps[id]; changed = true; continue; }
+        const town = state.maps[id];
+        if (town.decree !== undefined && (!town.firstCleared || !config.maps.find(m => m.id === id)?.estate
+            || (town.decree !== 'civil' && town.decree !== 'military'))) {
+            delete town.decree;
+            changed = true;
+        }
+    }
+    // 旧档未镶嵌。地图被撤回、未首通或重复占用时，只修正无效分配。
+    const assignedJades = new Set<string>();
+    for (const hero of Object.values(state.heroes)) {
+        const id = hero.weaponJadeMapId;
+        if (id === undefined) continue;
+        if (!assignedJades.has(id) && config.maps.some(m => m.id === id && m.weaponJade) && state.maps[id]?.firstCleared) {
+            assignedJades.add(id);
+        } else {
+            delete hero.weaponJadeMapId;
+            changed = true;
+        }
     }
     // 解锁只会从锁到开，不会反向：内容更新不该把玩家已经打过的图重新锁上。
     // 先记下旧档的解锁状态，重算补齐新图后再把原已解锁的恢复。
@@ -518,6 +564,10 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
             }
             if (!record(squad.tactics)) { squad.tactics = {}; changed = true; }
             if (!record(squad.expectedEquipment)) { squad.expectedEquipment = {}; changed = true; }
+            if (squad.arrayStyle !== undefined && !validStyle(squad.arrayStyle)) {
+                delete squad.arrayStyle;
+                changed = true;
+            }
             if (!record(squad.autoMode)) { squad.autoMode = {}; changed = true; }
             squad.slots = squad.slots.map((uid) => {
                 if (uid === null || heroUids.has(uid)) return uid;
@@ -590,8 +640,16 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
     for (const row of config.towerFloors) {
         if (state.tower.floors?.[row.floor]?.firstCleared) compensate('tower-' + row.floor, towerEssence(row.kind));
     }
+    if (state.tower.maxUnlocked === 0 && isTowerUnlocked(state, config)) {
+        state.tower.maxUnlocked = 1;
+        changed = true;
+    }
     if (state.tower.pendingSettlementKey === undefined) {
         state.tower.pendingSettlementKey = null;
+        changed = true;
+    }
+    if (state.tower.floorRun?.arrayStyle !== undefined && !validStyle(state.tower.floorRun.arrayStyle)) {
+        delete state.tower.floorRun.arrayStyle;
         changed = true;
     }
     if (state.tower.floorRun && !Array.isArray(state.tower.floorRun.formation)) {
@@ -645,6 +703,21 @@ export function reconcileState(state: GameState, config: DomainConfig): boolean 
         }
         item.enhanceLevel = 0;
         changed = true;
+    }
+    // 先保留强化，再适配新版兵器，最后才处理原本就不合法的装备。
+    if (!state.weaponJobsMigrated) {
+        migrateJobGear(state, config);
+        changed = true;
+    }
+    for (const hero of Object.values(state.heroes)) {
+        for (const slot of Object.keys(hero.equipment) as Array<keyof typeof hero.equipment>) {
+            const item = state.items[hero.equipment[slot] ?? ''];
+            const row = item && config.equipment.find(e => e.id === item.blueprintId);
+            if (row && (row.slot !== slot || equipProblem(config, hero.heroId, row, item))) {
+                delete hero.equipment[slot];
+                changed = true;
+            }
+        }
     }
     return changed;
 }

@@ -72,7 +72,7 @@ describe('sg4c-8 · 战术规则从面板到引擎的整条链', () => {
         expect(others.every((u) => u.tactics?.attackPreference === undefined)).toBe(true);
     });
 
-    it('改了规则之后战斗结果方向不变：推荐等级仍然打得过 Boss', () => {
+    it('首图遭遇弓手时集火后排能扭转胜负', () => {
         const withRule = newWorld({ unlockAllMaps: true });
         const uid = withRule.session.state.formation[0]!;
         const row = config.heroes.find((h) => h.id === withRule.session.state.heroes[uid].heroId)!;
@@ -84,9 +84,8 @@ describe('sg4c-8 · 战术规则从面板到引擎的整条链', () => {
 
         const a = playBattleTraced(ruled, 'manual');
         const b = playBattleTraced(plainInit, 'manual');
-        // 1 级阵容本来就打不过首图 Boss（哨兵保证），这里钉的是「改规则没有把方向翻过来」：
-        // 两次结果必须同向，且规则确实改变了集火顺序。
-        expect(a.summary.outcome, '改规则后结果方向变了').toBe(b.summary.outcome);
+        expect(b.summary.outcome).toBe('lose');
+        expect(a.summary.outcome).toBe('win');
         expect(enemyHitOrder(ruled, 'manual')).not.toEqual(enemyHitOrder(plainInit, 'manual'));
     });
 });

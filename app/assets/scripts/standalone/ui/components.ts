@@ -1,3 +1,4 @@
+import { heroJobs, type JobId } from '../contract/heroJobs';
 import { Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
     accentBar, AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
@@ -101,13 +102,13 @@ export function skillCardInfo(model: SkillCardModel, tickRate = TICK_RATE): stri
 // ---------------------------------------------------------------- 口径与读数
 
 /**
- * 职业中文名：唯一来源是 class.json，经领域只读配置查询。
+ * 兵器职业优先。旧数据的战法标签由配置表提供。
  * 传入兜底表避免页面没有 session 上下文时也显示内部键（tab 页、静态预览）。
  */
 let classNames: Record<string, string> = {};
 export function setClassNameTable(names: Record<string, string>): void { classNames = names; }
 export function classNameOf(id: string): string {
-    return classNames[id] ?? id;
+    return heroJobs[id as JobId]?.job ?? classNames[id] ?? '';
 }
 
 /** 术语表把手：显示名优先来自 term.json；未加载时用内置兜底，不显示内部键。 */
@@ -188,7 +189,7 @@ export function heroCardModel(
         uid: hero.uid,
         heroId: hero.heroId,
         name: row?.name ?? hero.heroId,
-        classId: row?.classId ?? '',
+        classId: row?.jobId ?? '',
         level: hero.level,
         aptitudeTier: tier,
         aptitudeName: aptitudeName(tier),
@@ -244,6 +245,22 @@ export function heroCard(
 
 /** 装备槽位/专武名对应的写实图标资源键（落在 ui/atlas/equip-*.jpg）。 */
 export function equipmentIconName(slot: string, itemName?: string): string {
+    if (slot === 'weapon' && itemName?.includes('盾')) return 'equip-shield';
+    if (slot === 'weapon' && itemName) {
+        if (/戟/.test(itemName)) return 'equip-halberd';
+        if (/矛|枪/.test(itemName)) return 'equip-spear';
+        if (/鞭/.test(itemName)) return 'equip-whip';
+        if (/斧/.test(itemName)) return 'equip-axe';
+        if (/锤|槌|骨朵/.test(itemName)) return 'equip-heavy';
+        if (/针/.test(itemName)) return 'equip-needle';
+        if (/羽扇/.test(itemName)) return 'equip-feather';
+        if (/长柄刀|大刀|三尖刀/.test(itemName)) return 'equip-guanyu-blade';
+        if (/刀|刃/.test(itemName) && !itemName.includes('青龙偃月')) return 'equip-blade';
+    }
+    if (slot === 'weapon' && itemName?.includes('杖')) return 'equip-staff';
+    if (slot === 'armor' && itemName && /衣|袍|氅/.test(itemName)) return 'equip-robe';
+    if (slot === 'weapon' && itemName?.includes('扇')) return 'equip-fan';
+    if (slot === 'weapon' && itemName && /弓|弩/.test(itemName)) return 'equip-bow';
     if (itemName && itemName.includes('青龙偃月')) return 'equip-guanyu-blade';
     const map: Record<string, string> = {
         weapon: 'equip-weapon',

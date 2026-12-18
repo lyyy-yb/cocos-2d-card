@@ -161,10 +161,7 @@ describe('sg4c-3 · 战后重伤结算（防御式读取）', () => {
 /**
  * Q1（2026-12-16 复核）回归：重伤武将不参战，用真实引擎播放。
  *
- * 'initial' 档 = 零进度首发五人，关羽（hero:h10001）是唯一打断源：他受伤被装配摘掉后，
- * squadCanInterrupt=false → 教学蓄力不再加 flat 130（打断能力按实际参战者推导）；
- * 治疗清零后装配恢复五人、教学加成回归。口径与复现数据见
- * docs/evidence/2026-12-16-开发质量复核/README.md §Q1。
+ * 重伤缺阵、治疗归队均不能改变张角蓄力的固定伤害。
  */
 describe('Q1 · 重伤武将不参战', () => {
     const KEY = 'sgcity.save.main';
@@ -189,18 +186,17 @@ describe('Q1 · 重伤武将不参战', () => {
         return effect?.flat ?? 0;
     }
 
-    it('装配即排除：两层重伤的关羽不进张角战，打断教学按实际参战者判定', () => {
+    it('装配即排除：两层重伤的关羽不进张角战，没有额外群伤', () => {
         const world = worldWithInjuredGuanYu(2);
         const init = bossBattleInit('map-01', world, 'initial');
         // 装配即排除：编队五人里关羽两层重伤，只有四人参战；他本人仍留在编队占位。
         expect(init.allies.map((u) => u.uid)).not.toContain('hero:h10001');
         expect(init.allies).toHaveLength(4);
         expect(world.session.state.formation).toContain('hero:h10001');
-        // 打断能力按实际参战者判定：关羽是首发五人唯一打断源，缺席 → 教学蓄力不加 flat 130。
         const worldHealthy = worldWithInjuredGuanYu(0);
         const initHealthy = bossBattleInit('map-01', worldHealthy, 'initial');
         expect(initHealthy.allies).toHaveLength(5);
-        expect(bossChargeFlat(initHealthy)).toBe(130);
+        expect(bossChargeFlat(initHealthy)).toBe(0);
         expect(bossChargeFlat(init)).toBe(0);
         // 播放：关羽全程不出手；胜负属 F04 平衡范畴，这里只验证参战与出手权。
         const played = playBattle(init, 'manual');
@@ -208,15 +204,14 @@ describe('Q1 · 重伤武将不参战', () => {
         expect(played.timeline.every((c) => c.uid !== 'hero:h10001')).toBe(true);
     });
 
-    it('治疗后恢复参战，教学蓄力加成随之回归', () => {
+    it('治疗后恢复参战，敌方群伤不变', () => {
         const world = worldWithInjuredGuanYu(1);
         expectOk(world.session.recoverHero('hero:h10001'), '1 份草药恢复一层重伤');
         expect(world.session.state.resources.herb).toBe(2);
         const init = bossBattleInit('map-01', world, 'initial');
         expect(init.allies).toHaveLength(5);
         expect(init.allies.map((u) => u.uid)).toContain('hero:h10001');
-        // 打断源回归 → 教学蓄力加成回到 130（F04 契约：打断 20/20 的前提重新成立）。
-        expect(bossChargeFlat(init)).toBe(130);
+        expect(bossChargeFlat(init)).toBe(0);
         const played = playBattle(init, 'manual');
         expect(played.summary.outcome).toBe('win');
     });

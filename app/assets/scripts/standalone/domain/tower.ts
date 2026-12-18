@@ -102,7 +102,7 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
         lastFailedFloor: state.tower.lastFailedFloor,
         nextMilestone,
         nextMilestoneText,
-        playGuideText: '每层 7×9 翻格，普通层找到登塔门即可通关；精英/Boss 层需先击败守门敌。每 50 层为 Boss。红色套装按固定层首通掉落：焚天 150/200/250/300、神机 650/700/750/800、镇国 1150/1200/1250/1300。',
+        playGuideText: '每层对战六人守军，胜利进入下一层。每十层遇精英，每五十层遇首领。首胜发放首通奖励和未领宝箱，重打不重复发放。红色套装按固定层首通掉落：焚天 150/200/250/300、神机 650/700/750/800、镇国 1150/1200/1250/1300。',
         floors,
     };
 }
@@ -112,6 +112,7 @@ export function createTowerRun(
     floor: number,
     now: number,
     configFormation: ReadonlyArray<string | null>,
+    arrayStyle: import('../contract/battle').ArrayStyle = 'plain',
 ): TowerFloorRun | null {
     const row = towerFloorOf(config, floor);
     if (!row) return null;
@@ -129,10 +130,24 @@ export function createTowerRun(
         hpPermilleByHero: {},
         energyByHero: {},
         cooldownsByHero: {},
-        formation: configFormation.slice(),
+        formation: configFormation.slice(), arrayStyle,
         startedAt: now,
         attempt: 1,
     };
+}
+
+/** 预演与正式入塔共用同一套守军和战斗位置，预演只持有本地副本。 */
+export function guardRun(config: DomainConfig, floor: number, now: number, slots: Array<string | null>,
+    style: import('../contract/battle').ArrayStyle, settlements: GameState['settlements']) {
+    const cell = towerGuard(config, floor);
+    const run = createTowerRun(config, floor, now, slots, style);
+    if (!run || !cell || !validTowerFight(config, cell) || cell.enemyIds?.length !== 6) return null;
+    run.duel = true;
+    const prefix = 'tower:' + floor + ':' + cell.x + ',' + cell.y + ':' + run.startedAt + ':';
+    while (settlements[prefix + run.attempt + ':1']) run.attempt++;
+    const key = prefix + run.attempt + ':1';
+    run.pendingCell = key;
+    return {run, key};
 }
 
 export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid | null {
@@ -141,7 +156,7 @@ export function towerGrid(config: DomainConfig, run: TowerFloorRun): DomainGrid 
     return row.grid;
 }
 
-type TowerEncounter = Pick<TowerFloorRun, 'floor' | 'seed' | 'guardRevision'>;
+type TowerEncounter = Pick<TowerFloorRun, 'floor' | 'seed' | 'guardRevision' | 'duel'>;
 
 export function trialFor(config: DomainConfig, run: Pick<TowerEncounter, 'floor' | 'guardRevision'>) {
     if (!run.guardRevision || (run.guardRevision === 1 && run.floor < 150)) return undefined;
@@ -181,7 +196,35 @@ export function towerCells(config: DomainConfig, run: TowerEncounter) {
             }
         }
     }
+    if (run.duel) {
+        const guard = towerGuard(config, run.floor);
+        if (!guard) return new Map<string, DomainGridCell>();
+        return new Map([[cellKey(guard.x, guard.y), guard]]);
+    }
     return cells;
+}
+
+/** 守关主将沿用本层配置。其余位置从同战区步卒、远程兵中轮换，避免重复召唤首领。 */
+export function towerGuard(config: DomainConfig, floor: number): DomainGridCell | undefined {
+    const row = towerFloorOf(config, floor);
+    if (!row) return undefined;
+    const kind = row.kind === 'normal' ? 'battle' : row.kind;
+    const posts = row.grid.cells.filter(c => c.type === kind && c.enemyIds?.length);
+    const post = posts[(floor - 1) % posts.length];
+    if (!post) return undefined;
+    const trial = trialFor(config, {floor, guardRevision:2});
+    const leaders = Array.from(new Set(trial?.enemyIds ?? post.enemyIds)).slice(0, 6);
+    if (!leaders.length) return undefined;
+    const prefix = leaders[0].slice(0, 3);
+    const ranks = config.enemies.filter(e => e.id.startsWith(prefix) && /0[123]$/.test(e.id));
+    if (!ranks.length) return undefined;
+    const enemyIds = leaders.slice();
+    while (enemyIds.length < 6) {
+        const i = enemyIds.length;
+        const role = i < 3 ? ((floor + i) % 4 === 0 ? 2 : 0) : ((floor + i) % 3 ? 1 : 0);
+        enemyIds.push(ranks[role % ranks.length].id);
+    }
+    return { ...post, enemyIds };
 }
 
 export function towerCellAt(config: DomainConfig, run: TowerFloorRun, key: string): DomainGridCell | undefined {

@@ -1,4 +1,4 @@
-// 把《三国模拟城池》的内容配置同步进包：shared-config/sgcity/*.json → assets/resources/config/sgcity/。
+// 把《三国模拟城池》的内容配置同步进包：shared-config/sgcity/*.json → resources/config/sgcity 与 bundles/config/sgcity。
 //
 // 配置的唯一来源是仓库根的 shared-config/sgcity（改造计划 §5.1）；客户端这份是构建产物，不进 git
 // （见 .gitignore），每次构建前同步。手改 assets/resources/config 下的文件会被下次同步覆盖。
@@ -14,17 +14,20 @@ if (!fs.existsSync(src)) {
 }
 fs.mkdirSync(dst, { recursive: true });
 const files = fs.readdirSync(src).filter((f) => f.endsWith('.json')).sort();
-for (const f of files) {
-    if (f === 'towerFloor.json') {
-        // 1500 层塔数据较大，进 config 分包而不是主包 resources。
-        continue;
-    }
-    fs.copyFileSync(path.join(src, f), path.join(dst, f));
-}
-
 const bundleDst = path.resolve(__dirname, '../assets/bundles/config/sgcity');
 fs.mkdirSync(bundleDst, { recursive: true });
-fs.copyFileSync(path.join(src, 'towerFloor.json'), path.join(bundleDst, 'towerFloor.json'));
-console.log(`已同步 ${files.length - 1} 个小配置文件到 ${dst}，towerFloor.json 到 config 分包`);
-
-// term.json 是 zh-CN 枚举显示映射，随其他小表一起进主包配置目录。
+const bundled = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json'];
+for (const f of files) {
+    const inBundle = bundled.includes(f);
+    const output = path.join(inBundle ? bundleDst : dst, f);
+    fs.copyFileSync(path.join(src, f), output);
+    // 仅处理已迁移的派生表，避免旧工作树将同一张表打包两次。
+    if (inBundle) {
+        const old = path.join(dst, f);
+        if (fs.existsSync(old + '.meta') && !fs.existsSync(output + '.meta')) {
+            fs.renameSync(old + '.meta', output + '.meta');
+        }
+        fs.rmSync(old, { force: true });
+    }
+}
+console.log(`同步配置 ${files.length} 张，config 分包包含 ${bundled.join('、')}`);

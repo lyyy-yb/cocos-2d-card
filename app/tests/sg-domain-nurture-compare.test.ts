@@ -151,7 +151,7 @@ describe('养成收益比较 · 换装差值与原子换人', () => {
 
     it('未穿戴装备试穿：差值与手算一致，被顶槽位如实列出', () => {
         const world = makeWorld();
-        const { raw, itemUid } = giveItem(world, UID, 'eq-01-wp');
+        const { raw, itemUid } = giveItem(world, UID, 'eq-01-shield');
         world.setRaw(raw);
         const preview = world.session.previewEquipDelta(itemUid, UID)!;
         expect(preview.problem, '普通装备没有绑定限制').toBeUndefined();
@@ -200,13 +200,13 @@ describe('养成收益比较 · 换装差值与原子换人', () => {
 
     it('reassignItem 原子换人：原穿戴者卸下与目标穿上一步完成', () => {
         const world = makeWorld();
-        const { raw, itemUid } = giveItem(world, UID, 'eq-01-wp');
-        raw.heroes[UID].equipment.weapon = itemUid;
+        const { raw, itemUid } = giveItem(world, UID, 'eq-01-ar');
+        raw.heroes[UID].equipment.armor = itemUid;
         world.setRaw(raw);
         expect(world.session.reassignItem(itemUid, UID2).ok).toBe(true);
         const state = world.session.state;
-        expect(state.heroes[UID2].equipment.weapon).toBe(itemUid);
-        expect(state.heroes[UID].equipment.weapon ?? undefined).toBeUndefined();
+        expect(state.heroes[UID2].equipment.armor).toBe(itemUid);
+        expect(state.heroes[UID].equipment.armor ?? undefined).toBeUndefined();
         // 换给自己是幂等成功
         expect(world.session.reassignItem(itemUid, UID2).ok).toBe(true);
     });

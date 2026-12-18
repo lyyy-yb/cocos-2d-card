@@ -169,7 +169,7 @@ describe('P0-1 · 首日与战败恢复', () => {
         // 首胜前后材料：蓝图入账；奖励随「带奖励回城」入仓，不写死数值只钉住增量方向。
         const afterMaterials = snapshotOf(session);
         expect(afterMaterials.blueprints).toContain(SEAL);
-        expect(beforeMaterials.blueprints).toHaveLength(19);
+        expect(beforeMaterials.blueprints).toHaveLength(30);
         expect(afterMaterials.blueprints).toEqual(beforeMaterials.blueprints);
         expect(afterMaterials.firstCleared).toBe(true);
 
@@ -213,16 +213,16 @@ describe('P0-1 · 首日与战败恢复', () => {
         });
     });
 
-    it('错过打断→医帐治疗→再战：记录打断时点与战后材料', () => {
+    it('孤军战败后在医帐治疗，恢复原队全自动再战', () => {
         const world = newWorld();
-        // 直接落到教学 Boss（默认五将 Lv1，与 F04 测量同口径）。若走完整条网格，武将会攒到
-        // Lv3 以上，那时不打断也能赢（F04 实测），就不是「错过打断」这一教学场景了。
+        const full = world.session.state.formation.slice();
+        expectOk(world.session.setFormation(full.map((id,i) => i === 0 ? id : null)), '单将挑战');
         const first = bossBattleInit('map-01', world, 'initial');
         const missedPlay = playBattleTraced(first, 'auto');
-        expect(missedPlay.summary.outcome, '错过打断居然还能赢，首关教学形同虚设').not.toBe('win');
+        expect(missedPlay.summary.outcome, '单将样本需要战败').not.toBe('win');
         const missedInterrupts = missedPlay.events.filter((e) => e.type === 'chargeInterrupt').map((e) => e.tick);
         const missedReleases = missedPlay.events.filter((e) => e.type === 'chargeRelease').length;
-        expect(missedInterrupts.length, '全自动不该出现打断').toBe(0);
+        expect(missedInterrupts.length, '周仓单独出战没有破招技能').toBe(0);
         expect(missedReleases, '错过打断时蓄力应真的放出来').toBeGreaterThan(0);
         const key1 = world.session.state.expedition!.pendingSettlementKey!;
         expectOk(world.session.settleBattle(key1, missedPlay.summary, missedPlay.timeline), '结算战败');
@@ -239,9 +239,10 @@ describe('P0-1 · 首日与战败恢复', () => {
 
         // 再战：先回城重整，再回到教学 Boss，这次手动打断。
         if (world.session.state.expedition) expectOk(world.session.retreat(), '医帐后回城重整');
+        expectOk(world.session.setFormation(full), '恢复首发五人');
         const second = bossBattleInit('map-01', world, 'initial');
-        const retryPlay = playBattleTraced(second, 'manual');
-        expect(retryPlay.summary.outcome, '补上打断后应能过关').toBe('win');
+        const retryPlay = playBattleTraced(second, 'auto');
+        expect(retryPlay.summary.outcome, '恢复整队自动过关').toBe('win');
         const retryInterrupts = retryPlay.events.filter((e) => e.type === 'chargeInterrupt').map((e) => e.tick);
         expect(retryInterrupts.length, '再战时打断仍未触发').toBeGreaterThan(0);
         const key2 = world.session.state.expedition!.pendingSettlementKey!;
@@ -249,7 +250,7 @@ describe('P0-1 · 首日与战败恢复', () => {
         expect(world.session.state.maps['map-01'].firstCleared).toBe(true);
 
         writeEvidence('p0-1-defeat-recovery-measurement.json', {
-            scenario: '默认五将 Lv1 教学战（F04 口径）；走整条网格会练到 Lv3+ 而不打断也能赢，故直接落到 Boss',
+            scenario: '周仓单人战败、治疗、恢复五将全自动再战',
             missedInterrupt: {
                 outcome: missedPlay.summary.outcome,
                 interruptTicks: missedInterrupts,

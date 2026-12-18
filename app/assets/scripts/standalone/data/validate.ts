@@ -1,3 +1,4 @@
+import { jobIds } from '../contract/heroJobs';
 import type {
     BalanceRow,
     BuildingRow,
@@ -150,6 +151,7 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         oneOf('class', r.id, 'defaultSlot', r.defaultSlot, ['front', 'back']);
         oneOf('class', r.id, 'autoBehavior', r.autoBehavior, ['front', 'lowestHp', 'current', 'support']);
     }
+    const weaponNames = new Set(equipment.map(e => e.name));
     for (const r of heroes) {
         text('hero', r, 'name', r.name);
         // 立绘可以缺：素材未做的武将走占位图（总表 §6.2.10「资源失败均有占位与重试」）。
@@ -157,6 +159,16 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         oneOf('hero', r.id, 'camp', r.camp, ['蜀', '魏', '吴', '群', '晋']);
         oneOf('hero', r.id, 'acquire', r.acquire, ['initial', 'tavern']);
         ref('hero', r.id, 'classId', r.classId, classIds);
+        oneOf('hero', r.id, 'jobId', r.jobId, jobIds);
+        text('hero', r, 'weaponForm', r.weaponForm);
+        if (r.basicName !== undefined) text('hero', r, 'basicName', r.basicName);
+        if ((r.aptitudeTier ?? 1) <= 3) {
+            text('hero', r, 'weaponTitle', r.weaponTitle);
+            if (r.weaponTitle && weaponNames.has(r.weaponTitle)) fail('hero', r.id, 'weaponTitle', '兵器题名与其他武将或装备重名');
+            if (r.weaponTitle) weaponNames.add(r.weaponTitle);
+        } else if (r.weaponTitle !== undefined) {
+            fail('hero', r.id, 'weaponTitle', '彩色专武武将沿用专武名');
+        }
         int('hero', r.id, 'requiredTavernLevel', r.requiredTavernLevel, 1);
         resources('hero', r.id, 'recruitCost', r.recruitCost);
         stats('hero', r.id, 'base', r.base);
@@ -255,7 +267,37 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
         }
     }
     const mapOrders = new Set<number>();
+    const estateNames = new Set<string>();
+    for (const m of maps) {
+        const e = m.estate;
+        if (e === undefined) continue;
+        text('map', m, 'estate.name', e?.name);
+        oneOf('map', m.id, 'estate.civil', e?.civil, ['silver', 'wood']);
+        oneOf('map', m.id, 'estate.military', e?.military, ['iron', 'food']);
+        int('map', m.id, 'estate.amount', e?.amount, 1);
+        if (estateNames.has(e?.name)) fail('map', m.id, 'estate.name', '分城重名');
+        estateNames.add(e?.name);
+    }
+    // 检查全境向同一侧调配的极端值，不能靠运行时截断负数来平白多产。
+    const manorLevels = buildings.find(b => b.id === 'manor')?.levels;
+    if (Array.isArray(manorLevels)) for (const level of manorLevels) {
+        for (const key of ['silver', 'wood', 'food', 'iron'] as const) {
+            const load = maps.reduce((sum, m) => sum + (m.estate?.civil === key || m.estate?.military === key ? m.estate.amount : 0), 0);
+            if (load && load * (3 + level.level) >= (level.productionPerHour?.[key] ?? 0) * 4) {
+                fail('building', 'manor', 'productionPerHour.' + key, '分城调配可能耗尽该产线');
+            }
+        }
+    }
+    const jadeNames = new Set<string>();
     for (const r of maps) {
+        const jade = r.weaponJade;
+        if (jade !== undefined) {
+            text('map', r, 'weaponJade.name', jade?.name);
+            oneOf('map', r.id, 'weaponJade.stat', jade?.stat, ['hp', 'atk', 'def', 'spd']);
+            int('map', r.id, 'weaponJade.value', jade?.value, 1);
+            if (jadeNames.has(jade?.name)) fail('map', r.id, 'weaponJade.name', '兵玉名称重复');
+            jadeNames.add(jade?.name);
+        }
         text('map', r, 'name', r.name);
         int('map', r.id, 'order', r.order, 1);
         if (mapOrders.has(r.order)) fail('map', r.id, 'order', '地图顺序重复');
@@ -338,9 +380,21 @@ export function validateSgcityConfig(tables: SgcityTables): ValidationError[] {
             if (option.uniqueItemId !== undefined) ref('event', r.id, `${path}.uniqueItemId`, option.uniqueItemId, equipmentIds);
         });
     }
+    for (const jobId of jobIds) {
+        for (const tier of [1, 2, 3]) {
+            const rows = equipment.filter(e => e.slot === 'weapon' && !e.ownerHeroId && e.quality === tier && e.weaponKind === jobId);
+            if (rows.length !== 1) fail('equipment', jobId, 'weaponKind', '每种兵器每档应有一张普通蓝图');
+        }
+    }
     const uniqueIds = new Set<string>();
     for (const r of equipment) {
         text('equipment', r, 'name', r.name);
+        if (r.slot === 'weapon') {
+            oneOf('equipment', r.id, 'weaponKind', r.weaponKind, jobIds);
+            if (r.ownerHeroId && heroes.find(h => h.id === r.ownerHeroId)?.jobId !== r.weaponKind) {
+                fail('equipment', r.id, 'ownerHeroId', '专武类别与武将职业不符');
+            }
+        }
         oneOf('equipment', r.id, 'slot', r.slot, ['weapon', 'helmet', 'armor', 'leggings', 'boots', 'mount', 'trinket']);
         // 0 = 唯一奇物（无品质）；1～5 = 白蓝紫橙彩。
         int('equipment', r.id, 'quality', r.quality, 0);

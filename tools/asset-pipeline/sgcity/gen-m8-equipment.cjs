@@ -163,7 +163,8 @@ function main() {
                 id: quality >= 5
                     ? TOWER_IDS[name]
                     : `m8-${set.setId.toLowerCase().replace('set-', '')}-${slot}`,
-                name: set.setId === 'SET-YIYONG' && slot === 'armor' ? '义勇皮甲' : name,
+                name: current.find(e => e.setId === set.setId && e.slot === slot)?.name ?? name,
+                armorKind: current.find(e => e.setId === set.setId && e.slot === slot)?.armorKind,
                 slot,
                 quality,
                 stats: statsFor(slot, quality),
@@ -191,6 +192,7 @@ function main() {
         add({
             id: weaponId,
             name: entry.weapon,
+            weaponKind: hero.jobId,
             slot: 'weapon',
             quality: 6,
             stats: statsFor('weapon', 6),

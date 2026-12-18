@@ -35,7 +35,7 @@ describe('H1 · 名册筛选', () => {
         expect(filterRosterHeroes(config, state, { ...base, name: rows[2].name }).map((e) => e.uid))
             .toEqual([`hero:${rows[2].id}`]);
         expect(filterRosterHeroes(config, state, { ...base, camp: rows[0].camp ?? '' }).length).toBeGreaterThan(0);
-        expect(filterRosterHeroes(config, state, { ...base, classId: rows[1].classId }).length).toBeGreaterThan(0);
+        expect(filterRosterHeroes(config, state, { ...base, classId: rows[1].jobId }).length).toBeGreaterThan(0);
         expect(filterRosterHeroes(config, state, { ...base, aptitude: 1 }).every((e) => e.aptitudeTier === 1)).toBe(true);
         expect(filterRosterHeroes(config, state, { ...base, onField: 'yes' }).map((e) => e.uid))
             .toEqual(rows.slice(0, 2).map((h) => `hero:${h.id}`));

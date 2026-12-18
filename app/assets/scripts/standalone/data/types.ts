@@ -27,6 +27,10 @@ export interface HeroRow {
     artId: string;
     camp: '蜀' | '魏' | '吴';
     classId: string;
+    jobId: import('../contract/heroJobs').JobId;
+    weaponForm: string;
+    basicName?: string;
+    weaponTitle?: string;
     acquire: 'initial' | 'tavern';
     requiredTavernLevel: number;
     recruitCost: ResourceCost;
@@ -157,6 +161,8 @@ export interface TowerConfigRow {
 }
 
 export interface MapRow {
+    estate?: { name: string; civil: 'silver' | 'wood'; military: 'food' | 'iron'; amount: number };
+    weaponJade?: { name: string; stat: 'hp' | 'atk' | 'def' | 'spd'; value: number };
     id: string;
     name: string;
     order: number;
@@ -214,6 +220,8 @@ export interface EquipmentRow {
     equipmentId?: string;
     /** v5：彩色专属装备绑定的武将 id（绝世/封神的绑定武器与战马）。 */
     ownerHeroId?: string;
+    weaponKind?: import('../contract/heroJobs').JobId;
+    armorKind?: 'iron' | 'cloth';
     /** v5：彩色专属的解锁条件：转职阶数与工坊等级（总表 §6.1）。 */
     unlockCondition?: { professionRank?: number; workshopLevel?: number; signatureUnlockId?: string };
     /** 固定特性/说明文案（彩色专属的绑定武将与特性类型写在这里）。 */

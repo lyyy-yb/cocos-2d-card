@@ -1,15 +1,19 @@
 import { expect, it, vi } from 'vitest';
 import { config, newWorld, reopen } from './sg-testkit';
+import { openPositionTrial } from '../assets/scripts/standalone/ui/lineupTrial';
 import { FormationView } from '../assets/scripts/standalone/ui/FormationView';
 
 // 仅替换 Cocos 绘制，真实调用编队回调和会话。
 const actions = new Map<string, () => void>();
-vi.mock('cc', () => ({}));
+vi.mock('cc', () => ({ BlockInputEvents: class {} }));
+vi.mock('../assets/scripts/ui/framework/Theme', () => ({ ThemeColors: {} }));
+vi.mock('../assets/scripts/standalone/ui/kit', () => ({ pageSize: () => ({w:750,h:1334}) }));
+vi.mock('../assets/scripts/ui/framework/UIManager', () => ({ uiManager: { toast: vi.fn() } }));
 vi.mock('../assets/scripts/standalone/ui/page', () => ({ SgPage: class {}, PAGE_TOP: 500 }));
-vi.mock('../assets/scripts/ui/Ui', () => ({ label: () => {} }));
+vi.mock('../assets/scripts/ui/Ui', () => ({ label: () => {}, rect: () => ({addComponent() {}, destroy() {}}) }));
 vi.mock('../assets/scripts/core/AssetRepo', () => ({ assetRepo: {} }));
 vi.mock('../assets/scripts/standalone/ui/inkstyle', () => ({
-    Ink: {},
+    Ink: {}, inkPanel: () => ({}), inkInset: () => ({ destroy() {} }), inkCenterText: () => {},
     inkButton: (_: unknown, name: string, ...args: unknown[]) => actions.set(name, args[4] as () => void),
     inkTab: (_: unknown, name: string, ...args: unknown[]) => actions.set(name, args[5] as () => void),
 }));
@@ -53,4 +57,26 @@ it('满图鉴时每位未上阵武将均可翻到，前后排筛选重置页码'
         actions.get('上一页')!();
         expect(seen[seen.length - 1]).toBe(bench[bench.length - 1]);
     }
+});
+
+it('换位可取消，无战例时也可调整队列，确认后才落档', () => {
+    const world = newWorld();
+    const s = world.session;
+    const old = s.state.formation.slice();
+    const refresh = vi.fn();
+    const open = () => {
+        actions.clear();
+        openPositionTrial({ getChildByName: () => null } as any, s, refresh);
+        actions.get('周仓')!();
+        actions.get('关羽')!();
+    };
+    open();
+    actions.get('返回编队')!();
+    expect(reopen(world).state.formation).toEqual(old);
+    expect(refresh).not.toHaveBeenCalled();
+    open();
+    actions.get('采用站位')!();
+    expect(reopen(world).state.formation).toEqual(old.map(id =>
+        id === 'hero:H001' ? 'hero:h10001' : id === 'hero:h10001' ? 'hero:H001' : id));
+    expect(refresh).toHaveBeenCalledOnce();
 });

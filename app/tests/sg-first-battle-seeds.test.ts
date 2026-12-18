@@ -6,7 +6,7 @@
  *
  * - 手动：攒着带打断的大招，等蓄力快放出来时排进去 —— 相当于玩家「一次有效打断」。
  *   计划目标：20 场里至少 18 场胜。
- * - 全自动：一发指令都不发 —— 用来证明「不打断就过不了」。
+ * - 全自动：一发指令都不发 —— 验证无需手点也能通关。
  * - 改动阵容：默认五将里换两名酒馆高资质（保留关羽，他是唯一的打断源）。
  * - 强队无打断：纯酒馆高资质六人（没有打断技），用来确认首关不堵成长线。
  *
@@ -102,7 +102,7 @@ function playMapWithDefaults(mapId = 'map-01', maxSteps = 600): {
                 continue;
             }
         }
-        const move = stepGrid(session, 'manual');
+        const move = stepGrid(session, 'auto');
         if (move.kind === 'battle') {
             battles += 1;
             if (move.settlementKey) settlementKeys.push(move.settlementKey);
@@ -110,7 +110,7 @@ function playMapWithDefaults(mapId = 'map-01', maxSteps = 600): {
             const levels = Object.values(session.state.heroes)
                 .filter((h) => session.state.formation.includes(h.uid))
                 .map((h) => h.level);
-            if (move.settlementKey && move.settlementKey.includes('boss')) {
+            if (move.battleInit?.enemies.some(e => e.uid.startsWith('e0190:'))) {
                 boss = move.outcome ?? 'unknown';
                 bossLevel = levels.length > 0 ? Math.max(...levels) : 0;
             }
@@ -162,7 +162,7 @@ describe('F04 · 首关教学测量', () => {
             map: 'map-01',
             boss: '张角',
             seeds: SEEDS,
-            target: '默认五将一次有效打断后至少 18/20 胜',
+            target: '默认五将零指令 20/20 胜',
             bossHpInConfig: config.enemies.find((e) => e.id === 'e0190')?.stats.hp ?? 0,
             bossInBattle: bossBattleInit('map-01', newWorld({ unlockAllMaps: true }), 'initial')
                 .enemies.map((u) => `${u.name}:hp${u.stats.hp}:atk${u.stats.atk}`),
@@ -184,14 +184,20 @@ describe('F04 · 首关教学测量', () => {
         writeFileSync(OUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
         expect(existsSync(OUT_PATH)).toBe(true);
         expect(payload.defaultFiveManual.total).toBe(20);
+        expect(payload.routeWithDefaults).toMatchObject({cleared:true, boss:'win', losses:0});
     });
 
-    // 2026-12-07 拍板：教学战的蓄力技加了 60 点固定伤害，不打断就过不了首关。
-    // 这条原先是 it.fails 哨兵（蓄力技数值定案后翻绿提醒改回 it），现在口径落地，转正为普通断言。
-    it('全自动打不过张角：说明打断是有意义的操作', () => {
+    it('首发五人零指令过关，关闭技能也不要求破招', () => {
         const auto = sweep('auto', 'initial');
-        const wins = auto.filter((t) => t.outcome === 'win').length;
-        expect(wins, '全自动就赢了，首关的打断教学形同虚设').toBe(0);
+        expect(auto.every(t => t.outcome === 'win' && !t.manualCasts && t.interrupts > 0)).toBe(true);
+        for (const seed of SEEDS) {
+            const init = bossBattleInit('map-01', newWorld(), 'initial');
+            init.seed = seed;
+            for (const a of init.allies) a.autoModeDefault = false;
+            const run = playBattleTraced(init, 'auto');
+            expect(run.events.some(e => e.type === 'chargeInterrupt')).toBe(false);
+            expect(run.summary.outcome).toBe('win');
+        }
     });
 
     it('强队不打断也能过：首关不堵成长线', () => {
@@ -215,7 +221,7 @@ describe('F04 · 首关教学测量', () => {
 
     // 教学专属的蓄力威力必须只落在教学战上：首通后（首图标成已首通）张角是配置里的
     // 22000/80，它的蓄力技不该带 flat。这条直接查装配出来的技能，不靠血量之类的间接指标。
-    it('教学专属的蓄力威力不外溢到首通后的张角', () => {
+    it('张角首通前后均无教学额外群伤', () => {
         const teaching = bossBattleInit('map-01', newWorld({ unlockAllMaps: true }), 'initial');
         const cleared = newWorld({ unlockAllMaps: true });
         const envelope = JSON.parse(cleared.storage.get('sgcity.save.main')!);
@@ -229,7 +235,7 @@ describe('F04 · 首关教学测量', () => {
             const effect = spec?.effects.find((e) => e.type === 'aoeDamage');
             return effect && 'flat' in effect ? (effect.flat ?? 0) : 0;
         };
-        expect(flatOf(teaching), '教学战的蓄力技没加上致命威力，首关的打断教学落空').toBeGreaterThan(0);
+        expect(flatOf(teaching)).toBe(0);
         expect(flatOf(afterClear), '教学专属的蓄力威力漏到了首通后的张角身上，成长线被堵死').toBe(0);
     });
 
@@ -250,17 +256,13 @@ describe('F04 · 首关教学测量', () => {
         expect(wins, '最弱队伍零进度就打不过首关，首关成了死墙').toBeGreaterThanOrEqual(18);
     });
 
-    // 教学门槛覆盖推荐等级（map-01 recommendedLevel = 2）：这个等级上不打断就该过不了。
-    it('推荐等级上的首发五人不打断仍然打不过', () => {
-        const auto = sweep('auto', 'initialLeveled');
-        const wins = auto.filter((t) => t.outcome === 'win').length;
-        expect(wins, '推荐等级上不打断也能赢，首关的打断教学形同虚设').toBe(0);
+    it('推荐等级也可零指令通过', () => {
+        expect(sweep('auto', 'initialLeveled').filter(t => t.outcome === 'win')).toHaveLength(20);
     });
 
-    // 超出推荐等级后不打断也能赢（Lv3 起），但打断依然明显更优（实测 614‰ vs 178‰）。
-    it('超出推荐等级后打断依然明显更优', () => {
+    it('三级自动应对张角蓄力，保留与手动相当的生命', () => {
         const manual = summarize(sweep('manual', 'initial', 3));
         const auto = summarize(sweep('auto', 'initial', 3));
-        expect(manual.hpAvg - auto.hpAvg, '到了 Lv3，打断与不打断的残血差距消失了').toBeGreaterThanOrEqual(200);
+        expect(auto.hpAvg).toBeGreaterThanOrEqual(manual.hpAvg);
     });
 });

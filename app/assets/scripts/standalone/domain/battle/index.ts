@@ -27,31 +27,45 @@ export function rehearse(init: BattleInit, commands: readonly TimedCommand[],
 
 export function battleReview(init: BattleInit, run: BattleRun) {
     const team = new Map(init.allies.map(u => [u.uid, u]));
+    const lastHit = new Map<string, string>();
+    let firstHit = '', breaker = '', pursuit = '', rejected = 0;
     let first = '', biggest = 0, victim = '', threat = '', absorbed = 0;
     let interrupts = 0, shields = 0, follow = 0, missed = 0;
     for (const e of run.events) {
         const d = e.data as {target?: string; actor?: string; amount?: number; shieldAbsorbed?: number;
             skillId?: string; source?: string} | undefined;
         if (!d) continue;
-        if (e.type === 'chargeInterrupt' && team.has(d.actor ?? '')) interrupts++;
+        if (e.type === 'rejected') rejected++;
+        if (e.type === 'chargeInterrupt' && team.has(d.actor ?? '')) {
+            interrupts++;
+            breaker = team.get(d.actor!)!.name;
+        }
+        if (e.type === 'damage' && d.skillId === 'role-pursue') pursuit = team.get(d.source ?? '')?.name ?? '';
         if (e.type === 'chargeRelease' && !team.has(d.actor ?? '')) missed++;
         if (e.type === 'damage' && team.has(d.source ?? '') &&
             (d.skillId === 'role-pursue' || d.skillId?.startsWith('set-'))) follow++;
         const ally = team.get(d.target ?? '');
         if (!ally) continue;
         if (e.type === 'shield') shields++;
-        if (!first && (e.type === 'downed' || e.type === 'death')) first = ally.name;
+        if (!first && (e.type === 'downed' || e.type === 'death')) {
+            first = ally.name;
+            firstHit = lastHit.get(ally.uid) ?? '';
+        }
         if (e.type !== 'damage') continue;
         absorbed += d.shieldAbsorbed ?? 0;
-        if ((d.amount ?? 0) > biggest) {
-            biggest = d.amount!;
+        if (!d.amount) continue;
+        const foe = init.enemies.find(u => u.uid === d.source);
+        const cause = d.skillId === 'role-cover' ? '援护分伤' : d.skillId === 'skill-e0290-mark'
+            ? '追魂斩' : foe?.skills.find(s => s.id === d.skillId)?.name ?? foe?.name ?? '受击';
+        lastHit.set(ally.uid, cause + ' ' + d.amount);
+        if (d.amount > biggest) {
+            biggest = d.amount;
             victim = ally.name;
-            const foe = init.enemies.find(u => u.uid === d.source);
-            threat = foe?.skills.find(s => s.id === d.skillId)?.name ?? foe?.name ?? '敌方攻击';
+            threat = cause;
         }
     }
     const stats = (run.summary.unitStats ?? []).filter(u => u.side === 'ally');
-    return {first, biggest, victim, threat, absorbed, interrupts, shields, follow, missed,
+    return {first, firstHit, breaker, pursuit, rejected, biggest, victim, threat, absorbed, interrupts, shields, follow, missed,
         healing: stats.reduce((n,u) => n + u.healingDone, 0),
         downs: stats.reduce((n,u) => n + u.downedCount, 0),
         damage: stats.reduce((n,u) => n + u.damageDealt, 0)};

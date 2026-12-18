@@ -1,3 +1,4 @@
+import { heroWeaponName } from '../domain/weaponRules';
 import { portraitLight } from './portraitLight';
 import { BlockInputEvents, Color, EventTouch, Node, SpriteFrame } from 'cc';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
@@ -9,10 +10,13 @@ import { pageInsets, pageSize } from './kit';
 import { galleryLayout } from './layout';
 
 /** 只读画卷。不触发发现、招募或任何存档操作。支持左右滑动翻页。 */
-export function showPortraitGallery(root: Node, config: DomainConfig, startId?: string, reduceMotion = false): void {
+export function showPortraitGallery(root: Node, config: DomainConfig, startId?: string, reduceMotion = false, filtered?: string[]): void {
     if (root.getChildByName('gallery-mask')) return;
     const byArt = new Map(config.heroes.map(hero => [String(hero.artId), hero]));
-    const heroes = GALLERY_ART_IDS.flatMap(id => {
+    const heroes = filtered ? filtered.flatMap(id => {
+        const hero = config.heroes.find(h => h.id === id);
+        return hero ? [hero] : [];
+    }) : GALLERY_ART_IDS.flatMap(id => {
         const hero = byArt.get(id);
         return hero ? [hero] : [];
     });
@@ -46,7 +50,7 @@ export function showPortraitGallery(root: Node, config: DomainConfig, startId?: 
         attachedFrame = null;
         clear(stage);
         name.string = `${hero.name}    ${index + 1} / ${heroes.length}`;
-        subtitle.string = `${campName(hero.camp || '群')} · ${classNameOf(hero.classId)}　（左右滑动翻阅）`;
+        subtitle.string = `${campName(hero.camp || '群')} · ${classNameOf(hero.jobId)} · ${heroWeaponName(config, hero)}　左右滑动翻阅`;
         const loading = label(stage, '展卷中…', 22, new Color(192, 214, 210, 255));
         const attach = (frame: SpriteFrame | null): void => {
             // 认「画面上是不是这一幅」，不认「第几次翻页」：服务器慢时图会迟到，

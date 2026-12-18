@@ -1,7 +1,7 @@
 [
   {
     "id": "eq-01-ar",
-    "name": "皮甲",
+    "name": "铁甲",
     "slot": "armor",
     "quality": 1,
     "stats": {
@@ -12,16 +12,44 @@
     },
     "sourceMapId": "map-01",
     "forgeCost": {
-      "silver": 100,
-      "iron": 18
+      "silver": 50,
+      "iron": 9
     },
     "enhanceBaseCost": {
       "silver": 35,
       "iron": 5
     },
     "decomposeReward": {
-      "iron": 6
-    }
+      "iron": 6,
+      "silver": 25
+    },
+    "armorKind": "iron"
+  },
+  {
+    "id": "eq-01-cloth",
+    "name": "布衣",
+    "slot": "armor",
+    "quality": 1,
+    "stats": {
+      "hp": 180,
+      "atk": 0,
+      "def": 10,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 50,
+      "iron": 9
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6,
+      "silver": 25
+    },
+    "armorKind": "cloth"
   },
   {
     "id": "eq-01-bt",
@@ -45,7 +73,8 @@
     },
     "decomposeReward": {
       "iron": 6
-    }
+    },
+    "armorKind": "iron"
   },
   {
     "id": "eq-01-he",
@@ -69,11 +98,12 @@
     },
     "decomposeReward": {
       "iron": 6
-    }
+    },
+    "armorKind": "iron"
   },
   {
     "id": "eq-01-lg",
-    "name": "皮扎护腿",
+    "name": "铁扎护腿",
     "slot": "leggings",
     "quality": 1,
     "stats": {
@@ -93,7 +123,8 @@
     },
     "decomposeReward": {
       "iron": 6
-    }
+    },
+    "armorKind": "iron"
   },
   {
     "id": "eq-01-mt",
@@ -151,6 +182,56 @@
     "quality": 1,
     "stats": {
       "hp": 0,
+      "atk": 24,
+      "def": 0,
+      "spd": 10
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "blade"
+  },
+  {
+    "id": "eq-01-shield",
+    "name": "团盾",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 80,
+      "atk": 12,
+      "def": 10,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "shield"
+  },
+  {
+    "id": "eq-01-spear",
+    "name": "长枪",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
       "atk": 28,
       "def": 0,
       "spd": 0
@@ -166,7 +247,208 @@
     },
     "decomposeReward": {
       "iron": 6
-    }
+    },
+    "weaponKind": "spear"
+  },
+  {
+    "id": "eq-01-staff",
+    "name": "木杖",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "staff"
+  },
+  {
+    "id": "eq-01-bow",
+    "name": "桑木弓",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "bow"
+  },
+  {
+    "id": "eq-01-fan",
+    "name": "蒲扇",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "fan"
+  },
+  {
+    "id": "eq-01-halberd",
+    "name": "铁戟",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "halberd"
+  },
+  {
+    "id": "eq-01-heavy",
+    "name": "铁骨朵",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "heavy"
+  },
+  {
+    "id": "eq-01-sword",
+    "name": "佩剑",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "sword"
+  },
+  {
+    "id": "eq-01-feather",
+    "name": "羽扇",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "feather"
+  },
+  {
+    "id": "eq-01-needle",
+    "name": "竹针匣",
+    "slot": "weapon",
+    "quality": 1,
+    "stats": {
+      "hp": 0,
+      "atk": 28,
+      "def": 0,
+      "spd": 0
+    },
+    "sourceMapId": "map-01",
+    "forgeCost": {
+      "silver": 100,
+      "iron": 18
+    },
+    "enhanceBaseCost": {
+      "silver": 35,
+      "iron": 5
+    },
+    "decomposeReward": {
+      "iron": 6
+    },
+    "weaponKind": "needle"
   },
   {
     "id": "eq-02-ar",
@@ -191,7 +473,8 @@
     },
     "decomposeReward": {
       "iron": 15
-    }
+    },
+    "armorKind": "iron"
   },
   {
     "id": "eq-02-se",
@@ -219,6 +502,58 @@
     }
   },
   {
+    "id": "eq-02-blade",
+    "name": "镔铁马刀",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 48,
+      "def": 0,
+      "spd": 13
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "blade"
+  },
+  {
+    "id": "eq-02-shield",
+    "name": "镔铁战盾",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 160,
+      "atk": 24,
+      "def": 15,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "shield"
+  },
+  {
     "id": "eq-02-wp",
     "name": "镔铁长枪",
     "slot": "weapon",
@@ -241,7 +576,216 @@
     },
     "decomposeReward": {
       "iron": 15
-    }
+    },
+    "weaponKind": "spear"
+  },
+  {
+    "id": "eq-02-staff",
+    "name": "青玉法杖",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "staff"
+  },
+  {
+    "id": "eq-02-bow",
+    "name": "铁胎弩",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "bow"
+  },
+  {
+    "id": "eq-02-fan",
+    "name": "青纹符扇",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "fan"
+  },
+  {
+    "id": "eq-02-halberd",
+    "name": "镔铁月牙戟",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "halberd"
+  },
+  {
+    "id": "eq-02-heavy",
+    "name": "镔铁重锤",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "heavy"
+  },
+  {
+    "id": "eq-02-sword",
+    "name": "镔铁长剑",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "sword"
+  },
+  {
+    "id": "eq-02-feather",
+    "name": "白羽扇",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "feather"
+  },
+  {
+    "id": "eq-02-needle",
+    "name": "银针匣",
+    "slot": "weapon",
+    "quality": 2,
+    "stats": {
+      "hp": 0,
+      "atk": 52,
+      "def": 0,
+      "spd": 3
+    },
+    "sourceMapId": "map-02",
+    "forgeCost": {
+      "silver": 240,
+      "iron": 42,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 70,
+      "iron": 10
+    },
+    "decomposeReward": {
+      "iron": 15
+    },
+    "weaponKind": "needle"
   },
   {
     "id": "eq-03-ar",
@@ -266,7 +810,8 @@
     },
     "decomposeReward": {
       "iron": 28
-    }
+    },
+    "armorKind": "iron"
   },
   {
     "id": "eq-03-se",
@@ -295,7 +840,59 @@
   },
   {
     "id": "eq-03-wp",
-    "name": "赤羽神兵",
+    "name": "赤羽斩马刀",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 82,
+      "def": 0,
+      "spd": 16
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "blade"
+  },
+  {
+    "id": "eq-03-shield",
+    "name": "赤羽重盾",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 240,
+      "atk": 42,
+      "def": 25,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "shield"
+  },
+  {
+    "id": "eq-03-spear",
+    "name": "赤羽龙枪",
     "slot": "weapon",
     "quality": 3,
     "stats": {
@@ -316,7 +913,216 @@
     },
     "decomposeReward": {
       "iron": 28
-    }
+    },
+    "weaponKind": "spear"
+  },
+  {
+    "id": "eq-03-staff",
+    "name": "赤羽法杖",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "staff"
+  },
+  {
+    "id": "eq-03-bow",
+    "name": "赤羽连弩",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "bow"
+  },
+  {
+    "id": "eq-03-fan",
+    "name": "赤羽符扇",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "fan"
+  },
+  {
+    "id": "eq-03-halberd",
+    "name": "赤羽破阵戟",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "halberd"
+  },
+  {
+    "id": "eq-03-heavy",
+    "name": "赤羽开山斧",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "heavy"
+  },
+  {
+    "id": "eq-03-sword",
+    "name": "赤羽青锋剑",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "sword"
+  },
+  {
+    "id": "eq-03-feather",
+    "name": "赤羽鹤扇",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "feather"
+  },
+  {
+    "id": "eq-03-needle",
+    "name": "赤羽金针匣",
+    "slot": "weapon",
+    "quality": 3,
+    "stats": {
+      "hp": 0,
+      "atk": 86,
+      "def": 0,
+      "spd": 6
+    },
+    "sourceMapId": "map-03",
+    "forgeCost": {
+      "silver": 480,
+      "iron": 80,
+      "blueprint": 0
+    },
+    "enhanceBaseCost": {
+      "silver": 130,
+      "iron": 18
+    },
+    "decomposeReward": {
+      "iron": 28
+    },
+    "weaponKind": "needle"
   },
   {
     "id": "m8-bumie-armor",
@@ -342,7 +1148,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-BUMIE"
+    "setId": "SET-BUMIE",
+    "armorKind": "iron"
   },
   {
     "id": "m8-bumie-boots",
@@ -368,7 +1175,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-BUMIE"
+    "setId": "SET-BUMIE",
+    "armorKind": "iron"
   },
   {
     "id": "m8-bumie-helmet",
@@ -394,7 +1202,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-BUMIE"
+    "setId": "SET-BUMIE",
+    "armorKind": "iron"
   },
   {
     "id": "m8-bumie-leggings",
@@ -420,7 +1229,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-BUMIE"
+    "setId": "SET-BUMIE",
+    "armorKind": "iron"
   },
   {
     "id": "m8-chibi-armor",
@@ -446,7 +1256,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-CHIBI"
+    "setId": "SET-CHIBI",
+    "armorKind": "iron"
   },
   {
     "id": "m8-chibi-boots",
@@ -472,7 +1283,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-CHIBI"
+    "setId": "SET-CHIBI",
+    "armorKind": "iron"
   },
   {
     "id": "m8-chibi-helmet",
@@ -498,7 +1310,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-CHIBI"
+    "setId": "SET-CHIBI",
+    "armorKind": "iron"
   },
   {
     "id": "m8-chibi-leggings",
@@ -524,7 +1337,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-CHIBI"
+    "setId": "SET-CHIBI",
+    "armorKind": "iron"
   },
   {
     "id": "m8-duchao-armor",
@@ -550,7 +1364,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-DUCHAO"
+    "setId": "SET-DUCHAO",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-duchao-boots",
@@ -576,11 +1391,12 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-DUCHAO"
+    "setId": "SET-DUCHAO",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-duchao-helmet",
-    "name": "辟毒盔",
+    "name": "辟毒巾",
     "slot": "helmet",
     "quality": 3,
     "stats": {
@@ -602,7 +1418,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-DUCHAO"
+    "setId": "SET-DUCHAO",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-duchao-leggings",
@@ -628,7 +1445,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-DUCHAO"
+    "setId": "SET-DUCHAO",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-huanying-armor",
@@ -654,7 +1472,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-HUANYING"
+    "setId": "SET-HUANYING",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-huanying-boots",
@@ -680,11 +1499,12 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-HUANYING"
+    "setId": "SET-HUANYING",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-huanying-helmet",
-    "name": "幻影盔",
+    "name": "幻影巾",
     "slot": "helmet",
     "quality": 4,
     "stats": {
@@ -706,7 +1526,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-HUANYING"
+    "setId": "SET-HUANYING",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-huanying-leggings",
@@ -732,7 +1553,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-HUANYING"
+    "setId": "SET-HUANYING",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-jianshou-armor",
@@ -758,7 +1580,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIANSHOU"
+    "setId": "SET-JIANSHOU",
+    "armorKind": "iron"
   },
   {
     "id": "m8-jianshou-boots",
@@ -784,7 +1607,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIANSHOU"
+    "setId": "SET-JIANSHOU",
+    "armorKind": "iron"
   },
   {
     "id": "m8-jianshou-helmet",
@@ -810,7 +1634,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIANSHOU"
+    "setId": "SET-JIANSHOU",
+    "armorKind": "iron"
   },
   {
     "id": "m8-jianshou-leggings",
@@ -836,11 +1661,12 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIANSHOU"
+    "setId": "SET-JIANSHOU",
+    "armorKind": "iron"
   },
   {
     "id": "m8-jifeng-armor",
-    "name": "疾行软甲",
+    "name": "疾风布衣",
     "slot": "armor",
     "quality": 2,
     "stats": {
@@ -862,7 +1688,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIFENG"
+    "setId": "SET-JIFENG",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-jifeng-boots",
@@ -888,11 +1715,12 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIFENG"
+    "setId": "SET-JIFENG",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-jifeng-helmet",
-    "name": "疾风盔",
+    "name": "疾风巾",
     "slot": "helmet",
     "quality": 2,
     "stats": {
@@ -914,7 +1742,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIFENG"
+    "setId": "SET-JIFENG",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-jifeng-leggings",
@@ -940,7 +1769,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-JIFENG"
+    "setId": "SET-JIFENG",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-pozhen-armor",
@@ -966,7 +1796,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-POZHEN"
+    "setId": "SET-POZHEN",
+    "armorKind": "iron"
   },
   {
     "id": "m8-pozhen-boots",
@@ -992,7 +1823,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-POZHEN"
+    "setId": "SET-POZHEN",
+    "armorKind": "iron"
   },
   {
     "id": "m8-pozhen-helmet",
@@ -1018,7 +1850,8 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-POZHEN"
+    "setId": "SET-POZHEN",
+    "armorKind": "iron"
   },
   {
     "id": "m8-pozhen-leggings",
@@ -1044,11 +1877,12 @@
     "decomposeReward": {
       "iron": 9
     },
-    "setId": "SET-POZHEN"
+    "setId": "SET-POZHEN",
+    "armorKind": "iron"
   },
   {
     "id": "m8-renxin-armor",
-    "name": "粗布长袍",
+    "name": "仁心布衣",
     "slot": "armor",
     "quality": 1,
     "stats": {
@@ -1070,7 +1904,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-RENXIN"
+    "setId": "SET-RENXIN",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-renxin-boots",
@@ -1096,7 +1931,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-RENXIN"
+    "setId": "SET-RENXIN",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-renxin-helmet",
@@ -1122,7 +1958,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-RENXIN"
+    "setId": "SET-RENXIN",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-renxin-leggings",
@@ -1148,7 +1985,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-RENXIN"
+    "setId": "SET-RENXIN",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-tiance-armor",
@@ -1174,7 +2012,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-TIANCE"
+    "setId": "SET-TIANCE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-tiance-boots",
@@ -1200,7 +2039,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-TIANCE"
+    "setId": "SET-TIANCE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-tiance-helmet",
@@ -1226,7 +2066,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-TIANCE"
+    "setId": "SET-TIANCE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-tiance-leggings",
@@ -1252,7 +2093,8 @@
     "decomposeReward": {
       "iron": 13
     },
-    "setId": "SET-TIANCE"
+    "setId": "SET-TIANCE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-wushuang-armor",
@@ -1278,7 +2120,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-WUSHUANG"
+    "setId": "SET-WUSHUANG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-wushuang-boots",
@@ -1304,7 +2147,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-WUSHUANG"
+    "setId": "SET-WUSHUANG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-wushuang-helmet",
@@ -1330,7 +2174,8 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-WUSHUANG"
+    "setId": "SET-WUSHUANG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-wushuang-leggings",
@@ -1356,11 +2201,12 @@
     "decomposeReward": {
       "iron": 19
     },
-    "setId": "SET-WUSHUANG"
+    "setId": "SET-WUSHUANG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-yiyong-armor",
-    "name": "义勇皮甲",
+    "name": "义勇铁甲",
     "slot": "armor",
     "quality": 1,
     "stats": {
@@ -1382,7 +2228,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YIYONG"
+    "setId": "SET-YIYONG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-yiyong-boots",
@@ -1408,7 +2255,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YIYONG"
+    "setId": "SET-YIYONG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-yiyong-helmet",
@@ -1434,7 +2282,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YIYONG"
+    "setId": "SET-YIYONG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-yiyong-leggings",
@@ -1460,11 +2309,12 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YIYONG"
+    "setId": "SET-YIYONG",
+    "armorKind": "iron"
   },
   {
     "id": "m8-youlie-armor",
-    "name": "猎装皮衣",
+    "name": "猎户布衣",
     "slot": "armor",
     "quality": 1,
     "stats": {
@@ -1486,7 +2336,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YOULIE"
+    "setId": "SET-YOULIE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-youlie-boots",
@@ -1512,11 +2363,12 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YOULIE"
+    "setId": "SET-YOULIE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-youlie-helmet",
-    "name": "猎户盔",
+    "name": "猎户巾",
     "slot": "helmet",
     "quality": 1,
     "stats": {
@@ -1538,7 +2390,8 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YOULIE"
+    "setId": "SET-YOULIE",
+    "armorKind": "cloth"
   },
   {
     "id": "m8-youlie-leggings",
@@ -1564,11 +2417,12 @@
     "decomposeReward": {
       "iron": 6
     },
-    "setId": "SET-YOULIE"
+    "setId": "SET-YOULIE",
+    "armorKind": "cloth"
   },
   {
     "id": "set-fentian-armor",
-    "name": "离火道袍",
+    "name": "离火铁甲",
     "slot": "armor",
     "quality": 5,
     "stats": {
@@ -1590,7 +2444,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-FENTIAN"
+    "setId": "SET-FENTIAN",
+    "armorKind": "iron"
   },
   {
     "id": "set-fentian-boots",
@@ -1616,7 +2471,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-FENTIAN"
+    "setId": "SET-FENTIAN",
+    "armorKind": "iron"
   },
   {
     "id": "set-fentian-helm",
@@ -1642,7 +2498,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-FENTIAN"
+    "setId": "SET-FENTIAN",
+    "armorKind": "iron"
   },
   {
     "id": "set-fentian-legs",
@@ -1668,7 +2525,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-FENTIAN"
+    "setId": "SET-FENTIAN",
+    "armorKind": "iron"
   },
   {
     "id": "set-shenji-armor",
@@ -1694,7 +2552,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-SHENJI"
+    "setId": "SET-SHENJI",
+    "armorKind": "cloth"
   },
   {
     "id": "set-shenji-boots",
@@ -1720,7 +2579,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-SHENJI"
+    "setId": "SET-SHENJI",
+    "armorKind": "cloth"
   },
   {
     "id": "set-shenji-helm",
@@ -1746,7 +2606,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-SHENJI"
+    "setId": "SET-SHENJI",
+    "armorKind": "cloth"
   },
   {
     "id": "set-shenji-legs",
@@ -1772,7 +2633,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-SHENJI"
+    "setId": "SET-SHENJI",
+    "armorKind": "cloth"
   },
   {
     "id": "set-zhenguo-armor",
@@ -1798,7 +2660,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-ZHENGUO"
+    "setId": "SET-ZHENGUO",
+    "armorKind": "iron"
   },
   {
     "id": "set-zhenguo-boots",
@@ -1824,7 +2687,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-ZHENGUO"
+    "setId": "SET-ZHENGUO",
+    "armorKind": "iron"
   },
   {
     "id": "set-zhenguo-helm",
@@ -1850,7 +2714,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-ZHENGUO"
+    "setId": "SET-ZHENGUO",
+    "armorKind": "iron"
   },
   {
     "id": "set-zhenguo-legs",
@@ -1876,7 +2741,8 @@
     "decomposeReward": {
       "iron": 27
     },
-    "setId": "SET-ZHENGUO"
+    "setId": "SET-ZHENGUO",
+    "armorKind": "iron"
   },
   {
     "id": "sig-H003-mount",
@@ -1940,7 +2806,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:白毦卫主"
     },
-    "description": "陈到 绑定彩色武器。白毦精兵枪"
+    "description": "陈到 绑定彩色武器。白毦精兵枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H009-mount",
@@ -2004,7 +2871,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:子午谷奇谋"
     },
-    "description": "魏延 绑定彩色武器。子午断岳刀"
+    "description": "魏延 绑定彩色武器。子午断岳刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H020-mount",
@@ -2068,7 +2936,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:落凤连环"
     },
-    "description": "庞统 绑定彩色武器。凤雏连环扇"
+    "description": "庞统 绑定彩色武器。凤雏连环扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H026-mount",
@@ -2132,7 +3001,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:继志北伐"
     },
-    "description": "姜维 绑定彩色武器。麒麟天命枪"
+    "description": "姜维 绑定彩色武器。麒麟天命枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H032-mount",
@@ -2196,7 +3066,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:汉中奇策"
     },
-    "description": "法正 绑定彩色武器。孝直奇谋扇"
+    "description": "法正 绑定彩色武器。孝直奇谋扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H033-mount",
@@ -2260,7 +3131,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:机关巧城"
     },
-    "description": "黄月英 绑定彩色武器。机巧玲珑杖"
+    "description": "黄月英 绑定彩色武器。机巧玲珑杖",
+    "weaponKind": "staff"
   },
   {
     "id": "sig-H037-mount",
@@ -2324,7 +3196,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:樊城固守"
     },
-    "description": "曹仁 绑定彩色武器。镇藩重剑"
+    "description": "曹仁 绑定彩色武器。镇藩重剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-H039-mount",
@@ -2388,7 +3261,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:宛城死战"
     },
-    "description": "典韦 绑定彩色武器。狂歌双铁戟"
+    "description": "典韦 绑定彩色武器。狂歌双铁戟",
+    "weaponKind": "halberd"
   },
   {
     "id": "sig-H040-mount",
@@ -2424,7 +3298,7 @@
   },
   {
     "id": "sig-H040-weapon",
-    "name": "虎痴碎岳锤",
+    "name": "虎痴断岳刀",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -2452,7 +3326,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:虎痴护主"
     },
-    "description": "许褚 绑定彩色武器。虎痴碎岳锤"
+    "description": "许褚 绑定彩色武器。虎痴断岳刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H045-mount",
@@ -2516,7 +3391,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:抬棺决死"
     },
-    "description": "庞德 绑定彩色武器。抬棺决死刀"
+    "description": "庞德 绑定彩色武器。抬棺决死刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H046-mount",
@@ -2580,7 +3456,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:巧变破敌"
     },
-    "description": "张郃 绑定彩色武器。巧变长枪"
+    "description": "张郃 绑定彩色武器。巧变长枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H049-mount",
@@ -2644,7 +3521,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:疾行奔袭"
     },
-    "description": "夏侯渊 绑定彩色武器。疾电神弓"
+    "description": "夏侯渊 绑定彩色武器。疾电神弓",
+    "weaponKind": "bow"
   },
   {
     "id": "sig-H058-mount",
@@ -2708,7 +3586,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:十胜十败"
     },
-    "description": "郭嘉 绑定彩色武器。鬼才天骄扇"
+    "description": "郭嘉 绑定彩色武器。鬼才天骄扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H060-mount",
@@ -2772,7 +3651,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:乱武奇谋"
     },
-    "description": "贾诩 绑定彩色武器。乱武鸦羽扇"
+    "description": "贾诩 绑定彩色武器。乱武鸦羽扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H067-mount",
@@ -2836,7 +3716,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:洛神惊鸿"
     },
-    "description": "甄姬 绑定彩色武器。洛水惊鸿扇"
+    "description": "甄姬 绑定彩色武器。洛水惊鸿扇",
+    "weaponKind": "fan"
   },
   {
     "id": "sig-H073-mount",
@@ -2900,7 +3781,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:苦肉焚舟"
     },
-    "description": "黄盖 绑定彩色武器。苦肉烈焰鞭"
+    "description": "黄盖 绑定彩色武器。苦肉烈焰鞭",
+    "weaponKind": "heavy"
   },
   {
     "id": "sig-H074-mount",
@@ -2964,7 +3846,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:濡须不屈"
     },
-    "description": "周泰 绑定彩色武器。不屈断浪刀"
+    "description": "周泰 绑定彩色武器。不屈断浪刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H079-mount",
@@ -3028,7 +3911,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:江东猛虎"
     },
-    "description": "孙坚 绑定彩色武器。古锭刀"
+    "description": "孙坚 绑定彩色武器。古锭刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H085-mount",
@@ -3092,7 +3976,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:神亭酣战"
     },
-    "description": "太史慈 绑定彩色武器。神亭震天弓"
+    "description": "太史慈 绑定彩色武器。神亭震天弓",
+    "weaponKind": "bow"
   },
   {
     "id": "sig-H091-mount",
@@ -3156,7 +4041,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:火烧赤壁"
     },
-    "description": "周瑜 绑定彩色武器。赤焰火羽扇"
+    "description": "周瑜 绑定彩色武器。赤焰火羽扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H092-mount",
@@ -3220,7 +4106,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:火烧连营"
     },
-    "description": "陆逊 绑定彩色武器。连营烈焰扇"
+    "description": "陆逊 绑定彩色武器。连营烈焰扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H093-mount",
@@ -3284,7 +4171,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:榻上对策"
     },
-    "description": "鲁肃 绑定彩色武器。指囷相赠扇"
+    "description": "鲁肃 绑定彩色武器。指囷相赠扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H094-mount",
@@ -3348,7 +4236,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:白衣渡江"
     },
-    "description": "吕蒙 绑定彩色武器。吴下阿蒙扇"
+    "description": "吕蒙 绑定彩色武器。吴下阿蒙扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H097-mount",
@@ -3412,7 +4301,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:平定江东"
     },
-    "description": "孙策 绑定彩色武器。霸王破阵枪"
+    "description": "孙策 绑定彩色武器。霸王破阵枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H098-mount",
@@ -3476,7 +4366,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:国士烈战"
     },
-    "description": "凌统 绑定彩色武器。国士双旋刀"
+    "description": "凌统 绑定彩色武器。国士双旋刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-h10001-mount",
@@ -3540,7 +4431,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:千里走单骑"
     },
-    "description": "关羽 绑定彩色武器。青龙偃月刀"
+    "description": "关羽 绑定彩色武器。青龙偃月刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-h10002-mount",
@@ -3604,7 +4496,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:据水断桥"
     },
-    "description": "张飞 绑定彩色武器。丈八蛇矛"
+    "description": "张飞 绑定彩色武器。丈八蛇矛",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-h10003-mount",
@@ -3668,7 +4561,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:长坂救主"
     },
-    "description": "赵云 绑定彩色武器。龙胆亮银枪"
+    "description": "赵云 绑定彩色武器。龙胆亮银枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-h10004-mount",
@@ -3732,7 +4626,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:出师北伐"
     },
-    "description": "诸葛亮 绑定彩色武器。卧龙羽扇"
+    "description": "诸葛亮 绑定彩色武器。卧龙羽扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-h10005-mount",
@@ -3796,7 +4691,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:魏武挥鞭"
     },
-    "description": "曹操 绑定彩色武器。倚天剑"
+    "description": "曹操 绑定彩色武器。倚天剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-h10006-mount",
@@ -3860,7 +4756,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:拔矢啖睛"
     },
-    "description": "夏侯惇 绑定彩色武器。独目苍狼刀"
+    "description": "夏侯惇 绑定彩色武器。独目苍狼刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-h10007-mount",
@@ -3924,7 +4821,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:鹰视狼顾"
     },
-    "description": "司马懿 绑定彩色武器。狼顾天命扇"
+    "description": "司马懿 绑定彩色武器。狼顾天命扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-h10011-mount",
@@ -3988,7 +4886,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:仁德入蜀"
     },
-    "description": "刘备 绑定彩色武器。雌雄双股剑"
+    "description": "刘备 绑定彩色武器。雌雄双股剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-h10014-mount",
@@ -4052,7 +4951,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:威震逍遥津"
     },
-    "description": "张辽 绑定彩色武器。逍遥津月牙戟"
+    "description": "张辽 绑定彩色武器。逍遥津月牙戟",
+    "weaponKind": "halberd"
   },
   {
     "id": "sig-h10022-mount",
@@ -4116,7 +5016,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:定军扬威"
     },
-    "description": "黄忠 绑定彩色武器。定军神弓"
+    "description": "黄忠 绑定彩色武器。定军神弓",
+    "weaponKind": "bow"
   },
   {
     "id": "sig-h10027-mount",
@@ -4180,7 +5081,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:百骑劫营"
     },
-    "description": "甘宁 绑定彩色武器。锦帆龙铃刀"
+    "description": "甘宁 绑定彩色武器。锦帆龙铃刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H106-mount",
@@ -4216,7 +5118,7 @@
   },
   {
     "id": "sig-H106-weapon",
-    "name": "练师霓裳杖",
+    "name": "练师霓裳扇",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -4244,7 +5146,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:安国宁家"
     },
-    "description": "步练师 绑定彩色武器。练师霓裳杖"
+    "description": "步练师 绑定彩色武器。练师霓裳扇",
+    "weaponKind": "fan"
   },
   {
     "id": "sig-H109-mount",
@@ -4308,7 +5211,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:陷阵之志"
     },
-    "description": "高顺 绑定彩色武器。陷阵营统御枪"
+    "description": "高顺 绑定彩色武器。陷阵营统御枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H110-mount",
@@ -4372,7 +5276,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:洛阳暴主"
     },
-    "description": "董卓 绑定彩色武器。西凉暴君刀"
+    "description": "董卓 绑定彩色武器。西凉暴君刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H115-mount",
@@ -4436,7 +5341,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:虎牢无双"
     },
-    "description": "吕布 绑定彩色武器。方天画戟"
+    "description": "吕布 绑定彩色武器。方天画戟",
+    "weaponKind": "halberd"
   },
   {
     "id": "sig-H117-mount",
@@ -4500,7 +5406,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:白马斩将"
     },
-    "description": "颜良 绑定彩色武器。白马震威刀"
+    "description": "颜良 绑定彩色武器。白马震威刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H118-mount",
@@ -4536,7 +5443,7 @@
   },
   {
     "id": "sig-H118-weapon",
-    "name": "延津崩山刀",
+    "name": "延津破军枪",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -4564,7 +5471,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:延津怒击"
     },
-    "description": "文丑 绑定彩色武器。延津崩山刀"
+    "description": "文丑 绑定彩色武器。延津破军枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H119-mount",
@@ -4628,7 +5536,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:潼关神威"
     },
-    "description": "马超 绑定彩色武器。神威天将军枪"
+    "description": "马超 绑定彩色武器。神威天将军枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H127-mount",
@@ -4692,7 +5601,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:黄巾天公"
     },
-    "description": "张角 绑定彩色武器。太平天公杖"
+    "description": "张角 绑定彩色武器。太平天公杖",
+    "weaponKind": "staff"
   },
   {
     "id": "sig-H133-mount",
@@ -4756,7 +5666,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:闭月离间"
     },
-    "description": "貂蝉 绑定彩色武器。闭月流云扇"
+    "description": "貂蝉 绑定彩色武器。闭月流云扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H134-mount",
@@ -4792,7 +5703,7 @@
   },
   {
     "id": "sig-H134-weapon",
-    "name": "北地枪王枪",
+    "name": "北地寒锋枪",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -4820,7 +5731,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:北地枪王"
     },
-    "description": "张绣 绑定彩色武器。北地枪王枪"
+    "description": "张绣 绑定彩色武器。北地寒锋枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H136-mount",
@@ -4884,7 +5796,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:南蛮飞焰"
     },
-    "description": "祝融 绑定彩色武器。飞焰烈刃"
+    "description": "祝融 绑定彩色武器。飞焰烈刃",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H139-mount",
@@ -4948,7 +5861,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:青囊济世"
     },
-    "description": "华佗 绑定彩色武器。青囊银针"
+    "description": "华佗 绑定彩色武器。青囊银针",
+    "weaponKind": "needle"
   },
   {
     "id": "sig-H144-mount",
@@ -5012,7 +5926,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:太平清领"
     },
-    "description": "于吉 绑定彩色武器。太平清领杖"
+    "description": "于吉 绑定彩色武器。太平清领杖",
+    "weaponKind": "staff"
   },
   {
     "id": "sig-H145-mount",
@@ -5076,7 +5991,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:景王镇军"
     },
-    "description": "司马师 绑定彩色武器。景帝镇岳剑"
+    "description": "司马师 绑定彩色武器。景帝镇岳剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-H146-mount",
@@ -5140,7 +6056,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:以德服人"
     },
-    "description": "羊祜 绑定彩色武器。荆州仁镇剑"
+    "description": "羊祜 绑定彩色武器。荆州仁镇剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-H147-mount",
@@ -5204,7 +6121,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:三陈平吴"
     },
-    "description": "杜预 绑定彩色武器。左传春秋剑"
+    "description": "杜预 绑定彩色武器。左传春秋剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-H151-mount",
@@ -5268,7 +6186,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:单骑退雄兵"
     },
-    "description": "文鸯 绑定彩色武器。惊雷破军枪"
+    "description": "文鸯 绑定彩色武器。惊雷破军枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H152-mount",
@@ -5332,7 +6251,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:偷渡阴平"
     },
-    "description": "邓艾 绑定彩色武器。阴平凿险枪"
+    "description": "邓艾 绑定彩色武器。阴平凿险枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H153-mount",
@@ -5396,7 +6316,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:玄伯镇军"
     },
-    "description": "陈泰 绑定彩色武器。玄伯镇军刀"
+    "description": "陈泰 绑定彩色武器。玄伯镇军刀",
+    "weaponKind": "blade"
   },
   {
     "id": "sig-H154-mount",
@@ -5460,7 +6381,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:方策精坚"
     },
-    "description": "郭淮 绑定彩色武器。方策精坚枪"
+    "description": "郭淮 绑定彩色武器。方策精坚枪",
+    "weaponKind": "spear"
   },
   {
     "id": "sig-H164-mount",
@@ -5496,7 +6418,7 @@
   },
   {
     "id": "sig-H164-weapon",
-    "name": "晋公昭命杖",
+    "name": "晋公昭命剑",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -5524,7 +6446,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:路人皆知"
     },
-    "description": "司马昭 绑定彩色武器。晋公昭命杖"
+    "description": "司马昭 绑定彩色武器。晋公昭命剑",
+    "weaponKind": "sword"
   },
   {
     "id": "sig-H165-mount",
@@ -5588,7 +6511,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:自立西南"
     },
-    "description": "钟会 绑定彩色武器。士季野心扇"
+    "description": "钟会 绑定彩色武器。士季野心扇",
+    "weaponKind": "feather"
   },
   {
     "id": "sig-H175-mount",
@@ -5624,7 +6548,7 @@
   },
   {
     "id": "sig-H175-weapon",
-    "name": "宣穆懿德杖",
+    "name": "宣穆藏锋扇",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -5652,7 +6576,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:宣穆镇内"
     },
-    "description": "张春华 绑定彩色武器。宣穆懿德杖"
+    "description": "张春华 绑定彩色武器。宣穆藏锋扇",
+    "weaponKind": "fan"
   },
   {
     "id": "sig-H176-mount",
@@ -5688,7 +6613,7 @@
   },
   {
     "id": "sig-H176-weapon",
-    "name": "文明皇太后杖",
+    "name": "文明辅政扇",
     "slot": "weapon",
     "quality": 6,
     "stats": {
@@ -5716,7 +6641,8 @@
       "workshopLevel": 5,
       "signatureUnlockId": "story:文明辅政"
     },
-    "description": "王元姬 绑定彩色武器。文明皇太后杖"
+    "description": "王元姬 绑定彩色武器。文明辅政扇",
+    "weaponKind": "fan"
   },
   {
     "id": "uq-24strategems",

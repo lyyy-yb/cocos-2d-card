@@ -36,9 +36,9 @@ function richState() {
     const raw = w.raw();
     raw.resources.silver = 999999;
     raw.resources.iron = 999999;
-    raw.knownBlueprintIds = ['eq-01-wp', 'eq-01-ar', 'eq-01-he', 'eq-01-lg', 'eq-01-bt', 'eq-01-mt'];
+    raw.knownBlueprintIds = ['eq-01-shield', 'eq-01-ar', 'eq-01-he', 'eq-01-lg', 'eq-01-bt', 'eq-01-mt'];
     raw.items = {
-        'item:1': { uid: 'item:1', blueprintId: 'eq-01-wp', enhanceLevel: 0, affixes: [{ stat: 'atk', value: 12 }, { stat: 'spd', value: 5 }] },
+        'item:1': { uid: 'item:1', blueprintId: 'eq-01-shield', enhanceLevel: 0, affixes: [{ stat: 'atk', value: 12 }, { stat: 'spd', value: 5 }] },
         'item:2': { uid: 'item:2', blueprintId: 'eq-01-ar', enhanceLevel: 0, affixes: [{ stat: 'hp', value: 24 }, { stat: 'def', value: 6 }] },
         'item:3': { uid: 'item:3', blueprintId: 'eq-01-he', enhanceLevel: 0, affixes: [{ stat: 'hp', value: 12 }, { stat: 'def', value: 4 }] },
         'item:4': { uid: 'item:4', blueprintId: 'eq-01-lg', enhanceLevel: 0, affixes: [{ stat: 'hp', value: 14 }, { stat: 'def', value: 4 }] },
@@ -112,7 +112,11 @@ describe('M2 · 装备、词条与套装', () => {
         expect(w.reopen().state.enhancementRefund).toEqual({silver:85,iron:15});
         expect(w.session.claimEnhancementRefund().ok).toBe(false);
         expect(w.session.forge('eq-01-ar').ok).toBe(true);
-        expect(w.session.claimEnhancementRefund()).toMatchObject({ok:true,value:{silver:85,iron:15}});
+        // 新皮甲只腾出 50 银和 9 铁。剩余补偿继续保留到第二次腾仓。
+        expect(w.session.claimEnhancementRefund()).toMatchObject({ok:true,value:{silver:50,iron:9}});
+        expect(w.reopen().state.enhancementRefund).toEqual({silver:35,iron:6});
+        expect(w.session.forge('eq-01-ar').ok).toBe(true);
+        expect(w.session.claimEnhancementRefund()).toMatchObject({ok:true,value:{silver:35,iron:6}});
         expect(w.reopen().state.enhancementRefund).toBeUndefined();
         expect(w.session.setItemLocked('item:2',true).ok).toBe(true);
         expect(w.session.decomposeEquipment('item:2').ok).toBe(false);
@@ -172,7 +176,7 @@ describe('M2 · 装备、词条与套装', () => {
         const w = richState();
         const raw = w.raw();
         raw.items['item:7'] = {
-            uid: 'item:7', blueprintId: 'eq-01-wp', enhanceLevel: 0,
+            uid: 'item:7', blueprintId: 'eq-01-shield', enhanceLevel: 0,
             affixes: [], equipmentId: 'curio-pangu', locked: false,
         };
         raw.ownedUniqueEquipment = ['curio-pangu'];

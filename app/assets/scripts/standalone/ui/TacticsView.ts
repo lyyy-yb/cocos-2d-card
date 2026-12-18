@@ -61,7 +61,7 @@ export class TacticsView extends SgPage {
 
         let y = headerY - 120;
         const skills = [
-            { id: row.basicSkillId as string | null, name: this.skillName(row.basicSkillId, '普攻'), basic: true, heal: false },
+            { id: row.basicSkillId as string | null, name: row.basicName ? '普攻：' + row.basicName : this.skillName(row.basicSkillId, '普攻'), basic: true, heal: false },
             { id: row.manualSkillId as string | null, name: this.skillName(row.manualSkillId, '手动技'), basic: false, heal: this.isHeal(row.manualSkillId) },
             ...professionSkillIds(config, hero).map((id) => ({
                 id: id as string | null, name: this.skillName(id, '职业技能'), basic: false, heal: this.isHeal(id),
@@ -93,7 +93,7 @@ export class TacticsView extends SgPage {
 
             if (skill.basic) {
                 const targets: Array<[string, string]> = [
-                    ['lowestHp', '打血最低'], ['currentTarget', '集火打断'], ['backEnemy', '打后排'],
+                    ['lowestHp', '打血最低'], ['currentTarget', '集火目标'], ['backEnemy', '打后排'],
                 ];
                 targets.forEach(([value, text], i) => {
                     const active = rule.target === value;
@@ -102,7 +102,7 @@ export class TacticsView extends SgPage {
                     }, active ? Palette.accent : Palette.panelLight, FontSize.S);
                     this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
                 });
-                labelLeft(card, '打断 Boss 蓄力请选「集火打断」；打后排适合切输出。', 616, FontSize.S, Palette.dim, -308, -78);
+                labelLeft(card, '默认自动应对蓄力。集火跟随当前目标，打后排可压制弓手。', 616, FontSize.S, Palette.dim, -308, -78);
             } else if (skill.heal) {
                 const thresholds: Array<[number, string]> = [[0, '不按阈值'], [500, '半血'], [800, '八成'], [1000, '随时']];
                 thresholds.forEach(([value, text], i) => {

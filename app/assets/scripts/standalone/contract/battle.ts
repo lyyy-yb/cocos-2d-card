@@ -65,7 +65,14 @@ export interface BattleStats {
 }
 
 /** 战斗单位。 */
+export type Troop = 'foot' | 'horse' | 'bow' | 'plan';
+export type ArrayStyle = 'plain' | 'scale' | 'arrow' | 'wing';
+export type Cooperation = 'coverFire' | 'counsel' | 'pincer' | 'relief';
+
 export interface BattleUnitSpec {
+    troop?: Troop;
+    autoBreak?: boolean;
+    arrayStyle?: ArrayStyle;
     roleAction?: 'cover' | 'pursue' | 'suppress' | 'aid' | 'guard' | 'finish' | 'recover';
     ranged?: boolean;
     whiteSets?: { mercy?: boolean; cleanse?: boolean; shield?: boolean; follow?: boolean };
@@ -75,7 +82,7 @@ export interface BattleUnitSpec {
     /** 一场战斗内唯一 */
     uid: string;
     side: Side;
-    /** 0、1 为前排，2、3 为后排 */
+    /** 六人编队 0–2 为前排，3–5 为后排 */
     slot: number;
     /** 显示名，只用于播放与日志，不参与结算 */
     name: string;
@@ -719,6 +726,9 @@ export interface BattleSkillEventData {
 }
 
 export interface BattleDamageEventData {
+    /** 仅记录命中时参与此次修正的实际效果。 */
+    counter?: true;
+    cooperation?: Cooperation;
     /** 施法者 uid。来源已无法归属时为 null */
     source: string | null;
     target: string;

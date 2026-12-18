@@ -607,6 +607,17 @@ function actUnit(rt: BattleRuntime, unit: UnitRuntime): void {
     // P4-1：战中逐人切到手动后，主动技不再自动释放；普攻与读条照常，不取消已开始动作。
     const manualOnly = unit.side === 'ally' && unit.autoOverride === false;
     if (!manualOnly) {
+        // 默认自动破招只在本人的行动回合消耗一次机会。明确的技能规则仍由战术选择器处理。
+        const charging = unit.spec.autoBreak && unit.side === 'ally' && !isHealOnly(unit)
+            ? rt.enemies.find(t => canAct(t) && t.charge) : undefined;
+        const breaker = charging && unit.spec.skills.find(s => s.manual && hasInterruptEffect(s)
+            && !ruleOf(unit, s.id)?.mode && ruleOf(unit, s.id)?.healThresholdPermille === undefined
+            && (s.phase === undefined || s.phase === unit.phase)
+            && rt.tick >= (unit.cooldowns[s.id] ?? 0) && unit.energy >= (s.energyCost ?? 0));
+        if (charging && breaker) {
+            castAutoSkill(rt, unit, breaker, [charging]);
+            return;
+        }
         const chosen = (unit.tactics ? chooseByTactics(rt, unit) : chooseLegacy(rt, unit)) ?? roleSkill(rt, unit);
         if (chosen) {
             castAutoSkill(rt, unit, chosen);

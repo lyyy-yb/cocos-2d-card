@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { expectOk, newWorld, reopen } from './sg-testkit';
 
 const MAIN = 'sgcity.save.main';
-const SKIN = 'eq-01-ar';      // 皮甲：普通装备，来源 map-01，可打造
+const SKIN = 'eq-01-ar';      // 铁甲：普通装备，来源 map-01，可打造
 const QIWU = 'uq-24strategems'; // 兵法二十四篇：唯一奇物，来源 map-06
 
 type Envelope = Record<string, any>;
@@ -39,10 +39,10 @@ describe('P1 城门目标追踪', () => {
 
     it('设置目标后可读到名称、来源与“还差什么”，且不落盘到读模型', () => {
         const world = newWorld();
-        const tracked = expectOk(world.session.trackGoal(SKIN), '追踪皮甲');
+        const tracked = expectOk(world.session.trackGoal(SKIN), '追踪铁甲');
         expect(tracked.blueprintId).toBe(SKIN);
         const view = expectOkView(world.session.getTrackedGoalView());
-        expect(view.name).toBe('皮甲');
+        expect(view.name).toBe('铁甲');
         expect(view.done).toBe(false);
         expect(view.whereText).toContain('涿郡');         // map-01 的地图名
         expect(view.missingText).toMatch(/蓝图未解锁|可打造/);
@@ -50,7 +50,7 @@ describe('P1 城门目标追踪', () => {
 
     it('再次追踪覆盖旧目标（可替换，只存一条）', () => {
         const world = newWorld();
-        expectOk(world.session.trackGoal(SKIN), '先追踪皮甲');
+        expectOk(world.session.trackGoal(SKIN), '先追踪铁甲');
         expectOk(world.session.trackGoal(QIWU), '再追踪奇物');
         expect(world.session.state.trackedGoal?.blueprintId).toBe(QIWU);
         expect(world.session.getTrackedGoalView()?.name).toContain('兵法');
@@ -58,7 +58,7 @@ describe('P1 城门目标追踪', () => {
 
     it('取消追踪后城门不再显示', () => {
         const world = newWorld();
-        expectOk(world.session.trackGoal(SKIN), '追踪皮甲');
+        expectOk(world.session.trackGoal(SKIN), '追踪铁甲');
         expectOk(world.session.clearTrackedGoal(), '取消追踪');
         expect(world.session.state.trackedGoal).toBeNull();
         expect(world.session.getTrackedGoalView()).toBeNull();
@@ -68,7 +68,7 @@ describe('P1 城门目标追踪', () => {
 
     it('未知蓝图被拒绝，不改原目标', () => {
         const world = newWorld();
-        expectOk(world.session.trackGoal(SKIN), '先追踪皮甲');
+        expectOk(world.session.trackGoal(SKIN), '先追踪铁甲');
         const bad = world.session.trackGoal('not-exist');
         expect(bad.ok).toBe(false);
         expect(world.session.state.trackedGoal?.blueprintId).toBe(SKIN);
@@ -76,8 +76,8 @@ describe('P1 城门目标追踪', () => {
 
     it('普通装备：已拥有实例即判定完成', () => {
         const world = newWorld();
-        expectOk(world.session.trackGoal(SKIN), '追踪皮甲');
-        // 直接往存档塞一件皮甲实例（用真实 forge 也要材料，这里只验“有实例→完成”的判定）
+        expectOk(world.session.trackGoal(SKIN), '追踪铁甲');
+        // 直接往存档塞一件铁甲实例（用真实 forge 也要材料，这里只验“有实例→完成”的判定）
         const envelope = read(world);
         envelope.state.items['eq:test-skin'] = { uid: 'eq:test-skin', blueprintId: SKIN, enhanceLevel: 0, affixes: [] };
         envelope.state.nextItemSeq = 99;
@@ -118,13 +118,13 @@ describe('P1 城门目标追踪', () => {
 
     it('目标快照的名字/来源只作展示兜底，配置改名后仍可读', () => {
         const world = newWorld();
-        expectOk(world.session.trackGoal(SKIN), '追踪皮甲');
+        expectOk(world.session.trackGoal(SKIN), '追踪铁甲');
         const envelope = read(world);
         envelope.state.trackedGoal.name = '旧名字快照';
         envelope.state.trackedGoal.sourceLabel = '旧来源快照';
         // 蓝图 id 仍有效 → 读模型优先用配置名，但坏配置时快照兜底
         write(world, envelope);
-        expect(world.session.getTrackedGoalView()?.name).toBe('皮甲');
+        expect(world.session.getTrackedGoalView()?.name).toBe('铁甲');
         envelope.state.trackedGoal.blueprintId = 'not-exist';
         write(world, envelope);
         const view = expectOkView(world.session.getTrackedGoalView());

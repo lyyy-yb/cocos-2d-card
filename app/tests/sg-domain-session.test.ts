@@ -190,10 +190,10 @@ describe('sg1c-3 生产、进阶与装备', () => {
 
     it('装备实例不能被两名英雄同时占用', () => {
         const state = freshState();
-        state.knownBlueprintIds.push('eq-01-wp');
+        state.knownBlueprintIds.push('eq-01-shield');
         state.maps['map-01'].firstCleared = true;
         const { session } = fixture(state);
-        const forged = session.forge('eq-01-wp');
+        const forged = session.forge('eq-01-shield');
         expect(forged.ok).toBe(true);
         if (!forged.ok) return;
         const first = session.state.formation[0]!;

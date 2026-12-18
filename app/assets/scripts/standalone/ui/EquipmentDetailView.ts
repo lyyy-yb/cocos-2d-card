@@ -1,3 +1,5 @@
+import { equipProblem, gearHint, weaponDisplay } from '../domain/weaponRules';
+import { equipConflict } from '../domain/battle-adapter';
 import { SgPage, PAGE_TOP } from './page';
 import { label, labelLeft, outline, Radius, roundRect } from '../../ui/Ui';
 import { Ink, inkButton, inkCenterText, inkPanel, inkStatStrip } from './inkstyle';
@@ -37,23 +39,31 @@ export class EquipmentDetailView extends SgPage {
         const head = card(276);
         const color = equipmentQualityColor(view.quality);
         const icon = roundRect(head, 110, 110, Radius.avatar, Ink.deep, -264, 58, 'equip-showcase');
-        this.skinNode(icon, equipmentIconName(view.slot, view.name));
-        labelLeft(head, view.name, 370, 32, color, -184, 94);
-        label(head, equipmentQualityName(view.quality) + (view.locked ? ' · 锁' : ''), 22, Ink.gold, 260, 94);
-        labelLeft(head, slotName(view.slot) + '   ·   ' + (view.wearer ?? '未穿戴') + '   ·   ' + view.source, 502, 22, Ink.paper, -184, 55);
         const state = session.state;
         const row = config.equipment.find(entry => entry.id === state.items[this.itemUid]?.blueprintId);
+        const owner = view.wearerUid && config.heroes.find(h => h.id === state.heroes[view.wearerUid!]?.heroId);
+        const name = owner && row ? weaponDisplay(owner, row, view.enhanceLevel) : view.name;
+        this.skinNode(icon, equipmentIconName(view.slot, name));
+        labelLeft(head, name, 370, 32, color, -184, 94);
+        label(head, equipmentQualityName(view.quality) + (view.locked ? ' · 锁' : ''), 22, Ink.gold, 260, 94);
+        labelLeft(head, slotName(view.slot) + '   ·   ' + (view.wearer ?? '未穿戴') + '   ·   ' + view.source, 502, 22, Ink.paper, -184, 55);
         const enhancement = view.quality === 0 ? '奇物不参与部位强化'
             : `部位强化 +${view.enhanceLevel} / ${view.maxEnhanceLevel}    基础属性 +${view.enhanceBonusPercent}%`;
         labelLeft(head, enhancement, 502, 21, Ink.dim, -184, 19);
         inkStatStrip(head, names, stats.map(k => String(view.baseStats[k])), -51, 640);
-        labelLeft(head, view.quality === 0 ? '唯一奇物' : '以上为基础值，部位强化保留在武将身上。', 636, 20, Ink.dim, -318, -112);
+        labelLeft(head, row?.armorKind ? (gearHint(row, state.items[this.itemUid]) === '铁甲'
+            ? '铁甲 · 刀将、枪将、戟将、护卫、力士、统帅' : '布衣 · 弓箭手、谋士、方士、术师、医师')
+            : row?.weaponKind ? (name === view.name ? '适用范围' : '原型 · ' + view.name) + ' · ' + gearHint(row, state.items[this.itemUid]) : view.quality === 0 ? '唯一奇物' : '以上为基础值，部位强化保留在武将身上。', 636, 20, Ink.dim, -318, -112);
         if (view.quality === 0) {
             const lines = cardLines(effectDurationText(view.fixedEffect));
             const effect = card(32 * lines.length + 36);
             lines.forEach((line, i) => labelLeft(effect, line, 636, 22, Ink.gold, -318, 16 * (lines.length - 1) - i * 32));
         }
 
+        if (view.slot === 'weapon' && view.wearerUid) {
+            const jade = config.maps.find(m => m.id === state.heroes[view.wearerUid!].weaponJadeMapId)?.weaponJade;
+            if (jade) labelLeft(card(68), '部位兵玉 · ' + jade.name + '    ' + statName(jade.stat) + ' +' + jade.value + '    换装保留', 630, 22, Ink.jade, -316, 0);
+        }
         if (view.setId) {
             const effects = view.setEffects.map((effect, i) => ({
                 active: view.setPieces >= (i + 1) * 2,
@@ -91,7 +101,7 @@ export class EquipmentDetailView extends SgPage {
         const wearer = heroUid && state.heroes[heroUid];
         const wearerName = view.wearer;
         const candidates = Object.values(state.heroes)
-            .filter(hero => hero.uid !== heroUid && (!row?.ownerHeroId || row.ownerHeroId === hero.heroId));
+            .filter(hero => hero.uid !== heroUid && row && !equipProblem(config, hero.heroId, row, state.items[this.itemUid]));
         const chosen = candidates.find(hero => hero.uid === this.previewHeroUid)
             ?? candidates.find(hero => state.formation.includes(hero.uid)) ?? candidates[0];
         const preview = chosen && row && session.previewEquipDelta(this.itemUid, chosen.uid);
@@ -104,6 +114,10 @@ export class EquipmentDetailView extends SgPage {
             if (preview.displaced?.lostSkillName) note(preview.displaced.name + '失去技能 · ' + preview.displaced.lostSkillName, Ink.loss);
             for (const person of people) {
                 for (const line of person.setChanges ?? []) note(person.name + ' · ' + line, Ink.gold);
+            }
+            if (wearer && heroUid) {
+                const affected = state.squads.filter(s => s.slots.includes(heroUid)).map(s => s.name);
+                if (affected.length) note((preview.displaced?.name ?? '原佩戴者') + '卸下 · ' + affected.join('、'), Ink.loss);
             }
             if (preview.target.squadUsage.length) note(preview.target.name + '编队 · ' + preview.target.squadUsage.join('、'));
             const h = 198 + people.length * 40 + notes.length * 32;
@@ -128,6 +142,8 @@ export class EquipmentDetailView extends SgPage {
                 this.render();
             });
             inkButton(box, wearer ? '确认换人' : '确认穿戴', 306, 58, multi ? 166 : 0, -top + 48, () => {
+                const problem = equipConflict(state, session.state, chosen.uid, this.itemUid);
+                if (problem) { uiManager.toast(problem); this.render(); return; }
                 const result = wearer ? session.reassignItem(this.itemUid, chosen.uid) : session.equipItem(chosen.uid, this.itemUid);
                 uiManager.toast(result.ok ? '已给' + preview.target.name + '穿戴' : result.message);
                 this.previewHeroUid = '';

@@ -7,7 +7,8 @@ const { execFileSync } = require('child_process');
 
 const BASE = (process.env.H3_BASE_URL || 'http://127.0.0.1:8633').replace(/\/+$/, '');
 const STAGE = 'E:/youxiworkspace/_tmp/round4-ground-4mp';
-const DST = 'e:/youxiworkspace/game-sg/app/assets/bundles/ui/atlas/bg-grid-ground.jpg';
+// 旧平铺素材仅留在草稿区，避免重跑后与八张山水底图一同打包。
+const DST = path.join(STAGE, 'bg-grid-ground.jpg');
 
 const PROMPT = 'Strictly 90-degree flat orthographic top-down seamless game map ground texture of Late Han northern wilderness earth: dark weathered packed dirt, subtle mossy olive-brown winter grass tufts, scattered flat slate pebbles, faint wagon rut marks. Fine Chinese ink-and-color muted dark palette (#1c221d to #2c2a21), even flat ambient lighting with no directional shadows, no trees, no buildings, no characters, no torch, no grid lines, no text, seamless tileable surface.';
 

@@ -60,7 +60,8 @@ const WEAPON_JOBS = [
 ];
 
 const FIELD_JOB = {
-    dest: path.join(UI_ATLAS, 'bg-field-march.jpg'),
+    // 地图选择页已复用章节山水图，旧行军底图只存草稿区。
+    dest: path.join(STAGE, 'bg-field-march.jpg'),
     seed: 43001,
     width: 1536,
     height: 2720,

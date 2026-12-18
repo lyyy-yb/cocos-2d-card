@@ -87,8 +87,8 @@ export async function loadTermTable(config?: DomainConfig): Promise<TermTable | 
  */
 export async function loadSgcityConfigFromBundle(): Promise<DomainConfig> {
     const entries = await Promise.all(TABLE_NAMES.map(async (name) => {
-        // 塔层全量数据 4.8MB，放 config 分包；其余表留在 resources 供启动读取。
-        const value = name === 'towerFloor'
+        // 复用塔层所在的本地分包，避免微信启动包重复承载大表。
+        const value = name === 'towerFloor' || name === 'equipment' || name === 'skill' || name === 'hero'
             ? await loadTableFromConfigBundle(name)
             : await loadTable(name);
         return [name, value] as const;

@@ -1,3 +1,5 @@
+import { professionTrial } from '../assets/scripts/standalone/domain/lineupTrial';
+import { equipProblem } from '../assets/scripts/standalone/domain/weaponRules';
 /** S1：固定起点，分别预留下一次建筑费用或优先配装。SG_Q6_STEPS=6000 启用。 */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -5,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameState, Result } from '../assets/scripts/standalone/domain';
 import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
 import { battleReview } from '../assets/scripts/standalone/domain/battle';
-import { southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
+import { buildNodeBattle, southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
 import { climbTower } from './sg-tower-route';
 import { interleavedRoute } from './sg-interleaved';
 import { formationHealth } from '../assets/scripts/standalone/domain/session';
@@ -13,8 +15,10 @@ import { formationHealth } from '../assets/scripts/standalone/domain/session';
 const ROOT = resolve(__dirname, '..', '..');
 // 默认运行写临时报告。只有显式传入批次才归档，永不覆盖 A 批。
 const batch = process.env.SG_Q6_BATCH;
+const auto = process.env.SG_Q6_AUTO === '1';
+const battleMode = auto ? 'auto' : 'manual';
 if (batch && !/^[a-z0-9-]+$/.test(batch)) throw new Error('无效批次');
-const EVIDENCE_DIR = batch ? join(ROOT, 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
+const EVIDENCE_DIR = batch ? join(ROOT, auto ? 'docs/evidence/2026-12-18-兵种克制阵法与武将协同' : 'docs/evidence/2026-12-17-S7-转职与套装', batch) : join(ROOT, '_tmp', 'q6');
 const branchPolicy = process.env.SG_Q6_BRANCH;
 const camps = process.env.SG_Q6_CAMPS === '1';
 if (branchPolicy && !['first','second','mixed'].includes(branchPolicy)) throw new Error('无效转职策略');
@@ -50,19 +54,27 @@ interface LongReport {
 }
 
 
-function runLong(reserve: boolean) {
+type Investment = 'search' | 'enhance' | 'profession';
+function runLong(reserve: boolean, policy?: Investment) {
     const world = newWorld();
     const mix = process.env.SG_Q6_MIX;
-    const route = mix === undefined ? undefined : interleavedRoute(world, Number(mix));
+    const route = mix === undefined ? undefined : interleavedRoute(world, Number(mix), auto);
     const jobs: Array<{step:number;uid:string;branch:string}> = [];
     const session = world.session;
+    const development: Record<string, unknown> = {};
+    const jades: Array<{step:number;mapId:string;uid:string;name:string}> = [];
+    const chapter = () => config.maps.find(m => !session.state.maps[m.id].firstCleared)?.id ?? 'end';
+    const wornCount = () => session.state.formation.reduce((n, id) =>
+        n + (id ? Object.keys(session.state.heroes[id].equipment).length : 0), 0);
     const stock = (state: Readonly<GameState>): Record<string, number> => ({...state.resources, essence: state.essence});
     const initial = stock(session.state);
     let last = initial;
     const gained: Record<string, number> = {};
     const spent: Record<string, number> = {};
     // 按每次落档的库存净变动记账，避免一步多条命令冲抵。
+    let pending: Readonly<GameState> | undefined;
     session.subscribe(state => {
+        if (policy && state.expedition?.pendingSettlementKey) pending = state;
         const now = stock(state);
         for (const key of Object.keys(initial)) {
             const delta = now[key] - last[key];
@@ -118,6 +130,26 @@ function runLong(reserve: boolean) {
 
         world.advanceClock(20000);
         session.collectProduction();
+        if (policy && process.env.SG_Q6_JADES === '1' && !session.state.expedition?.pendingSettlementKey
+            && !session.state.tower.pendingSettlementKey) {
+            if (!development.trial && session.state.lastEncounter) {
+                const uid = session.state.formation.find(id => id && !session.state.heroes[id].injured);
+                if (uid) {
+                    const pair = professionTrial(session.state, config, uid, 0);
+                    if (pair) development.trial = {step:report.steps, map:session.state.lastEncounter.mapId,
+                        uid, level:session.state.heroes[uid].level, enemy:pair.enemy, paths:pair.results};
+                }
+            }
+            for (const m of config.maps) {
+                if (!m.weaponJade || !session.state.maps[m.id]?.firstCleared || jades.some(j=>j.mapId===m.id)) continue;
+                const uid = session.state.formation.find(id => id && session.state.heroes[id].equipment.weapon
+                    && !session.state.heroes[id].weaponJadeMapId && !session.state.heroes[id].injured);
+                if (!uid) continue;
+                expectOk(session.setWeaponJade(uid, m.id), '镶玉');
+                jades.push({step:report.steps, mapId:m.id, uid, name:m.weaponJade.name});
+                development.jades = jades;
+            }
+        }
         const late = session.state.maps['map-06'].firstCleared;
         if (late && workers) {
             const max = session.getManorView().maxWorkers;
@@ -132,6 +164,25 @@ function runLong(reserve: boolean) {
         const saving = !!branchPolicy && session.state.formation.some(uid => uid
             && session.state.heroes[uid].level >= 26 && !session.state.heroes[uid].branchId);
         if (reserve && !saving) upgrade();
+        // D3 只通过正式命令投入。固定目标孙乾，三组均不直接招他，避免用首组免费候选代替寻访成本。
+        if (policy && !development.hired && (policy === 'search'
+            || (policy === 'enhance' && development.enhanced) || (policy === 'profession' && jobs.length))) {
+            if (session.state.buildings.tavern < 2) session.upgradeBuilding('tavern');
+            const price = session.searchPrice('H035');
+            const hired = session.searchHero('H035');
+            if (hired.ok) {
+                expectOk(session.setTrainee(hired.value.uid), '安排孙乾见习');
+                development.hired = {step:report.steps, map:chapter(), worn:wornCount(), price};
+            }
+        }
+        if (policy === 'enhance' && !development.enhanced) {
+            for (const item of Object.values(session.state.items)) {
+                if (session.enhanceEquipment(item.uid).ok) {
+                    development.enhanced = {step:report.steps, map:chapter(), worn:wornCount()};
+                    break;
+                }
+            }
+        }
         const blocked = config.maps.find(m => !session.state.maps[m.id].unlocked && m.unlock.buildingId
             && (!m.unlock.bossMapId || session.state.maps[m.unlock.bossMapId].firstCleared)
             && session.state.buildings[m.unlock.buildingId] < (m.unlock.buildingLevel ?? 1));
@@ -147,6 +198,7 @@ function runLong(reserve: boolean) {
         };
         let recruited = false;
         for (const candidate of session.state.tavern.candidates) {
+            if (policy && (candidate.heroId === 'H035' || Object.keys(session.state.heroes).length >= 6)) continue;
             if (Object.keys(session.state.heroes).length >= config.balance.maxFormation * 2) break;
             if (session.state.heroes['hero:' + candidate.heroId] || !leavesBudget({silver: candidate.silverCost})) continue;
             if (session.recruitCandidate(candidate.candidateId).ok) {
@@ -178,7 +230,7 @@ function runLong(reserve: boolean) {
             const st = session.state;
             const wearer = st.formation.map(uid => uid ? st.heroes[uid] : undefined)
                 .find(h => {
-                    if (!h || (row.ownerHeroId && row.ownerHeroId !== h.heroId)) return false;
+                    if (!h || equipProblem(config,h.heroId,row)) return false;
                     const prev = h.equipment[row.slot];
                     if (!prev) return true;
                     if (!refitting) return false;
@@ -208,7 +260,7 @@ function runLong(reserve: boolean) {
             if (cost.ok && leavesBudget(cost.value.cost) && session.promoteHero(uid).ok) report.promoted++;
         }
         for (const item of Object.values(state.items)) {
-            if (saving || (late && saveIron)) break;
+            if (saving || (late && saveIron) || (policy && !development.hired)) break;
             const cost = session.costOf('enhance', item.uid);
             if (cost.ok && leavesBudget(cost.value.cost)) session.enhanceEquipment(item.uid);
         }
@@ -241,7 +293,7 @@ function runLong(reserve: boolean) {
 
         for (const uid of state.formation) {
             const hero = uid ? state.heroes[uid] : undefined;
-            if (!hero || hero.tactics) continue;
+            if (auto || !hero || hero.tactics) continue;
             const row = config.heroes.find((h) => h.id === hero.heroId);
             if (!row) continue;
             attempt(session.setTactics(hero.uid, { [row.basicSkillId]: { target: 'backEnemy' } }));
@@ -268,6 +320,7 @@ function runLong(reserve: boolean) {
                 continue;
             }
             route?.enterMap(target.id);
+            if (auto && !formationHealth(session).wounded) expectOk(session.autoDeploy(session.state.activeSquadId), '一键布阵');
             expectOk(session.startExpedition(target.id), '进入 ' + target.id);
         }
         const exp = session.state.expedition!;
@@ -282,7 +335,25 @@ function runLong(reserve: boolean) {
         }
         recent.push(key);
         if (recent.length > 12) recent.shift();
-        const move = stepGrid(session, 'manual', true, springs, camps);
+        // 只读分叉，替补用实有等级与自带装备，保留同一敌情。判断标准为同胜且不多倒地。
+        const move = stepGrid(session, battleMode, true, springs, camps);
+        if (policy && move.kind === 'battle' && pending?.traineeUid && !development.ready
+            && pending.expedition?.pendingSettlementKey === move.settlementKey) {
+            const st = pending;
+            const uid = pending.traineeUid;
+            const init = move.battleInit;
+            if (init?.allies.some(a => a.uid === 'hero:H140') && !st.formation.includes(uid)) {
+                const sub = buildNodeBattle({...st, formation:st.formation.map(id => id === 'hero:H140' ? uid : id)}, config)!;
+                const before = playBattleTraced(init,battleMode);
+                const after = playBattleTraced(sub,battleMode);
+                if (before.summary.outcome === 'win' && after.summary.outcome === 'win'
+                    && battleReview(sub, after).downs <= battleReview(init, before).downs) {
+                    development.ready = {map:exp.mapId, cell:st.expedition!.pendingGridCell, fight:report.battles + 1,
+                        level:st.heroes[uid].level, leader:st.heroes['hero:H140'].level, worn:wornCount(),
+                        hp:[before.summary.allyHpPermille, after.summary.allyHpPermille]};
+                }
+            }
+        }
         if (move.kind !== 'blocked') idleSteps = 0;
         if (move.kind === 'battle') {
             route?.record(move);
@@ -306,7 +377,7 @@ function runLong(reserve: boolean) {
                                 skills:e.skills.map(s => ({...s, effects:config.skills.find(t => t.id === s.id)!.effects.map(f => f.type === 'dot'
                                     ? {...f,power:Math.floor(f.power * (100 - wells * relief) / 100)} : f)}))};
                         });
-                        const r = playBattleTraced({...battle,enemies}, 'manual');
+                        const r = playBattleTraced({...battle,enemies}, battleMode);
                         return [r.summary.outcome, battleReview(battle,r).downs];
                     };
                     trials[level] = {seed:battle.seed, step:report.steps,
@@ -317,7 +388,7 @@ function runLong(reserve: boolean) {
                 const phase = move.outcome === 'win' ? 'firstWin' : 'firstLoss';
                 if (!probes[phase]) {
                     const sample = (init: typeof battle) => {
-                        const r = playBattleTraced(init,'manual');
+                        const r = playBattleTraced(init,battleMode);
                         return {outcome:r.summary.outcome, ticks:r.summary.ticks, ...battleReview(init,r)};
                     };
                     probes[phase] = {step:report.steps, prepared:move.prepared, team:battle.allies.map(u=>({
@@ -360,6 +431,7 @@ function runLong(reserve: boolean) {
             if (world.session.state.maps[map.id]?.firstCleared && report.firstClearSteps[map.id] === undefined) {
                 report.firstClearSteps[map.id] = step + 1;
                 snapshots[map.id] = snapshot();
+                if (policy) development[map.id] = {worn:wornCount(), level:session.state.heroes['hero:H035']?.level};
                 route?.cleared(map.id);
             }
         }
@@ -376,7 +448,7 @@ function runLong(reserve: boolean) {
     report.finalResources = { ...final.resources } as Record<string, number>;
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
-    if (route) {
+    if (route && !policy) {
         const name = reserve ? 'reserve' : 'gear';
         const data = route.data();
         if (MAX_STEPS >= 6000 && protectUnlock) {
@@ -395,12 +467,31 @@ function runLong(reserve: boolean) {
         expect(Object.keys(report.firstClearSteps)).toHaveLength(config.maps.length);
         climbTower(world, EVIDENCE_DIR, (reserve ? 'reserve' : 'gear') + (route ? '-mix'+mix : ''));
     }
-    return {initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
+    const tower = route?.data();
+    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {
     it.skipIf(MAX_STEPS <= 0)('两种预算策略的逐图收支', () => {
         mkdirSync(EVIDENCE_DIR, { recursive: true });
+        if (process.env.SG_Q6_DEVELOP === '1') {
+            for (const policy of ['search','enhance','profession'] as const) {
+                const {report,development,jobs,tower} = runLong(false,policy);
+                const result = {policy, ...(auto ? {battleMode, towerBattles:tower?.battles, towerCleared:tower?.end.floor} : {}), ...development, firstJob:jobs[0], clears:report.firstClearSteps,
+                    final:report.finalRoster,battles:report.battles,losses:report.losses,forged:report.forged};
+                writeFileSync(join(EVIDENCE_DIR, 'training-' + policy + '.json'), JSON.stringify(result,null,2)+'\n');
+                console.log(JSON.stringify(result));
+                if (process.env.SG_Q6_JADES === '1') {
+                    expect(development.trial).toBeDefined();
+                    expect(development.jades).toHaveLength(3);
+                }
+                expect(development.hired).toBeDefined();
+                expect(jobs.length).toBeGreaterThan(0);
+                expect(Object.keys(report.firstClearSteps)).toHaveLength(8);
+                expect(report.finalRoster.filter(id => /^(H001|H008|H014|H140):/.test(id)).length).toBeGreaterThanOrEqual(2);
+            }
+            return;
+        }
         for (const reserve of [true, false]) {
             const result = runLong(reserve);
             const name = reserve ? 'reserve' : 'gear';
