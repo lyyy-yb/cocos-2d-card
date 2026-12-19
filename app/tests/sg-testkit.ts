@@ -167,6 +167,8 @@ export interface GridStepResult {
     outcome?: string;
     /** 本场完整结算摘要（战损倒地、有效治疗等逐单位统计就在 unitStats 里）；只在 kind==='battle' 时有 */
     summary?: BattleSummary;
+    /** 这一步为什么走到这里（目标格、距离、备选原因）。P0-1 复现定位与 P1-1 恢复诊断都靠它。 */
+    reason?: string;
 }
 
 /**
@@ -233,13 +235,18 @@ export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFron
             if (!route?.path.length || !route.affordable) continue;
             const moved = session.moveTo(cell.x, cell.y);
             if (!moved.ok) continue;
-            if (moved.value.settlementKey) return stepGrid(session, policy);
-            return { kind: 'move' };
+            // P0-1：记下「为什么走这里」。复跑分歧定位和败后恢复诊断都以这条理由为锚。
+            const reason = `frontier:aim(${aim.x},${aim.y})${prefix ? ':' + prefix.replace(/-$/, '') : ''}`
+                + ` pick(${cell.x},${cell.y}) d${distance(cell)}`;
+            if (moved.value.settlementKey) return { ...stepGrid(session, policy), reason };
+            return { kind: 'move', reason };
         }
         expectOk(session.retreat(), '无可达新格时撤退');
-        return { kind: 'retreat' };
+        return { kind: 'retreat', reason: 'frontier:无可达新格' };
     }
     let target: { x: number; y: number } | null = null;
+    // P0-1：非前沿模式同样记录选择理由（直奔已见 Boss，或朝它逼近）。
+    const chaseReason = bossVisible ? 'boss:已见直走' : 'approach:朝Boss方向逼近';
     if (bossVisible) {
         target = { x: boss.x, y: boss.y };
     } else {
@@ -253,9 +260,9 @@ export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFron
         if (reachable.length === 0) {
             // 走到死胡同：先扎营（有食材才扎），否则回城。
             const camped = session.camp();
-            if (camped.ok) return { kind: 'camp' };
+            if (camped.ok) return { kind: 'camp', reason: 'dead-end:扎营' };
             session.retreat();
-            return { kind: 'retreat' };
+            return { kind: 'retreat', reason: 'dead-end:无可见邻格撤退' };
         }
         reachable.sort((a, b) =>
             (Math.abs(a.x - boss.x) + Math.abs(a.y - boss.y)) - (Math.abs(b.x - boss.x) + Math.abs(b.y - boss.y)));
@@ -273,21 +280,22 @@ export function stepGrid(session: GameSession, policy: ManualPolicy, exploreFron
             for (const alt of alternatives) {
                 const again = session.moveTo(alt.x, alt.y);
                 if (again.ok) {
-                    if (again.value.settlementKey) return stepGrid(session, policy);
-                    if (again.value.eventId) return { kind: 'event', eventId: again.value.eventId };
-                    return { kind: 'move' };
+                    const altReason = `alt:${moved.code} pick(${alt.x},${alt.y})`;
+                    if (again.value.settlementKey) return { ...stepGrid(session, policy), reason: altReason };
+                    if (again.value.eventId) return { kind: 'event', eventId: again.value.eventId, reason: altReason };
+                    return { kind: 'move', reason: altReason };
                 }
             }
         }
         if (moved.code === 'INSUFFICIENT_RESOURCES' || moved.code === 'RATIONS_EXHAUSTED') {
             session.retreat();
-            return { kind: 'retreat' };
+            return { kind: 'retreat', reason: `retreat:${moved.code}` };
         }
-        return { kind: 'blocked' };
+        return { kind: 'blocked', reason: `blocked:${moved.code}` };
     }
-    if (moved.value.settlementKey) return stepGrid(session, policy);
-    if (moved.value.eventId) return { kind: 'event', eventId: moved.value.eventId };
-    return { kind: 'move' };
+    if (moved.value.settlementKey) return { ...stepGrid(session, policy), reason: chaseReason };
+    if (moved.value.eventId) return { kind: 'event', eventId: moved.value.eventId, reason: chaseReason };
+    return { kind: 'move', reason: chaseReason };
 }
 
 /**

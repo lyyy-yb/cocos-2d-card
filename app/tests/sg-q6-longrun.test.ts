@@ -1,7 +1,7 @@
 import { professionTrial } from '../assets/scripts/standalone/domain/lineupTrial';
 import { equipProblem } from '../assets/scripts/standalone/domain/weaponRules';
 /** S1：固定起点，分别预留下一次建筑费用或优先配装。SG_Q6_STEPS=6000 启用。 */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { GameState, Result } from '../assets/scripts/standalone/domain';
@@ -40,6 +40,11 @@ const saveIron = process.env.SG_Q6_SAVE_IRON === '1';
 const workers = process.env.SG_Q6_WORKERS === '1';
 const healer = process.env.SG_Q6_HEALER === '1';
 const MAX_STEPS = Number(process.env.SG_Q6_STEPS ?? 0);
+// P0-1 南中连败复现：SG_Q6_SNAP=1 保存三处现场快照（首败前/换人后/同格三败撤退后）与逐步事件流；
+// SG_Q6_BASELINE 指向基线 repro 文件，复跑后自动定位首次分歧。输出经 uniqueWrite 落独立文件，重跑不覆盖历史。
+const snap = process.env.SG_Q6_SNAP === '1';
+const baselinePath = process.env.SG_Q6_BASELINE;
+if (baselinePath && !snap) throw new Error('SG_Q6_BASELINE 需与 SG_Q6_SNAP=1 同用');
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 与正式集成门禁同口径：同一格连败即回城 */
 const RETREAT_AFTER_LOSSES = 3;
@@ -93,6 +98,27 @@ function runLong(reserve: boolean, policy?: Investment) {
             book[key] = (book[key] ?? 0) + Math.abs(delta);
         }
         last = now;
+        // P0-1：南中首败「首败前」现场。战斗待结算落档时暂存信封与结算键；本场获胜即作废；
+        // 结算落败的提交里写成文件（此刻 report 还没记账，判定要用 settlements 的实际结果）。
+        if (snap) {
+            const pending = state.expedition?.pendingSettlementKey;
+            if (pending) {
+                if (state.expedition!.mapId === 'map-07' && !report.lossMap['map-07']) {
+                    preLossEnvelope = world.storage.get('sgcity.save.main') ?? null;
+                    preLossKey = pending;
+                } else {
+                    preLossEnvelope = null;
+                    preLossKey = null;
+                }
+            } else if (preLossEnvelope && preLossKey) {
+                if (state.settlements[preLossKey]?.outcome === 'lose') {
+                    snapshotFiles.push({kind: 'pre-first-nanzhong-loss',
+                        file: writeEnvelopeSnapshot('pre-first-nanzhong-loss', preLossEnvelope)});
+                }
+                preLossEnvelope = null;
+                preLossKey = null;
+            }
+        }
     });
     const snapshots: Record<string, unknown> = {};
     const byMap: Record<string, number> = {};
@@ -152,6 +178,69 @@ function runLong(reserve: boolean, policy?: Investment) {
     };
     const lossesAtNode: Record<string, number> = {};
     let idleSteps = 0;
+    // P0-1：复现档机制。快照 = 信封 + 处境元数据；事件流记每步走向；同格重试与撤退重入分计（南中按敌组分列）。
+    const snapLabel = (reserve ? 'reserve' : 'gear') + (mix !== undefined ? '-mix' + mix : '') + '-seed' + seedNo;
+    const snapped: Record<string, boolean> = {};
+    const snapshotFiles: Array<{kind: string; file: string}> = [];
+    let preLossEnvelope: string | null = null;
+    let preLossKey: string | null = null;
+    const events: Array<Record<string, unknown>> = [];
+    const battleLog: Array<Record<string, unknown>> = [];
+    const retryByFoes: Record<string, number> = {};
+    const reentryByFoes: Record<string, number> = {};
+    let sameCellRetries = 0;
+    let retreatReentries = 0;
+    // 按「入图 visit」分计：visit 内再打同格 = 同格重试；离场后（含全军重伤强制回城）再打 = 撤退重入。
+    let visitSeq = 0;
+    const cellVisit = new Map<string, number>();
+    const heroRecord = (uid: string, st: Readonly<GameState>) => {
+        const h = st.heroes[uid];
+        return {
+            uid, hero: h.heroId, level: h.level, promotion: h.promotion, injured: h.injured ?? 0,
+            equip: Object.fromEntries(Object.entries(h.equipment)
+                .map(([slot, itemUid]) => [slot, st.items[itemUid]?.blueprintId ?? null])),
+        };
+    };
+    const benchOf = (st: Readonly<GameState>) =>
+        Object.values(st.heroes).filter(h => !st.formation.includes(h.uid)).map(h => heroRecord(h.uid, st));
+    const writeEnvelopeSnapshot = (kind: string, envelope: string): string => {
+        const st = (JSON.parse(envelope) as { state: GameState }).state;
+        const bench = Object.values(st.heroes).filter(h => !st.formation.includes(h.uid));
+        const waitTag = process.env.SG_Q6_SHORT === '1' ? 'w5' : 'w60';
+        const meta = {
+            kind, wait: waitTag, step: report.steps, map: chapter(),
+            formation: st.formation.filter((u): u is string => !!u).map(uid => heroRecord(uid, st)),
+            bench: bench.map(h => heroRecord(h.uid, st)),
+            resources: {...st.resources}, essence: st.essence,
+            rations: st.expedition?.rations ?? null,
+            pos: st.expedition?.pos ?? null,
+            lossesByMap: {...report.lossMap},
+            // P1-1 诊断输入：当时的合法恢复手段与缺口。
+            legalActions: {
+                herb: st.resources.herb, food: st.resources.food,
+                healthyBench: bench.filter(h => (h.injured ?? 0) === 0).length,
+                wounded: st.formation.filter((u): u is string => !!u && (st.heroes[u].injured ?? 0) > 0)
+                    .map(uid => ({uid, injured: st.heroes[uid].injured ?? 0})),
+                canCamp: !!st.expedition && st.resources.food > 0,
+                silver: st.resources.silver, iron: st.resources.iron, wood: st.resources.wood,
+            },
+        };
+        const file = uniqueWrite(`snapshot-${snapLabel}-${waitTag}-${kind}.json`,
+            JSON.stringify({meta, envelope: JSON.parse(envelope)}, null, 2) + '\n');
+        return file;
+    };
+    const snapshotNow = (kind: string): void => {
+        if (!snap || snapped[kind]) return;
+        snapped[kind] = true;
+        snapshotFiles.push({kind, file: writeEnvelopeSnapshot(kind, world.storage.get('sgcity.save.main')!)});
+    };
+    // 重跑不覆盖：目标名已存在时追加 -r2/-r3 后缀。
+    const uniqueWrite = (file: string, data: string): string => {
+        let path = join(EVIDENCE_DIR, file);
+        for (let n = 2; existsSync(path); n++) path = join(EVIDENCE_DIR, file.replace(/\.json$/, `-r${n}.json`));
+        writeFileSync(path, data);
+        return path;
+    };
     const trainProfession = () => {
         if (branchPolicy) {
             for (const uid of session.state.formation) {
@@ -337,6 +426,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             if (removed.length > 0 && added.length > 0
                 && removed.some(uid => (session.state.heroes[uid]?.injured ?? 0) > 0)) {
                 firstSwap = { step: report.steps, map: chapter(), removed, added };
+                snapshotNow('after-first-swap');
             }
         }
         previousFormation = [...session.state.formation];
@@ -355,6 +445,7 @@ function runLong(reserve: boolean, policy?: Investment) {
                 .filter((m) => session.state.maps[m.id].unlocked && !session.state.maps[m.id].firstCleared)
                 .sort((a, b) => b.order - a.order)[0];
             if (!target) {
+                if (snap) events.push({step: report.steps, kind: 'idle', map: chapter(), minutes: 30});
                 world.advanceClock(30 * 60 * 1000);
                 report.waits += 1;
                 report.waitedHours += 0.5;
@@ -365,6 +456,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             }
 
             if (!session.state.resources.food) {
+                if (snap) events.push({step: report.steps, kind: 'food', map: chapter(), minutes: 30});
                 stopSnapshot('food', chapter(), 30);
                 world.advanceClock(1800000);
                 report.waitedHours += 0.5;
@@ -375,6 +467,7 @@ function runLong(reserve: boolean, policy?: Investment) {
             if (auto && !formationHealth(session).wounded) expectOk(session.autoDeploy(session.state.activeSquadId), '一键布阵');
             entrySnapshot(target.id);
             expectOk(session.startExpedition(target.id), '进入 ' + target.id);
+            if (snap) visitSeq += 1;
         }
         const exp = session.state.expedition!;
         const key = [exp.id, exp.pos?.x, exp.pos?.y, exp.visible?.length, exp.visited?.length,
@@ -422,6 +515,24 @@ function runLong(reserve: boolean, policy?: Investment) {
             const cell = move.encounter!;
             const battle = move.battleInit!;
             const foes = battle.enemies.map(e => e.uid.split(':')[0]).join('+');
+            // P0-1：事件流每步一条走向；战详只留南中全部与全局败场（其余胜场太占体积）。
+            if (snap) {
+                events.push({step: report.steps, kind: move.outcome === 'win' ? 'battle' : 'loss',
+                    map: id, cell, foes, hp: move.hpLeft ?? null});
+                if (id === 'map-07' || move.outcome !== 'win') {
+                    battleLog.push({
+                        step: report.steps, map: id, cell, foes, outcome: move.outcome,
+                        hp: move.hpLeft ?? null, ticks: move.battleTicks ?? null,
+                        downs: allyStats.reduce((n, u) => n + u.downedCount, 0),
+                        healing: allyStats.reduce((n, u) => n + u.healingDone, 0),
+                        reason: move.reason ?? null,
+                        herb: state.resources.herb, food: state.resources.food,
+                        rations: state.expedition?.rations ?? null, pos: state.expedition?.pos ?? null,
+                        team: state.formation.filter((u): u is string => !!u).map(uid => heroRecord(uid, state)),
+                        bench: benchOf(state),
+                    });
+                }
+            }
             if (id === 'map-07' && foes.includes('e0790')) {
                 const level = Math.min(...battle.allies.map(u => state.heroes[u.uid].level));
                 if (process.env.SG_Q6_MATRIX === '1' && !trials[level]) {
@@ -456,12 +567,27 @@ function runLong(reserve: boolean, policy?: Investment) {
                         enemies:battle.enemies.map(e => southPairUnit(config,e,count))}))};
                 }
             }
+            // P0-1：同格重试与撤退重入分计（纯记账，不影响任何决策）。
+            if (snap) {
+                const lastVisit = cellVisit.get(cell);
+                if (lastVisit === visitSeq) {
+                    sameCellRetries++;
+                    if (id === 'map-07') retryByFoes[foes] = (retryByFoes[foes] ?? 0) + 1;
+                } else if (lastVisit !== undefined) {
+                    retreatReentries++;
+                    if (id === 'map-07') reentryByFoes[foes] = (reentryByFoes[foes] ?? 0) + 1;
+                }
+                cellVisit.set(cell, visitSeq);
+            }
             if (move.outcome === 'win') delete lossesAtNode[cell];
             else {
                 report.losses++;
                 defeats[foes] = (defeats[foes] || 0) + 1;
                 report.lossMap[id] = (report.lossMap[id] ?? 0) + 1;
                 lossesAtNode[cell] = (lossesAtNode[cell] ?? 0) + 1;
+                // P0-1：同格连败第 3 场的现场。南中常态是败即全军重伤强制回城（settleBattle），
+                // 「三败撤退」分支对灭团败局走不到；这里按「同格第 3 败」取现场，语义对齐 P0-1。
+                if (snap && lossesAtNode[cell] === RETREAT_AFTER_LOSSES) snapshotNow('after-retreat3');
                 if (lossesAtNode[cell] >= RETREAT_AFTER_LOSSES && session.state.expedition) {
                     session.retreat();
                     delete lossesAtNode[cell];
@@ -475,6 +601,11 @@ function runLong(reserve: boolean, policy?: Investment) {
                 report.waitedHours += minutes/60;
             }
         } else if (move.kind === 'retreat' || move.kind === 'blocked') {
+            if (snap) {
+                const pos = exp?.pos ?? null;
+                events.push({step: report.steps, kind: move.kind, map: exp?.mapId ?? chapter(),
+                    cell: pos ? `${pos.x},${pos.y}` : null, reason: move.reason ?? null, minutes: 30});
+            }
             stopSnapshot(move.kind, exp?.mapId ?? chapter(), 30);
             world.advanceClock(30 * 60 * 1000);
             report.waits += 1;
@@ -484,6 +615,13 @@ function runLong(reserve: boolean, policy?: Investment) {
                 if (idleSteps > 200) break;
                 continue;
             }
+        }
+
+        // P0-1：普通移动/事件/扎营步的走向（战后回城时坐标记 null）。
+        if (snap && (move.kind === 'move' || move.kind === 'event' || move.kind === 'camp')) {
+            const pos = session.state.expedition?.pos ?? null;
+            events.push({step: report.steps, kind: move.kind, map: exp?.mapId ?? chapter(),
+                cell: pos ? `${pos.x},${pos.y}` : null, reason: move.reason ?? null});
         }
 
         // 首通记录：stepGrid 结算胜利后主目标达成会自动回城，这里事后核对首通步数。
@@ -520,7 +658,34 @@ function runLong(reserve: boolean, policy?: Investment) {
             expect(data.end.floor).toBeLessThanOrEqual((config.maps.length-1) * data.quota + Object.values(data.returns).reduce((sum, n) => sum+n*3, 0));
             if (data.quota > 0) expect(data.end.floor).toBeGreaterThan(0);
         }
-        writeFileSync(join(EVIDENCE_DIR, name+'.json'), JSON.stringify({report,...data, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId},null,2)+'\n');
+        // P0-1：主报告在复现模式下也走不覆盖写入，避免同目录两次调用互相覆盖（short 与对照共用 mix 标签）。
+        const reportJson = JSON.stringify({report,...data, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId},null,2)+'\n';
+        if (snap) uniqueWrite(name + '.json', reportJson);
+        else writeFileSync(join(EVIDENCE_DIR, name + '.json'), reportJson);
+        // P0-1：复现档输出。SG_Q6_BASELINE 指向基线 repro 文件时，复跑自动定位首次分歧。
+        if (snap) {
+            const reproFile = uniqueWrite(name + '.repro.json', JSON.stringify({
+                label: name, budget: reserve ? 'reserve' : 'gear', mix, seed: seedNo,
+                short: process.env.SG_Q6_SHORT === '1',
+                counters: {sameCellRetries, retreatReentries, retryByFoes, reentryByFoes},
+                defeats, snapshots: snapshotFiles, battles: battleLog, events,
+            }, null, 2) + '\n');
+            if (baselinePath) {
+                const base = JSON.parse(readFileSync(baselinePath, 'utf8')) as {events?: Array<Record<string, unknown>>};
+                const be = base.events ?? [];
+                let divergedAt = -1;
+                for (let i = 0; i < Math.min(be.length, events.length); i++) {
+                    if (JSON.stringify(be[i]) !== JSON.stringify(events[i])) { divergedAt = i; break; }
+                }
+                const div = {baseline: baselinePath, run: reproFile, divergedAt,
+                    baselineEvent: be[divergedAt] ?? null, currentEvent: events[divergedAt] ?? null,
+                    note: be.length !== events.length
+                        ? `长度不同 ${be.length} vs ${events.length}`
+                        : divergedAt < 0 ? '完全一致' : '首个分歧步见 divergedAt'};
+                uniqueWrite(name + '.divergence.json', JSON.stringify(div, null, 2) + '\n');
+                console.log('DIVERGENCE', name, JSON.stringify(div));
+            }
+        }
     }
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
     if (process.env.SG_Q6_TOWER === '1') {
