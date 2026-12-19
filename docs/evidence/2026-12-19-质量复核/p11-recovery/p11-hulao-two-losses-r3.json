@@ -1,0 +1,97 @@
+{
+  "scenario": "hulao-two-losses",
+  "label": "虎牢（败两场后整备中）",
+  "rows": [
+    {
+      "variant": "retry-only",
+      "applicable": true,
+      "note": "基线：不做任何恢复，直接按原样重试",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "wait-full",
+      "applicable": true,
+      "note": "等待 1530 分钟到足员（不耗资源）",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "herb-all",
+      "applicable": true,
+      "note": "用药恢复 1 人",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "bench-in",
+      "applicable": false,
+      "note": "无可换的健康替补",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "gear-up",
+      "applicable": true,
+      "note": "补装 3 件（银两 250）",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "tactics",
+      "applicable": true,
+      "note": "调整 5 人战术（集火最低血 + 治疗阈值 600）",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    },
+    {
+      "variant": "camp",
+      "applicable": false,
+      "note": "不在野外，扎营不可用",
+      "firstFightStep": null,
+      "firstWinStep": null,
+      "fights": 0,
+      "losses": 0,
+      "waitMinutes": 2520,
+      "herbUsed": 0,
+      "silverSpent": 0,
+      "lastEntryError": "EXPEDITION_INJURED:队伍中没有可出战英雄，请先恢复重伤"
+    }
+  ]
+}
