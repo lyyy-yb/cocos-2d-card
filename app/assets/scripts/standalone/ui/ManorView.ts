@@ -10,6 +10,8 @@ import { button, chip, label, labelLeft, make, Palette, rect, roundRect } from '
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { confirmOverlay, resourceName } from './components';
 import { cardLines } from './layout';
+import { nearestUnlockGap } from '../domain/unlock';
+import type { ResourceBag } from '../domain/config';
 
 /**
  * 资源结算清单：中文名 + 数量。
@@ -30,6 +32,8 @@ export class ManorView extends SgPage {
     private governing = false;
     private draft: EstateDraft = {};
     private hours: 1 | 8 = 8;
+    /** QX2-a：临时备料目标（工坊升级）。页内状态，离开分城恢复主动追踪，不写档。 */
+    private tempTarget: 'tracked' | 'workshop' = 'tracked';
     private banner?: ExpeditionLandscape;
     private tabs?: Node;
 
@@ -47,6 +51,7 @@ export class ManorView extends SgPage {
         this.estateId = p.estateMapId ?? '';
         this.governing = !!p.estateMapId;
         this.draft = {};
+        this.tempTarget = 'tracked';
         this.notice = '';
     }
 
@@ -56,8 +61,17 @@ export class ManorView extends SgPage {
     }
 
     private renderEstates(content: Node): void {
-        const { session } = this.params;
-        const preview = session.previewEstates(this.draft, this.hours);
+        const { session, config } = this.params;
+        // QX2-a：带着缺口进城务。虎牢已通只差工坊时，可临时把备料目标切到「升级工坊」，
+        // 离开恢复主动追踪；临时目标只影响本次预览，不写追踪不落档。
+        const duty = nearestUnlockGap(session.state, config);
+        const workshopDuty = duty?.bossOk && duty.building?.id === 'workshop' ? duty.building : null;
+        let target: { name: string; cost: ResourceBag } | undefined;
+        if (this.tempTarget === 'workshop' && workshopDuty) {
+            const quote = session.costOf('building', 'workshop');
+            if (quote.ok) target = { name: `升级工坊${workshopDuty.need}级`, cost: quote.value.cost };
+        }
+        const preview = session.previewEstates(this.draft, this.hours, target);
         if (!preview.ok || !preview.value.cities.length) {
             label(content, preview.ok ? '暂无分城' : preview.message, 24, Ink.dim, 0, PAGE_TOP - 96);
             inkButton(content, '重新查看', 242, 60, 0, PAGE_TOP - 178, () => { this.draft = {}; this.render(); });
@@ -138,10 +152,20 @@ export class ManorView extends SgPage {
         const table = inkPanel(content, 686, half * 2, 0, y, 'estate-forecast');
         labelLeft(table, '全城入仓试算', 298, 27, Ink.gold, -317, half - 44);
         for (const hours of [1, 8] as const) {
-            inkTab(table, hours + ' 小时', this.hours === hours, 134, 50, hours === 1 ? 100 : 248, half - 44, () => {
+            inkTab(table, hours + ' 小时', this.hours === hours, 110, 50, hours === 1 ? 62 : 184, half - 44, () => {
                 this.hours = hours;
                 this.render();
             }, 21);
+        }
+        if (workshopDuty) {
+            // QX2-a：备料目标临时切换（虎牢已通、只差工坊时）。离开分城即恢复主动追踪。
+            const useWorkshop = this.tempTarget === 'workshop';
+            const targetChip = inkTab(table, '', useWorkshop, 128, 50, 286, half - 44, () => {
+                this.tempTarget = useWorkshop ? 'tracked' : 'workshop';
+                this.render();
+            }, 19);
+            label(targetChip, useWorkshop ? '备料：升级工坊 ›' : '备料：换看工坊 ›', 19,
+                useWorkshop ? ThemeColors.white : Ink.dim, 0, 0);
         }
         const xs = [-276, -92, 108, 265];
         const widths = [107, 238, 159, 118];
@@ -155,8 +179,10 @@ export class ManorView extends SgPage {
             inkCenterText(table, resourceName(line.key), widths[0], 22, Ink.paper, xs[0], yy);
             inkCenterText(table, value, widths[1], 22, Ink.paper, xs[1], yy);
             const room = line.overflow ? (line.proposedGain ? ' 达上限' : '已满仓') : '';
+            // QX2-c：两条回执分开显示——「现在收后离开」与「不领直接离开」（整段受离线上限，通常更少）。
             inkCenterText(table, (line.proposedGain || !room ? '+' + line.proposedGain : '') + room,
-                widths[2], line.overflow ? 19 : 22, line.overflow ? Ink.loss : Ink.paper, xs[2], yy);
+                widths[2], line.overflow ? 18 : 20, line.overflow ? Ink.loss : Ink.paper, xs[2], yy - (short ? 7 : 9));
+            inkCenterText(table, '不领 +' + line.noCollectGain, widths[2], 16, Ink.dim, xs[2], yy + (short ? 10 : 12));
             inkCenterText(table, delta ? (delta > 0 ? '+' : '') + delta : '—', widths[3], 22,
                 delta > 0 ? Ink.jade : delta < 0 ? Ink.loss : Ink.dim, xs[3], yy);
         });

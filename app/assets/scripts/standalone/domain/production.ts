@@ -120,6 +120,9 @@ export function forecastEstates(state: Readonly<GameState>, config: DomainConfig
     const pending = accrue(ledger, timestamp, oldRates, capacities, limit).gained;
     const until = timestamp + hours * 3600000;
     const old = accrue(copyLedger(ledger), until, oldRates, capacities, limit);
+    // QX2-c：另一条回执路径——「不领直接离开」。整段一次结算，离线上限约束整段跨度，
+    // 所以通常少于「现在收后离开」（后者把已积压部分先入仓，上限只管离开后那段）。
+    const noCollect = accrue(copyLedger(state), until, oldRates, capacities, limit);
     const overflow: ResourceBag = {};
     const next = accrue(copyLedger(ledger), until, rates, capacities, limit, overflow);
     const cities: EstatePreview['cities'] = [];
@@ -140,6 +143,7 @@ export function forecastEstates(state: Readonly<GameState>, config: DomainConfig
         } : undefined,
         lines: lines.map(key => ({ key, stock: ledger.resources[key], capacity: capacities[key],
             before: oldRates[key] / 4, after: rates[key] / 4,
-            currentGain: old.gained[key] ?? 0, proposedGain: next.gained[key] ?? 0, overflow: overflow[key] ?? 0 })),
+            currentGain: old.gained[key] ?? 0, proposedGain: next.gained[key] ?? 0, overflow: overflow[key] ?? 0,
+            noCollectGain: noCollect.gained[key] ?? 0 })),
     } };
 }
