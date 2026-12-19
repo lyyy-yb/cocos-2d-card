@@ -56,10 +56,14 @@ export function isTowerUnlocked(state: GameState, config: DomainConfig): boolean
     return !!state.maps[firstMap.id]?.firstCleared || state.tower.maxUnlocked > 0;
 }
 
-export function towerView(state: GameState, config: DomainConfig): TowerView {
+export function towerView(state: GameState, config: DomainConfig, focusFloor?: number): TowerView {
     const cfg = towerConfig(config);
     const unlocked = isTowerUnlocked(state, config);
-    const groupStart = Math.floor((state.tower.resumeFloor - 1) / 10) * 10 + 1;
+    // T1：分组窗口跟随当前浏览层（缺省续战层）。650 胜后续战推进到 651 时，
+    // 浏览 650 仍能读到本层的目标与历史；这里只影响展示窗口，续战进度本身不动。
+    const focus = focusFloor === undefined ? state.tower.resumeFloor
+        : Math.min(cfg.maxFloor, Math.max(1, focusFloor));
+    const groupStart = Math.floor((focus - 1) / 10) * 10 + 1;
     const groupEnd = Math.min(cfg.maxFloor, groupStart + 9);
     // 重玩低层不重置目标。红装按实际首通奖励定位，每 50 层只有首领战是固定的。
     const cleared = state.tower.maxCleared;
@@ -79,7 +83,9 @@ export function towerView(state: GameState, config: DomainConfig): TowerView {
         const record = state.tower.floors[floor];
         // E3：守关层（每 50 层）附上次挑战方案与自选目标状态，供塔页详情展示。
         const trial = floorKind(config, floor) === 'boss' ? trialFor(config, { floor, guardRevision: 2 }) : undefined;
-        const lastSquad = record?.lastSquadId ? state.squads.find(s => s.id === record.lastSquadId) : undefined;
+        // T2：只展示按「入场方案」写入的历史（lastSquadEntry）。旧档没标记的记录归属不可验证，宁隐不猜。
+        const lastSquad = record?.lastSquadEntry && record.lastSquadId
+            ? state.squads.find(s => s.id === record.lastSquadId) : undefined;
         const squadHeroes = (lastSquad?.slots ?? [])
             .filter((uid): uid is string => !!uid)
             .map(uid => config.heroes.find(h => h.id === state.heroes[uid]?.heroId)?.name ?? '')

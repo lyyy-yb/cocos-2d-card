@@ -3275,19 +3275,27 @@ export function createSession(deps: SessionDeps): GameSession {
             return promotionCost(id) as Result<CostView>;
         },
 
-        getTowerView(): TowerView {
-            return towerView(current, config);
+        getTowerView(focusFloor?: number): TowerView {
+            return towerView(current, config, focusFloor);
         },
         getTowerFloorView(): TowerFloorView | null {
             return towerFloorView(current, config);
         },
         setTowerGoal(floor, goalId) {
-            if (!Number.isInteger(floor) || floor < 1 || floor > config.towerConfig.maxFloor) {
-                return fail('TOWER_LOCKED', '楼层无效');
+            // T4：写入条件按实际解锁进度卡，不只是配置上限。新档 650 层不得预写目标。
+            if (!Number.isInteger(floor) || floor < 1 || floor > current.tower.maxUnlocked) {
+                return fail('TOWER_LOCKED', '该层尚未解锁');
             }
             if (goalId !== null && !config.towerConfig.guardTrials?.find(t => t.floor === floor)?.goals?.some(g => g.id === goalId)) {
                 return fail('UNKNOWN_ID', '该层没有这个自选目标');
             }
+            // T3：战斗待结算期间目标已锁定，防止按结束态改判。
+            if (current.tower.pendingSettlementKey || current.tower.floorRun?.pendingCell) {
+                return fail('TOWER_BATTLE_PENDING', '战斗待结算，暂不能改选目标');
+            }
+            // T4：取消空目标（本来就没选）不创建楼层记录，旧档不被补造空记录。
+            const existing = current.tower.floors[floor];
+            if (goalId === null && (!existing || !existing.goalId)) return ok(null);
             const next = clone(current);
             const record = next.tower.floors[floor] ?? { firstCleared: false, chestTaken: false };
             if (record.goalId !== goalId) {
@@ -3312,6 +3320,8 @@ export function createSession(deps: SessionDeps): GameSession {
             const guard = guardRun(config, floor, now(), current.formation, squadStyle(current), current.settlements);
             if (!guard) return fail('TOWER_FLOOR_UNAVAILABLE', '本层守军尚未就绪');
             const {run,key} = guard;
+            // T2：胜局归属以入场方案为准，结算时切队不改写历史。
+            run.entrySquadId = current.activeSquadId;
             const next = clone<GameState>(current);
             next.tower.floorRun = run;
             next.tower.pendingSettlementKey = key;
@@ -3345,6 +3355,8 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const run = createTowerRun(config, target, now(), current.formation, squadStyle(current));
             if (!run) return fail('TOWER_FLOOR_UNAVAILABLE', '该层布局不存在');
+            // T2：翻格层的胜局归属同样以入场方案为准。
+            run.entrySquadId = current.activeSquadId;
             const next = clone<GameState>(current);
             next.tower.floorRun = run;
             next.tower.pendingSettlementKey = null;
@@ -3397,7 +3409,11 @@ export function createSession(deps: SessionDeps): GameSession {
                 const record = next.tower.floors[run.floor] ?? { firstCleared: false, chestTaken: false };
                 const first = !record.firstCleared;
                 record.firstCleared = true;
-                record.lastSquadId = current.activeSquadId;
+                // T2：历史归属写入场方案并打验证标记；旧档在途局没有标记时不写，宁可空缺不写可疑 ID。
+                if (run.entrySquadId) {
+                    record.lastSquadId = run.entrySquadId;
+                    record.lastSquadEntry = true;
+                }
                 record.lastAt = now();
                 next.tower.floors[run.floor] = record;
                 next.tower.maxCleared = Math.max(next.tower.maxCleared, run.floor);
@@ -3524,9 +3540,13 @@ export function createSession(deps: SessionDeps): GameSession {
                 const record = next.tower.floors[target.floor] ?? { firstCleared: false, chestTaken: false };
                 record.bestRounds = record.bestRounds === undefined ? summary.rounds : Math.min(record.bestRounds, summary.rounds);
                 record.bestHpPermille = record.bestHpPermille === undefined ? summary.allyHpPermille : Math.max(record.bestHpPermille, summary.allyHpPermille);
-                record.lastSquadId = current.activeSquadId;
+                // T2：胜局归属以入场方案为准；旧档在途局没有入场标记时不写，宁可空缺不写可疑 ID。
+                if (target.entrySquadId) {
+                    record.lastSquadId = target.entrySquadId;
+                    record.lastSquadEntry = true;
+                }
                 record.lastAt = now();
-                // E3 自选目标：胜利时判定当前选中目标（零倒地/无伤），达成只记一次，不涉奖励。
+                // E3 自选目标：胜利时判定当前选中目标（零倒地/满血），达成只记一次，不涉奖励。
                 if (record.goalId && !record.goalMet) {
                     const allyStats = (summary.unitStats ?? []).filter(u => u.side === 'ally');
                     const met = record.goalId === 'no-downs' ? allyStats.length > 0 && allyStats.every(u => u.downedCount === 0)

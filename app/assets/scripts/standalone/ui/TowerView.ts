@@ -25,9 +25,11 @@ export class TowerView extends SgPage {
     protected renderContent(): void {
         const page = this.beginInkRender('试炼塔', 'bg-tower-exterior');
         const { session, config, nav } = this.params;
-        const view = session.getTowerView();
+        const base = session.getTowerView();
         const { floorRun: run, pendingSettlementKey: key } = session.state.tower;
-        const floor = key && run ? run.floor : this.selected || view.resumeFloor;
+        // T1：详情按所选层读取；浏览窗口跟随所选层（会话纯查询），续战进度不受影响。
+        const floor = key && run ? run.floor : this.selected || base.resumeFloor;
+        const view = key && run ? base : session.getTowerView(floor);
         const kind = floorKind(config, floor);
         const title = kind === 'boss' ? '首领' : kind === 'elite' ? '精英' : '守军';
         const row = towerFloorOf(config, floor);
@@ -95,26 +97,34 @@ export class TowerView extends SgPage {
             labelLeft(page, line, 672, 21, Palette.text, -336, y);
             y -= 34;
         }
-        // E3：守关层展示上次挑战方案与自选目标（选中即挑战时判定，达成只记一次）。
+        // E3：守关层展示上次通关所用方案与自选目标（选中即挑战时判定，达成只记一次）。
+        // T2：这里展示的是方案的当前编成，方案改名/换人后显示跟着变——它不是当时名单的快照。
         const floorRow = view.floors.find(f => f.floor === floor);
         if (floorRow?.lastSquad) {
-            labelLeft(page, '上次挑战：' + floorRow.lastSquad.name + ' · ' + floorRow.lastSquad.heroes.join('、'), 672, 20, Palette.dim, -336, y);
+            labelLeft(page, '上次通关所用方案：' + floorRow.lastSquad.name + ' · ' + floorRow.lastSquad.heroes.join('、'), 672, 20, Palette.dim, -336, y);
             y -= 34;
         }
         if (floorRow?.goals?.length) {
-            labelLeft(page, '自选目标（选一处，胜利时判定，不涉奖励）', 672, 20, Palette.gold, -336, y);
-            y -= 42;
-            let gx = -220;
-            for (const goal of floorRow.goals) {
-                const met = goal.selected && goal.met;
-                inkButton(page, goal.name + (met ? ' · 已达成' : ''), 208, 58, gx, y, () => {
-                    const result = session.setTowerGoal(floor, goal.selected ? null : goal.id);
-                    if (!result.ok) { this.failToast(result, '选目标'); return; }
-                    this.render();
-                }, goal.selected ? 'primary' : 'normal', 20);
-                gx += 224;
+            if (key) {
+                // T3：待结算期间目标已锁定，只展示不可点。
+                const chosen = floorRow.goals.find(g => g.selected);
+                labelLeft(page, '自选目标：' + (chosen ? chosen.name + '（战斗待结算，暂不可改）' : '未选（战斗待结算，暂不可改）'), 672, 20, Palette.dim, -336, y);
+                y -= 34;
+            } else {
+                labelLeft(page, '自选目标（选一处，胜利时判定，不涉奖励）', 672, 20, Palette.gold, -336, y);
+                y -= 42;
+                let gx = -220;
+                for (const goal of floorRow.goals) {
+                    const met = goal.selected && goal.met;
+                    inkButton(page, goal.name + (met ? ' · 已达成' : ''), 208, 58, gx, y, () => {
+                        const result = session.setTowerGoal(floor, goal.selected ? null : goal.id);
+                        if (!result.ok) { this.failToast(result, '选目标'); return; }
+                        this.render();
+                    }, goal.selected ? 'primary' : 'normal', 20);
+                    gx += 224;
+                }
+                y -= 76;
             }
-            y -= 76;
         }
         y -= this.inlineGuide(page, y + 10);
         if (key || !view.maxCleared) return;

@@ -128,6 +128,8 @@ export interface TowerFloorRecord {
     bestRounds?: number;
     bestHpPermille?: number;
     lastSquadId?: string;
+    /** 该 lastSquadId 是否按「入场方案」写入（P0-2 起）。旧档没有此标记的记录视为归属不可验证，展示层隐藏。 */
+    lastSquadEntry?: boolean;
     lastAt?: number;
     mechanismTags?: string[];
     /** E3 自选目标：已选目标 id（配置于守层试炼 goals）；null 为未选。改选会重置达成标记。 */
@@ -154,6 +156,8 @@ export interface TowerFloorRun {
     cooldownsByHero: Record<string, Record<string, number>>;
     /** 本层出战快照：战斗开始后外部改编队不影响本层后续遭遇。 */
     formation: Array<string | null>;
+    /** T2：入场时的方案 ID。胜局归属以入场为准；旧档在途局缺此字段时结算不写历史归属。 */
+    entrySquadId?: string;
     /** P5：当前待结算的塔战格键（同时作为独立 settlementKey）。 */
     pendingCell?: string;
     startedAt: number;
@@ -911,10 +915,11 @@ export interface GameSession {
     respecProfession(heroUid: string, branchId: string): Result<HeroState>;
     costOf(kind: 'building' | 'recruit' | 'forge' | 'enhance' | 'promote', id: string): Result<CostView>;
     /** P5 试炼塔：主页读模型、开始/翻格、塔战结算与扫荡。 */
-    getTowerView(): TowerView;
+    /** 塔页视图。focusFloor 为页面当前浏览层（缺省续战层）：分组窗口跟随它，续战进度不受影响，纯查询不落档。 */
+    getTowerView(focusFloor?: number): TowerView;
     getTowerFloorView(): TowerFloorView | null;
-    /** E3 自选目标：守关层胜利时判定并只记一次达成；改选重置。null 为取消选择。 */
-    setTowerGoal(floor: number, goalId: string | null): Result<import('./types').TowerFloorRecord>;
+    /** E3 自选目标：守关层胜利时判定并只记一次达成；改选重置。null 为取消选择（无可取消时不创建记录）。 */
+    setTowerGoal(floor: number, goalId: string | null): Result<import('./types').TowerFloorRecord | null>;
     challengeTowerFloor(floor: number): Result<string>;
     startTowerFloor(floor?: number): Result<TowerFloorView>;
     advanceTowerCell(key: string): Result<TowerAdvance>;

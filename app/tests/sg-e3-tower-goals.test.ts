@@ -1,5 +1,5 @@
 /**
- * E3 塔层自选目标：选择/取消、胜利结算判定（零倒地/无伤）、改选重置、旧档兼容。
+ * E3 塔层自选目标：选择/取消、胜利结算判定（零倒地/满血）、改选重置、旧档兼容。
  * 判定用合成战报驱动结算（消除 bot 结果不确定性）；战报形状沿用 P5 收口门禁的合法样本。
  */
 import { describe, expect, it } from 'vitest';
@@ -55,7 +55,7 @@ describe('E3 塔层自选目标', () => {
         expectOk(world.session.setTowerGoal(650, 'no-downs'), '选择零倒地');
         expect(world.session.state.tower.floors[650]?.goalId).toBe('no-downs');
         expect(world.session.state.tower.floors[650]?.goalMet ?? false).toBe(false);
-        expectOk(world.session.setTowerGoal(650, 'full-hp'), '改选无伤');
+        expectOk(world.session.setTowerGoal(650, 'full-hp'), '改选满血');
         expect(world.session.state.tower.floors[650]?.goalId).toBe('full-hp');
         expectOk(world.session.setTowerGoal(650, null), '取消选择');
         expect(world.session.state.tower.floors[650]?.goalId ?? null).toBeNull();
@@ -74,14 +74,14 @@ describe('E3 塔层自选目标', () => {
         expect(world.session.state.tower.floors[1150]!.goalMet).toBe(true);
     });
 
-    it('无伤目标按团队剩余生命判定；塔页视图带目标与选择状态', () => {
+    it('满血目标按团队剩余生命判定；塔页视图带目标与选择状态', () => {
         const world = newWorld();
         unlockToFloor(world, 650);
         // 视图：塔页分组包含该层时，目标与选择状态随行给出（旧档无字段视为未选）。
         const row = world.session.getTowerView().floors.find(f => f.floor === 650);
         expect(row?.goals?.map(g => g.id)).toEqual(['no-downs', 'full-hp']);
         expect(row?.goals?.every(g => !g.selected && !g.met)).toBe(true);
-        expectOk(world.session.setTowerGoal(650, 'full-hp'), '选无伤');
+        expectOk(world.session.setTowerGoal(650, 'full-hp'), '选满血');
         // 带战损胜利（700‰）→ 无伤不达成。
         settleWith(world, 650, craftSummary({ win: true, hpPermille: 700 }));
         expect(world.session.state.tower.floors[650]!.goalMet ?? false).toBe(false);
