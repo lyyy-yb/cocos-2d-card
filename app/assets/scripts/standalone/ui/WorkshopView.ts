@@ -24,6 +24,8 @@ import {
 } from './components';
 import { Ink, inkInset } from './inkstyle';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
+import { nearestUnlockGap, quoteTradeOff, type QuoteTradeOff } from '../domain/unlock';
+import type { ResourceBag } from '../domain/config';
 
 type ForgeSlotFilter = 'all' | 'weapon' | 'armor' | 'helmet' | 'leggings' | 'boots' | 'mount' | 'trinket';
 const FORGE_SLOTS: Array<[ForgeSlotFilter, string]> = [
@@ -101,6 +103,35 @@ export class WorkshopView extends SgPage {
             },
         });
         let y = PAGE_TOP - 168;
+        // QX1-b：工坊有待办的地图前置（虎牢已通、赤壁等工坊 N 级）时，把正在看的配方
+        // （定位蓝图或主动追踪）与升级费用并排比较。仅两项分别可付、合计不够时突出取舍；
+        // 原本就缺料时单列原缺口；无指定配方不擅选比较对象。只查看，不预留不扣款。
+        if (this.tab === 'forge') {
+            const duty = nearestUnlockGap(this.params.session.state, this.params.config);
+            const recipeId = this.focusBlueprintId
+                || this.params.session.getTrackedGoalView()?.blueprintId || '';
+            if (duty?.bossOk && duty.building?.id === 'workshop' && recipeId) {
+                const upQuote = this.params.session.costOf('building', 'workshop');
+                const forgeQuote = this.params.session.costOf('forge', recipeId);
+                const forgeLock = forgeQuote.ok ? undefined
+                    : (forgeQuote.missing as Record<string, number | undefined>).workshopLevelLocked
+                        ? `工坊 ${(forgeQuote.missing as Record<string, number | undefined>).workshopLevelLocked} 级才解锁该品质`
+                        : '蓝图尚未解锁';
+                const trade = quoteTradeOff(
+                    upQuote.ok ? upQuote.value.cost : null,
+                    forgeQuote.ok ? forgeQuote.value.cost : null,
+                    forgeLock,
+                    this.params.session.state.resources,
+                );
+                const recipeName = this.params.config.equipment.find((e) => e.id === recipeId)?.name ?? recipeId;
+                const lines = dualQuoteLines(duty.building, recipeName, trade);
+                for (const text of lines) {
+                    labelLeft(content, text, 690, 20, Palette.gold, -345, y);
+                    y -= 34;
+                }
+                if (lines.length) y -= 12;
+            }
+        }
         const credit = this.params.session.state.enhancementRefund;
         if (credit) {
             button(content, `领取旧强化补偿 · 银两 ${credit.silver} · 精铁 ${credit.iron}`, 650, 52, 0, y, () => {
@@ -707,4 +738,45 @@ export class WorkshopView extends SgPage {
         }
         return null;
     }
+}
+
+/** 费用/缺额统一转中文（银两/木材/精铁…），数量为 0 的项不出现。 */
+function fmtBag(bag: ResourceBag | Record<string, number | undefined> | null): string {
+    if (!bag) return '—';
+    const NAMES: Record<string, string> = {
+        silver: '银两', wood: '木材', iron: '精铁', blueprint: '图纸残页', herb: '草药', food: '食物',
+    };
+    const parts = Object.entries(bag)
+        .filter(([, n]) => (n ?? 0) > 0)
+        .map(([k, n]) => `${NAMES[k] ?? k}${n}`);
+    return parts.join(' · ') || '无';
+}
+
+/**
+ * QX1-b 的取舍文案。三种情形分别对应计划文档的验收样例：
+ * 分别可付合计不够 → 两个顺序的缺额并列（420/120/30 样例）；
+ * 一项被品质/蓝图锁住 → 说明先升工坊（600/120/72 样例）；
+ * 原本就缺料 → 单列原缺口（490/485/565 样例）。合计够时不输出（460/120/48 样例，无冲突警告）。
+ */
+function dualQuoteLines(
+    building: { name: string; need: number; current: number },
+    recipeName: string,
+    trade: QuoteTradeOff,
+): string[] {
+    if (!trade.upgradeCost) return [];
+    const upgradeText = `升${building.name}${building.need}级需 ${fmtBag(trade.upgradeCost)}`;
+    if (trade.forgeLockedReason) {
+        return [`${upgradeText}；「${recipeName}」${trade.forgeLockedReason}。`, `先升工坊，再用剩余材料打造（打造需 ${fmtBag(trade.forgeCost)}）。`];
+    }
+    if (trade.tradeOff && trade.forgeAfterUpgrade && trade.upgradeAfterForge) {
+        return [
+            `工坊升级与「${recipeName}」（需 ${fmtBag(trade.forgeCost)}）分别可付、合计不够：`,
+            `先升工坊则打造缺 ${fmtBag(trade.forgeAfterUpgrade)}；先打造则升级缺 ${fmtBag(trade.upgradeAfterForge)}。只查看，不扣款。`,
+        ];
+    }
+    if (!trade.bothPayable) {
+        const forgeText = `造「${recipeName}」缺 ${fmtBag(trade.forgeMissing)}`;
+        return [`升工坊缺 ${fmtBag(trade.upgradeMissing)}；${forgeText}。`];
+    }
+    return [];
 }

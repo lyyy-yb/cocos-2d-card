@@ -204,7 +204,7 @@ export class ExpeditionView extends SgPage {
             labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
             labelLeft(card, mapState.unlocked
                 ? `推荐战力 ${map.recommendedPower} · 带粮 ${supply.rations} 格` + (map.weaponJade ? (mapState.firstCleared ? ' · 已获' : ' · 首通') + map.weaponJade.name : '')
-                : lockText(map.unlock), 450, 21, Palette.dim, -320, 2);
+                : lockText(state, map, this.params.config.maps), 450, 21, Palette.dim, -320, 2);
             labelLeft(card, mapState.firstCleared
                 ? `已首通 · ${guards} 最高分 ${mapState.bestScore}`
                 : `守将 ${guards}` + (limit ? ` · 普通与精英战4倍经验至${limit}级` : ''), 480, limit ? 18 : 21,
@@ -1164,11 +1164,25 @@ function cellGlyph(cell: GridCellView): string {
     return glyphs[cell.type] ?? (cell.type === 'gate' ? '关' : '');
 }
 
-function lockText(unlock: { bossMapId?: string; buildingId?: string; buildingLevel?: number }): string {
+/** QX1-a：锁卡按「当前、要求、差额」解释缺口，与主城军令共用 unlock.ts 的前置口径。 */
+function lockText(
+    state: import('../domain').GameState,
+    map: import('../domain/config').DomainMap,
+    maps: ReadonlyArray<import('../domain/config').DomainMap>,
+): string {
     const parts: string[] = [];
-    if (unlock.bossMapId) parts.push('前置通关');
-    if (unlock.buildingId) parts.push(`${({ manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' } as Record<string, string>)[unlock.buildingId] ?? unlock.buildingId} Lv${unlock.buildingLevel ?? 1}`);
-    return `未解锁：${parts.join(' + ')}`;
+    if (map.unlock.bossMapId) {
+        const bossOk = !!state.maps[map.unlock.bossMapId]?.firstCleared;
+        const bossName = maps.find((m) => m.id === map.unlock.bossMapId)?.name ?? '前置图';
+        parts.push(`前置${bossName}${bossOk ? '已通' : '未通'}`);
+    }
+    if (map.unlock.buildingId) {
+        const name = ({ manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' } as Record<string, string>)[map.unlock.buildingId] ?? map.unlock.buildingId;
+        const need = map.unlock.buildingLevel ?? 1;
+        const current = state.buildings[map.unlock.buildingId] ?? 0;
+        parts.push(current >= need ? `${name}已达标` : `${name} Lv${need}（现 ${current}，差 ${need - current} 级）`);
+    }
+    return `未解锁：${parts.join(' · ')}`;
 }
 
 function nodeLabel(enemyIds: string[], config: import('../domain').DomainConfig): string {
