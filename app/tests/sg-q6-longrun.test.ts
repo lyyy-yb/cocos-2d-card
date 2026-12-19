@@ -8,6 +8,7 @@ import type { GameState, Result } from '../assets/scripts/standalone/domain';
 import { config, expectOk, newWorld, playBattleTraced, stepGrid } from './sg-testkit';
 import { battleReview } from '../assets/scripts/standalone/domain/battle';
 import { buildNodeBattle, southPairUnit } from '../assets/scripts/standalone/domain/battle-adapter';
+import { productionRates } from '../assets/scripts/standalone/domain/production';
 import { climbTower } from './sg-tower-route';
 import { interleavedRoute } from './sg-interleaved';
 import { formationHealth } from '../assets/scripts/standalone/domain/session';
@@ -45,6 +46,9 @@ const MAX_STEPS = Number(process.env.SG_Q6_STEPS ?? 0);
 const snap = process.env.SG_Q6_SNAP === '1';
 const baselinePath = process.env.SG_Q6_BASELINE;
 if (baselinePath && !snap) throw new Error('SG_Q6_BASELINE 需与 SG_Q6_SNAP=1 同用');
+// P1-2 解锁核对：SG_Q6_UNLOCK_TRACE=1 时按步记录建筑升级、地图解锁与「无可打图」时刻的缺口账
+// （各锁图的前置是否满足、建筑差额、升级报价与按现产量的预计备齐分钟数）。
+const unlockTrace = process.env.SG_Q6_UNLOCK_TRACE === '1';
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 与正式集成门禁同口径：同一格连败即回城 */
 const RETREAT_AFTER_LOSSES = 3;
@@ -241,6 +245,44 @@ function runLong(reserve: boolean, policy?: Investment) {
         writeFileSync(path, data);
         return path;
     };
+    // P1-2 解锁核对：缺口账。锁图按 order 排，报出建筑差额、升级报价与按现产量预计备齐分钟。
+    const unlockLedger: Array<Record<string, unknown>> = [];
+    let lastIdleTraceStep = -9;
+    const lockedGaps = (): Array<Record<string, unknown>> => {
+        const st = session.state;
+        const rates = productionRates(st, config, {});
+        return config.maps
+            .filter(m => !st.maps[m.id]?.unlocked)
+            .sort((a, b) => a.order - b.order)
+            .map(m => {
+                const bossOk = !m.unlock.bossMapId || !!st.maps[m.unlock.bossMapId]?.firstCleared;
+                let buildingGap: Record<string, unknown> | null = null;
+                if (m.unlock.buildingId && (st.buildings[m.unlock.buildingId] ?? 0) < (m.unlock.buildingLevel ?? 1)) {
+                    const need = m.unlock.buildingLevel ?? 1;
+                    const cur = st.buildings[m.unlock.buildingId] ?? 0;
+                    const quote = session.costOf('building', m.unlock.buildingId);
+                    const missing = (quote.ok ? quote.value.missing : {}) as Record<string, number>;
+                    const worstMinutes: Array<number> = [];
+                    for (const [key, lack] of Object.entries(missing)) {
+                        if (!lack || lack <= 0) continue;
+                        const rate = rates[key] ?? 0;
+                        if (rate <= 0) { worstMinutes.length = 0; worstMinutes.push(Number.NaN); break; }
+                        worstMinutes.push((lack / rate) * 60);
+                    }
+                    const afford = worstMinutes.some(n => Number.isNaN(n)) ? null
+                        : worstMinutes.length ? Math.ceil(Math.max(...worstMinutes)) : 0;
+                    buildingGap = { buildingId: m.unlock.buildingId, need, current: cur,
+                        cost: quote.ok ? quote.value.cost : null, missing, affordMinutes: afford };
+                }
+                return { mapId: m.id, name: m.name, bossOk, buildingGap };
+            });
+    };
+    const traceIdle = (kind: string): void => {
+        if (!unlockTrace || report.steps - lastIdleTraceStep <= 1) return;
+        lastIdleTraceStep = report.steps;
+        unlockLedger.push({ step: report.steps, kind, map: chapter(), gaps: lockedGaps(),
+            resources: { ...session.state.resources } });
+    };
     const trainProfession = () => {
         if (branchPolicy) {
             for (const uid of session.state.formation) {
@@ -255,6 +297,8 @@ function runLong(reserve: boolean, policy?: Investment) {
     for (let step = 0; step < MAX_STEPS; step += 1) {
         if (config.maps.every(m => session.state.maps[m.id].firstCleared)) break;
         report.steps = step + 1;
+        const prevBuildings: Record<string, number> = { ...session.state.buildings };
+        let prevUnlocked = new Set(config.maps.filter(m => session.state.maps[m.id]?.unlocked).map(m => m.id));
 
         world.advanceClock(20000);
         session.collectProduction();
@@ -394,6 +438,17 @@ function runLong(reserve: boolean, policy?: Investment) {
         }
         if (gate) session.upgradeBuilding(gate);
         else if (!reserve && !saving) upgrade();
+        // P1-2：建筑升级账（差分本步升级，含 gate 与常规两条路径）。
+        if (unlockTrace) {
+            for (const [id, level] of Object.entries(session.state.buildings)) {
+                if ((prevBuildings[id] ?? 0) < level) {
+                    const quote = session.costOf('building', id);
+                    unlockLedger.push({ step: report.steps, kind: 'upgrade', building: id,
+                        from: prevBuildings[id] ?? 0, to: level,
+                        cost: quote.ok ? quote.value.cost : null });
+                }
+            }
+        }
         const hasHealthy = () => session.state.formation
             .some((uid) => uid && (session.state.heroes[uid].injured || 0) === 0);
         const healWounded = (): void => {
@@ -446,6 +501,7 @@ function runLong(reserve: boolean, policy?: Investment) {
                 .sort((a, b) => b.order - a.order)[0];
             if (!target) {
                 if (snap) events.push({step: report.steps, kind: 'idle', map: chapter(), minutes: 30});
+                traceIdle('idle');
                 world.advanceClock(30 * 60 * 1000);
                 report.waits += 1;
                 report.waitedHours += 0.5;
@@ -457,6 +513,7 @@ function runLong(reserve: boolean, policy?: Investment) {
 
             if (!session.state.resources.food) {
                 if (snap) events.push({step: report.steps, kind: 'food', map: chapter(), minutes: 30});
+                traceIdle('food');
                 stopSnapshot('food', chapter(), 30);
                 world.advanceClock(1800000);
                 report.waitedHours += 0.5;
@@ -606,6 +663,7 @@ function runLong(reserve: boolean, policy?: Investment) {
                 events.push({step: report.steps, kind: move.kind, map: exp?.mapId ?? chapter(),
                     cell: pos ? `${pos.x},${pos.y}` : null, reason: move.reason ?? null, minutes: 30});
             }
+            traceIdle(move.kind === 'blocked' ? 'blocked' : 'retreat');
             stopSnapshot(move.kind, exp?.mapId ?? chapter(), 30);
             world.advanceClock(30 * 60 * 1000);
             report.waits += 1;
@@ -622,6 +680,16 @@ function runLong(reserve: boolean, policy?: Investment) {
             const pos = session.state.expedition?.pos ?? null;
             events.push({step: report.steps, kind: move.kind, map: exp?.mapId ?? chapter(),
                 cell: pos ? `${pos.x},${pos.y}` : null, reason: move.reason ?? null});
+        }
+
+        // P1-2：地图解锁差分（解锁时机与触发步）。
+        if (unlockTrace) {
+            for (const m of config.maps) {
+                if (session.state.maps[m.id]?.unlocked && !prevUnlocked.has(m.id)) {
+                    unlockLedger.push({ step: report.steps, kind: 'unlock', mapId: m.id });
+                }
+            }
+            prevUnlocked = new Set(config.maps.filter(m => session.state.maps[m.id]?.unlocked).map(m => m.id));
         }
 
         // 首通记录：stepGrid 结算胜利后主目标达成会自动回城，这里事后核对首通步数。
@@ -685,6 +753,9 @@ function runLong(reserve: boolean, policy?: Investment) {
                 uniqueWrite(name + '.divergence.json', JSON.stringify(div, null, 2) + '\n');
                 console.log('DIVERGENCE', name, JSON.stringify(div));
             }
+        }
+        if (unlockTrace) {
+            uniqueWrite(name + '.unlock.json', JSON.stringify({ label: name, ledger: unlockLedger }, null, 2) + '\n');
         }
     }
     expect(Object.values(report.lossMap).reduce((n,x) => n+x,0)).toBe(report.losses);
