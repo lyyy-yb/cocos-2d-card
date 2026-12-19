@@ -1,0 +1,3224 @@
+{
+  "meta": {
+    "kind": "pre-first-nanzhong-loss",
+    "wait": "w5",
+    "step": 219,
+    "map": "map-07",
+    "formation": [
+      {
+        "uid": "hero:H004",
+        "hero": "H004",
+        "level": 21,
+        "promotion": 1,
+        "injured": 1,
+        "equip": {
+          "armor": "eq-01-ar",
+          "boots": "eq-01-bt",
+          "helmet": "eq-01-he",
+          "leggings": "eq-01-lg"
+        }
+      },
+      {
+        "uid": "hero:H001",
+        "hero": "H001",
+        "level": 20,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {
+          "armor": "eq-01-ar",
+          "boots": "eq-01-bt",
+          "helmet": "eq-01-he"
+        }
+      },
+      {
+        "uid": "hero:H008",
+        "hero": "H008",
+        "level": 21,
+        "promotion": 0,
+        "injured": 1,
+        "equip": {
+          "armor": "eq-01-ar",
+          "boots": "eq-01-bt"
+        }
+      },
+      {
+        "uid": "hero:h10001",
+        "hero": "h10001",
+        "level": 21,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {
+          "armor": "eq-01-ar",
+          "boots": "eq-01-bt",
+          "helmet": "eq-01-he",
+          "leggings": "eq-01-lg",
+          "mount": "eq-01-mt",
+          "trinket": "eq-01-se"
+        }
+      },
+      {
+        "uid": "hero:h10093",
+        "hero": "h10093",
+        "level": 21,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {
+          "armor": "eq-01-cloth"
+        }
+      },
+      {
+        "uid": "hero:H014",
+        "hero": "H014",
+        "level": 21,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {
+          "armor": "eq-01-cloth"
+        }
+      }
+    ],
+    "bench": [
+      {
+        "uid": "hero:H140",
+        "hero": "H140",
+        "level": 3,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {}
+      },
+      {
+        "uid": "hero:H035",
+        "hero": "H035",
+        "level": 3,
+        "promotion": 0,
+        "injured": 0,
+        "equip": {}
+      }
+    ],
+    "resources": {
+      "silver": 1223,
+      "food": 0,
+      "wood": 1,
+      "iron": 4,
+      "blueprint": 1,
+      "herb": 0
+    },
+    "essence": 60,
+    "rations": 21,
+    "pos": {
+      "x": 2,
+      "y": 6
+    },
+    "lossesByMap": {
+      "map-05": 43
+    },
+    "legalActions": {
+      "herb": 0,
+      "food": 0,
+      "healthyBench": 2,
+      "wounded": [
+        {
+          "uid": "hero:H004",
+          "injured": 1
+        },
+        {
+          "uid": "hero:H008",
+          "injured": 1
+        }
+      ],
+      "canCamp": false,
+      "silver": 1223,
+      "iron": 4,
+      "wood": 1
+    }
+  },
+  "envelope": {
+    "saveVersion": 5,
+    "state": {
+      "saveVersion": 5,
+      "saveId": "save-1764892800000",
+      "createdAt": 1764892800000,
+      "updatedAt": 1764924480000,
+      "resources": {
+        "silver": 1223,
+        "food": 0,
+        "wood": 1,
+        "iron": 4,
+        "blueprint": 1,
+        "herb": 0
+      },
+      "productionRemainder": {
+        "silver": 0,
+        "food": 400000,
+        "wood": 333333,
+        "iron": 0,
+        "blueprint": 0,
+        "herb": 666666
+      },
+      "lastProductionAt": 1764924480000,
+      "buildings": {
+        "manor": 3,
+        "tavern": 2,
+        "workshop": 2,
+        "warehouse": 2
+      },
+      "heroes": {
+        "hero:H001": {
+          "uid": "hero:H001",
+          "heroId": "H001",
+          "level": 20,
+          "exp": 656,
+          "promotion": 0,
+          "equipment": {
+            "armor": "item:11",
+            "boots": "item:14",
+            "helmet": "item:18"
+          },
+          "aptitudeTier": 1,
+          "professionId": "guard",
+          "professionRank": 0,
+          "injured": 0,
+          "slotLevels": {
+            "armor": 1,
+            "boots": 1
+          }
+        },
+        "hero:H008": {
+          "uid": "hero:H008",
+          "heroId": "H008",
+          "level": 21,
+          "exp": 999,
+          "promotion": 0,
+          "equipment": {
+            "armor": "item:12",
+            "boots": "item:15"
+          },
+          "aptitudeTier": 1,
+          "professionId": "warrior",
+          "professionRank": 0,
+          "injured": 1,
+          "slotLevels": {
+            "armor": 1,
+            "boots": 1
+          },
+          "recoverySince": 1764924460000
+        },
+        "hero:h10001": {
+          "uid": "hero:h10001",
+          "heroId": "h10001",
+          "level": 21,
+          "exp": 999,
+          "promotion": 0,
+          "equipment": {
+            "armor": "item:1",
+            "boots": "item:3",
+            "helmet": "item:4",
+            "leggings": "item:5",
+            "mount": "item:6",
+            "trinket": "item:7"
+          },
+          "aptitudeTier": 5,
+          "professionId": "warrior",
+          "professionRank": 0,
+          "slotLevels": {
+            "armor": 3,
+            "boots": 1,
+            "helmet": 1,
+            "leggings": 1,
+            "trinket": 1,
+            "mount": 1
+          },
+          "injured": 0
+        },
+        "hero:H014": {
+          "uid": "hero:H014",
+          "heroId": "H014",
+          "level": 21,
+          "exp": 959,
+          "promotion": 0,
+          "equipment": {
+            "armor": "item:9"
+          },
+          "aptitudeTier": 1,
+          "professionId": "archer",
+          "professionRank": 0,
+          "injured": 0,
+          "slotLevels": {
+            "armor": 1
+          }
+        },
+        "hero:H140": {
+          "uid": "hero:H140",
+          "heroId": "H140",
+          "level": 3,
+          "exp": 46,
+          "promotion": 0,
+          "equipment": {},
+          "aptitudeTier": 1,
+          "professionId": "healer",
+          "professionRank": 0,
+          "injured": 0
+        },
+        "hero:H004": {
+          "uid": "hero:H004",
+          "heroId": "H004",
+          "level": 21,
+          "exp": 648,
+          "promotion": 1,
+          "equipment": {
+            "armor": "item:8",
+            "boots": "item:13",
+            "helmet": "item:16",
+            "leggings": "item:19"
+          },
+          "aptitudeTier": 1,
+          "professionId": "guard",
+          "professionRank": 0,
+          "injured": 1,
+          "slotLevels": {
+            "armor": 1,
+            "boots": 1,
+            "helmet": 1
+          },
+          "recoverySince": 1764924460000
+        },
+        "hero:h10093": {
+          "uid": "hero:h10093",
+          "heroId": "h10093",
+          "level": 21,
+          "exp": 999,
+          "promotion": 0,
+          "equipment": {
+            "armor": "item:2"
+          },
+          "aptitudeTier": 2,
+          "professionId": "archer",
+          "professionRank": 0,
+          "slotLevels": {
+            "armor": 2
+          },
+          "injured": 0
+        },
+        "hero:H035": {
+          "uid": "hero:H035",
+          "heroId": "H035",
+          "level": 3,
+          "exp": 46,
+          "promotion": 0,
+          "equipment": {},
+          "aptitudeTier": 1,
+          "professionId": "healer",
+          "professionRank": 0,
+          "injured": 0
+        }
+      },
+      "formation": [
+        "hero:H004",
+        "hero:H001",
+        "hero:H008",
+        "hero:h10001",
+        "hero:h10093",
+        "hero:H014"
+      ],
+      "items": {
+        "item:1": {
+          "uid": "item:1",
+          "blueprintId": "eq-01-ar",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "spd",
+              "value": 32
+            },
+            {
+              "stat": "hp",
+              "value": 19
+            }
+          ],
+          "createdSeq": 1
+        },
+        "item:2": {
+          "uid": "item:2",
+          "blueprintId": "eq-01-cloth",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "atk",
+              "value": 26
+            },
+            {
+              "stat": "spd",
+              "value": 19
+            }
+          ],
+          "createdSeq": 2
+        },
+        "item:3": {
+          "uid": "item:3",
+          "blueprintId": "eq-01-bt",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "hp",
+              "value": 12
+            },
+            {
+              "stat": "def",
+              "value": 5
+            }
+          ],
+          "createdSeq": 3
+        },
+        "item:4": {
+          "uid": "item:4",
+          "blueprintId": "eq-01-he",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "hp",
+              "value": 13
+            },
+            {
+              "stat": "atk",
+              "value": 9
+            }
+          ],
+          "createdSeq": 4
+        },
+        "item:5": {
+          "uid": "item:5",
+          "blueprintId": "eq-01-lg",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "hp",
+              "value": 15
+            },
+            {
+              "stat": "spd",
+              "value": 5
+            }
+          ],
+          "createdSeq": 5
+        },
+        "item:6": {
+          "uid": "item:6",
+          "blueprintId": "eq-01-mt",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "def",
+              "value": 9
+            },
+            {
+              "stat": "atk",
+              "value": 5
+            }
+          ],
+          "createdSeq": 6
+        },
+        "item:7": {
+          "uid": "item:7",
+          "blueprintId": "eq-01-se",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "atk",
+              "value": 11
+            },
+            {
+              "stat": "spd",
+              "value": 7
+            }
+          ],
+          "createdSeq": 7
+        },
+        "item:8": {
+          "uid": "item:8",
+          "blueprintId": "eq-01-ar",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "atk",
+              "value": 31
+            },
+            {
+              "stat": "hp",
+              "value": 15
+            }
+          ],
+          "createdSeq": 8
+        },
+        "item:9": {
+          "uid": "item:9",
+          "blueprintId": "eq-01-cloth",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "atk",
+              "value": 24
+            },
+            {
+              "stat": "def",
+              "value": 17
+            }
+          ],
+          "createdSeq": 9
+        },
+        "item:10": {
+          "uid": "item:10",
+          "blueprintId": "uq-taiping-scroll",
+          "enhanceLevel": 0,
+          "affixes": [],
+          "equipmentId": "uq-taiping-scroll",
+          "createdSeq": 10
+        },
+        "item:11": {
+          "uid": "item:11",
+          "blueprintId": "eq-01-ar",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "atk",
+              "value": 25
+            },
+            {
+              "stat": "hp",
+              "value": 18
+            }
+          ],
+          "createdSeq": 11
+        },
+        "item:12": {
+          "uid": "item:12",
+          "blueprintId": "eq-01-ar",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "def",
+              "value": 32
+            },
+            {
+              "stat": "atk",
+              "value": 16
+            }
+          ],
+          "createdSeq": 12
+        },
+        "item:13": {
+          "uid": "item:13",
+          "blueprintId": "eq-01-bt",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "spd",
+              "value": 14
+            },
+            {
+              "stat": "hp",
+              "value": 4
+            }
+          ],
+          "createdSeq": 13
+        },
+        "item:14": {
+          "uid": "item:14",
+          "blueprintId": "eq-01-bt",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "def",
+              "value": 10
+            },
+            {
+              "stat": "hp",
+              "value": 6
+            }
+          ],
+          "createdSeq": 14
+        },
+        "item:15": {
+          "uid": "item:15",
+          "blueprintId": "eq-01-bt",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "def",
+              "value": 8
+            },
+            {
+              "stat": "spd",
+              "value": 4
+            }
+          ],
+          "createdSeq": 15
+        },
+        "item:16": {
+          "uid": "item:16",
+          "blueprintId": "eq-01-he",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "spd",
+              "value": 15
+            },
+            {
+              "stat": "atk",
+              "value": 8
+            }
+          ],
+          "createdSeq": 16
+        },
+        "item:17": {
+          "uid": "item:17",
+          "blueprintId": "uq-vermilion-jade",
+          "enhanceLevel": 0,
+          "affixes": [],
+          "equipmentId": "uq-vermilion-jade",
+          "createdSeq": 17
+        },
+        "item:18": {
+          "uid": "item:18",
+          "blueprintId": "eq-01-he",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "spd",
+              "value": 9
+            },
+            {
+              "stat": "def",
+              "value": 8
+            }
+          ],
+          "createdSeq": 18
+        },
+        "item:19": {
+          "uid": "item:19",
+          "blueprintId": "eq-01-lg",
+          "enhanceLevel": 0,
+          "affixes": [
+            {
+              "stat": "spd",
+              "value": 16
+            },
+            {
+              "stat": "atk",
+              "value": 6
+            }
+          ],
+          "createdSeq": 19
+        },
+        "item:20": {
+          "uid": "item:20",
+          "blueprintId": "uq-qingnang-book",
+          "enhanceLevel": 0,
+          "affixes": [],
+          "equipmentId": "uq-qingnang-book",
+          "createdSeq": 20
+        },
+        "item:21": {
+          "uid": "item:21",
+          "blueprintId": "uq-mengde-book",
+          "enhanceLevel": 0,
+          "affixes": [],
+          "equipmentId": "uq-mengde-book",
+          "createdSeq": 21
+        },
+        "item:22": {
+          "uid": "item:22",
+          "blueprintId": "uq-taiping-dao",
+          "enhanceLevel": 0,
+          "affixes": [],
+          "equipmentId": "uq-taiping-dao",
+          "createdSeq": 22
+        }
+      },
+      "weaponJobsMigrated": true,
+      "knownBlueprintIds": [
+        "eq-01-ar",
+        "eq-01-cloth",
+        "eq-01-bt",
+        "eq-01-he",
+        "eq-01-lg",
+        "eq-01-mt",
+        "eq-01-se",
+        "eq-01-wp",
+        "eq-01-shield",
+        "eq-01-spear",
+        "eq-01-staff",
+        "eq-01-bow",
+        "eq-01-fan",
+        "eq-01-halberd",
+        "eq-01-heavy",
+        "eq-01-sword",
+        "eq-01-feather",
+        "eq-01-needle",
+        "m8-renxin-armor",
+        "m8-renxin-boots",
+        "m8-renxin-helmet",
+        "m8-renxin-leggings",
+        "m8-yiyong-armor",
+        "m8-yiyong-boots",
+        "m8-yiyong-helmet",
+        "m8-yiyong-leggings",
+        "m8-youlie-armor",
+        "m8-youlie-boots",
+        "m8-youlie-helmet",
+        "m8-youlie-leggings",
+        "eq-02-se",
+        "eq-02-ar",
+        "eq-02-blade",
+        "eq-02-shield",
+        "eq-02-wp",
+        "eq-02-staff",
+        "eq-02-bow",
+        "eq-02-fan",
+        "eq-02-halberd",
+        "eq-02-heavy",
+        "eq-02-sword",
+        "eq-02-feather",
+        "eq-02-needle",
+        "m8-jianshou-armor",
+        "m8-jianshou-boots",
+        "m8-jianshou-helmet",
+        "m8-jianshou-leggings",
+        "m8-jifeng-armor",
+        "m8-jifeng-boots",
+        "m8-jifeng-helmet",
+        "m8-jifeng-leggings",
+        "m8-pozhen-armor",
+        "m8-pozhen-boots",
+        "m8-pozhen-helmet",
+        "m8-pozhen-leggings",
+        "eq-03-se",
+        "eq-03-ar",
+        "eq-03-wp",
+        "eq-03-shield",
+        "eq-03-spear",
+        "eq-03-staff",
+        "eq-03-bow",
+        "eq-03-fan",
+        "eq-03-halberd",
+        "eq-03-heavy",
+        "eq-03-sword",
+        "eq-03-feather",
+        "eq-03-needle",
+        "m8-chibi-armor",
+        "m8-chibi-boots",
+        "m8-chibi-helmet",
+        "m8-chibi-leggings",
+        "m8-duchao-armor",
+        "m8-duchao-boots",
+        "m8-duchao-helmet",
+        "m8-duchao-leggings",
+        "m8-tiance-armor",
+        "m8-tiance-boots",
+        "m8-tiance-helmet",
+        "m8-tiance-leggings",
+        "m8-bumie-armor",
+        "m8-bumie-boots",
+        "m8-bumie-helmet",
+        "m8-bumie-leggings",
+        "m8-huanying-armor",
+        "m8-huanying-boots",
+        "m8-huanying-helmet",
+        "m8-huanying-leggings",
+        "m8-wushuang-armor",
+        "m8-wushuang-boots",
+        "m8-wushuang-helmet",
+        "m8-wushuang-leggings"
+      ],
+      "maps": {
+        "map-01": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 194840,
+          "bestRounds": 13
+        },
+        "map-02": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 233720,
+          "bestRounds": 44
+        },
+        "map-03": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 322500,
+          "bestRounds": 65
+        },
+        "map-04": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 459540,
+          "bestRounds": 33
+        },
+        "map-05": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 565200,
+          "bestRounds": 35
+        },
+        "map-06": {
+          "unlocked": true,
+          "firstCleared": true,
+          "bestScore": 637200,
+          "bestRounds": 45
+        },
+        "map-07": {
+          "unlocked": true,
+          "firstCleared": false,
+          "bestScore": 0,
+          "bestRounds": 0
+        },
+        "map-08": {
+          "unlocked": false,
+          "firstCleared": false,
+          "bestScore": 0,
+          "bestRounds": 0
+        }
+      },
+      "expedition": {
+        "id": "expedition:51",
+        "mapId": "map-07",
+        "seed": 4211055425,
+        "nextNodeIndex": 0,
+        "attempt": 1,
+        "pendingNodeId": "n01",
+        "pendingEventId": null,
+        "pendingSettlementKey": "battle:expedition:51:n01:1",
+        "mode": "grid",
+        "entry": {
+          "x": 1,
+          "y": 7
+        },
+        "pos": {
+          "x": 2,
+          "y": 6
+        },
+        "visited": [
+          "1,7",
+          "1,6",
+          "2,6"
+        ],
+        "visible": [
+          "0,5",
+          "1,5",
+          "2,5",
+          "3,5",
+          "0,6",
+          "1,6",
+          "2,6",
+          "3,6",
+          "0,7",
+          "1,7",
+          "2,7",
+          "3,7",
+          "0,8",
+          "1,8",
+          "2,8",
+          "3,8",
+          "0,9",
+          "1,9",
+          "2,9",
+          "3,9",
+          "0,4",
+          "1,4",
+          "2,4",
+          "3,4",
+          "4,4",
+          "4,5",
+          "4,6",
+          "4,7",
+          "4,8"
+        ],
+        "rations": 21,
+        "stepsAfterEmpty": 0,
+        "carried": {},
+        "secured": {},
+        "camps": 0,
+        "load": 0,
+        "flags": [],
+        "objectiveDone": false,
+        "scoutedCells": [],
+        "restCount": 0,
+        "clearedCells": [],
+        "pendingGridCell": "2,6"
+      },
+      "settlements": {
+        "battle:expedition:1:n01:1": {
+          "outcome": "win",
+          "checksum": 3708193284
+        },
+        "battle:expedition:1:n01:2": {
+          "outcome": "win",
+          "checksum": 2189415749
+        },
+        "battle:expedition:1:n07:3": {
+          "outcome": "win",
+          "checksum": 830803718
+        },
+        "battle:expedition:2:n07:1": {
+          "outcome": "win",
+          "checksum": 3472473047
+        },
+        "battle:expedition:3:n01:1": {
+          "outcome": "win",
+          "checksum": 655730386
+        },
+        "battle:expedition:3:n01:2": {
+          "outcome": "win",
+          "checksum": 44176520
+        },
+        "battle:expedition:3:n03:3": {
+          "outcome": "win",
+          "checksum": 2632945714
+        },
+        "battle:expedition:3:n07:4": {
+          "outcome": "win",
+          "checksum": 3332297183
+        },
+        "battle:expedition:4:n01:1": {
+          "outcome": "win",
+          "checksum": 4054255612
+        },
+        "battle:expedition:4:n01:2": {
+          "outcome": "win",
+          "checksum": 2831629110
+        },
+        "battle:expedition:4:n01:3": {
+          "outcome": "win",
+          "checksum": 323568267
+        },
+        "battle:expedition:4:n03:4": {
+          "outcome": "win",
+          "checksum": 2411704841
+        },
+        "battle:expedition:4:n05:5": {
+          "outcome": "win",
+          "checksum": 2122772562
+        },
+        "battle:expedition:5:n01:1": {
+          "outcome": "win",
+          "checksum": 42709600
+        },
+        "battle:expedition:5:n05:2": {
+          "outcome": "lose",
+          "checksum": 2315759836
+        },
+        "battle:expedition:6:n01:1": {
+          "outcome": "lose",
+          "checksum": 314685178
+        },
+        "battle:expedition:7:n01:1": {
+          "outcome": "lose",
+          "checksum": 3336136864
+        },
+        "battle:expedition:8:n05:1": {
+          "outcome": "lose",
+          "checksum": 2596787349
+        },
+        "battle:expedition:9:n01:1": {
+          "outcome": "lose",
+          "checksum": 2186474488
+        },
+        "battle:expedition:10:n01:1": {
+          "outcome": "win",
+          "checksum": 1652844499
+        },
+        "battle:expedition:10:n01:2": {
+          "outcome": "lose",
+          "checksum": 2375805365
+        },
+        "battle:expedition:11:n01:1": {
+          "outcome": "lose",
+          "checksum": 1430007036
+        },
+        "battle:expedition:12:n05:1": {
+          "outcome": "lose",
+          "checksum": 3273707531
+        },
+        "battle:expedition:13:n01:1": {
+          "outcome": "lose",
+          "checksum": 2954825054
+        },
+        "battle:expedition:14:n01:1": {
+          "outcome": "lose",
+          "checksum": 671019939
+        },
+        "battle:expedition:15:n01:1": {
+          "outcome": "win",
+          "checksum": 802680659
+        },
+        "battle:expedition:15:n01:2": {
+          "outcome": "lose",
+          "checksum": 1228408091
+        },
+        "battle:expedition:16:n01:1": {
+          "outcome": "lose",
+          "checksum": 1433164237
+        },
+        "battle:expedition:17:n01:1": {
+          "outcome": "lose",
+          "checksum": 3987595572
+        },
+        "battle:expedition:18:n01:1": {
+          "outcome": "lose",
+          "checksum": 4024681109
+        },
+        "battle:expedition:19:n01:1": {
+          "outcome": "lose",
+          "checksum": 3378376620
+        },
+        "battle:expedition:20:n01:1": {
+          "outcome": "win",
+          "checksum": 3365551162
+        },
+        "battle:expedition:20:n01:2": {
+          "outcome": "win",
+          "checksum": 2455706354
+        },
+        "battle:expedition:20:n05:3": {
+          "outcome": "lose",
+          "checksum": 3247673525
+        },
+        "battle:expedition:21:n01:1": {
+          "outcome": "lose",
+          "checksum": 2923398891
+        },
+        "battle:expedition:22:n05:1": {
+          "outcome": "lose",
+          "checksum": 1239288119
+        },
+        "battle:expedition:23:n03:1": {
+          "outcome": "lose",
+          "checksum": 263079139
+        },
+        "battle:expedition:24:n01:1": {
+          "outcome": "lose",
+          "checksum": 2164559233
+        },
+        "battle:expedition:25:n01:1": {
+          "outcome": "win",
+          "checksum": 1757967841
+        },
+        "battle:expedition:25:n01:2": {
+          "outcome": "win",
+          "checksum": 935758176
+        },
+        "battle:expedition:25:n05:3": {
+          "outcome": "lose",
+          "checksum": 510732480
+        },
+        "battle:expedition:26:n01:1": {
+          "outcome": "lose",
+          "checksum": 2487138373
+        },
+        "battle:expedition:27:n01:1": {
+          "outcome": "lose",
+          "checksum": 2383145570
+        },
+        "battle:expedition:28:n01:1": {
+          "outcome": "lose",
+          "checksum": 799088147
+        },
+        "battle:expedition:29:n01:1": {
+          "outcome": "lose",
+          "checksum": 3808871051
+        },
+        "battle:expedition:30:n01:1": {
+          "outcome": "lose",
+          "checksum": 2035333347
+        },
+        "battle:expedition:31:n01:1": {
+          "outcome": "win",
+          "checksum": 1438803872
+        },
+        "battle:expedition:31:n05:2": {
+          "outcome": "lose",
+          "checksum": 908218605
+        },
+        "battle:expedition:32:n01:1": {
+          "outcome": "lose",
+          "checksum": 4276413066
+        },
+        "battle:expedition:33:n01:1": {
+          "outcome": "lose",
+          "checksum": 875128326
+        },
+        "battle:expedition:34:n01:1": {
+          "outcome": "lose",
+          "checksum": 1711590888
+        },
+        "battle:expedition:35:n01:1": {
+          "outcome": "lose",
+          "checksum": 1574626956
+        },
+        "battle:expedition:36:n03:1": {
+          "outcome": "lose",
+          "checksum": 450157908
+        },
+        "battle:expedition:37:n01:1": {
+          "outcome": "win",
+          "checksum": 4294161452
+        },
+        "battle:expedition:37:n05:2": {
+          "outcome": "lose",
+          "checksum": 183491227
+        },
+        "battle:expedition:38:n01:1": {
+          "outcome": "lose",
+          "checksum": 3777954103
+        },
+        "battle:expedition:39:n01:1": {
+          "outcome": "lose",
+          "checksum": 340749570
+        },
+        "battle:expedition:40:n01:1": {
+          "outcome": "lose",
+          "checksum": 4190217202
+        },
+        "battle:expedition:41:n01:1": {
+          "outcome": "lose",
+          "checksum": 4045098271
+        },
+        "battle:expedition:42:n01:1": {
+          "outcome": "lose",
+          "checksum": 2759484146
+        },
+        "battle:expedition:43:n01:1": {
+          "outcome": "win",
+          "checksum": 1801357440
+        },
+        "battle:expedition:43:n05:2": {
+          "outcome": "lose",
+          "checksum": 1112712538
+        },
+        "battle:expedition:44:n05:1": {
+          "outcome": "lose",
+          "checksum": 2727174235
+        },
+        "battle:expedition:45:n01:1": {
+          "outcome": "lose",
+          "checksum": 1999864615
+        },
+        "battle:expedition:46:n01:1": {
+          "outcome": "lose",
+          "checksum": 653467722
+        },
+        "battle:expedition:47:n01:1": {
+          "outcome": "lose",
+          "checksum": 2207565069
+        },
+        "battle:expedition:48:n03:1": {
+          "outcome": "win",
+          "checksum": 588954339
+        },
+        "battle:expedition:49:n05:1": {
+          "outcome": "win",
+          "checksum": 518224500
+        },
+        "battle:expedition:50:n01:1": {
+          "outcome": "win",
+          "checksum": 2925186679
+        },
+        "battle:expedition:50:n01:2": {
+          "outcome": "win",
+          "checksum": 1134822552
+        },
+        "battle:expedition:50:n05:3": {
+          "outcome": "win",
+          "checksum": 3065986742
+        }
+      },
+      "nextItemSeq": 23,
+      "nextExpeditionSeq": 52,
+      "settings": {
+        "bgm": true,
+        "sfx": true,
+        "bgmVolume": 80,
+        "sfxVolume": 90,
+        "mapSpeed": 1,
+        "defaultBattleSpeed": 1,
+        "damageNumbers": true,
+        "shake": true,
+        "reduceMotion": false,
+        "largeFont": false,
+        "colorAssist": false,
+        "pauseOnTarget": true,
+        "confirmNormalEnhance": true,
+        "resettableGuide": true
+      },
+      "guide": {
+        "done": []
+      },
+      "squads": [
+        {
+          "id": "squad-1",
+          "name": "主队",
+          "slots": [
+            "hero:H004",
+            "hero:H001",
+            "hero:H008",
+            "hero:h10001",
+            "hero:h10093",
+            "hero:H014"
+          ],
+          "tactics": {},
+          "expectedEquipment": {},
+          "autoMode": {},
+          "arrayStyle": "scale"
+        },
+        {
+          "id": "squad-2",
+          "name": "编队 2",
+          "slots": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "tactics": {},
+          "expectedEquipment": {},
+          "autoMode": {}
+        },
+        {
+          "id": "squad-3",
+          "name": "编队 3",
+          "slots": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "tactics": {},
+          "expectedEquipment": {},
+          "autoMode": {}
+        }
+      ],
+      "activeSquadId": "squad-1",
+      "essence": 60,
+      "essenceLedger": [
+        {
+          "seq": 1,
+          "at": 1764892980000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 10,
+          "sourceId": "map-01"
+        },
+        {
+          "seq": 2,
+          "at": 1764893140000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 20,
+          "sourceId": "map-02"
+        },
+        {
+          "seq": 3,
+          "at": 1764906080000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 30,
+          "sourceId": "map-03"
+        },
+        {
+          "seq": 4,
+          "at": 1764906200000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 40,
+          "sourceId": "map-04"
+        },
+        {
+          "seq": 5,
+          "at": 1764924300000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 50,
+          "sourceId": "map-05"
+        },
+        {
+          "seq": 6,
+          "at": 1764924460000,
+          "reason": "firstClear",
+          "delta": 10,
+          "balance": 60,
+          "sourceId": "map-06"
+        }
+      ],
+      "tavern": {
+        "candidates": [
+          {
+            "candidateId": "cand:1:0:H004",
+            "heroId": "H004",
+            "duplicate": false,
+            "silverCost": 120,
+            "essenceCost": 0,
+            "essenceGain": 2
+          },
+          {
+            "candidateId": "cand:1:1:h10093",
+            "heroId": "h10093",
+            "duplicate": false,
+            "silverCost": 180,
+            "essenceCost": 0,
+            "essenceGain": 3
+          },
+          {
+            "candidateId": "cand:1:2:H035",
+            "heroId": "H035",
+            "duplicate": false,
+            "silverCost": 120,
+            "essenceCost": 0,
+            "essenceGain": 2
+          }
+        ],
+        "groupNo": 1,
+        "manualRefreshCount": 0,
+        "lastAutoRefreshDate": "2025-12-05",
+        "pityCount": 0,
+        "lowPity": 0,
+        "highPity": 0,
+        "rngState": 3757121600,
+        "recruitedCandidateIds": [
+          "cand:1:0:H004",
+          "cand:1:1:h10093",
+          "cand:1:2:H035"
+        ]
+      },
+      "workshop": {
+        "forgeExp": 0,
+        "proficiencyLevel": 1,
+        "totalForged": 0,
+        "rngState": 0
+      },
+      "manor": {
+        "workers": {},
+        "changedAt": 1764892800000
+      },
+      "tower": {
+        "maxUnlocked": 1,
+        "maxCleared": 0,
+        "floors": {},
+        "floorRun": null,
+        "layoutVersion": 1,
+        "lastFailedFloor": null,
+        "resumeFloor": 1,
+        "sweepCursor": null,
+        "pendingSettlementKey": null
+      },
+      "quests": {
+        "completed": [],
+        "claimed": []
+      },
+      "collection": {
+        "discovered": [],
+        "claimed": []
+      },
+      "ownedUniqueEquipment": [
+        "uq-taiping-scroll",
+        "uq-vermilion-jade",
+        "uq-qingnang-book",
+        "uq-mengde-book",
+        "uq-taiping-dao"
+      ],
+      "signatureUnlocks": [],
+      "nextEssenceSeq": 7,
+      "trackedGoal": null,
+      "productionFraction": {
+        "silver": 0,
+        "food": 0,
+        "wood": 4800,
+        "iron": 0,
+        "herb": 9600
+      },
+      "gridLog": [
+        {
+          "seq": 146,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 147,
+          "kind": "battle",
+          "text": "n01 lose，6 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 148,
+          "kind": "move",
+          "text": "走到 3,5，粮草 56",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 149,
+          "kind": "move",
+          "text": "走到 5,3，粮草 52",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 150,
+          "kind": "move",
+          "text": "走到 5,1，粮草 50",
+          "detail": {
+            "from": "5,3",
+            "to": "5,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 151,
+          "kind": "battle",
+          "text": "n01 win，15 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 152,
+          "kind": "move",
+          "text": "走到 6,1，粮草 49",
+          "detail": {
+            "from": "5,1",
+            "to": "6,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 153,
+          "kind": "battle",
+          "text": "n01 win，14 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 154,
+          "kind": "move",
+          "text": "走到 8,1，粮草 47",
+          "detail": {
+            "from": "6,1",
+            "to": "8,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 155,
+          "kind": "move",
+          "text": "走到 10,1，粮草 45",
+          "detail": {
+            "from": "8,1",
+            "to": "10,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 156,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 157,
+          "kind": "battle",
+          "text": "n05 lose，55 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 158,
+          "kind": "move",
+          "text": "走到 3,5，粮草 56",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 159,
+          "kind": "move",
+          "text": "走到 5,3，粮草 52",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 160,
+          "kind": "move",
+          "text": "走到 5,2，粮草 51",
+          "detail": {
+            "from": "5,3",
+            "to": "5,2",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 161,
+          "kind": "move",
+          "text": "走到 6,1，粮草 49",
+          "detail": {
+            "from": "5,2",
+            "to": "6,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 162,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 163,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 164,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 165,
+          "kind": "move",
+          "text": "走到 3,5，粮草 56",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 166,
+          "kind": "move",
+          "text": "走到 3,4，粮草 55",
+          "detail": {
+            "from": "3,5",
+            "to": "3,4",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 167,
+          "kind": "move",
+          "text": "走到 5,2，粮草 51",
+          "detail": {
+            "from": "3,4",
+            "to": "5,2",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 168,
+          "kind": "move",
+          "text": "走到 7,1，粮草 48",
+          "detail": {
+            "from": "5,2",
+            "to": "7,1",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 169,
+          "kind": "move",
+          "text": "走到 9,1，粮草 46",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 170,
+          "kind": "move",
+          "text": "走到 10,1，粮草 45",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 171,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 172,
+          "kind": "battle",
+          "text": "n05 lose，11 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 173,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 174,
+          "kind": "move",
+          "text": "走到 3,6，粮草 57",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 175,
+          "kind": "move",
+          "text": "走到 5,4，粮草 53",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 176,
+          "kind": "move",
+          "text": "走到 6,2，粮草 50",
+          "detail": {
+            "from": "5,4",
+            "to": "6,2",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 177,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 178,
+          "kind": "battle",
+          "text": "n03 lose，6 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n03",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 179,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 180,
+          "kind": "move",
+          "text": "走到 3,5，粮草 56",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 181,
+          "kind": "move",
+          "text": "走到 5,3，粮草 52",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 182,
+          "kind": "move",
+          "text": "走到 7,1，粮草 48",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 183,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 184,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 185,
+          "kind": "move",
+          "text": "走到 3,6，粮草 55",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 186,
+          "kind": "battle",
+          "text": "n01 win，14 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 187,
+          "kind": "move",
+          "text": "走到 5,4，粮草 51",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 188,
+          "kind": "battle",
+          "text": "n01 win，14 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 189,
+          "kind": "move",
+          "text": "走到 5,3，粮草 50",
+          "detail": {
+            "from": "5,4",
+            "to": "5,3",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 190,
+          "kind": "move",
+          "text": "走到 7,1，粮草 46",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 191,
+          "kind": "move",
+          "text": "走到 9,1，粮草 44",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 192,
+          "kind": "move",
+          "text": "走到 10,1，粮草 43",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 193,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 194,
+          "kind": "battle",
+          "text": "n05 lose，55 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 195,
+          "kind": "move",
+          "text": "走到 3,6，粮草 47",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 196,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 197,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 198,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 199,
+          "kind": "move",
+          "text": "走到 3,6，粮草 47",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 200,
+          "kind": "move",
+          "text": "走到 5,4，粮草 43",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 201,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 202,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 203,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 204,
+          "kind": "move",
+          "text": "走到 3,5，粮草 43",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 205,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 206,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 207,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 208,
+          "kind": "move",
+          "text": "走到 3,5，粮草 42",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 209,
+          "kind": "move",
+          "text": "走到 5,3，粮草 38",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 210,
+          "kind": "move",
+          "text": "走到 7,1，粮草 34",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 211,
+          "kind": "move",
+          "text": "走到 8,1，粮草 33",
+          "detail": {
+            "from": "7,1",
+            "to": "8,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 212,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 213,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 214,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 215,
+          "kind": "move",
+          "text": "走到 3,5，粮草 37",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 216,
+          "kind": "move",
+          "text": "走到 5,3，粮草 33",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 217,
+          "kind": "move",
+          "text": "走到 5,1，粮草 31",
+          "detail": {
+            "from": "5,3",
+            "to": "5,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 218,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 219,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 220,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 221,
+          "kind": "move",
+          "text": "走到 3,5，粮草 32",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 222,
+          "kind": "move",
+          "text": "走到 5,3，粮草 28",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 223,
+          "kind": "move",
+          "text": "走到 5,2，粮草 27",
+          "detail": {
+            "from": "5,3",
+            "to": "5,2",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 224,
+          "kind": "battle",
+          "text": "n01 win，14 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 225,
+          "kind": "move",
+          "text": "走到 7,1，粮草 24",
+          "detail": {
+            "from": "5,2",
+            "to": "7,1",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 226,
+          "kind": "move",
+          "text": "走到 9,1，粮草 22",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 227,
+          "kind": "move",
+          "text": "走到 10,1，粮草 21",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 228,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 229,
+          "kind": "battle",
+          "text": "n05 lose，62 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 230,
+          "kind": "move",
+          "text": "走到 2,7，粮草 27",
+          "detail": {
+            "from": "1,7",
+            "to": "2,7",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 231,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 232,
+          "kind": "battle",
+          "text": "n01 lose，6 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 233,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 234,
+          "kind": "move",
+          "text": "走到 3,6，粮草 28",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 235,
+          "kind": "move",
+          "text": "走到 5,4，粮草 24",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 236,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 237,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 238,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 239,
+          "kind": "move",
+          "text": "走到 2,7，粮草 33",
+          "detail": {
+            "from": "1,7",
+            "to": "2,7",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 240,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 241,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 242,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 243,
+          "kind": "move",
+          "text": "走到 2,7，粮草 37",
+          "detail": {
+            "from": "1,7",
+            "to": "2,7",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 244,
+          "kind": "move",
+          "text": "走到 4,5，粮草 33",
+          "detail": {
+            "from": "2,7",
+            "to": "4,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 245,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 246,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 247,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 248,
+          "kind": "move",
+          "text": "走到 3,6，粮草 35",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 249,
+          "kind": "move",
+          "text": "走到 5,4，粮草 31",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 250,
+          "kind": "move",
+          "text": "走到 6,2，粮草 28",
+          "detail": {
+            "from": "5,4",
+            "to": "6,2",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 251,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 252,
+          "kind": "battle",
+          "text": "n03 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n03",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 253,
+          "kind": "move",
+          "text": "走到 3,6，粮草 31",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 254,
+          "kind": "battle",
+          "text": "n01 win，14 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 255,
+          "kind": "move",
+          "text": "走到 5,4，粮草 27",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 256,
+          "kind": "move",
+          "text": "走到 5,2，粮草 25",
+          "detail": {
+            "from": "5,4",
+            "to": "5,2",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 257,
+          "kind": "move",
+          "text": "走到 7,1，粮草 22",
+          "detail": {
+            "from": "5,2",
+            "to": "7,1",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 258,
+          "kind": "move",
+          "text": "走到 9,1，粮草 20",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 259,
+          "kind": "move",
+          "text": "走到 10,1，粮草 19",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 260,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 261,
+          "kind": "battle",
+          "text": "n05 lose，63 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 262,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 263,
+          "kind": "move",
+          "text": "走到 3,5，粮草 23",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 264,
+          "kind": "move",
+          "text": "走到 5,3，粮草 19",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 265,
+          "kind": "move",
+          "text": "走到 7,1，粮草 15",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 266,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 267,
+          "kind": "battle",
+          "text": "n01 lose，6 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 268,
+          "kind": "move",
+          "text": "走到 3,5，粮草 17",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 269,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 270,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 271,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 272,
+          "kind": "move",
+          "text": "走到 3,5，粮草 18",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 273,
+          "kind": "move",
+          "text": "走到 5,4，粮草 15",
+          "detail": {
+            "from": "3,5",
+            "to": "5,4",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 274,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 275,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 276,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 277,
+          "kind": "move",
+          "text": "走到 3,5，粮草 16",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 278,
+          "kind": "move",
+          "text": "走到 5,3，粮草 12",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 279,
+          "kind": "move",
+          "text": "走到 5,2，粮草 11",
+          "detail": {
+            "from": "5,3",
+            "to": "5,2",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 280,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 281,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 282,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 283,
+          "kind": "move",
+          "text": "走到 3,6，粮草 13",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 284,
+          "kind": "move",
+          "text": "走到 3,5，粮草 12",
+          "detail": {
+            "from": "3,6",
+            "to": "3,5",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 285,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 286,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 287,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 288,
+          "kind": "move",
+          "text": "走到 3,5，粮草 14",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 289,
+          "kind": "battle",
+          "text": "n01 win，13 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 290,
+          "kind": "move",
+          "text": "走到 5,3，粮草 10",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 291,
+          "kind": "move",
+          "text": "走到 7,1，粮草 6",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 292,
+          "kind": "move",
+          "text": "走到 9,1，粮草 4",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 293,
+          "kind": "move",
+          "text": "走到 10,1，粮草 3",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 294,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 295,
+          "kind": "battle",
+          "text": "n05 lose，63 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 296,
+          "kind": "move",
+          "text": "走到 3,5，粮草 5",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 297,
+          "kind": "move",
+          "text": "走到 5,3，粮草 1",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 298,
+          "kind": "move",
+          "text": "走到 7,1，粮草 0",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 299,
+          "kind": "move",
+          "text": "走到 9,1，粮草 0",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 300,
+          "kind": "move",
+          "text": "走到 10,1，粮草 0",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 301,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 302,
+          "kind": "battle",
+          "text": "n05 lose，9 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 303,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 304,
+          "kind": "move",
+          "text": "走到 3,5，粮草 2",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 305,
+          "kind": "move",
+          "text": "走到 3,4，粮草 1",
+          "detail": {
+            "from": "3,5",
+            "to": "3,4",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 306,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 307,
+          "kind": "battle",
+          "text": "n01 lose，7 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 308,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 309,
+          "kind": "move",
+          "text": "走到 3,5，粮草 2",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 310,
+          "kind": "move",
+          "text": "走到 3,4，粮草 1",
+          "detail": {
+            "from": "3,5",
+            "to": "3,4",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 311,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 312,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 313,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 314,
+          "kind": "move",
+          "text": "走到 3,5，粮草 2",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 315,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 316,
+          "kind": "battle",
+          "text": "n01 lose，8 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "lose"
+          }
+        },
+        {
+          "seq": 317,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 318,
+          "kind": "move",
+          "text": "走到 3,6，粮草 4",
+          "detail": {
+            "from": "1,7",
+            "to": "3,6",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 319,
+          "kind": "move",
+          "text": "走到 5,4，粮草 0",
+          "detail": {
+            "from": "3,6",
+            "to": "5,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 320,
+          "kind": "move",
+          "text": "走到 6,2，粮草 0",
+          "detail": {
+            "from": "5,4",
+            "to": "6,2",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 321,
+          "kind": "battle",
+          "text": "n03 win，26 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n03",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 322,
+          "kind": "move",
+          "text": "走到 8,1，粮草 0",
+          "detail": {
+            "from": "6,2",
+            "to": "8,1",
+            "delta": 3
+          }
+        },
+        {
+          "seq": 323,
+          "kind": "return",
+          "text": "强制回城：未入仓奖励丢失",
+          "detail": {
+            "reason": "lost"
+          }
+        },
+        {
+          "seq": 324,
+          "kind": "move",
+          "text": "走到 3,5，粮草 29",
+          "detail": {
+            "from": "1,7",
+            "to": "3,5",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 325,
+          "kind": "move",
+          "text": "走到 5,3，粮草 25",
+          "detail": {
+            "from": "3,5",
+            "to": "5,3",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 326,
+          "kind": "move",
+          "text": "走到 7,1，粮草 21",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 327,
+          "kind": "move",
+          "text": "走到 9,1，粮草 19",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 328,
+          "kind": "move",
+          "text": "走到 10,1，粮草 18",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 329,
+          "kind": "resource",
+          "text": "获得唯一奇物：孟德新书",
+          "detail": {
+            "key": "uq-mengde-book"
+          }
+        },
+        {
+          "seq": 330,
+          "kind": "battle",
+          "text": "n05 win，35 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 331,
+          "kind": "return",
+          "text": "带奖励回城：携带已入仓",
+          "detail": {
+            "reason": "keep"
+          }
+        },
+        {
+          "seq": 332,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H004",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 333,
+          "kind": "move",
+          "text": "走到 2,6，粮草 30",
+          "detail": {
+            "from": "1,7",
+            "to": "2,6",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 334,
+          "kind": "battle",
+          "text": "n01 win，11 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 335,
+          "kind": "move",
+          "text": "走到 4,4，粮草 26",
+          "detail": {
+            "from": "2,6",
+            "to": "4,4",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 336,
+          "kind": "move",
+          "text": "走到 5,3，粮草 24",
+          "detail": {
+            "from": "4,4",
+            "to": "5,3",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 337,
+          "kind": "battle",
+          "text": "n01 win，11 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n01",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 338,
+          "kind": "move",
+          "text": "走到 7,1，粮草 20",
+          "detail": {
+            "from": "5,3",
+            "to": "7,1",
+            "delta": 4
+          }
+        },
+        {
+          "seq": 339,
+          "kind": "move",
+          "text": "走到 9,1，粮草 18",
+          "detail": {
+            "from": "7,1",
+            "to": "9,1",
+            "delta": 2
+          }
+        },
+        {
+          "seq": 340,
+          "kind": "move",
+          "text": "走到 10,1，粮草 17",
+          "detail": {
+            "from": "9,1",
+            "to": "10,1",
+            "delta": 1
+          }
+        },
+        {
+          "seq": 341,
+          "kind": "resource",
+          "text": "获得唯一奇物：太平清领道",
+          "detail": {
+            "key": "uq-taiping-dao"
+          }
+        },
+        {
+          "seq": 342,
+          "kind": "battle",
+          "text": "n05 win，45 回合，伤害/治疗见摘要",
+          "detail": {
+            "key": "n05",
+            "reason": "win"
+          }
+        },
+        {
+          "seq": 343,
+          "kind": "return",
+          "text": "带奖励回城：携带已入仓",
+          "detail": {
+            "reason": "keep"
+          }
+        },
+        {
+          "seq": 344,
+          "kind": "config",
+          "text": "用 1 份草药恢复 hero:H001",
+          "detail": {
+            "key": "herb",
+            "delta": -1
+          }
+        },
+        {
+          "seq": 345,
+          "kind": "move",
+          "text": "走到 2,6，粮草 21",
+          "detail": {
+            "from": "1,7",
+            "to": "2,6",
+            "delta": 2
+          }
+        }
+      ],
+      "lastEncounter": {
+        "mapId": "map-06",
+        "nodeId": "n05",
+        "seed": 3936267123,
+        "attempt": 3,
+        "grid": true,
+        "cell": "10,1",
+        "flags": [],
+        "cleared": false
+      }
+    }
+  }
+}

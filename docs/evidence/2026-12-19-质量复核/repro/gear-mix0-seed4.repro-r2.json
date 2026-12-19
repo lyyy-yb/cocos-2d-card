@@ -1,0 +1,7030 @@
+{
+  "label": "gear-mix0-seed4",
+  "budget": "gear",
+  "mix": "0",
+  "seed": 4,
+  "short": false,
+  "counters": {
+    "sameCellRetries": 0,
+    "retreatReentries": 46,
+    "retryByFoes": {},
+    "reentryByFoes": {
+      "e0701+e0702": 14,
+      "e0703+e0701": 6,
+      "e0790+e0791": 7
+    }
+  },
+  "defeats": {
+    "e0590": 2,
+    "e0701+e0702": 2,
+    "e0790+e0791": 7,
+    "e0703+e0701": 2,
+    "e0890": 7
+  },
+  "snapshots": [
+    {
+      "kind": "pre-first-nanzhong-loss",
+      "file": "E:\\youxiworkspace\\game-sg\\docs\\evidence\\2026-12-19-质量复核\\repro\\snapshot-gear-mix0-seed4-w60-pre-first-nanzhong-loss.json"
+    },
+    {
+      "kind": "after-retreat3",
+      "file": "E:\\youxiworkspace\\game-sg\\docs\\evidence\\2026-12-19-质量复核\\repro\\snapshot-gear-mix0-seed4-w60-after-retreat3.json"
+    }
+  ],
+  "battles": [
+    {
+      "step": 48,
+      "map": "map-05",
+      "cell": "map-05/10,1",
+      "foes": "e0590",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 991,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 119,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 13,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 13,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 13,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 13,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 13,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 13,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 54,
+      "map": "map-05",
+      "cell": "map-05/10,1",
+      "foes": "e0590",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1439,
+      "downs": 4,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 141,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 16,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 16,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 16,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 16,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 16,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 16,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 69,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 613,
+      "downs": 4,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 1,
+      "food": 204,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 19,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 19,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 19,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 72,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 415,
+      "ticks": 811,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,4) d10",
+      "herb": 4,
+      "food": 197,
+      "rations": 59,
+      "pos": {
+        "x": 1,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 19,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 19,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 80,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 925,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 2,
+      "food": 206,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 21,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 81,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 529,
+      "ticks": 721,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 6,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 21,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 82,
+      "map": "map-07",
+      "cell": "map-07/4,4",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 546,
+      "ticks": 691,
+      "downs": 2,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(4,4) d9",
+      "herb": 6,
+      "food": 200,
+      "rations": 58,
+      "pos": {
+        "x": 2,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 22,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 22,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 83,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1157,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 3,
+      "food": 201,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 22,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 84,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 514,
+      "ticks": 631,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 5,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 22,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 85,
+      "map": "map-07",
+      "cell": "map-07/3,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 530,
+      "ticks": 621,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(4,4) d9",
+      "herb": 5,
+      "food": 200,
+      "rations": 58,
+      "pos": {
+        "x": 2,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 23,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 23,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 23,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 23,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 23,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 23,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 88,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 793,
+      "downs": 5,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(7,2) d4",
+      "herb": 0,
+      "food": 201,
+      "rations": 53,
+      "pos": {
+        "x": 5,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 24,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 89,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 613,
+      "ticks": 631,
+      "downs": 2,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 4,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 24,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 91,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "win",
+      "hp": 133,
+      "ticks": 1293,
+      "downs": 4,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 2,
+      "food": 201,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 25,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 25,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 25,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 25,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 25,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 25,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 92,
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 621,
+      "downs": 4,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(8,1) d2",
+      "herb": 2,
+      "food": 201,
+      "rations": 50,
+      "pos": {
+        "x": 6,
+        "y": 2
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 26,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 26,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 26,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 26,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 93,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 673,
+      "ticks": 590,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 4,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 26,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 95,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "win",
+      "hp": 369,
+      "ticks": 989,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 3,
+      "food": 200,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 27,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 98,
+      "map": "map-07",
+      "cell": "map-07/9,1",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 708,
+      "ticks": 533,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 205,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 28,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 99,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 841,
+      "downs": 5,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 205,
+      "rations": 46,
+      "pos": {
+        "x": 9,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 28,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 100,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 718,
+      "ticks": 521,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 4,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 28,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 28,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 101,
+      "map": "map-07",
+      "cell": "map-07/3,5",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 734,
+      "ticks": 511,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(4,4) d9",
+      "herb": 4,
+      "food": 200,
+      "rations": 58,
+      "pos": {
+        "x": 2,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 29,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 105,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1261,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 2,
+      "food": 201,
+      "rations": 46,
+      "pos": {
+        "x": 9,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 29,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 106,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 734,
+      "ticks": 511,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 6,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 29,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 29,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 107,
+      "map": "map-07",
+      "cell": "map-07/3,5",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 749,
+      "ticks": 505,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(4,4) d9",
+      "herb": 6,
+      "food": 201,
+      "rations": 58,
+      "pos": {
+        "x": 2,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 108,
+      "map": "map-07",
+      "cell": "map-07/5,3",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 749,
+      "ticks": 505,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(5,3) d7",
+      "herb": 5,
+      "food": 201,
+      "rations": 56,
+      "pos": {
+        "x": 3,
+        "y": 5
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 109,
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 749,
+      "ticks": 505,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(7,1) d3",
+      "herb": 4,
+      "food": 201,
+      "rations": 52,
+      "pos": {
+        "x": 5,
+        "y": 3
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 111,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1261,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 2,
+      "food": 202,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 112,
+      "map": "map-07",
+      "cell": "map-07/1,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 749,
+      "ticks": 505,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 6,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 113,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 766,
+      "ticks": 481,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,4) d10",
+      "herb": 6,
+      "food": 201,
+      "rations": 59,
+      "pos": {
+        "x": 1,
+        "y": 6
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 30,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 30,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 115,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "win",
+      "hp": 544,
+      "ticks": 841,
+      "downs": 2,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 4,
+      "food": 201,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 31,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 31,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 116,
+      "map": "map-07",
+      "cell": "map-07/8,1",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 778,
+      "ticks": 463,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(8,1) d2",
+      "herb": 4,
+      "food": 201,
+      "rations": 50,
+      "pos": {
+        "x": 6,
+        "y": 2
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 32,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 117,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1289,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 2,
+      "food": 202,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 32,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 118,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 779,
+      "ticks": 460,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 5,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 32,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 32,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 124,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1317,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 4,
+      "food": 202,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 33,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 125,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 782,
+      "ticks": 443,
+      "downs": 0,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 9,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 33,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 127,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "win",
+      "hp": 476,
+      "ticks": 1038,
+      "downs": 2,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 9,
+      "food": 201,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 33,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 33,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 131,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "lose",
+      "hp": 0,
+      "ticks": 1373,
+      "downs": 6,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 7,
+      "food": 202,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 132,
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 807,
+      "ticks": 361,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(3,5) d11",
+      "herb": 11,
+      "food": 260,
+      "rations": null,
+      "pos": null,
+      "team": [
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 134,
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "outcome": "win",
+      "hp": 604,
+      "ticks": 630,
+      "downs": 2,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(6,2) d5",
+      "herb": 10,
+      "food": 201,
+      "rations": 54,
+      "pos": {
+        "x": 4,
+        "y": 4
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 135,
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "outcome": "win",
+      "hp": 807,
+      "ticks": 361,
+      "downs": 1,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(8,1) d2",
+      "herb": 10,
+      "food": 201,
+      "rations": 50,
+      "pos": {
+        "x": 6,
+        "y": 2
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 137,
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "outcome": "win",
+      "hp": 188,
+      "ticks": 1004,
+      "downs": 3,
+      "healing": 0,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 7,
+      "food": 202,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 146,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 19,
+      "ticks": 1284,
+      "downs": 6,
+      "healing": 670,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 193,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 14,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 14,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 35,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 14,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 35,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 35,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 156,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 20,
+      "ticks": 1191,
+      "downs": 6,
+      "healing": 760,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 239,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 18,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 18,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 36,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 18,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 36,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 36,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 163,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 21,
+      "ticks": 1282,
+      "downs": 6,
+      "healing": 840,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 0,
+      "food": 264,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 37,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 21,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 37,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 37,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 170,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 27,
+      "ticks": 1408,
+      "downs": 6,
+      "healing": 1090,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 3,
+      "food": 262,
+      "rations": 46,
+      "pos": {
+        "x": 9,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 38,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 22,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 38,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 38,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 177,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 48,
+      "ticks": 1594,
+      "downs": 6,
+      "healing": 1710,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 3,
+      "food": 256,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 24,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 24,
+          "promotion": 0,
+          "injured": 1,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 39,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 24,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 39,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 39,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 187,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 42,
+      "ticks": 1557,
+      "downs": 6,
+      "healing": 1785,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 2,
+      "food": 257,
+      "rations": 47,
+      "pos": {
+        "x": 8,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 40,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 26,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 40,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 40,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    },
+    {
+      "step": 196,
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "outcome": "lose",
+      "hp": 42,
+      "ticks": 1590,
+      "downs": 6,
+      "healing": 1815,
+      "reason": "frontier:aim(10,1) pick(10,1) d0",
+      "herb": 4,
+      "food": 262,
+      "rations": 46,
+      "pos": {
+        "x": 9,
+        "y": 1
+      },
+      "team": [
+        {
+          "uid": "hero:H150",
+          "hero": "H150",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H099",
+          "hero": "H099",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar"
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "hero": "h10001",
+          "level": 40,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "mount": "eq-01-mt",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "hero": "H035",
+          "level": 27,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:h10093",
+          "hero": "h10093",
+          "level": 40,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "hero": "H014",
+          "level": 40,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-cloth"
+          }
+        }
+      ],
+      "bench": [
+        {
+          "uid": "hero:H001",
+          "hero": "H001",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "hero": "H008",
+          "level": 34,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt"
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "hero": "H140",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        },
+        {
+          "uid": "hero:H004",
+          "hero": "H004",
+          "level": 34,
+          "promotion": 1,
+          "injured": 0,
+          "equip": {
+            "armor": "eq-01-ar",
+            "boots": "eq-01-bt",
+            "helmet": "eq-01-he",
+            "leggings": "eq-01-lg",
+            "trinket": "eq-01-se"
+          }
+        },
+        {
+          "uid": "hero:H104",
+          "hero": "H104",
+          "level": 1,
+          "promotion": 0,
+          "injured": 0,
+          "equip": {}
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "step": 1,
+      "kind": "battle",
+      "map": "map-01",
+      "cell": "map-01/0,10",
+      "foes": "e0101+e0102",
+      "hp": 915
+    },
+    {
+      "step": 2,
+      "kind": "battle",
+      "map": "map-01",
+      "cell": "map-01/1,8",
+      "foes": "e0101+e0102",
+      "hp": 921
+    },
+    {
+      "step": 3,
+      "kind": "move",
+      "map": "map-01",
+      "cell": "3,6",
+      "reason": "frontier:aim(8,0) pick(3,6) d11"
+    },
+    {
+      "step": 4,
+      "kind": "move",
+      "map": "map-01",
+      "cell": "4,4",
+      "reason": "frontier:aim(8,0) pick(5,4) d7"
+    },
+    {
+      "step": 5,
+      "kind": "event",
+      "map": "map-01",
+      "cell": "4,4",
+      "reason": null
+    },
+    {
+      "step": 6,
+      "kind": "move",
+      "map": "map-01",
+      "cell": "6,2",
+      "reason": "frontier:aim(8,0) pick(6,2) d4"
+    },
+    {
+      "step": 7,
+      "kind": "move",
+      "map": "map-01",
+      "cell": "6,0",
+      "reason": "frontier:aim(8,0) pick(8,0) d0"
+    },
+    {
+      "step": 8,
+      "kind": "event",
+      "map": "map-01",
+      "cell": "6,0",
+      "reason": null
+    },
+    {
+      "step": 9,
+      "kind": "battle",
+      "map": "map-01",
+      "cell": "map-01/8,0",
+      "foes": "e0190",
+      "hp": 904
+    },
+    {
+      "step": 10,
+      "kind": "move",
+      "map": "map-02",
+      "cell": "1,9",
+      "reason": "frontier:aim(8,0) pick(2,9) d15"
+    },
+    {
+      "step": 11,
+      "kind": "event",
+      "map": "map-02",
+      "cell": "1,9",
+      "reason": null
+    },
+    {
+      "step": 12,
+      "kind": "move",
+      "map": "map-02",
+      "cell": "3,7",
+      "reason": "frontier:aim(8,0) pick(3,7) d12"
+    },
+    {
+      "step": 13,
+      "kind": "move",
+      "map": "map-02",
+      "cell": "5,5",
+      "reason": "frontier:aim(8,0) pick(5,5) d8"
+    },
+    {
+      "step": 14,
+      "kind": "move",
+      "map": "map-02",
+      "cell": "7,3",
+      "reason": "frontier:aim(8,0) pick(7,3) d4"
+    },
+    {
+      "step": 15,
+      "kind": "move",
+      "map": "map-02",
+      "cell": "7,2",
+      "reason": "frontier:aim(8,0) pick(8,1) d1"
+    },
+    {
+      "step": 16,
+      "kind": "event",
+      "map": "map-02",
+      "cell": "7,2",
+      "reason": null
+    },
+    {
+      "step": 17,
+      "kind": "battle",
+      "map": "map-02",
+      "cell": "map-02/8,0",
+      "foes": "e0290+e0203",
+      "hp": 330
+    },
+    {
+      "step": 18,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 19,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 20,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 21,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 22,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 23,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 24,
+      "kind": "idle",
+      "map": "map-03",
+      "minutes": 30
+    },
+    {
+      "step": 25,
+      "kind": "move",
+      "map": "map-03",
+      "cell": "1,9",
+      "reason": "frontier:aim(8,0) pick(2,9) d15"
+    },
+    {
+      "step": 26,
+      "kind": "event",
+      "map": "map-03",
+      "cell": "1,9",
+      "reason": null
+    },
+    {
+      "step": 27,
+      "kind": "battle",
+      "map": "map-03",
+      "cell": "map-03/3,7",
+      "foes": "e0301+e0302+e0301",
+      "hp": 815
+    },
+    {
+      "step": 28,
+      "kind": "move",
+      "map": "map-03",
+      "cell": "5,5",
+      "reason": "frontier:aim(8,0) pick(5,5) d8"
+    },
+    {
+      "step": 29,
+      "kind": "move",
+      "map": "map-03",
+      "cell": "5,4",
+      "reason": "frontier:aim(8,0) pick(7,3) d4"
+    },
+    {
+      "step": 30,
+      "kind": "event",
+      "map": "map-03",
+      "cell": "5,4",
+      "reason": null
+    },
+    {
+      "step": 31,
+      "kind": "battle",
+      "map": "map-03",
+      "cell": "map-03/5,3",
+      "foes": "e0301+e0302+e0301",
+      "hp": 822
+    },
+    {
+      "step": 32,
+      "kind": "move",
+      "map": "map-03",
+      "cell": "7,1",
+      "reason": "frontier:aim(8,0) pick(7,1) d2"
+    },
+    {
+      "step": 33,
+      "kind": "battle",
+      "map": "map-03",
+      "cell": "map-03/7,0",
+      "foes": "e0302+e0302+e0301+e0301",
+      "hp": 844
+    },
+    {
+      "step": 34,
+      "kind": "battle",
+      "map": "map-03",
+      "cell": "map-03/8,0",
+      "foes": "e0390+e0303+e0302",
+      "hp": 243
+    },
+    {
+      "step": 35,
+      "kind": "battle",
+      "map": "map-04",
+      "cell": "map-04/2,6",
+      "foes": "e0401+e0402",
+      "hp": 831
+    },
+    {
+      "step": 36,
+      "kind": "battle",
+      "map": "map-04",
+      "cell": "map-04/3,6",
+      "foes": "e0401+e0402",
+      "hp": 831
+    },
+    {
+      "step": 37,
+      "kind": "battle",
+      "map": "map-04",
+      "cell": "map-04/5,4",
+      "foes": "e0401+e0402",
+      "hp": 831
+    },
+    {
+      "step": 38,
+      "kind": "move",
+      "map": "map-04",
+      "cell": "7,3",
+      "reason": "frontier:aim(10,1) pick(7,3) d5"
+    },
+    {
+      "step": 39,
+      "kind": "battle",
+      "map": "map-04",
+      "cell": "map-04/8,2",
+      "foes": "e0403+e0401",
+      "hp": 638
+    },
+    {
+      "step": 40,
+      "kind": "battle",
+      "map": "map-04",
+      "cell": "map-04/10,1",
+      "foes": "e0490",
+      "hp": 575
+    },
+    {
+      "step": 41,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "3,5",
+      "reason": "frontier:aim(10,1) pick(3,5) d11"
+    },
+    {
+      "step": 42,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "3,4",
+      "reason": "frontier:aim(10,1) pick(5,3) d7"
+    },
+    {
+      "step": 43,
+      "kind": "event",
+      "map": "map-05",
+      "cell": "3,4",
+      "reason": null
+    },
+    {
+      "step": 44,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/5,3",
+      "foes": "e0501+e0502",
+      "hp": 494
+    },
+    {
+      "step": 45,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "7,1",
+      "reason": "frontier:aim(10,1) pick(7,1) d3"
+    },
+    {
+      "step": 46,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 47,
+      "kind": "event",
+      "map": "map-05",
+      "cell": "8,1",
+      "reason": null
+    },
+    {
+      "step": 48,
+      "kind": "loss",
+      "map": "map-05",
+      "cell": "map-05/10,1",
+      "foes": "e0590",
+      "hp": 0
+    },
+    {
+      "step": 49,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/2,7",
+      "foes": "e0501+e0502",
+      "hp": 758
+    },
+    {
+      "step": 50,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "4,5",
+      "reason": "frontier:aim(10,1) pick(4,5) d10"
+    },
+    {
+      "step": 51,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/6,3",
+      "foes": "e0501+e0502",
+      "hp": 776
+    },
+    {
+      "step": 52,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/6,2",
+      "foes": "e0503+e0501",
+      "hp": 565
+    },
+    {
+      "step": 53,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 54,
+      "kind": "loss",
+      "map": "map-05",
+      "cell": "map-05/10,1",
+      "foes": "e0590",
+      "hp": 0
+    },
+    {
+      "step": 55,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "3,5",
+      "reason": "frontier:aim(10,1) pick(3,5) d11"
+    },
+    {
+      "step": 56,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/3,4",
+      "foes": "e0501+e0502",
+      "hp": 843
+    },
+    {
+      "step": 57,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "5,2",
+      "reason": "frontier:aim(10,1) pick(5,2) d6"
+    },
+    {
+      "step": 58,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "7,1",
+      "reason": "frontier:aim(10,1) pick(7,1) d3"
+    },
+    {
+      "step": 59,
+      "kind": "move",
+      "map": "map-05",
+      "cell": "9,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 60,
+      "kind": "battle",
+      "map": "map-05",
+      "cell": "map-05/10,1",
+      "foes": "e0590",
+      "hp": 510
+    },
+    {
+      "step": 61,
+      "kind": "battle",
+      "map": "map-06",
+      "cell": "map-06/2,6",
+      "foes": "e0601+e0602",
+      "hp": 859
+    },
+    {
+      "step": 62,
+      "kind": "move",
+      "map": "map-06",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 63,
+      "kind": "move",
+      "map": "map-06",
+      "cell": "6,2",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 64,
+      "kind": "event",
+      "map": "map-06",
+      "cell": "6,2",
+      "reason": null
+    },
+    {
+      "step": 65,
+      "kind": "move",
+      "map": "map-06",
+      "cell": "7,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 66,
+      "kind": "event",
+      "map": "map-06",
+      "cell": "7,1",
+      "reason": null
+    },
+    {
+      "step": 67,
+      "kind": "move",
+      "map": "map-06",
+      "cell": "9,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 68,
+      "kind": "battle",
+      "map": "map-06",
+      "cell": "map-06/10,1",
+      "foes": "e0690",
+      "hp": 273
+    },
+    {
+      "step": 69,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 0
+    },
+    {
+      "step": 70,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "1,6",
+      "reason": "frontier:aim(10,1) pick(3,5) d11"
+    },
+    {
+      "step": 71,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "1,6",
+      "reason": null
+    },
+    {
+      "step": 72,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 415
+    },
+    {
+      "step": 73,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "3,5",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 74,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "3,5",
+      "reason": null
+    },
+    {
+      "step": 75,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,3",
+      "reason": "frontier:aim(10,1) pick(5,3) d7"
+    },
+    {
+      "step": 76,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "4,3",
+      "reason": null
+    },
+    {
+      "step": 77,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "6,1",
+      "reason": "frontier:aim(10,1) pick(6,1) d4"
+    },
+    {
+      "step": 78,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 79,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": null
+    },
+    {
+      "step": 80,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 81,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 529
+    },
+    {
+      "step": 82,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/4,4",
+      "foes": "e0701+e0702",
+      "hp": 546
+    },
+    {
+      "step": 83,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 0
+    },
+    {
+      "step": 84,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 514
+    },
+    {
+      "step": 85,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/3,6",
+      "foes": "e0701+e0702",
+      "hp": 530
+    },
+    {
+      "step": 86,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "5,4",
+      "reason": "frontier:aim(10,1) pick(5,4) d8"
+    },
+    {
+      "step": 87,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "5,4",
+      "reason": null
+    },
+    {
+      "step": 88,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 0
+    },
+    {
+      "step": 89,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 613
+    },
+    {
+      "step": 90,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 91,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 133
+    },
+    {
+      "step": 92,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "hp": 0
+    },
+    {
+      "step": 93,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 673
+    },
+    {
+      "step": 94,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 95,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 369
+    },
+    {
+      "step": 96,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 97,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": null
+    },
+    {
+      "step": 98,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/9,1",
+      "foes": "e0701+e0702",
+      "hp": 708
+    },
+    {
+      "step": 99,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 100,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 718
+    },
+    {
+      "step": 101,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/3,5",
+      "foes": "e0701+e0702",
+      "hp": 734
+    },
+    {
+      "step": 102,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "5,3",
+      "reason": "frontier:aim(10,1) pick(5,3) d7"
+    },
+    {
+      "step": 103,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "7,1",
+      "reason": "frontier:aim(10,1) pick(7,1) d3"
+    },
+    {
+      "step": 104,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "9,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 105,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 106,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 734
+    },
+    {
+      "step": 107,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/3,5",
+      "foes": "e0701+e0702",
+      "hp": 749
+    },
+    {
+      "step": 108,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/5,3",
+      "foes": "e0701+e0702",
+      "hp": 749
+    },
+    {
+      "step": 109,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "hp": 749
+    },
+    {
+      "step": 110,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 111,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 112,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/1,6",
+      "foes": "e0701+e0702",
+      "hp": 749
+    },
+    {
+      "step": 113,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 766
+    },
+    {
+      "step": 114,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 115,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 544
+    },
+    {
+      "step": 116,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/8,1",
+      "foes": "e0701+e0702",
+      "hp": 778
+    },
+    {
+      "step": 117,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 118,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 779
+    },
+    {
+      "step": 119,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 120,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,2",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 121,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "4,2",
+      "reason": null
+    },
+    {
+      "step": 122,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "6,1",
+      "reason": "frontier:aim(10,1) pick(6,1) d4"
+    },
+    {
+      "step": 123,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 124,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 125,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 782
+    },
+    {
+      "step": 126,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 127,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 476
+    },
+    {
+      "step": 128,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "6,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 129,
+      "kind": "event",
+      "map": "map-07",
+      "cell": "6,1",
+      "reason": null
+    },
+    {
+      "step": 130,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 131,
+      "kind": "loss",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 0
+    },
+    {
+      "step": 132,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/2,6",
+      "foes": "e0701+e0702",
+      "hp": 807
+    },
+    {
+      "step": 133,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 134,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,2",
+      "foes": "e0703+e0701",
+      "hp": 604
+    },
+    {
+      "step": 135,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/6,1",
+      "foes": "e0701+e0702",
+      "hp": 807
+    },
+    {
+      "step": 136,
+      "kind": "move",
+      "map": "map-07",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 137,
+      "kind": "battle",
+      "map": "map-07",
+      "cell": "map-07/10,1",
+      "foes": "e0790+e0791",
+      "hp": 188
+    },
+    {
+      "step": 138,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 498
+    },
+    {
+      "step": 139,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 140,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": null
+    },
+    {
+      "step": 141,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "5,4",
+      "reason": "frontier:aim(10,1) pick(5,4) d8"
+    },
+    {
+      "step": 142,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/6,2",
+      "foes": "e0801+e0802",
+      "hp": 594
+    },
+    {
+      "step": 143,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 144,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "6,1",
+      "reason": null
+    },
+    {
+      "step": 145,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 146,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 19
+    },
+    {
+      "step": 147,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 548
+    },
+    {
+      "step": 148,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 149,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/4,3",
+      "foes": "e0801+e0802",
+      "hp": 566
+    },
+    {
+      "step": 150,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,2",
+      "reason": "frontier:aim(10,1) pick(6,1) d4"
+    },
+    {
+      "step": 151,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "6,2",
+      "reason": null
+    },
+    {
+      "step": 152,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "7,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 153,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "7,1",
+      "reason": null
+    },
+    {
+      "step": 154,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 155,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": null
+    },
+    {
+      "step": 156,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 20
+    },
+    {
+      "step": 157,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 590
+    },
+    {
+      "step": 158,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 159,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,2",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 160,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/7,1",
+      "foes": "e0801+e0802",
+      "hp": 624
+    },
+    {
+      "step": 161,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 162,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": null
+    },
+    {
+      "step": 163,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 21
+    },
+    {
+      "step": 164,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 660
+    },
+    {
+      "step": 165,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 166,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": null
+    },
+    {
+      "step": 167,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "5,4",
+      "reason": "frontier:aim(10,1) pick(5,4) d8"
+    },
+    {
+      "step": 168,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "7,2",
+      "reason": "frontier:aim(10,1) pick(7,2) d4"
+    },
+    {
+      "step": 169,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "9,1",
+      "reason": "frontier:aim(10,1) pick(9,1) d1"
+    },
+    {
+      "step": 170,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 27
+    },
+    {
+      "step": 171,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 731
+    },
+    {
+      "step": 172,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 173,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,3",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 174,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "6,3",
+      "reason": null
+    },
+    {
+      "step": 175,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/7,1",
+      "foes": "e0801+e0802",
+      "hp": 739
+    },
+    {
+      "step": 176,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/8,1",
+      "foes": "e0801+e0802",
+      "hp": 739
+    },
+    {
+      "step": 177,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 48
+    },
+    {
+      "step": 178,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 739
+    },
+    {
+      "step": 179,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 180,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "3,6",
+      "reason": null
+    },
+    {
+      "step": 181,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/3,5",
+      "foes": "e0801+e0802",
+      "hp": 756
+    },
+    {
+      "step": 182,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(5,3) d7"
+    },
+    {
+      "step": 183,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": null
+    },
+    {
+      "step": 184,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,2",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 185,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "6,2",
+      "reason": null
+    },
+    {
+      "step": 186,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 187,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 42
+    },
+    {
+      "step": 188,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 766
+    },
+    {
+      "step": 189,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 190,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/4,3",
+      "foes": "e0801+e0802",
+      "hp": 765
+    },
+    {
+      "step": 191,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "6,3",
+      "reason": "frontier:aim(10,1) pick(6,1) d4"
+    },
+    {
+      "step": 192,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "6,3",
+      "reason": null
+    },
+    {
+      "step": 193,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 194,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "9,1",
+      "reason": "frontier:aim(10,1) pick(10,1) d0"
+    },
+    {
+      "step": 195,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "9,1",
+      "reason": null
+    },
+    {
+      "step": 196,
+      "kind": "loss",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 42
+    },
+    {
+      "step": 197,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/2,6",
+      "foes": "e0801+e0802",
+      "hp": 765
+    },
+    {
+      "step": 198,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "4,4",
+      "reason": "frontier:aim(10,1) pick(4,4) d9"
+    },
+    {
+      "step": 199,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "5,3",
+      "reason": "frontier:aim(10,1) pick(6,2) d5"
+    },
+    {
+      "step": 200,
+      "kind": "event",
+      "map": "map-08",
+      "cell": "5,3",
+      "reason": null
+    },
+    {
+      "step": 201,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/6,2",
+      "foes": "e0801+e0802",
+      "hp": 777
+    },
+    {
+      "step": 202,
+      "kind": "move",
+      "map": "map-08",
+      "cell": "8,1",
+      "reason": "frontier:aim(10,1) pick(8,1) d2"
+    },
+    {
+      "step": 203,
+      "kind": "battle",
+      "map": "map-08",
+      "cell": "map-08/10,1",
+      "foes": "e0890",
+      "hp": 256
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "saveVersion": 5,
+  "state": {
+    "saveVersion": 5,
+    "saveId": "save-1764720000000",
+    "createdAt": 1764720000000,
+    "updatedAt": 1764720000000,
+    "resources": {
+      "silver": 420,
+      "food": 80,
+      "wood": 120,
+      "iron": 30,
+      "blueprint": 1,
+      "herb": 3
+    },
+    "productionRemainder": {
+      "silver": 0,
+      "food": 0,
+      "wood": 0,
+      "iron": 0,
+      "blueprint": 0,
+      "herb": 0
+    },
+    "lastProductionAt": 1764720000000,
+    "buildings": {
+      "manor": 1,
+      "tavern": 1,
+      "workshop": 1,
+      "warehouse": 1
+    },
+    "heroes": {
+      "hero:H001": {
+        "uid": "hero:H001",
+        "heroId": "H001",
+        "level": 1,
+        "exp": 0,
+        "promotion": 0,
+        "equipment": {},
+        "aptitudeTier": 1,
+        "professionId": "guard",
+        "professionRank": 0
+      },
+      "hero:H008": {
+        "uid": "hero:H008",
+        "heroId": "H008",
+        "level": 1,
+        "exp": 0,
+        "promotion": 0,
+        "equipment": {},
+        "aptitudeTier": 1,
+        "professionId": "warrior",
+        "professionRank": 0
+      },
+      "hero:h10001": {
+        "uid": "hero:h10001",
+        "heroId": "h10001",
+        "level": 1,
+        "exp": 0,
+        "promotion": 0,
+        "equipment": {},
+        "aptitudeTier": 5,
+        "professionId": "warrior",
+        "professionRank": 0
+      },
+      "hero:H014": {
+        "uid": "hero:H014",
+        "heroId": "H014",
+        "level": 1,
+        "exp": 0,
+        "promotion": 0,
+        "equipment": {},
+        "aptitudeTier": 1,
+        "professionId": "archer",
+        "professionRank": 0
+      },
+      "hero:H140": {
+        "uid": "hero:H140",
+        "heroId": "H140",
+        "level": 1,
+        "exp": 0,
+        "promotion": 0,
+        "equipment": {},
+        "aptitudeTier": 1,
+        "professionId": "healer",
+        "professionRank": 0
+      }
+    },
+    "formation": [
+      "hero:H001",
+      "hero:H008",
+      "hero:h10001",
+      "hero:H014",
+      "hero:H140",
+      null
+    ],
+    "items": {},
+    "weaponJobsMigrated": true,
+    "knownBlueprintIds": [
+      "eq-01-ar",
+      "eq-01-cloth",
+      "eq-01-bt",
+      "eq-01-he",
+      "eq-01-lg",
+      "eq-01-mt",
+      "eq-01-se",
+      "eq-01-wp",
+      "eq-01-shield",
+      "eq-01-spear",
+      "eq-01-staff",
+      "eq-01-bow",
+      "eq-01-fan",
+      "eq-01-halberd",
+      "eq-01-heavy",
+      "eq-01-sword",
+      "eq-01-feather",
+      "eq-01-needle",
+      "m8-renxin-armor",
+      "m8-renxin-boots",
+      "m8-renxin-helmet",
+      "m8-renxin-leggings",
+      "m8-yiyong-armor",
+      "m8-yiyong-boots",
+      "m8-yiyong-helmet",
+      "m8-yiyong-leggings",
+      "m8-youlie-armor",
+      "m8-youlie-boots",
+      "m8-youlie-helmet",
+      "m8-youlie-leggings"
+    ],
+    "maps": {
+      "map-01": {
+        "unlocked": true,
+        "firstCleared": true,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-02": {
+        "unlocked": true,
+        "firstCleared": true,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-03": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-04": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-05": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-06": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-07": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      },
+      "map-08": {
+        "unlocked": false,
+        "firstCleared": false,
+        "bestScore": 0,
+        "bestRounds": 0
+      }
+    },
+    "expedition": null,
+    "settlements": {},
+    "nextItemSeq": 1,
+    "nextExpeditionSeq": 1,
+    "settings": {
+      "bgm": true,
+      "sfx": true,
+      "bgmVolume": 80,
+      "sfxVolume": 90,
+      "mapSpeed": 1,
+      "defaultBattleSpeed": 1,
+      "damageNumbers": true,
+      "shake": true,
+      "reduceMotion": false,
+      "largeFont": false,
+      "colorAssist": false,
+      "pauseOnTarget": true,
+      "confirmNormalEnhance": true,
+      "resettableGuide": true
+    },
+    "guide": {
+      "done": []
+    },
+    "squads": [
+      {
+        "id": "squad-1",
+        "name": "主队",
+        "slots": [
+          "hero:H001",
+          "hero:H008",
+          "hero:h10001",
+          "hero:H014",
+          "hero:H140",
+          null
+        ],
+        "tactics": {},
+        "expectedEquipment": {},
+        "autoMode": {}
+      },
+      {
+        "id": "squad-2",
+        "name": "编队 2",
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "tactics": {},
+        "expectedEquipment": {},
+        "autoMode": {}
+      },
+      {
+        "id": "squad-3",
+        "name": "编队 3",
+        "slots": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "tactics": {},
+        "expectedEquipment": {},
+        "autoMode": {}
+      }
+    ],
+    "activeSquadId": "squad-1",
+    "essence": 0,
+    "essenceLedger": [],
+    "tavern": {
+      "candidates": [
+        {
+          "candidateId": "cand:1:0:H004",
+          "heroId": "H004",
+          "duplicate": false,
+          "silverCost": 120,
+          "essenceCost": 0,
+          "essenceGain": 2
+        },
+        {
+          "candidateId": "cand:1:1:h10093",
+          "heroId": "h10093",
+          "duplicate": false,
+          "silverCost": 180,
+          "essenceCost": 0,
+          "essenceGain": 3
+        },
+        {
+          "candidateId": "cand:1:2:H035",
+          "heroId": "H035",
+          "duplicate": false,
+          "silverCost": 120,
+          "essenceCost": 0,
+          "essenceGain": 2
+        }
+      ],
+      "groupNo": 1,
+      "manualRefreshCount": 0,
+      "lastAutoRefreshDate": "2025-12-03",
+      "pityCount": 0,
+      "lowPity": 0,
+      "highPity": 0,
+      "rngState": 3156960868,
+      "recruitedCandidateIds": []
+    },
+    "workshop": {
+      "forgeExp": 0,
+      "proficiencyLevel": 1,
+      "totalForged": 0,
+      "rngState": 0
+    },
+    "manor": {
+      "workers": {},
+      "changedAt": 1764720000000
+    },
+    "tower": {
+      "maxUnlocked": 0,
+      "maxCleared": 0,
+      "floors": {},
+      "floorRun": null,
+      "layoutVersion": 1,
+      "lastFailedFloor": null,
+      "resumeFloor": 1,
+      "sweepCursor": null,
+      "pendingSettlementKey": null
+    },
+    "quests": {
+      "completed": [],
+      "claimed": []
+    },
+    "collection": {
+      "discovered": [],
+      "claimed": []
+    },
+    "ownedUniqueEquipment": [],
+    "signatureUnlocks": [],
+    "nextEssenceSeq": 1,
+    "trackedGoal": null
+  }
+}
