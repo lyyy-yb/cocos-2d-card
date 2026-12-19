@@ -49,6 +49,10 @@ if (baselinePath && !snap) throw new Error('SG_Q6_BASELINE 需与 SG_Q6_SNAP=1 �
 // P1-2 解锁核对：SG_Q6_UNLOCK_TRACE=1 时按步记录建筑升级、地图解锁与「无可打图」时刻的缺口账
 // （各锁图的前置是否满足、建筑差额、升级报价与按现产量的预计备齐分钟数）。
 const unlockTrace = process.env.SG_Q6_UNLOCK_TRACE === '1';
+// P1-3 培养观察：SG_Q6_OBSERVE=1 时按「寻访/强化/转职优先 × MIX × 种子」独立落盘，
+// 记录逐章全名册、转职事件链（首次符合/尝试/成功/失败原因）与省钱策略的推迟步数；
+// 放宽「必须转职/必须招募」断言——未通、未转都如实记录，不因未转职中断后续种子。
+const observe = process.env.SG_Q6_OBSERVE === '1';
 const BUILD_ORDER = ['warehouse', 'tavern', 'manor', 'workshop'];
 /** 与正式集成门禁同口径：同一格连败即回城 */
 const RETREAT_AFTER_LOSSES = 3;
@@ -283,6 +287,18 @@ function runLong(reserve: boolean, policy?: Investment) {
         unlockLedger.push({ step: report.steps, kind, map: chapter(), gaps: lockedGaps(),
             resources: { ...session.state.resources } });
     };
+    // P1-3：培养观察台账（policy 运行记录）。
+    const professionObs: {
+        heroes: Record<string, {heroId: string; firstEligibleStep: number; firstTryStep: number | null; firstOkStep: number | null; fails: Array<{step: number; code: string; message: string}>}>;
+        savingSteps: { first: number | null; last: number | null; total: number };
+        chapterRoster: Array<Record<string, unknown>>;
+        buckets?: Record<string, string[]>;
+        allClearStep?: number | null;
+    } = {
+        heroes: {},
+        savingSteps: { first: null, last: null, total: 0 },
+        chapterRoster: [],
+    };
     const trainProfession = () => {
         if (branchPolicy) {
             for (const uid of session.state.formation) {
@@ -290,7 +306,17 @@ function runLong(reserve: boolean, policy?: Investment) {
                 const preview = session.previewProfession(uid)!;
                 const alternate = branchPolicy === 'mixed' && jobs.some(j => j.branch === preview.branches[0].id);
                 const branch = preview.branches[branchPolicy === 'second' || alternate ? 1 : 0];
-                if (session.changeProfession(uid,branch.id).ok) jobs.push({step:report.steps,uid,branch:branch.id});
+                // P1-3：转职事件链——首次符合、首次尝试、首次成功与失败原因逐条落盘。
+                const rec = professionObs.heroes[uid] ??= {heroId: session.state.heroes[uid].heroId,
+                    firstEligibleStep: report.steps, firstTryStep: null, firstOkStep: null, fails: []};
+                if (rec.firstTryStep === null) rec.firstTryStep = report.steps;
+                const r = session.changeProfession(uid,branch.id);
+                if (r.ok) {
+                    if (rec.firstOkStep === null) rec.firstOkStep = report.steps;
+                    jobs.push({step:report.steps,uid,branch:branch.id});
+                } else if (rec.fails.length === 0 || rec.fails[rec.fails.length - 1].step !== report.steps) {
+                    rec.fails.push({step: report.steps, code: r.code, message: r.message});
+                }
             }
         }
     };
@@ -335,6 +361,12 @@ function runLong(reserve: boolean, policy?: Investment) {
         };
         const saving = !!branchPolicy && session.state.formation.some(uid => uid
             && session.state.heroes[uid].level >= 26 && !session.state.heroes[uid].branchId);
+        // P1-3：省钱策略的推迟步数（升级/打造/进阶都让位于首笔转职费用）。
+        if (observe && saving) {
+            professionObs.savingSteps.total += 1;
+            professionObs.savingSteps.last = report.steps;
+            if (professionObs.savingSteps.first === null) professionObs.savingSteps.first = report.steps;
+        }
         if (reserve && !saving) upgrade();
         // D3 只通过正式命令投入。固定目标孙乾，三组均不直接招他，避免用首组免费候选代替寻访成本。
         if (policy && !development.hired && (policy === 'search'
@@ -698,6 +730,16 @@ function runLong(reserve: boolean, policy?: Investment) {
                 report.firstClearSteps[map.id] = step + 1;
                 snapshots[map.id] = snapshot();
                 if (policy) development[map.id] = {worn:wornCount(), level:session.state.heroes['hero:H035']?.level};
+                // P1-3：逐章全名册与在阵最高等级。
+                if (policy && observe) {
+                    const st = world.session.state;
+                    professionObs.chapterRoster.push({
+                        map: map.id, step: step + 1,
+                        formationMaxLevel: Math.max(0, ...st.formation.filter(Boolean).map(id => st.heroes[id!].level)),
+                        roster: Object.values(st.heroes).map(h => ({
+                            hero: h.heroId, level: h.level, promotion: h.promotion, branch: h.branchId ?? null})),
+                    });
+                }
                 route?.cleared(map.id);
             }
         }
@@ -712,6 +754,30 @@ function runLong(reserve: boolean, policy?: Investment) {
         .filter((hero) => final.formation.includes(hero.uid))
         .map((hero) => `${hero.heroId}:Lv${hero.level}+${hero.promotion}`);
     report.finalResources = { ...final.resources } as Record<string, number>;
+    // P1-3：主队终局分桶（已转/通关后才转/未到30/尝试未成/未尝试）与整跑「步数耗尽未通」标记。
+    if (observe && policy) {
+        const allClearStep = Object.keys(report.firstClearSteps).length === config.maps.length
+            ? Math.max(...Object.values(report.firstClearSteps)) : null;
+        const buckets: Record<string, string[]> = {};
+        for (const uid of final.formation.filter((u): u is string => !!u)) {
+            const h = final.heroes[uid];
+            const rec = professionObs.heroes[uid];
+            let bucket: string;
+            if (h.branchId) {
+                bucket = rec && rec.firstOkStep !== null && allClearStep !== null && rec.firstOkStep > allClearStep
+                    ? '通关后才转' : '已转';
+            } else if (h.level < 30) {
+                bucket = '未到30';
+            } else if (rec && rec.firstTryStep !== null) {
+                bucket = '尝试未成（' + (rec.fails.length ? rec.fails[rec.fails.length - 1].code : '未知') + '）';
+            } else {
+                bucket = '未尝试';
+            }
+            (buckets[bucket] ??= []).push(h.heroId);
+        }
+        professionObs.buckets = buckets;
+        professionObs.allClearStep = allClearStep;
+    }
 
     expect(Object.values(byMap).reduce((n,x) => n+x,0)).toBe(report.battles);
     if (route && !policy) {
@@ -764,12 +830,36 @@ function runLong(reserve: boolean, policy?: Investment) {
         climbTower(world, EVIDENCE_DIR, (reserve ? 'reserve' : 'gear') + (route ? '-mix'+mix : ''));
     }
     const tower = route?.data();
-    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId, final: snapshot()};
+    return {tower, development, initial, report, byMap, snapshots, repeatedRoutes, protectUnlock, springs, camps, refit, replacements, saveIron, workers, healer, jobs, branchPolicy, defeats, probes, trials, downsByMap, healByMap, waitsByMap, firstSwap, stops, mapEntries, professionObs, herbInitial: herbInitial ?? config.balance.herbInitial ?? 3, seed: seedNo, saveId: world.session.state.saveId, final: snapshot()};
 }
 
 describe('S1 同起点长测', () => {
     it.skipIf(MAX_STEPS <= 0)('两种预算策略的逐图收支', () => {
         mkdirSync(EVIDENCE_DIR, { recursive: true });
+        // P1-3：观察入口——三条策略各自独立落盘，放宽「必须转职/必须招募/必须八图全通」断言，
+        // 未通、未转、未尝试都如实记录（不能因未转职中断后续种子）。原达标断言只在非观察模式执行。
+        if (observe) {
+            const mixLabel = process.env.SG_Q6_MIX ?? 'x';
+            for (const policy of ['search', 'enhance', 'profession'] as const) {
+                const {report, development, jobs, tower, firstSwap, professionObs} = runLong(false, policy);
+                const allClear = Object.keys(report.firstClearSteps).length === config.maps.length;
+                const result = {policy, mix: mixLabel, seed: seedNo, battleMode,
+                    clears: report.firstClearSteps, clearedAll: allClear, steps: report.steps,
+                    battles: report.battles, losses: report.losses, forged: report.forged,
+                    jobs, firstJob: jobs[0] ?? null, firstSwap,
+                    towerBattles: tower?.battles ?? null, towerCleared: tower?.end.floor ?? null,
+                    ...development, professionObs};
+                let file = join(EVIDENCE_DIR, `training-${policy}-mix${mixLabel}-seed${seedNo}.json`);
+                for (let n = 2; existsSync(file); n++) {
+                    file = join(EVIDENCE_DIR, `training-${policy}-mix${mixLabel}-seed${seedNo}-r${n}.json`);
+                }
+                writeFileSync(file, JSON.stringify(result, null, 2) + '\n');
+                console.log('P13', policy, 'mix' + mixLabel, 'seed' + seedNo,
+                    'clears=' + Object.keys(report.firstClearSteps).length, 'jobs=' + jobs.length,
+                    'buckets=' + JSON.stringify(professionObs.buckets ?? {}));
+            }
+            return;
+        }
         if (process.env.SG_Q6_DEVELOP === '1') {
             for (const policy of ['search','enhance','profession'] as const) {
                 const {report,development,jobs,tower} = runLong(false,policy);

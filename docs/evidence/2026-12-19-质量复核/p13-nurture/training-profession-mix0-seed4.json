@@ -1,0 +1,2350 @@
+{
+  "policy": "profession",
+  "mix": "0",
+  "seed": 4,
+  "battleMode": "auto",
+  "clears": {
+    "map-01": 9,
+    "map-02": 17,
+    "map-03": 51,
+    "map-04": 57,
+    "map-05": 63,
+    "map-06": 71,
+    "map-07": 187,
+    "map-08": 197
+  },
+  "clearedAll": true,
+  "steps": 197,
+  "battles": 86,
+  "losses": 18,
+  "forged": 26,
+  "jobs": [
+    {
+      "step": 120,
+      "uid": "hero:H004",
+      "branch": "branch-ironwall"
+    },
+    {
+      "step": 177,
+      "uid": "hero:H001",
+      "branch": "branch-ironwall"
+    },
+    {
+      "step": 194,
+      "uid": "hero:H008",
+      "branch": "branch-spear"
+    },
+    {
+      "step": 197,
+      "uid": "hero:h10001",
+      "branch": "branch-spear"
+    }
+  ],
+  "firstJob": {
+    "step": 120,
+    "uid": "hero:H004",
+    "branch": "branch-ironwall"
+  },
+  "firstSwap": null,
+  "towerBattles": 0,
+  "towerCleared": 0,
+  "map-01": {
+    "worn": 7
+  },
+  "map-02": {
+    "worn": 14
+  },
+  "map-03": {
+    "worn": 19
+  },
+  "map-04": {
+    "worn": 22
+  },
+  "map-05": {
+    "worn": 22
+  },
+  "map-06": {
+    "worn": 22
+  },
+  "hired": {
+    "step": 125,
+    "map": "map-07",
+    "worn": 26,
+    "price": {
+      "silver": 240,
+      "essence": 10
+    }
+  },
+  "ready": {
+    "map": "map-07",
+    "cell": "1,6",
+    "fight": 50,
+    "level": 1,
+    "leader": 31,
+    "worn": 26,
+    "hp": [
+      799,
+      729
+    ]
+  },
+  "map-07": {
+    "worn": 26,
+    "level": 17
+  },
+  "map-08": {
+    "worn": 26,
+    "level": 18
+  },
+  "professionObs": {
+    "heroes": {
+      "hero:H004": {
+        "heroId": "H004",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": 120,
+        "fails": []
+      },
+      "hero:H001": {
+        "heroId": "H001",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": 177,
+        "fails": [
+          {
+            "step": 120,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 121,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 122,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 123,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 124,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 125,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 126,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 127,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 128,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 129,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 130,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 131,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 132,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 133,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 134,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 135,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 136,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 137,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 138,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 139,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 140,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 141,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 142,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 143,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 144,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 145,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 146,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 147,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 148,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 149,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 150,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 151,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 152,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 153,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 154,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 155,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 156,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 157,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 158,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 159,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 160,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 161,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 162,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 163,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 164,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 165,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 166,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 167,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 168,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 169,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 170,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 171,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 172,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 173,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 174,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 175,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 176,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          }
+        ]
+      },
+      "hero:H008": {
+        "heroId": "H008",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": 194,
+        "fails": [
+          {
+            "step": 120,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 121,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 122,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 123,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 124,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 125,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 126,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 127,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 128,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 129,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 130,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 131,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 132,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 133,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 134,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 135,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 136,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 137,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 138,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 139,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 140,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 141,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 142,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 143,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 144,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 145,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 146,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 147,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 148,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 149,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 150,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 151,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 152,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 153,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 154,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 155,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 156,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 157,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 158,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 159,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 160,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 161,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 162,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 163,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 164,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 165,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 166,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 167,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 168,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 169,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 170,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 171,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 172,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 173,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 174,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 175,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 176,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 177,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 178,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 179,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 180,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 181,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 182,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 183,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 184,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 185,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 186,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 187,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 188,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 189,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 190,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 191,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 192,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 193,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          }
+        ]
+      },
+      "hero:h10001": {
+        "heroId": "h10001",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": 197,
+        "fails": [
+          {
+            "step": 120,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 121,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 122,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 123,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 124,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 125,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 126,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 127,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 128,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 129,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 130,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 131,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 132,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 133,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 134,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 135,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 136,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 137,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 138,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 139,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 140,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 141,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 142,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 143,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 144,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 145,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 146,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 147,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 148,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 149,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 150,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 151,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 152,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 153,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 154,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 155,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 156,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 157,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 158,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 159,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 160,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 161,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 162,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 163,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 164,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 165,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 166,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 167,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 168,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 169,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 170,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 171,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 172,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 173,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 174,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 175,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 176,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 177,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 178,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 179,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 180,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 181,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 182,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 183,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 184,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 185,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 186,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 187,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 188,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 189,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 190,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 191,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 192,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 193,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 194,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 195,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 196,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 197,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          }
+        ]
+      },
+      "hero:H140": {
+        "heroId": "H140",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": null,
+        "fails": [
+          {
+            "step": 120,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 121,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 122,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 123,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 124,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 125,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 126,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 127,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 128,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 129,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 130,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 131,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 132,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 133,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 134,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 135,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 136,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 137,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 138,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 139,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 140,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 141,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 142,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 143,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 144,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 145,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 146,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 147,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 148,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 149,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 150,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 151,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 152,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 153,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 154,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 155,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 156,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 157,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 158,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 159,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 160,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 161,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 162,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 163,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 164,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 165,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 166,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 167,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 168,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 169,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 170,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 171,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 172,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 173,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 174,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 175,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 176,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 177,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 178,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 179,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 180,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 181,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 182,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 183,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 184,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 185,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 186,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 187,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 188,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 189,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 190,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 191,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 192,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 193,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 194,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 195,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 196,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 197,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          }
+        ]
+      },
+      "hero:H014": {
+        "heroId": "H014",
+        "firstEligibleStep": 120,
+        "firstTryStep": 120,
+        "firstOkStep": null,
+        "fails": [
+          {
+            "step": 120,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 121,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 122,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 123,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 124,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 125,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 126,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 127,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 128,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 129,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 130,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 131,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 132,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 133,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 134,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 135,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 136,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 137,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 138,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 139,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 140,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 141,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 142,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 143,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 144,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 145,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 146,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 147,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 148,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 149,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 150,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 151,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 152,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 153,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 154,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 155,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 156,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 157,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 158,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 159,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 160,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 161,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 162,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 163,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 164,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 165,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 166,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 167,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 168,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 169,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 170,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 171,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 172,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 173,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 174,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 175,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 176,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 177,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 178,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 179,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 180,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 181,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 182,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 183,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 184,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 185,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 186,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 187,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 188,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 189,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 190,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 191,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 192,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 193,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 194,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 195,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 196,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          },
+          {
+            "step": 197,
+            "code": "INSUFFICIENT_RESOURCES",
+            "message": "转职条件不足"
+          }
+        ]
+      }
+    },
+    "savingSteps": {
+      "first": 101,
+      "last": 197,
+      "total": 97
+    },
+    "chapterRoster": [
+      {
+        "map": "map-01",
+        "step": 9,
+        "formationMaxLevel": 5,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-02",
+        "step": 17,
+        "formationMaxLevel": 8,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 8,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-03",
+        "step": 51,
+        "formationMaxLevel": 11,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 11,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 11,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 11,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 11,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 11,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 11,
+            "promotion": 1,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-04",
+        "step": 57,
+        "formationMaxLevel": 13,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 13,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 13,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 13,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 13,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 13,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 13,
+            "promotion": 1,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-05",
+        "step": 63,
+        "formationMaxLevel": 15,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 15,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 15,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 15,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 15,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 15,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 15,
+            "promotion": 1,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-06",
+        "step": 71,
+        "formationMaxLevel": 17,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 17,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 17,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 17,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 17,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 17,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 17,
+            "promotion": 1,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-07",
+        "step": 187,
+        "formationMaxLevel": 36,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 36,
+            "promotion": 1,
+            "branch": "branch-ironwall"
+          },
+          {
+            "hero": "H008",
+            "level": 36,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 36,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 36,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 36,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 36,
+            "promotion": 1,
+            "branch": "branch-ironwall"
+          },
+          {
+            "hero": "H035",
+            "level": 17,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-08",
+        "step": 197,
+        "formationMaxLevel": 37,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 37,
+            "promotion": 1,
+            "branch": "branch-ironwall"
+          },
+          {
+            "hero": "H008",
+            "level": 37,
+            "promotion": 0,
+            "branch": "branch-spear"
+          },
+          {
+            "hero": "h10001",
+            "level": 37,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 37,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 37,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 37,
+            "promotion": 1,
+            "branch": "branch-ironwall"
+          },
+          {
+            "hero": "H035",
+            "level": 18,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      }
+    ],
+    "buckets": {
+      "已转": [
+        "H004",
+        "H001",
+        "H008",
+        "h10001"
+      ],
+      "尝试未成（INSUFFICIENT_RESOURCES）": [
+        "H140",
+        "H014"
+      ]
+    },
+    "allClearStep": 197
+  }
+}

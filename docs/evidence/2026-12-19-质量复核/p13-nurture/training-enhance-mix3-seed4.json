@@ -1,0 +1,490 @@
+{
+  "policy": "enhance",
+  "mix": "3",
+  "seed": 4,
+  "battleMode": "auto",
+  "clears": {
+    "map-01": 9,
+    "map-02": 20,
+    "map-03": 33,
+    "map-04": 42,
+    "map-05": 53,
+    "map-06": 64,
+    "map-07": 93,
+    "map-08": 102
+  },
+  "clearedAll": true,
+  "steps": 102,
+  "battles": 31,
+  "losses": 2,
+  "forged": 42,
+  "jobs": [],
+  "firstJob": null,
+  "firstSwap": null,
+  "towerBattles": 21,
+  "towerCleared": 21,
+  "enhanced": {
+    "step": 6,
+    "map": "map-01",
+    "worn": 7
+  },
+  "map-01": {
+    "worn": 7
+  },
+  "hired": {
+    "step": 11,
+    "map": "map-02",
+    "worn": 8,
+    "price": {
+      "silver": 240,
+      "essence": 10
+    }
+  },
+  "map-02": {
+    "worn": 15,
+    "level": 5
+  },
+  "ready": {
+    "map": "map-03",
+    "cell": "3,7",
+    "fight": 5,
+    "level": 7,
+    "leader": 11,
+    "worn": 23,
+    "hp": [
+      901,
+      882
+    ]
+  },
+  "map-03": {
+    "worn": 24,
+    "level": 9
+  },
+  "map-04": {
+    "worn": 35,
+    "level": 11
+  },
+  "map-05": {
+    "worn": 42,
+    "level": 12
+  },
+  "map-06": {
+    "worn": 42,
+    "level": 14
+  },
+  "map-07": {
+    "worn": 42,
+    "level": 16
+  },
+  "map-08": {
+    "worn": 42,
+    "level": 18
+  },
+  "professionObs": {
+    "heroes": {},
+    "savingSteps": {
+      "first": 97,
+      "last": 102,
+      "total": 6
+    },
+    "chapterRoster": [
+      {
+        "map": "map-01",
+        "step": 9,
+        "formationMaxLevel": 5,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-02",
+        "step": 20,
+        "formationMaxLevel": 9,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 5,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-03",
+        "step": 33,
+        "formationMaxLevel": 12,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 9,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-04",
+        "step": 42,
+        "formationMaxLevel": 14,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 11,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-05",
+        "step": 53,
+        "formationMaxLevel": 16,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 12,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-06",
+        "step": 64,
+        "formationMaxLevel": 20,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 20,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 20,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 20,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 20,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 20,
+            "promotion": 0,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 20,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 14,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-07",
+        "step": 93,
+        "formationMaxLevel": 25,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 25,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 16,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      },
+      {
+        "map": "map-08",
+        "step": 102,
+        "formationMaxLevel": 27,
+        "roster": [
+          {
+            "hero": "H001",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H008",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "h10001",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H014",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H140",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H004",
+            "level": 27,
+            "promotion": 1,
+            "branch": null
+          },
+          {
+            "hero": "H035",
+            "level": 18,
+            "promotion": 0,
+            "branch": null
+          }
+        ]
+      }
+    ],
+    "buckets": {
+      "未到30": [
+        "H004",
+        "H001",
+        "H008",
+        "h10001",
+        "H140",
+        "H014"
+      ]
+    },
+    "allClearStep": 102
+  }
+}
