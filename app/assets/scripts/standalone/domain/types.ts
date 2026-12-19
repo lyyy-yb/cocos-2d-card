@@ -248,7 +248,9 @@ export interface EstatePreview {
     cities: Array<{ id: string; name: string; mapName: string; cleared: boolean; decree: Decree;
         civil: ResourceId; military: ResourceId; amount: number }>;
     lines: Array<{ key: ResourceId; stock: number; capacity: number; before: number; after: number;
-        currentGain: number; proposedGain: number; overflow: number }>;
+        currentGain: number; proposedGain: number; overflow: number;
+        /** QX2-c：「不领直接离开」同跨度的一次性结算实收（受离线上限整段约束，会少于现在收后离开）。 */
+        noCollectGain: number }>;
 }
 
 export interface MapState {
@@ -332,6 +334,8 @@ export interface GameState {
     lastEncounter?: LastEncounter;
     traineeUid?: string;
     enhancementRefund?: {silver: number; iron: number};
+    /** 真实招募事件计数（P1-2 任务资格）：酒馆候选与寻访共用。旧档缺省视为 0，不凭武将数量补判。 */
+    recruitedCount?: number;
     /** 当前契约版本；旧版本经逐版本迁移补齐全字段。 */
     saveVersion: 5;
     saveId: string;
@@ -784,7 +788,9 @@ export interface GameSession {
     flush(): boolean;
     upgradeBuilding(buildingId: string): Result<number>;
     collectProduction(): Result<ProductionResult>;
-    previewEstates(draft: EstateDraft, hours: 1 | 8): Result<EstatePreview>;
+    previewEstates(draft: EstateDraft, hours: 1 | 8,
+        /** QX2-a：临时备料目标（如「升级工坊」）。缺省按主动追踪装备计算；只影响本次预览，不落档。 */
+        target?: { name: string; cost: import('./config').ResourceBag }): Result<EstatePreview>;
     issueDecrees(draft: EstateDraft): Result<ProductionResult>;
     recruitHero(heroId: string): Result<HeroState>;
     setTrainee(heroUid: string | null): Result<string | null>;

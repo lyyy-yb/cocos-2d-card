@@ -129,6 +129,7 @@ export function validateGameState(value: unknown): value is GameState {
     if (value.traineeUid !== undefined && (typeof value.traineeUid !== 'string' || !value.heroes[value.traineeUid])) return false;
     if (value.enhancementRefund !== undefined && (!record(value.enhancementRefund)
         || !nonnegativeInt(value.enhancementRefund.silver) || !nonnegativeInt(value.enhancementRefund.iron))) return false;
+    if (value.recruitedCount !== undefined && !nonnegativeInt(value.recruitedCount)) return false;
     if (!Array.isArray(value.formation) || !Array.isArray(value.knownBlueprintIds)) return false;
     const used = new Set<string>();
     for (const uid of value.formation) {

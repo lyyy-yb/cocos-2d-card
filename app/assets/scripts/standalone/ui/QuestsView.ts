@@ -32,20 +32,28 @@ export class QuestsView extends SgPage {
         const { session, nav } = this.params;
         const state = session.state;
         const mainDone = !!state.maps['map-01']?.firstCleared;
+        // P1-2 任务资格：按真实事件判定。新档五将是初始发放（不等于招募），开局赠装不证明打造；
+        // 塔层目标是可选目标，不占主目标链，名称按真实判定写「通关第 1 层」。
         const goals = [
-            { id: 'quest-recruit', name: '招募一名武将', done: Object.keys(state.heroes).length > 4, go: () => nav.openTavern() },
-            { id: 'quest-forge', name: '打造一件装备', done: Object.keys(state.items).length > 0, go: () => nav.openWorkshop() },
-            { id: 'quest-boss', name: '击败张角', done: mainDone, go: () => nav.openExpedition() },
-            { id: 'quest-tower', name: '挑战试炼塔第 1 层', done: state.tower.maxCleared > 0, go: () => nav.openTower() },
+            { id: 'quest-recruit', name: '招募一名武将', done: (state.recruitedCount ?? 0) > 0,
+                optional: false, go: () => nav.openTavern() },
+            { id: 'quest-forge', name: '打造一件装备', done: state.workshop.totalForged > 0,
+                optional: false, go: () => nav.openWorkshop() },
+            { id: 'quest-boss', name: '击败张角', done: mainDone, optional: false, go: () => nav.openExpedition() },
+            { id: 'quest-tower', name: '通关试炼塔第 1 层', done: state.tower.maxCleared > 0,
+                optional: true, go: () => nav.openTower() },
         ];
-        labelLeft(parent, `当前主目标：${goals.find((g) => !g.done)?.name ?? '全部完成，继续探索与养成'}`, 640, 24, Palette.gold, -320, y0);
+        const mainGoal = goals.find((g) => !g.done && !g.optional);
+        labelLeft(parent, `当前主目标：${mainGoal?.name ?? '全部完成，继续探索与养成'}`
+            + (goals.some((g) => g.optional && !g.done) ? '（另有可选目标）' : ''), 640, 24, Palette.gold, -320, y0);
         let y = y0 - 74;
         for (const goal of goals) {
             const card = rect(parent, 690, 92, Palette.panel, 0, y);
             this.skinNode(card, 'panel-main');
             const completed = state.quests.completed.includes(goal.id);
             const claimed = state.quests.claimed.includes(goal.id);
-            labelLeft(parent, `${goal.name}`, 480, 22, (completed || goal.done) ? Palette.heal : Palette.text, -320, y + 20);
+            labelLeft(parent, `${goal.name}${goal.optional ? ' · 可选' : ''}`, 480, 22,
+                (completed || goal.done) ? Palette.heal : Palette.text, -320, y + 20);
             labelLeft(parent, '奖励　银两 100 · 精铁 10', 480, 19, Palette.dim, -320, y - 14);
             if (claimed) {
                 labelLeft(parent, '已领取', 100, 19, Palette.dim, 225, y);

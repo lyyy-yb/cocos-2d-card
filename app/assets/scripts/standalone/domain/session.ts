@@ -481,6 +481,7 @@ export function createSession(deps: SessionDeps): GameSession {
             addUnique(next.signatureUnlocks, [equipId]);
             if (cond.signatureUnlockId) addUnique(next.signatureUnlocks, [cond.signatureUnlockId]);
         log(next, 'resource', `打造彩色专属装备：${row.name}`, { key: row.id });
+        next.workshop.totalForged = (next.workshop.totalForged ?? 0) + 1;
         return committed(next, next.items[uid]);
     }
 
@@ -683,6 +684,8 @@ export function createSession(deps: SessionDeps): GameSession {
         if (essence) addEssence(next,-essence,search ? 'search' : 'recruit',now(),heroId);
         next.heroes[uid] = {uid,heroId,level:1,exp:0,promotion:0,equipment:{},
             aptitudeTier: aptitudeOf(config, heroId), professionId: row.classId, professionRank: 0};
+        // P1-2：招募的真实事件计数。新档五将是初始发放，不能拿来判「招募一名武将」。
+        next.recruitedCount = (next.recruitedCount ?? 0) + 1;
         syncOffers(next);
         return committed(next,next.heroes[uid]);
     }
@@ -1006,12 +1009,24 @@ export function createSession(deps: SessionDeps): GameSession {
             const receipt = settleProduction(next, timestamp);
             return receipt.elapsedSeconds ? committed(next, receipt) : ok(receipt);
         },
-        previewEstates(draft, hours) {
-            const goal = this.getTrackedGoalView();
-            const quote = goal && !goal.done ? this.costOf('forge', goal.blueprintId) : null;
-            const supply = goal && quote?.ok && Object.keys(quote.value.cost).length
-                && Object.keys(quote.value.missing).every(key => RESOURCE_KEYS.includes(key as ResourceId))
-                ? { name: goal.name, cost: quote.value.cost } : undefined;
+        previewEstates(draft, hours, target) {
+            // QX2-a：备料目标可由页面临时指定（工坊升级、当前配方），缺省仍按主动追踪装备计算；
+            // 临时目标只影响本次预览，不写追踪、不落档（接缝契约 2026-12-19 节）。
+            const tracked = target ? null : this.getTrackedGoalView();
+            const trackedGoal = tracked && !tracked.done ? { name: tracked.name, blueprintId: tracked.blueprintId } : null;
+            const goal = target ?? trackedGoal;
+            if (!goal) return forecastEstates(current, config, draft, hours, now(), resourceCapacities(current, config));
+            let cost: Partial<Record<ResourceId, number>> | null = null;
+            if ('blueprintId' in goal) {
+                const quote = this.costOf('forge', goal.blueprintId);
+                // 只对「可备料」的配方显示时间：非资源门槛（品质/图纸/绑定）未过时不给备料预期。
+                const onlyResources = quote.ok && Object.keys(quote.value.missing)
+                    .every((key) => RESOURCE_KEYS.includes(key as ResourceId));
+                if (quote.ok && onlyResources) cost = quote.value.cost;
+            } else {
+                cost = goal.cost;
+            }
+            const supply = cost && Object.keys(cost).length > 0 ? { name: goal.name, cost } : undefined;
             return forecastEstates(current, config, draft, hours, now(), resourceCapacities(current, config), supply);
         },
         issueDecrees(draft) {
@@ -1130,6 +1145,8 @@ export function createSession(deps: SessionDeps): GameSession {
                 try { addEssence(next, -cand.essenceCost, 'recruit', now()); } catch { return fail('INSUFFICIENT_ESSENCE', '精髓不足'); }
             }
             next.tavern.recruitedCandidateIds.push(candidateId);
+            // P1-2：招募的真实事件计数（候选路径与 hire() 同口径）。重复候选折精髓，不计招募。
+            if (!isDuplicate) next.recruitedCount = (next.recruitedCount ?? 0) + 1;
             let result: import('./types').RecruitCandidateResult;
             if (isDuplicate) {
                 addEssence(next, cand.essenceGain, 'duplicate', now());
@@ -2412,6 +2429,8 @@ export function createSession(deps: SessionDeps): GameSession {
             const uid = `item:${next.nextItemSeq++}`;
             // v4：新装备固定种子生成两条合法词条并落档，读档不重 roll。
             next.items[uid] = { uid, blueprintId, enhanceLevel: 0, affixes: rollAffixes(uid, row.slot), createdSeq: next.nextItemSeq - 1 };
+            // P1-2：打造的真实事件计数（此前只初始化从不递增）。旧档为 0 时任务不凭数量补判。
+            next.workshop.totalForged = (next.workshop.totalForged ?? 0) + 1;
             return committed(next, next.items[uid]);
         },
         claimEnhancementRefund() {
@@ -2777,6 +2796,17 @@ export function createSession(deps: SessionDeps): GameSession {
 
         completeQuest(questId) {
             if (typeof questId !== 'string' || !questId) return fail('INVALID_ARGUMENT', '任务 ID 非法');
+            // P1-2：未知任务不能凭空完成或领奖——ID 白名单与会话内任务定义一致。
+            if (['quest-recruit', 'quest-forge', 'quest-boss', 'quest-tower'].indexOf(questId) < 0) {
+                return fail('UNKNOWN_ID', '任务不存在');
+            }
+            // P1-2：按真实完成事件判定，不认现有数量。新档五将是初始发放、开局赠装不证明打造；
+            // 旧档没有计数的不补判（已领不追回，已完成可补领只限凭据还在的两种）。
+            const eventDone = questId === 'quest-recruit' ? (current.recruitedCount ?? 0) > 0
+                : questId === 'quest-forge' ? (current.workshop.totalForged ?? 0) > 0
+                : questId === 'quest-boss' ? !!current.maps['map-01']?.firstCleared
+                : current.tower.maxCleared > 0;
+            if (!eventDone) return fail('QUEST_INCOMPLETE', '任务尚未完成');
             if (current.quests.completed.indexOf(questId) >= 0) return ok(false);
             const next = clone<GameState>(current);
             next.quests.completed.push(questId);
@@ -2828,7 +2858,6 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const setPieces = wearer ? this.getSetBonus(wearer.uid).find((b) => b.setId === row.setId)?.pieces ?? 0 : 0;
             const slotLevel = row.quality === 0 ? 0 : wearer?.slotLevels?.[row.slot] ?? 0;
-            const map = config.maps.find((m) => m.id === row.sourceMapId);
             const view: EquipmentDetailView = {
                 itemUid,
                 name: row.name,
@@ -2855,8 +2884,7 @@ export function createSession(deps: SessionDeps): GameSession {
                 wearerUid: wearer?.uid,
                 squadUsage,
                 source: isColorGear(row) ? (config.heroes.find(h => h.id === row.ownerHeroId)?.name ?? '武将') + '专属 · 工坊'
-                    : map?.name ?? (row.sourceMapId?.indexOf('tower-') === 0
-                    ? `试炼塔第 ${row.sourceMapId.slice(6)} 层` : row.sourceMapId) ?? '未知来源',
+                    : goalSourceLabel(config, row),
                 protection: itemProtection(itemUid) ?? undefined,
                 locked: !!item.locked,
             };

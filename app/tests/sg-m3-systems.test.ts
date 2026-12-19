@@ -24,6 +24,7 @@ function makeWorld(startNow = 1764547200000) {
     let session = open();
     return {
         get session() { return session; },
+        storage,
         advance(ms: number) { now += ms; session = open(); },
         reopen() { session = open(); return session; },
     };
@@ -55,17 +56,29 @@ describe('M3 · 庄园、任务、设置', () => {
         expect(second.ok && (second.value.gained.food ?? 0)).toBe(0);
     });
 
-    it('任务完成与奖励领取幂等，可补领但不重复', () => {
+    it('任务完成与奖励领取幂等，可补领但不重复；未知任务不能凭空完成', () => {
         const w = makeWorld();
-        expect(w.session.claimQuest('q-recruit').ok).toBe(false);
-        expect(w.session.completeQuest('q-recruit').ok).toBe(true);
-        expect(w.session.completeQuest('q-recruit').ok).toBe(true); // 重复完成返回 false 但不报错
+        // P1-2：任务 ID 白名单 + 真实事件门槛——未完成时不能凭空完成，也不能领奖。
+        expect(w.session.claimQuest('quest-boss').ok).toBe(false);
+        expect(w.session.completeQuest('quest-boss').ok).toBe(false);
+        expect(w.session.completeQuest('quest-nope').ok).toBe(false);
+        // 用真实事件（击败张角 = map-01 首通）满足任务后：重复完成幂等、领取一次、重复领取拒绝。
+        // 先做一次会落盘的命令，保证主档已存在可注入（本夹具直接存 state，无信封包裹）。
+        expect(w.session.discoverCollection('hero', 'h10001').ok).toBe(true);
+        const state = JSON.parse(w.storage.get('sgcity.save.main')!) as {
+            maps: Record<string, { firstCleared?: boolean }>;
+        };
+        state.maps['map-01'].firstCleared = true;
+        w.storage.set('sgcity.save.main', JSON.stringify(state));
+        w.reopen();
+        expect(w.session.completeQuest('quest-boss').ok).toBe(true);
+        expect(w.session.completeQuest('quest-boss').ok).toBe(true); // 重复完成返回 false 但不报错
         const silverBefore = w.session.state.resources.silver;
-        const claim = w.session.claimQuest('q-recruit');
+        const claim = w.session.claimQuest('quest-boss');
         expect(claim.ok).toBe(true);
         expect(w.session.state.resources.silver).toBeGreaterThan(silverBefore);
-        expect(w.session.claimQuest('q-recruit').ok).toBe(false);
-        expect(w.session.state.quests.claimed).toContain('q-recruit');
+        expect(w.session.claimQuest('quest-boss').ok).toBe(false);
+        expect(w.session.state.quests.claimed).toContain('quest-boss');
     });
 
     it('五类图鉴发现写入稳定键，重复发现不重复记录', () => {
