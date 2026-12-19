@@ -152,20 +152,20 @@ export class ManorView extends SgPage {
         const table = inkPanel(content, 686, half * 2, 0, y, 'estate-forecast');
         labelLeft(table, '全城入仓试算', 298, 27, Ink.gold, -317, half - 44);
         for (const hours of [1, 8] as const) {
-            inkTab(table, hours + ' 小时', this.hours === hours, 110, 50, hours === 1 ? 62 : 184, half - 44, () => {
+            inkTab(table, hours + ' 小时', this.hours === hours, 100, 50, hours === 1 ? 58 : 168, half - 44, () => {
                 this.hours = hours;
                 this.render();
             }, 21);
         }
         if (workshopDuty) {
             // QX2-a：备料目标临时切换（虎牢已通、只差工坊时）。离开分城即恢复主动追踪。
+            // 布局：8 小时页签右缘 218，chip 从 220 起，热区不重叠；短文案不缩字号。
             const useWorkshop = this.tempTarget === 'workshop';
-            const targetChip = inkTab(table, '', useWorkshop, 128, 50, 286, half - 44, () => {
+            const targetChip = inkTab(table, '', useWorkshop, 124, 50, 282, half - 44, () => {
                 this.tempTarget = useWorkshop ? 'tracked' : 'workshop';
                 this.render();
-            }, 19);
-            label(targetChip, useWorkshop ? '备料：升级工坊 ›' : '备料：换看工坊 ›', 19,
-                useWorkshop ? ThemeColors.white : Ink.dim, 0, 0);
+            }, 18);
+            label(targetChip, '备料·工坊', 18, useWorkshop ? ThemeColors.white : Ink.dim, 0, 0);
         }
         const xs = [-276, -92, 108, 265];
         const widths = [107, 238, 159, 118];

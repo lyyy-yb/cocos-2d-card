@@ -1170,19 +1170,20 @@ function lockText(
     map: import('../domain/config').DomainMap,
     maps: ReadonlyArray<import('../domain/config').DomainMap>,
 ): string {
-    const parts: string[] = [];
-    if (map.unlock.bossMapId) {
-        const bossOk = !!state.maps[map.unlock.bossMapId]?.firstCleared;
+    // 卡片一行放不下两个条件（实测缩到 16 号并溢出）：只报最近一个阻塞——前置未通先指前置，已通再报建筑差额。
+    const bossOk = !map.unlock.bossMapId || !!state.maps[map.unlock.bossMapId]?.firstCleared;
+    if (!bossOk) {
         const bossName = maps.find((m) => m.id === map.unlock.bossMapId)?.name ?? '前置图';
-        parts.push(`前置${bossName}${bossOk ? '已通' : '未通'}`);
+        return `未解锁：先通${bossName}`;
     }
     if (map.unlock.buildingId) {
         const name = ({ manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库' } as Record<string, string>)[map.unlock.buildingId] ?? map.unlock.buildingId;
         const need = map.unlock.buildingLevel ?? 1;
         const current = state.buildings[map.unlock.buildingId] ?? 0;
-        parts.push(current >= need ? `${name}已达标` : `${name} Lv${need}（现 ${current}，差 ${need - current} 级）`);
+        if (current >= need) return '未解锁：条件齐备，重新进入后开放';
+        return `未解锁：${name} Lv${need}（现 ${current}，差 ${need - current} 级）`;
     }
-    return `未解锁：${parts.join(' · ')}`;
+    return '未解锁';
 }
 
 function nodeLabel(enemyIds: string[], config: import('../domain').DomainConfig): string {

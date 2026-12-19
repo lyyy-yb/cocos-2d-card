@@ -769,9 +769,11 @@ function dualQuoteLines(
         return [`${upgradeText}；「${recipeName}」${trade.forgeLockedReason}。`, `先升工坊，再用剩余材料打造（打造需 ${fmtBag(trade.forgeCost)}）。`];
     }
     if (trade.tradeOff && trade.forgeAfterUpgrade && trade.upgradeAfterForge) {
+        // 三行短句：一行塞两个顺序的缺额会把字号缩到 16 号并顶出卡片（运行时体检实测）。
         return [
             `工坊升级与「${recipeName}」（需 ${fmtBag(trade.forgeCost)}）分别可付、合计不够：`,
-            `先升工坊则打造缺 ${fmtBag(trade.forgeAfterUpgrade)}；先打造则升级缺 ${fmtBag(trade.upgradeAfterForge)}。只查看，不扣款。`,
+            `先升工坊则打造缺 ${fmtBag(trade.forgeAfterUpgrade)}；先打造则升级缺 ${fmtBag(trade.upgradeAfterForge)}。`,
+            `只查看，不扣款。`,
         ];
     }
     if (!trade.bothPayable) {
