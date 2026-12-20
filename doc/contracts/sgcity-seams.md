@@ -4,7 +4,7 @@
 
 ### 2026-12-19 P0-5 跨页传参与会话读模型
 
-**现状核对**：`PageNav.openTower()`、`openExpedition()` 无参数，页面拿不到来源与对象 ID；`openManor(estateMapId?)`、`openWorkshop(focusBlueprintId?, tab?, forgeHeroUid?)` 已有「聚焦对象」参数但没有返回定位约定；`previewEstates(draft, hours)` 固定按主动追踪目标计算，页面无法表达「临时查看另一个目标」。
+**2026-12-20 更新**　导航沿用 `RouteOrigin`。任务和工坊进入城务时，`objectId` 可指定建筑或追踪装备的临时备料目标。`GameSession.planEstates(priority, hours, draft?)` 只读，传草案只试算，省略草案才生成推荐。预览、确认共用同一时刻的旧政令结算逻辑，最终仍由 `issueDecrees` 原子写入。`getQuestBoard` 从现有进度生成战役、城建、培养和挑战，不写长期目标。仅原四项经 `completeQuest` 和 `claimQuest` 领取奖励。
 
 本节只定义需要传递的数据与缺省/回退语义；塔页浏览层在本批（P0-2）落地，其余随 QX1/QX2/QX4 对应批次实现。跨页传参一律是只读上下文：不写存档、不改永久追踪（`trackedBlueprintId` 等）、不参与结算。
 

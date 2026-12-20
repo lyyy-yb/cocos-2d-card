@@ -118,6 +118,55 @@ function supplyDetail(ledger: Ledger, timestamp: number, rates: Amounts, capacit
     return { wait: maxMin, bottlenecks };
 }
 
+/** 只在玩家请求时搜索。固定同一份旧政令结余，各分支只改两项时产，避免反复复制存档。 */
+export function fastestSupply(state: Readonly<GameState>, config: DomainConfig, timestamp: number,
+    capacities: Amounts, cost: ResourceBag): EstateDraft {
+    const rates = productionRates(state, config);
+    const limit = offlineLimit(state, config);
+    const ledger = copyLedger(state);
+    accrue(ledger, timestamp, rates, capacities, limit);
+    const missing = (key: ResourceId) => (cost[key] ?? 0) > ledger.resources[key];
+    const wait = () => supplyDetail(ledger, timestamp, rates, capacities, limit, cost).wait;
+    const initial = wait();
+    if (!initial || initial === 'capacity' || initial === 'source') return {};
+    let bestTime = initial === 'limit' ? Infinity : initial;
+    let bestChanges = 0;
+    let best: EstateDraft = {};
+    const draft: EstateDraft = {};
+    const towns = config.maps.filter(m => state.maps[m.id]?.firstCleared && m.estate &&
+        (missing(m.estate.civil) || missing(m.estate.military)));
+    const search = (index: number, changes: number) => {
+        if (index === towns.length) {
+            const minutes = wait();
+            if (typeof minutes === 'number' && (minutes < bestTime || minutes === bestTime && changes < bestChanges)) {
+                bestTime = minutes;
+                bestChanges = changes;
+                best = { ...draft };
+            }
+            return;
+        }
+        const town = towns[index];
+        const { civil, military, amount } = town.estate!;
+        const current = state.maps[town.id].decree ?? 'balanced';
+        const step = transferQuarters(state.buildings.manor || 1, amount);
+        const bias = { balanced: 0, civil: 1, military: -1 };
+        search(index + 1, changes);
+        for (const mode of ['balanced', 'civil', 'military'] as const) {
+            const shift = (bias[mode] - bias[current]) * step;
+            if (!shift || !missing(shift > 0 ? civil : military)) continue;
+            draft[town.id] = mode;
+            rates[civil] += shift;
+            rates[military] -= shift;
+            search(index + 1, changes + 1);
+            rates[civil] -= shift;
+            rates[military] += shift;
+            delete draft[town.id];
+        }
+    };
+    search(0, 0);
+    return best;
+}
+
 export function forecastEstates(state: Readonly<GameState>, config: DomainConfig, draft: EstateDraft,
     hours: 1 | 8, timestamp: number, capacities: Amounts, goal?: {name: string; cost: ResourceBag}): Result<EstatePreview> {
     const changes = validateDecrees(state, config, draft);

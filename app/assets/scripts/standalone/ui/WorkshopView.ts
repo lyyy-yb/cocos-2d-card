@@ -1,4 +1,3 @@
-import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { uiManager } from '../../ui/framework/UIManager';
 import { equipProblem, gearRole, gearHint, weaponDisplay } from '../domain/weaponRules';
 import { Node } from 'cc';
@@ -308,9 +307,7 @@ export class WorkshopView extends SgPage {
             const form = fit && weaponDisplay(fit, selRow, owner?.slotLevels?.weapon);
             const qColor = equipmentQualityColor(selRow.quality);
             const iconBox = roundRect(stage, 114, 114, Radius.avatar, ThemeColors.recessBg, -264, 24, `stage-bp-icon:${selRow.id}`);
-            void assetRepo.uiFrame(equipmentIconName(selRow.slot, form || selRow.name)).then((frame) => {
-                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 108, 108);
-            });
+            this.skinNode(iconBox, equipmentIconName(selRow.slot, form || selRow.name));
             const help = fit && form && form !== selRow.name ? fit.name + '用' + form : gearHint(selRow);
             const setText = (help ? ' · ' + help : '') + (selRow.setId ? ' · ' + equipmentSet(selRow.setId)[0] : '');
             labelLeft(stage, `${focused ? '【定位】' : ''}${selRow.name}（${slotName(selRow.slot)} · ${equipmentQualityName(selRow.quality)}${setText}）`,
@@ -478,9 +475,7 @@ export class WorkshopView extends SgPage {
             const stage = panel(parent, 694, stageH, 0, stageY, 'equip-stage');
             const iconBox = roundRect(stage, 106, 106, Radius.avatar, ThemeColors.recessBg, -268, 22, `eq-stage:${activeItem.uid}`);
             const dispName = owner && wearer ? weaponDisplay(owner, activeRow, state.heroes[wearer].slotLevels?.weapon) : activeRow.name;
-            void assetRepo.uiFrame(equipmentIconName(activeRow.slot, dispName)).then((frame) => {
-                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 100, 100);
-            });
+            this.skinNode(iconBox, equipmentIconName(activeRow.slot, dispName));
             const qColor = equipmentQualityColor(activeRow.quality);
             labelLeft(stage, `${dispName}${enhanceLv > 0 ? ` +${enhanceLv}` : ''}`, 480, 25, qColor, -192, 66);
             labelLeft(stage, `${equipmentQualityName(activeRow.quality)} · ${slotName(activeRow.slot)}${owner ? ` · 佩戴:${owner.name}` : ''}${activeItem.locked ? ' · 已锁定' : ''}`,
@@ -619,9 +614,7 @@ export class WorkshopView extends SgPage {
         const name = owner ? weaponDisplay(owner, row, level) : row.name;
         const title = owner && row.slot === 'weapon' && !row.ownerHeroId && !level ? owner.weaponTitle : undefined;
         const iconBox = roundRect(stage, 108, 108, Radius.avatar, ThemeColors.recessBg, -264, 30, `enh-icon:${item.uid}`);
-        void assetRepo.uiFrame(equipmentIconName(row.slot, name)).then((frame) => {
-            if (iconBox.isValid && frame) attachSprite(iconBox, frame, 102, 102);
-        });
+        this.skinNode(iconBox, equipmentIconName(row.slot, name));
         labelLeft(stage, `${ownerName || '未穿戴'} · ${name}`, 488, 25, equipmentQualityColor(row.quality), -190, 68);
         const nextHint = level < info.maxEnhanceLevel
             ? `强化：+${level} → +${level + 1}（基础属性 +${(level + 1) * 5}%${title ? ` · 解锁题名「${title}」` : ''}）`

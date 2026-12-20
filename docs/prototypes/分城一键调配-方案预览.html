@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>备战赤壁 · 分城调配试算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1e3f42;background:#e1ebe6;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 15px 32px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{margin-bottom:12px;font-size:14px;letter-spacing:.05em}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:.04em}h2{font-size:18px}button,select{font:inherit;cursor:pointer;min-height:46px;max-width:100%;color:inherit;border:1px solid #bdcfc8;background:#fafbf7;border-radius:12px;padding:8px 12px}
+select{width:100%;margin-bottom:14px;font-weight:bold}button:active{transform:translateY(1px)}button:disabled{opacity:.66;cursor:default}
+.hero{background:linear-gradient(125deg,#103e46,#276d69);color:#fffdf3;border-radius:20px;padding:20px;position:relative;isolation:isolate;overflow:hidden}
+.hero svg{position:absolute;z-index:-1;right:-5px;top:5px;width:46%;opacity:.18}.kicker{font-size:13px;letter-spacing:.15em;color:#f7d7a4}.hero p{margin:5px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.grid div{background:#ffffff18;border-radius:10px;padding:10px 3px;text-align:center;font-size:13px}.grid strong{display:block;font-size:18px;color:#fbe7c0}
+.card{background:#fffefa;padding:18px;border-radius:18px;margin-top:14px;box-shadow:0 4px 10px #163e3309}.badge{color:#945116;background:#fff0d6;border-radius:7px;padding:4px 7px;font-size:13px}
+.time{margin:10px 0 0;font-size:21px;font-weight:600}.time b{color:#157063;font-size:28px}.sub{font-size:14px;color:#54706e;margin-top:6px}.wide{width:100%;margin-top:14px;font-weight:bold;background:#12655e;color:white;border:0}
+.split{display:flex;gap:10px;margin-top:14px}.split button{flex:1}.split .wide{margin:0;flex:1.6}
+.city{border-top:1px solid #dfe7e1;margin-top:13px;padding-top:11px}.city .row{font-size:15px}.city span{color:#135e55}.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{flex:1;font-size:14px;padding:4px}.tabs button[aria-pressed=true]{background:#d8eee7;color:#09524c;border-color:#347971;font-weight:bold}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;padding:8px 0;color:#195c58}footer{font-size:13px;color:#476662;padding:15px 5px}#reset{font-size:14px;padding:4px 10px;min-height:40px;background:transparent}#msg{font-weight:600;color:#135e55;margin-top:10px}#msg:empty{display:none}
+</style></head>
+<body><main><header><b>模拟城池大冒险　／　交互草案</b><button id="reset">重置</button></header>
+<select id="sample" aria-label="选择试算情境"><option>虎牢已过 · 缺铁升工坊</option><option>虎牢已过 · 缺木升工坊</option><option>涿郡已过 · 缺铁造团盾</option><option>涿郡已过 · 缺银造团盾</option><option>虎牢已过 · 升级材料已齐</option></select>
+<section class="hero">
+<svg viewBox="0 0 200 170" fill="none" stroke="#f6deb2" stroke-width="3" aria-hidden="true"><path d="M15 140h175M45 140V89h110v51M88 140v-24a12 12 0 0 1 24 0v24M60 79V55h80v24M52 55Q86 48 100 25q14 23 48 30zM100 25V5l26 5-26 7M30 89Q65 82 100 67q35 15 70 22zM73 59v15m54-15v15M5 110q16-8 24-22m142 0q8 14 22 22"/></svg>
+<div class="kicker">战役筹备　·　当前目标</div><h1 id="goal"></h1><p id="need"></p><div id="stock" class="grid"></div></section>
+<section class="card"><div class="row"><h2>分城调配</h2><span id="tag" class="badge"></span></div>
+<p class="sub" id="basis"></p><div class="time" id="time"></div><p class="sub" id="why"></p><div id="towns"></div><div id="actions"></div>
+<div id="msg" role="status"></div><details><summary>自己调配</summary><div id="custom"></div></details></section>
+<footer>仅供试算，不读取游戏存档。一级庄园和仓库，无派工、无待领、无零头。按当前产量估算，确认只模拟改令，不会扣库存或自动打造。切换示例会重置选择。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names=['银两','木材','精铁'],towns=['涿郡','虎牢'],modes=['民生','均衡','军需'];
+const samples=[[420,120,12],[360,92,30],[150,0,0],[0,0,18],[420,120,30]];
+let stock,cost,count,current,draft,plans;
+function start(){
+ const i=$('sample').selectedIndex;
+ stock=samples[i];count=i===2||i===3?1:2;
+ cost=count===1?[100,0,18]:[360,120,30];
+ current=Array(count).fill(0);draft=null;plans=[];
+ function expand(p){if(p.length===count)plans.push(p);else for(const j of [0,-1,1])expand([...p,j])}expand([]);
+ $('goal').textContent=count===2?'备战赤壁':'打造团盾';
+ $('stock').innerHTML=cost.map((n,j)=>n?'<div>'+names[j]+'<strong>'+stock[j]+' / '+n+'</strong></div>':'').join('');
+ $('stock').style.gridTemplateColumns='repeat('+cost.filter(Boolean).length+',1fr)';
+ const need=cost.map((n,j)=>n>stock[j]?names[j]+(n-stock[j]):'').filter(Boolean);
+ $('need').textContent=(count===2?'工坊升至二级':'团盾配方已学')+' · '+(need.length?'还缺'+need.join('、'):'材料已齐');
+ document.querySelector('details').open=false;draw('');
+}
+function rates(p){return [50-p[0],14-(p[1]||0),8+p.reduce((a,b)=>a+b,0)]}
+function wait(p){const r=rates(p);return Math.max(0,...cost.map((n,i)=>Math.ceil(60*(n-stock[i])/r[i])))}
+function changes(p){return p.filter((n,i)=>n!==current[i]).length}
+function btn(title,fn,primary=false){const b=document.createElement('button');b.textContent=title;if(primary)b.className='wide';b.onclick=fn;return b}
+function draw(message){
+ const best=plans.slice().sort((a,b)=>wait(a)-wait(b)||changes(a)-changes(b))[0],p=draft||best;
+ const now=wait(current),after=wait(p),gain=now-after;
+ $('basis').textContent=changes(p)?'预计备齐时间 · 当前 → '+(draft?'草案':'推荐'):'预计备齐时间 · 当前';
+ $('tag').textContent=draft?'草案 · 尚未生效':gain>0?'可提前 '+gain+' 分钟':now?'当前安排已够快':'已备齐';
+ $('time').innerHTML=now||after?(now+' 分钟'+(changes(p)?' → <b>'+after+' 分钟</b>':'')):'可以去工坊了';
+ const before=rates(current),next=rates(p);
+ const delta=next.map((x,i)=>({n:x-before[i],name:names[i]})).filter(d=>d.n).sort((a,b)=>b.n-a.n);
+ $('why').textContent=delta.length?'每小时'+delta.map(d=>d.name+(d.n>0?' +':' −')+Math.abs(d.n)).join('，')+'。':now?'继续按当前产量备料，无需调整。':'材料已足够，无需改动分城。';
+ $('towns').replaceChildren();$('custom').replaceChildren();
+ p.forEach((n,i)=>{
+ const city=document.createElement('div');city.className='city';
+ const label=k=>modes[k+1]+(k?' · 增产'+names[k===1?2:i]:'');
+ city.innerHTML='<div class="row"><b>'+towns[i]+'</b><span>'+modes[current[i]+1]+(current[i]===n?' · 维持':' → '+label(n))+'</span></div>';$('towns').append(city);
+ const manual=document.createElement('div');manual.innerHTML='<b>'+towns[i]+'</b>';manual.className='city';
+ const tabs=document.createElement('div');tabs.className='tabs';manual.append(tabs);
+ for(const k of [0,-1,1]){const b=btn(k===0?'均衡':names[k===1?2:i]+'优先',()=>{draft=(draft||current).slice();draft[i]=k;draw('')});b.setAttribute('aria-pressed',String(k===(draft||current)[i]));tabs.append(b)}
+ $('custom').append(manual);
+ });
+ const a=$('actions');a.replaceChildren();a.className='';
+ if(!draft){
+ if(gain>0)a.append(btn('一键调配 · 生成草案',()=>{draft=best.slice();draw('确认后才会改变产量。')},true));
+ }else{
+ a.className='split';a.append(btn('撤回',()=>{draft=null;draw('已撤回，原安排不变。')}));
+ const ok=btn('确认颁行'+(changes(p)?' · '+changes(p)+' 地':''),()=>{current=draft.slice();draft=null;draw('已模拟颁行。'+(gain>0?'预计提前 '+gain+' 分钟备齐。':'可随时手动调整。'))},true);ok.disabled=!changes(p);a.append(ok);
+ }
+ $('msg').textContent=message;
+}
+$('sample').onchange=start;$('reset').onclick=start;start();
+</script></body></html>

@@ -1,4 +1,6 @@
 import { bestDeployment } from './lineupTrial';
+import { planEstates } from './estatePlan';
+import { questBoard, starterQuests } from './questBoard';
 import { buildingUpgradeModel, sourceLabelFor } from './unlock';
 import { validStyle, squadStyle } from './fieldTactics';
 import { bindOldFan, equipProblem } from './weaponRules';
@@ -1011,6 +1013,12 @@ export function createSession(deps: SessionDeps): GameSession {
             }
             const supply = cost && Object.keys(cost).length > 0 ? { name: goal.name, cost } : undefined;
             return forecastEstates(current, config, draft, hours, now(), resourceCapacities(current, config), supply);
+        },
+        planEstates(priority, hours, draft) {
+            return planEstates(this, priority, hours, now(), resourceCapacities(current, config), draft);
+        },
+        getQuestBoard(heroUid, building) {
+            return questBoard(this, heroUid, building);
         },
         issueDecrees(draft) {
             const valid = validateDecrees(current, config, draft);
@@ -2787,17 +2795,9 @@ export function createSession(deps: SessionDeps): GameSession {
 
         completeQuest(questId) {
             if (typeof questId !== 'string' || !questId) return fail('INVALID_ARGUMENT', '任务 ID 非法');
-            // P1-2：未知任务不能凭空完成或领奖——ID 白名单与会话内任务定义一致。
-            if (['quest-recruit', 'quest-forge', 'quest-boss', 'quest-tower'].indexOf(questId) < 0) {
-                return fail('UNKNOWN_ID', '任务不存在');
-            }
-            // P1-2：按真实完成事件判定，不认现有数量。新档五将是初始发放、开局赠装不证明打造；
-            // 旧档没有计数的不补判（已领不追回，已完成可补领只限凭据还在的两种）。
-            const eventDone = questId === 'quest-recruit' ? (current.recruitedCount ?? 0) > 0
-                : questId === 'quest-forge' ? (current.workshop.totalForged ?? 0) > 0
-                : questId === 'quest-boss' ? !!current.maps['map-01']?.firstCleared
-                : current.tower.maxCleared > 0;
-            if (!eventDone) return fail('QUEST_INCOMPLETE', '任务尚未完成');
+            const quest = starterQuests.find(q => q.id === questId);
+            if (!quest) return fail('UNKNOWN_ID', '任务不存在');
+            if (!quest.done(current)) return fail('QUEST_INCOMPLETE', '任务尚未完成');
             if (current.quests.completed.indexOf(questId) >= 0) return ok(false);
             const next = clone<GameState>(current);
             next.quests.completed.push(questId);
@@ -2806,7 +2806,7 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         claimQuest(questId) {
-            if (typeof questId !== 'string' || ['quest-recruit', 'quest-forge', 'quest-boss', 'quest-tower'].indexOf(questId) < 0) {
+            if (!starterQuests.some(q => q.id === questId)) {
                 return fail('UNKNOWN_ID', '任务不存在');
             }
             if (current.quests.completed.indexOf(questId) < 0) return fail('QUEST_INCOMPLETE', '任务尚未完成');

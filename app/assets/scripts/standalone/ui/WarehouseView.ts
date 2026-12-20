@@ -126,9 +126,7 @@ export class WarehouseView extends SgPage {
                 name: 'wh-eq-stage',
             });
             const iconBox = roundRect(stage, 96, 96, Radius.avatar, ThemeColors.recessBg, -276, 12, 'wh-eq-icon');
-            void assetRepo.uiFrame(equipmentIconName(activeRow.slot, activeRow.name)).then((frame) => {
-                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 90, 90);
-            });
+            this.skinNode(iconBox, equipmentIconName(activeRow.slot, activeRow.name));
             const qColor = equipmentQualityColor(activeRow.quality);
             labelLeft(stage, `${activeRow.name}${activeDetail?.enhanceLevel ? ` +${activeDetail.enhanceLevel}` : ''}`,
                 360, 24, qColor, -206, 46);
@@ -196,9 +194,7 @@ export class WarehouseView extends SgPage {
                 name: `wh-bp:${id}`,
             });
             const iconBox = roundRect(card, 74, 74, Radius.avatar, ThemeColors.recessBg, -118, 12, `wh-bp-icon:${id}`);
-            void assetRepo.uiFrame(equipmentIconName(row.slot, row.name)).then((frame) => {
-                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 68, 68);
-            });
+            this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
             labelLeft(card, row.name, 162, 22, equipmentQualityColor(row.quality), -72, 34);
             const source = isTower ? `试炼塔 ${towerFloor} 层` : sourceLabelFor(this.params.config, row);
             labelLeft(card, source, 226, 17, Palette.dim, -72, 2);

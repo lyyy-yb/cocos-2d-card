@@ -44,6 +44,8 @@ app/assets/bundles/config/sgcity/skill.json
 app/assets/bundles/config/sgcity/skill.json.meta
 app/assets/bundles/config/sgcity/hero.json
 app/assets/bundles/config/sgcity/hero.json.meta
+app/assets/bundles/config/sgcity/map.json
+app/assets/bundles/config/sgcity/map.json.meta
 # 在 serve/ 下跑 BattleDumpMain 时的默认输出（正式对拍样例在根目录 build/）
 serve/build/
 # Cocos 编辑器的个人偏好（窗口布局、最近构建参数等），只保留 2D 场景视图这一项工程级设定

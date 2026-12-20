@@ -1,4 +1,5 @@
 import { heroJobs, type JobId } from '../contract/heroJobs';
+import { Skin } from './skin';
 import { BlockInputEvents, Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
     accentBar, AptitudeColor, bottomScrimBand, button, cardFrame, chip, FontSize, iconGlyph, label, labelLeft,
@@ -914,10 +915,8 @@ export function equipIconTile(parent: Node, opts: EquipIconTileOpts): Node {
     const artSize = Math.min(w - 40, h - 56);
     const iconBg = roundRect(tile, artSize, artSize, Radius.avatar, Palette.ink, 0, 14, 'tile-icon-bg');
     const iconKey = equipmentIconName(opts.slot, opts.name);
-    void assetRepo.uiFrame(iconKey).then((frame) => {
-        if (!iconBg.isValid || !frame) return;
-        attachSprite(iconBg, frame, artSize, artSize, `tile-sp:${opts.itemUid}`, 0, 0);
-    });
+    // 盾、枪等武器由 Skin 直接绘制，没有可供 uiFrame 读取的贴图。
+    new Skin(assetRepo).onto(iconBg, iconKey);
     if ((opts.enhanceLevel ?? 0) > 0) {
         const lvTag = roundRect(tile, 48, 26, Radius.chip, Palette.accent, -w / 2 + 30, h / 2 - 20, 'tile-lv');
         label(lvTag, `+${opts.enhanceLevel}`, 17, ThemeColors.white, 0, 0);

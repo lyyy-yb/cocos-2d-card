@@ -89,7 +89,7 @@ export async function loadTermTable(config?: DomainConfig): Promise<TermTable | 
 export async function loadSgcityConfigFromBundle(): Promise<DomainConfig> {
     const entries = await Promise.all(TABLE_NAMES.map(async (name) => {
         // 复用塔层所在的本地分包，避免微信启动包重复承载大表。
-        const value = name === 'towerFloor' || name === 'equipment' || name === 'skill' || name === 'hero'
+        const value = ['towerFloor', 'equipment', 'skill', 'hero', 'map'].includes(name)
             ? await loadTableFromConfigBundle(name)
             : await loadTable(name);
         return [name, name === 'towerFloor' ? unpackTowerTable(value) : value] as const;

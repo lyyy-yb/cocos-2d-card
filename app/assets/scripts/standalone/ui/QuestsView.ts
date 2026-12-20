@@ -1,5 +1,10 @@
 import { showPortraitGallery } from './portraitGallery';
-import { campaignAction, sourceLabelFor } from '../domain/unlock';
+import { sourceLabelFor } from '../domain/unlock';
+import type { QuestLink } from '../domain/questBoard';
+import type { BuildingFocus } from '../domain';
+import { buildings, priorityNames } from './estatePlanner';
+import { cardLines } from './layout';
+import { uiManager } from '../../ui/framework/UIManager';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP, ROUTE } from './page';
 import { openCampaignAction } from './actionHints';
@@ -11,11 +16,15 @@ import { quickJumpBar, sectionTitle } from './components';
 type Group = 'quest' | 'collection';
 const CATEGORIES = ['hero', 'skill', 'equipment', 'enemy', 'map'] as const;
 
-/** 任务与图鉴页（v4）：2×2 任务卡（参考商业手游任务面板）+ 3 列图鉴宫格。 */
+const topics = ['campaign', 'building', 'training', 'challenge'] as const;
+const topicNames = ['战役推图', '经营城池', '培养武将', '试炼挑战'];
 export class QuestsView extends SgPage {
     private group: Group = 'quest';
     private category: (typeof CATEGORIES)[number] = 'hero';
-    private notice = '';
+    private topic: typeof topics[number] = 'campaign';
+    private focusBuilding: BuildingFocus = 'workshop';
+    private selectedHero = '';
+    private starterExpanded?: boolean;
 
     protected renderContent(): void {
         const content = this.beginInkRender('任务与图鉴', 'bg-quests-desk');
@@ -27,63 +36,109 @@ export class QuestsView extends SgPage {
             { label: '工坊', onTap: () => nav.openWorkshop() },
         ], { y: PAGE_TOP + 46 });
 
-        inkTab(content, '主线任务', this.group === 'quest', 332, 48, -174, PAGE_TOP - 10, () => {
+        inkTab(content, '任务目标', this.group === 'quest', 332, 48, -174, PAGE_TOP - 10, () => {
             this.group = 'quest'; this.render();
         }, 21);
         inkTab(content, '群雄图鉴', this.group === 'collection', 332, 48, 174, PAGE_TOP - 10, () => {
             this.group = 'collection'; this.render();
         }, 21);
-        let y = PAGE_TOP - 76;
-        if (this.notice) { labelLeft(content, this.notice, 640, 20, Palette.heal, -320, y); y -= 40; }
+        const y = PAGE_TOP - 76;
         if (this.group === 'quest') this.renderQuests(content, y);
         else this.renderCollection(content, y);
+    }
+
+    private openLink(link: QuestLink): void {
+        const { nav, session } = this.params;
+        const from = { route: ROUTE.quests };
+        switch (link.kind) {
+            case 'workshop': return nav.openWorkshop(undefined, undefined, undefined, from);
+            case 'recipe': return nav.openWorkshop(link.blueprintId, undefined, undefined, from);
+            case 'supply': {
+                const city = session.config.maps.find(m => m.estate && session.state.maps[m.id]?.firstCleared);
+                return nav.openManor(city?.id, { ...from, objectId: link.priority });
+            }
+            case 'manor': return nav.openManor(undefined, from);
+            case 'warehouse': return nav.openWarehouse();
+            case 'tavern': return nav.openTavern();
+            case 'formation': return nav.openFormation();
+            case 'recover': return nav.openRecover();
+            case 'chronicle': return nav.openChronicle();
+            case 'expedition': return nav.openExpedition(link.mapId, from);
+            case 'tower': return nav.openTower(link.floor, from);
+            case 'roster': return nav.openHeroRoster();
+            case 'hero': return nav.openHeroDetail({ heroUid: link.heroUid, from });
+            case 'equip': return nav.openEquipmentDetail({ itemUid: link.itemUid, previewHeroUid: link.heroUid, from });
+        }
     }
 
     private renderQuests(parent: Node, y0: number): void {
         const { session, nav } = this.params;
         const state = session.state;
-        const mainDone = !!state.maps['map-01']?.firstCleared;
-        const goals = [
-            { id: 'quest-recruit', name: '招募一名武将', done: (state.recruitedCount ?? 0) > 0,
-                optional: false, go: () => nav.openTavern() },
-            { id: 'quest-forge', name: '打造一件装备', done: state.workshop.totalForged > 0,
-                optional: false, go: () => nav.openWorkshop() },
-            { id: 'quest-boss', name: '击败张角', done: mainDone, optional: false, go: () => nav.openExpedition() },
-            { id: 'quest-tower', name: '通关试炼塔第 1 层', done: state.tower.maxCleared > 0,
-                optional: true, go: () => nav.openTower() },
-        ];
-        const mainGoal = campaignAction(state, this.params.config);
-        const heroBanner = cardFrame(parent, 694, 96, 0, y0 - 24, {
-            accent: Palette.gold,
-            topRibbon: true,
-            name: 'quest-main-goal',
+        const board = session.getQuestBoard(this.selectedHero, this.focusBuilding);
+        const goals = board.starter;
+        const claimedCount = goals.filter(g => g.claimed).length;
+        const readyCount = goals.filter(g => g.ready && !g.claimed).length;
+        const banner = cardFrame(parent, 694, 96, 0, y0 - 24, {
+            accent: Palette.gold, topRibbon: true, name: 'quest-main-goal',
         });
-        const goalHint = mainGoal.target === 'workshop'
-            ? '前往工坊打造高阶装备，推升主线战力'
-            : mainGoal.target === 'tower'
-                ? '挑战试炼塔更高层数，检验当前编队强度'
-                : '整军备粮出征前沿关卡，推进群雄战役';
-        labelLeft(heroBanner, `当前战役主目标 · ${mainGoal.title}`, 480, 23, Palette.gold, -322, 16);
-        labelLeft(heroBanner, goalHint, 480, 18, Palette.dim, -322, -18);
-        button(heroBanner, '立即前往', 148, 50, 250, 0, () =>
-            openCampaignAction(nav, mainGoal, { route: ROUTE.quests }), Palette.accent, 21);
-
-        // 2×2 任务里程碑格
-        const startY = y0 - 178;
+        labelLeft(banner, board.main.title, 470, 25, Palette.gold, -322, 16);
+        labelLeft(banner, `战役首通 ${board.cleared} / ${board.total} 地`, 470, 20, Palette.dim, -322, -18);
+        button(banner, '立即前往', 148, 50, 250, 0, () =>
+            openCampaignAction(nav, board.main, { route: ROUTE.quests }), Palette.accent, 21);
+        topics.forEach((id, i) => inkTab(parent, topicNames[i], this.topic === id, 164, 52,
+            (i - 1.5) * 174, y0 - 114, () => { this.topic = id; this.render(); }, 21));
+        let y = y0 - 158;
+        if (this.topic === 'building') {
+            buildings.forEach((id, i) => inkTab(parent, priorityNames[id], this.focusBuilding === id, 164, 48,
+                (i - 1.5) * 174, y - 18, () => { this.focusBuilding = id; this.render(); }, 21));
+            y -= 60;
+        }
+        if (this.topic === 'training' && board.heroes.length > 1) {
+            const heroes = board.heroes;
+            const at = heroes.findIndex(h => h.uid === board.heroUid);
+            const select = (offset: number) => {
+                this.selectedHero = heroes[(at + offset + heroes.length) % heroes.length].uid;
+                this.render();
+            };
+            button(parent, '上一位', 154, 48, -262, y - 18, () => select(-1), Palette.panelLight, 20);
+            label(parent, `${heroes[at].name} · ${at + 1}/${heroes.length}`, 22, Palette.text, 0, y - 18);
+            button(parent, '下一位', 154, 48, 262, y - 18, () => select(1), Palette.panelLight, 20);
+            y -= 60;
+        }
+        const panel = board[this.topic];
+        const rows = panel.lines.flatMap(s => cardLines(s, 630, 21));
+        const height = 82 + rows.length * 32 + (panel.actions.length ? 76 : 0);
+        const detail = cardFrame(parent, 694, height, 0, y - height / 2, {
+            accent: Palette.jade, topRibbon: true, name: 'quest-' + this.topic,
+        });
+        labelLeft(detail, panel.title, 636, 25, Palette.gold, -316, height / 2 - 39);
+        rows.forEach((text, i) => labelLeft(detail, text, 636, 21, Palette.text, -316, height / 2 - 81 - 32 * i));
+        panel.actions.forEach((action, i, actions) => {
+            const step = Math.floor(644 / actions.length);
+            button(detail, action.label, step - 12, 54, (i - (actions.length - 1) / 2) * step,
+                48 - height / 2, () => this.openLink(action), i ? Palette.panelLight : Palette.accent, 21);
+        });
+        y -= height + 46;
+        const expanded = this.starterExpanded ?? claimedCount < goals.length;
+        const note = readyCount ? ' · ' + readyCount + ' 项可领' : '';
+        button(parent, `初入乱世 · 已领 ${claimedCount}/${goals.length}${note}　${expanded ? '收起' : '展开'}`,
+            694, 56, 0, y, () => { this.starterExpanded = !expanded; this.render(); },
+            readyCount ? Palette.accent : Palette.panelLight, 21);
+        if (!expanded) return;
+        const startY = y - 124;
         const cardW = 338;
         const cardH = 160;
         goals.forEach((goal, i) => {
             const cx = i % 2 === 0 ? -174 : 174;
             const cy = startY - Math.floor(i / 2) * (cardH + 16);
             const completed = state.quests.completed.includes(goal.id);
-            const claimed = state.quests.claimed.includes(goal.id);
-            const ready = completed || goal.done;
+            const { claimed, ready } = goal;
             const card = cardFrame(parent, cardW, cardH, cx, cy, {
                 accent: claimed ? Palette.jade : ready ? Palette.heal : Palette.goldDim,
                 topRibbon: true,
                 name: `quest:${goal.id}`,
             });
-            labelLeft(card, `${goal.name}${goal.optional ? ' · 可选' : ''}`, 296, 22,
+            labelLeft(card, goal.name, 296, 22,
                 ready ? Palette.heal : Palette.text, -148, 42);
             const rewardChip = roundRect(card, 264, 30, Radius.chip, ThemeColors.recessBg, -16, 4, 'quest-reward');
             label(rewardChip, '奖励 · 银两 100  精铁 10', 17, Palette.gold);
@@ -91,15 +146,20 @@ export class QuestsView extends SgPage {
                 const doneTag = roundRect(card, 296, 46, Radius.button, ThemeColors.insetBg, 0, -44);
                 label(doneTag, '✓ 已领取奖励', 19, Palette.jade);
             } else if (!ready) {
-                button(card, '前往达成', 296, 46, 0, -44, () => goal.go(), Palette.panelLight, 20);
+                button(card, '前往达成', 296, 46, 0, -44, () => {
+                    if (goal.route === 'tower') nav.openTower(1);
+                    else if (goal.route === 'expedition') nav.openExpedition('map-01');
+                    else this.openLink({ kind: goal.route, label: goal.name });
+                }, Palette.panelLight, 20);
             } else {
                 button(card, '领取奖励', 296, 46, 0, -44, () => {
                     if (!completed) {
                         const c = session.completeQuest(goal.id);
-                        if (!c.ok) { this.notice = `操作失败：${c.message}`; this.render(); return; }
+                        if (!c.ok) { uiManager.toast(c.message); this.render(); return; }
                     }
                     const r = session.claimQuest(goal.id);
-                    this.notice = r.ok ? `已领取「${goal.name}」奖励` : `操作失败：${r.message}`;
+                    uiManager.toast(r.ok ? `实际入仓 · 银两 +${r.value.reward.silver ?? 0} · 精铁 +${r.value.reward.iron ?? 0}` : r.message);
+                    if (r.ok && claimedCount + 1 === goals.length) this.starterExpanded = false;
                     this.render();
                 }, Palette.accent, 21);
             }

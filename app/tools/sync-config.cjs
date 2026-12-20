@@ -17,7 +17,7 @@ fs.mkdirSync(dst, { recursive: true });
 const files = fs.readdirSync(src).filter((f) => f.endsWith('.json')).sort();
 const bundleDst = path.resolve(__dirname, '../assets/bundles/config/sgcity');
 fs.mkdirSync(bundleDst, { recursive: true });
-const bundled = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json'];
+const bundled = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json', 'map.json'];
 for (const f of files) {
     const inBundle = bundled.includes(f);
     const output = path.join(inBundle ? bundleDst : dst, f);

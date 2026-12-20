@@ -1,6 +1,7 @@
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { Color, Mask, Node } from 'cc';
-import type { Decree, EstateDraft, SupplyWait } from '../domain';
+import type { Decree, EstatePlan, EstatePriority, SupplyWait } from '../domain';
+import { buildings, entryPriority, EstatePlanner, priorityNames, resources } from './estatePlanner';
 import type { PageParams } from './page';
 import { Ink, inkButton, inkCenterText, inkPanel, inkTab } from './inkstyle';
 import { ExpeditionLandscape } from './expeditionLandscape';
@@ -9,10 +10,8 @@ import { uiManager } from '../../ui/framework/UIManager';
 import { SgPage, PAGE_TOP, ROUTE } from './page';
 import { button, cardFrame, chip, iconGlyph, label, labelLeft, make, Palette, Radius, roundRect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { confirmOverlay, quickJumpBar, resourceName } from './components';
+import { quickJumpBar, resourceName } from './components';
 import { cardLines } from './layout';
-import { nearestUnlockGap } from '../domain/unlock';
-import type { ResourceBag } from '../domain/config';
 
 /**
  * 资源结算清单：中文名 + 数量。
@@ -31,10 +30,8 @@ export class ManorView extends SgPage {
     private notice = '';
     private estateId = '';
     private governing = false;
-    private draft: EstateDraft = {};
-    private hours: 1 | 8 = 8;
-    /** QX2-a：临时备料目标（工坊升级）。页内状态，离开分城恢复主动追踪，不写档。 */
-    private tempTarget: 'tracked' | 'workshop' = 'tracked';
+    private planner!: EstatePlanner;
+    private manual = false;
     private banner?: ExpeditionLandscape;
     private tabs?: Node;
 
@@ -51,9 +48,10 @@ export class ManorView extends SgPage {
     private selectEntry(p: PageParams): void {
         this.estateId = p.estateMapId ?? '';
         this.governing = !!p.estateMapId;
-        this.draft = {};
-        this.tempTarget = typeof p.from === 'object' && p.from?.route === ROUTE.workshop &&
-            p.from.objectId === 'workshop' ? 'workshop' : 'tracked';
+        const source = typeof p.from === 'object' ? p.from : undefined;
+        const requested = source?.route === ROUTE.workshop || source?.route === ROUTE.quests ? source.objectId : undefined;
+        this.planner = new EstatePlanner(p.session, entryPriority(p.session, requested));
+        this.manual = !!p.estateMapId && !requested;
         this.notice = '';
     }
 
@@ -63,28 +61,23 @@ export class ManorView extends SgPage {
     }
 
     private renderEstates(content: Node): void {
-        const { session, config } = this.params;
-        // QX2-a：带着缺口进城务。虎牢已通只差工坊时，可临时把备料目标切到「升级工坊」，
-        // 离开恢复主动追踪；临时目标只影响本次预览，不写追踪不落档。
-        const duty = nearestUnlockGap(session.state, config);
-        const workshopDuty = duty?.bossOk && duty.building?.id === 'workshop' ? duty.building : null;
-        let target: { name: string; cost: ResourceBag } | undefined;
-        if (this.tempTarget === 'workshop' && workshopDuty) {
-            const quote = session.costOf('building', 'workshop');
-            if (quote.ok) target = { name: `升级工坊${workshopDuty.need}级`, cost: quote.value.cost };
-        }
-        const preview = session.previewEstates(this.draft, this.hours, target);
-        if (!preview.ok || !preview.value.cities.length) {
-            label(content, preview.ok ? '暂无分城' : preview.message, 24, Ink.dim, 0, PAGE_TOP - 96);
-            inkButton(content, '重新查看', 242, 60, 0, PAGE_TOP - 178, () => { this.draft = {}; this.render(); });
+        const planner = this.planner;
+        const plan = planner.preview();
+        if (!plan.ok) {
+            label(content, plan.message, 24, Ink.dim, 0, PAGE_TOP - 96);
+            inkButton(content, '重新查看', 242, 60, 0, PAGE_TOP - 178, () => {
+                this.selectEntry(this.params);
+                this.governing = true;
+                this.render();
+            });
             return;
         }
-        const { cities, lines, pending, changes, seconds, supply, supplyBottlenecks } = preview.value;
+        const { cities, lines, pending, seconds, supply, supplyBottlenecks } = plan.value.preview;
         const selected = cities.find(c => c.id === this.estateId) ?? cities.find(c => c.cleared) ?? cities[0];
         this.estateId = selected.id;
         const policies = { balanced: '均衡', civil: '民生', military: '军需' };
         const names = { silver: '商市', wood: '林场', food: '屯田', iron: '冶坊' } as Record<string, string>;
-        const mode = this.draft[selected.id] ?? selected.decree;
+        const mode = planner.draft[selected.id] ?? selected.decree;
         const civil = resourceName(selected.civil);
         const arms = resourceName(selected.military);
         const available = this.pageLayout!.regionHeight;
@@ -92,84 +85,77 @@ export class ManorView extends SgPage {
         const short = available < 970;
         const height = compact ? 126 : 178;
         const step = compact ? 82 : 92;
-        let y = PAGE_TOP + 94 - height / 2;
-        const scene = make('estate-scene', content, 686, height, 0, y);
-        scene.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-        const crop = make('estate-crop', scene, 0, 0, 0, 91);
-        this.banner = new ExpeditionLandscape();
-        void this.banner.mount(crop, selected.id, 686, height, isDarkTheme());
-        const plate = roundRect(scene, 244, compact ? 102 : 116, 6, new Color(15, 39, 41, 211), -202, 0, 'estate-plaque');
-        const seal = roundRect(plate, 45, 74, 4, new Color(181, 61, 41), -79, 0);
-        const white = ThemeColors.white;
-        label(seal, selected.cleared ? '属' : '未', 23, white, 0, 15);
-        label(seal, selected.cleared ? '地' : '克', 23, white, 0, -15);
-        label(plate, selected.name, 34, white, 27, 21);
-        label(plate, selected.cleared ? '现行 · ' + policies[selected.decree] : '首通后开放', 21, white, 27, -22);
-        if (supply) {
-            const info = roundRect(scene, 314, 96, 6, new Color(15, 39, 41, 211), 166, 0, 'supply');
-            const time = (wait: SupplyWait) => typeof wait === 'number' ? wait ? wait + ' 分钟' : '已备齐'
-                : wait === 'source' ? '另需采集' : wait === 'capacity' ? '仓容不足' : '超离线上限';
-            const bottlenecks = supplyBottlenecks?.proposed ?? [];
-            const bottleNames = bottlenecks.map(b => resourceName(b.key)).join('、');
-            const text = time(supply.current) + (supply.current !== supply.proposed ? ' → ' + time(supply.proposed) : '');
-            inkCenterText(info, '备料 · ' + supply.name + (bottleNames ? `（${bottleNames}）` : ''), 294, 19, white, 0, 20);
-            inkCenterText(info, text, 294, 22, new Color(162, 236, 212), 0, -18);
-        }
-        y -= height / 2 + step / 2 + 9;
-        cities.forEach((city, i) => {
-            const active = selected.id === city.id;
-            const node = inkTab(content, '', active, 162, step - 10, (i % 4 - 1.5) * 174, y - step * Math.floor(i / 4), () => {
-                this.estateId = city.id;
-                this.render();
-            });
-            label(node, city.name, 24, active ? white : city.cleared ? Ink.paper : Ink.dim, 0, 16);
-            const change = this.draft[city.id];
-            const sub = city.cleared ? (change ? '拟改 · ' : '') + policies[change ?? city.decree] : '未收复';
-            label(node, sub, 19, active ? white : change ? Ink.loss : Ink.dim, 0, -16);
-        });
-        y -= Math.ceil(cities.length / 4) * step + 8;
-        const pendingMode = (v: Decree) => {
-            if (!selected.cleared) {
-                uiManager.toast('请先通关' + selected.mapName);
-                return;
+        let y = this.renderPlan(content, plan.value, PAGE_TOP + 62);
+        if (this.manual) {
+            y -= height / 2;
+            const scene = make('estate-scene', content, 686, height, 0, y);
+            scene.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+            const crop = make('estate-crop', scene, 0, 0, 0, 91);
+            this.banner = new ExpeditionLandscape();
+            void this.banner.mount(crop, selected.id, 686, height, isDarkTheme());
+            const plate = roundRect(scene, 244, compact ? 102 : 116, 6, new Color(15, 39, 41, 211), -202, 0, 'estate-plaque');
+            const seal = roundRect(plate, 45, 74, 4, new Color(181, 61, 41), -79, 0);
+            const white = ThemeColors.white;
+            label(seal, selected.cleared ? '属' : '未', 23, white, 0, 15);
+            label(seal, selected.cleared ? '地' : '克', 23, white, 0, -15);
+            label(plate, selected.name, 34, white, 27, 21);
+            label(plate, selected.cleared ? '现行 · ' + policies[selected.decree] : '首通后开放', 21, white, 27, -22);
+            if (supply) {
+                const info = roundRect(scene, 314, 96, 6, new Color(15, 39, 41, 211), 166, 0, 'supply');
+                const time = (wait: SupplyWait) => typeof wait === 'number' ? wait ? wait + ' 分钟' : '已备齐'
+                    : wait === 'source' ? '另需采集' : wait === 'capacity' ? '仓容不足' : '超离线上限';
+                const bottlenecks = supplyBottlenecks?.proposed ?? [];
+                const bottleNames = bottlenecks.map(b => resourceName(b.key)).join('、');
+                const text = time(supply.current) + (supply.current !== supply.proposed ? ' → ' + time(supply.proposed) : '');
+                inkCenterText(info, '备料 · ' + supply.name + (bottleNames ? `（${bottleNames}）` : ''), 294, 19, white, 0, 20);
+                inkCenterText(info, text, 294, 22, new Color(162, 236, 212), 0, -18);
             }
-            if (v === selected.decree) delete this.draft[selected.id];
-            else this.draft[selected.id] = v;
-            this.render();
-        };
-        const choices: Decree[] = ['balanced','civil','military'];
-        const subtitles = ['保持原产量', civil + ' +' + selected.amount, arms + ' +' + selected.amount];
-        choices.forEach((option, i) => {
-            const active = option === mode && selected.cleared;
-            const optionNode = inkTab(content, '', active, 218, 88, (i - 1) * 232, y, () => pendingMode(option));
-            const place = i === 0 ? '' : ' · ' + names[i === 1 ? selected.civil : selected.military];
-            label(optionNode, policies[option] + place, 24, active ? white : Ink.paper, 0, 17);
-            label(optionNode, subtitles[i], 20, active ? white : Ink.dim, 0, -18);
-        });
-        const explanation = !selected.cleared ? '首通「' + selected.mapName + '」后可在这里调配产量'
-            : mode === 'balanced' ? selected.name + '每小时可在' + civil + '和' + arms + '间调配 ' + selected.amount + '，不扣库存'
-            : selected.name + '每小时    ' + (mode === 'civil' ? civil : arms) + ' +' + selected.amount + '    '
-              + (mode === 'civil' ? arms : civil) + ' −' + selected.amount + '    ·    换令免费';
-        inkCenterText(content, explanation, 670, 22, Ink.paper, 0, y - 79);
+            y -= height / 2 + step / 2 + 9;
+            cities.forEach((city, i) => {
+                const active = selected.id === city.id;
+                const node = inkTab(content, '', active, 162, step - 10, (i % 4 - 1.5) * 174, y - step * Math.floor(i / 4), () => {
+                    this.estateId = city.id;
+                    this.render();
+                });
+                label(node, city.name, 24, active ? white : city.cleared ? Ink.paper : Ink.dim, 0, 16);
+                const change = planner.draft[city.id];
+                const sub = city.cleared ? (change ? '拟改 · ' : '') + policies[change ?? city.decree] : '未收复';
+                label(node, sub, 19, active ? white : change ? Ink.loss : Ink.dim, 0, -16);
+            });
+            y -= Math.ceil(cities.length / 4) * step + 8;
+            const pendingMode = (v: Decree) => {
+                if (!selected.cleared) {
+                    uiManager.toast('请先通关' + selected.mapName);
+                    return;
+                }
+                planner.edit(selected.id, v);
+                this.render();
+            };
+            const choices: Decree[] = ['balanced','civil','military'];
+            const subtitles = ['保持原产量', civil + ' +' + selected.amount, arms + ' +' + selected.amount];
+            choices.forEach((option, i) => {
+                const active = option === mode && selected.cleared;
+                const optionNode = inkTab(content, '', active, 218, 88, (i - 1) * 232, y, () => pendingMode(option));
+                const place = i === 0 ? '' : ' · ' + names[i === 1 ? selected.civil : selected.military];
+                label(optionNode, policies[option] + place, 24, active ? white : Ink.paper, 0, 17);
+                label(optionNode, subtitles[i], 20, active ? white : Ink.dim, 0, -18);
+            });
+            const explanation = !selected.cleared ? '首通「' + selected.mapName + '」后可在这里调配产量'
+                : mode === 'balanced' ? selected.name + '每小时可在' + civil + '和' + arms + '间调配 ' + selected.amount + '，不扣库存'
+                : selected.name + '每小时    ' + (mode === 'civil' ? civil : arms) + ' +' + selected.amount + '    '
+                  + (mode === 'civil' ? arms : civil) + ' −' + selected.amount + '    ·    换令免费';
+            inkCenterText(content, explanation, 670, 22, Ink.paper, 0, y - 79);
+            y -= 116;
+        }
         const half = short ? 161 : 186;
-        y -= half + (compact ? 96 : 110);
+        y -= half;
         const table = inkPanel(content, 686, half * 2, 0, y, 'estate-forecast');
         labelLeft(table, '全城入仓试算', 298, 27, Ink.gold, -317, half - 44);
         for (const hours of [1, 8] as const) {
-            inkTab(table, hours + ' 小时', this.hours === hours, 100, 50, hours === 1 ? 58 : 168, half - 44, () => {
-                this.hours = hours;
+            inkTab(table, hours + ' 小时', this.planner.hours === hours, 120, 50, hours === 1 ? 116 : 256, half - 44, () => {
+                this.planner.hours = hours;
                 this.render();
             }, 21);
-        }
-        if (workshopDuty) {
-            // QX2-a：备料目标临时切换（虎牢已通、只差工坊时）。离开分城即恢复主动追踪。
-            // 布局：8 小时页签右缘 218，chip 从 220 起，热区不重叠；短文案不缩字号。
-            const useWorkshop = this.tempTarget === 'workshop';
-            const targetChip = inkTab(table, '', useWorkshop, 124, 50, 282, half - 44, () => {
-                this.tempTarget = useWorkshop ? 'tracked' : 'workshop';
-                this.render();
-            }, 18);
-            label(targetChip, '备料·工坊', 18, useWorkshop ? ThemeColors.white : Ink.dim, 0, 0);
         }
         const xs = [-284, -142, 82, 268];
         const widths = [86, 178, 252, 110];
@@ -195,40 +181,126 @@ export class ManorView extends SgPage {
             inkCenterText(table, delta ? (delta > 0 ? '+' : '') + delta : '—', widths[3], 21,
                 delta > 0 ? Ink.jade : delta < 0 ? Ink.loss : Ink.dim, xs[3], yy);
         });
-        const tip = seconds < this.hours * 3600 ? '离线 ' + this.hours + ' 小时，按仓库上限结算 ' + Math.floor(seconds / 3600) + ' 小时'
+        const tip = seconds < planner.hours * 3600 ? '离线 ' + planner.hours + ' 小时，按仓库上限结算 ' + Math.floor(seconds / 3600) + ' 小时'
             : '按现有仓容计算，草药保障线照常生产';
         inkCenterText(table, tip, 640, 20, Ink.dim, 0, short ? -129 : -147);
         y -= half + (compact ? 44 : 56);
-        if (changes) {
-            inkButton(content, '撤回草案', 208, 64, -235, y, () => { this.draft = {}; this.render(); });
-            inkButton(content, '颁行政令 · ' + changes + ' 地', 448, 64, 112, y, () => {
-                const detail = cities.filter(c => this.draft[c.id]).map(c =>
-                    c.name + '   ' + policies[c.decree] + ' → ' + policies[this.draft[c.id]]);
-                confirmOverlay(this.root, {
-                    title: '确认颁行政令',
-                    message: '先结清原有产出，新政令从现在起生效。',
-                    detail, confirmText: '确认颁行',
-                    onConfirm: () => {
-                        const result = session.issueDecrees(this.draft);
-                        if (!result.ok) { this.failToast(result, '颁行'); return; }
-                        this.draft = {};
-                        this.scrollToTop();
-                        this.render();
-                        const got = result.value.gained;
-                        uiManager.toast('已更新 ' + changes + ' 地' + (Object.keys(got).length ? ' · 入仓 ' + gainText(got) : ''));
-                    },
-                });
-            }, 'primary', 24);
-        } else {
-            inkButton(content, '查看庄园生产', 328, 62, -176, y, () => {
-                this.governing = false;
-                this.scrollToTop();
-                this.render();
-            });
-            inkButton(content, '查看仓库', 328, 62, 176, y, () => this.params.nav.openWarehouse());
+        const hint = Object.values(pending).some(n => n > 0) ? '待领产出已计入试算，尚未入仓' : '只看试算不会领取产出';
+        inkCenterText(content, hint, 672, 20, Ink.dim, 0, y + 12);
+        inkButton(content, '查看庄园生产', 328, 58, -176, y - 52, () => {
+            this.governing = false;
+            this.scrollToTop();
+            this.render();
+        });
+        inkButton(content, '查看仓库', 328, 58, 176, y - 52, () => this.params.nav.openWarehouse());
+    }
+
+    private renderPlan(content: Node, plan: EstatePlan, top: number): number {
+        const { preview, priority, name, shortage, blocked } = plan;
+        const { changes, lines, cities, supply } = preview;
+        const planner = this.planner;
+        const building = buildings.find(id => id === priority);
+        const resource = resources.find(id => id === priority);
+        const choose = (id: EstatePriority) => {
+            planner.select(id);
+            this.scrollToTop();
+            this.render();
+        };
+        const groups: Array<[string, EstatePriority]> = [
+            ['城建备料', building ?? 'workshop'], ['追踪装备', 'tracked'],
+            ['指定增产', resource ?? 'food'], ['全城均衡', 'balanced'],
+        ];
+        groups.forEach(([title, id], i) => inkTab(content, title, priority === id, 164, 54,
+            (i - 1.5) * 174, top, () => choose(id), 22));
+        let y = top - 44;
+        const options = building ? buildings : resource ? resources : [];
+        if (options.length) {
+            options.forEach((id, i) => inkTab(content, priorityNames[id], priority === id, 164, 48,
+                (i - 1.5) * 174, y - 20, () => choose(id), 21));
+            y -= 60;
         }
-        const hint = Object.keys(pending).length ? '已预留待领产出的仓容' : '试算不会领取资源';
-        inkCenterText(content, changes ? hint + ' · 离开城务会放弃未颁行的草案' : hint + ' · 可同时调整多地', 676, 19, Ink.dim, 0, y - 62);
+        const time = (v: SupplyWait) => typeof v === 'number' ? v ? v + ' 分钟' : '已备齐'
+            : v === 'limit' ? '超离线上限' : v === 'capacity' ? '仓容不足' : '另需采集';
+        const notes: string[] = [];
+        if (blocked) notes.push(blocked);
+        else if (supply) {
+            const lacks = Object.entries(shortage).map(([k,v]) => resourceName(k) + v).join('、');
+            if (lacks) notes.push('计入待领后还缺 ' + lacks);
+            else if (plan.needsCollection) notes.push('领取庄园产出后即可备齐。');
+            const diff = typeof supply.current === 'number' && typeof supply.proposed === 'number'
+                ? supply.current - supply.proposed : 0;
+            const bottleneck = preview.supplyBottlenecks?.proposed.map(b => resourceName(b.key)).join('、');
+            notes.push('预计备齐  ' + time(supply.current) + (changes ? ' → ' + time(supply.proposed) : '') +
+                (diff ? ` · ${diff > 0 ? '提前' : '延后'} ${Math.abs(diff)} 分钟` : bottleneck ? ' · 等待' + bottleneck : ''));
+        } else if (resource) {
+            const line = lines.find(l => l.key === resource)!;
+            notes.push(`每小时 ${line.before}${changes ? ' → ' + line.after : ''} · 只调整可增产${resourceName(resource)}的分城`);
+        } else notes.push('均衡会恢复各地基础产量。想加快升级，可选城建备料。');
+        if (changes) {
+            const shifts = lines.filter(l => l.before !== l.after).map(l => resourceName(l.key) +
+                (l.after > l.before ? ' +' : ' ') + (l.after - l.before));
+            notes.push(shifts.length ? '每小时  ' + shifts.join('  ') : '全城合计时产不变');
+            const towns = cities.filter(c => c.cleared && planner.draft[c.id] && planner.draft[c.id] !== c.decree);
+            const text = towns.map(c => {
+                const mode = planner.draft[c.id];
+                return c.name + '→' + (mode === 'balanced' ? '均衡' : resourceName(mode === 'civil' ? c.civil : c.military));
+            });
+            for (let i = 0; i < text.length; i += 3) notes.push(text.slice(i, i + 3).join('　'));
+        } else if (!blocked) notes.push('先看草案，确认后才会改变产量。');
+        const rows = notes.flatMap(s => cardLines(s, 630, 21));
+        const height = 152 + rows.length * 32;
+        const panel = cardFrame(content, 686, height, 0, y - height / 2, { accent: Palette.gold, topRibbon: true });
+        const head = height / 2 - 40;
+        labelLeft(panel, name, 440, 26, Ink.gold, -316, head);
+        labelLeft(panel, changes ? `草案 · ${changes} 地` : '当前安排', 168, 21, changes ? Ink.loss : Ink.dim, 162, head);
+        rows.forEach((text, i) => labelLeft(panel, text, 636, 21,
+            blocked && i === 0 ? Ink.loss : text.startsWith('预计') ? Ink.jade : Ink.paper, -316, head - 42 - i * 32));
+        const by = -height / 2 + 46;
+        const recommend = () => {
+            const reason = planner.recommend();
+            if (reason) { uiManager.toast(reason); return; }
+            this.scrollToTop();
+            this.render();
+        };
+        if (changes) {
+            inkButton(panel, '撤回草案', 160, 54, -236, by, () => { planner.undo(); this.render(); }, 'normal', 20);
+            if (!planner.automatic) inkButton(panel, '一键调配', 174, 54, -52, by, recommend, 'normal', 20);
+            inkButton(panel, '确认颁行 · ' + changes + ' 地', planner.automatic ? 456 : 268, 56,
+                planner.automatic ? 88 : 182, by, () => {
+                    const result = planner.apply(plan);
+                    if (result.ok) {
+                        const gained = result.value.gained;
+                        uiManager.toast(`已更新 ${changes} 地` + (Object.keys(gained).length ? ' · 入仓 ' + gainText(gained) : ''));
+                    } else this.failToast(result, '颁行');
+                    this.scrollToTop();
+                    this.render();
+                }, 'primary', 22);
+        } else if (!cities.some(c => c.cleared)) {
+            inkButton(panel, '前往涿郡', 628, 56, 0, by, () => this.params.nav.openExpedition('map-01'), 'primary');
+        } else if ((blocked && (priority === 'tracked' || building)) || supply?.current === 0) {
+            if (plan.needsCollection) inkButton(panel, '去庄园领取', 298, 56, -162, by, () => {
+                this.governing = false; this.scrollToTop(); this.render();
+            });
+            inkButton(panel, '查看' + (building ? priorityNames[building] : '工坊'),
+                plan.needsCollection ? 298 : 628, 56, plan.needsCollection ? 162 : 0, by, () => {
+                const { nav, session } = this.params;
+                if (building === 'warehouse') nav.openWarehouse();
+                else if (building === 'tavern') nav.openTavern();
+                else if (building === 'manor') { this.governing = false; this.scrollToTop(); this.render(); }
+                else nav.openWorkshop(priority === 'tracked' ? session.state.trackedGoal?.blueprintId : undefined);
+            }, 'primary');
+        } else if (blocked || supply?.current === 'capacity') {
+            inkButton(panel, '查看仓库', 628, 56, 0, by, () => this.params.nav.openWarehouse());
+        } else {
+            inkButton(panel, '一键调配', 628, 56, 0, by, recommend, 'primary', 24);
+        }
+        y -= height + 42;
+        inkButton(content, this.manual ? '收起手动调配' : '手动调配 · 逐城查看', 686, 56, 0, y, () => {
+            this.manual = !this.manual; this.render();
+        });
+        inkCenterText(content, changes ? '确认时先收旧产出 · 离开城务会放弃草案' : '只调整以后每小时的产量，换令免费',
+            680, 19, Ink.dim, 0, y - 52);
+        return y - 80;
     }
 
     protected renderContent(): void {

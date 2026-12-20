@@ -7,7 +7,7 @@
 // 2026-12-01 实测：构建参数里带了 bundleConfigs 之后，没列出的 Bundle（resources 里的 11 张配置表）
 // 被整包丢掉，构建照样以 36 成功退出；这种包要到启动读配置那一刻才会黑屏。
 // 这里逐项核对，缺任何一项立刻失败：
-//   1. 配置表：shared-config/sgcity 下有几张表，包里的 resources Bundle 就必须有几张（按路径核对）；
+//   1. 配置表：逐表核对在 resources 或 config 分包中的路径，避免漏表和重复打包；
 //   2. 每张配置表的导入文件真实存在，不只是登记在 config.json 里；
 //   3. main Bundle 在，启动场景在 main 的资源清单里，导入文件也在；
 //   4. 微信包：game.json 登记的每个分包目录都存在，subpackages/ 下每个目录都登记过；AppID 合法。
@@ -100,7 +100,8 @@ if (!resourcesDir) {
     for (const table of tables) {
         const name = table.replace(/\.json$/, '');
         const rel = `config/sgcity/${name}`;
-        const inConfig = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json'].includes(table);
+        const inConfig = ['towerFloor.json', 'equipment.json', 'skill.json', 'hero.json', 'map.json'].includes(table);
+        if (inConfig && pathToUuid[rel]) fail(`配置表 ${table} 应仅放在 config 分包，resources 仍有副本`);
         const uuid = inConfig ? configPathToUuid[`sgcity/${name}`] : pathToUuid[rel];
         if (!uuid) {
             fail(`配置表 ${table} 不在包里（${inConfig ? 'config 分包' : 'resources'} 路径 ${rel}）`);

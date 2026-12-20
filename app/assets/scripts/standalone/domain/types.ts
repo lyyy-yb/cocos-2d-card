@@ -239,6 +239,19 @@ export interface ItemState {
 
 export type Decree = 'balanced' | 'civil' | 'military';
 export type EstateDraft = Record<string, Decree>;
+export type BuildingFocus = 'workshop' | 'manor' | 'warehouse' | 'tavern';
+export type EstatePriority = BuildingFocus | 'tracked' | 'balanced' | 'silver' | 'wood' | 'iron' | 'food';
+export interface EstatePlan {
+    priority: EstatePriority;
+    name: string;
+    /** 非资源门槛、满仓等不宜生成调配的原因。手动草案仍可试算。 */
+    blocked?: string;
+    /** 预计已备齐但库存尚不足，须先领取。 */
+    needsCollection: boolean;
+    shortage: ResourceBag;
+    draft: EstateDraft;
+    preview: EstatePreview;
+}
 export type SupplyWait = number | 'capacity' | 'source' | 'limit';
 export interface EstatePreview {
     supply?: { name: string; current: SupplyWait; proposed: SupplyWait };
@@ -804,6 +817,9 @@ export interface GameSession {
         /** QX2-a：临时备料目标（如「升级工坊」）。缺省按主动追踪装备计算；只影响本次预览，不落档。 */
         target?: { name: string; cost: import('./config').ResourceBag }): Result<EstatePreview>;
     issueDecrees(draft: EstateDraft): Result<ProductionResult>;
+    /** 只有省略 draft 时才搜索推荐方案，页面重绘和手调传入当前草案。 */
+    planEstates(priority: EstatePriority, hours: 1 | 8, draft?: EstateDraft): Result<EstatePlan>;
+    getQuestBoard(heroUid?: string, building?: BuildingFocus): import('./questBoard').QuestBoard;
     recruitHero(heroId: string): Result<HeroState>;
     setTrainee(heroUid: string | null): Result<string | null>;
     searchHero(heroId: string): Result<HeroState>;
