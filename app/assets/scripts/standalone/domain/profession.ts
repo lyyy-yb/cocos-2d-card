@@ -14,6 +14,7 @@ import type { DomainConfig, DomainProfession, DomainProfessionStage, ResourceBag
 import type { GameState, HeroState, ProfessionBranchPreview, ProfessionPreview, ProfessionStagePreview } from './types';
 import { heroStats } from './state';
 import { resourceSourceHints } from './resource-sources';
+export { professionStatBonus, stageOf } from './professionStats';
 
 /** 转职费用：资源部分与精髓分开，精髓走钱包余额。 */
 export interface ProfessionCostView {
@@ -30,11 +31,6 @@ export function professionIdOf(config: DomainConfig, hero: HeroState): string | 
 /** 某职业下的两条分支。 */
 export function branchesOf(config: DomainConfig, classId: string): DomainProfession[] {
     return config.professions.filter((p) => p.classId === classId);
-}
-
-/** 分支的某一阶。 */
-export function stageOf(branch: DomainProfession, rank: 1 | 2 | 3): DomainProfessionStage | undefined {
-    return branch.stages.find((s) => s.rank === rank);
 }
 
 /** 把配置里的费用拆成「资源包 + 精髓」。 */
@@ -64,28 +60,6 @@ export function professionSkillIds(config: DomainConfig, hero: HeroState): strin
         ids.push(stage.skillId);
     }
     return ids;
-}
-
-/**
- * 60 级分支被动给的属性加成（千分比）。
- * 装配最终属性时叠加；未到 60 级或还没选分支时为 0。
- */
-export function professionStatBonus(
-    config: DomainConfig,
-    hero: HeroState,
-): { hp: number; atk: number; def: number; spd: number } {
-    const zero = { hp: 0, atk: 0, def: 0, spd: 0 };
-    if (!hero.branchId || (hero.professionRank ?? 0) < 2) return zero;
-    const branch = config.professions.find((p) => p.id === hero.branchId);
-    const stage = branch ? stageOf(branch, 2) : undefined;
-    const bonus = stage?.statBonus;
-    if (!bonus) return zero;
-    return {
-        hp: bonus.hp ?? 0,
-        atk: bonus.atk ?? 0,
-        def: bonus.def ?? 0,
-        spd: bonus.spd ?? 0,
-    };
 }
 
 /** 这一阶现在能不能走：等级够 + 前置对得上。 */

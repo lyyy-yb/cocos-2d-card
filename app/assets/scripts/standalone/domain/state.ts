@@ -7,7 +7,7 @@ import type {
     TavernState, TowerState, TrackedGoal,
 } from './types';
 import { RESOURCE_KEYS } from './utils';
-import { professionStatBonus } from './profession';
+import { professionStatBonus } from './professionStats';
 import { createGuideState, isGuideState } from './guide';
 
 export const SAVE_VERSION = 5;
