@@ -669,6 +669,10 @@ export interface TowerView {
     nextMilestone: number;
     nextMilestoneText: string;
     playGuideText: string;
+    /** QX4-b：分段目标指引（按八图进度与塔进度生成）。 */
+    segmentHint: string;
+    /** QX4-a：当前里程碑层的首通蓝图名（非里程碑层无此字段）。 */
+    milestoneBlueprints?: string[];
     floors: Array<{
         floor: number;
         kind: 'normal' | 'elite' | 'boss';

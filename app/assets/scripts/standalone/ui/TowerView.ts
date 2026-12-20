@@ -8,6 +8,7 @@ import { assetRepo } from '../../core/AssetRepo';
 import { cardLines } from './layout';
 import { inkPanel, inkButton, inkFigure } from './inkstyle';
 import { floorKind, towerGuard, towerCellAt, towerFloorOf, trialFor } from '../domain/tower';
+import { formationTrials } from '../domain/lineupTrial';
 import { formationHealth } from '../domain/session';
 import { resourceName } from './components';
 
@@ -92,7 +93,30 @@ export class TowerView extends SgPage {
         inkButton(page, '战术', 168, 72, 259, y, () => nav.openTactics());
         y -= 82;
         const rewards = Object.entries(row.firstClearReward).filter(([,n]) => n).map(([k,n]) => resourceName(k) + n);
-        labelLeft(page, record?.firstCleared ? '已通关 · 重战不重复发放首通奖励' : '首通  ' + rewards.join('  '), 686, 21, Palette.gold, -343, y);
+        // QX4-a：守关层首通给实物蓝图——列出蓝图名；已拥有（首通后蓝图入包且装备在库）标注已拥有。
+        const bpNames = view.milestoneBlueprints;
+        const bpText = bpNames?.length ? ' + 蓝图「' + bpNames.join('」「') + '」' : '';
+        const ownedText = bpNames?.length && bpNames.every(id => session.state.knownBlueprintIds.includes(id)) ? '（蓝图已拥有）' : '';
+        labelLeft(page, record?.firstCleared ? '已通关 · 重战不重复发放首通奖励' + ownedText
+            : '首通  ' + rewards.join('  ') + bpText, 686, 21, Palette.gold, -343, y);
+        // QX4-b：分段目标一行。
+        labelLeft(page, view.segmentHint, 686, 20, Palette.dim, -343, y - 26);
+        if (view.lastFailedFloor === floor && session.state.formation.some(Boolean)) {
+            const squad = session.state.squads.find(x => x.id === session.state.activeSquadId);
+            const trials = formationTrials(session.state, config, session.state.activeSquadId,
+                squad?.slots ?? session.state.formation, floor);
+            const cur = squadStyle(session.state);
+            const better = trials?.results
+                .filter(r => r.style !== cur)
+                .sort((a, b) => (a.outcome === 'win' ? 0 : 1) - (b.outcome === 'win' ? 0 : 1)
+                    || a.downs - b.downs || b.hp - a.hp)[0];
+            if (better) {
+                const names: Record<string, string> = { plain: '平阵', scale: '鱼鳞', arrow: '锋矢', wing: '雁行' };
+                labelLeft(page, '败后可试：改' + names[better.style] + (better.outcome === 'win' ? '（试演可胜）'
+                    : better.hp > (trials!.results.find(r => r.style === cur)?.hp ?? 0) ? '（试演撑更久）' : '（试演倒地更少）'),
+                    686, 20, Palette.heal, -343, y - 52);
+            }
+        }
         y -= 43;
         const hint = trialFor(config, {floor,guardRevision:2})?.hint;
         if (hint) for (const line of cardLines(hint,672,21)) {

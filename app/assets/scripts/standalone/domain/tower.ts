@@ -50,6 +50,17 @@ export function realmName(config: DomainConfig, floor: number): string {
     return REALM_NAMES[realmIndex(config, floor)] ?? '试炼塔';
 }
 
+/** QX4-b：分段目标——按当前进度给一段「这一段该看什么」的指引（纯读，不写档）。 */
+export function realmSegmentHint(config: DomainConfig, state: GameState): string {
+    const cleared = state.tower.maxCleared;
+    const mapsCleared = config.maps.filter(m => state.maps[m.id]?.firstCleared).length;
+    if (cleared >= config.towerConfig.maxFloor) return '已登顶：可回看各层或出征回顾，不再指向下一层。';
+    if (mapsCleared < 3) return '前三图：优先看装备与补给——首通蓝入包、草药保障伤兵。';
+    if (mapsCleared < 7) return '中段：看分城调度与兵种搭配——政令按缺口调配，克制与阵法同看。';
+    if (mapsCleared < config.maps.length) return '南中：看替补与恢复——重伤循环靠等待足员，健康替补提前养。';
+    return '五丈原后：可选挑战或回顾——红装守关与自选目标，不再推进主线。';
+}
+
 export function isTowerUnlocked(state: GameState, config: DomainConfig): boolean {
     const firstMap = config.maps.slice().sort((a, b) => a.order - b.order)[0];
     if (!firstMap) return false;
@@ -124,6 +135,15 @@ export function towerView(state: GameState, config: DomainConfig, focusFloor?: n
         nextMilestone,
         nextMilestoneText,
         playGuideText: '每层对战六人守军，胜利进入下一层。每十层遇精英，每五十层遇首领。首胜发放首通奖励和未领宝箱，重打不重复发放。红色套装按固定层首通掉落：焚天 150/200/250/300、神机 650/700/750/800、镇国 1150/1200/1250/1300。',
+        segmentHint: realmSegmentHint(config, state),
+        // QX4-a：里程碑层的首通蓝图名（650/1150/1500 的红装层），供塔页区分图纸状态。
+        ...(nextMilestone <= cfg.maxFloor && nextMilestone % cfg.bossEvery === 0 ? (() => {
+            const milestoneRow = config.towerFloors.find(r => r.floor === nextMilestone);
+            return milestoneRow?.firstClearBlueprintIds?.length ? {
+                milestoneBlueprints: milestoneRow.firstClearBlueprintIds
+                    .map(id => config.equipment.find(e => e.id === id)?.name ?? id),
+            } : {};
+        })() : {}),
         floors,
     };
 }
