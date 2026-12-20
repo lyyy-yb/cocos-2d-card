@@ -1,7 +1,7 @@
 import { heroJobs, type JobId } from '../contract/heroJobs';
 import { BlockInputEvents, Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
-    accentBar, AptitudeColor, button, chip, FontSize, iconGlyph, label, labelLeft,
+    accentBar, AptitudeColor, bottomScrimBand, button, cardFrame, chip, FontSize, iconGlyph, label, labelLeft,
     make, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
 import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
@@ -843,4 +843,94 @@ export function confirmOverlay(parent: Node, opts: ConfirmOptions): void {
         opts.onConfirm();
     }, opts.danger ? Palette.vermilion : Palette.accent, FontSize.S);
     ok.name = 'confirm-ok';
+}
+
+export interface QuickJumpItem {
+    label: string;
+    active?: boolean;
+    onTap: () => void;
+}
+
+/**
+ * 关联系统顶部/底部直跳条：无需反复退回主城即可在「名册 / 编队 / 酒馆 / 医帐」或「工坊 / 仓库 / 封地」之间一键切换。
+ */
+export function quickJumpBar(
+    parent: Node,
+    items: readonly QuickJumpItem[],
+    opts: { x?: number; y: number; width?: number } = { y: 0 },
+): Node {
+    const w = opts.width ?? 696;
+    const x = opts.x ?? 0;
+    const bar = make('quick-jump-bar', parent, w, 46, x, opts.y);
+    if (!items.length) return bar;
+    const gap = 8;
+    const cellW = (w - gap * (items.length - 1)) / items.length;
+    items.forEach((item, index) => {
+        const cx = -w / 2 + cellW / 2 + index * (cellW + gap);
+        const pill = cardFrame(bar, cellW, 44, cx, 0, {
+            fill: item.active ? ThemeColors.tabActiveBg : ThemeColors.btnNormalBg,
+            accent: item.active ? ThemeColors.tabActiveBg : undefined,
+            radius: Radius.button,
+            name: `jump:${item.label}`,
+            onClick: item.active ? () => undefined : item.onTap,
+        });
+        label(pill, item.label, 19, item.active ? ThemeColors.white : ThemeColors.btnNormalText, 0, 0);
+    });
+    return bar;
+}
+
+export interface EquipIconTileOpts {
+    itemUid: string;
+    slot: string;
+    name: string;
+    quality: number;
+    enhanceLevel?: number;
+    wearer?: string;
+    locked?: boolean;
+    selected?: boolean;
+    x: number;
+    y: number;
+    width?: number;
+    height?: number;
+    badgeRight?: string;
+    onTap: () => void;
+}
+
+/**
+ * 商业化装备/图纸格子（4 列主从工作台用）：大图底纹 + 品质光晕框 + +Lv / 穿戴角标 + 底部半透明铭牌。
+ */
+export function equipIconTile(parent: Node, opts: EquipIconTileOpts): Node {
+    const w = opts.width ?? 164;
+    const h = opts.height ?? 156;
+    const qColor = equipmentQualityColor(opts.quality);
+    const tile = cardFrame(parent, w, h, opts.x, opts.y, {
+        fill: opts.selected ? ThemeColors.insetBg : ThemeColors.cardBg,
+        accent: opts.selected ? Palette.gold : qColor,
+        topRibbon: Boolean(opts.selected || opts.quality >= 3),
+        radius: Radius.card,
+        name: `equip-tile:${opts.itemUid}`,
+        onClick: opts.onTap,
+    });
+    const artSize = Math.min(w - 40, h - 56);
+    const iconBg = roundRect(tile, artSize, artSize, Radius.avatar, Palette.ink, 0, 14, 'tile-icon-bg');
+    const iconKey = equipmentIconName(opts.slot, opts.name);
+    void assetRepo.uiFrame(iconKey).then((frame) => {
+        if (!iconBg.isValid || !frame) return;
+        attachSprite(iconBg, frame, artSize, artSize, `tile-sp:${opts.itemUid}`, 0, 0);
+    });
+    if ((opts.enhanceLevel ?? 0) > 0) {
+        const lvTag = roundRect(tile, 48, 26, Radius.chip, Palette.accent, -w / 2 + 30, h / 2 - 20, 'tile-lv');
+        label(lvTag, `+${opts.enhanceLevel}`, 17, ThemeColors.white, 0, 0);
+    }
+    const rightText = opts.badgeRight ?? (opts.wearer ? '穿' : opts.locked ? '锁' : '');
+    if (rightText) {
+        const bg = opts.wearer ? ThemeColors.tabActiveBg : Palette.gold;
+        const rTag = roundRect(tile, rightText.length > 1 ? 54 : 34, 26, Radius.chip, bg,
+            w / 2 - (rightText.length > 1 ? 32 : 22), h / 2 - 20, 'tile-tag');
+        label(rTag, rightText, 17, ThemeColors.white, 0, 0);
+    }
+    bottomScrimBand(tile, w - 12, 38, 0, -h / 2 + 23, Radius.chip, 'tile-scrim');
+    const shortName = opts.name.length > 6 ? opts.name.slice(0, 6) + '…' : opts.name;
+    label(tile, shortName, 18, ThemeColors.white, 0, -h / 2 + 23);
+    return tile;
 }

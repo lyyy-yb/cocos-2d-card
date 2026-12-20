@@ -2,15 +2,13 @@ import { uiManager } from '../../ui/framework/UIManager';
 import { gainText } from './ManorView';
 import { assetManager, Color, EffectAsset, EventTouch, Material, Node, Sprite } from 'cc';
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
-import { clear, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
+import { cardFrame, clear, iconGlyph, label, labelLeft, make, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { pageInsets, pageSize } from './kit';
 import { cityLayout, citySceneShift } from './layout';
 import { campaignAction } from '../domain/unlock';
 import { SgPage, ROUTE } from './page';
 import { openCampaignAction } from './actionHints';
-
-const INK = new Color(47, 43, 35, 249);
-const PAPER = new Color(251, 228, 176, 255);
 
 export class CityView extends SgPage {
     private stage: Node | null = null;
@@ -77,6 +75,7 @@ export class CityView extends SgPage {
     private syncMotion(): void {
         if (this.sceneSprite?.isValid) {
             this.sceneSprite.customMaterial = this.params.session.state.settings.reduceMotion ? null : this.atmosphere;
+            this.sceneSprite.color = isDarkTheme() ? new Color(110, 146, 158, 255) : new Color(246, 255, 253, 255);
         }
     }
 
@@ -103,23 +102,52 @@ export class CityView extends SgPage {
     private renderTopBar(parent: Node, y: number): void {
         const { session, config, nav } = this.params;
         const { resources, heroes, maps } = session.state;
-        const bar = roundRect(parent, 702, 75, 6, INK, 0, y, 'res-bar');
-        this.skin.onto(bar, 'city-stores');
-        const gear = make('btn:settings', bar, 85, 75, -308, 0);
+        const bar = cardFrame(parent, 706, 74, 0, y, {
+            fill: ThemeColors.hudSurface,
+            accent: Palette.goldDim,
+            topRibbon: true,
+            radius: Radius.card,
+            name: 'res-bar',
+        });
+        const gear = roundRect(bar, 68, 56, Radius.button, ThemeColors.insetBg, -308, 0, 'btn:settings');
+        iconGlyph(gear, 'settings', 0, 0, 28, Palette.jade);
         this.onTap(gear, () => nav.openSettings());
-        const entries = [
-            [resources.silver, -201], [resources.food, -82], [resources.wood, 30],
-            [resources.iron, 144], [resources.blueprint, 258],
-        ] as const;
-        for (const [value, x] of entries) labelLeft(bar, String(value), 84, 26, PAPER, x, -15);
+
+        const resSpecs: Array<[string, number, string, number]> = [
+            ['silver', resources.silver, '银两', -208],
+            ['food', resources.food, '食物', -94],
+            ['wood', resources.wood, '木材', 20],
+            ['iron', resources.iron, '精铁', 134],
+            ['blueprint', resources.blueprint, '蓝图', 248],
+        ];
+        for (const [key, value, name, x] of resSpecs) {
+            const pill = roundRect(bar, 108, 56, Radius.avatar, ThemeColors.insetBg, x, 0, `city-res:${key}`);
+            const glyph = iconGlyph(pill, key, -30, 11, 20, Palette.gold);
+            const spSlot = make(`city-res-sp:${key}`, pill, 24, 24, -30, 11);
+            void assetRepo.uiFrame(`res-${key}`).then((frame) => {
+                if (!spSlot.isValid || !frame) return;
+                attachSprite(spSlot, frame, 24, 24);
+                if (glyph.isValid) glyph.active = false;
+            });
+            labelLeft(pill, name, 60, 17, Palette.dim, -12, 11);
+            label(pill, String(value), 20, Palette.gold, 0, -13);
+        }
+
         const cleared = config.maps.filter(map => maps[map.id]?.firstCleared).length;
         const current = config.maps.find(map => map.id === session.state.expedition?.mapId)
             ?? config.maps.find(map => maps[map.id]?.unlocked && !maps[map.id]?.firstCleared);
         const wounded = session.state.formation.filter(uid => !!uid && (heroes[uid]?.injured ?? 0) > 0).length;
-        const progress = roundRect(parent, 702, 41, 5, new Color(41, 39, 33, 198), 0, y - 65, 'campaign-progress');
+        const progress = cardFrame(parent, 706, 44, 0, y - 64, {
+            fill: ThemeColors.hudSurface,
+            accent: wounded ? Palette.vermilion : Palette.jade,
+            radius: Radius.button,
+            name: 'campaign-progress',
+        });
+        roundRect(progress, 6, 22, 3, wounded ? Palette.vermilion : Palette.jade, -337, 0, 'progress-pill');
         const location = current?.name ?? (cleared === config.maps.length ? '全境通关' : '待出征');
-        labelLeft(progress, '行军进度：' + cleared + '/' + config.maps.length + '  ' + location + ' ｜ ' +
-            (wounded ? '伤兵 ' + wounded + ' 人' : '全队健康'), 674, 23, PAPER, -337, 0);
+        labelLeft(progress, '行军进度：' + cleared + '/' + config.maps.length + ' · ' + location + ' ｜ ' +
+            (wounded ? '伤兵 ' + wounded + ' 人' : '全队健康'), 666, 20,
+            wounded ? Palette.vermilion : Palette.text, -322, 0);
     }
 
     private renderPlaces(parent: Node, w: number, h: number): void {
@@ -130,7 +158,7 @@ export class CityView extends SgPage {
         const canUpgrade = !!upgrade && Object.entries(upgrade.cost ?? {}).every(([key, n]) =>
             (resources[key as keyof typeof resources] ?? 0) >= n);
         const wounded = Object.values(heroes).some(hero => (hero.injured ?? 0) > 0);
-        // 锚点为原型图上各块匾的中心，使用同一幅 1530 × 2720 城图的坐标。
+        // 锚点为原图上六座建筑中心，保留同一 1530 × 2720 坐标对齐重绘新底图与动效掩码。
         const places = [
             ['试炼塔', 1305, 577, false, () => nav.openTower()],
             ['酒馆', 504, 842, recruit, () => nav.openTavern()],
@@ -143,11 +171,16 @@ export class CityView extends SgPage {
         const container = make('city-places', parent, w, h, 0, -this.placeShift);
         for (const [name, x, y, attention, open] of places) {
             const hit = make('place:' + name, container, 134, 82, w * (x / 1530 - 0.5), h * (0.5 - y / 2720));
-            const sign = roundRect(hit, 124, 44, 4, INK);
-            this.skin.onto(sign, 'city-sign');
-            label(sign, name, 27, PAPER);
+            const sign = cardFrame(hit, 128, 46, 0, 0, {
+                fill: ThemeColors.hudSurface,
+                accent: attention ? Palette.vermilion : Palette.jade,
+                topRibbon: true,
+                radius: Radius.button,
+                name: 'sign:' + name,
+            });
+            label(sign, name, 24, Palette.text, 0, -1);
             if (attention) {
-                const rim = roundRect(sign, 18, 18, 9, PAPER, 55, 18);
+                const rim = roundRect(sign, 18, 18, 9, ThemeColors.white, 56, 19);
                 roundRect(rim, 14, 14, 7, Palette.vermilion);
             }
             this.onTap(hit, open);
@@ -157,33 +190,55 @@ export class CityView extends SgPage {
     private renderFooter(parent: Node, y: number, w: number, inset: number): void {
         const { nav, session } = this.params;
         const dock = make('city-dock', parent, w, 126, 0, y);
-        rect(dock, w, 126 + inset, INK, 0, -inset / 2, 'dock-bg');
-        const skin = make('city-nav-art', dock, w, 126);
-        this.skin.onto(skin, 'city-navigation');
-        const items = [
-            ['武将', () => nav.openHeroRoster()],
-            ['装备', () => nav.openWorkshop(undefined, 'equip')],
-            ['任务', () => nav.openQuests()],
-            ['探索', () => nav.openExpedition()],
-            ['城务', () => nav.openManor()],
-        ] as const;
-        items.forEach(([name, open], i) => {
-            const cell = make('nav:' + name, dock, w / items.length - 4, 126, w * ((i + 0.5) / items.length - 0.5), 0);
-            // 用统一的底签覆盖旧图中的文字，让入口名始终取自路由按钮。
-            rect(cell, w / items.length - 6, 44, new Color(32, 30, 26), 0, -40);
-            label(cell, name, 25, PAPER, 0, -38);
+        rect(dock, w, 126 + inset, ThemeColors.hudSurface, 0, -inset / 2, 'dock-bg');
+        rect(dock, w, 3, ThemeColors.tabActiveBg, 0, 62, 'dock-top-line');
+        const items: Array<readonly [string, string, () => void, boolean?]> = [
+            ['武将', 'formation', () => nav.openHeroRoster()],
+            ['装备', 'workshop', () => nav.openWorkshop(undefined, 'equip')],
+            ['任务', 'quest', () => nav.openQuests()],
+            ['探索', 'explore', () => nav.openExpedition(), true],
+            ['城务', 'manor', () => nav.openManor()],
+        ];
+        const cellW = w / items.length - 10;
+        items.forEach(([name, iconKind, open, featured], i) => {
+            const cell = make('nav:' + name, dock, cellW, 114, w * ((i + 0.5) / items.length - 0.5), 0);
+            const pill = cardFrame(cell, cellW - 4, featured ? 104 : 96, 0, featured ? 2 : -2, {
+                fill: featured ? ThemeColors.tabActiveBg : ThemeColors.insetBg,
+                accent: featured ? Palette.gold : undefined,
+                topRibbon: featured,
+                radius: Radius.card,
+                name: 'dock-pill:' + name,
+            });
+            iconGlyph(pill, iconKind, 0, 18, 36, featured ? ThemeColors.white : Palette.jade);
+            label(pill, name, 22, featured ? ThemeColors.white : Palette.text, 0, -28);
             this.onTap(cell, open);
         });
+
         const goal = session.getTrackedGoalView();
         const state = session.state;
         const action = campaignAction(state, this.params.config);
-        const order = roundRect(dock, 480, 66, 8, INK, 0, goal ? 187 : 108, 'city-order');
-        label(order, '军令   ' + action.title + '  ›', 25, PAPER);
+        const order = cardFrame(dock, 520, 62, 0, goal ? 186 : 108, {
+            fill: ThemeColors.hudSurface,
+            accent: Palette.vermilion,
+            topRibbon: true,
+            radius: Radius.card,
+            name: 'city-order',
+        });
+        const badge = roundRect(order, 78, 32, Radius.chip, Palette.vermilion, -206, 0, 'order-badge');
+        label(badge, '军令', 19, ThemeColors.white);
+        labelLeft(order, action.title + '  ›', 390, 23, Palette.text, -156, 0);
         this.onTap(order, () => openCampaignAction(nav, action, { route: ROUTE.city }));
         if (goal) {
-            const strip = roundRect(dock, 700, 74, 6, INK, 0, 108, 'tracked-goal');
-            labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name + '  ›', 672, 24, PAPER, -336, 16);
-            labelLeft(strip, goal.missingText + ' ｜ ' + goal.whereText, 672, 20, PAPER, -336, -16);
+            const strip = cardFrame(dock, 706, 76, 0, 108, {
+                fill: ThemeColors.hudSurface,
+                accent: goal.done ? Palette.heal : Palette.gold,
+                topRibbon: true,
+                radius: Radius.card,
+                name: 'tracked-goal',
+            });
+            labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name + '  ›', 666, 23,
+                goal.done ? Palette.heal : Palette.gold, -330, 16);
+            labelLeft(strip, goal.missingText + ' ｜ ' + goal.whereText, 666, 19, Palette.dim, -330, -16);
             this.onTap(strip, () => {
                 const item = Object.values(state.items).find(it => it.blueprintId === goal.blueprintId);
                 const recipe = this.params.config.equipment.find(row => row.id === goal.blueprintId);

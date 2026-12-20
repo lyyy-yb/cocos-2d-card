@@ -1,3 +1,4 @@
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { uiManager } from '../../ui/framework/UIManager';
 import { equipProblem, gearRole, gearHint, weaponDisplay } from '../domain/weaponRules';
 import { Node } from 'cc';
@@ -12,11 +13,12 @@ import {
     confirmOverlay,
     costRow,
     emptyState,
-    equipmentCard,
+    equipIconTile,
     equipmentIconName,
     equipmentQualityColor,
     equipmentQualityName,
     missingName,
+    quickJumpBar,
     resourceGap,
     resourceName,
     sectionTitle,
@@ -24,7 +26,7 @@ import {
     slotName,
     statName,
 } from './components';
-import { Ink, inkInset, inkTab } from './inkstyle';
+import { Ink, inkTab } from './inkstyle';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { workshopSupply, workshopQuoteLines, sourceLabelFor } from '../domain/unlock';
 import { cardLines } from './layout';
@@ -49,7 +51,9 @@ export class WorkshopView extends SgPage {
     private slotFilter: ForgeSlotFilter = 'all';
     /** 从战后奖励入口跳入时要定位的蓝图；普通入口为空。 */
     private focusBlueprintId = '';
-    /** 当前选中的装备（强化重铸区用）。 */
+    /** 当前选中的配方（打造主从工作台用）。 */
+    private selectedBlueprintId = '';
+    /** 当前选中的装备（装备管理与强化重铸主从工作台用）。 */
     private selectedUid: string | null = null;
     /** 勾选待批量分解的装备。 */
     private checked = new Set<string>();
@@ -67,7 +71,15 @@ export class WorkshopView extends SgPage {
 
     protected renderContent(): void {
         const content = this.beginInkRender('工坊', 'bg-workshop-interior');
-        // 顶部常驻持有资源摘要：4 块无边线双行居中色块（与酒馆/城池资源条口径一致）。
+        const { nav } = this.params;
+        quickJumpBar(content, [
+            { label: '工坊', active: true, onTap: () => undefined },
+            { label: '仓库', onTap: () => nav.openWarehouse() },
+            { label: '封地', onTap: () => nav.openManor() },
+            { label: '名册', onTap: () => nav.openHeroRoster() },
+        ], { y: PAGE_TOP + 46 });
+
+        // 顶部常驻持有资源摘要：4 块无边线紧凑色块。
         const res = this.params.session.state.resources;
         const resEntries: Array<[string, number]> = [
             ['银两', res.silver], ['木材', res.wood], ['精铁', res.iron], ['蓝图', res.blueprint],
@@ -75,27 +87,24 @@ export class WorkshopView extends SgPage {
         const resW = (690 - 3 * 8) / 4;
         resEntries.forEach(([name, val], i) => {
             const rx = -345 + resW / 2 + i * (resW + 8);
-            const cell = roundRect(content, resW, 54, Radius.button, Palette.panel, rx, PAGE_TOP + 52, `ws-res:${i}`);
-            label(cell, name, 17, Palette.dim, 0, 12);
-            label(cell, String(val), 21, Palette.gold, 0, -12);
+            const cell = roundRect(content, resW, 46, Radius.button, Palette.panel, rx, PAGE_TOP - 8, `ws-res:${i}`);
+            label(cell, `${name}  ${val}`, 18, Palette.gold, 0, 0);
         });
         const tabs: Array<[typeof this.tab, string]> = [
             ['forge', '打造'], ['equip', '装备'], ['enhance', '强化重铸'], ['items', '道具'],
         ];
-        // 四等分满宽：起点/步长按内容宽 690 算，避免最左页签溢出屏幕被裁
         const tabW = (690 - 3 * 12) / 4;
         let x = -345 + tabW / 2;
         for (const [key, text] of tabs) {
-            inkTab(content, text, this.tab === key, tabW, 50, x, PAGE_TOP - 8, () => {
+            inkTab(content, text, this.tab === key, tabW, 48, x, PAGE_TOP - 62, () => {
                 this.tab = key;
                 this.scrollToTop();
                 this.render();
-            }, 22);
+            }, 21);
             x += tabW + 12;
         }
-        // 建筑升级条提到页签正下方（P0-7），按实际高度下推游标；空态提示自然落到升级条之下。
         const upgradeH = buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'workshop'), {
-            y: PAGE_TOP - 88,
+            y: PAGE_TOP - 144,
             ink: true,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
@@ -104,7 +113,7 @@ export class WorkshopView extends SgPage {
                 this.render();
             },
         });
-        let y = PAGE_TOP - 88 - Math.round(upgradeH / 2) - 36;
+        let y = PAGE_TOP - 144 - Math.round(upgradeH / 2) - 34;
         if (this.tab === 'forge') {
             const { session, config } = this.params;
             const tracked = session.getTrackedGoalView();
@@ -143,18 +152,24 @@ export class WorkshopView extends SgPage {
         const result = session.forge(id);
         this.params.audio.sfx(result.ok ? 'material' : 'click');
         if (!result.ok) { this.failToast(result, '打造'); return; }
-        this.showingResult = true;
         session.ackGuide('workshop');
         const item = result.value;
+        this.selectedUid = item.uid;
+        this.keepAffix = 0;
+        const affixes = (item.affixes ?? []).map(a => statName(a.stat) + '+' + a.value);
+        // 常规打造（白/蓝/紫/橙）取消阻塞弹窗，用顶部 Toast + 选品联动实现零打断连贯打造；高阶红/彩神装保留仪式弹层。
+        if (row.quality < 5) {
+            this.render();
+            uiManager.toast(`打造完成 · ${row.name}${affixes.length ? `（${affixes.join(' ')}）` : ''} 已入库`);
+            return;
+        }
+        this.showingResult = true;
         const cost = Object.entries(row.forgeCost).filter(([,n]) => n).map(([k,n]) => resourceName(k) + ' ' + n);
         const hint = formHint || gearHint(row);
         const stats = Object.entries(row.stats).filter(([,n]) => n).map(([k,n]) => statName(k) + '+' + n);
-        const affixes = (item.affixes ?? []).map(a => statName(a.stat) + '+' + a.value);
-        this.selectedUid = item.uid;
-        this.keepAffix = 0;
         this.render();
         confirmOverlay(this.root, {
-            title: '打造完成 · ' + row.name,
+            title: '神兵落成 · ' + row.name,
             message: equipmentQualityName(row.quality) + ' · ' + slotName(row.slot) + '已入背包' + (hint ? '  ·  ' + hint : ''),
             detail: ['基础  ' + stats.join('   '), affixes.length ? '词条  ' + affixes.join('   ') : '', '消耗  ' + cost.join('   ')].filter(Boolean),
             cancelText:'继续打造', confirmText:'查看装备',
@@ -267,36 +282,88 @@ export class WorkshopView extends SgPage {
         const orderedIds = focusKnown
             ? [this.focusBlueprintId, ...state.knownBlueprintIds.filter((id) => id !== this.focusBlueprintId)]
             : state.knownBlueprintIds;
-        const blueprintIds = this.slotFilter === 'all'
+        const rawIds = this.slotFilter === 'all'
             ? orderedIds
             : orderedIds.filter((id) => config.equipment.find((e) => e.id === id)?.slot === this.slotFilter);
-        for (const blueprintId of blueprintIds) {
-            const row = config.equipment.find((e) => e.id === blueprintId);
-            if (!row || (fit && equipProblem(config, fit.id, row))) continue;
-            const view = session.costOf('forge', blueprintId);
+        const blueprintIds = rawIds.filter((id) => {
+            const row = config.equipment.find((e) => e.id === id);
+            return !!row && (!fit || !equipProblem(config, fit.id, row));
+        });
+        if (!blueprintIds.includes(this.selectedBlueprintId)) {
+            this.selectedBlueprintId = (focusKnown && blueprintIds.includes(this.focusBlueprintId))
+                ? this.focusBlueprintId
+                : (blueprintIds[0] ?? '');
+        }
+
+        // 七雄风上预览台：展示当前选中蓝图的大图、基础数值、所需材料与一键打造 CTA
+        const selRow = config.equipment.find((e) => e.id === this.selectedBlueprintId);
+        if (selRow) {
+            const stageH = 216;
+            const stageY = y - stageH / 2 + 24;
+            const stage = panel(parent, 694, stageH, 0, stageY, 'forge-stage');
+            const view = session.costOf('forge', selRow.id);
             const missing = view.ok ? view.value.missing : {};
             const locked = Object.keys(missing).length > 0;
-            const focused = blueprintId === this.focusBlueprintId;
-            const card = panel(parent, 690, 94, 0, y);
-            if (focused) roundRect(card, 6, 78, 3, Palette.jade, -335, 0, 'bp-focus-bar');
-            const iconBox = roundRect(parent, 70, 70, Radius.avatar, ThemeColors.recessBg, -296, y, `bp-icon:${blueprintId}`);
-            const form = fit && weaponDisplay(fit, row, owner.slotLevels?.weapon);
-            this.skinNode(iconBox, equipmentIconName(row.slot, form || row.name));
-            const help = fit && form && form !== row.name ? fit.name + '用' + form : gearHint(row);
-            const setText = (help ? ' · ' + help : '') + (row.setId ? ' · ' + equipmentSet(row.setId)[0] : '');
-            labelLeft(parent, `${focused ? '已定位 · ' : ''}${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
-                440, 22, focused ? Palette.jade : equipmentQualityColor(row.quality), -250, y + 20);
-            // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
+            const focused = selRow.id === this.focusBlueprintId;
+            const form = fit && weaponDisplay(fit, selRow, owner?.slotLevels?.weapon);
+            const qColor = equipmentQualityColor(selRow.quality);
+            const iconBox = roundRect(stage, 114, 114, Radius.avatar, ThemeColors.recessBg, -264, 24, `stage-bp-icon:${selRow.id}`);
+            void assetRepo.uiFrame(equipmentIconName(selRow.slot, form || selRow.name)).then((frame) => {
+                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 108, 108);
+            });
+            const help = fit && form && form !== selRow.name ? fit.name + '用' + form : gearHint(selRow);
+            const setText = (help ? ' · ' + help : '') + (selRow.setId ? ' · ' + equipmentSet(selRow.setId)[0] : '');
+            labelLeft(stage, `${focused ? '【定位】' : ''}${selRow.name}（${slotName(selRow.slot)} · ${equipmentQualityName(selRow.quality)}${setText}）`,
+                492, 23, focused ? Palette.jade : qColor, -186, 68);
+            const statLine = Object.entries(selRow.stats).filter(([, v]) => (v ?? 0) > 0)
+                .map(([k, v]) => `${statName(k)} +${v}`).join('   ') || '查看成品详情';
+            labelLeft(stage, `基础属性：${statLine}`, 492, 20, Palette.text, -186, 30);
             if (locked) {
-                resourceGap(parent, missing, { x: -6, y: y - 16, width: 520 });
+                resourceGap(stage, missing, { x: 44, y: -10, width: 492 });
             } else {
-                costRow(parent, row.forgeCost, { x: -6, y: y - 16, width: 520 });
+                costRow(stage, selRow.forgeCost, { x: 44, y: -10, width: 492 });
             }
-            const action = missing.qualityLocked ? '等级不足' : locked ? '缺材料' : '打造';
-            button(parent, action, 110, 44, 260, y, () => {
-                this.craft(blueprintId, help);
+            const action = missing.qualityLocked ? '工坊等级不足' : locked ? '材料不足' : '立即打造';
+            button(stage, action, 224, 50, 214, -64, () => {
+                this.craft(selRow.id, help);
             }, locked ? Palette.panelLight : Palette.accent, 21);
+            const ownSel = this.firstItemOfBlueprint(selRow.id);
+            if (ownSel) {
+                button(stage, '看已有成品', 164, 50, -100, -64, () => {
+                    this.params.nav.openEquipmentDetail({ itemUid: ownSel, from: 'workshop' });
+                }, Palette.panelLight, 19);
+            }
+            y -= stageH + 16;
+        }
+
+        // 下方 4 列装备图纸宫格：点击任一格子即更新上方工作台
+        if (blueprintIds.length) {
+            sectionTitle(parent, `可选图纸 · ${blueprintIds.length} 张（点击切换配方）`, { y: y - 4 });
             y -= 104;
+            blueprintIds.forEach((blueprintId, i) => {
+                const row = config.equipment.find((e) => e.id === blueprintId)!;
+                const view = session.costOf('forge', blueprintId);
+                const missing = view.ok ? view.value.missing : {};
+                const locked = Object.keys(missing).length > 0;
+                const form = fit && weaponDisplay(fit, row, owner?.slotLevels?.weapon);
+                const cx = (i % 4 - 1.5) * 175;
+                const cy = y - Math.floor(i / 4) * 168;
+                equipIconTile(parent, {
+                    itemUid: blueprintId,
+                    slot: row.slot,
+                    name: form || row.name,
+                    quality: row.quality,
+                    selected: blueprintId === this.selectedBlueprintId,
+                    badgeRight: blueprintId === this.focusBlueprintId ? '定位' : locked ? '缺料' : '可造',
+                    x: cx,
+                    y: cy,
+                    onTap: () => {
+                        this.selectedBlueprintId = blueprintId;
+                        this.render();
+                    },
+                });
+            });
+            y -= Math.ceil(blueprintIds.length / 4) * 168 + 8;
         }
         y = this.renderColorGear(parent, y, fit?.id);
         // 展示未解锁的常规蓝图预览（按七槽各取前排代表，方便玩家查看装备立绘与掉落来源）。
@@ -396,40 +463,80 @@ export class WorkshopView extends SgPage {
             });
             return y - 200;
         }
-        labelLeft(parent, `装备 ${items.length} 件 · 勾选后批量分解`, 690, 21, Palette.dim, -345, y);
-        y -= 88;
-        for (const item of items) {
-            const row = config.equipment.find((e) => e.id === item.blueprintId);
-            if (!row) continue;
-            const wearer = this.wearerOf(item.uid);
-            const owner = wearer && config.heroes.find(h => h.id === state.heroes[wearer].heroId);
-            const protectedReason = this.protectReason(item);
-            // 装备卡走共享组件：词条行、锁定、穿戴状态全站一个口径（§3.5.6）。
-            equipmentCard(parent, {
-                itemUid: item.uid,
-                name: owner && wearer ? weaponDisplay(owner, row, state.heroes[wearer].slotLevels?.weapon) : row.name,
-                slot: row.slot,
-                slotName: slotName(row.slot),
-                quality: row.quality,
-                qualityName: equipmentQualityName(row.quality),
-                enhanceLevel: wearer && row.quality ? state.heroes[wearer].slotLevels?.[row.slot] ?? 0 : 0,
-                affixes: (item.affixes ?? []).map((a) => ({ stat: a.stat, value: a.value })),
-                setId: row.setId && equipmentSet(row.setId)[0],
-                setPieces: wearer && row.setId ? session.getSetBonus(wearer).find(b => b.setId === row.setId)?.pieces : undefined,
-                locked: item.locked,
-                wearer: owner ? owner.name : undefined,
-            }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
-            this.itemDetailButton(parent, item.uid, 140, y);
-            const check = button(parent, protectedReason ? '保护' : (this.checked.has(item.uid) ? '✓ 已选' : '□ 分解'),
-                116, 42, 252, y, () => {
-                    if (protectedReason) { this.failToast({ ok: false, message: protectedReason }, '分解'); return; }
-                    if (this.checked.has(item.uid)) this.checked.delete(item.uid);
-                    else this.checked.add(item.uid);
-                    this.render();
-                }, protectedReason ? Palette.dim : Palette.panelLight, 19);
-            this.skinNode(check, 'btn-normal');
-            y -= row.setId ? 164 : 128;
+        if (!items.some((it) => it.uid === this.selectedUid)) {
+            this.selectedUid = items[0].uid;
         }
+        const activeItem = items.find((it) => it.uid === this.selectedUid) ?? items[0];
+        const activeRow = config.equipment.find((e) => e.id === activeItem.blueprintId);
+        if (activeRow) {
+            const wearer = this.wearerOf(activeItem.uid);
+            const owner = wearer && config.heroes.find((h) => h.id === state.heroes[wearer].heroId);
+            const enhanceLv = wearer && activeRow.quality ? state.heroes[wearer].slotLevels?.[activeRow.slot] ?? 0 : 0;
+            const protectedReason = this.protectReason(activeItem);
+            const stageH = 204;
+            const stageY = y - stageH / 2 + 24;
+            const stage = panel(parent, 694, stageH, 0, stageY, 'equip-stage');
+            const iconBox = roundRect(stage, 106, 106, Radius.avatar, ThemeColors.recessBg, -268, 22, `eq-stage:${activeItem.uid}`);
+            const dispName = owner && wearer ? weaponDisplay(owner, activeRow, state.heroes[wearer].slotLevels?.weapon) : activeRow.name;
+            void assetRepo.uiFrame(equipmentIconName(activeRow.slot, dispName)).then((frame) => {
+                if (iconBox.isValid && frame) attachSprite(iconBox, frame, 100, 100);
+            });
+            const qColor = equipmentQualityColor(activeRow.quality);
+            labelLeft(stage, `${dispName}${enhanceLv > 0 ? ` +${enhanceLv}` : ''}`, 480, 25, qColor, -192, 66);
+            labelLeft(stage, `${equipmentQualityName(activeRow.quality)} · ${slotName(activeRow.slot)}${owner ? ` · 佩戴:${owner.name}` : ''}${activeItem.locked ? ' · 已锁定' : ''}`,
+                480, 19, Palette.dim, -192, 34);
+            const affixSummary = (activeItem.affixes ?? []).map((a) => `${statName(a.stat)}+${a.value}`).join('  ') || '无随机词条';
+            labelLeft(stage, `词条：${affixSummary}`, 480, 19, Palette.text, -192, 0);
+            if (activeRow.setId) {
+                const pieces = wearer ? session.getSetBonus(wearer).find((b) => b.setId === activeRow.setId)?.pieces ?? 0 : 0;
+                setRow(stage, equipmentSet(activeRow.setId)[0], pieces, { x: 18, y: -30, width: 480 });
+            }
+            button(stage, '详情对比', 190, 46, -214, -68, () => {
+                this.params.nav.openEquipmentDetail({ itemUid: activeItem.uid, from: 'workshop' });
+            }, Palette.panelLight, 20);
+            button(stage, activeItem.locked ? '解锁' : '锁定', 150, 46, -24, -68, () => {
+                const r = session.setItemLocked(activeItem.uid, !activeItem.locked);
+                if (!r.ok) this.failToast(r, '锁定');
+                this.render();
+            }, Palette.panelLight, 20);
+            button(stage, protectedReason ? `受保护(${protectedReason})` : (this.checked.has(activeItem.uid) ? '✓ 取消分解' : '＋ 选入分解'),
+                232, 46, 192, -68, () => {
+                    if (protectedReason) { this.failToast({ ok: false, message: protectedReason }, '分解'); return; }
+                    if (this.checked.has(activeItem.uid)) this.checked.delete(activeItem.uid);
+                    else this.checked.add(activeItem.uid);
+                    this.render();
+                }, protectedReason ? Palette.dim : (this.checked.has(activeItem.uid) ? ThemeColors.tabActiveBg : Palette.panelLight), 19);
+            y -= stageH + 14;
+        }
+        sectionTitle(parent, `装备背包 · ${items.length} 件（点选查看或标记分解）`, { y: y - 4 });
+        y -= 104;
+        items.forEach((item, i) => {
+            const row = config.equipment.find((e) => e.id === item.blueprintId);
+            if (!row) return;
+            const wearer = this.wearerOf(item.uid);
+            const owner = wearer ? config.heroes.find((h) => h.id === state.heroes[wearer].heroId) : undefined;
+            const enhanceLv = wearer && row.quality ? state.heroes[wearer].slotLevels?.[row.slot] ?? 0 : 0;
+            const dispName = owner && wearer ? weaponDisplay(owner, row, state.heroes[wearer].slotLevels?.weapon) : row.name;
+            const badgeRight = this.checked.has(item.uid) ? '拆' : owner ? '穿' : item.locked ? '锁' : '';
+            equipIconTile(parent, {
+                itemUid: item.uid,
+                slot: row.slot,
+                name: dispName,
+                quality: row.quality,
+                enhanceLevel: enhanceLv,
+                wearer: owner?.name,
+                locked: item.locked,
+                selected: item.uid === activeItem.uid,
+                badgeRight: badgeRight || undefined,
+                x: (i % 4 - 1.5) * 175,
+                y: y - Math.floor(i / 4) * 168,
+                onTap: () => {
+                    this.selectedUid = item.uid;
+                    this.render();
+                },
+            });
+        });
+        y -= Math.ceil(items.length / 4) * 168 + 12;
         const count = this.checked.size;
         const confirm = button(parent, count > 0 ? `批量分解（${count} 件）` : '批量分解', 640, 52, 0, y - 6, () => {
             if (count === 0) return;
@@ -499,10 +606,11 @@ export class WorkshopView extends SgPage {
             return y - 200;
         }
         if (!candidates.some(c => c.uid === this.selectedUid)) this.selectedUid = candidates[0].uid;
-        y -= 68;
         const item: ItemState = state.items[this.selectedUid!];
         const row = config.equipment.find((e) => e.id === item.blueprintId)!;
-        panel(parent, 690, 176, 0, y - 10);
+        const stageH = 216;
+        const stageY = y - stageH / 2 + 24;
+        const stage = panel(parent, 694, stageH, 0, stageY, 'enhance-stage');
         const info = session.getEquipmentDetail(item.uid)!;
         const level = info.enhanceLevel;
         const ownerUid = this.wearerOf(item.uid);
@@ -510,19 +618,27 @@ export class WorkshopView extends SgPage {
         const ownerName = owner?.name;
         const name = owner ? weaponDisplay(owner, row, level) : row.name;
         const title = owner && row.slot === 'weapon' && !row.ownerHeroId && !level ? owner.weaponTitle : undefined;
-        labelLeft(parent, `${ownerName || '未穿戴'} · ${name} +${level}（上限 +${info.maxEnhanceLevel}）`, 640, 26, equipmentQualityColor(row.quality), -320, y + 40);
+        const iconBox = roundRect(stage, 108, 108, Radius.avatar, ThemeColors.recessBg, -264, 30, `enh-icon:${item.uid}`);
+        void assetRepo.uiFrame(equipmentIconName(row.slot, name)).then((frame) => {
+            if (iconBox.isValid && frame) attachSprite(iconBox, frame, 102, 102);
+        });
+        labelLeft(stage, `${ownerName || '未穿戴'} · ${name}`, 488, 25, equipmentQualityColor(row.quality), -190, 68);
+        const nextHint = level < info.maxEnhanceLevel
+            ? `强化：+${level} → +${level + 1}（基础属性 +${(level + 1) * 5}%${title ? ` · 解锁题名「${title}」` : ''}）`
+            : `已达强化上限 +${info.maxEnhanceLevel}（基础属性 +${level * 5}%）`;
+        labelLeft(stage, nextHint, 492, 19, Palette.heal, -190, 36);
         // 词条逐行写清实际值与取值范围（共享组件，§3.5.6）。
         const affixes = item.affixes ?? [];
         if (affixes.length > 0) {
-            affixRow(parent, affixes[0], { y: y + 2 });
+            affixRow(stage, affixes[0], { x: 16, y: 2, width: 490 });
         } else {
-            labelLeft(parent, '无可重铸词条', 690, 19, Palette.dim, -345, y + 2);
+            labelLeft(stage, '无可重铸词条', 480, 19, Palette.dim, -190, 2);
         }
         if (affixes.length > 1) {
-            affixRow(parent, affixes[1], { y: y - 26 });
+            affixRow(stage, affixes[1], { x: 16, y: -26, width: 490 });
         }
-        labelLeft(parent, title ? `强化至 +1 题名「${title}」 · 换装保留` : `部位强化 +${level * 5}% · 换装后保留在武将身上`, 660, 19, Palette.dim, -330, y - 62);
-        y -= 160;
+        labelLeft(stage, '部位强化跟随武将，换装自动继承', 480, 18, Palette.dim, -190, -64);
+        y -= stageH + 10;
 
         const costView = session.costOf('enhance', item.uid);
         const costText = costView.ok ? Object.entries(costView.value.cost)
@@ -607,28 +723,36 @@ export class WorkshopView extends SgPage {
             this.render();
         }, Palette.panelLight, 20);
 
-        y -= 73;
-        sectionTitle(parent, '选择装备 · 已穿戴优先', { y });
+        y -= 74;
+        sectionTitle(parent, '选择强化装备 · 已穿戴优先（点击切换上方工作台）', { y });
         this.itemDetailButton(parent, item.uid, 268, y);
-        y -= 66;
-        // 选择装备：完整候选、两列铺开，走页面滚动区访问末项（UI-05 去固定截断）。
+        y -= 104;
         candidates.forEach((it, index) => {
             const rr = config.equipment.find((e) => e.id === it.blueprintId)!;
-            const col = index % 2;
-            const row = Math.floor(index / 2);
             const uid = this.wearerOf(it.uid);
             const hero = uid ? state.heroes[uid] : undefined;
             const wearer = hero ? config.heroes.find(h => h.id === hero.heroId) : undefined;
             const value = hero && rr.quality ? hero.slotLevels?.[rr.slot] ?? 0 : 0;
-            button(parent, `${wearer?.name ?? '未穿戴'} · ${wearer ? weaponDisplay(wearer, rr, value) : rr.name} +${value}`, 320, 52,
-                -170 + col * 340, y - row * 62, () => {
+            equipIconTile(parent, {
+                itemUid: it.uid,
+                slot: rr.slot,
+                name: wearer ? weaponDisplay(wearer, rr, value) : rr.name,
+                quality: rr.quality,
+                enhanceLevel: value,
+                wearer: wearer?.name,
+                locked: it.locked,
+                selected: this.selectedUid === it.uid,
+                x: (index % 4 - 1.5) * 175,
+                y: y - Math.floor(index / 4) * 168,
+                onTap: () => {
                     this.selectedUid = it.uid;
                     this.keepAffix = 0;
                     this.scrollToTop();
                     this.render();
-                }, this.selectedUid === it.uid ? ThemeColors.tabActiveBg : Palette.panelLight, 19);
+                },
+            });
         });
-        y -= 66 + Math.max(0, Math.ceil(candidates.length / 2) - 1) * 62;
+        y -= Math.ceil(candidates.length / 4) * 168 + 12;
 
         // 套装进度（只从穿戴的四防具计算）
         const wearer = this.wearerOf(item.uid);

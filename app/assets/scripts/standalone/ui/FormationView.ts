@@ -5,8 +5,8 @@ import { showQuickEquip } from './quickEquip';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { ThemeColors } from '../../ui/framework/Theme';
-import { AptitudeColor, label, labelLeft, Radius, rect, roundRect } from '../../ui/Ui';
-import { classNameOf, confirmOverlay, heroPower, textField } from './components';
+import { AptitudeColor, bottomScrimBand, cardFrame, label, labelLeft, Radius, rect, roundRect } from '../../ui/Ui';
+import { classNameOf, confirmOverlay, heroPower, quickJumpBar, textField } from './components';
 import { assetRepo } from '../../core/AssetRepo';
 import type { HeroState, SquadPreset } from '../domain';
 import { Ink, inkButton, inkFigure, inkPanel, inkTab } from './inkstyle';
@@ -49,36 +49,43 @@ export class FormationView extends SgPage {
             return;
         }
 
-        // 武将册入口：内容帧上沿有整条空白带（PAGE_TOP 之上没人用），
-        // 入口放这里不挤方案页签。
-        if (squad.id === state.activeSquadId) inkButton(content, '一键装备', 158, 54, -262, PAGE_TOP + 30,
-            () => showQuickEquip(this.root, this.params.session, () => this.render()), 'primary', 22);
+        const { nav } = this.params;
+        quickJumpBar(content, [
+            { label: '名册', onTap: () => nav.openHeroRoster() },
+            { label: '编队', active: true, onTap: () => undefined },
+            { label: '酒馆', onTap: () => nav.openTavern() },
+            { label: '医帐', onTap: () => nav.openRecover() },
+        ], { y: PAGE_TOP + 42 });
+
+        const utilY = PAGE_TOP - 16;
         if (squad.id === state.activeSquadId) {
-            inkButton(content, '换位试阵', 158, 54, -89, PAGE_TOP + 30, () => {
+            inkButton(content, '一键装备', 222, 48, -234, utilY,
+                () => showQuickEquip(this.root, this.params.session, () => this.render()), 'primary', 21);
+            inkButton(content, '换位试阵', 222, 48, 0, utilY, () => {
                 openPositionTrial(this.root, this.params.session, () => {
                     this.pickedUid = this.swapUid = '';
                     this.render();
                 });
-            });
-        } else label(content, '备用编队', 23, Ink.gold, -160, PAGE_TOP + 30);
-        inkButton(content, '一键布阵', 158, 54, 84, PAGE_TOP + 30, () => {
+            }, 'normal', 21);
+        } else {
+            label(content, '备用编队 · 可一键布阵后确认启用', 21, Ink.gold, -118, utilY);
+        }
+        inkButton(content, '一键布阵', 222, 48, 234, utilY, () => {
             const result = this.params.session.autoDeploy(squad.id);
             if (!result.ok) return uiManager.toast(result.message);
             this.swapUid = this.pickedUid = '';
             this.render();
             uiManager.toast('已布' + styles[result.value.arrayStyle ?? 'plain'].name + ' · 上阵武将不变');
-        }, 'primary', 22);
-        inkButton(content, '武将册', 158, 54, 257, PAGE_TOP + 30, () => {
-            this.params.nav.openHeroRoster();
-        }, 'normal', 21);
-        let y = PAGE_TOP - 40;
+        }, 'primary', 21);
+
+        let y = PAGE_TOP - 76;
         this.renderTabs(content, y);
-        y -= 62;
+        y -= 60;
         this.renderSummary(content, squad, y);
         // 概览条底部距前排标签留足 16px 净空，再接前排 / 后排各三张大卡。
-        y -= 146;
+        y -= 148;
         this.renderSlotGrid(content, squad, y);
-        y -= 312;
+        y -= 328;
         y = this.renderSelected(content, squad, y);
         // 让页内滚动容器量取真实高度，短屏和引导条都不能裁掉候选。
         y -= this.inlineGuide(content, y + 24);
@@ -138,9 +145,9 @@ export class FormationView extends SgPage {
      */
     private renderSlotGrid(parent: Node, squad: SquadPreset, topY: number): void {
         const frontCount = Math.min(3, Math.ceil(squad.slots.length / 2));
-        const cardW = 216;
-        const cardH = 166;
-        const rowStep = 204;
+        const cardW = 218;
+        const cardH = 172;
+        const rowStep = 218;
         const rowX = [-228, 0, 228];
         const rows: Array<{ title: string; sub: string; from: number; to: number; y: number }> = [
             { title: '前排', sub: '承伤 · 贴身接战', from: 0, to: frontCount, y: topY },
@@ -167,16 +174,15 @@ export class FormationView extends SgPage {
         const picked = !!uid && this.pickedUid === uid;
         const full = squad.slots.filter((s) => !!s).length >= this.params.config.balance.maxFormation;
 
-        if (picked) {
-            roundRect(parent, w + 8, h + 8, Radius.card + 2, Ink.gold, x, y, 'slot-picked');
-        }
-        const card = inkPanel(parent, w, h, x, y, 'slot-card:' + index);
-
         if (!uid || !hero) {
-            roundRect(card, w - 20, h - 20, Radius.avatar, Ink.deep, 0, 0, 'slot-empty');
-            label(card, '＋', 52, Ink.goldDim, 0, 18);
-            label(card, '空位 · 点此筛选', 18, Ink.dim, 0, -40);
-            card.on(Node.EventType.TOUCH_END, () => {
+            const emptyCard = cardFrame(parent, w, h, x, y, {
+                fill: ThemeColors.insetBg,
+                radius: Radius.card,
+                name: 'slot-card:' + index,
+            });
+            label(emptyCard, '＋', 52, Ink.goldDim, 0, 18);
+            label(emptyCard, '空位 · 点此筛选', 18, Ink.dim, 0, -40);
+            emptyCard.on(Node.EventType.TOUCH_END, () => {
                 this.candidatePage = 0;
                 this.filterSlot = index < 3 ? 'front' : 'back';
                 this.pickedUid = '';
@@ -190,14 +196,20 @@ export class FormationView extends SgPage {
         const member = { uid, hero };
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
         const aptColor = AptitudeColor[(row?.aptitudeTier ?? 1) - 1] ?? Ink.goldDim;
-        roundRect(card, w - 28, 5, 2.5, aptColor, 0, h / 2 - 2.5, 'slot-ribbon');
-        const frame = roundRect(card, 98, 98, Radius.avatar, Ink.deep, -43, 14, 'slot-art-frame');
+        const card = cardFrame(parent, w, h, x, y, {
+            accent: picked ? Ink.gold : aptColor,
+            topRibbon: true,
+            radius: Radius.card,
+            name: 'slot-card:' + index,
+        });
+        const frame = roundRect(card, 102, 102, Radius.avatar, Ink.deep, -46, 18, 'slot-art-frame');
         this.mountAvatar(frame, hero.heroId, 96, 96);
-        label(card, 'Lv.' + hero.level, 20, Ink.gold, 54, 37);
-        label(card, classNameOf(row?.jobId ?? ''), 19, Ink.dim, 54, 6);
-        if (row) label(card, troopName[heroTroop(row)] + '军', 19, Ink.jade, 54, -25);
-        label(card, this.heroName(hero.heroId), 23, Ink.paper, -48, -58);
-        label(card, String(heroPower(this.params.config, hero, state)), 19, Ink.gold, 54, -58);
+        bottomScrimBand(card, 102, 30, -46, -18, Radius.chip, 'slot-name-scrim');
+        label(card, this.heroName(hero.heroId), 20, ThemeColors.white, -46, -18);
+        label(card, 'Lv.' + hero.level, 19, Ink.gold, 56, 44);
+        label(card, classNameOf(row?.jobId ?? ''), 18, Ink.dim, 56, 12);
+        if (row) label(card, troopName[heroTroop(row)] + '军', 18, Ink.jade, 56, -18);
+        label(card, '战' + heroPower(this.params.config, hero, state), 19, Ink.gold, 0, -60);
 
         const injured = hero.injured ?? 0;
         if (injured > 0) {
@@ -328,7 +340,12 @@ export class FormationView extends SgPage {
         cx: number, cy: number, full: boolean): void {
         const row = this.params.config.heroes.find((h) => h.id === hero.heroId);
         const injured = (hero.injured ?? 0) > 0;
-        const strip = inkPanel(parent, 330, 64, cx, cy, 'candidate');
+        const aptColor = AptitudeColor[(row?.aptitudeTier ?? 1) - 1] ?? Ink.goldDim;
+        const strip = cardFrame(parent, 334, 68, cx, cy, {
+            accent: injured ? Ink.loss : aptColor,
+            radius: Radius.card,
+            name: 'candidate',
+        });
         this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
         labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.jobId ?? ''),
             146, 18, Ink.paper, -96, 16);

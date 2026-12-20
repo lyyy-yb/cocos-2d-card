@@ -424,6 +424,122 @@ export function button(parent: Node, text: string, w: number, h: number, x: numb
     return n;
 }
 
+/**
+ * 商业化轻国漫卡片壳：叠层微投影 + 可选品质描边光晕 + 顶角绶带/高光条。
+ * 若传入 onClick，内置 scrollGesture 防误触，可直接作为大尺寸图卡/网格格子的交互容器。
+ */
+export function cardFrame(
+    parent: Node,
+    w: number,
+    h: number,
+    x = 0,
+    y = 0,
+    opts?: {
+        fill?: Color;
+        accent?: Color;
+        radius?: number;
+        topRibbon?: boolean;
+        onClick?: () => void;
+        name?: string;
+    },
+): Node {
+    const r = opts?.radius ?? Radius.card;
+    const n = make(opts?.name ?? 'card-frame', parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    g.fillColor = ThemeColors.cardShadow;
+    g.roundRect(-w / 2, -h / 2 - 4, w, h, r + 1);
+    g.fill();
+    if (opts?.accent) {
+        const ac = opts.accent;
+        g.fillColor = new Color(ac.r, ac.g, ac.b, 42);
+        g.roundRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4, r + 2);
+        g.fill();
+    }
+    g.fillColor = opts?.fill ?? ThemeColors.cardBg;
+    g.roundRect(-w / 2, -h / 2, w, h, r);
+    g.fill();
+    if (opts?.accent) {
+        const ac = opts.accent;
+        g.lineWidth = 2;
+        g.strokeColor = new Color(ac.r, ac.g, ac.b, 175);
+        g.roundRect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, r);
+        g.stroke();
+        if (opts.topRibbon) {
+            g.fillColor = new Color(ac.r, ac.g, ac.b, 225);
+            g.roundRect(-w / 2 + 12, h / 2 - 6, Math.max(24, w - 24), 6, 3);
+            g.fill();
+        }
+    }
+    if (opts?.onClick) {
+        const handler = opts.onClick;
+        n.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+            if (scrollGesture.suppressId === e.getID()) scrollGesture.suppressId = -1;
+        });
+        n.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+            e.propagationStopped = true;
+            finishScrollTouch(e.getID());
+            if (scrollGesture.suppressId === e.getID()) return;
+            handler();
+        });
+    }
+    return n;
+}
+
+/**
+ * 立绘/风景底图下方的渐隐半透明暗色铭牌区，用于衬托高对比白色标题与角标。
+ */
+export function bottomScrimBand(
+    parent: Node,
+    w: number,
+    h: number,
+    x = 0,
+    y = 0,
+    radius: number = Radius.avatar,
+    name = 'bottom-scrim',
+): Node {
+    const n = make(name, parent, w, h, x, y);
+    const g = n.addComponent(Graphics);
+    const featherH = Math.min(20, Math.floor(h * 0.45));
+    g.fillColor = new Color(12, 20, 22, 88);
+    g.roundRect(-w / 2, -h / 2 + Math.max(0, h - featherH - 4), w, featherH + 4, 4);
+    g.fill();
+    g.fillColor = new Color(12, 20, 22, 188);
+    g.roundRect(-w / 2, -h / 2, w, Math.max(12, h - Math.floor(featherH * 0.45)), radius);
+    g.fill();
+    return n;
+}
+
+/**
+ * 水平划屏手势（左滑下一页/下一位、右滑上一页/上一位），不干扰纵向滚动。
+ */
+export function swipeGesture(
+    target: Node,
+    opts: { onPrev?: () => void; onNext?: () => void; threshold?: number },
+): void {
+    const threshold = opts.threshold ?? 72;
+    let startX = 0;
+    let startY = 0;
+    let activeId: number | null = null;
+    target.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+        const pt = e.getUILocation();
+        startX = pt.x;
+        startY = pt.y;
+        activeId = e.getID();
+    });
+    const end = (e: EventTouch) => {
+        if (activeId === null || e.getID() !== activeId) return;
+        activeId = null;
+        const pt = e.getUILocation();
+        const dx = pt.x - startX;
+        const dy = pt.y - startY;
+        if (Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy) * 1.35) return;
+        if (dx < 0) opts.onNext?.();
+        else opts.onPrev?.();
+    };
+    target.on(Node.EventType.TOUCH_END, end);
+    target.on(Node.EventType.TOUCH_CANCEL, () => { activeId = null; });
+}
+
 /** 清空某节点下的全部子节点（切换界面 / 刷新列表用）。 */
 export function clear(n: Node): void {
     for (const c of n.children.slice()) {

@@ -12,7 +12,7 @@ import type { HeroDetailView as Detail } from '../domain/types';
 import type { DomainHero, EquipmentSlot } from '../domain/config';
 import { showPortraitGallery } from './portraitGallery';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
-import { BlockInputEvents, Node } from 'cc';
+import { BlockInputEvents, Color, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
 import { ThemeColors } from '../../ui/framework/Theme';
@@ -72,6 +72,7 @@ export class HeroDetailView extends SgPage {
     private rosterContext: HeroDetailRosterContext | null = null;
     /** 专属剧情弹层节点（挂在页面根上，关闭时销毁）。 */
     private storyNode: Node | null = null;
+    private swipeBound = false;
 
     init(params: unknown): void {
         const pageParams = params as HeroDetailPageParams;
@@ -180,14 +181,34 @@ export class HeroDetailView extends SgPage {
         this.rosterNav?.destroy();
         this.rosterNav = null;
         const ctx = this.rosterContext;
+        if (!this.swipeBound) {
+            this.swipeBound = true;
+            let sx = 0;
+            let sy = 0;
+            this.root.on('touch-start', (e: { getUILocation?: () => { x: number; y: number } }) => {
+                const pt = e.getUILocation?.();
+                if (!pt) return;
+                sx = pt.x;
+                sy = pt.y;
+            });
+            this.root.on('touch-end', (e: { getUILocation?: () => { x: number; y: number } }) => {
+                if (!this.rosterContext || this.rosterContext.uids.length <= 1) return;
+                const pt = e.getUILocation?.();
+                if (!pt) return;
+                const dx = pt.x - sx;
+                const dy = pt.y - sy;
+                if (Math.abs(dx) < 80 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+                this.showNeighbour(dx < 0 ? 1 : -1);
+            });
+        }
         if (ctx && ctx.uids.length > 1) {
             this.rosterNav = make('hero-roster-nav', this.root, 690, 56, 0,
                 this.pageLayout!.regionTop - 116);
-            const prev = button(this.rosterNav, '上一位', 150, 48, -268, 0,
+            const prev = button(this.rosterNav, '‹ 上一位', 156, 48, -264, 0,
                 () => this.showNeighbour(-1), Palette.panel, 21);
             this.skinNode(prev, 'btn-normal');
-            label(this.rosterNav, `${ctx.index + 1} / ${ctx.uids.length}`, 22, Palette.text, 0, 0);
-            const next = button(this.rosterNav, '下一位', 150, 48, 268, 0,
+            label(this.rosterNav, `${ctx.index + 1} / ${ctx.uids.length} · 左右滑切换`, 20, Palette.text, 0, 0);
+            const next = button(this.rosterNav, '下一位 ›', 156, 48, 264, 0,
                 () => this.showNeighbour(1), Palette.panel, 21);
             this.skinNode(next, 'btn-normal');
         }
@@ -207,67 +228,99 @@ export class HeroDetailView extends SgPage {
 
     private drawPortrait(content: Node, hero: DomainHero, detail: Detail): void {
         const { config, session } = this.params;
-        const card = heroCardModel(config, session.state.heroes[detail.uid], session.state);
+        const heroState = session.state.heroes[detail.uid];
+        const card = heroCardModel(config, heroState, session.state);
         const tall = GALLERY_ART_IDS.includes(String(hero.artId));
-        const height = tall ? 512 : 428;
-        const top = PAGE_TOP + 67;
-        const identity = panel(content, 690, height + 144, 0, top - height / 2 - 58, 'hero-identity');
-        const art = roundRect(identity, 380, height, Radius.avatar, ThemeColors.recessBg, 0, 0, 'hero-art');
+        const height = tall ? 516 : 436;
+        const top = PAGE_TOP + 68;
+        const boxH = height + 244;
+        const artCenterY = 58;
+        const identity = panel(content, 696, boxH, 0, top - boxH / 2, 'hero-identity');
+        const aptColor = aptitudeColor(detail.aptitudeTier);
+        roundRect(identity, 412, height + 16, Radius.avatar, new Color(aptColor.r, aptColor.g, aptColor.b, 38), 0, artCenterY, 'hero-apt-halo');
+        const art = roundRect(identity, 400, height, Radius.avatar, ThemeColors.recessBg, 0, artCenterY, 'hero-art');
         const fallback = label(art, hero.name[0], 72, Palette.gold);
         const reduced = session.state.settings.reduceMotion;
         assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, frame => {
             if (!art.isValid || !frame) return;
             const { width: w, height: h } = frame.originalSize;
-            const scale = Math.min(380 / w, height / h);
+            const scale = Math.min(400 / w, height / h);
             art.getChildByName('hero-card-art')?.destroy();
             const picture = attachSprite(art, frame, w * scale, h * scale, 'hero-card-art');
             fallback.node.active = false;
             portraitLight(picture, w * scale, h * scale, reduced);
         });
-        label(identity, campName(hero.camp ?? '') + ' · ' + classNameOf(hero.jobId) + ' · ' + troopName[heroTroop(hero)] + '军  Lv.' + detail.level + '  ' + detail.aptitudeName + '    战力 ' + card.power,
-            24, Palette.text, 0, height / 2 + 34);
+        const topBarY = artCenterY + height / 2 + 28;
+        const campPill = roundRect(identity, 50, 32, Radius.avatar, Palette.jade, -298, topBarY, 'hero-camp-pill');
+        label(campPill, campName(hero.camp ?? '') || '群', 19, ThemeColors.white);
+        label(identity, `${classNameOf(hero.jobId)} · ${troopName[heroTroop(hero)]}军  Lv.${detail.level}  ${detail.aptitudeName}  ·  战力 ${card.power}`,
+            22, Palette.text, 24, topBarY);
         const role = gearRole(hero);
-        const weaponLevel = session.state.heroes[detail.uid].slotLevels?.weapon;
+        const weaponLevel = heroState.slotLevels?.weapon;
         const slots = Object.keys(SLOT_NAMES) as EquipmentSlot[];
+        const slotH = Math.floor(height / 4) - 8;
         slots.forEach((slot, i) => {
-            const x = i < 4 ? -263 : 263;
-            const y = (1.5 - i % 4) * height / 4;
+            const x = i < 4 ? -274 : 274;
+            const y = artCenterY + (1.5 - i % 4) * (height / 4);
             const item = session.state.items[detail.equipment[slot] ?? ''];
             const bp = item && config.equipment.find(e => e.id === item.blueprintId);
-            const btn = button(identity, '', 136, height / 4 - 10, x, y, () => {
+            const slotLv = heroState.slotLevels?.[slot] ?? 0;
+            const qColor = bp ? equipmentQualityColor(bp.quality) : Palette.dim;
+            const btn = button(identity, '', 130, slotH, x, y, () => {
                 this.tab = '装备';
                 this.selectedSlot = slot;
                 this.scrollToTop();
                 this.render();
-            }, Palette.panelLight, 21);
+            }, Palette.panelLight, 20);
             if (bp) {
-                const icon = roundRect(btn, 58, 58, Radius.avatar, Ink.deep, 0, 14);
+                roundRect(btn, 118, 5, 2, qColor, 0, slotH / 2 - 3, 'slot-top-bar');
+                const icon = roundRect(btn, 58, 58, Radius.avatar, Ink.deep, 0, 12);
                 this.skinNode(icon, equipmentIconName(slot, weaponDisplay(hero, bp, weaponLevel)));
-            } else label(btn, '＋', 32, Palette.dim, 0, 14);
-            label(btn, bp ? weaponDisplay(hero, bp, weaponLevel) : (slot === 'weapon' ? role.name : slot === 'armor' ? role.armor === 'iron' ? '铁甲' : '布衣' : slotName(slot)), 18, bp ? equipmentQualityColor(bp.quality) : Palette.dim, 0, -31);
+                if (slotLv > 0) {
+                    const lvChip = roundRect(btn, 44, 24, Radius.avatar, Palette.accent, 38, slotH / 2 - 18, 'slot-lv-chip');
+                    label(lvChip, `+${slotLv}`, 17, ThemeColors.white);
+                }
+            } else {
+                label(btn, '＋', 30, Palette.dim, 0, 12);
+            }
+            const labelTxt = bp ? weaponDisplay(hero, bp, weaponLevel) : (slot === 'weapon' ? role.name : slot === 'armor' ? role.armor === 'iron' ? '铁甲' : '布衣' : slotName(slot));
+            label(btn, labelTxt.length > 5 ? labelTxt.slice(0, 5) : labelTxt, 17, bp ? qColor : Palette.dim, 0, -32);
         });
-        if (tall) inkButton(identity, '看立绘', 136, 64, 263, -height * 3 / 8,
-            () => showPortraitGallery(this.root, config, hero.id, reduced));
-        inkButton(identity, '一键装备', 312, 62, -161, -height / 2 - 34,
-            () => showQuickEquip(this.root, session, () => this.render(), detail.uid), 'primary', 24);
-        inkButton(identity, '属性与技能', 312, 62, 161, -height / 2 - 34,
-            () => { this.tab = '属性'; this.scrollToTop(); this.render(); });
-        let textTop = top - height - 155;
+        if (tall) inkButton(identity, '赏鉴立绘', 130, slotH, 274, artCenterY - height * 3 / 8,
+            () => showPortraitGallery(this.root, config, hero.id, reduced), 'normal', 20);
+
+        const waistY = artCenterY - height / 2 - 40;
+        inkButton(identity, '一键装备', 316, 56, -164, waistY,
+            () => showQuickEquip(this.root, session, () => this.render(), detail.uid), 'primary', 23);
+        inkButton(identity, '全部属性·技能', 316, 56, 164, waistY,
+            () => { this.tab = '属性'; this.scrollToTop(); this.render(); }, 'normal', 22);
+
+        const quickStatY = waistY - 68;
+        const quickStats: Array<[string, number]> = [
+            ['生命', detail.stats.hp], ['攻击', detail.stats.atk], ['防御', detail.stats.def], ['速度', detail.stats.spd],
+        ];
+        quickStats.forEach(([k, v], i) => {
+            const tile = roundRect(identity, 158, 58, Radius.avatar, ThemeColors.insetBg, (i - 1.5) * 166, quickStatY, `quick-stat:${k}`);
+            label(tile, String(v), 22, Palette.gold, 0, 10);
+            label(tile, k, 17, Palette.dim, 0, -14);
+        });
+
+        let textTop = top - boxH - 18;
         if (detail.professionRank === 0) {
             // M1-4：未转职武将在默认首屏直接露出「转职试演」轻量入口，避免深埋在属性页滚屏之下。
-            const trialBar = panel(content, 690, 68, 0, textTop - 34, 'hero-trial-entry');
+            const trialBar = panel(content, 696, 66, 0, textTop - 33, 'hero-trial-entry');
             labelLeft(trialBar, '30 级双分支转职 · 可免费试演两路技能', 450, 21, Palette.text, -318, 0);
             inkButton(trialBar, '转职试演', 168, 48, 232, 0,
                 () => this.params.nav.openProfession({ heroUid: this.heroUid }), 'normal', 21);
-            textTop -= 84;
+            textTop -= 82;
         }
         const text = heroBiographies[hero.id] ?? '此将事迹尚待寻访。';
         const lines = cardLines(text, 622, 24);
-        const boxH = 102 + lines.length * 38;
-        const book = panel(content, 690, boxH, 0, textTop - boxH / 2, 'biography');
-        roundRect(book, 6, 24, 3, Palette.jade, -305, boxH / 2 - 42, 'bio-pill');
-        labelLeft(book, '列 传', 160, 26, Palette.jade, -290, boxH / 2 - 42);
-        lines.forEach((line, i) => labelLeft(book, line, 622, 24, Palette.text, -308, boxH / 2 - 96 - 38 * i));
+        const bioH = 96 + lines.length * 38;
+        const book = panel(content, 696, bioH, 0, textTop - bioH / 2, 'biography');
+        roundRect(book, 6, 24, 3, Palette.jade, -308, bioH / 2 - 40, 'bio-pill');
+        labelLeft(book, '名将列传', 180, 25, Palette.jade, -292, bioH / 2 - 40);
+        lines.forEach((line, i) => labelLeft(book, line, 622, 24, Palette.text, -308, bioH / 2 - 90 - 38 * i));
     }
 
     private drawStats(content: Node, heroRow: DomainHero, detail: Detail): void {

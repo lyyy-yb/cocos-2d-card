@@ -1,8 +1,8 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, FontSize, label, labelLeft, make, Palette, panel } from '../../ui/Ui';
+import { button, cardFrame, FontSize, label, labelLeft, Palette } from '../../ui/Ui';
 import { inkTab } from './inkstyle';
-import { sectionTitle } from './components';
+import { quickJumpBar, sectionTitle } from './components';
 import type { SkillTactic, TacticsRules } from '../domain';
 import { professionSkillIds } from '../domain/profession';
 
@@ -19,16 +19,22 @@ export class TacticsView extends SgPage {
 
     protected renderContent(): void {
         const content = this.beginInkRender('战术', 'bg-formation-tent');
-        const { session, config } = this.params;
+        const { session, config, nav } = this.params;
         const state = session.state;
         const squad = state.squads.find((s) => s.id === state.activeSquadId)!;
         const formed = squad.slots.filter((uid): uid is string => !!uid && !!state.heroes[uid]);
         if (this.selected && !formed.includes(this.selected)) this.selected = null;
         if (!this.selected) this.selected = formed[0] ?? null;
 
+        quickJumpBar(content, [
+            { label: '战术', active: true, onTap: () => undefined },
+            { label: '编队', onTap: () => nav.openFormation() },
+            { label: '出征', onTap: () => nav.openExpedition() },
+            { label: '医帐', onTap: () => nav.openRecover() },
+        ], { y: PAGE_TOP + 46 });
+
         labelLeft(content, `当前编队「${squad.name}」：三套方案战术独立保存，下次出征生效`, 690, FontSize.S,
-            Palette.dim, -345, PAGE_TOP - 50);
-        // 支持最多 6 人编队：每行最多 3 人，避免第 5、6 人越出 750 设计宽。
+            Palette.dim, -345, PAGE_TOP - 8);
         const cols = 3;
         const tabW = 216;
         const tabGapX = 18;
@@ -39,7 +45,7 @@ export class TacticsView extends SgPage {
             const col = idx % cols;
             const rowIdx = Math.floor(idx / cols);
             const tx = (col - 1) * (tabW + tabGapX);
-            const ty = PAGE_TOP - 114 - rowIdx * tabGapY;
+            const ty = PAGE_TOP - 72 - rowIdx * tabGapY;
             inkTab(content, name, uid === this.selected, tabW, 50, tx, ty, () => {
                 this.selected = uid;
                 this.notice = '';
@@ -48,7 +54,7 @@ export class TacticsView extends SgPage {
         });
 
         const heroRows = Math.max(1, Math.ceil(formed.length / cols));
-        const headerY = PAGE_TOP - 114 - heroRows * tabGapY - 18;
+        const headerY = PAGE_TOP - 72 - heroRows * tabGapY - 18;
 
         if (!this.selected) {
             label(content, '当前编队还没有上阵武将，先去编队页。', FontSize.H3, Palette.text, 0, headerY);
@@ -71,8 +77,11 @@ export class TacticsView extends SgPage {
         for (const skill of skills) {
             const rule = rules[skill.id!] ?? {};
             const h = skill.heal ? 240 : 186;
-            const card = make(`tactic:${skill.id}`, content, 660, h, 0, y);
-            panel(card, 660, h);
+            const card = cardFrame(content, 690, h, 0, y, {
+                accent: rule.mode === 'always' ? Palette.jade : rule.mode === 'off' ? Palette.hpEnemy : Palette.goldDim,
+                topRibbon: true,
+                name: `tactic:${skill.id}`,
+            });
             labelLeft(card, skill.name, 420, FontSize.H3, Palette.jade, -308, skill.heal ? 92 : 64);
             const activeMode = rule.mode ? (rule.mode === 'always' ? '始终' : '关闭') : '默认';
             labelLeft(card, `模式：${activeMode}`, 180, FontSize.S, Palette.dim, 130, skill.heal ? 92 : 64);

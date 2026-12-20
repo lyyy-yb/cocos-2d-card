@@ -4,14 +4,15 @@ import { guanduCamps, rescueEvent, springCount, trainingLimit } from '../domain'
 import { CHIBI_PLAN_FLAG } from '../domain/personalStories';
 import { beaconFog, earlyIntel, fireShips } from '../domain/battle-adapter';
 import { marchWarning } from './actionHints';
-import { offerRewardReturn } from './components';
+import { offerRewardReturn, quickJumpBar } from './components';
 import { formationHealth } from '../domain/session';
-import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
+import { BlockInputEvents, Color, EventTouch, Graphics, Mask, Node } from 'cc';
 import { SgPage, PAGE_TOP, ROUTE } from './page';
-import { MAP_CARD_STEP, mapFocusOffset, bottomSheetCenterY, expeditionSupplySummary, gridCellIconOf, revealedCells, wrapText } from './layout';
+import { MAP_CARD_STEP, mapFocusOffset, bottomSheetCenterY, expeditionSupplySummary, gridCellIconOf, landscapeCover, revealedCells, wrapText } from './layout';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
-import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, panel as uiPanel, Radius, rect, roundRect } from '../../ui/Ui';
+import { bottomScrimBand, button, cardFrame, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, panel as uiPanel, Radius, rect, roundRect } from '../../ui/Ui';
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { ExpeditionLandscape } from './expeditionLandscape';
 import type { ExpeditionObjective, GridCellView, PathPreview } from '../domain/types';
@@ -191,63 +192,110 @@ export class ExpeditionView extends SgPage {
         this.objectiveOpen = false;
         this.battleConfirm = null;
         this.retreatConfirm = false;
-        labelLeft(content, '选择战场', 380, 26, Palette.gold, -320, PAGE_TOP);
-        const tactics = button(content, '战前战术', 170, 52, 250, PAGE_TOP, () => {
-            this.params.audio.sfx('click');
-            this.params.nav.openTactics();
-        }, Palette.panelLight, 24);
-        this.skinNode(tactics, 'btn-normal');
+        const { nav } = this.params;
+        quickJumpBar(content, [
+            { label: '出征', active: true, onTap: () => undefined },
+            { label: '编队', onTap: () => nav.openFormation() },
+            { label: '战术', onTap: () => nav.openTactics() },
+            { label: '医帐', onTap: () => nav.openRecover() },
+        ], { y: PAGE_TOP + 46 });
         const supply = expeditionSupplySummary(
             state.resources.food,
             this.params.config.balance.rationsPerFood ?? 1,
             this.params.config.balance.maxRations ?? 60,
             this.params.config.balance.carryCapacity ?? 60,
         );
-        const supplyBar = roundRect(content, 690, 48, Radius.chip, ThemeColors.insetBg, 0, PAGE_TOP - 62, 'supply-summary');
-        label(supplyBar, supply.line, 19, supply.rations === 0 ? Palette.hpEnemy : Palette.text, 0, 0);
-        let y = PAGE_TOP - 178;
-        for (const map of this.params.config.maps.slice().sort((a, b) => a.order - b.order)) {
+        const deployedCount = state.formation.filter((uid): uid is string => uid !== null).length;
+        const supplyBar = cardFrame(content, 694, 54, 0, PAGE_TOP - 12, {
+            fill: ThemeColors.cardBg,
+            accent: supply.rations === 0 || deployedCount < 4 ? Palette.hpEnemy : Palette.jade,
+            radius: Radius.button,
+            name: 'supply-summary',
+        });
+        label(supplyBar, `${supply.line} · 在阵 ${deployedCount}/6`, 18,
+            supply.rations === 0 || deployedCount < 4 ? Palette.hpEnemy : Palette.text, 0, 0);
+
+        const sortedMaps = this.params.config.maps.slice().sort((a, b) => a.order - b.order);
+        const startY = PAGE_TOP - 188;
+        const cardW = 338;
+        const cardH = 266;
+        const rowStep = 280;
+        sortedMaps.forEach((map, idx) => {
             const mapState = state.maps[map.id];
-            const card = make(`map:${map.id}`, content, 690, 150, 0, y);
-            if (mapState.unlocked) uiPanel(card, 690, 150);
-            else roundRect(card, 690, 150, Radius.card, ThemeColors.insetBg);
+            const cx = idx % 2 === 0 ? -174 : 174;
+            const cy = startY - Math.floor(idx / 2) * rowStep;
+            const accent = mapState.firstCleared ? Palette.heal : mapState.unlocked ? Palette.gold : undefined;
+            const card = cardFrame(content, cardW, cardH, cx, cy, {
+                fill: mapState.unlocked ? ThemeColors.cardBg : ThemeColors.insetBg,
+                accent,
+                topRibbon: mapState.unlocked,
+                name: `map:${map.id}`,
+            });
+            // 上半部实景风物横幅（bg-landscape-map-01..08）
+            const bannerW = cardW - 18;
+            const bannerH = 114;
+            const bannerBox = roundRect(card, bannerW, bannerH, Radius.avatar, ThemeColors.recessBg, 0, 62, `map-art:${map.id}`);
+            bannerBox.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+            void assetRepo.uiFrame('bg-landscape-' + map.id).then((frame) => {
+                if (!bannerBox.isValid || !frame) return;
+                const sz = landscapeCover(bannerW, bannerH, frame.originalSize.width, frame.originalSize.height);
+                const sp = attachSprite(bannerBox, frame, sz.width, sz.height, `map-bg-${map.id}`);
+                sp.setPosition(0, sz.y);
+            });
+            const statusText = mapState.firstCleared ? '已首通' : mapState.unlocked ? '可出征' : '未解锁';
+            const statusBg = mapState.firstCleared ? Palette.heal : mapState.unlocked ? Palette.accent : Palette.dim;
+            const statusTag = roundRect(card, 74, 26, Radius.chip, statusBg, bannerW / 2 - 42, 102, 'map-status');
+            label(statusTag, statusText, 17, ThemeColors.white);
+            bottomScrimBand(card, bannerW, 40, 0, 25, Radius.chip, 'map-title-scrim');
+            label(card, map.name, 22, ThemeColors.white, 0, 25);
+
             const bossRow = this.params.config.enemies.find((e) => e.id === map.bossEnemyId);
-            const guards = map.id === 'map-07' ? '孟获、祝融' : bossRow?.name ?? '';
+            const guards = map.id === 'map-07' ? '孟获·祝融' : bossRow?.name ?? '';
             const limit = mapState.unlocked && !mapState.firstCleared ? trainingLimit(map.id) : 0;
-            labelLeft(card, map.name, 450, 30, mapState.unlocked ? Palette.gold : Palette.dim, -320, 40);
-            labelLeft(card, mapState.unlocked
-                ? `推荐战力 ${map.recommendedPower} · 带粮 ${supply.rations} 格` + (map.weaponJade ? (mapState.firstCleared ? ' · 已获' : ' · 首通') + map.weaponJade.name : '')
-                : lockText(state, map, this.params.config.maps), 450, 21, Palette.dim, -320, 2);
-            labelLeft(card, mapState.firstCleared
-                ? `已首通 · ${guards} 最高分 ${mapState.bestScore}`
-                : `守将 ${guards}` + (limit ? ` · 普通与精英战4倍经验至${limit}级` : ''), 480, limit ? 18 : 21,
-                mapState.firstCleared ? Palette.heal : Palette.text, -320, -36);
+            const line1 = mapState.unlocked
+                ? `推荐战力 ${map.recommendedPower} · 守将 ${guards}`
+                : lockText(state, map, this.params.config.maps);
+            label(card, line1.length > 18 ? line1.slice(0, 18) + '…' : line1, 17, mapState.unlocked ? Palette.text : Palette.dim, 0, -16);
+            const line2 = mapState.firstCleared
+                ? `最高评分 ${mapState.bestScore}${map.weaponJade ? ' · 兵玉已获' : ''}`
+                : (limit ? `首通4倍经验至${limit}级` : (map.weaponJade ? `首通赠 ${map.weaponJade.name}` : `带粮 ${supply.rations} 格`));
+            label(card, line2, 17, mapState.firstCleared ? Palette.heal : Palette.gold, 0, -44);
+
             if (mapState.unlocked) {
                 const estate = mapState.firstCleared && map.estate;
                 if (estate) {
-                    button(card, '分城经营', 150, 52, 250, -32,
-                        () => this.params.nav.openManor(map.id), Palette.panelLight, 21);
+                    button(card, mapState.firstCleared ? '再战' : '出征', 152, 46, -78, -92, () => {
+                        const r = session.startExpedition(map.id);
+                        this.params.audio.sfx(r.ok ? 'victory' : 'click');
+                        if (!r.ok) this.failToast(r, '出征');
+                        this.render();
+                    }, mapState.firstCleared ? Palette.panelLight : Palette.accent, 21);
+                    button(card, '分城', 138, 46, 78, -92,
+                        () => this.params.nav.openManor(map.id), Palette.panelLight, 20);
+                } else {
+                    button(card, mapState.firstCleared ? '再战此图' : '立即出征', 296, 46, 0, -92, () => {
+                        const r = session.startExpedition(map.id);
+                        this.params.audio.sfx(r.ok ? 'victory' : 'click');
+                        if (!r.ok) this.failToast(r, '出征');
+                        this.render();
+                    }, mapState.firstCleared ? Palette.panelLight : Palette.accent, 21);
                 }
-                button(card, mapState.firstCleared ? '再战' : '出征', 150, 60, 250, estate ? 32 : 0, () => {
-                    const r = session.startExpedition(map.id);
-                    this.params.audio.sfx(r.ok ? 'victory' : 'click');
-                    if (!r.ok) this.failToast(r, '出征');
-                    this.render();
-                }, mapState.firstCleared ? Palette.panelLight : Palette.accent, 28);
             } else if ((!map.unlock.bossMapId || state.maps[map.unlock.bossMapId]?.firstCleared) && map.unlock.buildingId === 'workshop') {
-                // QX1-a：虎牢已通且只差工坊等级时，锁卡直接给「去工坊」入口，升级后返回赤壁卡即自动解锁。
-                button(card, '去工坊', 150, 52, 250, 0, () =>
+                button(card, '去工坊升级', 296, 46, 0, -92, () =>
                     this.params.nav.openWorkshop(undefined, undefined, undefined, { route: ROUTE.expedition, objectId: map.id }),
-                    Palette.panelLight, 21);
+                    Palette.panelLight, 20);
+            } else {
+                const lockBar = roundRect(card, 296, 44, Radius.chip, ThemeColors.recessBg, 0, -92);
+                label(lockBar, '暂未解锁', 18, Palette.dim);
             }
-            y -= MAP_CARD_STEP;
-        }
+        });
+
+        const y = startY - Math.ceil(sortedMaps.length / 2) * rowStep + 22;
         const deployed = state.formation.filter((uid): uid is string => uid !== null).length;
         const risk = deployed < 4 ? ` · 当前 ${deployed}/6 人，缺 ${4 - deployed} 人建议先补员` : '';
-        // 脚注是一整段说明，单行排不下（会顶出内容框），左对齐并折行。
         const note = `出征把食物换成粮草；撤退保留已入仓奖励，未完成的战斗不结算。${risk}`;
-        wrapText(note, 30).forEach((line, i) => {
-            labelLeft(content, line, 690, 21, deployed < 4 ? Palette.accent : Palette.dim, -345, y - 10 - i * 28);
+        wrapText(note, 32).forEach((line, i) => {
+            labelLeft(content, line, 690, 19, deployed < 4 ? Palette.accent : Palette.dim, -345, y - 16 - i * 26);
         });
     }
 

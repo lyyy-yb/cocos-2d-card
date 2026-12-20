@@ -1,3 +1,4 @@
+import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { Color, Mask, Node } from 'cc';
 import type { Decree, EstateDraft, SupplyWait } from '../domain';
 import type { PageParams } from './page';
@@ -6,9 +7,9 @@ import { ExpeditionLandscape } from './expeditionLandscape';
 import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { uiManager } from '../../ui/framework/UIManager';
 import { SgPage, PAGE_TOP, ROUTE } from './page';
-import { button, chip, label, labelLeft, make, Palette, roundRect } from '../../ui/Ui';
+import { button, cardFrame, chip, iconGlyph, label, labelLeft, make, Palette, Radius, roundRect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { confirmOverlay, resourceName } from './components';
+import { confirmOverlay, quickJumpBar, resourceName } from './components';
 import { cardLines } from './layout';
 import { nearestUnlockGap } from '../domain/unlock';
 import type { ResourceBag } from '../domain/config';
@@ -254,7 +255,14 @@ export class ManorView extends SgPage {
             return;
         }
         const view = session.getManorView();
-        let y = PAGE_TOP + 30;
+        const { nav } = this.params;
+        quickJumpBar(content, [
+            { label: '封地', active: true, onTap: () => undefined },
+            { label: '仓库', onTap: () => nav.openWarehouse() },
+            { label: '工坊', onTap: () => nav.openWorkshop() },
+            { label: '出征', onTap: () => nav.openExpedition() },
+        ], { y: PAGE_TOP + 42 });
+        let y = PAGE_TOP - 54;
         // 升级入口进建筑页（§4.1.2：成本与产量不在主页面铺开）。
         const manorUpgradeH = buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'manor'), {
             y,
@@ -266,74 +274,106 @@ export class ManorView extends SgPage {
                 this.render();
             },
         });
-        y -= Math.round(manorUpgradeH / 2) + 72;
-        inkPanel(content, 690, 96, 0, y);
+        y -= Math.round(manorUpgradeH / 2) + 58;
+        const summary = cardFrame(content, 694, 88, 0, y, {
+            accent: Palette.gold,
+            topRibbon: true,
+            name: 'manor-summary',
+        });
         const idle = Math.max(0, view.maxWorkers - view.totalWorkers);
-        labelLeft(content, `庄园 Lv.${view.level} · 仓库 Lv.${view.warehouseLevel ?? session.state.buildings.warehouse ?? 1} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 450, 23,
-            Palette.gold, -316, y + 22);
+        labelLeft(summary, `庄园 Lv.${view.level} · 仓库 Lv.${view.warehouseLevel ?? session.state.buildings.warehouse ?? 1} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 450, 22,
+            Palette.gold, -318, 20);
         if (idle > 0) {
-            chip(content, `空闲 ${idle} 人可分配`, 228, y + 22, {
+            chip(summary, `空闲 ${idle} 人可分配`, 228, 20, {
                 color: Ink.deep, textColor: Palette.heal, size: 18, width: 176,
             });
         }
-        labelLeft(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 620, 19,
-            Palette.dim, -316, y - 22);
-        y -= 126;
+        labelLeft(summary, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 620, 18,
+            Palette.dim, -318, -20);
+        y -= 68;
 
         if (this.notice) {
-            labelLeft(content, this.notice, 620, 21, Palette.heal, -320, y);
-            y -= 48;
+            labelLeft(content, this.notice, 640, 20, Palette.heal, -320, y);
+            y -= 42;
         }
 
-        for (const line of view.lines) {
-            inkPanel(content, 690, 114, 0, y);
+        // 地堡2 风格 2 列 × 3 行紧凑产线宫格（5 条产线 + 第 6 格升级预览/仓库联动）
+        const cellW = 338;
+        const cellH = 186;
+        const startY = y - cellH / 2 - 12;
+        view.lines.forEach((line, i) => {
+            const cx = i % 2 === 0 ? -174 : 174;
+            const cy = startY - Math.floor(i / 2) * (cellH + 14);
             const ratio = line.capacity > 0 ? Math.min(1, line.stock / line.capacity) : 0;
             const full = ratio >= 0.99;
-            labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHourQuarters / 4}/小时`, 420, 22,
-                line.guarantee ? Palette.heal : Palette.text, -320, y + 32);
-            labelLeft(content, `库存 ${line.stock}/${line.capacity}${line.hoursToCap !== null ? ` · 满仓约 ${line.hoursToCap} 小时` : ' · 已满仓或停产'}`,
-                420, 18, full ? Palette.gold : Palette.dim, -320, y + 2);
-            // 库存进度条：淡青底槽 + 竹翠进度（满仓转暖金提醒领取）。
-            const trackW = 410;
-            roundRect(content, trackW, 10, 5, ThemeColors.recessBg, -320 + trackW / 2, y - 28, `stock-track:${line.key}`);
+            const card = cardFrame(content, cellW, cellH, cx, cy, {
+                accent: full ? Palette.gold : line.guarantee ? Palette.heal : Palette.jade,
+                topRibbon: true,
+                name: `manor-line:${line.key}`,
+            });
+            const iconBox = roundRect(card, 52, 52, Radius.avatar, ThemeColors.recessBg, -124, 48, `ml-icon:${line.key}`);
+            const glyph = iconGlyph(iconBox, line.key, 0, 0, 26, Palette.gold);
+            if (!line.guarantee) {
+                void assetRepo.uiFrame(`res-${line.key}`).then((frame) => {
+                    if (!iconBox.isValid || !frame) return;
+                    attachSprite(iconBox, frame, 46, 46);
+                    if (glyph.isValid) glyph.active = false;
+                });
+            }
+            labelLeft(card, `${line.name} · ${line.workers} 人`, 210, 21, line.guarantee ? Palette.heal : Palette.text, -88, 60);
+            labelLeft(card, `${line.perHourQuarters / 4}/时 · 库 ${line.stock}/${line.capacity}`, 226, 18, full ? Palette.gold : Palette.dim, -88, 30);
+
+            const trackW = 296;
+            roundRect(card, trackW, 10, 5, ThemeColors.recessBg, 0, 0, `stock-track:${line.key}`);
             if (ratio > 0) {
                 const fillW = Math.max(12, Math.round(trackW * ratio));
-                roundRect(content, fillW, 10, 5, full ? Palette.gold : Palette.heal,
-                    -320 + fillW / 2, y - 28, `stock-fill:${line.key}`);
+                roundRect(card, fillW, 10, 5, full ? Palette.gold : Palette.heal,
+                    -trackW / 2 + fillW / 2, 0, `stock-fill:${line.key}`);
             }
+            const eta = line.hoursToCap !== null ? `满仓约 ${line.hoursToCap} 小时` : '已满仓或停产';
+            labelLeft(card, eta, 200, 17, full ? Palette.gold : Palette.dim, -148, -22);
+
             if (!line.guarantee) {
-                button(content, '−', 88, 48, 174, y, () => {
+                button(card, '− 减工', 136, 44, -76, -60, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = Math.max(0, (next[line.key] ?? 0) - 1);
                     const r = session.assignManorWorkers(next);
                     this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
-                }, Palette.panelLight, 24);
-                button(content, '+', 88, 48, 276, y, () => {
+                }, Palette.panelLight, 19);
+                button(card, '+ 增工', 136, 44, 76, -60, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = (next[line.key] ?? 0) + 1;
                     const r = session.assignManorWorkers(next);
                     this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
-                }, Palette.panelLight, 24);
+                }, Palette.panelLight, 19);
             } else {
-                chip(content, '固定保障', 225, y, {
-                    color: ThemeColors.recessBg, textColor: Palette.heal, size: 19, width: 120,
-                });
+                const fixedTag = roundRect(card, 296, 44, Radius.chip, ThemeColors.recessBg, 0, -60);
+                label(fixedTag, '固定保障线 · 自动补充草药', 18, Palette.heal);
             }
-            y -= 126;
-        }
-
-        // 升级预览完整展示，不再 slice(0, 2) 截断尾部资源。
-        const previewLines = cardLines(view.upgradePreview, 656, 19);
-        previewLines.forEach((line, i) => {
-            labelLeft(content, line, 656, 19, Palette.dim, -328, y - i * 26);
         });
-        y -= Math.max(2, previewLines.length) * 26 + 34;
-        button(content, '领取城池产出', 360, 54, 0, y, () => {
+
+        // 第 6 格：下一级产出对比 + 前往仓库入口
+        const previewLines = cardLines(view.upgradePreview, 282, 17).slice(0, 3);
+        const slotIdx = view.lines.length;
+        const px = slotIdx % 2 === 0 ? -174 : 174;
+        const py = startY - Math.floor(slotIdx / 2) * (cellH + 14);
+        const previewCard = cardFrame(content, cellW, cellH, px, py, {
+            fill: ThemeColors.insetBg,
+            name: 'manor-upgrade-preview',
+        });
+        labelLeft(previewCard, '下级庄园增益', 280, 21, Palette.gold, -148, 60);
+        previewLines.forEach((line, idx) => {
+            labelLeft(previewCard, line, 296, 17, Palette.dim, -148, 26 - idx * 24);
+        });
+        button(previewCard, '查看仓库容量', 296, 44, 0, -60, () => nav.openWarehouse(), Palette.panelLight, 19);
+
+        const bottomY = startY - Math.ceil((view.lines.length + 1) / 2) * (cellH + 14) + 34;
+        button(content, '领取全部城池产出', 686, 56, 0, bottomY, () => {
             const r = session.collectProduction();
             this.notice = r.ok ? `结算 ${r.value.elapsedSeconds} 秒，获得 ${gainText(r.value.gained)}` : `领取失败：${r.message}`;
             this.render();
-        }, Palette.accent, 22);
+        }, Palette.accent, 23);
     }
 }
