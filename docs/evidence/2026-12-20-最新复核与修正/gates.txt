@@ -1,0 +1,44 @@
+[gate]
+> npm run check:parse && npm run check:deps && npm run check:types && npm run check:ui-types && npm run check:ui-copy && npm run check:ui-layout && npm run test
+[check-ts-parse] 114 个文件，0 条解析诊断
+依赖方向门禁通过：114 个文件，0 违规
+类型门禁通过（standalone/contract|domain|save|data：tsc --noEmit 0 错）
+类型门禁通过（客户端 UI 层：assets/scripts/ui|standalone/ui|core|reddot）
+文案门禁通过（UI 层无内部键直出）
+布局门禁通过（触控目标/字号/固定位置静态检查；0 处显式豁免）
+> vitest run
+ Test Files  111 passed | 4 skipped (115)
+      Tests  901 passed | 4 skipped (905)
+   Duration  23.88s (tests 47%, import 41%, transform 12%)
+
+[extra]
+> vitest run tests/sg-p11-recovery.test.ts tests/sg-qx3-array-matrix.test.ts tests/sg-v1-scenes.test.ts --maxWorkers=1
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Duration  8.77s (tests 80%, import 18%, transform 2%)
+
+[short]
+> vitest run tests/sg-q6-longrun.test.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  42.76s (tests 98%, import 1%, transform 1%)
+
+[observe]
+> vitest run tests/sg-q6-longrun.test.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  4.72s (tests 85%, import 9%, transform 5%)
+
+[finalbuild]
+Warn: [Assets] 'BaseNode' is deprecated since v3.7.0, please use 'Node' instead.
+2026-12-20 15:43:59 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script
+libpng warning: iCCP: cHRM chunk does not match sRGB
+[build] 构建完成 exit=36，用时 56s，产物在 app/build/wechatgame
+[产物][OK] wechatgame：15 张配置表齐全且导入文件在、启动场景在 main、分包登记一致、AppID 合法
+
+[newsize]
+[体积][产物口径] 分包布局：主包 2.05MB（平台上限 4.00MB）；启动包 2.98MB / 预算 3.00MB；整包 18.90MB / 预算 20.00MB
+[体积][OK] 全部在预算内
+
+[newrelease]
+[禁止项][OK] 1135 个文件（文本匹配 612 个）零命中，新入口特征在包内
