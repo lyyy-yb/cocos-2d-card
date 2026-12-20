@@ -1,0 +1,2608 @@
+{
+  "tower": {
+    "quota": 0,
+    "adaptive": false,
+    "branches": [
+      {
+        "map": "map-01",
+        "floor": 0,
+        "levels": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "promoted": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 0,
+        "silver": 982,
+        "food": 76,
+        "wood": 20,
+        "iron": 120,
+        "blueprint": 1,
+        "herb": 2,
+        "essence": 10,
+        "buildings": {
+          "manor": 1,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "levels": [
+          10,
+          11,
+          11,
+          11,
+          10,
+          11
+        ],
+        "promoted": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 8,
+        "silver": 695,
+        "food": 186,
+        "wood": 84,
+        "iron": 375,
+        "blueprint": 1,
+        "herb": 17,
+        "essence": 20,
+        "buildings": {
+          "manor": 2,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-03",
+        "floor": 0,
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 12,
+        "silver": 1650,
+        "food": 223,
+        "wood": 75,
+        "iron": 299,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 30,
+        "buildings": {
+          "manor": 2,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-04",
+        "floor": 0,
+        "levels": [
+          13,
+          14,
+          14,
+          13,
+          14,
+          14
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 20,
+        "silver": 1171,
+        "food": 214,
+        "wood": 114,
+        "iron": 166,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 40,
+        "buildings": {
+          "manor": 2,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-05",
+        "floor": 0,
+        "levels": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 22,
+        "silver": 1991,
+        "food": 203,
+        "wood": 38,
+        "iron": 126,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 50,
+        "buildings": {
+          "manor": 2,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-06",
+        "floor": 0,
+        "levels": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 25,
+        "silver": 2197,
+        "food": 196,
+        "wood": 67,
+        "iron": 70,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 60,
+        "buildings": {
+          "manor": 2,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "levels": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 28,
+        "silver": 3068,
+        "food": 239,
+        "wood": 58,
+        "iron": 72,
+        "blueprint": 1,
+        "herb": 33,
+        "essence": 70,
+        "buildings": {
+          "manor": 3,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-08",
+        "floor": 0,
+        "levels": [
+          31,
+          31,
+          31,
+          31,
+          31,
+          31
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 28,
+        "silver": 3438,
+        "food": 256,
+        "wood": 145,
+        "iron": 72,
+        "blueprint": 1,
+        "herb": 39,
+        "essence": 80,
+        "buildings": {
+          "manor": 3,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      }
+    ],
+    "entries": [
+      {
+        "map": "map-01",
+        "floor": 0,
+        "levels": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "promoted": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 0,
+        "silver": 660,
+        "food": 80,
+        "wood": 30,
+        "iron": 70,
+        "blueprint": 1,
+        "herb": 3,
+        "essence": 0,
+        "buildings": {
+          "manor": 1,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "levels": [
+          5,
+          5,
+          1,
+          5,
+          5,
+          1
+        ],
+        "promoted": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 0,
+        "silver": 742,
+        "food": 77,
+        "wood": 20,
+        "iron": 120,
+        "blueprint": 1,
+        "herb": 1,
+        "essence": 10,
+        "buildings": {
+          "manor": 1,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-03",
+        "floor": 0,
+        "levels": [
+          10,
+          11,
+          11,
+          11,
+          10,
+          11
+        ],
+        "promoted": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 8,
+        "silver": 695,
+        "food": 187,
+        "wood": 84,
+        "iron": 375,
+        "blueprint": 1,
+        "herb": 16,
+        "essence": 20,
+        "buildings": {
+          "manor": 2,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-04",
+        "floor": 0,
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 20,
+        "silver": 721,
+        "food": 224,
+        "wood": 75,
+        "iron": 151,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 30,
+        "buildings": {
+          "manor": 2,
+          "tavern": 1,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-05",
+        "floor": 0,
+        "levels": [
+          13,
+          14,
+          14,
+          13,
+          14,
+          14
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 21,
+        "silver": 701,
+        "food": 215,
+        "wood": 14,
+        "iron": 140,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 40,
+        "buildings": {
+          "manor": 2,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-06",
+        "floor": 0,
+        "levels": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 25,
+        "silver": 1631,
+        "food": 203,
+        "wood": 38,
+        "iron": 74,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 50,
+        "buildings": {
+          "manor": 2,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "levels": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 25,
+        "silver": 2197,
+        "food": 197,
+        "wood": 67,
+        "iron": 70,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 60,
+        "buildings": {
+          "manor": 2,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      },
+      {
+        "map": "map-08",
+        "floor": 0,
+        "levels": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ],
+        "promoted": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "gear": 28,
+        "silver": 3068,
+        "food": 240,
+        "wood": 59,
+        "iron": 72,
+        "blueprint": 1,
+        "herb": 30,
+        "essence": 70,
+        "buildings": {
+          "manor": 3,
+          "tavern": 2,
+          "workshop": 2,
+          "warehouse": 2
+        }
+      }
+    ],
+    "fights": [],
+    "bosses": [
+      {
+        "map": "map-01",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "hp": 718,
+        "ticks": 953
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          1,
+          5,
+          5,
+          5,
+          1,
+          5
+        ],
+        "hp": 81,
+        "ticks": 1001
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          4,
+          6,
+          6,
+          6,
+          4,
+          6
+        ],
+        "hp": 83,
+        "ticks": 1026
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          5,
+          7,
+          7,
+          7,
+          5,
+          7
+        ],
+        "hp": 84,
+        "ticks": 1176
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          6,
+          8,
+          8,
+          8,
+          6,
+          8
+        ],
+        "hp": 146,
+        "ticks": 1351
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          7,
+          8,
+          8,
+          8,
+          7,
+          8
+        ],
+        "hp": 147,
+        "ticks": 1351
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          8,
+          9,
+          9,
+          9,
+          8,
+          9
+        ],
+        "hp": 142,
+        "ticks": 1407
+      },
+      {
+        "map": "map-02",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          10,
+          11,
+          11,
+          11,
+          10,
+          11
+        ],
+        "hp": 541,
+        "ticks": 1660
+      },
+      {
+        "map": "map-03",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "hp": 166,
+        "ticks": 1735
+      },
+      {
+        "map": "map-03",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "hp": 120,
+        "ticks": 2823
+      },
+      {
+        "map": "map-03",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "hp": 574,
+        "ticks": 2197
+      },
+      {
+        "map": "map-04",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          13,
+          14,
+          14,
+          13,
+          14,
+          14
+        ],
+        "hp": 852,
+        "ticks": 865
+      },
+      {
+        "map": "map-05",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "hp": 802,
+        "ticks": 993
+      },
+      {
+        "map": "map-06",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          18,
+          18,
+          18,
+          18,
+          18,
+          18
+        ],
+        "hp": 646,
+        "ticks": 1135
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "hp": 95,
+        "ticks": 1401
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          22,
+          22,
+          22,
+          22,
+          22,
+          22
+        ],
+        "hp": 116,
+        "ticks": 1457
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          23,
+          23,
+          23,
+          23,
+          23,
+          23
+        ],
+        "hp": 83,
+        "ticks": 1709
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          23,
+          24,
+          24,
+          23,
+          24,
+          24
+        ],
+        "hp": 145,
+        "ticks": 1653
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24
+        ],
+        "hp": 145,
+        "ticks": 1681
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          26,
+          26,
+          26,
+          26,
+          26,
+          26
+        ],
+        "hp": 123,
+        "ticks": 1625
+      },
+      {
+        "map": "map-07",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          27,
+          27,
+          27,
+          27,
+          27,
+          27
+        ],
+        "hp": 461,
+        "ticks": 1249
+      },
+      {
+        "map": "map-08",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "hp": 103,
+        "ticks": 1623
+      },
+      {
+        "map": "map-08",
+        "floor": 0,
+        "win": false,
+        "levels": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "hp": 113,
+        "ticks": 1313
+      },
+      {
+        "map": "map-08",
+        "floor": 0,
+        "win": true,
+        "levels": [
+          31,
+          31,
+          31,
+          31,
+          31,
+          31
+        ],
+        "hp": 265,
+        "ticks": 1680
+      }
+    ],
+    "battles": 0,
+    "seconds": 0,
+    "gains": {},
+    "returns": {},
+    "end": {
+      "floor": 0,
+      "levels": [
+        31,
+        31,
+        31,
+        31,
+        31,
+        31
+      ],
+      "promoted": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ranks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gear": 28,
+      "silver": 3438,
+      "food": 256,
+      "wood": 145,
+      "iron": 72,
+      "blueprint": 1,
+      "herb": 39,
+      "essence": 80,
+      "buildings": {
+        "manor": 3,
+        "tavern": 2,
+        "workshop": 2,
+        "warehouse": 2
+      }
+    }
+  },
+  "development": {},
+  "initial": {
+    "silver": 1200,
+    "food": 80,
+    "wood": 240,
+    "iron": 100,
+    "blueprint": 1,
+    "herb": 3,
+    "essence": 0
+  },
+  "report": {
+    "steps": 233,
+    "battles": 72,
+    "losses": 16,
+    "waits": 16,
+    "waitedHours": 16,
+    "forged": 28,
+    "promoted": 6,
+    "recruited": 6,
+    "firstClearSteps": {
+      "map-01": 9,
+      "map-02": 75,
+      "map-03": 98,
+      "map-04": 108,
+      "map-05": 119,
+      "map-06": 128,
+      "map-07": 214,
+      "map-08": 233
+    },
+    "lossMap": {
+      "map-02": 6,
+      "map-03": 2,
+      "map-07": 6,
+      "map-08": 2
+    },
+    "finalMaps": {
+      "map-01": "首通",
+      "map-02": "首通",
+      "map-03": "首通",
+      "map-04": "首通",
+      "map-05": "首通",
+      "map-06": "首通",
+      "map-07": "首通",
+      "map-08": "首通"
+    },
+    "finalRoster": [
+      "H008:Lv31+1",
+      "h10001:Lv31+1",
+      "H014:Lv31+1",
+      "H140:Lv31+1",
+      "H004:Lv31+1",
+      "H035:Lv31+1"
+    ],
+    "finalResources": {
+      "silver": 3438,
+      "food": 256,
+      "wood": 145,
+      "iron": 72,
+      "blueprint": 1,
+      "herb": 39
+    }
+  },
+  "byMap": {
+    "map-01": 3,
+    "map-02": 20,
+    "map-03": 6,
+    "map-04": 5,
+    "map-05": 2,
+    "map-06": 3,
+    "map-07": 25,
+    "map-08": 8
+  },
+  "snapshots": {
+    "map-01": {
+      "step": 9,
+      "battles": 3,
+      "losses": 0,
+      "waitedHours": 0,
+      "operationSeconds": 180,
+      "resources": {
+        "silver": 982,
+        "food": 76,
+        "wood": 20,
+        "iron": 120,
+        "blueprint": 1,
+        "herb": 2,
+        "essence": 10
+      },
+      "gained": {
+        "iron": 50,
+        "silver": 392,
+        "food": 56,
+        "essence": 10,
+        "wood": 14
+      },
+      "spent": {
+        "silver": 610,
+        "food": 60,
+        "wood": 234,
+        "iron": 30,
+        "blueprint": 0,
+        "herb": 1,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 30,
+      "affordable": 216,
+      "forged": 0,
+      "mainWorn": 0,
+      "allWorn": 0,
+      "equippedInBattle": 0
+    },
+    "map-02": {
+      "step": 75,
+      "battles": 23,
+      "losses": 6,
+      "waitedHours": 6,
+      "operationSeconds": 1500,
+      "resources": {
+        "silver": 695,
+        "food": 186,
+        "wood": 84,
+        "iron": 375,
+        "blueprint": 1,
+        "herb": 17,
+        "essence": 20
+      },
+      "gained": {
+        "iron": 411,
+        "silver": 1785,
+        "food": 613,
+        "essence": 20,
+        "wood": 200,
+        "herb": 17
+      },
+      "spent": {
+        "silver": 2290,
+        "food": 507,
+        "wood": 356,
+        "iron": 136,
+        "blueprint": 0,
+        "herb": 3,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 55,
+      "affordable": 1666,
+      "forged": 8,
+      "mainWorn": 8,
+      "allWorn": 8,
+      "equippedInBattle": 8
+    },
+    "map-03": {
+      "step": 98,
+      "battles": 29,
+      "losses": 8,
+      "waitedHours": 8,
+      "operationSeconds": 1960,
+      "resources": {
+        "silver": 1650,
+        "food": 223,
+        "wood": 75,
+        "iron": 299,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 30
+      },
+      "gained": {
+        "iron": 524,
+        "silver": 3715,
+        "food": 854,
+        "essence": 30,
+        "wood": 256,
+        "herb": 25
+      },
+      "spent": {
+        "silver": 3265,
+        "food": 711,
+        "wood": 421,
+        "iron": 325,
+        "blueprint": 0,
+        "herb": 4,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 80,
+      "affordable": 2417,
+      "forged": 12,
+      "mainWorn": 12,
+      "allWorn": 12,
+      "equippedInBattle": 12
+    },
+    "map-04": {
+      "step": 108,
+      "battles": 34,
+      "losses": 8,
+      "waitedHours": 8,
+      "operationSeconds": 2160,
+      "resources": {
+        "silver": 1171,
+        "food": 214,
+        "wood": 114,
+        "iron": 166,
+        "blueprint": 1,
+        "herb": 24,
+        "essence": 40
+      },
+      "gained": {
+        "iron": 539,
+        "silver": 4246,
+        "food": 905,
+        "essence": 40,
+        "wood": 295,
+        "herb": 25
+      },
+      "spent": {
+        "silver": 4275,
+        "food": 771,
+        "wood": 421,
+        "iron": 473,
+        "blueprint": 0,
+        "herb": 4,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 84,
+      "affordable": 2602,
+      "forged": 20,
+      "mainWorn": 20,
+      "allWorn": 20,
+      "equippedInBattle": 20
+    },
+    "map-05": {
+      "step": 119,
+      "battles": 36,
+      "losses": 8,
+      "waitedHours": 8,
+      "operationSeconds": 2380,
+      "resources": {
+        "silver": 1991,
+        "food": 203,
+        "wood": 38,
+        "iron": 126,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 50
+      },
+      "gained": {
+        "iron": 544,
+        "silver": 5751,
+        "food": 960,
+        "essence": 50,
+        "wood": 319,
+        "herb": 26
+      },
+      "spent": {
+        "silver": 4960,
+        "food": 837,
+        "wood": 521,
+        "iron": 518,
+        "blueprint": 0,
+        "herb": 4,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 88,
+      "affordable": 2757,
+      "forged": 22,
+      "mainWorn": 22,
+      "allWorn": 22,
+      "equippedInBattle": 22
+    },
+    "map-06": {
+      "step": 128,
+      "battles": 39,
+      "losses": 8,
+      "waitedHours": 8,
+      "operationSeconds": 2560,
+      "resources": {
+        "silver": 2197,
+        "food": 196,
+        "wood": 67,
+        "iron": 70,
+        "blueprint": 1,
+        "herb": 25,
+        "essence": 60
+      },
+      "gained": {
+        "iron": 545,
+        "silver": 6352,
+        "food": 1013,
+        "essence": 60,
+        "wood": 348,
+        "herb": 26
+      },
+      "spent": {
+        "silver": 5355,
+        "food": 897,
+        "wood": 521,
+        "iron": 575,
+        "blueprint": 0,
+        "herb": 4,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 92,
+      "affordable": 2883,
+      "forged": 25,
+      "mainWorn": 25,
+      "allWorn": 25,
+      "equippedInBattle": 25
+    },
+    "map-07": {
+      "step": 214,
+      "battles": 64,
+      "losses": 14,
+      "waitedHours": 14,
+      "operationSeconds": 4280,
+      "resources": {
+        "silver": 3068,
+        "food": 239,
+        "wood": 58,
+        "iron": 72,
+        "blueprint": 1,
+        "herb": 33,
+        "essence": 70
+      },
+      "gained": {
+        "iron": 619,
+        "silver": 8633,
+        "food": 1524,
+        "essence": 70,
+        "wood": 499,
+        "herb": 54
+      },
+      "spent": {
+        "silver": 6765,
+        "food": 1365,
+        "wood": 681,
+        "iron": 647,
+        "blueprint": 0,
+        "herb": 24,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 92,
+      "affordable": 4064,
+      "forged": 28,
+      "mainWorn": 28,
+      "allWorn": 28,
+      "equippedInBattle": 28
+    },
+    "map-08": {
+      "step": 233,
+      "battles": 72,
+      "losses": 16,
+      "waitedHours": 16,
+      "operationSeconds": 4660,
+      "resources": {
+        "silver": 3438,
+        "food": 256,
+        "wood": 145,
+        "iron": 72,
+        "blueprint": 1,
+        "herb": 39,
+        "essence": 80
+      },
+      "gained": {
+        "iron": 649,
+        "silver": 9753,
+        "food": 1721,
+        "essence": 80,
+        "wood": 586,
+        "herb": 67
+      },
+      "spent": {
+        "silver": 7515,
+        "food": 1545,
+        "wood": 681,
+        "iron": 677,
+        "blueprint": 0,
+        "herb": 31,
+        "essence": 0
+      },
+      "carried": {},
+      "known": 92,
+      "affordable": 4292,
+      "forged": 28,
+      "mainWorn": 28,
+      "allWorn": 28,
+      "equippedInBattle": 28
+    }
+  },
+  "repeatedRoutes": [],
+  "protectUnlock": true,
+  "springs": true,
+  "camps": true,
+  "refit": false,
+  "replacements": 0,
+  "saveIron": false,
+  "workers": false,
+  "healer": false,
+  "jobs": [],
+  "defeats": {
+    "e0290+e0203": 6,
+    "e0390+e0303+e0303+e0302": 1,
+    "e0390+e0303+e0302": 1,
+    "e0790+e0791": 6,
+    "e0890": 2
+  },
+  "probes": {
+    "firstLoss": {
+      "step": 138,
+      "prepared": [
+        "nanzhong-spring-west",
+        "nanzhong-spring-east"
+      ],
+      "team": [
+        {
+          "uid": "hero:H004",
+          "level": 19,
+          "stats": {
+            "hp": 2512,
+            "atk": 156,
+            "def": 178,
+            "spd": 143
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "level": 19,
+          "stats": {
+            "hp": 2153,
+            "atk": 251,
+            "def": 99,
+            "spd": 140
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "level": 19,
+          "stats": {
+            "hp": 3476,
+            "atk": 427,
+            "def": 140,
+            "spd": 208
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "level": 19,
+          "stats": {
+            "hp": 1637,
+            "atk": 168,
+            "def": 82,
+            "spd": 73
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "level": 19,
+          "stats": {
+            "hp": 1656,
+            "atk": 137,
+            "def": 51,
+            "spd": 73
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "level": 19,
+          "stats": {
+            "hp": 1421,
+            "atk": 248,
+            "def": 45,
+            "spd": 99
+          }
+        }
+      ],
+      "normal": {
+        "outcome": "lose",
+        "ticks": 1401,
+        "first": "霍峻",
+        "firstHit": "祝融·烈刃 160",
+        "breaker": "关羽",
+        "pursuit": "廖化",
+        "rejected": 0,
+        "biggest": 283,
+        "victim": "王平",
+        "threat": "祝融·烈刃",
+        "absorbed": 502,
+        "interrupts": 2,
+        "shields": 1,
+        "follow": 2,
+        "missed": 2,
+        "healing": 2838,
+        "downs": 6,
+        "damage": 50604
+      },
+      "front": {
+        "outcome": "lose",
+        "ticks": 1401,
+        "first": "霍峻",
+        "firstHit": "祝融·烈刃 160",
+        "breaker": "关羽",
+        "pursuit": "廖化",
+        "rejected": 0,
+        "biggest": 283,
+        "victim": "王平",
+        "threat": "祝融·烈刃",
+        "absorbed": 502,
+        "interrupts": 2,
+        "shields": 1,
+        "follow": 2,
+        "missed": 2,
+        "healing": 2838,
+        "downs": 6,
+        "damage": 48398
+      },
+      "springs": [
+        {
+          "outcome": "lose",
+          "ticks": 999,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 190",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 276,
+          "victim": "王平",
+          "threat": "孟获·本色",
+          "absorbed": 502,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 1,
+          "missed": 3,
+          "healing": 2028,
+          "downs": 6,
+          "damage": 39669
+        },
+        {
+          "outcome": "lose",
+          "ticks": 1092,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 174",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 255,
+          "victim": "王平",
+          "threat": "孟获·本色",
+          "absorbed": 502,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 2,
+          "missed": 3,
+          "healing": 2302,
+          "downs": 6,
+          "damage": 43248
+        },
+        {
+          "outcome": "lose",
+          "ticks": 1401,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 160",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 283,
+          "victim": "王平",
+          "threat": "祝融·烈刃",
+          "absorbed": 502,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 2,
+          "missed": 2,
+          "healing": 2838,
+          "downs": 6,
+          "damage": 50604
+        }
+      ]
+    },
+    "firstWin": {
+      "step": 214,
+      "prepared": [
+        "nanzhong-spring-west",
+        "nanzhong-spring-east"
+      ],
+      "team": [
+        {
+          "uid": "hero:H004",
+          "level": 27,
+          "stats": {
+            "hp": 2936,
+            "atk": 183,
+            "def": 196,
+            "spd": 143
+          }
+        },
+        {
+          "uid": "hero:H008",
+          "level": 27,
+          "stats": {
+            "hp": 2512,
+            "atk": 296,
+            "def": 108,
+            "spd": 140
+          }
+        },
+        {
+          "uid": "hero:h10001",
+          "level": 27,
+          "stats": {
+            "hp": 4274,
+            "atk": 525,
+            "def": 168,
+            "spd": 217
+          }
+        },
+        {
+          "uid": "hero:H035",
+          "level": 27,
+          "stats": {
+            "hp": 2051,
+            "atk": 195,
+            "def": 92,
+            "spd": 88
+          }
+        },
+        {
+          "uid": "hero:H140",
+          "level": 27,
+          "stats": {
+            "hp": 2047,
+            "atk": 164,
+            "def": 68,
+            "spd": 88
+          }
+        },
+        {
+          "uid": "hero:H014",
+          "level": 27,
+          "stats": {
+            "hp": 1768,
+            "atk": 302,
+            "def": 54,
+            "spd": 125
+          }
+        }
+      ],
+      "normal": {
+        "outcome": "win",
+        "ticks": 1249,
+        "first": "霍峻",
+        "firstHit": "祝融·烈刃 156",
+        "breaker": "关羽",
+        "pursuit": "廖化",
+        "rejected": 0,
+        "biggest": 217,
+        "victim": "廖化",
+        "threat": "祝融·烈刃",
+        "absorbed": 587,
+        "interrupts": 2,
+        "shields": 1,
+        "follow": 2,
+        "missed": 1,
+        "healing": 3815,
+        "downs": 3,
+        "damage": 84963
+      },
+      "front": {
+        "outcome": "lose",
+        "ticks": 2381,
+        "first": "霍峻",
+        "firstHit": "祝融·烈刃 156",
+        "breaker": "关羽",
+        "pursuit": "廖化",
+        "rejected": 0,
+        "biggest": 280,
+        "victim": "王平",
+        "threat": "祝融·烈刃",
+        "absorbed": 1174,
+        "interrupts": 2,
+        "shields": 2,
+        "follow": 2,
+        "missed": 1,
+        "healing": 5283,
+        "downs": 8,
+        "damage": 77396
+      },
+      "springs": [
+        {
+          "outcome": "lose",
+          "ticks": 1405,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 185",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 332,
+          "victim": "王平",
+          "threat": "祝融·烈刃",
+          "absorbed": 587,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 2,
+          "missed": 1,
+          "healing": 3306,
+          "downs": 6,
+          "damage": 74018
+        },
+        {
+          "outcome": "win",
+          "ticks": 1262,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 171",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 237,
+          "victim": "廖化",
+          "threat": "祝融·烈刃",
+          "absorbed": 587,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 2,
+          "missed": 1,
+          "healing": 4199,
+          "downs": 3,
+          "damage": 85158
+        },
+        {
+          "outcome": "win",
+          "ticks": 1249,
+          "first": "霍峻",
+          "firstHit": "祝融·烈刃 156",
+          "breaker": "关羽",
+          "pursuit": "廖化",
+          "rejected": 0,
+          "biggest": 217,
+          "victim": "廖化",
+          "threat": "祝融·烈刃",
+          "absorbed": 587,
+          "interrupts": 2,
+          "shields": 1,
+          "follow": 2,
+          "missed": 1,
+          "healing": 3815,
+          "downs": 3,
+          "damage": 84963
+        }
+      ]
+    }
+  },
+  "trials": {},
+  "downsByMap": {
+    "map-01": 2,
+    "map-02": 40,
+    "map-03": 17,
+    "map-04": 0,
+    "map-05": 0,
+    "map-06": 1,
+    "map-07": 59,
+    "map-08": 21
+  },
+  "healByMap": {
+    "map-01": 564,
+    "map-02": 10150,
+    "map-03": 10644,
+    "map-04": 2750,
+    "map-05": 1316,
+    "map-06": 2578,
+    "map-07": 43999,
+    "map-08": 19477
+  },
+  "waitsByMap": {
+    "map-02": 360,
+    "map-03": 120,
+    "map-07": 360,
+    "map-08": 120
+  },
+  "firstSwap": null,
+  "stops": [
+    {
+      "step": 20,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 1,
+      "food": 60,
+      "silver": 465,
+      "levels": [
+        1,
+        5,
+        5,
+        5,
+        1,
+        5
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 29,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 2,
+      "food": 78,
+      "silver": 738,
+      "levels": [
+        4,
+        6,
+        6,
+        6,
+        4,
+        6
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 37,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 4,
+      "food": 88,
+      "silver": 705,
+      "levels": [
+        5,
+        7,
+        7,
+        7,
+        5,
+        7
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 46,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 6,
+      "food": 98,
+      "silver": 727,
+      "levels": [
+        6,
+        8,
+        8,
+        8,
+        6,
+        8
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 55,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 8,
+      "food": 117,
+      "silver": 701,
+      "levels": [
+        7,
+        8,
+        8,
+        8,
+        7,
+        8
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 66,
+      "kind": "loss",
+      "map": "map-02",
+      "minutes": 60,
+      "herb": 12,
+      "food": 147,
+      "silver": 731,
+      "levels": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        9
+      ],
+      "injured": 6,
+      "benchHealthy": 1
+    },
+    {
+      "step": 83,
+      "kind": "loss",
+      "map": "map-03",
+      "minutes": 60,
+      "herb": 16,
+      "food": 170,
+      "silver": 704,
+      "levels": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 91,
+      "kind": "loss",
+      "map": "map-03",
+      "minutes": 60,
+      "herb": 20,
+      "food": 195,
+      "silver": 707,
+      "levels": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 138,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 22,
+      "food": 174,
+      "silver": 2301,
+      "levels": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 149,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 19,
+      "food": 207,
+      "silver": 2416,
+      "levels": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 161,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 21,
+      "food": 240,
+      "silver": 2671,
+      "levels": [
+        23,
+        23,
+        23,
+        23,
+        23,
+        23
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 172,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 24,
+      "food": 238,
+      "silver": 2656,
+      "levels": [
+        23,
+        24,
+        24,
+        23,
+        24,
+        24
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 187,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 28,
+      "food": 241,
+      "silver": 2773,
+      "levels": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 202,
+      "kind": "loss",
+      "map": "map-07",
+      "minutes": 60,
+      "herb": 27,
+      "food": 233,
+      "silver": 2383,
+      "levels": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 219,
+      "kind": "loss",
+      "map": "map-08",
+      "minutes": 60,
+      "herb": 29,
+      "food": 227,
+      "silver": 3071,
+      "levels": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "injured": 6,
+      "benchHealthy": 2
+    },
+    {
+      "step": 225,
+      "kind": "loss",
+      "map": "map-08",
+      "minutes": 60,
+      "herb": 32,
+      "food": 247,
+      "silver": 2550,
+      "levels": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "injured": 6,
+      "benchHealthy": 5
+    }
+  ],
+  "mapEntries": [
+    {
+      "step": 1,
+      "map": "map-01",
+      "recommended": 2,
+      "levels": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "herb": 3,
+      "food": 80,
+      "silver": 660
+    },
+    {
+      "step": 10,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        1,
+        5,
+        5,
+        5,
+        1,
+        5
+      ],
+      "herb": 1,
+      "food": 77,
+      "silver": 742
+    },
+    {
+      "step": 21,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        1,
+        5,
+        5,
+        5,
+        1,
+        5
+      ],
+      "herb": 3,
+      "food": 96,
+      "silver": 515
+    },
+    {
+      "step": 30,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        4,
+        6,
+        6,
+        6,
+        4,
+        6
+      ],
+      "herb": 4,
+      "food": 115,
+      "silver": 703
+    },
+    {
+      "step": 38,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        5,
+        7,
+        7,
+        7,
+        5,
+        7
+      ],
+      "herb": 6,
+      "food": 124,
+      "silver": 705
+    },
+    {
+      "step": 47,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        6,
+        8,
+        8,
+        8,
+        6,
+        8
+      ],
+      "herb": 8,
+      "food": 134,
+      "silver": 538
+    },
+    {
+      "step": 56,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        7,
+        8,
+        8,
+        8,
+        7,
+        8
+      ],
+      "herb": 12,
+      "food": 172,
+      "silver": 732
+    },
+    {
+      "step": 67,
+      "map": "map-02",
+      "recommended": 8,
+      "levels": [
+        8,
+        9,
+        9,
+        9,
+        8,
+        9
+      ],
+      "herb": 16,
+      "food": 201,
+      "silver": 711
+    },
+    {
+      "step": 76,
+      "map": "map-03",
+      "recommended": 13,
+      "levels": [
+        10,
+        11,
+        11,
+        11,
+        10,
+        11
+      ],
+      "herb": 16,
+      "food": 187,
+      "silver": 695
+    },
+    {
+      "step": 84,
+      "map": "map-03",
+      "recommended": 13,
+      "levels": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "herb": 20,
+      "food": 224,
+      "silver": 724
+    },
+    {
+      "step": 92,
+      "map": "map-03",
+      "recommended": 13,
+      "levels": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ],
+      "herb": 24,
+      "food": 249,
+      "silver": 728
+    },
+    {
+      "step": 99,
+      "map": "map-04",
+      "recommended": 16,
+      "levels": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "herb": 24,
+      "food": 224,
+      "silver": 721
+    },
+    {
+      "step": 109,
+      "map": "map-05",
+      "recommended": 24,
+      "levels": [
+        13,
+        14,
+        14,
+        13,
+        14,
+        14
+      ],
+      "herb": 24,
+      "food": 215,
+      "silver": 701
+    },
+    {
+      "step": 120,
+      "map": "map-06",
+      "recommended": 34,
+      "levels": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "herb": 25,
+      "food": 203,
+      "silver": 1631
+    },
+    {
+      "step": 129,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "herb": 24,
+      "food": 197,
+      "silver": 2197
+    },
+    {
+      "step": 139,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ],
+      "herb": 26,
+      "food": 229,
+      "silver": 2311
+    },
+    {
+      "step": 150,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        22,
+        22,
+        22,
+        22,
+        22,
+        22
+      ],
+      "herb": 23,
+      "food": 260,
+      "silver": 2426
+    },
+    {
+      "step": 162,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        23,
+        23,
+        23,
+        23,
+        23,
+        23
+      ],
+      "herb": 25,
+      "food": 260,
+      "silver": 2632
+    },
+    {
+      "step": 173,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        23,
+        24,
+        24,
+        23,
+        24,
+        24
+      ],
+      "herb": 28,
+      "food": 260,
+      "silver": 2667
+    },
+    {
+      "step": 188,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "herb": 32,
+      "food": 260,
+      "silver": 2253
+    },
+    {
+      "step": 203,
+      "map": "map-07",
+      "recommended": 58,
+      "levels": [
+        26,
+        26,
+        26,
+        26,
+        26,
+        26
+      ],
+      "herb": 33,
+      "food": 260,
+      "silver": 2383
+    },
+    {
+      "step": 215,
+      "map": "map-08",
+      "recommended": 72,
+      "levels": [
+        27,
+        27,
+        27,
+        27,
+        27,
+        27
+      ],
+      "herb": 30,
+      "food": 240,
+      "silver": 3068
+    },
+    {
+      "step": 220,
+      "map": "map-08",
+      "recommended": 72,
+      "levels": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "herb": 35,
+      "food": 260,
+      "silver": 2547
+    },
+    {
+      "step": 226,
+      "map": "map-08",
+      "recommended": 72,
+      "levels": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "herb": 38,
+      "food": 260,
+      "silver": 2566
+    }
+  ],
+  "professionObs": {
+    "heroes": {},
+    "savingSteps": {
+      "first": null,
+      "last": null,
+      "total": 0
+    },
+    "chapterRoster": []
+  },
+  "herbInitial": 3,
+  "seed": 1,
+  "saveId": "save-1764633600000",
+  "final": {
+    "step": 233,
+    "battles": 72,
+    "losses": 16,
+    "waitedHours": 16,
+    "operationSeconds": 4660,
+    "resources": {
+      "silver": 3438,
+      "food": 256,
+      "wood": 145,
+      "iron": 72,
+      "blueprint": 1,
+      "herb": 39,
+      "essence": 80
+    },
+    "gained": {
+      "iron": 649,
+      "silver": 9753,
+      "food": 1721,
+      "essence": 80,
+      "wood": 586,
+      "herb": 67
+    },
+    "spent": {
+      "silver": 7515,
+      "food": 1545,
+      "wood": 681,
+      "iron": 677,
+      "blueprint": 0,
+      "herb": 31,
+      "essence": 0
+    },
+    "carried": {},
+    "known": 92,
+    "affordable": 4292,
+    "forged": 28,
+    "mainWorn": 28,
+    "allWorn": 28,
+    "equippedInBattle": 28
+  }
+}

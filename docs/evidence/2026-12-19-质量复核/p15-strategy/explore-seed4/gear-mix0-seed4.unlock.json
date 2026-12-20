@@ -1,0 +1,374 @@
+{
+  "label": "gear-mix0-seed4",
+  "ledger": [
+    {
+      "step": 9,
+      "kind": "unlock",
+      "mapId": "map-02"
+    },
+    {
+      "step": 10,
+      "kind": "upgrade",
+      "building": "warehouse",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 420,
+        "wood": 180
+      }
+    },
+    {
+      "step": 18,
+      "kind": "idle",
+      "map": "map-03",
+      "gaps": [
+        {
+          "mapId": "map-03",
+          "name": "赤壁水寨",
+          "bossOk": true,
+          "buildingGap": {
+            "buildingId": "workshop",
+            "need": 2,
+            "current": 1,
+            "cost": {
+              "silver": 360,
+              "wood": 120,
+              "iron": 30
+            },
+            "missing": {
+              "iron": 29
+            },
+            "affordMinutes": 55
+          }
+        },
+        {
+          "mapId": "map-04",
+          "name": "洛阳火城",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-05",
+          "name": "官渡古战场",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-06",
+          "name": "荆州迷阵",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-07",
+          "name": "南中毒林",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-08",
+          "name": "五丈原星台",
+          "bossOk": false,
+          "buildingGap": null
+        }
+      ],
+      "resources": {
+        "silver": 485,
+        "food": 75,
+        "wood": 145,
+        "iron": 1,
+        "blueprint": 1,
+        "herb": 0
+      }
+    },
+    {
+      "step": 20,
+      "kind": "idle",
+      "map": "map-03",
+      "gaps": [
+        {
+          "mapId": "map-03",
+          "name": "赤壁水寨",
+          "bossOk": true,
+          "buildingGap": {
+            "buildingId": "workshop",
+            "need": 2,
+            "current": 1,
+            "cost": {
+              "silver": 360,
+              "wood": 120,
+              "iron": 30
+            },
+            "missing": {
+              "iron": 21
+            },
+            "affordMinutes": 40
+          }
+        },
+        {
+          "mapId": "map-04",
+          "name": "洛阳火城",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-05",
+          "name": "官渡古战场",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-06",
+          "name": "荆州迷阵",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-07",
+          "name": "南中毒林",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-08",
+          "name": "五丈原星台",
+          "bossOk": false,
+          "buildingGap": null
+        }
+      ],
+      "resources": {
+        "silver": 535,
+        "food": 112,
+        "wood": 159,
+        "iron": 9,
+        "blueprint": 1,
+        "herb": 2
+      }
+    },
+    {
+      "step": 22,
+      "kind": "idle",
+      "map": "map-03",
+      "gaps": [
+        {
+          "mapId": "map-03",
+          "name": "赤壁水寨",
+          "bossOk": true,
+          "buildingGap": {
+            "buildingId": "workshop",
+            "need": 2,
+            "current": 1,
+            "cost": {
+              "silver": 360,
+              "wood": 120,
+              "iron": 30
+            },
+            "missing": {
+              "iron": 13
+            },
+            "affordMinutes": 25
+          }
+        },
+        {
+          "mapId": "map-04",
+          "name": "洛阳火城",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-05",
+          "name": "官渡古战场",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-06",
+          "name": "荆州迷阵",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-07",
+          "name": "南中毒林",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-08",
+          "name": "五丈原星台",
+          "bossOk": false,
+          "buildingGap": null
+        }
+      ],
+      "resources": {
+        "silver": 586,
+        "food": 148,
+        "wood": 173,
+        "iron": 17,
+        "blueprint": 1,
+        "herb": 4
+      }
+    },
+    {
+      "step": 24,
+      "kind": "idle",
+      "map": "map-03",
+      "gaps": [
+        {
+          "mapId": "map-03",
+          "name": "赤壁水寨",
+          "bossOk": true,
+          "buildingGap": {
+            "buildingId": "workshop",
+            "need": 2,
+            "current": 1,
+            "cost": {
+              "silver": 360,
+              "wood": 120,
+              "iron": 30
+            },
+            "missing": {
+              "iron": 4
+            },
+            "affordMinutes": 8
+          }
+        },
+        {
+          "mapId": "map-04",
+          "name": "洛阳火城",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-05",
+          "name": "官渡古战场",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-06",
+          "name": "荆州迷阵",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-07",
+          "name": "南中毒林",
+          "bossOk": false,
+          "buildingGap": null
+        },
+        {
+          "mapId": "map-08",
+          "name": "五丈原星台",
+          "bossOk": false,
+          "buildingGap": null
+        }
+      ],
+      "resources": {
+        "silver": 636,
+        "food": 184,
+        "wood": 187,
+        "iron": 26,
+        "blueprint": 1,
+        "herb": 6
+      }
+    },
+    {
+      "step": 25,
+      "kind": "upgrade",
+      "building": "workshop",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 700,
+        "wood": 240,
+        "iron": 70
+      }
+    },
+    {
+      "step": 25,
+      "kind": "unlock",
+      "mapId": "map-03"
+    },
+    {
+      "step": 34,
+      "kind": "unlock",
+      "mapId": "map-04"
+    },
+    {
+      "step": 40,
+      "kind": "unlock",
+      "mapId": "map-05"
+    },
+    {
+      "step": 41,
+      "kind": "upgrade",
+      "building": "tavern",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 600,
+        "wood": 200
+      }
+    },
+    {
+      "step": 79,
+      "kind": "unlock",
+      "mapId": "map-06"
+    },
+    {
+      "step": 80,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 480,
+        "wood": 160
+      }
+    },
+    {
+      "step": 87,
+      "kind": "unlock",
+      "mapId": "map-07"
+    },
+    {
+      "step": 130,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 850,
+        "wood": 280
+      }
+    },
+    {
+      "step": 196,
+      "kind": "upgrade",
+      "building": "warehouse",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 800,
+        "wood": 320
+      }
+    },
+    {
+      "step": 243,
+      "kind": "unlock",
+      "mapId": "map-08"
+    },
+    {
+      "step": 261,
+      "kind": "upgrade",
+      "building": "tavern",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 1000,
+        "wood": 340
+      }
+    }
+  ]
+}

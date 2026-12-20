@@ -1,4 +1,5 @@
 import { showPortraitGallery } from './portraitGallery';
+import { sourceLabelFor } from '../domain/unlock';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
@@ -107,7 +108,8 @@ export class QuestsView extends SgPage {
             }
         } else if (this.category === 'equipment') {
             for (const row of config.equipment) {
-                entries.push({ id: row.id, name: row.name, source: config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId });
+                // DC1-a：来源统一走 unlock.ts（绑定专属给真实去处，不再直出内部键）。
+                entries.push({ id: row.id, name: row.name, source: sourceLabelFor(config, row) });
             }
         } else if (this.category === 'enemy') {
             for (const row of config.enemies) entries.push({ id: row.id, name: row.name, source: '探索遭遇' });

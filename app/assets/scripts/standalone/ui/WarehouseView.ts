@@ -3,6 +3,7 @@ import { SgPage, PAGE_TOP } from './page';
 import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
 import { emptyState, equipmentCard, equipmentIconName, equipmentQualityColor, equipmentQualityName, slotName } from './components';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
+import { sourceLabelFor } from '../domain/unlock';
 
 type Tab = 'resource' | 'equipment' | 'blueprint' | 'items';
 
@@ -114,7 +115,7 @@ export class WarehouseView extends SgPage {
                 unlocked ? Palette.heal : Palette.dim, -254, y + 16);
             const source = isTower
                 ? `试炼塔第 ${towerFloor} 层首通`
-                : this.params.config.maps.find((m) => m.id === row.sourceMapId)?.name ?? row.sourceMapId;
+                : sourceLabelFor(this.params.config, row);
             labelLeft(parent, `来源：${source}`,
                 520, 19, Palette.dim, -254, y - 16);
             y -= 92;

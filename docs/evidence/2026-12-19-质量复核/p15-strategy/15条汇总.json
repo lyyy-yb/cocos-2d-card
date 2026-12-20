@@ -1,0 +1,167 @@
+[
+  {
+    "name": "economy",
+    "seed": 1,
+    "cleared": 8,
+    "steps": 180,
+    "losses": 14,
+    "forged": 28,
+    "upgrades": 6,
+    "waitMin": 840,
+    "silver": 3046
+  },
+  {
+    "name": "economy",
+    "seed": 2,
+    "cleared": 8,
+    "steps": 275,
+    "losses": 28,
+    "forged": 38,
+    "upgrades": 6,
+    "waitMin": 1680,
+    "silver": 1520
+  },
+  {
+    "name": "economy",
+    "seed": 3,
+    "cleared": 8,
+    "steps": 330,
+    "losses": 32,
+    "forged": 38,
+    "upgrades": 6,
+    "waitMin": 1920,
+    "silver": 1520
+  },
+  {
+    "name": "economy",
+    "seed": 4,
+    "cleared": 8,
+    "steps": 163,
+    "losses": 13,
+    "forged": 28,
+    "upgrades": 6,
+    "waitMin": 780,
+    "silver": 2311
+  },
+  {
+    "name": "economy",
+    "seed": 5,
+    "cleared": 8,
+    "steps": 182,
+    "losses": 16,
+    "forged": 21,
+    "upgrades": 6,
+    "waitMin": 960,
+    "silver": 2385
+  },
+  {
+    "name": "arms",
+    "seed": 1,
+    "cleared": 8,
+    "steps": 184,
+    "losses": 15,
+    "forged": 24,
+    "upgrades": 6,
+    "waitMin": 1200,
+    "silver": 2115
+  },
+  {
+    "name": "arms",
+    "seed": 2,
+    "cleared": 8,
+    "steps": 206,
+    "losses": 20,
+    "forged": 20,
+    "upgrades": 6,
+    "waitMin": 1470,
+    "silver": 1455
+  },
+  {
+    "name": "arms",
+    "seed": 3,
+    "cleared": 8,
+    "steps": 201,
+    "losses": 36,
+    "forged": 39,
+    "upgrades": 6,
+    "waitMin": 2430,
+    "silver": 1999
+  },
+  {
+    "name": "arms",
+    "seed": 4,
+    "cleared": 8,
+    "steps": 203,
+    "losses": 20,
+    "forged": 23,
+    "upgrades": 6,
+    "waitMin": 1410,
+    "silver": 1026
+  },
+  {
+    "name": "arms",
+    "seed": 5,
+    "cleared": 8,
+    "steps": 170,
+    "losses": 16,
+    "forged": 21,
+    "upgrades": 6,
+    "waitMin": 1140,
+    "silver": 2209
+  },
+  {
+    "name": "explore",
+    "seed": 1,
+    "cleared": 8,
+    "steps": 284,
+    "losses": 19,
+    "forged": 26,
+    "upgrades": 6,
+    "waitMin": 1440,
+    "silver": 2413
+  },
+  {
+    "name": "explore",
+    "seed": 2,
+    "cleared": 8,
+    "steps": 304,
+    "losses": 22,
+    "forged": 25,
+    "upgrades": 6,
+    "waitMin": 1590,
+    "silver": 4837
+  },
+  {
+    "name": "explore",
+    "seed": 3,
+    "cleared": 8,
+    "steps": 277,
+    "losses": 21,
+    "forged": 27,
+    "upgrades": 6,
+    "waitMin": 1530,
+    "silver": 2552
+  },
+  {
+    "name": "explore",
+    "seed": 4,
+    "cleared": 8,
+    "steps": 284,
+    "losses": 18,
+    "forged": 26,
+    "upgrades": 6,
+    "waitMin": 1290,
+    "silver": 1613
+  },
+  {
+    "name": "explore",
+    "seed": 5,
+    "cleared": 8,
+    "steps": 231,
+    "losses": 17,
+    "forged": 23,
+    "upgrades": 6,
+    "waitMin": 1200,
+    "silver": 2918
+  }
+]

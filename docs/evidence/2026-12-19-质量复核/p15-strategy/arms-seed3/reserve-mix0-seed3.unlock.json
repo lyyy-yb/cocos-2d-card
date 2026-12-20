@@ -1,0 +1,118 @@
+{
+  "label": "reserve-mix0-seed3",
+  "ledger": [
+    {
+      "step": 1,
+      "kind": "upgrade",
+      "building": "workshop",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 700,
+        "wood": 240,
+        "iron": 70
+      }
+    },
+    {
+      "step": 1,
+      "kind": "upgrade",
+      "building": "warehouse",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 420,
+        "wood": 180
+      }
+    },
+    {
+      "step": 8,
+      "kind": "unlock",
+      "mapId": "map-02"
+    },
+    {
+      "step": 32,
+      "kind": "upgrade",
+      "building": "tavern",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 600,
+        "wood": 200
+      }
+    },
+    {
+      "step": 53,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 480,
+        "wood": 160
+      }
+    },
+    {
+      "step": 69,
+      "kind": "unlock",
+      "mapId": "map-03"
+    },
+    {
+      "step": 143,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 850,
+        "wood": 280
+      }
+    },
+    {
+      "step": 186,
+      "kind": "unlock",
+      "mapId": "map-04"
+    },
+    {
+      "step": 200,
+      "kind": "unlock",
+      "mapId": "map-05"
+    },
+    {
+      "step": 224,
+      "kind": "upgrade",
+      "building": "warehouse",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 800,
+        "wood": 320
+      }
+    },
+    {
+      "step": 241,
+      "kind": "unlock",
+      "mapId": "map-06"
+    },
+    {
+      "step": 247,
+      "kind": "unlock",
+      "mapId": "map-07"
+    },
+    {
+      "step": 276,
+      "kind": "upgrade",
+      "building": "tavern",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 1000,
+        "wood": 340
+      }
+    },
+    {
+      "step": 322,
+      "kind": "unlock",
+      "mapId": "map-08"
+    }
+  ]
+}

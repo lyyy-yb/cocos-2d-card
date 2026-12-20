@@ -1,4 +1,5 @@
 import { bestDeployment } from './lineupTrial';
+import { sourceLabelFor } from './unlock';
 import { validStyle, squadStyle } from './fieldTactics';
 import { bindOldFan, equipProblem } from './weaponRules';
 import { quickEquipPlan } from './quickEquip';
@@ -220,26 +221,8 @@ const RESOURCE_NAMES: Record<string, string> = {
     blueprint: '图纸残页', essence: '精髓',
 };
 
-/** P1 追踪目标的“去哪里找”短文案：地图名或试炼塔层，找不到来源不报错。 */
-function goalSourceLabel(config: DomainConfig, row: import('./config').DomainEquipment): string {
-    const id = row.sourceMapId;
-    // 绑定专属装备的来源写成 'hero:<id>' 占位；真正要去的地图由剧情登记表决定。
-    const story = getStory(row.unlockCondition?.signatureUnlockId);
-    if (id && id.indexOf('hero:') === 0 && story?.mapId) {
-        const storyMap = config.maps.find((m) => m.id === story.mapId);
-        if (storyMap) return storyMap.name;
-    }
-    // Q3：过渡篇没有挂地图，来源不能再直出 'hero:H127' 这类内部键；
-    // 对玩家的真实语义是「这件装备要拥有该武将才能（过渡）领取」。
-    if (id && id.indexOf('hero:') === 0) {
-        const hero = config.heroes.find((h) => h.id === id.slice(5));
-        return hero ? `需拥有武将「${hero.name}」` : '来源未知';
-    }
-    if (!id) return '来源未知';
-    if (id.indexOf('tower-') === 0) return `试炼塔第 ${id.slice(6)} 层`;
-    const map = config.maps.find((m) => m.id === id);
-    return map ? map.name : (id || '来源未知');
-}
+// P1/DC1：来源短文案统一在 unlock.ts（图鉴/仓库/工坊与装备详情共用一份）。
+const goalSourceLabel = sourceLabelFor;
 
 /** P1 追踪目标的可打造费用摘要，用中文资源名，避免空费用显示空白。 */
 function resourceSummary(cost: ResourceBag): string {
@@ -3051,8 +3034,10 @@ export function createSession(deps: SessionDeps): GameSession {
                 const miss = (forge.ok ? forge.value.missing : {}) as Record<string, number | undefined>;
                 const locks: string[] = [];
                 if (miss.ownerHeroLocked) locks.push('需拥有绑定武将');
-                if (miss.workshopLevelLocked) locks.push(`工坊 ${miss.workshopLevelLocked} 级`);
-                if (miss.professionRankLocked) locks.push(`转职 ${miss.professionRankLocked} 阶`);
+                if (miss.workshopLevelLocked) locks.push(
+                        `工坊 ${current.buildings.workshop ?? 1}→${miss.workshopLevelLocked} 级（差 ${miss.workshopLevelLocked - (current.buildings.workshop ?? 1)} 级）`);
+                if (miss.professionRankLocked) locks.push(
+                        `转职 ${current.heroes['hero:' + (row.ownerHeroId ?? '')]?.professionRank ?? 0}→${miss.professionRankLocked} 阶（差 ${miss.professionRankLocked - (current.heroes['hero:' + (row.ownerHeroId ?? '')]?.professionRank ?? 0)} 阶）`);
                 const shortRes = Object.entries(row.forgeCost)
                     .filter(([key, amount]) => (amount ?? 0) > 0 && (miss[key] ?? 0) > 0)
                     .map(([key, amount]) => `${RESOURCE_NAMES[key] ?? key} ${miss[key]}/${amount}`);
@@ -3075,7 +3060,7 @@ export function createSession(deps: SessionDeps): GameSession {
             const { missing } = ordinaryForgeCost(row);
             const cost = resourceSummary(row.forgeCost);
             const hint = missing.blueprintLocked ? '蓝图未解锁 · 去探索获取'
-                : missing.qualityLocked ? '工坊品质等级不足 · 去升级工坊'
+                : missing.qualityLocked ? `工坊品质等级不足（现 ${current.buildings.workshop ?? 1} 级，需 ${row.quality} 级）· 去升级工坊`
                 : hasMissing(missing) ? '缺少 ' + resourceSummary(missing)
                 : cost ? `可打造 · 需 ${cost}` : '可打造 · 去工坊';
             return {

@@ -24,7 +24,7 @@ import {
 } from './components';
 import { Ink, inkInset } from './inkstyle';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { nearestUnlockGap, quoteTradeOff, type QuoteTradeOff } from '../domain/unlock';
+import { nearestUnlockGap, quoteTradeOff, sourceLabelFor, type QuoteTradeOff } from '../domain/unlock';
 import type { ResourceBag } from '../domain/config';
 
 type ForgeSlotFilter = 'all' | 'weapon' | 'armor' | 'helmet' | 'leggings' | 'boots' | 'mount' | 'trinket';
@@ -331,9 +331,7 @@ export class WorkshopView extends SgPage {
                 this.skinNode(iconBox, equipmentIconName(row.slot, name));
                 labelLeft(parent, `${name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}）`,
                     460, 22, equipmentQualityColor(row.quality), -250, y + 18);
-                const srcName = row.sourceMapId.startsWith('tower-')
-                    ? `试炼塔第 ${row.sourceMapId.slice(6)} 层首通`
-                    : config.maps.find((m) => m.id === row.sourceMapId)?.name ?? '探索获取';
+                const srcName = sourceLabelFor(config, row);
                 labelLeft(parent, `来源：${srcName}`, 460, 19, Palette.dim, -250, y - 16);
                 label(parent, '未解锁', 19, Palette.dim, 265, y);
                 y -= 96;

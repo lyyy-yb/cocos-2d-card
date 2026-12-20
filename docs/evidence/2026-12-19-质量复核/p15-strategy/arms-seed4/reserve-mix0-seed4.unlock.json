@@ -1,0 +1,96 @@
+{
+  "label": "reserve-mix0-seed4",
+  "ledger": [
+    {
+      "step": 1,
+      "kind": "upgrade",
+      "building": "workshop",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 700,
+        "wood": 240,
+        "iron": 70
+      }
+    },
+    {
+      "step": 1,
+      "kind": "upgrade",
+      "building": "warehouse",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 420,
+        "wood": 180
+      }
+    },
+    {
+      "step": 9,
+      "kind": "unlock",
+      "mapId": "map-02"
+    },
+    {
+      "step": 47,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 480,
+        "wood": 160
+      }
+    },
+    {
+      "step": 64,
+      "kind": "unlock",
+      "mapId": "map-03"
+    },
+    {
+      "step": 90,
+      "kind": "upgrade",
+      "building": "tavern",
+      "from": 1,
+      "to": 2,
+      "cost": {
+        "silver": 600,
+        "wood": 200
+      }
+    },
+    {
+      "step": 96,
+      "kind": "unlock",
+      "mapId": "map-04"
+    },
+    {
+      "step": 102,
+      "kind": "unlock",
+      "mapId": "map-05"
+    },
+    {
+      "step": 108,
+      "kind": "unlock",
+      "mapId": "map-06"
+    },
+    {
+      "step": 116,
+      "kind": "unlock",
+      "mapId": "map-07"
+    },
+    {
+      "step": 123,
+      "kind": "upgrade",
+      "building": "manor",
+      "from": 2,
+      "to": 3,
+      "cost": {
+        "silver": 850,
+        "wood": 280
+      }
+    },
+    {
+      "step": 154,
+      "kind": "unlock",
+      "mapId": "map-08"
+    }
+  ]
+}

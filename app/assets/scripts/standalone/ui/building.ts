@@ -1,76 +1,12 @@
 import { Node } from 'cc';
 import { button, labelLeft, Palette, rect } from '../../ui/Ui';
 import { Ink, inkButton, inkPanel } from './inkstyle';
-import type { DomainConfig } from '../domain';
-import { equipmentQualityName, resourceName, SkinFn } from './components';
 import { cardLines } from './layout';
+import { resourceName, type SkinFn } from './components';
+import { BUILDING_NAMES, buildingUpgradeModel, type BuildingUpgradeModel } from '../domain/unlock';
 
-/** 建筑升级行的统一视图模型。 */
-export interface BuildingUpgradeModel {
-    id: string;
-    name: string;
-    /** 当前等级。 */
-    level: number;
-    /** 是否还有下一级（false = 已满级）。 */
-    hasNext: boolean;
-    /** 升级费用；没有下一级时为空。 */
-    cost: Record<string, number>;
-    /** 下一级的效果摘要（产量 / 容量 / 槽位）。 */
-    effect: string;
-}
-
-/** 建筑中文名。 */
-export const BUILDING_NAMES: Record<string, string> = {
-    manor: '庄园', tavern: '酒馆', workshop: '工坊', warehouse: '仓库',
-};
-
-/** 从配置与存档算出某栋建筑的升级读模型。 */
-export function buildingUpgradeModel(
-    config: DomainConfig,
-    buildings: Record<string, number>,
-    buildingId: string,
-): BuildingUpgradeModel {
-    const building = config.buildings.find((b) => b.id === buildingId);
-    const level = buildings[buildingId] ?? 1;
-    const name = BUILDING_NAMES[buildingId] ?? buildingId;
-    if (!building) {
-        return { id: buildingId, name, level, hasNext: false, cost: {}, effect: '' };
-    }
-    // levels[level] 是下一级的数据（levels[0] 是 1 级）。
-    const next = building.levels[level];
-    if (!next) {
-        return { id: buildingId, name, level, hasNext: false, cost: {}, effect: '已满级' };
-    }
-    const production = Object.entries(next.productionPerHour ?? {})
-        .filter(([, v]) => v > 0)
-        .map(([k, v]) => `${resourceName(k)} +${v}/时`);
-    const capacity = Object.entries(next.capacity ?? {})
-        .filter(([, v]) => v > 0)
-        .map(([k, v]) => `${resourceName(k)} ${v}`);
-    const effects: string[] = [];
-    if (production.length > 0) {
-        effects.push(`下级产量：${production.join(' ')}`);
-    }
-    if (capacity.length > 0) {
-        effects.push(`下级容量 +${capacity.join(' +')}`);
-    }
-    if (buildingId === 'workshop') {
-        effects.push(`可打造至${equipmentQualityName(next.forgeQuality)}装`);
-    }
-    if (buildingId === 'tavern') {
-        const count = config.heroes.filter((hero) => hero.acquire === 'tavern' && hero.requiredTavernLevel === level + 1).length;
-        effects.push(`新增 ${count} 名可招募武将`);
-    }
-    return {
-        id: buildingId,
-        name,
-        level,
-        hasNext: true,
-        cost: (next.cost ?? {}) as Record<string, number>,
-        effect: effects.join(' · ') || '下一级可用',
-    };
-}
-
+export { BUILDING_NAMES, buildingUpgradeModel } from '../domain/unlock';
+export type { BuildingUpgradeModel } from '../domain/unlock';
 /**
  * 建筑升级行：名称、当前等级、下一级效果、费用与升级按钮。
  *
