@@ -89,23 +89,33 @@ export function validateDecrees(state: Readonly<GameState>, config: DomainConfig
     return { ok: true, value: changes };
 }
 
-/** 复用结算的整秒刻度求最早备齐时刻。多种材料同时生产，取最晚的一项。 */
-function supplyWait(ledger: Ledger, timestamp: number, rates: Amounts, capacities: Amounts,
-    limit: number, cost: ResourceBag): SupplyWait {
-    let seconds = 0;
+/** 复用结算的整秒刻度求最早备齐时刻与并列瓶颈资源。多种材料同时生产，取最晚或阻断项。 */
+function supplyDetail(ledger: Ledger, timestamp: number, rates: Amounts, capacities: Amounts,
+    limit: number, cost: ResourceBag): { wait: SupplyWait; bottlenecks: Array<{ key: ResourceId; wait: SupplyWait }> } {
+    const entries: Array<{ key: ResourceId; wait: SupplyWait; seconds: number }> = [];
     for (const key of RESOURCE_KEYS) {
         const required = cost[key] ?? 0;
         const shortage = required - ledger.resources[key];
         if (shortage <= 0) continue;
-        if (required > capacities[key]) return 'capacity';
-        if (rates[key] <= 0) return 'source';
+        if (required > capacities[key]) { entries.push({ key, wait: 'capacity', seconds: Infinity }); continue; }
+        if (rates[key] <= 0) { entries.push({ key, wait: 'source', seconds: Infinity }); continue; }
         const missing = (shortage * PRODUCTION_SCALE - ledger.productionRemainder[key]) * QUARTER_SECONDS
             - (ledger.productionFraction?.[key] ?? 0);
-        seconds = Math.max(seconds, Math.ceil(missing / (rates[key] * PRODUCTION_SCALE)));
+        const secs = Math.ceil(missing / (rates[key] * PRODUCTION_SCALE));
+        if (secs > limit) { entries.push({ key, wait: 'limit', seconds: secs }); continue; }
+        const mins = Math.ceil((ledger.lastProductionAt + secs * 1000 - timestamp) / 60000);
+        entries.push({ key, wait: mins, seconds: secs });
     }
-    if (!seconds) return 0;
-    if (seconds > limit) return 'limit';
-    return Math.ceil((ledger.lastProductionAt + seconds * 1000 - timestamp) / 60000);
+    if (!entries.length) return { wait: 0, bottlenecks: [] };
+    for (const kind of ['capacity', 'source', 'limit'] as const) {
+        const matched = entries.filter(e => e.wait === kind);
+        if (matched.length) {
+            return { wait: kind, bottlenecks: matched.map(({ key, wait }) => ({ key, wait })) };
+        }
+    }
+    const maxMin = Math.max(...entries.map(e => Number(e.wait)));
+    const bottlenecks = entries.filter(e => e.wait === maxMin).map(({ key, wait }) => ({ key, wait }));
+    return { wait: maxMin, bottlenecks };
 }
 
 export function forecastEstates(state: Readonly<GameState>, config: DomainConfig, draft: EstateDraft,
@@ -134,13 +144,21 @@ export function forecastEstates(state: Readonly<GameState>, config: DomainConfig
             amount: transferQuarters(state.buildings.manor || 1, amount) / 4,
             cleared: !!town?.firstCleared, decree: town?.decree ?? 'balanced' });
     }
+    const curSupply = goal ? supplyDetail(ledger, timestamp, oldRates, capacities, limit, goal.cost) : null;
+    const nextSupply = goal ? supplyDetail(ledger, timestamp, rates, capacities, limit, goal.cost) : null;
     return { ok: true, value: {
         changes: changes.value, pending, seconds: next.elapsedSeconds, cities,
-        supply: goal ? {
+        supply: goal && curSupply && nextSupply ? {
             name: goal.name,
-            current: supplyWait(ledger, timestamp, oldRates, capacities, limit, goal.cost),
-            proposed: supplyWait(ledger, timestamp, rates, capacities, limit, goal.cost),
+            current: curSupply.wait,
+            proposed: nextSupply.wait,
         } : undefined,
+        ...(goal && curSupply && nextSupply ? {
+            supplyBottlenecks: {
+                current: curSupply.bottlenecks,
+                proposed: nextSupply.bottlenecks,
+            },
+        } : {}),
         lines: lines.map(key => ({ key, stock: ledger.resources[key], capacity: capacities[key],
             before: oldRates[key] / 4, after: rates[key] / 4,
             currentGain: old.gained[key] ?? 0, proposedGain: next.gained[key] ?? 0, overflow: overflow[key] ?? 0,

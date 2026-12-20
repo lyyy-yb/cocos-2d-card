@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { ResourceBag, ResourceId } from '../assets/scripts/standalone/domain/config';
-import { missingOfCost, nearestUnlockGap, quoteTradeOff } from '../assets/scripts/standalone/domain/unlock';
+import { dualQuoteLines, missingOfCost, nearestUnlockGap, quoteTradeOff } from '../assets/scripts/standalone/domain/unlock';
 import { config, expectOk, newWorld, playBattle, reopen } from './sg-testkit';
 
 const KEY = 'sgcity.save.main';
@@ -80,6 +80,21 @@ describe('QX1-b · 双报价取舍（计划文档五种库存样例）', () => {
         // 与 QX1 样例同口径：分别可付、合计不够。
         const t = quoteTradeOff(up.cost, shield.cost, undefined, world.session.state.resources);
         expect(t.tradeOff).toBe(true);
+    });
+
+    it('dualQuoteLines 五种口径：品质锁(600/120/72)说明必先升级及余料、490/59/33 列原缺与新增缺铁 15', () => {
+        const b = { name: '工坊', need: 2, current: 1 };
+        const shield2 = config.equipment.find(e => e.id === 'eq-02-shield')!;
+        // 600/120/72 + 镔铁战盾（品质 2 锁定）：必须先升工坊，升后余银铁可造。
+        const tLock = quoteTradeOff(UP, null, '工坊 2 级才解锁该品质', res(600, 120, 72));
+        const lockLines = dualQuoteLines(b, shield2.name, tLock, shield2.forgeCost, res(600, 120, 72));
+        expect(lockLines.join('\n')).toContain('必须先升工坊');
+        expect(lockLines.join('\n')).toContain('升级后余 银两240 · 精铁42');
+        // 490/59/33：原缺木材 61，先造团盾后新增缺精铁 15。
+        const tPart = quoteTradeOff(UP, FORGE, undefined, res(490, 59, 33));
+        const partLines = dualQuoteLines(b, '团盾', tPart);
+        expect(partLines.join('\n')).toContain('原缺 木材61');
+        expect(partLines.join('\n')).toContain('精铁15');
     });
 });
 
@@ -176,6 +191,19 @@ describe('P1-2 · 任务资格按真实事件判定', () => {
         expect(world.session.state.tower.maxCleared).toBe(1);
         expectOk(world.session.completeQuest('quest-tower'), '完成塔层任务');
     });
+
+    it('存档含未知任务 ID 时 claimQuest 仍拒绝且不发奖', () => {
+        const world = newWorld();
+        const env = JSON.parse(world.storage.get(KEY)!);
+        env.state.quests.completed.push('quest-ghost');
+        world.storage.set(KEY, JSON.stringify(env));
+        const s = reopen(world);
+        const before = { ...s.state.resources };
+        const r = s.claimQuest('quest-ghost');
+        expect(r.ok).toBe(false);
+        expect(r.ok ? '' : r.code).toBe('UNKNOWN_ID');
+        expect(s.state.resources).toEqual(before);
+    });
 });
 
 describe('QX2 · 回执对照与临时备料目标', () => {
@@ -233,5 +261,29 @@ describe('QX2 · 回执对照与临时备料目标', () => {
         // 缺省：按主动追踪团盾。
         const p2 = expectOk(world.session.previewEstates({}, 8), '缺省预览');
         expect(p2.supply?.name).toBe('团盾');
+        expect(p2.supplyBottlenecks?.current?.some(b => b.key === 'iron')).toBe(true);
+    });
+
+    it('庄园/仓库 5/1 与 1/5：getManorView 分开展示两栋建筑，不误报双满或容量无', () => {
+        const world = newWorld();
+        const env = JSON.parse(world.storage.get(KEY)!);
+        env.state.buildings.manor = 5;
+        env.state.buildings.warehouse = 1;
+        world.storage.set(KEY, JSON.stringify(env));
+        const v51 = reopen(world).getManorView();
+        expect(v51.level).toBe(5);
+        expect(v51.warehouseLevel).toBe(1);
+        expect(v51.upgradePreview).toContain('庄园 Lv.5 已满级');
+        expect(v51.upgradePreview).toContain('仓库 Lv.1→2');
+
+        env.state.buildings.manor = 1;
+        env.state.buildings.warehouse = 5;
+        world.storage.set(KEY, JSON.stringify(env));
+        const v15 = reopen(world).getManorView();
+        expect(v15.level).toBe(1);
+        expect(v15.warehouseLevel).toBe(5);
+        expect(v15.upgradePreview).toContain('庄园 Lv.1→2');
+        expect(v15.upgradePreview).toContain('仓库 Lv.5 已满级');
+        expect(v15.upgradePreview).not.toContain('容量 无');
     });
 });

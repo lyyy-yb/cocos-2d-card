@@ -19,10 +19,10 @@ const run = process.env.SG_V1_SCENES === '1';
 const KEY = 'sgcity.save.main';
 const BASE_NOW = 1764547200000;
 
-/** 重跑不覆盖：目标名存在时追加 -r2/-r3。 */
+/** 重跑不覆盖：目标名存在时追加 -r2/-r3（支持任意扩展名）。 */
 function writeOnce(name: string, data: string): string {
     let p = join(OUT, name);
-    for (let n = 2; existsSync(p); n += 1) p = join(OUT, name.replace(/\.json$/, `-r${n}.json`));
+    for (let n = 2; existsSync(p); n += 1) p = join(OUT, name.replace(/(\.[^.]+)$/, `-r${n}$1`));
     writeFileSync(p, data);
     return p;
 }

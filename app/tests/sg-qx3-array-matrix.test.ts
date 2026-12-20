@@ -111,8 +111,8 @@ function buildTeamWorld(teamSlots: string[], level: number, opts: { jades?: Arra
     return world;
 }
 
-/** 野外 Boss 战的 BattleInit：进图、拨种子、走到 Boss 格。 */
-function expeditionBossInit(world: ReturnType<typeof newWorld>, mapId: string, seed: number): BattleInit {
+/** 野外指定格战斗的 BattleInit：进图、拨种子、走到目标格。 */
+function expeditionCellInit(world: ReturnType<typeof newWorld>, mapId: string, seed: number, x: number, y: number): BattleInit {
     const s = world.session;
     expectStart(s, mapId);
     const env = JSON.parse(world.storage.get(KEY)!);
@@ -120,20 +120,24 @@ function expeditionBossInit(world: ReturnType<typeof newWorld>, mapId: string, s
     (env.state as { expedition: { attempt: number } }).expedition.attempt = 1;
     world.storage.set(KEY, JSON.stringify(env));
     world.session = reopen(world);
-    const boss = config.maps.find(m => m.id === mapId)!.grid!.cells.find(c => c.type === 'boss')!;
-    // 直接落到 Boss 邻格（与 bossBattleInit 同手法）：网格寻路一格格走又慢又可能迷雾断路。
     const env2 = JSON.parse(world.storage.get(KEY)!);
     const exp2 = (env2.state as { expedition: Record<string, unknown> }).expedition;
-    exp2.pos = { x: boss.x, y: boss.y + 1 };
-    exp2.visible = [`${boss.x},${boss.y + 1}`, `${boss.x},${boss.y}`];
+    exp2.pos = { x, y: y + 1 };
+    exp2.visible = [`${x},${y + 1}`, `${x},${y}`];
     exp2.rations = 60;
     world.storage.set(KEY, JSON.stringify(env2));
     world.session = reopen(world);
-    const moved = world.session.moveTo(boss.x, boss.y);
-    if (!moved.ok || !moved.value.settlementKey) throw new Error(mapId + ' 推进到 Boss 失败：' + (!moved.ok ? moved.code : '非战斗格'));
+    const moved = world.session.moveTo(x, y);
+    if (!moved.ok || !moved.value.settlementKey) throw new Error(`${mapId}(${x},${y}) 推进失败：` + (!moved.ok ? moved.code : '非战斗格'));
     const init = world.session.nodeBattle();
-    if (!init) throw new Error(mapId + ' Boss 战装配失败');
+    if (!init) throw new Error(`${mapId}(${x},${y}) 战斗装配失败`);
     return init;
+}
+
+/** 野外 Boss 战的 BattleInit：进图、拨种子、走到 Boss 格。 */
+function expeditionBossInit(world: ReturnType<typeof newWorld>, mapId: string, seed: number): BattleInit {
+    const boss = config.maps.find(m => m.id === mapId)!.grid!.cells.find(c => c.type === 'boss')!;
+    return expeditionCellInit(world, mapId, seed, boss.x, boss.y);
 }
 
 function expectStart(s: ReturnType<typeof newWorld>['session'], mapId: string): void {
@@ -157,7 +161,7 @@ interface Row {
     frontTaken: number; backTaken: number; frontDealt: number; backDealt: number;
     /** 普攻（非技能/非 dot）对我方前排/后排的每次均伤：阵法修正是按次千分比，聚合总量会被时长稀释。 */
     normalFrontHits: number; normalFrontSum: number; normalBackHits: number; normalBackSum: number;
-    restrain: number; synergy: number;
+    restrain: number; restrainTaken: number; synergy: number;
 }
 
 /** 对一份 BattleInit 跑四阵并记前后排承伤。 */
@@ -197,7 +201,8 @@ function runFourStyles(init: BattleInit, team: string, encounter: string, swappe
         rows.push({ team, encounter, style, swapped, outcome, ticks, hp: allyHpPermille,
             downs, frontTaken, backTaken, frontDealt, backDealt,
             normalFrontHits, normalFrontSum, normalBackHits, normalBackSum,
-            restrain: report.restrain ?? 0, synergy: report.synergy ?? 0 });
+            restrain: report.dealt, restrainTaken: report.taken,
+            synergy: Array.from(report.activity.values()).reduce((sum, n) => sum + n, 0) });
     }
     return rows;
 }
@@ -224,10 +229,10 @@ describe('QX3-c · 阵法对照矩阵', () => {
         expect(flip.swapped).toBe('win');
 
         const ENCOUNTERS: Array<{ id: string; label: string; level: number; kind: 'expedition' | 'tower';
-            mapId?: string; floor?: number; seed?: number }> = [
+            mapId?: string; floor?: number; seed?: number; cell?: [number, number] }> = [
             { id: 'hulao', label: '虎牢 Boss', level: 12, kind: 'expedition', mapId: 'map-02', seed: 77 },
             { id: 'chibi', label: '赤壁 Boss', level: 20, kind: 'expedition', mapId: 'map-03', seed: 3 },
-            { id: 'nanzhong-normal', label: '南中普通遭遇', level: 30, kind: 'expedition', mapId: 'map-07', seed: 11 },
+            { id: 'nanzhong-normal', label: '南中普通遭遇', level: 30, kind: 'expedition', mapId: 'map-07', seed: 11, cell: [2, 6] },
             { id: 'tower-150', label: '塔 150', level: 28, kind: 'tower', floor: 150 },
             { id: 'tower-650', label: '塔 650', level: 45, kind: 'tower', floor: 650 },
             { id: 'tower-1150', label: '塔 1150', level: 55, kind: 'tower', floor: 1150 },
@@ -238,18 +243,25 @@ describe('QX3-c · 阵法对照矩阵', () => {
             for (const team of TEAMS) {
                 const world = buildTeamWorld(team.slots, enc.level);
                 const init = enc.kind === 'expedition'
-                    ? expeditionBossInit(world, enc.mapId!, enc.seed ?? 1)
+                    ? (enc.cell
+                        ? expeditionCellInit(world, enc.mapId!, enc.seed ?? 1, enc.cell[0], enc.cell[1])
+                        : expeditionBossInit(world, enc.mapId!, enc.seed ?? 1))
                     : towerInit(world, enc.floor!);
                 if (!init?.allies.length) throw new Error(enc.id + ' 装配失败');
+                if (enc.id === 'nanzhong-normal') {
+                    const foes = init.enemies.map(e => e.uid.split(':')[0]);
+                    expect(foes).toContain('e0701');
+                    expect(foes).toContain('e0702');
+                }
                 rows.push(...runFourStyles(init, team.label, enc.label, false));
-                // 只改站位的对照：前后排交换一名（槽 0 ↔ 槽 3）。站位相同（前后同将）则标记重复。
+                // 只改站位的对照：前后排交换一名（槽 0 ↔ 槽 3），同步更新角色自身的 slot 属性。站位相同则标记重复。
                 const battle = { ...init };
                 const a0 = battle.allies[0];
                 const a3 = battle.allies[3];
                 const samePosition = !a0 || !a3 || a0.uid === a3.uid;
                 if (!samePosition) {
                     const moved: BattleInit = { ...init, allies: init.allies.map((a, i) =>
-                        i === 0 ? a3 : i === 3 ? a0 : a) };
+                        i === 0 ? { ...a3, slot: a0.slot } : i === 3 ? { ...a0, slot: a3.slot } : a) };
                     rows.push(...runFourStyles(moved, team.label, enc.label, true));
                     continue;
                 }
@@ -258,7 +270,7 @@ describe('QX3-c · 阵法对照矩阵', () => {
                         outcome: 'duplicate', ticks: 0, hp: 0, downs: 0,
                         frontTaken: 0, backTaken: 0, frontDealt: 0, backDealt: 0,
                         normalFrontHits: 0, normalFrontSum: 0, normalBackHits: 0, normalBackSum: 0,
-                        restrain: 0, synergy: 0 });
+                        restrain: 0, restrainTaken: 0, synergy: 0 });
                     continue;
                 }
             }
@@ -267,21 +279,6 @@ describe('QX3-c · 阵法对照矩阵', () => {
             s === 'R1' ? rearPicks()[0] : s === 'R2' ? rearPicks()[2] ?? rearPicks()[1] : s === 'R3' ? rearPicks()[1] : s) })),
             rows }, null, 2) + '\n');
         const real = rows.filter(r => r.outcome !== 'duplicate');
-        // 站位对照计数（swap 后有真实差异的组数）。
-        const swappedReal = real.filter(r => r.swapped);
-        // 阵法规则方向核对：聚合前后排承伤（相对平阵）。
-        const agg = (style: ArrayStyle, side: 'front' | 'back', metric: 'taken' | 'dealt') =>
-            real.filter(r => r.style === style && !r.swapped).reduce((n, r) => {
-                if (side === 'front') return n + (metric === 'taken' ? r.frontTaken : r.frontDealt);
-                return n + (metric === 'taken' ? r.backTaken : r.backDealt);
-            }, 0);
-        const plainFront = agg('plain', 'front');
-        const plainBack = agg('plain', 'back');
-        const scaleFront = agg('scale', 'front');
-        const scaleBack = agg('scale', 'back');
-        const wedgeFront = agg('wedge', 'front');
-        const wingFront = agg('wing', 'front');
-        const wingBack = agg('wing', 'back');
         // 按实现的阵法规则核对方向（effects.ts：鱼鳞前排受普攻-12%/后排+12%；锋矢前排普攻与受普攻+12%；
         // 雁行后排普攻+15%/前排受普攻+10%）。修正按普攻次生效，用「每次普攻均伤」对照才不被战斗时长稀释。
         const nAvg = (style: ArrayStyle, side: 'front' | 'back') => {
@@ -311,5 +308,11 @@ describe('QX3-c · 阵法对照矩阵', () => {
             '- 阵法规则方向核对（聚合前后排承伤，相对平阵）：', ...notes.map(n => `  - ${n}`), '',
         ].join('\n'));
         expect(real.length).toBeGreaterThanOrEqual(84);
+        expect(nAvg('scale', 'front')).toBeLessThan(nAvg('plain', 'front'));
+        expect(nAvg('scale', 'back')).toBeGreaterThan(nAvg('plain', 'back'));
+        expect(nAvg('arrow', 'front')).toBeGreaterThan(nAvg('plain', 'front'));
+        expect(nAvg('wing', 'front')).toBeGreaterThan(nAvg('plain', 'front'));
+        expect(real.some(r => r.restrain > 0)).toBe(true);
+        expect(real.some(r => r.synergy > 0)).toBe(true);
     });
 });

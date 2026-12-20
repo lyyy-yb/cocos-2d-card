@@ -86,6 +86,28 @@ describe('P0-3 · 跨组浏览（T1）', () => {
         expect(world.session.state.tower.resumeFloor).toBe(651);
         // 上一层继续可走：649 同样能读到窗口。
         expect(world.session.getTowerView(649).floors.find(f => f.floor === 649)).toBeTruthy();
+        // QX4-a：当前层首通蓝图与下一里程碑分离（651 无本层蓝图，700 才有八阵法袍）。
+        expect(base.currentFloorBlueprints).toBeUndefined();
+        expect(focused.currentFloorBlueprints?.map(b => b.id)).toEqual(['set-shenji-helm']);
+        expect(world.session.getTowerView(700).currentFloorBlueprints?.map(b => b.id)).toEqual(['set-shenji-armor']);
+        expect(world.session.getTowerView(649).currentFloorBlueprints).toBeUndefined();
+    });
+
+    it('QX4-b：阶段提示按下一张未首通主线图判定（5/6/7/8 图）', () => {
+        const world = newWorld();
+        const setCleared = (orders: number) => {
+            const env = JSON.parse(world.storage.get(KEY)!);
+            for (const m of config.maps) {
+                env.state.maps[m.id].firstCleared = m.order <= orders;
+            }
+            world.storage.set(KEY, JSON.stringify(env));
+            world.session = reopen(world);
+            return world.session.getTowerView().segmentHint;
+        };
+        expect(setCleared(5)).toContain('中段');
+        expect(setCleared(6)).toContain('南中');
+        expect(setCleared(7)).toContain('五丈原');
+        expect(setCleared(8)).toContain('五丈原后');
     });
 
     it('1150→1151→1150 与 1500 终层：终层胜后续战停在 1500，视图始终可查', () => {

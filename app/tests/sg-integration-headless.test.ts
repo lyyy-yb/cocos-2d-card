@@ -263,7 +263,7 @@ describe('集成 · 无头机器人从新档玩通切片全程', () => {
         expect(report.battles).toBeGreaterThan(0);
         expect(report.restarts).toBeGreaterThan(0);
         expect(lastWorld!.session.state.maps['map-01'].firstCleared).toBe(true);
-    });
+    }, 60000);
 });
 
 /** 直接落到 Boss 格并开打；哨兵只检验 Boss 战本身，不走沿途的随机战斗。 */

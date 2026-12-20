@@ -155,13 +155,13 @@ describe('P1-2 · 装备缺口直达与返回（读模型 + 替身页面）', ()
         expect(view.entries.find(e => e.blueprintId === 'eq-02-ar')!.missing.blueprintLocked).toBe(1);
     });
 
-    it('赵云两件专属：剧情未解锁时出处=荆州迷阵、直达探索；解锁后按工坊/转职阶落位', () => {
+    it('赵云两件专属：剧情未解锁时出处=需拥有武将「赵云」、直达过渡领取；解锁后按工坊/转职阶落位', () => {
         const locked = zhaoWorld(false);
         const gated = locked.session.getEquipmentGapView(ZHAOYUN_UID);
         for (const id of [MOUNT, WEAPON]) {
             const entry = gated.entries.find((e) => e.blueprintId === id)!;
             expect(entry, id + ' 缺口').toBeTruthy();
-            expect(entry.sourceText).toContain('荆州');
+            expect(entry.sourceText).toBe('需拥有武将「赵云」');
             expect(entry.missing.storyLocked).toBe(1);
             // Q3（2026-12-16 复核）：过渡篇未领取时缺口直达本页剧情弹层（过渡领取），
             // 不再误跳出征——领取条件是酒馆等级，出征到不了领取入口。
@@ -186,8 +186,8 @@ describe('P1-2 · 装备缺口直达与返回（读模型 + 替身页面）', ()
         }
         writeEvidence('p1-2-gap-view.json', {
             normal: { blueprintId: SKIN, source: skinSourceOf(newWorld()), sourceTarget: 'workshop' },
-            mount: { blueprintId: MOUNT, lockedSource: '荆州迷阵', gatedSourceTarget: 'profession' },
-            weapon: { blueprintId: WEAPON, lockedSource: '荆州迷阵', gatedSourceTarget: 'profession' },
+            mount: { blueprintId: MOUNT, lockedSource: '需拥有武将「赵云」', gatedSourceTarget: 'profession' },
+            weapon: { blueprintId: WEAPON, lockedSource: '需拥有武将「赵云」', gatedSourceTarget: 'profession' },
         });
     });
 

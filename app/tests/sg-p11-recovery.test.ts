@@ -70,22 +70,23 @@ function settlePending(world: ReturnType<typeof newWorld>): { foes: string; win:
     return { foes, win: played.summary.outcome === 'win' };
 }
 
-/** 应用单变量恢复动作。返回是否可用与说明。 */
-function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok: boolean; note: string } {
+/** 应用单变量恢复动作。返回是否可用、说明与显式等待分钟数。 */
+function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok: boolean; note: string; waitMinutes: number } {
     const s = world.session;
     const st = s.state;
-    if (variant === 'retry-only') return { ok: true, note: '基线：不做任何恢复，直接按原样重试' };
+    if (variant === 'retry-only') return { ok: true, note: '基线：不做任何恢复，直接按原样重试', waitMinutes: 0 };
     if (variant === 'wait-full') {
         const health = formationHealth(s);
-        if (!health.wounded) return { ok: false, note: '无人带伤，无需等待' };
+        if (!health.wounded) return { ok: false, note: '无人带伤，无需等待', waitMinutes: 0 };
         // 等到全员可战（伤病按时间自然恢复），不消耗任何资源。
         let guard = 0;
         while (formationHealth(s).wounded > 0 && guard < 96) {
             world.advanceClock(30 * 60000);
+            s.collectProduction();
             s.refreshInjuries();
             guard += 1;
         }
-        return { ok: true, note: `等待 ${guard * 30} 分钟到足员（不耗资源）` };
+        return { ok: true, note: `等待 ${guard * 30} 分钟到足员（不耗资源）`, waitMinutes: guard * 30 };
     }
     if (variant === 'herb-all') {
         let used = 0;
@@ -107,11 +108,11 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
                 }
             }
         }
-        return used > 0 ? { ok: true, note: `用药恢复 ${used} 人` } : { ok: false, note: '用药与应急救助均不可用' };
+        return used > 0 ? { ok: true, note: `用药恢复 ${used} 人`, waitMinutes: 0 } : { ok: false, note: '用药与应急救助均不可用', waitMinutes: 0 };
     }
     if (variant === 'bench-in') {
         const healthyBench = Object.values(st.heroes).filter(h => (h.injured ?? 0) === 0 && !st.formation.includes(h.uid));
-        if (!healthyBench.length) return { ok: false, note: '无可换的健康替补' };
+        if (!healthyBench.length) return { ok: false, note: '无可换的健康替补', waitMinutes: 0 };
         let swapped = 0;
         let lastCode = '';
         const squad = s.state.squads.find(x => x.id === s.state.activeSquadId)!;
@@ -123,7 +124,7 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
                 else lastCode = r.code + ':' + r.message;
             }
         }
-        return swapped > 0 ? { ok: true, note: `换上 ${swapped} 名健康替补` } : { ok: false, note: '换人全部失败：' + lastCode };
+        return swapped > 0 ? { ok: true, note: `换上 ${swapped} 名健康替补`, waitMinutes: 0 } : { ok: false, note: '换人全部失败：' + lastCode, waitMinutes: 0 };
     }
     if (variant === 'gear-up') {
         let forged = 0;
@@ -143,7 +144,7 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
                 silver += row.forgeCost.silver ?? 0;
             }
         }
-        return forged > 0 ? { ok: true, note: `补装 ${forged} 件（银两 ${silver}）` } : { ok: false, note: '无可打造或可穿的装备' };
+        return forged > 0 ? { ok: true, note: `补装 ${forged} 件（银两 ${silver}）`, waitMinutes: 0 } : { ok: false, note: '无可打造或可穿的装备', waitMinutes: 0 };
     }
     if (variant === 'tactics') {
         let set = 0;
@@ -157,29 +158,29 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
             if (row.manualSkillId) rules[row.manualSkillId] = { healThresholdPermille: 600, target: 'lowestHp' };
             if (s.setTactics(uid, rules).ok) set += 1;
         }
-        return set > 0 ? { ok: true, note: `调整 ${set} 人战术（集火最低血 + 治疗阈值 600）` } : { ok: false, note: '战术设置全部失败' };
+        return set > 0 ? { ok: true, note: `调整 ${set} 人战术（集火最低血 + 治疗阈值 600）`, waitMinutes: 0 } : { ok: false, note: '战术设置全部失败', waitMinutes: 0 };
     }
     if (variant === 'camp') {
-        if (!s.state.expedition) return { ok: false, note: '不在野外，扎营不可用' };
+        if (!s.state.expedition) return { ok: false, note: '不在野外，扎营不可用', waitMinutes: 0 };
         const r = s.camp();
-        return r.ok ? { ok: true, note: '扎营休整' } : { ok: false, note: '扎营失败：' + r.message };
+        return r.ok ? { ok: true, note: '扎营休整', waitMinutes: 0 } : { ok: false, note: '扎营失败：' + r.message, waitMinutes: 0 };
     }
-    return { ok: false, note: '未知变体' };
+    return { ok: false, note: '未知变体', waitMinutes: 0 };
 }
 
 /** 恢复循环：打到目标敌组首次获胜或到上限。 */
 function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
-    targetMap: string, settleOutcome: { foes: string; win: boolean } | null): Omit<RecoveryResult, 'variant' | 'applicable' | 'note'> {
+    targetMap: string, settleOutcome: { foes: string; win: boolean } | null,
+    prepWaitMinutes = 0, prepHerbUsed = 0, prepSilverSpent = 0): Omit<RecoveryResult, 'variant' | 'applicable' | 'note'> {
     const s = world.session;
     const result = { firstFightStep: null as number | null, firstWinStep: null as number | null,
-        fights: 0, losses: 0, waitMinutes: 0, herbUsed: 0, silverSpent: 0, lastEntryError: '' };
+        fights: settleOutcome ? 1 : 0, losses: settleOutcome && !settleOutcome.win ? 1 : 0,
+        waitMinutes: prepWaitMinutes, herbUsed: prepHerbUsed, silverSpent: prepSilverSpent, lastEntryError: '' };
     // 现场那场战斗就赢了目标敌组：0 恢复直接胜。
     if (settleOutcome && settleOutcome.win && targetFoes.some(f => settleOutcome.foes.includes(f))) {
         result.firstWinStep = 0;
-        result.fights = 1;
         return result;
     }
-    if (settleOutcome && settleOutcome.foes && !settleOutcome.win) result.losses += 1;
     const herbBefore = s.state.resources.herb;
     const silverBefore = s.state.resources.silver;
     for (let step = 1; step <= WIN_CAP; step += 1) {
@@ -188,11 +189,12 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
             'pending=', !!s.state.expedition?.pendingSettlementKey, 'food=', s.state.resources.food);
         const exp = s.state.expedition;
         if (!exp) {
-            // 城里：进目标图（粮不够就等半小时）。
+            // 城里：进目标图（粮不够就等半小时并正式收城池产出）。
             const target = config.maps.find(m => m.id === targetMap);
             if (!target || !s.state.maps[targetMap]?.unlocked) break;
             if (!s.state.resources.food) {
                 world.advanceClock(30 * 60000);
+                s.collectProduction();
                 s.refreshInjuries();
                 result.waitMinutes += 30;
                 continue;
@@ -205,6 +207,7 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
                     'wounded=', formationHealth(s).wounded);
                 result.lastEntryError = started.code + ':' + started.message;
                 world.advanceClock(30 * 60000);
+                s.collectProduction();
                 s.refreshInjuries();
                 result.waitMinutes += 30;
             }
@@ -262,8 +265,8 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
             result.waitMinutes += 30;
         }
     }
-    result.herbUsed = Math.max(0, herbBefore - s.state.resources.herb);
-    result.silverSpent = Math.max(0, silverBefore - s.state.resources.silver);
+    result.herbUsed += Math.max(0, herbBefore - s.state.resources.herb);
+    result.silverSpent += Math.max(0, silverBefore - s.state.resources.silver);
     return result;
 }
 
@@ -403,8 +406,13 @@ describe('P1-1 · 败后恢复对照', () => {
             for (const variant of VARIANTS) {
                 const world = loadEnvelope(baseEnvelope);
                 const settleOutcome = settlePending(world);
+                const prepHerb0 = world.session.state.resources.herb;
+                const prepSilver0 = world.session.state.resources.silver;
                 const prep = applyVariant(world, variant);
-                const loop = recoveryLoop(world, scenario.targetFoes, scenario.targetMap, settleOutcome);
+                const prepHerbUsed = Math.max(0, prepHerb0 - world.session.state.resources.herb);
+                const prepSilverSpent = Math.max(0, prepSilver0 - world.session.state.resources.silver);
+                const loop = recoveryLoop(world, scenario.targetFoes, scenario.targetMap, settleOutcome,
+                    prep.waitMinutes, prepHerbUsed, prepSilverSpent);
                 rows.push({ variant, applicable: prep.ok, note: prep.note, ...loop });
             }
             if (scenario.id === 'nanzhong-normal') normalRows = rows;

@@ -6,12 +6,12 @@
   },
   "mount": {
     "blueprintId": "sig-h10003-mount",
-    "lockedSource": "荆州迷阵",
+    "lockedSource": "需拥有武将「赵云」",
     "gatedSourceTarget": "profession"
   },
   "weapon": {
     "blueprintId": "sig-h10003-weapon",
-    "lockedSource": "荆州迷阵",
+    "lockedSource": "需拥有武将「赵云」",
     "gatedSourceTarget": "profession"
   }
 }

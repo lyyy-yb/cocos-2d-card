@@ -1,5 +1,5 @@
 import { bestDeployment } from './lineupTrial';
-import { sourceLabelFor } from './unlock';
+import { buildingUpgradeModel, sourceLabelFor } from './unlock';
 import { validStyle, squadStyle } from './fieldTactics';
 import { bindOldFan, equipProblem } from './weaponRules';
 import { quickEquipPlan } from './quickEquip';
@@ -2806,6 +2806,9 @@ export function createSession(deps: SessionDeps): GameSession {
         },
 
         claimQuest(questId) {
+            if (typeof questId !== 'string' || ['quest-recruit', 'quest-forge', 'quest-boss', 'quest-tower'].indexOf(questId) < 0) {
+                return fail('UNKNOWN_ID', '任务不存在');
+            }
             if (current.quests.completed.indexOf(questId) < 0) return fail('QUEST_INCOMPLETE', '任务尚未完成');
             if (current.quests.claimed.indexOf(questId) >= 0) return fail('ALREADY_CLAIMED', '奖励已领取');
             // 一次性任务固定奖励：银两 100 + 精铁 10，可补领但不重复。
@@ -3041,10 +3044,12 @@ export function createSession(deps: SessionDeps): GameSession {
                 const miss = (forge.ok ? forge.value.missing : {}) as Record<string, number | undefined>;
                 const locks: string[] = [];
                 if (miss.ownerHeroLocked) locks.push('需拥有绑定武将');
+                const curWs = current.buildings.workshop ?? 1;
+                const curRank = current.heroes['hero:' + (row.ownerHeroId ?? '')]?.professionRank ?? 0;
                 if (miss.workshopLevelLocked) locks.push(
-                        `工坊 ${current.buildings.workshop ?? 1}→${miss.workshopLevelLocked} 级（差 ${miss.workshopLevelLocked - (current.buildings.workshop ?? 1)} 级）`);
+                        `工坊 ${curWs}→${curWs + miss.workshopLevelLocked} 级（差 ${miss.workshopLevelLocked} 级）`);
                 if (miss.professionRankLocked) locks.push(
-                        `转职 ${current.heroes['hero:' + (row.ownerHeroId ?? '')]?.professionRank ?? 0}→${miss.professionRankLocked} 阶（差 ${miss.professionRankLocked - (current.heroes['hero:' + (row.ownerHeroId ?? '')]?.professionRank ?? 0)} 阶）`);
+                        `转职 ${curRank}→${curRank + miss.professionRankLocked} 阶（差 ${miss.professionRankLocked} 阶）`);
                 const shortRes = Object.entries(row.forgeCost)
                     .filter(([key, amount]) => (amount ?? 0) > 0 && (miss[key] ?? 0) > 0)
                     .map(([key, amount]) => `${RESOURCE_NAMES[key] ?? key} ${miss[key]}/${amount}`);
@@ -3106,7 +3111,6 @@ export function createSession(deps: SessionDeps): GameSession {
             const level = current.buildings.manor || 1;
             const warehouseLevel = current.buildings.warehouse || 1;
             const rates = productionRates(current, config);
-            const nextRow = config.buildings.find((b) => b.id === 'manor')?.levels[level];
             const maxWorkers = Math.min(4, 2 + (level >= 3 ? 1 : 0) + (level >= 5 ? 1 : 0));
             const capacities = resourceCapacities(current, config);
             const lines: ManorLineView[] = (['food', 'silver', 'wood', 'iron', 'herb'] as const).map((key) => {
@@ -3126,27 +3130,20 @@ export function createSession(deps: SessionDeps): GameSession {
                     guarantee: key === 'herb',
                 };
             });
-            const warehouse = config.buildings.find((b) => b.id === 'warehouse');
-            const currentCap = warehouse?.levels[warehouseLevel - 1]?.capacity ?? {};
-            const nextCap = warehouse?.levels[warehouseLevel]?.capacity ?? {};
-            // 容量清单用中文名 + 数量：JSON 形式玩家看不懂。
-            const capacityText = (cap: Record<string, number | undefined>): string => {
-                const names: Record<string, string> = {
-                    silver: '银两', food: '食物', wood: '木材', iron: '精铁',
-                    blueprint: '图纸残页', herb: '草药',
-                };
-                const parts = Object.entries(cap)
-                    .filter(([, v]) => (v ?? 0) > 0)
-                    .map(([k, v]) => `${names[k] ?? k} ${v}`);
-                return parts.length > 0 ? parts.join(' · ') : '无';
-            };
-            const upgradePreview = nextRow
-                ? `下一级：工人 ${maxWorkers} → ${Math.min(4, 2 + (level + 1 >= 3 ? 1 : 0) + (level + 1 >= 5 ? 1 : 0))}，`
-                    + `基础产量 ${nextRow.productionPerHour.silver ?? 0} 银两/${nextRow.productionPerHour.food ?? 0} 食物每小时，`
-                    + `容量 ${capacityText(nextCap)}（当前 ${capacityText(currentCap)}）`
-                : '庄园/仓库已达最高等级';
+            const manorModel = buildingUpgradeModel(config, current.buildings, 'manor');
+            const warehouseModel = buildingUpgradeModel(config, current.buildings, 'warehouse');
+            const capHours = Math.round(offlineLimit(current, config) / 3600);
+            const nextCapHours = Math.round((config.balance.offlineBaseSeconds + (warehouseLevel + 1) * config.balance.offlineSecondsPerWarehouseLevel) / 3600);
+            const manorText = manorModel.hasNext
+                ? `庄园 Lv.${level}→${level + 1}：工人 ${maxWorkers}→${Math.min(4, 2 + (level + 1 >= 3 ? 1 : 0) + (level + 1 >= 5 ? 1 : 0))}，${manorModel.effect}`
+                : `庄园 Lv.${level} 已满级`;
+            const whText = warehouseModel.hasNext
+                ? `仓库 Lv.${warehouseLevel}→${warehouseLevel + 1}：离线上限 ${capHours}→${nextCapHours} 小时，${warehouseModel.effect}`
+                : `仓库 Lv.${warehouseLevel} 已满级（离线上限 ${capHours} 小时）`;
+            const upgradePreview = `${manorText}\n${whText}`;
             return {
                 level,
+                warehouseLevel,
                 totalWorkers: Object.values(current.manor.workers).reduce((sum, n) => sum + (n || 0), 0),
                 maxWorkers,
                 lines,

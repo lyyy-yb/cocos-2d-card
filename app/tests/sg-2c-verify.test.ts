@@ -139,13 +139,14 @@ describe('DC1-b · 回执四态', () => {
 
 describe('DC1-a · 来源文案与门槛差额', () => {
     it('sourceLabelFor 四类映射；追踪锁定文案给当前→要求（差）', () => {
-        // 塔装、绑定专属、普通图、未知。
+        // 塔装、绑定专属（实战/过渡）、普通图、未知。
         const tower = config.equipment.find(e => (e.sourceMapId ?? '').startsWith('tower-'))!;
         expect(sourceLabelFor(config, tower)).toContain('试炼塔第');
-        const bound = config.equipment.find(e => (e.sourceMapId ?? '').startsWith('hero:'))!;
-        const label = sourceLabelFor(config, bound);
-        expect(label === '需拥有武将「' + config.heroes.find(h => h.id === bound.sourceMapId!.slice(5))?.name + '」'
-            || config.maps.some(m => m.name === label)).toBe(true);
+        const guanyuWeapon = config.equipment.find(e => e.id === 'sig-h10001-weapon')!;
+        expect(sourceLabelFor(config, guanyuWeapon)).toBe('需拥有武将「关羽」');
+        expect(sourceLabelFor(config, guanyuWeapon)).not.toContain('虎牢');
+        const zhouyuWeapon = config.equipment.find(e => e.id === 'sig-H091-weapon')!;
+        expect(sourceLabelFor(config, zhouyuWeapon)).toBe('赤壁水寨');
         const mapped = config.equipment.find(e => config.maps.some(m => m.id === e.sourceMapId))!;
         expect(sourceLabelFor(config, mapped)).toBe(config.maps.find(m => m.id === mapped.sourceMapId)!.name);
         // 追踪锁定文案：蓝图已解锁、品质被工坊卡住时给 当前→要求（差 X 级）。
@@ -158,6 +159,20 @@ describe('DC1-a · 来源文案与门槛差额', () => {
         expectOk(s.trackGoal('eq-02-shield'), '追踪品质 2 盾');
         const goal = s.getTrackedGoalView()!;
         expect(goal.missingText).toMatch(/工坊品质等级不足（现 1 级，需 2 级）/);
+
+        // 千里走单骑已解锁凭证，工坊 2 级与 4 级下追踪青龙偃月刀，目标固定 5 级且差额非负。
+        env.state.signatureUnlocks = ['story:千里走单骑'];
+        env.state.buildings.workshop = 2;
+        world.storage.set(KEY, JSON.stringify(env));
+        const s2 = reopen(world);
+        expectOk(s2.trackGoal('sig-h10001-weapon'), '追踪青龙偃月刀 Lv2');
+        expect(s2.getTrackedGoalView()?.missingText).toContain('工坊 2→5 级（差 3 级）');
+
+        env.state.buildings.workshop = 4;
+        world.storage.set(KEY, JSON.stringify(env));
+        const s4 = reopen(world);
+        expectOk(s4.trackGoal('sig-h10001-weapon'), '追踪青龙偃月刀 Lv4');
+        expect(s4.getTrackedGoalView()?.missingText).toContain('工坊 4→5 级（差 1 级）');
     });
 });
 

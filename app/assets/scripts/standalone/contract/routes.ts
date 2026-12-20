@@ -27,6 +27,12 @@ export const ROUTE = {
 
 export type RouteName = (typeof ROUTE)[keyof typeof ROUTE];
 
+/** 跨页返回定位上下文（只读，不写存档、不改追踪）。 */
+export interface RouteOrigin {
+    route: RouteName;
+    objectId?: string;
+}
+
 /** 战斗页的打开参数（由探索页/试炼塔组装）。 */
 export interface BattlePageParams {
     /** 本次战斗的结算键，打完原样传回领域层 settleBattle */
@@ -52,18 +58,20 @@ export interface HeroDetailPageParams {
     heroUid: string;
     /** 仅从武将名册进入时携带，用于在同一筛选结果内切换上一位/下一位。 */
     rosterContext?: HeroDetailRosterContext;
+    from?: RouteOrigin;
 }
 
 /** 装备详情页参数：整页展示一件装备的词条、套装、来源与占用。 */
 export interface EquipmentDetailPageParams {
     itemUid: string;
-    from?: 'workshop' | 'warehouse' | 'heroDetail';
+    from?: 'workshop' | 'warehouse' | 'heroDetail' | RouteOrigin;
     previewHeroUid?: string;
 }
 
 /** 转职页参数：展示该武将的两条职业分支与每一阶的技能、费用与缺口。 */
 export interface ProfessionPageParams {
     heroUid: string;
+    from?: RouteOrigin;
 }
 
 /**
@@ -75,9 +83,9 @@ export interface PageNav {
     openHeroRoster(): void;
     openFormation(): void;
     /** 打开工坊；从战后奖励入口进入时可传蓝图 id，工坊会把该蓝图排在最前并标出「已定位」。 */
-    openWorkshop(focusBlueprintId?: string, tab?: 'equip' | 'enhance', forgeHeroUid?: string): void;
+    openWorkshop(focusBlueprintId?: string, tab?: 'equip' | 'enhance', forgeHeroUid?: string, from?: RouteOrigin): void;
     openEquipmentDetail(params: EquipmentDetailPageParams): void;
-    openExpedition(): void;
+    openExpedition(focusMapId?: string, from?: RouteOrigin): void;
     openSettings(): void;
     /** 伤兵恢复页（草药与重伤层数）。 */
     openRecover(): void;
@@ -91,12 +99,12 @@ export interface PageNav {
     openProfession(params: ProfessionPageParams): void;
     /** 以下入口在对应系统页实现后接线；未实现前城池不显示可点击入口。 */
     openWarehouse(): void;
-    openManor(estateMapId?: string): void;
+    openManor(estateMapId?: string, from?: RouteOrigin): void;
     openQuests(): void;
     /** 出征记：八图通关后常驻，只读回顾，不发奖。 */
     openChronicle(): void;
-    /** 试炼塔：城池常驻入口，首图 Boss 通关后开放第 1 层。 */
-    openTower(): void;
+    /** 试炼塔：城池常驻入口，首图 Boss 通关后开放第 1 层。可传 focusFloor 只读定位浏览层。 */
+    openTower(focusFloor?: number, from?: RouteOrigin): void;
     /** 关闭最上层功能页（页内返回按钮）。 */
     back(): void;
 }

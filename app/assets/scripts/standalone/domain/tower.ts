@@ -50,15 +50,17 @@ export function realmName(config: DomainConfig, floor: number): string {
     return REALM_NAMES[realmIndex(config, floor)] ?? '试炼塔';
 }
 
-/** QX4-b：分段目标——按当前进度给一段「这一段该看什么」的指引（纯读，不写档）。 */
+/** QX4-b：分段目标——按下一张待攻略的主线图与塔进度给指引（纯读，不写档）。 */
 export function realmSegmentHint(config: DomainConfig, state: GameState): string {
     const cleared = state.tower.maxCleared;
-    const mapsCleared = config.maps.filter(m => state.maps[m.id]?.firstCleared).length;
+    const maps = config.maps.slice().sort((a, b) => a.order - b.order);
+    const nextMap = maps.find(m => !state.maps[m.id]?.firstCleared);
     if (cleared >= config.towerConfig.maxFloor) return '已登顶：可回看各层或出征回顾，不再指向下一层。';
-    if (mapsCleared < 3) return '前三图：优先看装备与补给——首通蓝入包、草药保障伤兵。';
-    if (mapsCleared < 7) return '中段：看分城调度与兵种搭配——政令按缺口调配，克制与阵法同看。';
-    if (mapsCleared < config.maps.length) return '南中：看替补与恢复——重伤循环靠等待足员，健康替补提前养。';
-    return '五丈原后：可选挑战或回顾——红装守关与自选目标，不再推进主线。';
+    if (!nextMap) return '五丈原后：可选挑战或回顾——红装守关与自选目标，不再推进主线。';
+    if (nextMap.order <= 3) return '前三图：优先看装备与补给——首通蓝入包、草药保障伤兵。';
+    if (nextMap.order <= 6) return '中段：看分城调度与兵种搭配——政令按缺口调配，克制与阵法同看。';
+    if (nextMap.id === 'map-07' || nextMap.order === 7) return '南中：看替补与恢复——重伤循环靠等待足员，健康替补提前养。';
+    return '五丈原：备足药粮与克制布阵，收束主线后再战高塔守关。';
 }
 
 export function isTowerUnlocked(state: GameState, config: DomainConfig): boolean {
@@ -144,6 +146,16 @@ export function towerView(state: GameState, config: DomainConfig, focusFloor?: n
                     .map(id => config.equipment.find(e => e.id === id)?.name ?? id),
             } : {};
         })() : {}),
+        // QX4-a：当前浏览层自身的首通蓝图（按当前层 ID 精确匹配，不与下一里程碑混用）。
+        ...(() => {
+            const focusRow = towerFloorOf(config, focus);
+            return focusRow?.firstClearBlueprintIds?.length ? {
+                currentFloorBlueprints: focusRow.firstClearBlueprintIds.map(id => ({
+                    id,
+                    name: config.equipment.find(e => e.id === id)?.name ?? id,
+                })),
+            } : {};
+        })(),
         floors,
     };
 }

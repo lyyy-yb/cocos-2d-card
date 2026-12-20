@@ -242,6 +242,11 @@ export type EstateDraft = Record<string, Decree>;
 export type SupplyWait = number | 'capacity' | 'source' | 'limit';
 export interface EstatePreview {
     supply?: { name: string; current: SupplyWait; proposed: SupplyWait };
+    /** QX2-a：并列瓶颈资源（最早备齐时间/超限/无产线落到同一批资源时全列，独立于 supply 保持旧结构兼容）。 */
+    supplyBottlenecks?: {
+        current: Array<{ key: ResourceId; wait: SupplyWait }>;
+        proposed: Array<{ key: ResourceId; wait: SupplyWait }>;
+    };
     changes: number;
     pending: ResourceBag;
     seconds: number;
@@ -508,6 +513,7 @@ export interface ManorLineView {
 
 export interface ManorView {
     level: number;
+    warehouseLevel?: number;
     totalWorkers: number;
     maxWorkers: number;
     lines: ManorLineView[];
@@ -673,6 +679,8 @@ export interface TowerView {
     segmentHint: string;
     /** QX4-a：当前里程碑层的首通蓝图名（非里程碑层无此字段）。 */
     milestoneBlueprints?: string[];
+    /** QX4-a：当前浏览层（focus）自身的首通蓝图（id + 中文名），与下一里程碑严格分离。 */
+    currentFloorBlueprints?: Array<{ id: string; name: string }>;
     floors: Array<{
         floor: number;
         kind: 'normal' | 'elite' | 'boss';

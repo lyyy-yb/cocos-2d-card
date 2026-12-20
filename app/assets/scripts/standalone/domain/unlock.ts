@@ -66,7 +66,7 @@ export function gapHeadline(gap: MapUnlockGap): string {
 export function sourceLabelFor(config: DomainConfig, row: { sourceMapId: string; unlockCondition?: { signatureUnlockId?: string } }): string {
     const id = row.sourceMapId;
     const story = getStory(row.unlockCondition?.signatureUnlockId);
-    if (id && id.indexOf('hero:') === 0 && story?.mapId) {
+    if (id && id.indexOf('hero:') === 0 && story?.status === 'live' && story.mapId) {
         const storyMap = config.maps.find((m) => m.id === story.mapId);
         if (storyMap) return storyMap.name;
     }
@@ -223,4 +223,83 @@ export function quoteTradeOff(
         forgeAfterUpgrade: upgradePayable && forgeCost ? subMissing(forgeCost, upgradeCost, resources) : null,
         upgradeAfterForge: forgePayable && upgradeCost ? subMissing(upgradeCost, forgeCost, resources) : null,
     };
+}
+
+function fmtBag(bag: ResourceBag | Record<string, number | undefined> | null | undefined): string {
+    if (!bag) return '—';
+    const parts = Object.entries(bag)
+        .filter(([, n]) => (n ?? 0) > 0)
+        .map(([k, n]) => `${resourceName(k)}${n}`);
+    return parts.join(' · ') || '无';
+}
+
+/**
+ * QX1-b 取舍文案：
+ * - 品质/蓝图锁住（600/120/72 样例）→ 说明必须先升工坊，并展示升级后余料能否打造；
+ * - 分别可付合计不够（420/120/30 样例）→ 两个顺序的缺额并列；
+ * - 单项缺料或仅一项可付（490/59/33、485/145/1 样例）→ 单列原缺口及操作后新增缺口；
+ * - 两项合计够（460/120/48 样例）→ 返回空数组（无冲突警告）。
+ */
+export function dualQuoteLines(
+    building: { name: string; need: number; current: number },
+    recipeName: string,
+    trade: QuoteTradeOff,
+    lockedForgeCost?: ResourceBag | null,
+    resources?: Readonly<Record<ResourceId, number>>,
+): string[] {
+    if (!trade.upgradeCost) return [];
+    const upgradeText = `升${building.name}${building.need}级需 ${fmtBag(trade.upgradeCost)}`;
+    if (trade.forgeLockedReason) {
+        const costAfter = lockedForgeCost ?? trade.forgeCost;
+        if (isEmptyBag(trade.upgradeMissing) && costAfter && resources) {
+            const rem: ResourceBag = {};
+            for (const k of Object.keys(costAfter) as ResourceId[]) {
+                const left = (resources[k] ?? 0) - (trade.upgradeCost[k] ?? 0);
+                if (left > 0) rem[k] = left;
+            }
+            const shortAfter = missingOfCost(costAfter, rem as Readonly<Record<ResourceId, number>>);
+            const detail = isEmptyBag(shortAfter)
+                ? `升级后余 ${fmtBag(rem)} 可造（需 ${fmtBag(costAfter)}）`
+                : `升级后余 ${fmtBag(rem)}，打造仍缺 ${fmtBag(shortAfter)}`;
+            return [
+                `${upgradeText}；「${recipeName}」${trade.forgeLockedReason}，必须先升工坊。`,
+                detail,
+            ];
+        }
+        return [
+            `${upgradeText}；「${recipeName}」${trade.forgeLockedReason}。`,
+            costAfter ? `需先升工坊（打造需 ${fmtBag(costAfter)}）。` : '需先解锁配方与工坊等级。',
+        ];
+    }
+    if (trade.tradeOff && trade.forgeAfterUpgrade && trade.upgradeAfterForge) {
+        return [
+            `工坊升级与「${recipeName}」（需 ${fmtBag(trade.forgeCost)}）分别可付、合计不够：`,
+            `先升工坊则打造缺 ${fmtBag(trade.forgeAfterUpgrade)}；先打造则升级缺 ${fmtBag(trade.upgradeAfterForge)}。`,
+            `只查看，不扣款。`,
+        ];
+    }
+    if (!trade.bothPayable) {
+        const upOk = isEmptyBag(trade.upgradeMissing);
+        const forgeOk = !!trade.forgeCost && isEmptyBag(trade.forgeMissing);
+        if (forgeOk && !upOk && trade.upgradeAfterForge) {
+            const extra: ResourceBag = {};
+            for (const [k, v] of Object.entries(trade.upgradeAfterForge) as Array<[ResourceId, number | undefined]>) {
+                const diff = (v ?? 0) - (trade.upgradeMissing[k] ?? 0);
+                if (diff > 0) extra[k] = diff;
+            }
+            const extraText = !isEmptyBag(extra) ? `（新增缺 ${fmtBag(extra)}）` : '';
+            return [
+                `仅够造「${recipeName}」（需 ${fmtBag(trade.forgeCost)}）；升工坊原缺 ${fmtBag(trade.upgradeMissing)}。`,
+                `先造「${recipeName}」后，升工坊缺 ${fmtBag(trade.upgradeAfterForge)}${extraText}。`,
+            ];
+        }
+        if (upOk && !forgeOk && trade.forgeAfterUpgrade) {
+            return [
+                `${upgradeText}（可付）；造「${recipeName}」原缺 ${fmtBag(trade.forgeMissing)}。`,
+                `先升工坊后，打造缺 ${fmtBag(trade.forgeAfterUpgrade)}。`,
+            ];
+        }
+        return [`升工坊缺 ${fmtBag(trade.upgradeMissing)}；造「${recipeName}」缺 ${fmtBag(trade.forgeMissing)}。`];
+    }
+    return [];
 }
