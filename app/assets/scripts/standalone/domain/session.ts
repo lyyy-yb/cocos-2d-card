@@ -1220,8 +1220,15 @@ export function createSession(deps: SessionDeps): GameSession {
             const oldIndex = heroUid !== null ? slots.indexOf(heroUid) : -1;
             if (oldIndex >= 0 && oldIndex !== slotIndex) slots[oldIndex] = null;
             slots[slotIndex] = heroUid;
-            const invalid = validateSlots(slots);
-            if (invalid && !invalid.ok) return fail(invalid.code, invalid.message, invalid.missing);
+            // P1-1 评审：逐槽替换不做整队重伤校验——其他槽位的重伤是战斗中受的，
+            // 正是本次换人要解决的（健康替补换出伤员）。新入英雄的拥有+健康已在上方校验。
+            // 只查重复：上方 oldIndex 清位已防新入重复，此处兜底编队既有重复。
+            const seen = new Set<string>();
+            for (const uid of slots) {
+                if (uid === null) continue;
+                if (seen.has(uid)) return fail('DUPLICATE_HERO', '同一英雄不能重复上阵');
+                seen.add(uid);
+            }
             const next = clone<GameState>(current);
             const target = next.squads.find((s) => s.id === squadId)!;
             target.slots = slots;

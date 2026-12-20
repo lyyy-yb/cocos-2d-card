@@ -160,3 +160,39 @@ describe('DC1-a · 来源文案与门槛差额', () => {
         expect(goal.missingText).toMatch(/工坊品质等级不足（现 1 级，需 2 级）/);
     });
 });
+
+describe('P1-1 · 带伤阵容换健康替补', () => {
+    it('5伤1健康+健康替补：逐槽替换放行健康换入伤员出，其他伤员不阻拦', () => {
+        const world = newWorld();
+        const env = JSON.parse(world.storage.get(KEY)!);
+        const st = env.state as {
+            heroes: Record<string, { injured?: number }>;
+            formation: Array<string | null>;
+        };
+        const formation = st.formation.filter(Boolean) as string[];
+        for (const uid of formation) { st.heroes[uid].injured = 1; delete st.heroes[uid].recoverySince; }
+        world.storage.set(KEY, JSON.stringify(env));
+        world.session = reopen(world);
+        const s = reopen(world);
+        const cand = s.state.tavern.candidates[0];
+        expectOk(s.recruitCandidate(cand.candidateId), '招替补');
+        const newUid = 'hero:' + cand.heroId;
+        const injuredIdx = s.state.formation.findIndex(uid => uid && (s.state.heroes[uid].injured ?? 0) > 0);
+        expect(injuredIdx).toBeGreaterThanOrEqual(0);
+        const r = s.replaceFormationSlot(s.state.activeSquadId, injuredIdx, newUid);
+        expect(r.ok).toBe(true);
+        expect(s.state.formation[injuredIdx]).toBe(newUid);
+    });
+
+    it('健康替补换入重伤位：不可把伤员放入编队', () => {
+        const world = newWorld();
+        const env = JSON.parse(world.storage.get(KEY)!);
+        const uid = (env.state as { formation: Array<string | null> }).formation[0]!;
+        (env.state as { heroes: Record<string, { injured?: number }> }).heroes[uid].injured = 1;
+        world.storage.set(KEY, JSON.stringify(env));
+        const s = reopen(world);
+        const r = s.replaceFormationSlot(s.state.activeSquadId, 5, uid);
+        expect(r.ok).toBe(false);
+        expect(r.code ?? '').toBe('EXPEDITION_INJURED');
+    });
+});
