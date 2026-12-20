@@ -1,6 +1,7 @@
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { showQuickEquip } from './quickEquip';
 import { accentBar, button, label, Palette, Radius, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { aptitudeColor, aptitudeName, campName, classNameOf, heroCardModel, textField } from './components';
 import {
     clampRosterPage, emptyRosterFilter, filterRosterHeroes, resetRosterUi, rosterCampOptions, rosterClassOptions, rosterMatch,
@@ -149,8 +150,10 @@ export class HeroRosterView extends SgPage {
             });
             const badge = this.gallery ? hero ? '已得' : '' : hero?.injured ? '伤' : model?.onField ? '出战' : '';
             if (badge) {
-                const tag = roundRect(cell, 55, 32, Radius.chip, hero?.injured ? Palette.vermilion : Palette.panelLight, -45, 94);
-                label(tag, badge, 18, Palette.text);
+                const bg = hero?.injured ? Palette.vermilion : model?.onField ? ThemeColors.tabActiveBg : Palette.panelLight;
+                const fg = (hero?.injured || model?.onField) ? ThemeColors.white : Palette.jade;
+                const tag = roundRect(cell, 55, 32, Radius.chip, bg, -45, 94);
+                label(tag, badge, 18, fg);
             }
             label(cell, h.name, 24, Palette.text, 0, -34);
             label(cell, campName(h.camp ?? '') + ' · ' + classNameOf(h.jobId), 19, Palette.jade, 0, -66);

@@ -1,6 +1,8 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, FontSize, label, labelLeft, make, Palette, rect } from '../../ui/Ui';
+import { button, FontSize, label, labelLeft, make, Palette, panel } from '../../ui/Ui';
+import { inkTab } from './inkstyle';
+import { sectionTitle } from './components';
 import type { SkillTactic, TacticsRules } from '../domain';
 import { professionSkillIds } from '../domain/profession';
 
@@ -38,12 +40,11 @@ export class TacticsView extends SgPage {
             const rowIdx = Math.floor(idx / cols);
             const tx = (col - 1) * (tabW + tabGapX);
             const ty = PAGE_TOP - 114 - rowIdx * tabGapY;
-            const tab = button(content, name, tabW, 50, tx, ty, () => {
+            inkTab(content, name, uid === this.selected, tabW, 50, tx, ty, () => {
                 this.selected = uid;
                 this.notice = '';
                 this.render();
-            }, uid === this.selected ? Palette.accent : Palette.panelLight, FontSize.H3);
-            this.skinNode(tab, uid === this.selected ? 'btn-primary' : 'btn-normal');
+            }, FontSize.H3);
         });
 
         const heroRows = Math.max(1, Math.ceil(formed.length / cols));
@@ -56,10 +57,10 @@ export class TacticsView extends SgPage {
         const hero = state.heroes[this.selected];
         const row = config.heroes.find((h) => h.id === hero.heroId)!;
         const rules = squad.tactics[this.selected] ?? hero.tactics ?? {};
-        labelLeft(content, `${row.name} · ${squad.name} 的方案规则`, 640, FontSize.H2, Palette.gold, -320, headerY);
-        if (this.notice) labelLeft(content, this.notice, 640, FontSize.S, Palette.hpEnemy, -320, headerY - 36);
+        sectionTitle(content, `${row.name} · ${squad.name} 的方案规则`, { width: 660, y: headerY });
+        if (this.notice) labelLeft(content, this.notice, 640, FontSize.S, Palette.hpEnemy, -320, headerY - 38);
 
-        let y = headerY - 120;
+        let y = headerY - 122;
         const skills = [
             { id: row.basicSkillId as string | null, name: row.basicName ? '普攻：' + row.basicName : this.skillName(row.basicSkillId, '普攻'), basic: true, heal: false },
             { id: row.manualSkillId as string | null, name: this.skillName(row.manualSkillId, '手动技'), basic: false, heal: this.isHeal(row.manualSkillId) },
@@ -71,9 +72,8 @@ export class TacticsView extends SgPage {
             const rule = rules[skill.id!] ?? {};
             const h = skill.heal ? 240 : 186;
             const card = make(`tactic:${skill.id}`, content, 660, h, 0, y);
-            rect(card, 660, h, Palette.panel);
-            this.skinNode(card, 'panel-main');
-            labelLeft(card, skill.name, 420, FontSize.H3, Palette.gold, -308, skill.heal ? 92 : 64);
+            panel(card, 660, h);
+            labelLeft(card, skill.name, 420, FontSize.H3, Palette.jade, -308, skill.heal ? 92 : 64);
             const activeMode = rule.mode ? (rule.mode === 'always' ? '始终' : '关闭') : '默认';
             labelLeft(card, `模式：${activeMode}`, 180, FontSize.S, Palette.dim, 130, skill.heal ? 92 : 64);
 
@@ -85,10 +85,8 @@ export class TacticsView extends SgPage {
                 ['默认', !always && !off, { ...rule, mode: undefined }],
             ];
             modes.forEach(([text, active, next], i) => {
-                const btn = button(card, text, 176, 44, -206 + i * 206,
-                    skill.heal ? 36 : 12, () => this.setRule(skill.id!, next),
-                    active ? Palette.accent : Palette.panelLight, FontSize.H3);
-                this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
+                inkTab(card, text, active, 176, 44, -206 + i * 206,
+                    skill.heal ? 36 : 12, () => this.setRule(skill.id!, next), FontSize.H3);
             });
 
             if (skill.basic) {
@@ -97,29 +95,26 @@ export class TacticsView extends SgPage {
                 ];
                 targets.forEach(([value, text], i) => {
                     const active = rule.target === value;
-                    const btn = button(card, text, 196, 46, -210 + i * 210, -44, () => {
+                    inkTab(card, text, active, 196, 46, -210 + i * 210, -44, () => {
                         this.setRule(skill.id!, { ...rule, target: active ? undefined : value as SkillTactic['target'] });
-                    }, active ? Palette.accent : Palette.panelLight, FontSize.S);
-                    this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
+                    }, FontSize.S);
                 });
                 labelLeft(card, '默认自动应对蓄力。集火跟随当前目标，打后排可压制弓手。', 616, FontSize.S, Palette.dim, -308, -78);
             } else if (skill.heal) {
                 const thresholds: Array<[number, string]> = [[0, '不按阈值'], [500, '半血'], [800, '八成'], [1000, '随时']];
                 thresholds.forEach(([value, text], i) => {
                     const active = rule.healThresholdPermille === value;
-                    const btn = button(card, text, 146, 46, -234 + i * 156, -28, () => {
+                    inkTab(card, text, active, 146, 46, -234 + i * 156, -28, () => {
                         this.setRule(skill.id!, {
                             ...rule,
                             healThresholdPermille: value === 0 ? undefined : value,
                         });
-                    }, active ? Palette.accent : Palette.panelLight, FontSize.S);
-                    this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
+                    }, FontSize.S);
                 });
                 const healOnly = rule.healOnly === true;
-                const only = button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 46, -186, -86, () => {
+                button(card, healOnly ? '只治疗：开' : '只治疗：关', 240, 46, -186, -86, () => {
                     this.setRule(skill.id!, { ...rule, healOnly: healOnly ? undefined : true });
                 }, healOnly ? Palette.heal : Palette.panelLight, FontSize.S);
-                this.skinNode(only, healOnly ? 'btn-primary' : 'btn-normal');
             } else {
                 labelLeft(card, '「始终」= 满足能量与冷却时自动释放；「关闭」= 永不使用。', 616, FontSize.S, Palette.dim, -308, -48);
             }
@@ -128,12 +123,11 @@ export class TacticsView extends SgPage {
 
         labelLeft(content, '这里只写编队方案；战斗中的临时修改在战斗页暂停面板里选「仅本场」。',
             690, FontSize.S, Palette.dim, -345, y - 10);
-        const reset = button(content, '清空该英雄在本方案的规则', 420, 60, 0, y - 70, () => {
+        button(content, '清空该英雄在本方案的规则', 420, 60, 0, y - 70, () => {
             const r = this.params.session.setSquadTactics(squad.id, this.selected!, {}, 'preset');
             this.notice = r.ok ? '已恢复本方案默认' : r.message;
             this.render();
         }, Palette.panelLight, FontSize.H3);
-        this.skinNode(reset, 'btn-normal');
     }
 
     private setRule(skillId: string, rule: SkillTactic): void {

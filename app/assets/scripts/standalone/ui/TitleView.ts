@@ -1,6 +1,6 @@
 import { Label, Node, UITransform } from 'cc';
 import { UIBase } from '../../ui/framework/UIBase';
-import { button, clear, label, Palette, rect } from '../../ui/Ui';
+import { button, clear, label, Palette, panel, rect } from '../../ui/Ui';
 import type { StorageBackend } from '../contract/storage';
 import type { DomainConfig, GameState } from '../domain';
 import type { GameSession } from '../domain';
@@ -48,7 +48,7 @@ export class TitleView extends UIBase {
         const h = ut?.height ?? 1334;
         rect(this.root, w, h, Palette.bg);
 
-        label(this.root, '三国模拟城池', 60, Palette.gold, 0, 320);
+        label(this.root, '三国模拟城池', 60, Palette.jade, 0, 320);
         label(this.root, '存档恢复', 26, Palette.dim, 0, 250);
         this.body = new Node('body');
         this.body.layer = this.root.layer;
@@ -58,7 +58,8 @@ export class TitleView extends UIBase {
 
     private render(p: TitleViewParams): void {
         clear(this.body);
-        let y = 150;
+        panel(this.body, 660, 460, 0, -20, 'title-card');
+        let y = 136;
         const line = (text: string, color = Palette.text, size = 24): void => {
             label(this.body, text, size, color, 0, y);
             y -= 42;

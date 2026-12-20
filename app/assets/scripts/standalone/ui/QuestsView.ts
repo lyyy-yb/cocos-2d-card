@@ -2,7 +2,9 @@ import { showPortraitGallery } from './portraitGallery';
 import { sourceLabelFor } from '../domain/unlock';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, labelLeft, Palette, panel } from '../../ui/Ui';
+import { inkTab } from './inkstyle';
+import { sectionTitle } from './components';
 
 type Group = 'quest' | 'collection';
 const CATEGORIES = ['hero', 'skill', 'equipment', 'enemy', 'map'] as const;
@@ -15,14 +17,12 @@ export class QuestsView extends SgPage {
 
     protected renderContent(): void {
         const content = this.beginInkRender('任务与图鉴', 'bg-quests-desk');
-        const quest = button(content, '任务', 200, 50, -110, PAGE_TOP + 10, () => {
+        inkTab(content, '任务', this.group === 'quest', 200, 50, -110, PAGE_TOP + 10, () => {
             this.group = 'quest'; this.render();
-        }, this.group === 'quest' ? Palette.accent : Palette.panelLight, 22);
-        const collection = button(content, '图鉴', 200, 50, 110, PAGE_TOP + 10, () => {
+        }, 22);
+        inkTab(content, '图鉴', this.group === 'collection', 200, 50, 110, PAGE_TOP + 10, () => {
             this.group = 'collection'; this.render();
-        }, this.group === 'collection' ? Palette.accent : Palette.panelLight, 22);
-        this.skinNode(quest, this.group === 'quest' ? 'btn-primary' : 'btn-normal');
-        this.skinNode(collection, this.group === 'collection' ? 'btn-primary' : 'btn-normal');
+        }, 22);
         let y = PAGE_TOP - 60;
         if (this.notice) { labelLeft(content, this.notice, 640, 20, Palette.heal, -320, y); y -= 42; }
         if (this.group === 'quest') this.renderQuests(content, y);
@@ -45,12 +45,11 @@ export class QuestsView extends SgPage {
                 optional: true, go: () => nav.openTower() },
         ];
         const mainGoal = goals.find((g) => !g.done && !g.optional);
-        labelLeft(parent, `当前主目标：${mainGoal?.name ?? '全部完成，继续探索与养成'}`
-            + (goals.some((g) => g.optional && !g.done) ? '（另有可选目标）' : ''), 640, 24, Palette.gold, -320, y0);
-        let y = y0 - 74;
+        sectionTitle(parent, `当前主目标：${mainGoal?.name ?? '全部完成，继续探索与养成'}`
+            + (goals.some((g) => g.optional && !g.done) ? '（另有可选目标）' : ''), { y: y0 });
+        let y = y0 - 70;
         for (const goal of goals) {
-            const card = rect(parent, 690, 92, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
+            panel(parent, 690, 92, 0, y);
             const completed = state.quests.completed.includes(goal.id);
             const claimed = state.quests.claimed.includes(goal.id);
             labelLeft(parent, `${goal.name}${goal.optional ? ' · 可选' : ''}`, 480, 22,
@@ -62,12 +61,11 @@ export class QuestsView extends SgPage {
                 continue;
             }
             if (!completed && !goal.done) {
-                const goBtn = button(parent, '前往', 120, 48, 270, y, () => goal.go(), Palette.panelLight, 19);
-                this.skinNode(goBtn, 'btn-normal');
+                button(parent, '前往', 120, 48, 270, y, () => goal.go(), Palette.panelLight, 19);
                 y -= 104;
                 continue;
             }
-            const btn = button(parent, '领奖', 120, 48, 270, y, () => {
+            button(parent, '领奖', 120, 48, 270, y, () => {
                 if (!completed) {
                     const c = session.completeQuest(goal.id);
                     if (!c.ok) { this.notice = `操作失败：${c.message}`; this.render(); return; }
@@ -76,7 +74,6 @@ export class QuestsView extends SgPage {
                 this.notice = r.ok ? `已领取「${goal.name}」奖励` : `操作失败：${r.message}`;
                 this.render();
             }, Palette.accent, 19);
-            this.skinNode(btn, 'btn-primary');
             y -= 104;
         }
     }
@@ -86,9 +83,8 @@ export class QuestsView extends SgPage {
         let x = -268;
         for (const cat of CATEGORIES) {
             const active = this.category === cat;
-            const btn = button(parent, ({ hero: '武将', skill: '技能', equipment: '装备', enemy: '敌军', map: '舆图' })[cat], 124, 44, x, y, () => { this.category = cat; this.render(); },
-                active ? Palette.accent : Palette.panelLight, 19);
-            this.skinNode(btn, active ? 'btn-primary' : 'btn-normal');
+            inkTab(parent, ({ hero: '武将', skill: '技能', equipment: '装备', enemy: '敌军', map: '舆图' })[cat],
+                active, 124, 44, x, y, () => { this.category = cat; this.render(); }, 19);
             x += 134;
         }
         y -= 64;
@@ -99,9 +95,8 @@ export class QuestsView extends SgPage {
         }
         const entries: Array<{ id: string; name: string; source: string }> = [];
         if (this.category === 'hero') {
-            const gallery = button(parent, '展开武将画卷', 320, 54, 0, y, () =>
+            button(parent, '展开武将画卷', 320, 54, 0, y, () =>
                 showPortraitGallery(this.root, config, undefined, this.params.session.state.settings.reduceMotion), Palette.accent, 23);
-            this.skinNode(gallery, 'btn-primary');
             y -= 68;
             for (const hero of config.heroes) {
                 entries.push({ id: hero.id, name: hero.name, source: hero.acquire === 'initial' ? '初始武将' : `${hero.requiredTavernLevel} 级酒馆` });
@@ -136,12 +131,11 @@ export class QuestsView extends SgPage {
             return false;
         };
         const foundCount = entries.filter((e) => isDiscovered(e.id)).length;
-        labelLeft(parent, `已收录 ${foundCount} / ${entries.length}`, 640, 21, Palette.gold, -320, y);
-        y -= 48;
+        sectionTitle(parent, `已收录 ${foundCount} / ${entries.length}`, { y });
+        y -= 56;
         for (const entry of entries) {
             const found = isDiscovered(entry.id);
-            const card = rect(parent, 690, 62, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
+            panel(parent, 690, 62, 0, y);
             labelLeft(parent, found ? `${entry.name} · 已发现` : `${entry.name} · 未发现（线索：${entry.source}）`, 640, 20, found ? Palette.heal : Palette.dim, -320, y);
             y -= 70;
         }
@@ -152,15 +146,14 @@ export class QuestsView extends SgPage {
         const progress = session.state.maps;
         const maps = config.maps.slice().sort((a, b) => a.order - b.order);
         const cleared = maps.filter((map) => progress[map.id]?.firstCleared).length;
-        labelLeft(parent, cleared === maps.length ? '战役全部通关' : `战役进度 ${cleared}/${maps.length}`,
-            640, 24, Palette.gold, -320, y);
-        y -= 52;
+        sectionTitle(parent, cleared === maps.length ? '战役全部通关' : `战役进度 ${cleared}/${maps.length}`, { y });
+        y -= 60;
         for (const map of maps) {
             const record = progress[map.id];
             const status = record?.firstCleared ? '已通关' : record?.unlocked ? '可出征' : '未解锁';
             const knownRelics = config.equipment.filter((item) => item.unique && item.sourceMapId === map.id
                 && Object.values(session.state.items).some((owned) => owned.blueprintId === item.id));
-            rect(parent, 690, 94, Palette.panel, 0, y);
+            panel(parent, 690, 94, 0, y);
             labelLeft(parent, `${map.name} · ${status}`, 640, 22, record?.firstCleared ? Palette.heal : Palette.text, -320, y + 22);
             if (record?.bestRounds) {
                 labelLeft(parent, `最佳 ${record.bestRounds} 回合`, 640, 19, Palette.dim, -320, y - 7);
@@ -171,13 +164,10 @@ export class QuestsView extends SgPage {
             y -= 106;
         }
         if (cleared === maps.length && maps.length > 0) {
-            const chronicle = button(parent, '出征记', 220, 50, -125, y, () => nav.openChronicle(), Palette.accent, 22);
-            this.skinNode(chronicle, 'btn-primary');
-            const explore = button(parent, '打开探索', 220, 50, 125, y, () => nav.openExpedition(), Palette.panelLight, 22);
-            this.skinNode(explore, 'btn-normal');
+            button(parent, '出征记', 220, 50, -125, y, () => nav.openChronicle(), Palette.accent, 22);
+            button(parent, '打开探索', 220, 50, 125, y, () => nav.openExpedition(), Palette.panelLight, 22);
         } else {
-            const explore = button(parent, '打开探索', 220, 50, 0, y, () => nav.openExpedition(), Palette.panelLight, 22);
-            this.skinNode(explore, 'btn-normal');
+            button(parent, '打开探索', 220, 50, 0, y, () => nav.openExpedition(), Palette.panelLight, 22);
         }
     }
 }

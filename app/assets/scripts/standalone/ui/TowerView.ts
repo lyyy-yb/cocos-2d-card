@@ -1,12 +1,13 @@
 import { uiManager } from '../../ui/framework/UIManager';
 import { enemyTroop, styles, squadStyle, troopName } from '../domain/fieldTactics';
 import { guardArt } from './guardArt';
-import { BlockInputEvents, Color, EventTouch, Node } from 'cc';
+import { BlockInputEvents, EventTouch, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { button, clear, label, labelLeft, Palette, rect, roundRect, Radius } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { assetRepo } from '../../core/AssetRepo';
 import { cardLines } from './layout';
-import { inkPanel, inkButton, inkFigure } from './inkstyle';
+import { Ink, inkPanel, inkButton, inkFigure } from './inkstyle';
 import { floorKind, towerGuard, towerCellAt, towerFloorOf, trialFor } from '../domain/tower';
 import { formationTrials } from '../domain/lineupTrial';
 import { formationHealth } from '../domain/session';
@@ -15,10 +16,20 @@ import { resourceName } from './components';
 export class TowerView extends SgPage {
     private overlay: Node | null = null;
     private selected = 0;
+    private pendingBattleReturn = false;
 
     onShow(params?: unknown): void {
         this.hideGuide();
-        this.selected = 0;
+        // 从战斗返回后回到续战层；从编辑队伍/战术/工坊返回则保留当前浏览层（P0-5/QX4）。
+        if (this.pendingBattleReturn) {
+            this.pendingBattleReturn = false;
+            this.selected = 0;
+        } else {
+            const p = params as { focusFloor?: number } | undefined;
+            if (typeof p?.focusFloor === 'number' && Number.isFinite(p.focusFloor) && p.focusFloor > 0) {
+                this.selected = Math.floor(p.focusFloor);
+            }
+        }
         super.onShow(params);
         this.scrollToTop();
     }
@@ -86,6 +97,7 @@ export class TowerView extends SgPage {
             if (!key && health.wounded) { nav.openRecover(); return; }
             const result = key ? { ok:true as const, value:key } : session.challengeTowerFloor(floor);
             if (!result.ok) { this.failToast(result, '挑战'); return; }
+            this.pendingBattleReturn = true;
             nav.openBattle({ settlementKey: result.value, nodeLabel: '第 ' + floor + ' 层 · ' + title,
                 source:'tower', floor, kind:kind === 'normal' ? 'battle' : kind });
         }, 'primary', 26);
@@ -93,41 +105,74 @@ export class TowerView extends SgPage {
         inkButton(page, '战术', 168, 72, 259, y, () => nav.openTactics());
         y -= 82;
         const rewards = Object.entries(row.firstClearReward).filter(([,n]) => n).map(([k,n]) => resourceName(k) + n);
-        // QX4-a：守关层首通给实物蓝图——列出蓝图名；已拥有（首通后蓝图入包且装备在库）标注已拥有。
-        const bpNames = view.milestoneBlueprints;
-        const bpText = bpNames?.length ? ' + 蓝图「' + bpNames.join('」「') + '」' : '';
-        const ownedText = bpNames?.length && bpNames.every(id => session.state.knownBlueprintIds.includes(id)) ? '（蓝图已拥有）' : '';
-        labelLeft(page, record?.firstCleared ? '已通关 · 重战不重复发放首通奖励' + ownedText
-            : '首通  ' + rewards.join('  ') + bpText, 686, 21, Palette.gold, -343, y);
+        // QX4-a：严格按当前层 ID 展示本层首通奖励与图纸（不再混入下一里程碑蓝图），用配方 ID 校验状态。
+        const floorBps = view.currentFloorBlueprints ?? [];
+        const ownedBpIds = new Set(Object.values(session.state.items).map(it => it.blueprintId));
+        const bpStatus = (id: string): string => {
+            if (ownedBpIds.has(id) || session.state.ownedUniqueEquipment.includes(id)) return '已拥有';
+            if (!session.state.knownBlueprintIds.includes(id)) return '未获图纸';
+            const quote = session.costOf('forge', id);
+            if (quote.ok && !Object.values(quote.value.missing).some(v => (v ?? 0) > 0)) return '已学·可打造';
+            return quote.ok && quote.value.missing.qualityLocked ? '已学·工坊等级不足' : '已学·缺料';
+        };
+        const bpText = floorBps.length
+            ? ' + 蓝图「' + floorBps.map(bp => `${bp.name}（${bpStatus(bp.id)}）`).join('」「') + '」'
+            : '';
+        const ownedText = floorBps.length
+            ? '（' + floorBps.map(bp => `${bp.name}·${bpStatus(bp.id)}`).join('、') + '）'
+            : '';
+        const learnableBp = floorBps.find(bp => session.state.knownBlueprintIds.includes(bp.id));
+        labelLeft(page, record?.firstCleared ? '本层已通关 · 重战不重复发放首通奖励' + ownedText
+            : '本层首通  ' + (rewards.join('  ') || '无') + bpText, learnableBp ? 554 : 686, 21, Palette.gold, -343, y);
+        if (learnableBp) {
+            inkButton(page, '看蓝图', 120, 44, 280, y, () => nav.openWorkshop(learnableBp.id), 'normal', 19);
+        }
         // QX4-b：分段目标一行。
         labelLeft(page, view.segmentHint, 686, 20, Palette.dim, -343, y - 26);
+        let hasFailTip = false;
         if (view.lastFailedFloor === floor && session.state.formation.some(Boolean)) {
             const squad = session.state.squads.find(x => x.id === session.state.activeSquadId);
             const trials = formationTrials(session.state, config, session.state.activeSquadId,
                 squad?.slots ?? session.state.formation, floor);
             const cur = squadStyle(session.state);
-            const better = trials?.results
-                .filter(r => r.style !== cur)
-                .sort((a, b) => (a.outcome === 'win' ? 0 : 1) - (b.outcome === 'win' ? 0 : 1)
-                    || a.downs - b.downs || b.hp - a.hp)[0];
-            if (better) {
+            const curResult = trials?.results.find(r => r.style === cur);
+            const rankOutcome = (o: string) => o === 'win' ? 0 : o === 'timeout' ? 1 : 2;
+            const betterThan = (a: NonNullable<typeof curResult>, b: NonNullable<typeof curResult>): number => {
+                const diffOut = rankOutcome(a.outcome) - rankOutcome(b.outcome);
+                if (diffOut !== 0) return diffOut;
+                if (a.downs !== b.downs) return a.downs - b.downs;
+                if (a.hp !== b.hp) return b.hp - a.hp;
+                return a.outcome === 'win' ? a.ticks - b.ticks : b.ticks - a.ticks;
+            };
+            const better = trials && curResult
+                ? trials.results.filter(r => r.style !== cur && betterThan(r, curResult) < 0).sort(betterThan)[0]
+                : undefined;
+            if (better && curResult) {
                 const names: Record<string, string> = { plain: '平阵', scale: '鱼鳞', arrow: '锋矢', wing: '雁行' };
-                labelLeft(page, '败后可试：改' + names[better.style] + (better.outcome === 'win' ? '（试演可胜）'
-                    : better.hp > (trials!.results.find(r => r.style === cur)?.hp ?? 0) ? '（试演撑更久）' : '（试演倒地更少）'),
-                    686, 20, Palette.heal, -343, y - 52);
+                const reason = better.outcome === 'win' && curResult.outcome !== 'win' ? '试演可胜'
+                    : better.downs < curResult.downs ? `试演倒地更少（${curResult.downs}→${better.downs}）`
+                    : better.hp > curResult.hp ? `试演余血更高（${Math.round(curResult.hp / 10)}%→${Math.round(better.hp / 10)}%）`
+                    : better.outcome === 'win' ? `试演更快（${better.ticks} 帧）`
+                    : `试演撑更久（${curResult.ticks}→${better.ticks} 帧）`;
+                labelLeft(page, `败后可试：改${names[better.style]}（${reason}）`, 686, 20, Palette.heal, -343, y - 54);
+                hasFailTip = true;
+            } else if (curResult) {
+                labelLeft(page, '败后可试：当前阵法四阵试演持平或最优，建议换位、补装或升战力', 686, 20, Palette.dim, -343, y - 54);
+                hasFailTip = true;
             }
         }
-        y -= 43;
+        y -= hasFailTip ? 88 : 62;
         const hint = trialFor(config, {floor,guardRevision:2})?.hint;
         if (hint) for (const line of cardLines(hint,672,21)) {
             labelLeft(page, line, 672, 21, Palette.text, -336, y);
             y -= 34;
         }
         // E3：守关层展示上次通关所用方案与自选目标（选中即挑战时判定，达成只记一次）。
-        // T2：这里展示的是方案的当前编成，方案改名/换人后显示跟着变——它不是当时名单的快照。
+        // T2：明确标注「当前编成」，提醒玩家改名/换人后名单跟随方案变动。
         const floorRow = view.floors.find(f => f.floor === floor);
         if (floorRow?.lastSquad) {
-            labelLeft(page, '上次通关所用方案：' + floorRow.lastSquad.name + ' · ' + floorRow.lastSquad.heroes.join('、'), 672, 20, Palette.dim, -336, y);
+            labelLeft(page, '上次通关所用方案：' + floorRow.lastSquad.name + ' · 当前编成：' + floorRow.lastSquad.heroes.join('、'),
+                672, 20, Palette.dim, -336, y);
             y -= 34;
         }
         if (floorRow?.goals?.length) {
@@ -190,7 +235,7 @@ export class TowerView extends SgPage {
             .flatMap((s) => cardLines(s, 600, 19));
 
         // 遮罩：按真机全屏尺寸盖住整屏（含标题栏与底部安全区）并吞掉底下的触控。
-        const mask = rect(this.root, 750, Math.max(screenH, 2400), new Color(4, 6, 10, 210), 0, 0, 'tower-guide-mask');
+        const mask = rect(this.root, 750, Math.max(screenH, 2400), ThemeColors.modalMask, 0, 0, 'tower-guide-mask');
         mask.addComponent(BlockInputEvents);
         mask.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
             e.propagationStopped = true;
@@ -202,6 +247,7 @@ export class TowerView extends SgPage {
         const setH = setRows.length * 34;
         const sheetH = 156 + bodyH + 46 + setH + 88;
         const sheet = inkPanel(mask, 690, sheetH, 0, 0, 'tower-guide');
+        sheet.addComponent(BlockInputEvents);
         const top = sheetH / 2;
         label(sheet, '试炼塔玩法说明', 30, Palette.gold, 0, top - 34);
         labelLeft(sheet, '开放条件', 600, 20, Palette.gold, -300, top - 72);
@@ -220,9 +266,7 @@ export class TowerView extends SgPage {
             labelLeft(sheet, row, 600, 19, Palette.gold, -300, y);
             y -= 34;
         }
-        const close = button(sheet, '知道了', 220, 52, 0, -sheetH / 2 + 42, () => this.hideGuide(),
-            Palette.accent, 22);
-        this.skinNode(close, 'btn-primary');
+        inkButton(sheet, '知道了', 220, 52, 0, -sheetH / 2 + 42, () => this.hideGuide(), 'primary', 22);
     }
 
     private hideGuide(): void {

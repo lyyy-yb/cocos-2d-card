@@ -1,10 +1,10 @@
 import { heroJobs, type JobId } from '../contract/heroJobs';
-import { Color, EditBox, EventTouch, Label, Node } from 'cc';
+import { BlockInputEvents, Color, EditBox, EventTouch, Label, Node } from 'cc';
 import {
-    accentBar, AptitudeColor, button, chip, divider, FontSize, iconGlyph, label, labelLeft, labelRight,
-    make, outline, Palette, panel, rect, roundRect, Radius,
+    accentBar, AptitudeColor, button, chip, FontSize, iconGlyph, label, labelLeft,
+    make, Palette, panel, rect, roundRect, Radius,
 } from '../../ui/Ui';
-import { isDarkTheme } from '../../ui/framework/Theme';
+import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { heroPower } from '../domain';
 import { TICK_RATE } from '../domain/battle/constants';
 export { heroPower };
@@ -546,22 +546,22 @@ export function resourceBar(
     });
 }
 
-/** 区块标题：左侧描金方章 + 标题 + 可选右侧胶囊文字。 */
+/** 区块标题：左侧 6×22 碧玉竖胶囊 + 标题 + 可选右侧胶囊文字（与 v3 视觉规范对齐）。 */
 export function sectionTitle(
     parent: Node, text: string, opts: { x?: number; y: number; width?: number; right?: string } = { y: 0 },
 ): Node {
     const w = opts.width ?? 690;
     const x = opts.x ?? 0;
     const row = make(`section:${text}`, parent, w, 40, x, opts.y);
-    roundRect(row, 12, 12, 2, Palette.gold, -w / 2 + 10, 8, `seal:${text}`);
-    labelLeft(row, text, w - 60, 22, Palette.gold, -w / 2 + 30, 4);
+    roundRect(row, 6, 22, 3, Palette.jade, -w / 2 + 3, 0, `seal:${text}`);
+    labelLeft(row, text, w - 60, 24, Palette.jade, -w / 2 + 16, 0);
     if (opts.right) {
-        chip(row, opts.right, w / 2 - 60, 4, { color: Palette.silkLight, textColor: Palette.dim });
+        chip(row, opts.right, w / 2 - 60, 0, { color: Palette.silkLight, textColor: Palette.dim });
     }
     return row;
 }
 
-/** 数值网格：2×2 / 3×2 的「大数字 + 小说明」展示，用于战力 / 套装 / 重伤 / 上阵。 */
+/** 数值网格：2×2 / 3×2 的无边线独立圆角色块网格，用色阶与间距分隔，告别 1px 细线。 */
 export function statGrid(
     parent: Node,
     items: Array<{ value: string | number; label: string; color?: Color }>,
@@ -571,19 +571,20 @@ export function statGrid(
     const x = opts.x ?? 0;
     const columns = opts.columns ?? items.length;
     const rows = Math.ceil(items.length / columns);
-    const cellW = w / columns;
+    const gap = 8;
+    const cellW = (w - gap * (columns - 1)) / columns;
     const cellH = opts.cellHeight ?? 72;
     const grid = make('stat-grid', parent, w, rows * cellH, x, opts.y);
     items.forEach((item, index) => {
         const col = index % columns;
         const row = Math.floor(index / columns);
-        const cx = -w / 2 + cellW * (col + 0.5);
-        const cy = cellH / 2 - row * cellH - cellH / 2;
+        const cx = -w / 2 + cellW / 2 + col * (cellW + gap);
+        const cy = (rows - 1) * cellH / 2 - row * cellH;
         const color = item.color ?? Palette.gold;
         const compact = cellH < 56;
-        label(grid, String(item.value), compact ? 22 : 28, color, cx, cy + (compact ? 9 : 12));
-        label(grid, item.label, compact ? 15 : 17, Palette.dim, cx, cy - (compact ? 11 : 16));
-        if (col > 0) divider(grid, 1, cx - cellW / 2, cy);
+        const box = roundRect(grid, cellW, cellH - 6, Radius.chip, ThemeColors.insetBg, cx, cy, `stat-cell:${index}`);
+        label(box, String(item.value), compact ? 22 : 28, color, 0, compact ? 9 : 12);
+        label(box, item.label, compact ? 17 : 17, Palette.dim, 0, compact ? -11 : -16);
     });
     return grid;
 }
@@ -805,8 +806,9 @@ export function confirmOverlay(parent: Node, opts: ConfirmOptions): void {
     const lines = opts.detail ?? [];
     // 长屏探索页的回城与撤退按钮在顶部，确认期间也要被遮罩挡住。
     const { w, h } = pageSize(parent);
-    const modal = make('confirm-modal', parent, w, h, 0, 0);
-    const mask = rect(modal, w, h, new Color(4, 6, 10, 210), 0, 0, 'confirm-mask');
+    const modal = make('confirm-modal', parent, w, Math.max(h, 2400), 0, 0);
+    const mask = rect(modal, w, Math.max(h, 2400), ThemeColors.modalMask, 0, 0, 'confirm-mask');
+    mask.addComponent(BlockInputEvents);
     const close = (): void => {
         if (modal.isValid) modal.destroy();
     };
@@ -817,8 +819,12 @@ export function confirmOverlay(parent: Node, opts: ConfirmOptions): void {
     });
     const sheetH = 260 + lines.length * 38;
     const sheet = make('confirm-sheet', modal, 620, sheetH, 0, -40);
+    sheet.addComponent(BlockInputEvents);
+    sheet.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
+        e.propagationStopped = true;
+    });
     panel(sheet, 620, sheetH, 0, 0);
-    accentBar(sheet, 620, 6, opts.danger ? Palette.vermilion : Palette.gold);
+    roundRect(sheet, 592, 5, 2.5, opts.danger ? Palette.vermilion : Palette.gold, 0, sheetH / 2 - 2.5, 'confirm-ribbon');
     labelLeft(sheet, opts.title, 560, FontSize.H2, opts.danger ? Palette.hpEnemy : Palette.gold,
         -280, sheetH / 2 - 54);
     labelLeft(sheet, opts.message, 560, FontSize.S, Palette.text, -280, sheetH / 2 - 100);

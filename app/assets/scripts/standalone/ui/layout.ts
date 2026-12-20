@@ -79,22 +79,36 @@ export function gridCellIconOf(cell: Pick<GridCellView, 'type' | 'taken' | 'clea
     return names[cell.type] ?? null;
 }
 
-/** 卡片按可用宽度分行，预留一字给句末标点，避免整段被 SHRINK 压小。 */
+/** 卡片按可用宽度分行，保持连续数字/符号整体不被拆断，预留一字给句末标点，避免整段被 SHRINK 压小。 */
 export function cardLines(text: string, width = 636, size = 22): string[] {
     const lines: string[] = [];
     for (const paragraph of text.split('\n')) {
+        const tokens = paragraph.match(/[+-]?\d[\d.,→/+%-]*|[\s\S]/g) ?? [];
         let line = '';
         let used = 0;
-        for (const ch of paragraph) {
-            const next = estimateTextWidth(ch, size);
-            const limit = /[。，、；！？）】]/.test(ch) ? width : width - size;
+        for (const token of tokens) {
+            const next = estimateTextWidth(token, size);
+            const limit = token.length === 1 && /[。，、；！？）】]/.test(token) ? width : width - size;
             if (line && used + next > limit) {
                 lines.push(line.trimEnd());
                 line = '';
                 used = 0;
             }
-            if (!line && !ch.trim()) continue;
-            line += ch;
+            if (!line && !token.trim()) continue;
+            if (next > limit && token.length > 1 && !line) {
+                for (const ch of token) {
+                    const cw = estimateTextWidth(ch, size);
+                    if (line && used + cw > limit) {
+                        lines.push(line.trimEnd());
+                        line = '';
+                        used = 0;
+                    }
+                    line += ch;
+                    used += cw;
+                }
+                continue;
+            }
+            line += token;
             used += next;
         }
         if (line) lines.push(line.trimEnd());

@@ -1,7 +1,7 @@
-# 《三国模拟城池》UI 样式与视觉规范（v3 · 无边线色块 · 跟随微信明暗双主题）
+# 《三国模拟城池》UI 样式与视觉规范（v3.1 · 无边线色块 · 跟随微信明暗双主题）
 
 - **定位**：全项目唯一 UI 视觉与组件设计真相源。采用**「无边线 · 色块分层」现代淡彩国漫风**，彻底摒弃 Cocos 细边线锯齿框，全部依靠**柔和圆角色块明度差 + 轻投影**建立清晰层次，并支持**跟随微信系统明暗自动切换**（浅色「月白青瓷」 / 深色「墨青夜瓷」），同时在「设置 → 常规设置 → 外观与主题」提供手动切换（`跟随微信 / 浅色 / 深色`）。
-- **代码落地**：核心定义集中于 [Theme.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/ui/framework/Theme.ts)、[Ui.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/ui/Ui.ts)、[inkstyle.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/inkstyle.ts)、[kit.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/kit.ts)、[page.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/page.ts)、[components.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/components.ts) 与微信构建配置 [creator-build.cjs](file:///E:/youxiworkspace/game-sg/app/tools/creator-build.cjs)（自动写入 `game.json` `"darkmode": true`）。
+- **代码落地**：核心定义集中于 [Theme.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/ui/framework/Theme.ts)、[Ui.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/ui/Ui.ts)、[inkstyle.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/inkstyle.ts)、[kit.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/kit.ts)、[page.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/page.ts)、[components.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/components.ts)、[building.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/building.ts)、[guide.ts](file:///E:/youxiworkspace/game-sg/app/assets/scripts/standalone/ui/guide.ts) 与微信构建配置 [creator-build.cjs](file:///E:/youxiworkspace/game-sg/app/tools/creator-build.cjs)（自动写入 `game.json` `"darkmode": true`）。
 
 ---
 
@@ -19,10 +19,11 @@
 | 主正文 (`text` / `Ink.paper`) | `#1C2A2C` | `#EBF3F1` | 标题、正文、主数值（双主题对比度 `>13:1`） |
 | 次要说明 (`dim` / `Ink.dim`) | `#546A69` | `#9AB3B0` | 副标题、说明、属性名称 |
 | 碧玉青 (`Ink.gold` / `tabActiveBg`) | `#1F6E68` / `#23746E` | `#5CC4B8` / `#2B847C` | 分区标题、选中页签实心色块（配纯白字） |
-| 鎏金高亮 (`Palette.gold`) | `#A46C1C` | `#E5B869` | 关键数值、资源计数、卡片重点 |
+| 鎏金高亮 (`Palette.gold`) | `#A46C1C` | `#E5B869` | 关键数值、资源计数、卡片重点（注意与分区标题 `Ink.gold` 碧玉青区分） |
 | 丹砂朱印 (`vermilion` / `accent`) | `#C94A3D` | `#D95548` | 主操作按钮（CTA），固定配**纯白字 `#FFFFFF`** |
-| 竹翠碧玉 (`heal` / `Ink.jade`) | `#22865C` | `#45C48D` | 正向状态、成长增量、健康、生效状态 |
+| 竹翠碧玉 (`heal` / `Ink.jade`) | `#22865C` | `#45C48D` | 正向状态、成长增量、健康、生效开关（配**纯白字 `#FFFFFF`**） |
 | 朱砂警示 (`hpEnemy` / `Ink.loss`) | `#CC3E36` | `#EC655C` | 缺口警示、敌方血条 |
+| 模态遮罩 (`ThemeColors.modalMask`) | `#122224` (`a=152`) | `#040A0C` (`a=198`) | 全屏弹窗遮罩底纱（所有确认框、剧情/塔说明/试演弹窗统一调用，严禁硬编码纯黑） |
 
 ### 资质与品质色标（双主题自适应 + 中文双编码）
 - 浅色模式用深饱和色（三流 `#607270` / 二流 `#248A5E` / 一流 `#2870BA` / 绝世 `#8042BA` / 封神 `#BA7A16`）。
@@ -44,7 +45,7 @@
 
 ### 断行与排版铁律
 1. 长句折行统一使用 `cardLines(text, width, fontSize)`，杜绝按固定字数硬劈数字（`+11/时`）或词组（`图纸残页`）。
-2. 禁止对升级预览等多行重要信息使用 `.slice(0, 2)` 静默截断，须按实际行数动态下推游标 `y`。
+2. 禁止对升级预览等多行重要信息使用 `.slice(0, 2)` 静默截断：`buildingUpgradeRow` 按实际折行数动态计算卡片高度并返回给调用方下推游标 `y`。
 3. 左对齐文字一律使用 `labelLeft`，严禁把居中 `label` 放负坐标假装左对齐。
 
 ---
@@ -56,17 +57,20 @@
 | 规范项 | 标准值 | 视觉细节 |
 | :--- | :--- | :--- |
 | 卡片 (`inkPanel` / `panel` / 卡片 `rect`) | `Radius.card = 12px` | 纯净圆角主卡色块 + 极轻柔和投影（**无描边、无顶线**） |
-| 内嵌色块 (`inkInset` / 独立属性块) | `Radius.chip = 6px` | 柔和色阶内嵌块，并列项以 `8~10px` 间距分隔（**不画竖分隔线**） |
+| 内嵌色块 (`inkInset` / `statGrid` 格) | `Radius.chip = 6px` | 柔和色阶内嵌块，并列项以 `8~10px` 间距分隔（**不画竖分隔线**，禁止用 1px `divider`） |
 | 主按钮 (Primary CTA) | `Radius.button = 10px` | 丹砂朱印实心色块 + 纯白字 `#FFFFFF` + 轻投影（**无描边**） |
 | 次级按钮 (Normal) | `Radius.button = 10px` | 青瓷/夜青柔和色块 + 明暗自适应文字（**无描边**） |
-| 页签 (`inkTab`) | `Radius.button = 10px` | 激活=碧玉青实心色块 + 纯白字；未选=淡青/夜青色块 + 次要字（**无描边**） |
-| 分区标题 (`inkSectionTitle`) | `6×22px` 竖胶囊 | 左侧圆角碧玉竖胶囊 + 标题文字，取消横细线 |
-| 顶部标题栏 | 高 `56px` | 磨砂色块顶栏 + 居中标题 + 无边线色块返回胶囊（**取消底边线**） |
+| 页签/筛选/切换开关 (`inkTab`) | `Radius.button = 10px` | 激活=碧玉青实心色块 (`tabActiveBg`) + 纯白字；未选=淡青/夜青色块 + 次要字（**严禁使用朱印红充当页签或筛选激活态**） |
+| 分区标题 (`inkSectionTitle` / `sectionTitle`) | `6×22px` 竖胶囊 | 左侧圆角碧玉竖胶囊（`Radius = 3`）+ 标题文字，取消横细线与旧方章 |
+| 状态徽标/角标 (`badge` / `chip`) | `Radius.chip = 6px` | 实心红/绿/青徽标一律配**纯白字 `#FFFFFF`**；浅青瓷底配深墨/碧玉字 |
+| 顶部标题栏 | 高 `56px` | 磨砂色块顶栏 (`titleBarBg`) + 居中标题 + 无边线色块返回胶囊（骨架直出，不留隐藏冗余按钮） |
 | 触控最小热区 | `≥ 88×44` | 严格过 `check:ui-layout` 门禁，相邻可点区间距 `≥ 8px` |
 
-### 全屏自适应与退役旧切图
+### 全屏自适应、弹窗遮罩与退役旧切图
 - 所有功能页底图按 `cover` 铺满含安全区整屏（`Math.max(layout.height, 2400)`），叠一层浅月白云雾薄纱，消除顶部硬切线与底部灰黑断层。
-- `skin.ts` 拦截已退役冷蓝黑切片（`panel-main` / `panel-dialog` / `btn-normal` / `btn-primary` / `btn-disabled` / `title-bar`），彻底消除旧按钮四角黑毛刺。
+- 全部模态弹窗（`confirmOverlay` / 剧情 / 塔说明 / 试穿 / 试演）统一使用 `ThemeColors.modalMask` 铺满 `Math.max(h, 2400)`，遮罩与弹窗主体均需挂载 `BlockInputEvents` 防止点穿或点弹窗内部误关闭；警示/重点弹窗顶部统一用 `5px` 圆角横飘带（`confirm-ribbon`），严禁将竖向 `accentBar` 误传矮高度作顶条。
+- 禁止在功能页卡片或装备图标外画 `outline()` 细描边（工坊图标、详情框均走圆角凹槽色块 `recessBg`）。
+- `skin.ts` 拦截已退役冷蓝黑切片（`panel-main` / `panel-dialog` / `btn-normal` / `btn-primary` / `btn-disabled` / `title-bar`），彻底消除旧按钮四角黑毛刺。`buildingUpgradeRow` 与 `guideBanner` 全站统一使用 v3 无边线色块风格，不再保留冷色旧分支。
 
 ---
 
@@ -87,7 +91,7 @@
 色彩清爽之后，页面的「精致度」取决于**信息层级、留白节奏与网格结构**，全项目统一遵循以下版式范式：
 
 ### 5.1 顶部通用资源条（`resourceBar`）
-- 尺寸 `690×60`，5 等分单元格，单元格间绘制 `1×34` 竖向细分隔线。
+- 尺寸 `690×62`，5 等分无边线圆角小卡（`Radius.button`，间距 `8px`），取消竖向细分隔线。
 - **双行居中结构**：上行 `图标 (18px) + 名称 (17px, dim)` 水平居中配对，下行 `数值 (22px, gold)` 独立居中对齐，彻底杜绝旧版左右错位感。
 
 ### 5.2 酒馆三列竖向国漫展架卡（`TavernView`）
@@ -102,29 +106,29 @@
 ### 5.3 结构化详情弹窗解剖（`TavernView.renderPreview` 示范）
 禁止将详情弹窗写成「一个小头像 + 6 行纯文字流水账」，必须按 **5 段式赏鉴卡** 组织（宽 `690px`，遮罩 `rgba(18,34,36,178)` 全屏覆盖并拦截卡内透传）：
 1. **顶部资质飘带 + 赏鉴头部内嵌框（`642×156`）**：左侧 `114×126` 资质框头像，中间三行结构（`32px` 姓名 / 资质胶囊 + 阵营职业 / 拥有状态 + 初始四维总和），右侧独立 `看立绘` 按钮。
-2. **四列属性与成长网格（`642×116`）**：`生命 / 攻击 / 防御 / 速度` 四等分带竖向分隔线，每列三层（`18px` 属性名 / `26px` 初始数值 / `18px` 竹翠色 `成长 +X`）。
+2. **四列属性与成长网格（`642×116`）**：`生命 / 攻击 / 防御 / 速度` 四等分无边线圆角内嵌色块（`gap = 10px`），每列三层（`18px` 属性名 / `26px` 初始数值 / `18px` 竹翠色 `成长 +X`）。武将详情页四维属性条（`statStrip`）与 `statGrid` 同口径，均使用独立无边线圆角内嵌块，禁止 1px 竖线。
 3. **技能与特色信息块**：展示专属/核心技能与同职业战力对比；**仅在资质 ≥ 4 时展示彩色专属装备提示**，消除「无资格」类负面噪音。
 4. **费用高亮内嵌条（`642×58`）**：左标用途（「招募费用 / 重复转化」），右显消耗或精髓收益。
 5. **对称宽操作栏**：左右等宽 `306×54` 按钮（左 `关闭` 次级、右 `立即招募 / 转化精髓` 朱印主按钮）。
 
 ### 5.4 高频页面层级与单主操作铁律
-1. **单页单一主操作（Single Primary CTA）**：同屏顶部操作区只保留 1 个朱印主按钮（如武将册仅 `编辑队伍` 为朱印，搜索区 `查找` 降为次级按钮，避免双红按钮争抢视线）。
+1. **单页单一主操作（Single Primary CTA）**：同屏操作区只保留 1 个朱印主按钮（如武将册仅主操作为朱印，搜索区 `查找` 降为次级按钮；工坊/仓库/任务/战术全部页签与筛选胶囊均用碧玉青 `inkTab`，让 `打造` / `领奖` / `升级` 成为唯一视觉焦点，未通过检查的导入按钮同样保持次级态）。
 2. **编队页（`FormationView`）**：队伍概览收进 `690×46` 淡青瓷内框；`前排 / 后排` 标签改为每排左上角胶囊 + 定位短句（告别贴左屏边缘的孤字）；站位卡升级至 `216×166` 配顶部资质色条与 `100×96` 肖像框；当前已生效编队底部显示竹翠色 `✓ 当前出征编队（已生效）` 状态条，仅在切换其他方案时高亮朱印 `确认编队` 主按钮。
-3. **武将册（`HeroRosterView`）**：卡片左侧加 `6px` 资质色条、头像加资质色边框，`出战中 / 待命` 改为胶囊徽标。
+3. **武将册（`HeroRosterView`）**：卡片左侧加 `6px` 资质色条、头像加凹槽圆角底，伤兵红徽标配纯白字、出战青徽标配纯白字，保证高对比。
 4. **武将详情（`HeroDetailView`）**：立绘右侧将「等级与资质」「当前战力」装入两张 `226×70` 淡青瓷信息卡消除稀疏空隙；列传正文改用 `cardLines(text, 622, 24)` 满宽自然折行。
-5. **庄园（`ManorView`）**：顶部空闲工人用竹翠胶囊主动提醒（`空闲 X 人可分配`）；每条产线卡内置 `410×10` 圆角库存进度条（正常竹翠色，满仓转暖金警示）；`− / +` 按钮扩大至 `88×48` 满格热区。
+5. **庄园与分城（`ManorView`）**：顶部并列显示 `庄园 Lv` 与 `仓库 Lv`，空闲工人用竹翠胶囊主动提醒（`空闲 X 人可分配`）；每条产线卡内置 `410×10` 圆角库存进度条（正常竹翠色，满仓转暖金警示）；`− / +` 按钮扩大至 `88×48` 满格热区；分城入仓试算表分列「待领 + 预计 = 收后累计」与「不领累计」，备料窗明确列出并列瓶颈资源。
 
 ---
 
 ## 六、功能页交互与组件细则
 
-1. **工坊**：顶部常驻淡青瓷资源条（银两/木材/精铁/蓝图）+ 2×4 部位筛选胶囊 + 左对齐费用行。
-2. **设置**：合并为 3 个清晰青瓷页签（`常规设置` / `辅助与引导` / `存档与关于`），开启态开关使用竹翠绿底白字。
-3. **武将详情与技能**：技能卡自动追加 `【可打断蓄力】`、`【治疗】`、`【护盾】`、`【群体】` 标签。
-4. **任务与图鉴**：任务达成一键「领奖」+ 进行中「前往」跳转；图鉴顶部展示 `已收录 X / Y` 并实时同步已拥有武将/装备/技能。
-5. **医帐**：标题统一为「医帐 · 伤兵恢复」，全队健康时展示当前出征小队头像与「健康」态。
-6. **试炼塔**：首图未通关时主按钮显示「前往涿郡解锁 ›」直达探索页。
-7. **战前战术**：支持 5~6 人编队 3 列×2 行自适应布局，杜绝越出右边界。
+1. **工坊**：顶部常驻淡青瓷资源条（银两/木材/精铁/蓝图）+ 碧玉青页签与 2×4 部位筛选胶囊 + `sectionTitle` 碧玉竖胶囊分区头 + 白色主卡片（定位配方加左侧碧玉高亮条）；存在待办地图前置且追踪配方时展示双报价取舍（品质锁定先升工坊及余料、仅一项可付标明原缺与新增缺）；不可用按钮统一退回 `panelLight` 次级色块，禁止 `dim` 暗灰深字。
+2. **设置**：合并为 3 个碧玉青页签（`常规设置` / `辅助与引导` / `存档与关于`），分区头统一为 `inkSectionTitle` 竖胶囊 + `inkPanel` 白卡，开启态开关使用竹翠绿底白字；不可用按钮退回 `panelLight`（如引导关闭时的重置引导），保证明暗双主题文字对比度。
+3. **武将详情与技能**：分区头（含基础属性、成长倾向、职业转职、技能、所在编队、列传竖胶囊、可试穿、装备缺口、彩色专属）统一为碧玉青竖胶囊口径；技能卡自动追加 `【可打断蓄力】`、`【治疗】`、`【护盾】`、`【群体】` 标签。
+4. **任务、仓库与图鉴**：分区头使用 `sectionTitle` 竖胶囊；任务卡、收集项、仓库资源与蓝图卡统一走 `panel` 亮卡表面；仓库试炼塔产出蓝图提供只读「看塔层」直达试炼塔对应层。
+5. **医帐**：标题统一为「医帐 · 伤兵恢复」，统一使用 `panel` 白卡与 `recessBg` 圆角头像槽；全队健康时展示当前出征小队头像与「健康」态。
+6. **试炼塔**：首图未通关时主按钮显示「前往探索」直达探索页；严格区分当前层首通蓝图奖励与下一里程碑层，失败建议仅在四阵试演严格更优时推荐变阵并给出对应帧数/倒地/余血依据；支持外部只读传入 `focusFloor` 定位浏览层。
+7. **探索、战斗与存档恢复**：探索选关页已解锁关卡统一使用 `panel` 主卡（未解锁退回 `insetBg`），当前frontier未首通关卡高光朱印「出征」，已通关关卡「再战」与「分城经营」降为次级按钮；全部探索浮层（全图/行囊/出征队伍/回卷/目标/战前确认/撤退/底部面板）、战斗暂停/结算/演练遮罩统一使用 `ThemeColors.modalMask` + `BlockInputEvents` + `panel` 亮卡；`TitleView` 存档恢复页信息收进居中 `panel` 卡片。
 
 ---
 

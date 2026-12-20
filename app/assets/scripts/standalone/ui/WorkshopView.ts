@@ -2,7 +2,8 @@ import { uiManager } from '../../ui/framework/UIManager';
 import { equipProblem, gearRole, gearHint, weaponDisplay } from '../domain/weaponRules';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP, type PageParams } from './page';
-import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, panel, Radius, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import type { ItemState } from '../domain';
 import { heroStats } from '../domain/state';
 import { equipmentSet } from '../domain';
@@ -18,13 +19,14 @@ import {
     missingName,
     resourceGap,
     resourceName,
+    sectionTitle,
     setRow,
     slotName,
     statName,
 } from './components';
-import { Ink, inkInset } from './inkstyle';
+import { Ink, inkInset, inkTab } from './inkstyle';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { nearestUnlockGap, quoteTradeOff, sourceLabelFor, type QuoteTradeOff } from '../domain/unlock';
+import { dualQuoteLines, nearestUnlockGap, quoteTradeOff, sourceLabelFor } from '../domain/unlock';
 import type { ResourceBag } from '../domain/config';
 
 type ForgeSlotFilter = 'all' | 'weapon' | 'armor' | 'helmet' | 'leggings' | 'boots' | 'mount' | 'trinket';
@@ -64,7 +66,7 @@ export class WorkshopView extends SgPage {
 
     protected renderContent(): void {
         const content = this.beginInkRender('工坊', 'bg-workshop-interior');
-        // 顶部常驻持有资源摘要：4 块无边线独立色块。
+        // 顶部常驻持有资源摘要：4 块无边线双行居中色块（与酒馆/城池资源条口径一致）。
         const res = this.params.session.state.resources;
         const resEntries: Array<[string, number]> = [
             ['银两', res.silver], ['木材', res.wood], ['精铁', res.iron], ['蓝图', res.blueprint],
@@ -72,9 +74,9 @@ export class WorkshopView extends SgPage {
         const resW = (690 - 3 * 8) / 4;
         resEntries.forEach(([name, val], i) => {
             const rx = -345 + resW / 2 + i * (resW + 8);
-            const cell = roundRect(content, resW, 44, Radius.chip, Palette.panel, rx, PAGE_TOP + 54, `ws-res:${i}`);
-            labelLeft(cell, name, 60, 18, Palette.dim, -resW / 2 + 12, 0);
-            labelLeft(cell, String(val), 88, 20, Palette.gold, -resW / 2 + 64, 0);
+            const cell = roundRect(content, resW, 54, Radius.button, Palette.panel, rx, PAGE_TOP + 52, `ws-res:${i}`);
+            label(cell, name, 17, Palette.dim, 0, 12);
+            label(cell, String(val), 21, Palette.gold, 0, -12);
         });
         const tabs: Array<[typeof this.tab, string]> = [
             ['forge', '打造'], ['equip', '装备'], ['enhance', '强化重铸'], ['items', '道具'],
@@ -83,17 +85,16 @@ export class WorkshopView extends SgPage {
         const tabW = (690 - 3 * 12) / 4;
         let x = -345 + tabW / 2;
         for (const [key, text] of tabs) {
-            const btn = button(content, text, tabW, 50, x, PAGE_TOP - 4, () => {
+            inkTab(content, text, this.tab === key, tabW, 50, x, PAGE_TOP - 8, () => {
                 this.tab = key;
                 this.scrollToTop();
                 this.render();
-            }, this.tab === key ? Palette.vermilion : Palette.silkLight, 22);
-            this.skinNode(btn, this.tab === key ? 'btn-primary' : 'btn-normal');
+            }, 22);
             x += tabW + 12;
         }
-        // 建筑升级条提到页签正下方（P0-7），再画内容；空态提示自然落到升级条之下。
-        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'workshop'), {
-            y: PAGE_TOP - 84,
+        // 建筑升级条提到页签正下方（P0-7），按实际高度下推游标；空态提示自然落到升级条之下。
+        const upgradeH = buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'workshop'), {
+            y: PAGE_TOP - 88,
             ink: true,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
@@ -102,7 +103,7 @@ export class WorkshopView extends SgPage {
                 this.render();
             },
         });
-        let y = PAGE_TOP - 168;
+        let y = PAGE_TOP - 88 - Math.round(upgradeH / 2) - 36;
         // QX1-b：工坊有待办的地图前置（虎牢已通、赤壁等工坊 N 级）时，把正在看的配方
         // （定位蓝图或主动追踪）与升级费用并排比较。仅两项分别可付、合计不够时突出取舍；
         // 原本就缺料时单列原缺口；无指定配方不擅选比较对象。只查看，不预留不扣款。
@@ -113,18 +114,34 @@ export class WorkshopView extends SgPage {
             if (duty?.bossOk && duty.building?.id === 'workshop' && recipeId) {
                 const upQuote = this.params.session.costOf('building', 'workshop');
                 const forgeQuote = this.params.session.costOf('forge', recipeId);
-                const forgeLock = forgeQuote.ok ? undefined
-                    : (forgeQuote.missing as Record<string, number | undefined>).workshopLevelLocked
-                        ? `工坊 ${(forgeQuote.missing as Record<string, number | undefined>).workshopLevelLocked} 级才解锁该品质`
+                const recipeRow = this.params.config.equipment.find((e) => e.id === recipeId);
+                let forgeLock: string | undefined;
+                if (!forgeQuote.ok) {
+                    const m = forgeQuote.missing as Record<string, number | undefined>;
+                    forgeLock = m.workshopLevelLocked
+                        ? `工坊 ${(this.params.session.state.buildings.workshop ?? 1) + m.workshopLevelLocked} 级才解锁该品质`
                         : '蓝图尚未解锁';
+                } else if (forgeQuote.value.missing.blueprintLocked) {
+                    forgeLock = '蓝图尚未解锁';
+                } else if (forgeQuote.value.missing.qualityLocked) {
+                    forgeLock = `工坊 ${recipeRow?.quality ?? (duty.building.current + 1)} 级才解锁该品质`;
+                }
+                const forgeCost = !forgeLock && forgeQuote.ok ? forgeQuote.value.cost : null;
+                const lockedCost = forgeLock && forgeQuote.ok ? forgeQuote.value.cost : null;
                 const trade = quoteTradeOff(
                     upQuote.ok ? upQuote.value.cost : null,
-                    forgeQuote.ok ? forgeQuote.value.cost : null,
+                    forgeCost,
                     forgeLock,
                     this.params.session.state.resources,
                 );
-                const recipeName = this.params.config.equipment.find((e) => e.id === recipeId)?.name ?? recipeId;
-                const lines = dualQuoteLines(duty.building, recipeName, trade);
+                const recipeName = recipeRow?.name ?? recipeId;
+                const lines = dualQuoteLines(
+                    duty.building,
+                    recipeName,
+                    trade,
+                    lockedCost,
+                    this.params.session.state.resources,
+                );
                 for (const text of lines) {
                     labelLeft(content, text, 690, 20, Palette.gold, -345, y);
                     y -= 34;
@@ -199,7 +216,7 @@ export class WorkshopView extends SgPage {
         if (team.length && this.slotFilter === 'all' && !this.focusBlueprintId && !state.maps['map-03']?.firstCleared) {
             const hero = state.heroes[team[this.compareIndex % team.length]];
             const current = heroStats(state, config, hero);
-            const card = roundRect(parent, 690, 294, Radius.card, Palette.panel, 0, y - 118);
+            const card = panel(parent, 690, 294, 0, y - 118);
             labelLeft(card, (session.getHeroDetail(hero.uid)?.name ?? '武将') + ' · 与当前穿戴比（不计新词条）', 496, 22, Palette.jade, -322, 106);
             button(card, '切换武将', 150, 48, 248, 106, () => { this.compareIndex++; this.render(); }, Palette.panelLight, 20);
             const profile = config.heroes.find(h => h.id === hero.heroId)!;
@@ -233,12 +250,12 @@ export class WorkshopView extends SgPage {
             const rowIdx = Math.floor(idx / 4);
             const sx = -258 + col * 172;
             const sy = y - rowIdx * 52;
-            button(parent, text, 162, 44, sx, sy, () => {
+            inkTab(parent, text, this.slotFilter === key, 162, 44, sx, sy, () => {
                 this.slotFilter = key;
                 this.focusBlueprintId = '';
                 this.scrollToTop();
                 this.render();
-            }, this.slotFilter === key ? Palette.vermilion : Palette.panelLight, 19);
+            }, 19);
         });
         y -= 126;
         // 武器和防具默认展示当前武将可用的配方，保留全览用于提前备装。
@@ -289,15 +306,15 @@ export class WorkshopView extends SgPage {
             const missing = view.ok ? view.value.missing : {};
             const locked = Object.keys(missing).length > 0;
             const focused = blueprintId === this.focusBlueprintId;
-            const card = rect(parent, 690, 94, focused ? Palette.panelLight : Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
-            const iconBox = roundRect(parent, 70, 70, Radius.avatar, Palette.ink, -296, y, `bp-icon:${blueprintId}`);
+            const card = panel(parent, 690, 94, 0, y);
+            if (focused) roundRect(card, 6, 78, 3, Palette.jade, -335, 0, 'bp-focus-bar');
+            const iconBox = roundRect(parent, 70, 70, Radius.avatar, ThemeColors.recessBg, -296, y, `bp-icon:${blueprintId}`);
             const form = fit && weaponDisplay(fit, row, owner.slotLevels?.weapon);
             this.skinNode(iconBox, equipmentIconName(row.slot, form || row.name));
             const help = fit && form && form !== row.name ? fit.name + '用' + form : gearHint(row);
             const setText = (help ? ' · ' + help : '') + (row.setId ? ' · ' + equipmentSet(row.setId)[0] : '');
             labelLeft(parent, `${focused ? '已定位 · ' : ''}${row.name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}${setText}）`,
-                440, 22, focused ? Palette.gold : equipmentQualityColor(row.quality), -250, y + 20);
+                440, 22, focused ? Palette.jade : equipmentQualityColor(row.quality), -250, y + 20);
             // 费用与缺口分开写：缺什么、缺多少都用中文名（原来是 `缺 silver/iron`）。
             if (locked) {
                 resourceGap(parent, missing, { x: -6, y: y - 16, width: 520 });
@@ -305,10 +322,9 @@ export class WorkshopView extends SgPage {
                 costRow(parent, row.forgeCost, { x: -6, y: y - 16, width: 520 });
             }
             const action = missing.qualityLocked ? '等级不足' : locked ? '缺材料' : '打造';
-            const btn = button(parent, action, 110, 44, 260, y, () => {
+            button(parent, action, 110, 44, 260, y, () => {
                 this.craft(blueprintId, help);
             }, locked ? Palette.panelLight : Palette.accent, 21);
-            this.skinNode(btn, locked ? 'btn-disabled' : 'btn-primary');
             y -= 104;
         }
         y = this.renderColorGear(parent, y, fit?.id);
@@ -320,13 +336,11 @@ export class WorkshopView extends SgPage {
             .slice(0, 8);
         if (previews.length > 0) {
             y -= 18;
-            labelLeft(parent, '待解锁蓝图预览（探索首通或试炼塔掉落）', 690, 21, Palette.gold, -345, y);
-            y -= 72;
+            sectionTitle(parent, '待解锁蓝图预览（探索首通或试炼塔掉落）', { y });
+            y -= 74;
             for (const row of previews) {
-                const card = rect(parent, 690, 86, Palette.panel, 0, y);
-                this.skinNode(card, 'panel-main');
-                const iconBox = roundRect(parent, 66, 66, Radius.avatar, Palette.ink, -296, y, `prev-icon:${row.id}`);
-                outline(iconBox, 66, 66, equipmentQualityColor(row.quality), 2);
+                panel(parent, 690, 86, 0, y);
+                const iconBox = roundRect(parent, 66, 66, Radius.avatar, ThemeColors.recessBg, -296, y, `prev-icon:${row.id}`);
                 const name = fit ? weaponDisplay(fit, row) : row.name;
                 this.skinNode(iconBox, equipmentIconName(row.slot, name));
                 labelLeft(parent, `${name}（${slotName(row.slot)} · ${equipmentQualityName(row.quality)}）`,
@@ -352,8 +366,8 @@ export class WorkshopView extends SgPage {
             && (!heroId || heroId === e.ownerHeroId) && (this.slotFilter === 'all' || this.slotFilter === e.slot));
         if (colorGears.length === 0) return y0;
         let y = y0;
-        labelLeft(parent, '彩色专属（绑定武将，只能打造）', 690, 21, Palette.gold, -345, y);
-        y -= 78;
+        sectionTitle(parent, '彩色专属（绑定武将，只能打造）', { y });
+        y -= 82;
         const resourceIds = ['silver', 'food', 'wood', 'iron', 'blueprint', 'herb', 'essence'];
         for (const gear of colorGears) {
             const cond = gear.unlockCondition ?? {};
@@ -371,10 +385,8 @@ export class WorkshopView extends SgPage {
             const workshopOk = state.buildings.workshop >= needWorkshop;
             const rankOk = (owner?.professionRank ?? 0) >= needRank;
             const canForge = !owned && storyDone && workshopOk && rankOk && lack.length === 0;
-            const card = rect(parent, 690, 112, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
-            const iconBox = roundRect(parent, 76, 76, Radius.avatar, Palette.ink, -294, y, `sig-icon:${gear.id}`);
-            outline(iconBox, 76, 76, equipmentQualityColor(gear.quality), 2);
+            panel(parent, 690, 112, 0, y);
+            const iconBox = roundRect(parent, 76, 76, Radius.avatar, ThemeColors.recessBg, -294, y, `sig-icon:${gear.id}`);
             this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
             labelLeft(parent, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)} · ${ownerName}专属）`, 440, 22, equipmentQualityColor(gear.quality), -246, y + 32);
             if (gear.description) {
@@ -389,14 +401,13 @@ export class WorkshopView extends SgPage {
             else if (lack.length > 0) status = `材料不足：${lack.map((k) => missingName(k)).join('、')}`;
             else { status = '条件齐备，可以打造'; statusColor = Palette.heal; }
             labelLeft(parent, status, 440, 19, statusColor, -246, y - 26);
-            const btn = button(parent, owned ? '已拥有' : (canForge ? '打造' : '未达成'), 110, 44, 250, y + 6, () => {
+            button(parent, owned ? '已拥有' : (canForge ? '打造' : '未达成'), 110, 44, 250, y + 6, () => {
                 if (!canForge) {
                     this.failToast({ ok: false, message: status }, '打造');
                     return;
                 }
                 this.craft(gear.id);
             }, canForge ? Palette.accent : Palette.panelLight, 21);
-            this.skinNode(btn, canForge ? 'btn-primary' : 'btn-disabled');
             y -= 114;
         }
         return y;
@@ -520,7 +531,7 @@ export class WorkshopView extends SgPage {
         y -= 68;
         const item: ItemState = state.items[this.selectedUid!];
         const row = config.equipment.find((e) => e.id === item.blueprintId)!;
-        rect(parent, 690, 176, Palette.panelLight, 0, y - 10);
+        panel(parent, 690, 176, 0, y - 10);
         const info = session.getEquipmentDetail(item.uid)!;
         const level = info.enhanceLevel;
         const ownerUid = this.wearerOf(item.uid);
@@ -565,7 +576,7 @@ export class WorkshopView extends SgPage {
                 break;
             }
         }
-        const enh = button(parent, costView.ok ? `强化（${costText}）` : ownerUid ? costView.message : '先去穿戴', 300, 52, -160, y, () => {
+        button(parent, costView.ok ? `强化（${costText}）` : ownerUid ? costView.message : '先去穿戴', 300, 52, -160, y, () => {
             if (!costView.ok) {
                 if (!ownerUid) this.params.nav.openEquipmentDetail({itemUid:item.uid,from:'workshop'});
                 else uiManager.toast(costView.message);
@@ -594,11 +605,10 @@ export class WorkshopView extends SgPage {
                 confirmText: '强化',
                 onConfirm: doEnhance,
             });
-        }, canEnhance ? Palette.accent : Palette.dim, 20);
-        this.skinNode(enh, canEnhance ? 'btn-primary' : 'btn-disabled');
+        }, canEnhance ? Palette.accent : Palette.panelLight, 20);
 
         const hold = affixes.length > 1 ? this.keepAffix : 0;
-        const reforge = button(parent, affixes.length ? '重铸 · 保留第 ' + (hold + 1) + ' 条' : '无可重铸词条', 300, 52, 160, y, () => {
+        button(parent, affixes.length ? '重铸 · 保留第 ' + (hold + 1) + ' 条' : '无可重铸词条', 300, 52, 160, y, () => {
             if (!affixes.length) { uiManager.toast('这件装备没有可重铸的词条'); return; }
             confirmOverlay(this.root, {
                 title:'重铸 · ' + row.name,
@@ -614,22 +624,20 @@ export class WorkshopView extends SgPage {
                 },
             });
         }, Palette.panelLight, 20);
-        this.skinNode(reforge, 'btn-normal');
         y -= 68;
         if (affixes.length > 1) button(parent, '切换保留词条', 300, 48, 160, y, () => {
             this.keepAffix = 1 - hold;
             this.render();
         }, Palette.panelLight, 20);
 
-        const lock = button(parent, item.locked ? '解锁装备' : '锁定装备', 300, 48, -160, y, () => {
+        button(parent, item.locked ? '解锁装备' : '锁定装备', 300, 48, -160, y, () => {
             const r = session.setItemLocked(item.uid, !item.locked);
             if (!r.ok) this.failToast(r, '锁定');
             this.render();
         }, Palette.panelLight, 20);
-        this.skinNode(lock, 'btn-normal');
 
         y -= 73;
-        labelLeft(parent, '选择装备 · 已穿戴优先', 500, 22, Palette.jade, -330, y);
+        sectionTitle(parent, '选择装备 · 已穿戴优先', { y });
         this.itemDetailButton(parent, item.uid, 268, y);
         y -= 66;
         // 选择装备：完整候选、两列铺开，走页面滚动区访问末项（UI-05 去固定截断）。
@@ -641,14 +649,13 @@ export class WorkshopView extends SgPage {
             const hero = uid ? state.heroes[uid] : undefined;
             const wearer = hero ? config.heroes.find(h => h.id === hero.heroId) : undefined;
             const value = hero && rr.quality ? hero.slotLevels?.[rr.slot] ?? 0 : 0;
-            const btn = button(parent, `${wearer?.name ?? '未穿戴'} · ${wearer ? weaponDisplay(wearer, rr, value) : rr.name} +${value}`, 320, 52,
+            button(parent, `${wearer?.name ?? '未穿戴'} · ${wearer ? weaponDisplay(wearer, rr, value) : rr.name} +${value}`, 320, 52,
                 -170 + col * 340, y - row * 62, () => {
                     this.selectedUid = it.uid;
                     this.keepAffix = 0;
                     this.scrollToTop();
                     this.render();
-                }, this.selectedUid === it.uid ? Palette.vermilion : Palette.panelLight, 19);
-            this.skinNode(btn, this.selectedUid === it.uid ? 'btn-primary' : 'btn-normal');
+                }, this.selectedUid === it.uid ? ThemeColors.tabActiveBg : Palette.panelLight, 19);
         });
         y -= 66 + Math.max(0, Math.ceil(candidates.length / 2) - 1) * 62;
 
@@ -677,17 +684,17 @@ export class WorkshopView extends SgPage {
             ['图纸残页',res.blueprint,'制作高阶装备时消耗','看配方',()=>{this.tab='forge';this.scrollToTop();this.render();}],
             ['精髓',state.essence,'在酒馆寻访指定武将','去酒馆',()=>nav.openTavern()],
         ];
-        labelLeft(parent, '库存与用途', 640, 24, Palette.jade, -340, y);
+        sectionTitle(parent, '库存与用途', { y });
         y -= 78;
         for (const [name, amount, hint, action, run] of stock) {
-            const card = roundRect(parent, 690, 94, Radius.card, Palette.panel, 0, y);
+            const card = panel(parent, 690, 94, 0, y);
             labelLeft(card, name + '  × ' + amount, 450, 24, Palette.text, -321, 19);
             labelLeft(card, hint, 460, 20, Palette.dim, -321, -19);
             button(card, action, 158, 54, 242, 0, run, Palette.panelLight, 22);
             y -= 106;
         }
         const relics = Object.values(state.items).filter(i => config.equipment.some(e => e.id === i.blueprintId && e.quality === 0));
-        labelLeft(parent, '奇物  ·  ' + relics.length + ' 件', 660, 23, Palette.jade, -334, y + 14);
+        sectionTitle(parent, '奇物  ·  ' + relics.length + ' 件', { y: y + 14 });
         if (!relics.length) labelLeft(parent, '探索获得的奇物会收在这里，每种只能获得一件。', 669, 21, Palette.dim, -334, y - 36);
         y -= 55;
         for (const item of relics) {
@@ -736,47 +743,4 @@ export class WorkshopView extends SgPage {
         }
         return null;
     }
-}
-
-/** 费用/缺额统一转中文（银两/木材/精铁…），数量为 0 的项不出现。 */
-function fmtBag(bag: ResourceBag | Record<string, number | undefined> | null): string {
-    if (!bag) return '—';
-    const NAMES: Record<string, string> = {
-        silver: '银两', wood: '木材', iron: '精铁', blueprint: '图纸残页', herb: '草药', food: '食物',
-    };
-    const parts = Object.entries(bag)
-        .filter(([, n]) => (n ?? 0) > 0)
-        .map(([k, n]) => `${NAMES[k] ?? k}${n}`);
-    return parts.join(' · ') || '无';
-}
-
-/**
- * QX1-b 的取舍文案。三种情形分别对应计划文档的验收样例：
- * 分别可付合计不够 → 两个顺序的缺额并列（420/120/30 样例）；
- * 一项被品质/蓝图锁住 → 说明先升工坊（600/120/72 样例）；
- * 原本就缺料 → 单列原缺口（490/485/565 样例）。合计够时不输出（460/120/48 样例，无冲突警告）。
- */
-function dualQuoteLines(
-    building: { name: string; need: number; current: number },
-    recipeName: string,
-    trade: QuoteTradeOff,
-): string[] {
-    if (!trade.upgradeCost) return [];
-    const upgradeText = `升${building.name}${building.need}级需 ${fmtBag(trade.upgradeCost)}`;
-    if (trade.forgeLockedReason) {
-        return [`${upgradeText}；「${recipeName}」${trade.forgeLockedReason}。`, `先升工坊，再用剩余材料打造（打造需 ${fmtBag(trade.forgeCost)}）。`];
-    }
-    if (trade.tradeOff && trade.forgeAfterUpgrade && trade.upgradeAfterForge) {
-        // 三行短句：一行塞两个顺序的缺额会把字号缩到 16 号并顶出卡片（运行时体检实测）。
-        return [
-            `工坊升级与「${recipeName}」（需 ${fmtBag(trade.forgeCost)}）分别可付、合计不够：`,
-            `先升工坊则打造缺 ${fmtBag(trade.forgeAfterUpgrade)}；先打造则升级缺 ${fmtBag(trade.upgradeAfterForge)}。`,
-            `只查看，不扣款。`,
-        ];
-    }
-    if (!trade.bothPayable) {
-        const forgeText = `造「${recipeName}」缺 ${fmtBag(trade.forgeMissing)}`;
-        return [`升工坊缺 ${fmtBag(trade.upgradeMissing)}；${forgeText}。`];
-    }
-    return [];
 }

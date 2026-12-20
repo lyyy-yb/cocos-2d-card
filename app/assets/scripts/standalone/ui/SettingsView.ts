@@ -1,7 +1,7 @@
 import { PageParams, SgPage, PAGE_TOP } from './page';
-import { button, FontSize, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, FontSize, label, labelLeft, Palette } from '../../ui/Ui';
 import { getThemeMode, setThemeMode, themeModeLabel, type ThemeMode } from '../../ui/framework/Theme';
-import { Ink, inkPanel, inkTab } from './inkstyle';
+import { Ink, inkPanel, inkSectionTitle, inkTab } from './inkstyle';
 import { textField, type TextFieldHandle } from './components';
 import type { SavePreview } from '../domain';
 import type { Result } from '../domain';
@@ -42,38 +42,35 @@ export class SettingsView extends SgPage {
             y -= 28;
         }
         if (this.section === 'general') {
-            labelLeft(content, '外观与主题', 640, 22, Ink.gold, -320, y);
-            y = this.renderTheme(content, y - 50);
-            labelLeft(content, '音频', 640, 22, Ink.gold, -320, y);
-            y = this.renderAudio(content, y - 50);
-            labelLeft(content, '操作', 640, 22, Ink.gold, -320, y);
-            y = this.renderControl(content, y - 50);
-            labelLeft(content, '表现', 640, 22, Ink.gold, -320, y);
-            y = this.renderDisplay(content, y - 50);
+            inkSectionTitle(content, '外观与主题', -345, y, 22);
+            y = this.renderTheme(content, y - 54);
+            inkSectionTitle(content, '音频', -345, y, 22);
+            y = this.renderAudio(content, y - 54);
+            inkSectionTitle(content, '操作', -345, y, 22);
+            y = this.renderControl(content, y - 54);
+            inkSectionTitle(content, '表现', -345, y, 22);
+            y = this.renderDisplay(content, y - 54);
         } else if (this.section === 'assist') {
-            labelLeft(content, '辅助显示', 640, 22, Ink.gold, -320, y);
-            y = this.renderAccess(content, y - 50);
-            labelLeft(content, '新手指引', 640, 22, Ink.gold, -320, y);
-            y = this.renderGuide(content, y - 50);
+            inkSectionTitle(content, '辅助显示', -345, y, 22);
+            y = this.renderAccess(content, y - 54);
+            inkSectionTitle(content, '新手指引', -345, y, 22);
+            y = this.renderGuide(content, y - 54);
         } else {
             y = this.renderSave(content, y - 10);
             y = this.renderAbout(content, y - 40);
         }
-        void inkPanel;
     }
 
     private renderTheme(parent: import('./page').Node, y0: number): number {
         const mode = getThemeMode();
         const order: ThemeMode[] = ['auto', 'light', 'dark'];
-        const card = rect(parent, 690, 74, Palette.panel, 0, y0);
-        this.skinNode(card, 'panel-main');
+        inkPanel(parent, 690, 74, 0, y0);
         labelLeft(parent, '界面主题', 200, 24, Palette.text, -320, y0);
-        const btn = button(parent, themeModeLabel(mode), 280, 48, 180, y0, () => {
+        button(parent, themeModeLabel(mode), 280, 48, 180, y0, () => {
             const next = order[(order.indexOf(mode) + 1) % order.length];
             setThemeMode(next);
             this.render();
         }, Palette.panelLight, 20);
-        this.skinNode(btn, 'btn-normal');
         labelLeft(parent, '默认跟随微信系统明暗自动切换，也可在此手动锁定浅色或深色。',
             640, 19, Palette.dim, -320, y0 - 54);
         return y0 - 102;
@@ -201,13 +198,13 @@ export class SettingsView extends SgPage {
         });
         y -= 86;
         const progress = session.getGuideProgress();
-        rect(parent, 690, 84, Palette.panel, 0, y);
-        labelLeft(parent, `引导进度 ${progress.done}/${progress.total} 步`, 640, 24, Palette.gold, -320, y + 18);
+        inkPanel(parent, 690, 84, 0, y);
+        labelLeft(parent, `引导进度 ${progress.done}/${progress.total} 步`, 640, 24, Ink.gold, -320, y + 18);
         labelLeft(parent, progress.pending.length > 0
             ? `还有 ${progress.pending.length} 步待触发`
             : '全部步骤都已触发。', 640, 20, Palette.dim, -320, y - 18);
         y -= 110;
-        const resetBtn = button(parent, '重新开始新手引导', 320, 52, 0, y, () => {
+        button(parent, '重新开始新手引导', 320, 52, 0, y, () => {
             if (!s.resettableGuide) {
                 this.failToast({ ok: false, message: '「允许重看新手引导」已关闭' }, '重置引导');
                 return;
@@ -215,8 +212,7 @@ export class SettingsView extends SgPage {
             const r = session.resetGuide();
             this.exportNotice = r.ok ? '已重置新手引导：下次进入对应页面会重新提示。' : `重置失败：${r.message}`;
             this.render();
-        }, s.resettableGuide ? Palette.accent : Palette.dim, 22);
-        this.skinNode(resetBtn, s.resettableGuide ? 'btn-primary' : 'btn-normal');
+        }, s.resettableGuide ? Palette.accent : Palette.panelLight, 22);
         y -= 76;
         label(parent, '重置只清引导进度，不影响武将、装备、地图与试炼进度。', 20, Palette.dim, 0, y);
         return y - 60;
@@ -229,33 +225,29 @@ export class SettingsView extends SgPage {
         const source = info.source === 'new' ? '新档'
             : info.source === 'backup' ? '主档损坏，已从备份恢复'
                 : info.migratedFrom !== undefined ? `主档（v${info.migratedFrom} → v${session.state.saveVersion}）` : '主档';
-        rect(parent, 690, 122, Palette.panel, 0, y);
+        inkPanel(parent, 690, 122, 0, y);
         labelLeft(parent, `存档版本 v${session.state.saveVersion} · ${source}`, 640, FontSize.H3, Palette.text, -320, y + 36);
         labelLeft(parent, `存档 ID ${session.state.saveId} · 武将 ${Object.keys(session.state.heroes).length} 名`, 640, FontSize.S, Palette.dim, -320, y);
         labelLeft(parent, `最近保存 ${new Date(session.state.updatedAt).toLocaleString()}`, 640, FontSize.S, Palette.dim, -320, y - 36);
         y -= 152;
 
-        const saveBtn = button(parent, '手动保存', 200, 50, -220, y, () => {
+        button(parent, '手动保存', 200, 50, -220, y, () => {
             const ok = session.flush();
             this.exportNotice = ok ? '已保存到本地。' : '保存失败：请检查设备存储空间！';
             this.render();
         }, Palette.panelLight, FontSize.H3);
-        this.skinNode(saveBtn, 'btn-normal');
-        const exportBtn = button(parent, '导出存档', 200, 50, 0, y, () => {
+        button(parent, '导出存档', 200, 50, 0, y, () => {
             const text = session.exportSaveText();
             void copyExportText(text, 'save').then((r) => { this.exportNotice = r.message; this.render(); });
         }, Palette.accent, FontSize.H3);
-        this.skinNode(exportBtn, 'btn-primary');
-        const fileBtn = button(parent, '写入存档文件', 200, 50, 220, y, () => {
+        button(parent, '写入存档文件', 200, 50, 220, y, () => {
             const text = session.exportSaveText();
             void writeExportFile(text, exportFileName('save')).then((r) => { this.exportNotice = r.message; this.render(); });
         }, Palette.panelLight, FontSize.H3);
-        this.skinNode(fileBtn, 'btn-normal');
         y -= 76;
 
         // F-08/F-09/F-14：粘贴 → 校验 → 摘要 → 二次确认 → 自动备份 → 覆盖。
-        labelLeft(parent, '导入存档（粘贴文本，不覆盖当前档直到确认）', 690, FontSize.H3,
-            Palette.gold, -345, y);
+        inkSectionTitle(parent, '导入存档（粘贴文本，不覆盖当前档直到确认）', -345, y, FontSize.H3);
         y -= 46;
         this.importField = textField(parent, {
             name: 'save-import', y, width: 690, height: 200, multiline: true,
@@ -309,8 +301,7 @@ export class SettingsView extends SgPage {
                 this.importArmed = false;
             }
             this.render();
-        }, Palette.vermilion, FontSize.H3);
-        this.skinNode(confirmImport, this.importPreview?.ok ? 'btn-primary' : 'btn-disabled');
+        }, this.importPreview?.ok ? Palette.vermilion : Palette.panelLight, FontSize.H3);
         y -= 70;
         if (this.importPreview) {
             if (!this.importPreview.ok) {
@@ -334,7 +325,7 @@ export class SettingsView extends SgPage {
             ? `备份：${backup.saveId} · 武将 ${backup.heroCount} · ${new Date(backup.updatedAt).toLocaleString()}`
             : '备份：暂无可用备份', 690, FontSize.S, Palette.dim, -345, y);
         y -= 56;
-        const restoreBtn = button(parent, this.dangerArmed === 'restore' ? '再次确认恢复' : '从备份恢复', 200, 50, -220, y, () => {
+        button(parent, this.dangerArmed === 'restore' ? '再次确认恢复' : '从备份恢复', 200, 50, -220, y, () => {
             if (this.dangerArmed !== 'restore') {
                 this.dangerArmed = 'restore';
                 this.exportNotice = '恢复会用备份覆盖当前进度；再次点击确认。';
@@ -346,7 +337,7 @@ export class SettingsView extends SgPage {
             this.exportNotice = r.ok ? '已从备份恢复。' : `恢复失败：${r.message}`;
             this.render();
         }, Palette.panelLight, FontSize.H3);
-        const restartBtn = button(parent, this.dangerArmed === 'restart' ? '再次确认重开' : '安全重开', 200, 50, 220, y, () => {
+        button(parent, this.dangerArmed === 'restart' ? '再次确认重开' : '安全重开', 200, 50, 220, y, () => {
             if (this.dangerArmed !== 'restart') {
                 this.dangerArmed = 'restart';
                 this.exportNotice = '重开会重置进度并保留备份；再次点击确认。';
@@ -358,8 +349,6 @@ export class SettingsView extends SgPage {
             this.exportNotice = r.ok ? '已保存备份并重新开始。' : `重开失败：${r.message}`;
             this.render();
         }, Palette.panelLight, FontSize.H3);
-        this.skinNode(restoreBtn, 'btn-normal');
-        this.skinNode(restartBtn, 'btn-normal');
         y -= 76;
         labelLeft(parent, '导入存档与恢复备份会先显示摘要并由你确认；失败时当前存档保持不变。',
             690, FontSize.S, Palette.dim, -345, y);
@@ -372,25 +361,22 @@ export class SettingsView extends SgPage {
             y -= 42;
         }
 
-        const diagBtn = button(parent, this.showDiagnostics ? '收起诊断记录' : '诊断记录', 320, 46, 0, y, () => {
+        button(parent, this.showDiagnostics ? '收起诊断记录' : '诊断记录', 320, 46, 0, y, () => {
             this.showDiagnostics = !this.showDiagnostics;
             this.render();
         }, Palette.panelLight, FontSize.S);
-        this.skinNode(diagBtn, 'btn-normal');
         y -= 56;
         if (this.showDiagnostics) {
-            const diagCopy = button(parent, '复制诊断记录', 300, 46, -160, y, () => {
+            button(parent, '复制诊断记录', 300, 46, -160, y, () => {
                 void copyExportText(session.serializeGridLogReport(), 'diagnostic').then((r) => {
                     this.exportNotice = r.message; this.render();
                 });
             }, Palette.panelLight, FontSize.S);
-            const diagFile = button(parent, '写入诊断文件', 300, 46, 160, y, () => {
+            button(parent, '写入诊断文件', 300, 46, 160, y, () => {
                 void writeExportFile(session.serializeGridLogReport(), exportFileName('diagnostic')).then((r) => {
                     this.exportNotice = r.message; this.render();
                 });
             }, Palette.panelLight, FontSize.S);
-            this.skinNode(diagCopy, 'btn-normal');
-            this.skinNode(diagFile, 'btn-normal');
             y -= 60;
         }
         return y;
@@ -411,17 +397,15 @@ export class SettingsView extends SgPage {
     }
 
     private toggle(parent: import('./page').Node, y: number, name: string, on: boolean, onTap: () => void): void {
-        rect(parent, 690, 74, Palette.panel, 0, y);
+        inkPanel(parent, 690, 74, 0, y);
         labelLeft(parent, name, 470, 26, Palette.text, -320, y);
-        const btn = button(parent, on ? '已开启' : '已关闭', 150, 46, 240, y, onTap, on ? Palette.heal : Palette.panelLight, 22);
-        this.skinNode(btn, 'btn-normal');
+        button(parent, on ? '已开启' : '已关闭', 150, 46, 240, y, onTap, on ? Palette.heal : Palette.panelLight, 22);
     }
 
     private numRow(parent: import('./page').Node, y: number, text: string, _value: number, onTap: () => void): void {
-        rect(parent, 690, 74, Palette.panel, 0, y);
+        inkPanel(parent, 690, 74, 0, y);
         labelLeft(parent, text, 470, 25, Palette.text, -320, y);
-        const btn = button(parent, '调整', 150, 46, 240, y, onTap, Palette.panelLight, 22);
-        this.skinNode(btn, 'btn-normal');
+        button(parent, '调整', 150, 46, 240, y, onTap, Palette.panelLight, 22);
     }
 }
 

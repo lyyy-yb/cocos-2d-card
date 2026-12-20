@@ -393,7 +393,8 @@ export function finishScrollTouch(id: number | null): void {
 export function button(parent: Node, text: string, w: number, h: number, x: number, y: number,
                        onClick: () => void, color = Palette.panelLight, fontSize = 28): Node {
     const isSolid = color === Palette.vermilion || color === Palette.accent
-        || color === Palette.heal || color === Palette.jade || color === Palette.hp;
+        || color === Palette.heal || color === Palette.jade || color === Palette.hp
+        || color === ThemeColors.tabActiveBg;
     const isCardButton = color === Palette.panel || color === Palette.silk;
     const fill = isSolid || isCardButton ? color : ThemeColors.btnNormalBg;
     const n = make(`btn:${text}`, parent, w, h, x, y);

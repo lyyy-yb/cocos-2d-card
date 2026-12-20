@@ -2,8 +2,9 @@ import { uiManager } from '../../ui/framework/UIManager';
 import { heroTroop, squadStyle, styles, troopName } from '../domain/fieldTactics';
 import { openArrayTrial, openPositionTrial } from './lineupTrial';
 import { showQuickEquip } from './quickEquip';
-import { Color, Node } from 'cc';
+import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { AptitudeColor, label, labelLeft, Radius, rect, roundRect } from '../../ui/Ui';
 import { classNameOf, confirmOverlay, heroPower, textField } from './components';
 import { assetRepo } from '../../core/AssetRepo';
@@ -200,10 +201,10 @@ export class FormationView extends SgPage {
 
         const injured = hero.injured ?? 0;
         if (injured > 0) {
-            const badge = roundRect(card, 36, 30, 6, new Color(201, 74, 61, 255), w / 2 - 26, h / 2 - 22, 'wound-badge');
-            label(badge, '伤', 19, new Color(255, 255, 255, 255), 0, 0);
+            const badge = roundRect(card, 36, 30, 6, Ink.vermilion, w / 2 - 26, h / 2 - 22, 'wound-badge');
+            label(badge, '伤', 19, ThemeColors.white, 0, 0);
             rect(card, 96, 8, Ink.deep, -43, -34, 'wound-bar');
-            rect(card, Math.max(16, 96 - Math.min(80, injured * 16)), 8, new Color(192, 57, 43, 255),
+            rect(card, Math.max(16, 96 - Math.min(80, injured * 16)), 8, Ink.loss,
                 -91 + Math.max(16, 96 - Math.min(80, injured * 16)) / 2, -34, 'wound-fill');
         }
 
@@ -334,7 +335,7 @@ export class FormationView extends SgPage {
         labelLeft(strip, '战力 ' + heroPower(this.params.config, hero, this.params.session.state),
             146, 17, Ink.gold, -96, -14);
         if (injured) {
-            label(strip, '重伤', 19, new Color(192, 57, 43, 255), 112, 0);
+            label(strip, '重伤', 19, Ink.loss, 112, 0);
         } else if (!full) {
             inkButton(strip, '上阵', 104, 44, 112, 0, () => {
                 this.addToSquad(squad, hero.uid);

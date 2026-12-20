@@ -1,7 +1,6 @@
-import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, labelLeft, Palette, rect } from '../../ui/Ui';
-import { Ink, inkPanel } from './inkstyle';
+import { labelLeft, Palette } from '../../ui/Ui';
+import { Ink, inkButton, inkPanel, inkSectionTitle } from './inkstyle';
 
 /** E4 出征记：八图通关后的只读回顾页；不写档、不发奖、可跳过。 */
 export class ChronicleView extends SgPage {
@@ -17,14 +16,14 @@ export class ChronicleView extends SgPage {
         labelLeft(content, `首通地图 ${view.clearedCount}/${view.totalMaps}　·　${view.towerNote}`, 650, 22, Palette.text, -325, y);
         y -= 108;
 
-        labelLeft(content, '出战阵容', 640, 22, Ink.gold, -320, y);
+        inkSectionTitle(content, '出战阵容', -345, y, 22);
         y -= 38;
         inkPanel(content, 690, 92, 0, y);
         labelLeft(content, view.squad.length ? view.squad.join(' · ') : view.squadNote, 650, 20, Palette.text, -325, y + 14);
         labelLeft(content, view.squadNote, 650, 17, Palette.dim, -325, y - 18);
         y -= 116;
 
-        labelLeft(content, '战术', 640, 22, Ink.gold, -320, y);
+        inkSectionTitle(content, '战术', -345, y, 22);
         y -= 38;
         inkPanel(content, 690, view.tactics.length ? Math.min(180, 40 + view.tactics.length * 26) : 68, 0, y);
         if (!view.tactics.length) {
@@ -37,7 +36,7 @@ export class ChronicleView extends SgPage {
             y -= Math.min(180, 40 + view.tactics.length * 26) + 24;
         }
 
-        labelLeft(content, '走过的地图', 640, 22, Ink.gold, -320, y);
+        inkSectionTitle(content, '走过的地图', -345, y, 22);
         y -= 38;
         view.maps.forEach((map) => {
             inkPanel(content, 690, 58, 0, y);
@@ -46,7 +45,7 @@ export class ChronicleView extends SgPage {
         });
         y -= 12;
 
-        labelLeft(content, '能核实的记录', 640, 22, Ink.gold, -320, y);
+        inkSectionTitle(content, '能核实的记录', -345, y, 22);
         y -= 38;
         if (!view.decisions.length) {
             inkPanel(content, 690, 60, 0, y);
@@ -61,11 +60,8 @@ export class ChronicleView extends SgPage {
         }
 
         y -= 16;
-        const back = button(content, '回主城', 180, 56, -240, y, () => nav.openCity(), Palette.accent, 22);
-        this.skinNode(back, 'btn-primary');
-        const revisit = button(content, '重游旧图', 180, 56, 0, y, () => nav.openExpedition(), Palette.panelLight, 21);
-        this.skinNode(revisit, 'btn-normal');
-        const tower = button(content, '试炼塔', 180, 56, 240, y, () => nav.openTower(), Palette.panelLight, 21);
-        this.skinNode(tower, 'btn-normal');
+        inkButton(content, '回主城', 180, 56, -240, y, () => nav.openCity(), 'primary', 22);
+        inkButton(content, '重游旧图', 180, 56, 0, y, () => nav.openExpedition(), 'normal', 21);
+        inkButton(content, '试炼塔', 180, 56, 240, y, () => nav.openTower(), 'normal', 21);
     }
 }

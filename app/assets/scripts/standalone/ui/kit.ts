@@ -173,10 +173,10 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void, f
     // 内容帧仍是中心锚点，只是整体按布局偏移（contentBaseY），页面里的 PAGE_TOP 坐标不用改。
     const content = make('content', viewport, w, bodyHeight, 0, layout.contentBaseY - fixedTop / 2);
     const scroll = new ScrollArea(viewport, content);
-    const titleBar = rect(view.root, w, TITLE_H, Palette.ink, 0, layout.titleY, 'title-bg');
-    // 圆形图标返回键：不再压在标题栏九宫格框线上。
-    const backButton = roundRect(view.root, 76, 48, Radius.button, Palette.silkLight, -318, layout.titleY, 'btn:back');
-    iconGlyph(backButton, 'back', -10, 0, 28, Palette.gold);
+    const titleBar = rect(view.root, w, TITLE_H, ThemeColors.titleBarBg, 0, layout.titleY, 'title-bg');
+    // 无边线色块返回胶囊：统一走 ThemeColors，避免旧冷色闪现。
+    const backButton = roundRect(view.root, 76, 48, Radius.button, ThemeColors.btnNormalBg, -318, layout.titleY, 'btn:back');
+    iconGlyph(backButton, 'back', -10, 0, 26, ThemeColors.btnNormalText);
     backButton.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
         e.propagationStopped = true;
         onBack();
@@ -186,7 +186,7 @@ export function buildFullPage(view: UIBase, title: string, onBack: () => void, f
     titleComp.string = title;
     titleComp.fontSize = 34;
     titleComp.lineHeight = 40;
-    titleComp.color = Palette.gold;
+    titleComp.color = Palette.text;
     return {
         content, viewport, scroll, width: w - 60,
         background, contentShade, titleBar, backButton, titleLabel,

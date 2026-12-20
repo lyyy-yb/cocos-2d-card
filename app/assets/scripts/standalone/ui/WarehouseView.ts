@@ -1,6 +1,9 @@
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, outline, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
+import { button, labelLeft, Palette, panel, Radius, roundRect } from '../../ui/Ui';
+import { inkTab } from './inkstyle';
+import { ROUTE } from '../contract/routes';
 import { emptyState, equipmentCard, equipmentIconName, equipmentQualityColor, equipmentQualityName, slotName } from './components';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { sourceLabelFor } from '../domain/unlock';
@@ -17,16 +20,16 @@ export class WarehouseView extends SgPage {
         // 四个页签居中排：原来从 -330 起排，第一个页签左缘到 -408，超出 750 设计宽 33 像素（左侧被切）。
         let x = -249;
         for (const [key, text] of tabs) {
-            const btn = button(content, text, 156, 50, x, PAGE_TOP + 10, () => {
+            inkTab(content, text, this.tab === key, 156, 50, x, PAGE_TOP + 10, () => {
                 this.tab = key;
                 this.render();
-            }, this.tab === key ? Palette.accent : Palette.panelLight, 22);
-            this.skinNode(btn, this.tab === key ? 'btn-primary' : 'btn-normal');
+            }, 22);
             x += 166;
         }
         // 升级条紧接页签下方，内容列表从升级条之下起排，避免银两/食物卡盖住升级条。
-        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'warehouse'), {
+        const upgradeH = buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, this.params.session.state.buildings, 'warehouse'), {
             y: PAGE_TOP - 78,
+            ink: true,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
                 const r = this.params.session.upgradeBuilding('warehouse');
@@ -34,7 +37,7 @@ export class WarehouseView extends SgPage {
                 this.render();
             },
         });
-        const y0 = PAGE_TOP - 178;
+        const y0 = PAGE_TOP - 78 - Math.round(upgradeH / 2) - 52;
         if (this.tab === 'resource') this.renderResources(content, y0);
         else if (this.tab === 'equipment') this.renderEquipment(content, y0);
         else if (this.tab === 'blueprint') this.renderBlueprints(content, y0);
@@ -46,8 +49,7 @@ export class WarehouseView extends SgPage {
         labelLeft(parent, '城池库存容量（与探索携带负重是两套概念）', 640, 21, Palette.dim, -320, y);
         y -= 76;
         for (const row of this.params.session.getWarehouseView()) {
-            const card = rect(parent, 690, 104, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
+            panel(parent, 690, 104, 0, y);
             labelLeft(parent, `${row.name}  ${row.amount}/${row.capacity}${row.overflow ? ` · 保护性超仓 +${row.overflow}` : ''}`,
                 600, 23, row.overflow ? Palette.accent : Palette.gold, -320, y + 28);
             labelLeft(parent, `来源：${row.source}`, 600, 19, Palette.dim, -320, y);
@@ -89,35 +91,40 @@ export class WarehouseView extends SgPage {
                 locked: item.locked,
                 wearer: wearer ? this.params.config.heroes.find((h) => h.id === wearer.heroId)?.name ?? wearer.uid : undefined,
             }, { y, width: 690, skin: (n, name) => this.skinNode(n, name) });
-            const btn = button(parent, '详情', 100, 48, 270, y, () => {
+            button(parent, '详情', 100, 48, 270, y, () => {
                 this.params.nav.openEquipmentDetail({ itemUid: item.uid, from: 'warehouse' });
             }, Palette.panelLight, 20);
-            this.skinNode(btn, 'btn-normal');
             y -= row?.setId ? 164 : 128;
         }
     }
 
     private renderBlueprints(parent: Node, y0: number): void {
         let y = y0 - 32;
+        const towerUnlocked = this.params.session.getTowerView().unlocked;
         for (const id of this.params.session.state.knownBlueprintIds) {
             const row = this.params.config.equipment.find((e) => e.id === id);
             if (!row) continue;
             const isTower = row.sourceMapId.indexOf('tower-') === 0;
             const towerFloor = isTower ? Number(row.sourceMapId.slice(6)) : 0;
+            const canGoTower = isTower && towerFloor > 0 && towerUnlocked;
             const cost = this.params.session.costOf('forge', id);
             const unlocked = cost.ok && !Object.keys(cost.value.missing).length;
             const status = unlocked ? '可打造' : cost.ok && cost.value.missing.qualityLocked ? '工坊等级不足' : '条件不足';
-            const card = rect(parent, 690, 82, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
-            const iconBox = roundRect(parent, 62, 62, Radius.avatar, Palette.ink, -298, y, `wh-bp:${id}`);
+            panel(parent, 690, 82, 0, y);
+            const iconBox = roundRect(parent, 62, 62, Radius.avatar, ThemeColors.recessBg, -298, y, `wh-bp:${id}`);
             this.skinNode(iconBox, equipmentIconName(row.slot, row.name));
-            labelLeft(parent, `${row.name} · ${status}`, 520, 22,
+            labelLeft(parent, `${row.name} · ${status}`, canGoTower ? 410 : 520, 22,
                 unlocked ? Palette.heal : Palette.dim, -254, y + 16);
             const source = isTower
                 ? `试炼塔第 ${towerFloor} 层首通`
                 : sourceLabelFor(this.params.config, row);
             labelLeft(parent, `来源：${source}`,
-                520, 19, Palette.dim, -254, y - 16);
+                canGoTower ? 410 : 520, 19, Palette.dim, -254, y - 16);
+            if (canGoTower) {
+                button(parent, '看塔层', 112, 48, 270, y, () => {
+                    this.params.nav.openTower(towerFloor, { route: ROUTE.warehouse, objectId: id });
+                }, Palette.panelLight, 19);
+            }
             y -= 92;
         }
         if (this.params.session.state.knownBlueprintIds.length === 0) {
@@ -135,8 +142,7 @@ export class WarehouseView extends SgPage {
         ];
         let y = y0;
         for (const line of lines) {
-            const card = rect(parent, 690, 64, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
+            panel(parent, 690, 64, 0, y);
             labelLeft(parent, line, 600, 21, Palette.text, -320, y);
             y -= 72;
         }

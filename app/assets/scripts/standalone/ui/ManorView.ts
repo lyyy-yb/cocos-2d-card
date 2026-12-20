@@ -6,7 +6,7 @@ import { ExpeditionLandscape } from './expeditionLandscape';
 import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { uiManager } from '../../ui/framework/UIManager';
 import { SgPage, PAGE_TOP } from './page';
-import { button, chip, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
+import { button, chip, label, labelLeft, make, Palette, roundRect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { confirmOverlay, resourceName } from './components';
 import { cardLines } from './layout';
@@ -77,7 +77,7 @@ export class ManorView extends SgPage {
             inkButton(content, '重新查看', 242, 60, 0, PAGE_TOP - 178, () => { this.draft = {}; this.render(); });
             return;
         }
-        const { cities, lines, pending, changes, seconds, supply } = preview.value;
+        const { cities, lines, pending, changes, seconds, supply, supplyBottlenecks } = preview.value;
         const selected = cities.find(c => c.id === this.estateId) ?? cities.find(c => c.cleared) ?? cities[0];
         this.estateId = selected.id;
         const policies = { balanced: '均衡', civil: '民生', military: '军需' };
@@ -107,9 +107,11 @@ export class ManorView extends SgPage {
             const info = roundRect(scene, 314, 96, 6, new Color(15, 39, 41, 211), 166, 0, 'supply');
             const time = (wait: SupplyWait) => typeof wait === 'number' ? wait ? wait + ' 分钟' : '已备齐'
                 : wait === 'source' ? '另需采集' : wait === 'capacity' ? '仓容不足' : '超离线上限';
+            const bottlenecks = (supplyBottlenecks?.proposed?.length ? supplyBottlenecks.proposed : supplyBottlenecks?.current) ?? [];
+            const bottleNames = bottlenecks.map(b => resourceName(b.key)).join('、');
             const text = time(supply.current) + (supply.current !== supply.proposed ? ' → ' + time(supply.proposed) : '');
-            inkCenterText(info, '备料 · ' + supply.name, 294, 21, white, 0, 19);
-            inkCenterText(info, text, 294, 23, new Color(162, 236, 212), 0, -18);
+            inkCenterText(info, '备料 · ' + supply.name + (bottleNames ? `（${bottleNames}）` : ''), 294, 19, white, 0, 20);
+            inkCenterText(info, text, 294, 22, new Color(162, 236, 212), 0, -18);
         }
         y -= height / 2 + step / 2 + 9;
         cities.forEach((city, i) => {
@@ -167,23 +169,27 @@ export class ManorView extends SgPage {
             }, 18);
             label(targetChip, '备料·工坊', 18, useWorkshop ? ThemeColors.white : Ink.dim, 0, 0);
         }
-        const xs = [-276, -92, 108, 265];
-        const widths = [107, 238, 159, 118];
-        ['资源', '时产  现行 → 拟定', '可入仓', '增减'].forEach((text, i) =>
+        const xs = [-284, -142, 82, 268];
+        const widths = [86, 178, 252, 110];
+        ['资源', '时产 现→拟', '收后/不领累计', '增减'].forEach((text, i) =>
             inkCenterText(table, text, widths[i], 20, Ink.dim, xs[i], short ? 70 : 87));
         lines.forEach((line, i) => {
             const yy = short ? 30 - i * 38 : 40 - i * 45;
             if (i % 2 === 0) roundRect(table, 646, short ? 36 : 43, 5, Ink.deep, 0, yy);
             const delta = line.proposedGain - line.currentGain;
             const value = line.before === line.after ? String(line.before) : line.before + ' → ' + line.after;
-            inkCenterText(table, resourceName(line.key), widths[0], 22, Ink.paper, xs[0], yy);
-            inkCenterText(table, value, widths[1], 22, Ink.paper, xs[1], yy);
-            const room = line.overflow ? (line.proposedGain ? ' 达上限' : '已满仓') : '';
-            // QX2-c：两条回执分开显示——「现在收后离开」与「不领直接离开」（整段受离线上限，通常更少）。
-            inkCenterText(table, (line.proposedGain || !room ? '+' + line.proposedGain : '') + room,
-                widths[2], line.overflow ? 18 : 20, line.overflow ? Ink.loss : Ink.paper, xs[2], yy - (short ? 7 : 9));
-            inkCenterText(table, '不领 +' + line.noCollectGain, widths[2], 16, Ink.dim, xs[2], yy + (short ? 10 : 12));
-            inkCenterText(table, delta ? (delta > 0 ? '+' : '') + delta : '—', widths[3], 22,
+            inkCenterText(table, resourceName(line.key), widths[0], 21, Ink.paper, xs[0], yy);
+            inkCenterText(table, value, widths[1], 21, Ink.paper, xs[1], yy);
+            const room = line.overflow ? (line.proposedGain ? '·达上限' : '·已满仓') : '';
+            const pend = pending[line.key] ?? 0;
+            const afterTotal = pend + line.proposedGain;
+            // QX2-c：分列「现在可收 + 之后预计 = 收后累计」与「不领累计」。
+            const collectText = pend > 0
+                ? `待领${pend}+后${line.proposedGain}=共+${afterTotal}`
+                : `现在收后 +${afterTotal}`;
+            inkCenterText(table, collectText, widths[2], 17, line.overflow ? Ink.loss : Ink.paper, xs[2], yy + (short ? 9 : 11));
+            inkCenterText(table, `不领 +${line.noCollectGain}${room}`, widths[2], 17, line.overflow ? Ink.loss : Ink.dim, xs[2], yy - (short ? 9 : 11));
+            inkCenterText(table, delta ? (delta > 0 ? '+' : '') + delta : '—', widths[3], 21,
                 delta > 0 ? Ink.jade : delta < 0 ? Ink.loss : Ink.dim, xs[3], yy);
         });
         const tip = seconds < this.hours * 3600 ? '离线 ' + this.hours + ' 小时，按仓库上限结算 ' + Math.floor(seconds / 3600) + ' 小时'
@@ -248,8 +254,9 @@ export class ManorView extends SgPage {
         const view = session.getManorView();
         let y = PAGE_TOP + 30;
         // 升级入口进建筑页（§4.1.2：成本与产量不在主页面铺开）。
-        buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'manor'), {
+        const manorUpgradeH = buildingUpgradeRow(content, buildingUpgradeModel(this.params.config, session.state.buildings, 'manor'), {
             y,
+            ink: true,
             skin: (n, name) => this.skinNode(n, name),
             onUpgrade: () => {
                 const r = session.upgradeBuilding('manor');
@@ -257,15 +264,14 @@ export class ManorView extends SgPage {
                 this.render();
             },
         });
-        y -= 120;
-        const summary = rect(content, 690, 96, Palette.panelLight, 0, y);
-        this.skinNode(summary, 'panel-main');
+        y -= Math.round(manorUpgradeH / 2) + 72;
+        inkPanel(content, 690, 96, 0, y);
         const idle = Math.max(0, view.maxWorkers - view.totalWorkers);
-        labelLeft(content, `庄园 Lv.${view.level} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 390, 28,
+        labelLeft(content, `庄园 Lv.${view.level} · 仓库 Lv.${view.warehouseLevel ?? session.state.buildings.warehouse ?? 1} · 工人 ${view.totalWorkers}/${view.maxWorkers}`, 450, 23,
             Palette.gold, -316, y + 22);
         if (idle > 0) {
             chip(content, `空闲 ${idle} 人可分配`, 228, y + 22, {
-                color: Palette.panel, textColor: Palette.heal, size: 18, width: 176,
+                color: Ink.deep, textColor: Palette.heal, size: 18, width: 176,
             });
         }
         labelLeft(content, `离线收益上限 ${Math.round(view.offlineCapSeconds / 3600)} 小时 · 草药保障线不占工人`, 620, 19,
@@ -278,8 +284,7 @@ export class ManorView extends SgPage {
         }
 
         for (const line of view.lines) {
-            const card = rect(content, 690, 114, Palette.panel, 0, y);
-            this.skinNode(card, 'panel-main');
+            inkPanel(content, 690, 114, 0, y);
             const ratio = line.capacity > 0 ? Math.min(1, line.stock / line.capacity) : 0;
             const full = ratio >= 0.99;
             labelLeft(content, `${line.name} · ${line.workers} 人 · ${line.perHourQuarters / 4}/小时`, 420, 22,
@@ -288,32 +293,30 @@ export class ManorView extends SgPage {
                 420, 18, full ? Palette.gold : Palette.dim, -320, y + 2);
             // 库存进度条：淡青底槽 + 竹翠进度（满仓转暖金提醒领取）。
             const trackW = 410;
-            roundRect(content, trackW, 10, 5, Palette.ink, -320 + trackW / 2, y - 28, `stock-track:${line.key}`);
+            roundRect(content, trackW, 10, 5, ThemeColors.recessBg, -320 + trackW / 2, y - 28, `stock-track:${line.key}`);
             if (ratio > 0) {
                 const fillW = Math.max(12, Math.round(trackW * ratio));
                 roundRect(content, fillW, 10, 5, full ? Palette.gold : Palette.heal,
                     -320 + fillW / 2, y - 28, `stock-fill:${line.key}`);
             }
             if (!line.guarantee) {
-                const minus = button(content, '−', 88, 48, 174, y, () => {
+                button(content, '−', 88, 48, 174, y, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = Math.max(0, (next[line.key] ?? 0) - 1);
                     const r = session.assignManorWorkers(next);
                     this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
                 }, Palette.panelLight, 24);
-                const plus = button(content, '+', 88, 48, 276, y, () => {
+                button(content, '+', 88, 48, 276, y, () => {
                     const next = { ...session.state.manor.workers };
                     next[line.key] = (next[line.key] ?? 0) + 1;
                     const r = session.assignManorWorkers(next);
                     this.notice = r.ok ? `已调整分配，结算所得 ${gainText(r.value.gained)}` : `调整失败：${r.message}`;
                     this.render();
                 }, Palette.panelLight, 24);
-                this.skinNode(minus, 'btn-normal');
-                this.skinNode(plus, 'btn-normal');
             } else {
                 chip(content, '固定保障', 225, y, {
-                    color: Palette.ink, textColor: Palette.heal, size: 19, width: 120,
+                    color: ThemeColors.recessBg, textColor: Palette.heal, size: 19, width: 120,
                 });
             }
             y -= 126;
@@ -325,11 +328,10 @@ export class ManorView extends SgPage {
             labelLeft(content, line, 656, 19, Palette.dim, -328, y - i * 26);
         });
         y -= Math.max(2, previewLines.length) * 26 + 34;
-        const collect = button(content, '领取城池产出', 360, 54, 0, y, () => {
+        button(content, '领取城池产出', 360, 54, 0, y, () => {
             const r = session.collectProduction();
             this.notice = r.ok ? `结算 ${r.value.elapsedSeconds} 秒，获得 ${gainText(r.value.gained)}` : `领取失败：${r.message}`;
             this.render();
         }, Palette.accent, 22);
-        this.skinNode(collect, 'btn-primary');
     }
 }

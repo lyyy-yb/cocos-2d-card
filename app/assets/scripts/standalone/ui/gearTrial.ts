@@ -1,10 +1,11 @@
 import { equipProblem } from '../domain/weaponRules';
-import { BlockInputEvents, Color, Node } from 'cc';
+import { BlockInputEvents, Node } from 'cc';
 import type { BattleInit, BattleRun, TimedCommand } from '../contract/battle';
 import type { GameSession, GameState } from '../domain';
 import { equipConflict, trialLoadout } from '../domain/battle-adapter';
 import { battleReview, rehearse } from '../domain/battle';
 import { button, clear, label, labelLeft, Palette, Radius, rect, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { uiManager } from '../../ui/framework/UIManager';
 import { pageSize } from './kit';
 
@@ -12,7 +13,7 @@ import { pageSize } from './kit';
 export function showGearTrial(root: Node, game: GameSession, before: Readonly<GameState>,
     init: BattleInit, orders: readonly TimedCommand[], confirm: (itemUid: string, uid: string) => void): void {
     const { w, h } = pageSize(root);
-    const mask = rect(root, w, h, new Color(0, 0, 0, 174), 0, 0, 'trial-mask');
+    const mask = rect(root, w, h, ThemeColors.modalMask, 0, 0, 'trial-mask');
     mask.addComponent(BlockInputEvents);
     const panel = roundRect(mask, 692, 940, Radius.sheet, Palette.panel, 0, 0, 'gear-trial');
     const rows = new Map(game.config.equipment.map(row => [row.id, row]));
@@ -57,7 +58,7 @@ export function showGearTrial(root: Node, game: GameSession, before: Readonly<Ga
             const name = owner ? game.getHeroDetail(owner)?.name : '仓库';
             button(panel, rows.get(item.blueprintId)!.name + ' · ' + name, 314, 58,
                 i % 2 ? 165 : -165, 249 - Math.floor(i / 2) * 69,
-                () => { selected = item.uid; draw(); }, selected === item.uid ? Palette.jade : Palette.panelLight, 20);
+                () => { selected = item.uid; draw(); }, selected === item.uid ? ThemeColors.tabActiveBg : Palette.panelLight, 20);
         });
         if (pages > 1) {
             const turn = (n: number) => { page = (page + n + pages) % pages; selected = ''; draw(); };

@@ -308,7 +308,10 @@ export abstract class SgPage extends UIBase {
             titleComp.color = Ink.paper;
         }
         fillRect(page.contentShade, ThemeColors.scrimBg);
-        page.backButton.active = false;
+        if (page.backButton.isValid) {
+            page.backButton.removeFromParent();
+            page.backButton.destroy();
+        }
         if (this.inkBackNode?.isValid) {
             this.inkBackNode.destroy();
         }

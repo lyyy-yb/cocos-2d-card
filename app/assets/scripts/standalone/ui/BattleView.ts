@@ -595,11 +595,11 @@ export class BattleView extends UIBase {
             this.pausePanel = null;
             return;
         }
-        const mask = rect(this.root, 750, 1668, new Color(4, 6, 10, 195), 0, 0, 'pause-panel-mask');
+        const size = pageSize(this.root);
+        const mask = rect(this.root, size.w, Math.max(size.h, 2400), ThemeColors.modalMask, 0, 0, 'pause-panel-mask');
         mask.addComponent(BlockInputEvents);
         this.pausePanel = mask;
-        const panel = rect(mask, 700, 620, Palette.panel, 0, 20, 'pause-panel');
-        this.skin.onto(panel, 'panel-dialog');
+        const panel = roundRect(mask, 700, 620, Radius.sheet, Palette.panel, 0, 20, 'pause-panel');
         panel.addComponent(BlockInputEvents);
         const squadId = this.sessionFacade?.state.activeSquadId ?? '';
         const squad = this.sessionFacade?.state.squads.find((s) => s.id === squadId);
@@ -720,7 +720,7 @@ export class BattleView extends UIBase {
                     if (slot && effect?.type === 'delayDamage') {
                         this.marked?.tag.destroy();
                         const tag = roundRect(slot, 104, 32, Radius.chip, Palette.accent, 0, 19, 'pursuit-mark');
-                        const text = label(tag, '点名', 19, Color.WHITE, 0, 0);
+                        const text = label(tag, '点名', 19, ThemeColors.white, 0, 0);
                         this.marked = { until: e.tick + effect.delayTicks, text, tag };
                         if (!this.markHinted) this.showBattleHint('华雄点名' + (this.allySlots.get(data.target)?.name ?? '队友') + '，留意追魂斩');
                         this.markHinted = true;
@@ -1257,12 +1257,11 @@ export class BattleView extends UIBase {
         const highlight = this.initData && verified ? spotlight(this.initData, verified, this.before.expedition?.mapId) : undefined;
         const panelHeight = mainObjectiveDone ? 620 : win ? 534 : highlight ? 896 : 760;
         const size = pageSize(this.root);
-        const backdrop = rect(this.root, size.w, size.h, new Color(0, 0, 0, 128), 0, 0, 'battle-result-mask');
+        const backdrop = rect(this.root, size.w, Math.max(size.h, 2400), ThemeColors.modalMask, 0, 0, 'battle-result-mask');
         backdrop.addComponent(BlockInputEvents);
         const node = make('over', backdrop, 700, panelHeight, 0, 0);
         this.overNode = node;
         roundRect(node, 700, panelHeight, Radius.sheet, Palette.panel);
-        this.skin.onto(node, 'panel-dialog');
         const towerClear = settledTower?.ok && settledTower.value.unlockedNext !== null;
         label(node, towerClear ? '第 ' + this.before.tower.floorRun?.floor + ' 层通关' : win ? '胜 利' : summary.outcome === 'timeout' ? '超 时' : '战 败', 52, win ? Palette.gold : Palette.hpEnemy, 0, 100);
         const downAtEnd = this.initData?.allies.filter(u => summary.downedAtEnd?.includes(u.uid)).length ?? 0;
@@ -1438,7 +1437,7 @@ export class BattleView extends UIBase {
         previous?: {downs: number; damage: number}): void {
         const game = this.sessionFacade!;
         const size = pageSize(this.root);
-        const panel = rect(this.root, size.w, size.h, new Color(0, 0, 0, 190), 0, 0, 'rehearsal');
+        const panel = rect(this.root, size.w, Math.max(size.h, 2400), ThemeColors.modalMask, 0, 0, 'rehearsal');
         panel.addComponent(BlockInputEvents);
         roundRect(panel, 700, 810, Radius.sheet, Palette.panel);
         label(panel, '战报与免费演练', 30, Palette.gold, -102, 348);

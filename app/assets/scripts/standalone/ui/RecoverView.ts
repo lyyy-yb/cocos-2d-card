@@ -1,7 +1,8 @@
 import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
-import { button, label, labelLeft, Palette, rect } from '../../ui/Ui';
+import { button, label, labelLeft, Palette, panel, Radius, roundRect } from '../../ui/Ui';
+import { ThemeColors } from '../../ui/framework/Theme';
 import type { HeroState } from '../domain';
 
 /**
@@ -47,18 +48,17 @@ export class RecoverView extends SgPage {
             21, need > herb ? Palette.accent : Palette.dim, 0, top - 39);
 
         if (wounded.length === 0) {
-            const panel = rect(content, 690, 128, Palette.panel, 0, top - 148, 'empty');
-            this.skinNode(panel, 'panel-main');
-            label(panel, '全队健康，可以直接出征。', 26, Palette.heal, 0, 18);
-            label(panel, '重伤只会出现在战斗之后：被击倒的次数决定层数。', 19, Palette.dim, 0, -24);
+            const box = panel(content, 690, 128, 0, top - 148, 'empty');
+            label(box, '全队健康，可以直接出征。', 26, Palette.heal, 0, 18);
+            label(box, '重伤只会出现在战斗之后：被击倒的次数决定层数。', 19, Palette.dim, 0, -24);
             // 展示当前出征队伍健康态，避免医帐无伤兵时画面过于空洞。
             const squadUids = state.formation.filter((u): u is string => !!u && !!state.heroes[u]);
             let sy = top - 266;
             for (const uid of squadUids) {
                 const hero = state.heroes[uid];
                 const model = config.heroes.find((h) => h.id === hero.heroId);
-                const row = rect(content, 690, 68, Palette.panel, 0, sy, `healthy:${uid}`);
-                const face = rect(row, 52, 52, Palette.goldDim, -304, 0);
+                const row = panel(content, 690, 68, 0, sy, `healthy:${uid}`);
+                const face = roundRect(row, 52, 52, Radius.avatar, ThemeColors.recessBg, -304, 0, 'healthy-face');
                 if (model?.artId) void assetRepo.roleIconFrame(model.artId, hero.heroId).then((frame) => {
                     if (frame && face.isValid) attachSprite(face, frame, 48, 48);
                 });
@@ -88,10 +88,9 @@ export class RecoverView extends SgPage {
     /** 一行：名字与等级、重伤层数、所需草药、恢复按钮。 */
     private renderRow(parent: Node, hero: HeroState, name: string, herb: number, y: number): void {
         const injured = hero.injured || 0;
-        const row = rect(parent, 690, 86, injured > 0 ? Palette.panel : Palette.bg, 0, y, `hero:${hero.uid}`);
-        this.skinNode(row, 'panel-main');
+        const row = panel(parent, 690, 86, 0, y, `hero:${hero.uid}`);
         const model = this.params.config.heroes.find(h => h.id === hero.heroId);
-        const face = rect(row, 72, 72, Palette.goldDim, -295, 0);
+        const face = roundRect(row, 72, 72, Radius.avatar, ThemeColors.recessBg, -295, 0, 'recover-face');
         if (model?.artId) void assetRepo.roleIconFrame(model.artId, hero.heroId).then(frame => {
             if (frame && face.isValid) attachSprite(face, frame, 68, 68);
         });
@@ -106,7 +105,7 @@ export class RecoverView extends SgPage {
         this.countdownUpdates.push(update);
         update();
         const affordable = herb >= injured;
-        const heal = button(row, affordable ? '恢复' : '草药不足', 150, 50, 250, 0, () => {
+        button(row, affordable ? '恢复' : '草药不足', 150, 50, 250, 0, () => {
             const r = this.params.session.recoverHero(hero.uid);
             if (r.ok) {
                 // 新手引导「回城先治伤」：真的治好了才算学会。
@@ -116,7 +115,6 @@ export class RecoverView extends SgPage {
             if (!r.ok) { this.failToast(r, '恢复'); }
             this.render();
         }, affordable ? Palette.accent : Palette.panelLight, 24);
-        this.skinNode(heal, affordable ? 'btn-primary' : 'btn-disabled');
     }
 
     /** 底部：应急救助与草药来源说明。只有「全员重伤且草药不够」时按钮才有效。 */
@@ -124,7 +122,7 @@ export class RecoverView extends SgPage {
         const { session } = this.params;
         const short = allWounded ? Math.min(...Object.values(session.state.heroes).map(h => h.injured || 0)) - herb : need - herb;
         const canRelief = allWounded && short > 0;
-        const relief = button(content,
+        button(content,
             canRelief ? `应急救助（补 ${short} 份草药）` : '应急救助（全队重伤且草药不足时可用）',
             640, 60, 0, y, () => {
                 const r = session.emergencyRelief();
@@ -132,7 +130,6 @@ export class RecoverView extends SgPage {
                 if (!r.ok) { this.failToast(r, '应急救助'); }
                 this.render();
             }, canRelief ? Palette.accent : Palette.panelLight, 24);
-        this.skinNode(relief, canRelief ? 'btn-primary' : 'btn-disabled');
 
         const grid = session.gridView();
         const canRest = grid && grid.camps < grid.maxCamps && !session.state.expedition?.pendingSettlementKey

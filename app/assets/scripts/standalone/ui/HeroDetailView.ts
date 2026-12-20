@@ -12,9 +12,10 @@ import type { HeroDetailView as Detail } from '../domain/types';
 import type { DomainHero, EquipmentSlot } from '../domain/config';
 import { showPortraitGallery } from './portraitGallery';
 import { GALLERY_ART_IDS } from '../../core/RoleAssetPlan';
-import { BlockInputEvents, Color, Node } from 'cc';
+import { BlockInputEvents, Node } from 'cc';
 import { SgPage, PAGE_TOP } from './page';
 import { uiManager } from '../../ui/framework/UIManager';
+import { ThemeColors } from '../../ui/framework/Theme';
 import { button, label, labelLeft, make, Palette, panel, Radius, rect, roundRect } from '../../ui/Ui';
 import { inkButton, inkPanel, inkSectionTitle, inkTab, Ink } from './inkstyle';
 import { inkSkillCard } from './inkcomponents';
@@ -110,10 +111,11 @@ export class HeroDetailView extends SgPage {
     private openStory(storyId: string, storyName: string): void {
         this.closeStory();
         const screenH = Math.max(this.pageLayout?.height ?? 1334, 2400);
-        const mask = rect(this.root, 750, screenH, new Color(4, 6, 10, 210), 0, 0, 'story-mask');
+        const mask = rect(this.root, 750, screenH, ThemeColors.modalMask, 0, 0, 'story-mask');
         mask.addComponent(BlockInputEvents);
         this.storyNode = mask;
         const sheet = inkPanel(mask, 620, 440, 0, -20, 'story-sheet');
+        sheet.addComponent(BlockInputEvents);
         label(sheet, `《${storyName}》`, 28, Ink.gold, 0, 166);
         const live = isLiveStory(storyId);
         const claim = transitionClaimOf(storyId);
@@ -126,8 +128,8 @@ export class HeroDetailView extends SgPage {
             y -= 30;
         }
         if (claim) labelLeft(sheet, '过渡领取，剧情实装后转为剧情条件', 540, 18, Ink.dim, -270, y - 16);
-        const close = button(sheet, '关闭', 190, 52, -120, -156, () => this.closeStory(), Ink.panel, 20);
-        const finish = button(sheet, live ? '前往出征' : (claim ? '过渡领取' : '完成剧情'), 220, 52, 115, -156, () => {
+        button(sheet, '关闭', 190, 52, -120, -156, () => this.closeStory(), Palette.panelLight, 20);
+        button(sheet, live ? '前往出征' : (claim ? '过渡领取' : '完成剧情'), 220, 52, 115, -156, () => {
             if (live) {
                 this.closeStory();
                 this.params.nav.openExpedition();
@@ -145,9 +147,7 @@ export class HeroDetailView extends SgPage {
                 return;
             }
             uiManager.toast('该剧情暂未开放');
-        }, Ink.vermilion, 20);
-        void close;
-        void finish;
+        }, Palette.vermilion, 20);
     }
 
     /** 关掉剧情弹层（不写任何进度）。 */
@@ -212,7 +212,7 @@ export class HeroDetailView extends SgPage {
         const height = tall ? 512 : 428;
         const top = PAGE_TOP + 67;
         const identity = panel(content, 690, height + 144, 0, top - height / 2 - 58, 'hero-identity');
-        const art = roundRect(identity, 380, height, Radius.avatar, Palette.ink, 0, 0, 'hero-art');
+        const art = roundRect(identity, 380, height, Radius.avatar, ThemeColors.recessBg, 0, 0, 'hero-art');
         const fallback = label(art, hero.name[0], 72, Palette.gold);
         const reduced = session.state.settings.reduceMotion;
         assetRepo.roleDetailPortraitFrame(hero.artId, hero.id, frame => {
@@ -265,8 +265,8 @@ export class HeroDetailView extends SgPage {
         const lines = cardLines(text, 622, 24);
         const boxH = 102 + lines.length * 38;
         const book = panel(content, 690, boxH, 0, textTop - boxH / 2, 'biography');
-        roundRect(book, 6, 24, 3, Palette.gold, -305, boxH / 2 - 42, 'bio-pill');
-        labelLeft(book, '列 传', 160, 26, Palette.gold, -290, boxH / 2 - 42);
+        roundRect(book, 6, 24, 3, Palette.jade, -305, boxH / 2 - 42, 'bio-pill');
+        labelLeft(book, '列 传', 160, 26, Palette.jade, -290, boxH / 2 - 42);
         lines.forEach((line, i) => labelLeft(book, line, 622, 24, Palette.text, -308, boxH / 2 - 96 - 38 * i));
     }
 
@@ -313,13 +313,12 @@ export class HeroDetailView extends SgPage {
             .map((value) => `+${value}`), y);
         y = inkNextTitleY(y - 38);
 
-        const professionBtn = button(content, '转职试演', 158, 50, 243, y,
+        button(content, '转职试演', 158, 50, 243, y,
             () => this.params.nav.openProfession({ heroUid: this.heroUid }), Palette.accent, 22);
-        this.skinNode(professionBtn, 'btn-primary');
         // 职业树：30/60/90 双分支，未达级也可预览，不要求查外部攻略。
         inkSectionTitle(content, '职业与转职（30 / 60 / 90 级）', -320, y);
         y = inkSectionContentY(y, 96);
-        rect(content, 690, 96, Palette.panel, 0, y);
+        panel(content, 690, 96, 0, y);
         const rankText = ['初始职业', '一转', '二转', '三转'][detail.professionRank] ?? '初始职业';
         const paths = config.professions.filter(p=>p.classId===detail.professionId);
         const chosen = paths.find(p=>p.id===detail.branchId);
@@ -373,7 +372,7 @@ export class HeroDetailView extends SgPage {
                 tags,
             }, { y, tickRate:config.balance.tickRate });
         } else {
-            rect(content, 690, 68, Palette.panel, 0, y);
+            panel(content, 690, 68, 0, y);
             labelLeft(content, skillNote, 630, 23, Palette.dim, -320, y);
         }
         y -= 110;
@@ -391,15 +390,14 @@ export class HeroDetailView extends SgPage {
             y -= 96;
         }
         // 战术与状态。
-        rect(content, 690, 70, Palette.panel, 0, y);
+        panel(content, 690, 70, 0, y);
         labelLeft(content, `重伤 ${detail.injured} 层 · 战术 ${Object.keys(detail.tactics).length} 条`,
             360, 22, Palette.text, -320, y);
-        const autoBtn = button(content, detail.autoMode ? '默认自动' : '默认手动', 170, 46, 160, y, () => {
+        button(content, detail.autoMode ? '默认自动' : '默认手动', 170, 46, 160, y, () => {
             const r = this.params.session.setHeroAutoMode(this.heroUid, !detail.autoMode);
             uiManager.toast(r.ok ? `当前编队默认改为${r.value ? '自动' : '手动'}` : `切换失败：${r.message}`);
             this.render();
         }, Palette.panelLight, 20);
-        this.skinNode(autoBtn, 'btn-normal');
         y = inkNextTitleY(y - 35);
 
         // 编队占用：说明该武将在哪几套方案中，避免“切换后找不到人”。
@@ -409,7 +407,7 @@ export class HeroDetailView extends SgPage {
             const squad = this.params.session.state.squads.find((s) => s.id === u.squadId);
             return `${squad?.name ?? u.squadId}·${u.slotIndex < 3 ? '前' : '后'}${u.slotIndex % 3 + 1}`;
         }).join('  ');
-        rect(content, 690, 60, Palette.panel, 0, y);
+        panel(content, 690, 60, 0, y);
         labelLeft(content, usage || '未编入任何队伍', 630, 22, usage ? Palette.text : Palette.dim, -320, y);
     }
 
@@ -433,7 +431,7 @@ export class HeroDetailView extends SgPage {
         const hero = state.heroes[detail.uid];
         const maps = config.maps.filter(m => !!m.weaponJade);
         const previous = maps.find(m => m.id === hero.weaponJadeMapId)?.weaponJade;
-        const mask = rect(this.root, 750, 2400, new Color(4, 6, 10, 210), 0, 0, 'jade-mask');
+        const mask = rect(this.root, 750, 2400, ThemeColors.modalMask, 0, 0, 'jade-mask');
         mask.addComponent(BlockInputEvents);
         const height = 300 + maps.length * 144;
         const panel = inkPanel(mask, 690, height, 0, 0, 'jade-sheet');
@@ -583,8 +581,9 @@ export class HeroDetailView extends SgPage {
                 !equipProblem(config, detail.heroId, plans.get(item.blueprintId)!, item));
             const owners = new Map(Object.values(state.heroes).map(hero => [hero.equipment[slot], hero.heroId]));
             const heroNames = new Map(config.heroes.map(hero => [hero.id, hero.name]));
-            labelLeft(content, slotName(slot) + ' · 可试穿 ' + items.length + ' 件', 460, 23, Palette.gold, -320, y);
-            y -= items.length ? 76 : 26;
+            inkSectionTitle(content, slotName(slot) + ' · 可试穿 ' + items.length + ' 件', -320, y);
+            y = inkSectionContentY(y, 76);
+            if (!items.length) y += 44;
             for (const item of items) {
                 const bp = plans.get(item.blueprintId)!;
                 const row = inkPanel(content, 690, 76, 0, y);
@@ -608,8 +607,8 @@ export class HeroDetailView extends SgPage {
             .filter((e) => gapSlots.indexOf(e.slot) >= 0)
             .slice(0, 3);
         if (gaps.length > 0) {
-            labelLeft(content, '装备缺口 · 直达蓝图 / 材料出处', 620, 22, Palette.gold, -320, y);
-            y -= 36;
+            inkSectionTitle(content, '装备缺口 · 直达蓝图 / 材料出处', -320, y);
+            y = inkSectionContentY(y, 0);
             for (const gap of gaps) {
                 const hints = Object.entries(gap.materialSources).map(([k, v]) => resourceName(k) + ' ' + v).join('；');
                 const lines = cardLines(gap.sourceText + ' · ' + gap.hintText + '\n' + (hints || '打造需 ' + gap.costText));
@@ -647,23 +646,21 @@ export class HeroDetailView extends SgPage {
             const storyName = storyId?.replace(/^story:/, '') ?? '';
             const needWorkshop = cond.workshopLevel ?? 1;
             const needRank = cond.professionRank ?? 1;
-            labelLeft(content, '专属装备 · 工坊打造', 420, 26, Palette.gold, -320, y);
             // 专属剧情入口只做一个：剧情没完成时，从武将详情直接进对应内容。
             if (!storyDone && storyId) {
                 const entryLabel = transitionClaimOf(storyId) ? '过渡领取' : '专属剧情';
-                const storyBtn = button(content, entryLabel, 130, 48, 265, y, () => {
+                button(content, entryLabel, 130, 48, 265, y, () => {
                     this.openStory(storyId, storyName);
                 }, Palette.panelLight, 19);
-                this.skinNode(storyBtn, 'btn-normal');
             }
-            y -= 88;
+            inkSectionTitle(content, '专属装备 · 工坊打造', -320, y);
+            y = inkSectionContentY(y, 118);
             for (const gear of colorGears) {
                 const owned = state.ownedUniqueEquipment.indexOf(gear.equipmentId ?? gear.id) >= 0;
                 const workshopOk = state.buildings.workshop >= needWorkshop;
                 const rankOk = detail.professionRank >= needRank;
-                const card = rect(content, 690, 118, Palette.panel, 0, y);
-                this.skinNode(card, 'panel-main');
-                const iconBox = roundRect(content, 78, 78, Radius.avatar, Palette.ink, -294, y, `hero-sig:${gear.id}`);
+                panel(content, 690, 118, 0, y);
+                const iconBox = roundRect(content, 78, 78, Radius.avatar, ThemeColors.recessBg, -294, y, `hero-sig:${gear.id}`);
                 this.skinNode(iconBox, equipmentIconName(gear.slot, gear.name));
                 labelLeft(content, `${gear.name}（${slotName(gear.slot)} · ${equipmentQualityName(gear.quality)}）`,
                     410, 23, equipmentQualityColor(gear.quality), -244, y + 32);
@@ -678,10 +675,9 @@ export class HeroDetailView extends SgPage {
                             : '条件齐备，去工坊打造')));
                 labelLeft(content, status, 410, 19, owned ? Palette.dim : (workshopOk && rankOk ? Palette.heal : Palette.crit), -244, y - 6);
                 if (gear.description) labelLeft(content, gear.description, 410, 19, Palette.dim, -244, y - 34);
-                const go = button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
+                button(content, owned ? '已拥有' : '前往打造', 120, 48, 280, y + 10, () => {
                     this.params.nav.openWorkshop(gear.id, undefined, detail.uid);
                 }, owned ? Palette.panelLight : Palette.accent, 20);
-                this.skinNode(go, owned ? 'btn-normal' : 'btn-primary');
                 y -= 126;
             }
             y -= 20;
@@ -690,12 +686,14 @@ export class HeroDetailView extends SgPage {
     }
 
     private statStrip(parent: Node, values: string[], y: number): void {
-        const row = panel(parent, 690, 76, 0, y);
+        const row = panel(parent, 690, 82, 0, y);
+        const gap = 8;
+        const cellW = (666 - gap * 3) / 4;
         ['生命', '攻击', '防御', '速度'].forEach((name, i) => {
-            const x = (i - 1.5) * 166;
-            label(row, name, 19, Palette.dim, x, 17);
-            labelLeft(row, values[i], 105, 24, Palette.text, x - 40, -14);
-            if (i > 0) rect(row, 1, 38, Palette.silkLight, x - 83, 0);
+            const cx = -666 / 2 + cellW / 2 + i * (cellW + gap);
+            const cell = roundRect(row, cellW, 66, Radius.chip, ThemeColors.insetBg, cx, 0, `hero-stat:${i}`);
+            label(cell, name, 18, Palette.dim, 0, 16);
+            label(cell, values[i], 23, Palette.text, 0, -13);
         });
     }
 }
