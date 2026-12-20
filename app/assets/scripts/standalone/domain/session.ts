@@ -1263,7 +1263,8 @@ export function createSession(deps: SessionDeps): GameSession {
             target.slots = plan.slots.slice();
             target.arrayStyle = plan.style;
             if (squadId === next.activeSquadId) next.formation = target.slots.slice();
-            return committed(next, target);
+            // QX3-a：一键布阵给理由——复用同一次评分，说明站位/阵法选择与相对原位的改善。
+            return committed(next, { ...target, deployReason: plan.reason });
         },
 
         setSquadStyle(squadId, style) {

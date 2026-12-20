@@ -1,0 +1,315 @@
+/**
+ * QX3-c 阵法对照矩阵（2B）。默认跳过；SG_QX3_MATRIX=1 时运行，
+ * 结果写 docs/evidence/2026-12-19-质量复核/qx3-array-matrix/（重跑 -r2 另存，不覆盖）。
+ *
+ * 三支队伍（首发 / 替补续航 / 后排输出）× 七个遭遇（虎牢 Boss、赤壁 Boss、南中普通遭遇、
+ * 塔 150/650/1150/1500）× 四阵（平/鱼鳞/锋矢/雁行），共 84 组；每队每场再跑一组「只改站位」对照。
+ * 每场按对应进度固定养成、装备、站位、敌情与种子；留存胜负、倒地、余血、用时与前后排承伤，
+ * 另按阵法规则做方向核对，并复现 12-18 文档的虎牢种子 77 换位翻盘。
+ */
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { config, newWorld, reopen } from './sg-testkit';
+import { rehearse, battleReview } from '../assets/scripts/standalone/domain/battle';
+import { equipProblem } from '../assets/scripts/standalone/domain/weaponRules';
+import { tacticReport } from '../assets/scripts/standalone/domain/fieldTactics';
+import { guardRun } from '../assets/scripts/standalone/domain/tower';
+import { buildNodeBattle, buildTowerBattle } from '../assets/scripts/standalone/domain/battle-adapter';
+import type { BattleInit, ArrayStyle } from '../assets/scripts/standalone/contract/battle';
+
+const ROOT = resolve(__dirname, '..', '..');
+const OUT = join(ROOT, 'docs', 'evidence', '2026-12-19-质量复核', 'qx3-array-matrix');
+const run = process.env.SG_QX3_MATRIX === '1';
+const KEY = 'sgcity.save.main';
+const BASE_NOW = 1764547200000;
+const STYLES: ArrayStyle[] = ['plain', 'scale', 'arrow', 'wing'];
+const STYLE_NAMES: Record<ArrayStyle, string> = { plain: '平阵', scale: '鱼鳞', arrow: '锋矢', wing: '雁行' };
+
+const writeOnce = (name: string, data: string): string => {
+    let p = join(OUT, name);
+    if (existsSync(p)) {
+        const dot = name.lastIndexOf('.');
+        const base = dot > 0 ? name.slice(0, dot) : name;
+        const ext = dot > 0 ? name.slice(dot) : '';
+        let n = 2;
+        do { p = join(OUT, `${base}-r${n}${ext}`); n += 1; } while (existsSync(p));
+    }
+    writeFileSync(p, data);
+    return p;
+};
+
+/** 三支对照队（六槽）。front = 前三槽。 */
+const TEAMS: Array<{ id: string; label: string; slots: string[] }> = [
+    { id: 'core', label: '首发', slots: ['H001', 'H008', 'h10001', 'H014', 'H140', null] },
+    { id: 'sustain', label: '替补续航', slots: ['H001', 'H004', 'h10001', 'H014', 'H035', 'H140'] },
+    { id: 'rear', label: '后排输出', slots: ['H001', 'H008', 'h10001', 'R1', 'R2', 'R3'] },
+];
+
+/** 后排输出队的弓/谋替补：从酒馆池按资质与等级确定性地挑。 */
+function rearPicks(): string[] {
+    return config.heroes
+        .filter(h => h.acquire === 'tavern' && (h.classId === 'archer' || h.classId === 'strategist')
+            && !['h10001', 'H014', 'H140'].includes(h.id))
+        .sort((a, b) => (a.requiredTavernLevel ?? 1) - (b.requiredTavernLevel ?? 1) || a.id.localeCompare(b.id))
+        .slice(0, 3)
+        .map(h => h.id);
+}
+
+/** 按队伍与目标等级构造一个世界：全队定级、白武器 + 白甲、定进阶，装备用 equipProblem 校验可穿。 */
+function buildTeamWorld(teamSlots: string[], level: number, opts: { jades?: Array<{ hero: string }> } = {}): ReturnType<typeof newWorld> {
+    // unlockAllMaps：矩阵按「对应进度」只固定养成与装备，不重走解锁链。
+    const world = newWorld({ startNow: BASE_NOW + 7 * 86400000, unlockAllMaps: true });
+    const raw = JSON.parse(world.storage.get(KEY)!);
+    const st = raw.state as {
+        heroes: Record<string, Record<string, unknown>>;
+        formation: Array<string | null>;
+        squads: Array<{ id: string; slots: Array<string | null>; arrayStyle?: string }>;
+        items: Record<string, Record<string, unknown>>;
+        nextItemSeq: number;
+    };
+    let seq = 1;
+    const weapons = config.equipment.filter(e => e.slot === 'weapon' && e.quality === 1);
+    const armor = config.equipment.filter(e => e.slot === 'armor' && e.quality === 1);
+    const ids = teamSlots.filter((x): x is string => !!x && x !== 'R1' && x !== 'R2' && x !== 'R3');
+    const picks = rearPicks();
+    const resolved = teamSlots.map(s => (s === 'R1' ? picks[0] : s === 'R2' ? picks[2] ?? picks[1] : s === 'R3' ? picks[1] : s));
+    for (const id of resolved.filter(Boolean)) {
+        const uid = `hero:${id}`;
+        const row = config.heroes.find(h => h.id === id)!;
+        st.heroes[uid] = {
+            uid, heroId: id, level, exp: 0, promotion: 1,
+            equipment: {}, aptitudeTier: row.aptitudeTier ?? 3,
+            professionId: row.classId, professionRank: 0,
+        };
+    }
+    st.formation = resolved.map(id => id ? `hero:${id}` : null);
+    while (st.formation.length < 6) st.formation.push(null);
+    // 白武器与白甲：可穿即配。
+    for (const uid of st.formation.filter(Boolean) as string[]) {
+        const hero = st.heroes[uid] as { heroId: string; equipment: Record<string, string> };
+        const w = weapons.find(x => !equipProblem(config, hero.heroId, x));
+        if (w) {
+            const itemUid = `item:m:${seq++}`;
+            st.items[itemUid] = { uid: itemUid, blueprintId: w.id, enhanceLevel: 0, affixes: [], createdSeq: seq };
+            hero.equipment.weapon = itemUid;
+        }
+        const a = armor.find(x => !equipProblem(config, hero.heroId, x));
+        if (a) {
+            const itemUid = `item:m:${seq++}`;
+            st.items[itemUid] = { uid: itemUid, blueprintId: a.id, enhanceLevel: 0, affixes: [], createdSeq: seq };
+            hero.equipment.armor = itemUid;
+        }
+    }
+    // 周仓镶涿郡兵玉（虎牢种子 77 复现用）。
+    for (const jade of opts.jades ?? []) {
+        (st.heroes[`hero:${jade.hero}`] as { weaponJadeMapId?: string }).weaponJadeMapId = 'map-01';
+    }
+    st.squads[0].slots = st.formation.slice();
+    world.storage.set(KEY, JSON.stringify(raw));
+    world.session = reopen(world);
+    return world;
+}
+
+/** 野外 Boss 战的 BattleInit：进图、拨种子、走到 Boss 格。 */
+function expeditionBossInit(world: ReturnType<typeof newWorld>, mapId: string, seed: number): BattleInit {
+    const s = world.session;
+    expectStart(s, mapId);
+    const env = JSON.parse(world.storage.get(KEY)!);
+    (env.state as { expedition: { seed: number; attempt: number } }).expedition.seed = seed;
+    (env.state as { expedition: { attempt: number } }).expedition.attempt = 1;
+    world.storage.set(KEY, JSON.stringify(env));
+    world.session = reopen(world);
+    const boss = config.maps.find(m => m.id === mapId)!.grid!.cells.find(c => c.type === 'boss')!;
+    // 直接落到 Boss 邻格（与 bossBattleInit 同手法）：网格寻路一格格走又慢又可能迷雾断路。
+    const env2 = JSON.parse(world.storage.get(KEY)!);
+    const exp2 = (env2.state as { expedition: Record<string, unknown> }).expedition;
+    exp2.pos = { x: boss.x, y: boss.y + 1 };
+    exp2.visible = [`${boss.x},${boss.y + 1}`, `${boss.x},${boss.y}`];
+    exp2.rations = 60;
+    world.storage.set(KEY, JSON.stringify(env2));
+    world.session = reopen(world);
+    const moved = world.session.moveTo(boss.x, boss.y);
+    if (!moved.ok || !moved.value.settlementKey) throw new Error(mapId + ' 推进到 Boss 失败：' + (!moved.ok ? moved.code : '非战斗格'));
+    const init = world.session.nodeBattle();
+    if (!init) throw new Error(mapId + ' Boss 战装配失败');
+    return init;
+}
+
+function expectStart(s: ReturnType<typeof newWorld>['session'], mapId: string): void {
+    const r = s.startExpedition(mapId);
+    if (!r.ok) throw new Error('进入 ' + mapId + ' 失败：' + r.code + ' ' + r.message);
+}
+
+/** 塔守关战 BattleInit。 */
+function towerInit(world: ReturnType<typeof newWorld>, floor: number): BattleInit {
+    const s = world.session;
+    const guard = guardRun(config, floor, 0, s.state.formation, s.state.squads[0].arrayStyle as ArrayStyle ?? 'plain', s.state.settlements);
+    if (!guard) throw new Error('塔 ' + floor + ' 守关不可用');
+    const init = buildTowerBattle({ ...s.state, tower: { ...s.state.tower, floorRun: guard.run, pendingSettlementKey: guard.key } }, config);
+    if (!init) throw new Error('塔 ' + floor + ' 战斗装配失败');
+    return init;
+}
+
+interface Row {
+    team: string; encounter: string; style: ArrayStyle; swapped: boolean;
+    outcome: string; ticks: number; hp: number; downs: number;
+    frontTaken: number; backTaken: number; frontDealt: number; backDealt: number;
+    /** 普攻（非技能/非 dot）对我方前排/后排的每次均伤：阵法修正是按次千分比，聚合总量会被时长稀释。 */
+    normalFrontHits: number; normalFrontSum: number; normalBackHits: number; normalBackSum: number;
+    restrain: number; synergy: number;
+}
+
+/** 对一份 BattleInit 跑四阵并记前后排承伤。 */
+function runFourStyles(init: BattleInit, team: string, encounter: string, swapped: boolean): Row[] {
+    const rows: Row[] = [];
+    for (const style of STYLES) {
+        const battle: BattleInit = { ...init, allies: init.allies.map(a => ({ ...a, arrayStyle: style })) };
+        const run = rehearse(battle, []);
+        const { outcome, ticks, allyHpPermille, unitStats } = run.summary;
+        const downs = (unitStats ?? []).reduce((n, u) => n + (u.side === 'ally' ? u.downedCount : 0), 0);
+        // 前后排承伤：BattleInit.allies 前 3 位是前排（与 slots 前三对应）。
+        let frontTaken = 0;
+        let backTaken = 0;
+        let frontDealt = 0;
+        let backDealt = 0;
+        (unitStats ?? []).filter(u => u.side === 'ally').forEach((u, i) => {
+            if (i < 3) { frontTaken += u.damageTaken; frontDealt += u.damageDealt; }
+            else { backTaken += u.damageTaken; backDealt += u.damageDealt; }
+        });
+        const report = tacticReport(battle, run.events);
+        // 普攻均伤：阵法修正在 damage 事件的普攻次上按千分比生效，按次均伤才反映得出方向。
+        let normalFrontHits = 0;
+        let normalFrontSum = 0;
+        let normalBackHits = 0;
+        let normalBackSum = 0;
+        const slotOf = new Map(init.allies.map((a, i) => [a.uid, i]));
+        for (const e of run.events) {
+            if (e.type !== 'damage') continue;
+            const d = e.data as { kind?: string; target?: string; amount?: number; shieldAbsorbed?: number };
+            if (!d || d.kind !== 'attack' || !d.target) continue;
+            const idx = slotOf.get(d.target);
+            if (idx === undefined) continue;
+            const hit = (d.amount ?? 0) + (d.shieldAbsorbed ?? 0);
+            if (idx < 3) { normalFrontHits += 1; normalFrontSum += hit; }
+            else { normalBackHits += 1; normalBackSum += hit; }
+        }
+        rows.push({ team, encounter, style, swapped, outcome, ticks, hp: allyHpPermille,
+            downs, frontTaken, backTaken, frontDealt, backDealt,
+            normalFrontHits, normalFrontSum, normalBackHits, normalBackSum,
+            restrain: report.restrain ?? 0, synergy: report.synergy ?? 0 });
+    }
+    return rows;
+}
+
+/** 虎牢种子 77：12-18 文档的换位翻盘复现。两个编队各建各的世界——只改 uid 不换属性是无效对照。 */
+function hulaoFlip(): { original: string; swapped: string } {
+    const docTeam = ['h10001', 'H008', 'H001', 'H014', 'H140', null];
+    const swappedTeam = ['H001', 'H008', 'h10001', 'H014', 'H140', null];
+    const side = (slots: Array<string | null>) => {
+        const world = buildTeamWorld(slots, 12, { jades: [{ hero: 'H001' }] });
+        const init = expeditionBossInit(world, 'map-02', 77);
+        const run = rehearse({ ...init, allies: init.allies.map(a => ({ ...a, arrayStyle: 'plain' as const })) }, []);
+        return run.summary.outcome;
+    };
+    return { original: side(docTeam), swapped: side(swappedTeam) };
+}
+
+describe('QX3-c · 阵法对照矩阵', () => {
+    it.skipIf(!run)('84 组对照 + 站位对照 + 规则方向核对 + 虎牢种子 77 翻盘', () => {
+        mkdirSync(OUT, { recursive: true });
+        // 虎牢种子 77：原位（关羽前排）平阵应败，换位（周仓前排）平阵应胜——12-18 文档实测。
+        const flip = hulaoFlip();
+        expect(flip.original).toBe('lose');
+        expect(flip.swapped).toBe('win');
+
+        const ENCOUNTERS: Array<{ id: string; label: string; level: number; kind: 'expedition' | 'tower';
+            mapId?: string; floor?: number; seed?: number }> = [
+            { id: 'hulao', label: '虎牢 Boss', level: 12, kind: 'expedition', mapId: 'map-02', seed: 77 },
+            { id: 'chibi', label: '赤壁 Boss', level: 20, kind: 'expedition', mapId: 'map-03', seed: 3 },
+            { id: 'nanzhong-normal', label: '南中普通遭遇', level: 30, kind: 'expedition', mapId: 'map-07', seed: 11 },
+            { id: 'tower-150', label: '塔 150', level: 28, kind: 'tower', floor: 150 },
+            { id: 'tower-650', label: '塔 650', level: 45, kind: 'tower', floor: 650 },
+            { id: 'tower-1150', label: '塔 1150', level: 55, kind: 'tower', floor: 1150 },
+            { id: 'tower-1500', label: '塔 1500', level: 60, kind: 'tower', floor: 1500 },
+        ];
+        const rows: Row[] = [];
+        for (const enc of ENCOUNTERS) {
+            for (const team of TEAMS) {
+                const world = buildTeamWorld(team.slots, enc.level);
+                const init = enc.kind === 'expedition'
+                    ? expeditionBossInit(world, enc.mapId!, enc.seed ?? 1)
+                    : towerInit(world, enc.floor!);
+                if (!init?.allies.length) throw new Error(enc.id + ' 装配失败');
+                rows.push(...runFourStyles(init, team.label, enc.label, false));
+                // 只改站位的对照：前后排交换一名（槽 0 ↔ 槽 3）。站位相同（前后同将）则标记重复。
+                const battle = { ...init };
+                const a0 = battle.allies[0];
+                const a3 = battle.allies[3];
+                const samePosition = !a0 || !a3 || a0.uid === a3.uid;
+                if (!samePosition) {
+                    const moved: BattleInit = { ...init, allies: init.allies.map((a, i) =>
+                        i === 0 ? a3 : i === 3 ? a0 : a) };
+                    rows.push(...runFourStyles(moved, team.label, enc.label, true));
+                    continue;
+                }
+                for (const style of STYLES) {
+                    rows.push({ team: team.label, encounter: enc.label, style, swapped: true,
+                        outcome: 'duplicate', ticks: 0, hp: 0, downs: 0,
+                        frontTaken: 0, backTaken: 0, frontDealt: 0, backDealt: 0,
+                        normalFrontHits: 0, normalFrontSum: 0, normalBackHits: 0, normalBackSum: 0,
+                        restrain: 0, synergy: 0 });
+                    continue;
+                }
+            }
+        }
+        writeOnce('matrix.json', JSON.stringify({ teams: TEAMS.map(t => ({ ...t, slots: t.slots.map(s =>
+            s === 'R1' ? rearPicks()[0] : s === 'R2' ? rearPicks()[2] ?? rearPicks()[1] : s === 'R3' ? rearPicks()[1] : s) })),
+            rows }, null, 2) + '\n');
+        const real = rows.filter(r => r.outcome !== 'duplicate');
+        // 站位对照计数（swap 后有真实差异的组数）。
+        const swappedReal = real.filter(r => r.swapped);
+        // 阵法规则方向核对：聚合前后排承伤（相对平阵）。
+        const agg = (style: ArrayStyle, side: 'front' | 'back', metric: 'taken' | 'dealt') =>
+            real.filter(r => r.style === style && !r.swapped).reduce((n, r) => {
+                if (side === 'front') return n + (metric === 'taken' ? r.frontTaken : r.frontDealt);
+                return n + (metric === 'taken' ? r.backTaken : r.backDealt);
+            }, 0);
+        const plainFront = agg('plain', 'front');
+        const plainBack = agg('plain', 'back');
+        const scaleFront = agg('scale', 'front');
+        const scaleBack = agg('scale', 'back');
+        const wedgeFront = agg('wedge', 'front');
+        const wingFront = agg('wing', 'front');
+        const wingBack = agg('wing', 'back');
+        // 按实现的阵法规则核对方向（effects.ts：鱼鳞前排受普攻-12%/后排+12%；锋矢前排普攻与受普攻+12%；
+        // 雁行后排普攻+15%/前排受普攻+10%）。修正按普攻次生效，用「每次普攻均伤」对照才不被战斗时长稀释。
+        const nAvg = (style: ArrayStyle, side: 'front' | 'back') => {
+            const rowsOf = real.filter(r => r.style === style && !r.swapped);
+            const hits = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontHits : r.normalBackHits), 0);
+            const sum = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontSum : r.normalBackSum), 0);
+            return hits ? Math.round(sum / hits) : 0;
+        };
+        const notes: string[] = [];
+        const d = (label: string, a: number, b: number, expect: '低' | '高', rule: string) =>
+            notes.push(`${label}：${a} vs 平阵 ${b}（${expect === '低' ? (a < b ? '更低 ✓' : '更高 ✗') : (a > b ? '更高 ✓' : '更低 ✗')}，${rule}）`);
+        d('鱼鳞前排每次普攻承伤', nAvg('scale', 'front'), nAvg('plain', 'front'), '低', '前排受普攻 −12%');
+        d('鱼鳞后排每次普攻承伤', nAvg('scale', 'back'), nAvg('plain', 'back'), '高', '后排受普攻 +12%');
+        d('锋矢前排每次普攻承伤', nAvg('arrow', 'front'), nAvg('plain', 'front'), '高', '前排受普攻 +12%');
+        d('雁行前排每次普攻承伤', nAvg('wing', 'front'), nAvg('plain', 'front'), '高', '前排受普攻 +10%');
+        const dAvg = (style: ArrayStyle, side: 'front' | 'back') => {
+            const rowsOf = real.filter(r => r.style === style && !r.swapped);
+            const hits = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontHits : r.normalBackHits), 0);
+            const sum = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontSum : r.normalBackSum), 0);
+            return hits ? Math.round(sum / hits) : 0;
+        };
+        void dAvg;
+        writeOnce('summary.md', [
+            '# QX3-c 阵法对照矩阵', '',
+            `- 组数：${real.length} 组真实对照（另有 ${rows.length - real.length} 组站位重复标记），覆盖 ${ENCOUNTERS.length} 场 × ${TEAMS.length} 队 × 4 阵。`,
+            `- 虎牢种子 77 换位翻盘：原位（关羽前排）平阵 ${flip.original === 'lose' ? '败' : flip.original}，换位（周仓前排）平阵 ${flip.swapped}。`,
+            '- 阵法规则方向核对（聚合前后排承伤，相对平阵）：', ...notes.map(n => `  - ${n}`), '',
+        ].join('\n'));
+        expect(real.length).toBeGreaterThanOrEqual(84);
+    });
+});

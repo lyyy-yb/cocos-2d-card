@@ -805,7 +805,7 @@ export interface GameSession {
     /** v4 编队：三套方案管理，指定位置替换/交换/下阵，切换时原子保存冲突清单。 */
     renameSquad(squadId: string, name: string): Result<SquadPreset>;
     replaceFormationSlot(squadId: string, slotIndex: number, heroUid: string | null): Result<SquadPreset>;
-    autoDeploy(squadId: string, towerFloor?: number): Result<SquadPreset>;
+    autoDeploy(squadId: string, towerFloor?: number): Result<SquadPreset & { deployReason?: string }>;
     setSquadStyle(squadId: string, style: ArrayStyle): Result<SquadPreset>;
     swapFormationSlots(squadId: string, fromIndex: number, toIndex: number): Result<SquadPreset>;
     applySquad(squadId: string): Result<SquadPreset>;

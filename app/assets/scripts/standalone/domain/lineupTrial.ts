@@ -197,5 +197,42 @@ export function bestDeployment(state: Readonly<GameState>, config: DomainConfig,
     scores.sort((a,b) => rank[a.outcome] - rank[b.outcome] || a.downs - b.downs || b.hp - a.hp ||
         (a.outcome === 'win' ? a.ticks - b.ticks : b.ticks - a.ticks) || Number(b.style === original) - Number(a.style === original));
     const fallback: ArrayStyle = units.filter(u => u.order === 4).length >= 2 ? 'wing' : 'scale';
-    return { slots: scores[0]?.slots ?? slots, style: scores[0]?.style ?? fallback };
+    // QX3-a：复用同一次评分给理由。胜优先于超时和败，再比倒地少、余血高，胜局取更快，未胜取撑得更久
+    // ——与上面 sort 同一口径；无可比数据只讲站位原则。
+    const styleNames: Record<ArrayStyle, string> = { plain: '平阵', scale: '鱼鳞', arrow: '锋矢', wing: '雁行' };
+    const best = scores[0];
+    if (!best) {
+        return { slots, style: fallback, reason: '暂无比试数据，按职业站位原则排布（盾/枪在前，弓/谋在后）' };
+    }
+    const baseEntry = scores.find(s => s.slots === squad.slots || s.slots.every((uid, i) => uid === squad.slots[i]));
+    const parts: string[] = [];
+    if (best.slots.every((uid, i) => uid === squad.slots[i])) {
+        parts.push('原站位保留');
+    } else {
+        const moved: string[] = [];
+        for (let i = 0; i < best.slots.length; i += 1) {
+            const uid = best.slots[i];
+            if (!uid || uid === squad.slots[i]) continue;
+            const name = config.heroes.find(h => h.id === state.heroes[uid]?.heroId)?.name ?? uid;
+            const was = squad.slots.indexOf(uid);
+            const zone = (from: number, to: number) =>
+                from < 3 !== to < 3 ? (to < 3 ? `${name}移前排` : `${name}移后排`) : null;
+            const text = was >= 0 ? zone(was, i) : `${name}入阵${i < 3 ? '前排' : '后排'}`;
+            if (text) moved.push(text);
+        }
+        if (moved.length) parts.push(moved.slice(0, 2).join('、'));
+        else parts.push('微调站位');
+    }
+    if (baseEntry && baseEntry !== best) {
+        const better = rank[best.outcome] < rank[baseEntry.outcome] ? '由' + ({win:'胜',timeout:'超时',lose:'败'} as Record<string, string>)[baseEntry.outcome]
+            + '转' + ({win:'胜',timeout:'超时',lose:'败'} as Record<string, string>)[best.outcome]
+            : best.downs < baseEntry.downs ? `倒地 ${baseEntry.downs}→${best.downs}`
+            : best.hp > baseEntry.hp ? `余血 ${Math.round(baseEntry.hp / 10)}%→${Math.round(best.hp / 10)}%`
+            : best.outcome === 'win' && best.ticks < baseEntry.ticks ? `更快（${Math.round(baseEntry.ticks / config.balance.tickRate * 10) / 10}s→${Math.round(best.ticks / config.balance.tickRate * 10) / 10}s）`
+            : '撑得更久';
+        parts.push(`${better}`);
+    }
+    parts.push(`阵法 ${styleNames[best.style]}`);
+    const reason = parts.join(' · ');
+    return { slots: best.slots ?? slots, style: best.style ?? fallback, reason };
 }

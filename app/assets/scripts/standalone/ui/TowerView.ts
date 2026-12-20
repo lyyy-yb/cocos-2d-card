@@ -74,7 +74,9 @@ export class TowerView extends SgPage {
             const result = session.autoDeploy(session.state.activeSquadId, floor);
             if (!result.ok) return uiManager.toast(result.message);
             this.render();
-            uiManager.toast('已按第 ' + floor + ' 层守军布' + styles[result.value.arrayStyle ?? 'plain'].name);
+            // QX3-a：一键布阵带本次评分理由。
+            uiManager.toast('已按第 ' + floor + ' 层守军布' + styles[result.value.arrayStyle ?? 'plain'].name
+                + (result.value.deployReason ? ' · ' + result.value.deployReason : ''));
         }, 'normal', 22);
         else label(team, health.ready + '/6', 26, Palette.jade, 284, 0);
         y -= 144;
