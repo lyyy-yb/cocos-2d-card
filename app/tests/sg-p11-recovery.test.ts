@@ -42,6 +42,7 @@ interface RecoveryResult {
     firstFightStep: number | null;
     firstWinStep: number | null;
     fights: number;
+    targetFights: number;
     losses: number;
     waitMinutes: number;
     herbUsed: number;
@@ -57,6 +58,10 @@ function loadEnvelope(envelope: { state: { updatedAt?: number } }): ReturnType<t
     return world;
 }
 
+function enemyGroup(enemies: { uid: string }[]): string {
+    return enemies.map(e => e.uid.split(':')[0]).sort().join('+');
+}
+
 /** 把进行中的待结算战斗自动打完并结算；返回敌组与胜负。 */
 function settlePending(world: ReturnType<typeof newWorld>): { foes: string; win: boolean } | null {
     const s = world.session;
@@ -64,7 +69,7 @@ function settlePending(world: ReturnType<typeof newWorld>): { foes: string; win:
     if (!exp?.pendingSettlementKey) return null;
     const init = s.nodeBattle();
     if (!init) return null;
-    const foes = init.enemies.map(e => e.uid.split(':')[0]).join('+');
+    const foes = enemyGroup(init.enemies);
     const played = playBattle(init, 'auto');
     expectOk(s.settleBattle(exp.pendingSettlementKey, played.summary, played.timeline), '结算现场战斗');
     return { foes, win: played.summary.outcome === 'win' };
@@ -86,6 +91,7 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
             s.refreshInjuries();
             guard += 1;
         }
+        if (formationHealth(s).wounded) return { ok: false, note: '等待到上限仍有伤员', waitMinutes: guard * 30 };
         return { ok: true, note: `等待 ${guard * 30} 分钟到足员（不耗资源）`, waitMinutes: guard * 30 };
     }
     if (variant === 'herb-all') {
@@ -104,7 +110,7 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
                     .sort((a, b) => (a.injured ?? 0) - (b.injured ?? 0))
                     .find(h => (h.injured ?? 0) > 0);
                 if (hero && s.recoverHero(hero.uid).ok) {
-                    return { ok: true, note: `草药为 0，应急救助补 ${relief.value.herbGranted} 草药恢复 1 人` };
+                    return { ok: true, note: `应急救助补 ${relief.value.herbGranted} 草药恢复 1 人`, waitMinutes: 0 };
                 }
             }
         }
@@ -132,17 +138,16 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
         for (const id of st.knownBlueprintIds) {
             if (forged >= 3) break;
             const quote = s.costOf('forge', id);
-            if (!quote.ok) continue;
+            if (!quote.ok || Object.keys(quote.value.missing).length) continue;
             const row = config.equipment.find(e => e.id === id)!;
-            const wearer = st.formation.map(uid => uid ? st.heroes[uid] : undefined)
-                .find(h => !!h && Object.keys(h.equipment).length < 6);
+            const wearer = s.state.formation.map(uid => uid ? s.state.heroes[uid] : undefined)
+                .find(h => !!h && !h.equipment[row.slot] && !equipProblem(config, h.heroId, row));
             if (!wearer) continue;
             const item = s.forge(id);
             if (!item.ok) continue;
-            if (s.equipItem(wearer.uid, item.value.uid).ok) {
-                forged += 1;
-                silver += row.forgeCost.silver ?? 0;
-            }
+            expectOk(s.equipItem(wearer.uid, item.value.uid), '补装后穿戴');
+            forged += 1;
+            silver += quote.value.cost.silver ?? 0;
         }
         return forged > 0 ? { ok: true, note: `补装 ${forged} 件（银两 ${silver}）`, waitMinutes: 0 } : { ok: false, note: '无可打造或可穿的装备', waitMinutes: 0 };
     }
@@ -171,18 +176,16 @@ function applyVariant(world: ReturnType<typeof newWorld>, variant: string): { ok
 /** 恢复循环：打到目标敌组首次获胜或到上限。 */
 function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
     targetMap: string, settleOutcome: { foes: string; win: boolean } | null,
-    prepWaitMinutes = 0, prepHerbUsed = 0, prepSilverSpent = 0): Omit<RecoveryResult, 'variant' | 'applicable' | 'note'> {
+    prepWaitMinutes = 0): Omit<RecoveryResult, 'variant' | 'applicable' | 'note' | 'herbUsed' | 'silverSpent'> {
     const s = world.session;
+    const target = targetFoes.slice().sort().join('+');
     const result = { firstFightStep: null as number | null, firstWinStep: null as number | null,
         fights: settleOutcome ? 1 : 0, losses: settleOutcome && !settleOutcome.win ? 1 : 0,
-        waitMinutes: prepWaitMinutes, herbUsed: prepHerbUsed, silverSpent: prepSilverSpent, lastEntryError: '' };
-    // 现场那场战斗就赢了目标敌组：0 恢复直接胜。
-    if (settleOutcome && settleOutcome.win && targetFoes.some(f => settleOutcome.foes.includes(f))) {
+        targetFights: settleOutcome?.foes === target ? 1 : 0, waitMinutes: prepWaitMinutes, lastEntryError: '' };
+    if (settleOutcome?.win && settleOutcome.foes === target) {
         result.firstWinStep = 0;
         return result;
     }
-    const herbBefore = s.state.resources.herb;
-    const silverBefore = s.state.resources.silver;
     for (let step = 1; step <= WIN_CAP; step += 1) {
         if (process.env.SG_P11_TRACE === '1') console.log('LOOP', step, 'exp=', !!s.state.expedition,
             'map=', s.state.expedition?.mapId, 'pos=', JSON.stringify(s.state.expedition?.pos),
@@ -213,26 +216,6 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
             }
             continue;
         }
-        if (exp.pendingSettlementKey) {
-            const init = s.nodeBattle();
-            if (!init) { s.retreat(); continue; }
-            const foes = init.enemies.map(e => e.uid.split(':')[0]).join('+');
-            const isTarget = targetFoes.some(f => foes.includes(f));
-            const played = playBattle(init, 'auto');
-            const settled = expectOk(s.settleBattle(exp.pendingSettlementKey, played.summary, played.timeline), '结算');
-            result.fights += 1;
-            if (result.firstFightStep === null) result.firstFightStep = step;
-            if (isTarget && played.summary.outcome === 'win') {
-                result.firstWinStep = step;
-                break;
-            }
-            if (played.summary.outcome !== 'win') result.losses += 1;
-            if (settled.value.objectiveDone && s.state.expedition) {
-                const preview = expectOk(s.previewRewardReturn(), '战后收益');
-                expectOk(s.returnWithRewards(preview), '带奖励回城');
-            }
-            continue;
-        }
         if (exp.pendingEventId) {
             const event = config.events.find(e => e.id === exp.pendingEventId)!;
             const affordable = event.options.find(option =>
@@ -242,22 +225,19 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
             continue;
         }
         const move = stepGrid(s, 'auto', true);
-        // stepGrid 内部把战斗打完并结算：胜负从这里读。目标格的敌组从地图格模板还原。
+        // 按实际参战的完整敌组核对，避免共享一个兵种的其他遭遇被计为目标胜场。
         if (move.kind === 'battle') {
+            if (!move.battleInit) throw new Error('战斗记录缺少参战单位');
             result.fights += 1;
             if (result.firstFightStep === null) result.firstFightStep = step;
-            const cellKey = (move.encounter ?? '').split('/')[1] ?? '';
-            const cx = Number(cellKey.split(',')[0]);
-            const cy = Number(cellKey.split(',')[1]);
-            const cell = config.maps.find(m => m.id === move.mapId)?.grid?.cells
-                .find(c => c.x === cx && c.y === cy);
-            const foes = (cell?.enemyIds ?? []).join('+');
-            const win = move.outcome === 'win';
-            if (targetFoes.some(f => foes.includes(f)) && win) {
-                result.firstWinStep = step;
-                break;
+            if (move.outcome !== 'win') result.losses += 1;
+            if (enemyGroup(move.battleInit.enemies) === target) {
+                result.targetFights += 1;
+                if (move.outcome === 'win') {
+                    result.firstWinStep = step;
+                    break;
+                }
             }
-            if (!win) result.losses += 1;
         }
         if (move.kind === 'retreat' || move.kind === 'blocked') {
             world.advanceClock(30 * 60000);
@@ -265,8 +245,6 @@ function recoveryLoop(world: ReturnType<typeof newWorld>, targetFoes: string[],
             result.waitMinutes += 30;
         }
     }
-    result.herbUsed += Math.max(0, herbBefore - s.state.resources.herb);
-    result.silverSpent += Math.max(0, silverBefore - s.state.resources.silver);
     return result;
 }
 
@@ -281,14 +259,14 @@ function captureEncounter(targetFoes: string[], startEnvelope?: { state: unknown
     // 战斗在 stepGrid 内部就结算完，顶层看不到待结算态：用订阅器在「落档待结算」瞬间抓信封（与长测同手法）。
     // 双首领场景抓第一场首领格待结算战斗（胜负不限）：恢复对照量的是「各变体能否拿下首领」，
     // 若基线即可胜，如实报告「该现场无恢复需求」（欠练队伍的首领卡点由短路线复现数据佐证）。
-    const wantPair = targetFoes.includes('e0790');
-    const bossCell = config.maps.find(m => m.id === 'map-07')!.grid!.cells.find(c => c.type === 'boss')!;
+    const targetGroup = targetFoes.slice().sort().join('+');
     let captured: string | null = null;
     s.subscribe(state => {
         if (captured) return;
         const exp = state.expedition;
         if (!exp?.pendingSettlementKey || exp.mapId !== 'map-07' || !exp.pendingGridCell) return;
-        if (wantPair && exp.pendingGridCell !== bossCell.x + ',' + bossCell.y) return;
+        const battle = s.nodeBattle();
+        if (!battle || enemyGroup(battle.enemies) !== targetGroup) return;
         captured = world.storage.get(KEY);
     });
     let guard = 0;
@@ -343,8 +321,7 @@ function captureEncounter(targetFoes: string[], startEnvelope?: { state: unknown
             if (!init) { stepGrid(s, 'auto', true); continue; }
             const played = playBattle(init, 'auto');
             const settled = expectOk(s.settleBattle(s.state.expedition.pendingSettlementKey, played.summary, played.timeline), '重放结算');
-            // settleBattle 幂等命中时 value 无 objectiveDone 字段；只读属性前先判空。
-            if (settled.value?.objectiveDone && s.state.expedition) {
+            if (settled.objectiveDone && s.state.expedition) {
                 const preview = expectOk(s.previewRewardReturn(), '战后收益');
                 expectOk(s.returnWithRewards(preview), '带奖励回城');
             }
@@ -376,18 +353,19 @@ describe('P1-1 · 败后恢复对照', () => {
     it.skipIf(!run)('三场景 × 单变量恢复对照', () => {
         mkdirSync(OUT, { recursive: true });
         const readme: string[] = [
-            '# P1-1 败后恢复对照（2026-12-19，2B）', '',
-            '三场景固定现场，变体每次只做一件事；之后同一条确定性自动循环打到目标敌组首次获胜。',
-            '不可用记原因，不凭空补资源。winStep 为恢复循环步数（1 = 第一次接战即胜）。', '',
+            '# P1-1 败后恢复对照（2B）', '',
+            `三个场景各自固定起点，每次只改变一项操作。之后按同一策略重试，直到战胜目标敌组或达到 ${WIN_CAP} 步。`,
+            '首战步从整备后起算，首胜步只计完整目标敌组。0 表示现场已胜。总战斗及目标接战含现场。',
+            '药和银按每次会话提交时的库存下降累加，等待包含整备与重试。不可用行仅记录原因和对照结果。', '',
         ];
         let normalRows: RecoveryResult[] = [];
         const scenarios: Array<{ id: string; source: 'capture' | 'file'; file?: string; targetFoes: string[]; targetMap: string; label: string }> = [
             // 南中普通用 P0-1 的「首败前」快照：它就是复核文档指定的主样本现场（第 219 步南中首败前）。
             { id: 'nanzhong-normal', source: 'file', file: 'repro/snapshot-gear-mix0-seed4-w5-pre-first-nanzhong-loss.json',
                 targetFoes: ['e0701', 'e0702'], targetMap: 'map-07', label: '南中普通遭遇（蛮兵+猎手，首败前现场）' },
-            { id: 'nanzhong-pair', source: 'capture', targetFoes: ['e0790'], targetMap: 'map-07', label: '南中双首领（孟获+祝融，首场打输的首领战）' },
+            { id: 'nanzhong-pair', source: 'capture', targetFoes: ['e0790', 'e0791'], targetMap: 'map-07', label: '南中双首领（孟获+祝融，首次接战）' },
             { id: 'hulao-two-losses', source: 'file', file: 'v1-scenes/虎牢两败.json',
-                targetFoes: ['e0290'], targetMap: 'map-02', label: '虎牢（败两场后整备中）' },
+                targetFoes: ['e0290', 'e0203'], targetMap: 'map-02', label: '虎牢（败两场后整备中）' },
         ];
         for (const scenario of scenarios) {
             const rows: RecoveryResult[] = [];
@@ -396,7 +374,7 @@ describe('P1-1 · 败后恢复对照', () => {
                 const raw = JSON.parse(readFileSync(join(OUT, '..', scenario.file!), 'utf8'));
                 baseEnvelope = raw.envelope ?? raw;
             } else if (scenario.id === 'nanzhong-pair') {
-                // 双首领：从首败前快照续打，直到第一场打输的首领战（复现真实路线的首领卡点）。
+                // 从普通遭遇前快照续打，捕获第一次双首领接战。
                 const snap = JSON.parse(readFileSync(join(OUT, '..', 'repro',
                     'snapshot-gear-mix0-seed4-w5-pre-first-nanzhong-loss.json'), 'utf8'));
                 baseEnvelope = captureEncounter(scenario.targetFoes, snap.envelope).envelope;
@@ -406,21 +384,31 @@ describe('P1-1 · 败后恢复对照', () => {
             for (const variant of VARIANTS) {
                 const world = loadEnvelope(baseEnvelope);
                 const settleOutcome = settlePending(world);
-                const prepHerb0 = world.session.state.resources.herb;
-                const prepSilver0 = world.session.state.resources.silver;
+                if (settleOutcome) expect(settleOutcome.foes).toBe(scenario.targetFoes.slice().sort().join('+'));
+                let { herb, silver } = world.session.state.resources;
+                let herbUsed = 0, silverSpent = 0;
+                const stop = world.session.subscribe(({ resources }) => {
+                    herbUsed += Math.max(0, herb - resources.herb);
+                    silverSpent += Math.max(0, silver - resources.silver);
+                    ({ herb, silver } = resources);
+                });
                 const prep = applyVariant(world, variant);
-                const prepHerbUsed = Math.max(0, prepHerb0 - world.session.state.resources.herb);
-                const prepSilverSpent = Math.max(0, prepSilver0 - world.session.state.resources.silver);
-                const loop = recoveryLoop(world, scenario.targetFoes, scenario.targetMap, settleOutcome,
-                    prep.waitMinutes, prepHerbUsed, prepSilverSpent);
-                rows.push({ variant, applicable: prep.ok, note: prep.note, ...loop });
+                const loop = recoveryLoop(world, scenario.targetFoes, scenario.targetMap, settleOutcome, prep.waitMinutes);
+                stop();
+                expect(loop.losses).toBeLessThanOrEqual(loop.fights);
+                expect(loop.targetFights).toBeLessThanOrEqual(loop.fights);
+                if (loop.firstWinStep !== null) expect(loop.targetFights).toBeGreaterThan(0);
+                rows.push({ variant, applicable: prep.ok, note: prep.note, ...loop, herbUsed, silverSpent });
             }
+            expect(rows).toHaveLength(VARIANTS.length);
             if (scenario.id === 'nanzhong-normal') normalRows = rows;
             writeOnce(`p11-${scenario.id}.json`, JSON.stringify({ scenario: scenario.id, label: scenario.label, rows }, null, 2) + '\n');
             readme.push(`## ${scenario.id} · ${scenario.label}`, '',
-                '| 变体 | 可用 | 说明 | 首战步 | 首胜步 | 战斗 | 败场 | 等待分钟 |', '|---|---|---|---:|---:|---:|---:|---:|');
+                '| 变体 | 可用 | 说明 | 整备后首战步 | 目标首胜步 | 战斗 | 目标接战 | 败场 | 等待分钟 | 药 | 银 |',
+                '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|');
             for (const r of rows) {
-                readme.push(`| ${r.variant} | ${r.applicable ? '是' : '否'} | ${r.note} | ${r.firstFightStep ?? '—'} | ${r.firstWinStep ?? '未胜'} | ${r.fights} | ${r.losses} | ${r.waitMinutes} |`);
+                const win = r.firstWinStep ?? (r.targetFights ? '未胜' : '未接敌');
+                readme.push(`| ${r.variant} | ${r.applicable ? '是' : '否'} | ${r.note} | ${r.firstFightStep ?? '—'} | ${win} | ${r.fights} | ${r.targetFights} | ${r.losses} | ${r.waitMinutes} | ${r.herbUsed} | ${r.silverSpent} |`);
             }
             readme.push('');
         }

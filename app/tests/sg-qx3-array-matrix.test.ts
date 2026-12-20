@@ -40,7 +40,7 @@ const writeOnce = (name: string, data: string): string => {
 };
 
 /** 三支对照队（六槽）。front = 前三槽。 */
-const TEAMS: Array<{ id: string; label: string; slots: string[] }> = [
+const TEAMS: Array<{ id: string; label: string; slots: Array<string | null> }> = [
     { id: 'core', label: '首发', slots: ['H001', 'H008', 'h10001', 'H014', 'H140', null] },
     { id: 'sustain', label: '替补续航', slots: ['H001', 'H004', 'h10001', 'H014', 'H035', 'H140'] },
     { id: 'rear', label: '后排输出', slots: ['H001', 'H008', 'h10001', 'R1', 'R2', 'R3'] },
@@ -57,7 +57,7 @@ function rearPicks(): string[] {
 }
 
 /** 按队伍与目标等级构造一个世界：全队定级、白武器 + 白甲、定进阶，装备用 equipProblem 校验可穿。 */
-function buildTeamWorld(teamSlots: string[], level: number, opts: { jades?: Array<{ hero: string }> } = {}): ReturnType<typeof newWorld> {
+function buildTeamWorld(teamSlots: Array<string | null>, level: number, opts: { jades?: Array<{ hero: string }> } = {}): ReturnType<typeof newWorld> {
     // unlockAllMaps：矩阵按「对应进度」只固定养成与装备，不重走解锁链。
     const world = newWorld({ startNow: BASE_NOW + 7 * 86400000, unlockAllMaps: true });
     const raw = JSON.parse(world.storage.get(KEY)!);
@@ -71,10 +71,10 @@ function buildTeamWorld(teamSlots: string[], level: number, opts: { jades?: Arra
     let seq = 1;
     const weapons = config.equipment.filter(e => e.slot === 'weapon' && e.quality === 1);
     const armor = config.equipment.filter(e => e.slot === 'armor' && e.quality === 1);
-    const ids = teamSlots.filter((x): x is string => !!x && x !== 'R1' && x !== 'R2' && x !== 'R3');
     const picks = rearPicks();
     const resolved = teamSlots.map(s => (s === 'R1' ? picks[0] : s === 'R2' ? picks[2] ?? picks[1] : s === 'R3' ? picks[1] : s));
-    for (const id of resolved.filter(Boolean)) {
+    for (const id of resolved) {
+        if (!id) continue;
         const uid = `hero:${id}`;
         const row = config.heroes.find(h => h.id === id)!;
         st.heroes[uid] = {
@@ -172,13 +172,16 @@ function runFourStyles(init: BattleInit, team: string, encounter: string, swappe
         const run = rehearse(battle, []);
         const { outcome, ticks, allyHpPermille, unitStats } = run.summary;
         const downs = (unitStats ?? []).reduce((n, u) => n + (u.side === 'ally' ? u.downedCount : 0), 0);
-        // 前后排承伤：BattleInit.allies 前 3 位是前排（与 slots 前三对应）。
+        // 空槽和统计行顺序都不影响归属，按实际参战槽位划分前后排。
+        const slotOf = new Map(init.allies.map(a => [a.uid, a.slot]));
         let frontTaken = 0;
         let backTaken = 0;
         let frontDealt = 0;
         let backDealt = 0;
-        (unitStats ?? []).filter(u => u.side === 'ally').forEach((u, i) => {
-            if (i < 3) { frontTaken += u.damageTaken; frontDealt += u.damageDealt; }
+        (unitStats ?? []).filter(u => u.side === 'ally').forEach(u => {
+            const slot = slotOf.get(u.uid);
+            if (slot === undefined) throw new Error('缺少参战槽位 ' + u.uid);
+            if (slot < 3) { frontTaken += u.damageTaken; frontDealt += u.damageDealt; }
             else { backTaken += u.damageTaken; backDealt += u.damageDealt; }
         });
         const report = tacticReport(battle, run.events);
@@ -187,7 +190,6 @@ function runFourStyles(init: BattleInit, team: string, encounter: string, swappe
         let normalFrontSum = 0;
         let normalBackHits = 0;
         let normalBackSum = 0;
-        const slotOf = new Map(init.allies.map((a, i) => [a.uid, i]));
         for (const e of run.events) {
             if (e.type !== 'damage') continue;
             const d = e.data as { kind?: string; target?: string; amount?: number; shieldAbsorbed?: number };
@@ -254,31 +256,38 @@ describe('QX3-c · 阵法对照矩阵', () => {
                     expect(foes).toContain('e0702');
                 }
                 rows.push(...runFourStyles(init, team.label, enc.label, false));
-                // 只改站位的对照：前后排交换一名（槽 0 ↔ 槽 3），同步更新角色自身的 slot 属性。站位相同则标记重复。
-                const battle = { ...init };
-                const a0 = battle.allies[0];
-                const a3 = battle.allies[3];
-                const samePosition = !a0 || !a3 || a0.uid === a3.uid;
-                if (!samePosition) {
-                    const moved: BattleInit = { ...init, allies: init.allies.map((a, i) =>
-                        i === 0 ? { ...a3, slot: a0.slot } : i === 3 ? { ...a0, slot: a3.slot } : a) };
-                    rows.push(...runFourStyles(moved, team.label, enc.label, true));
-                    continue;
-                }
-                for (const style of STYLES) {
-                    rows.push({ team: team.label, encounter: enc.label, style, swapped: true,
-                        outcome: 'duplicate', ticks: 0, hp: 0, downs: 0,
-                        frontTaken: 0, backTaken: 0, frontDealt: 0, backDealt: 0,
-                        normalFrontHits: 0, normalFrontSum: 0, normalBackHits: 0, normalBackSum: 0,
-                        restrain: 0, restrainTaken: 0, synergy: 0 });
-                    continue;
-                }
+                // 按真实槽位换人。缺人、重复或未换位均应使对照失败。
+                const a0 = init.allies.find(a => a.slot === 0);
+                const a3 = init.allies.find(a => a.slot === 3);
+                if (!a0 || !a3 || a0.uid === a3.uid) throw new Error('缺少可交换的前后排单位');
+                const moved: BattleInit = { ...init, allies: init.allies.map(a =>
+                    a.slot === 0 ? { ...a3, slot: 0 } : a.slot === 3 ? { ...a0, slot: 3 } : a) };
+                expect(moved.allies.find(a => a.uid === a0.uid)?.slot).toBe(3);
+                expect(moved.allies.find(a => a.uid === a3.uid)?.slot).toBe(0);
+                rows.push(...runFourStyles(moved, team.label, enc.label, true));
             }
         }
         writeOnce('matrix.json', JSON.stringify({ teams: TEAMS.map(t => ({ ...t, slots: t.slots.map(s =>
             s === 'R1' ? rearPicks()[0] : s === 'R2' ? rearPicks()[2] ?? rearPicks()[1] : s === 'R3' ? rearPicks()[1] : s) })),
             rows }, null, 2) + '\n');
-        const real = rows.filter(r => r.outcome !== 'duplicate');
+        const real = rows;
+        expect(real).toHaveLength(168);
+        expect(new Set(real.map(r => [r.team, r.encounter, r.style, r.swapped].join('/'))).size).toBe(168);
+        const pairs = real.filter(r => !r.swapped).map(original => {
+            const swapped = real.find(r => r.swapped && r.team === original.team &&
+                r.encounter === original.encounter && r.style === original.style);
+            if (!swapped) throw new Error('缺少同阵换位对照');
+            return { original, swapped };
+        });
+        const positionChanges = pairs.filter(({ original: a, swapped: b }) =>
+            a.outcome !== b.outcome || a.downs !== b.downs || a.hp !== b.hp || a.ticks !== b.ticks);
+        const positionFlips = pairs.filter(({ original, swapped }) => original.outcome !== swapped.outcome);
+        const positions = real.filter(r => r.style === 'plain');
+        const styleFlips = positions.filter(base => real.some(r => r.team === base.team &&
+            r.encounter === base.encounter && r.swapped === base.swapped && r.outcome !== base.outcome));
+        expect(pairs).toHaveLength(84);
+        expect(positions).toHaveLength(42);
+        expect(positionChanges.length).toBeGreaterThan(0);
         // 按实现的阵法规则核对方向（effects.ts：鱼鳞前排受普攻-12%/后排+12%；锋矢前排普攻与受普攻+12%；
         // 雁行后排普攻+15%/前排受普攻+10%）。修正按普攻次生效，用「每次普攻均伤」对照才不被战斗时长稀释。
         const nAvg = (style: ArrayStyle, side: 'front' | 'back') => {
@@ -294,20 +303,14 @@ describe('QX3-c · 阵法对照矩阵', () => {
         d('鱼鳞后排每次普攻承伤', nAvg('scale', 'back'), nAvg('plain', 'back'), '高', '后排受普攻 +12%');
         d('锋矢前排每次普攻承伤', nAvg('arrow', 'front'), nAvg('plain', 'front'), '高', '前排受普攻 +12%');
         d('雁行前排每次普攻承伤', nAvg('wing', 'front'), nAvg('plain', 'front'), '高', '前排受普攻 +10%');
-        const dAvg = (style: ArrayStyle, side: 'front' | 'back') => {
-            const rowsOf = real.filter(r => r.style === style && !r.swapped);
-            const hits = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontHits : r.normalBackHits), 0);
-            const sum = rowsOf.reduce((n, r) => n + (side === 'front' ? r.normalFrontSum : r.normalBackSum), 0);
-            return hits ? Math.round(sum / hits) : 0;
-        };
-        void dAvg;
         writeOnce('summary.md', [
             '# QX3-c 阵法对照矩阵', '',
-            `- 组数：${real.length} 组真实对照（另有 ${rows.length - real.length} 组站位重复标记），覆盖 ${ENCOUNTERS.length} 场 × ${TEAMS.length} 队 × 4 阵。`,
-            `- 虎牢种子 77 换位翻盘：原位（关羽前排）平阵 ${flip.original === 'lose' ? '败' : flip.original}，换位（周仓前排）平阵 ${flip.swapped}。`,
-            '- 阵法规则方向核对（聚合前后排承伤，相对平阵）：', ...notes.map(n => `  - ${n}`), '',
+            `- ${real.length} 个不同组合，覆盖 ${ENCOUNTERS.length} 场 × ${TEAMS.length} 队 × 4 阵 × 2 种站位。`,
+            `- 同阵换位 ${pairs.length} 对，${positionChanges.length} 对的战果、倒地、余血或用时有变化，${positionFlips.length} 对战果变化。`,
+            `- 固定队伍、敌情、站位后，${positions.length} 组中有 ${styleFlips.length} 组因阵法不同而战果不同。`,
+            '- 独立复现虎牢种子 77，平阵下关羽在首位时败，周仓在首位时胜。',
+            '- 以下均伤只统计原站位，方向核对不用于反推倍率。', ...notes.map(n => `  - ${n}`), '',
         ].join('\n'));
-        expect(real.length).toBeGreaterThanOrEqual(84);
         expect(nAvg('scale', 'front')).toBeLessThan(nAvg('plain', 'front'));
         expect(nAvg('scale', 'back')).toBeGreaterThan(nAvg('plain', 'back'));
         expect(nAvg('arrow', 'front')).toBeGreaterThan(nAvg('plain', 'front'));
