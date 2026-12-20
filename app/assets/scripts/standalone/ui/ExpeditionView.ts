@@ -994,6 +994,17 @@ export class ExpeditionView extends SgPage {
                 const cellKeyNow = expedition.pendingGridCell;
                 label(panel, '遭遇战斗', 26, Palette.gold, 0, 66);
                 label(panel, cellKeyNow ? `${cellKeyNow} · 打赢才能继续前进` : '打赢才能继续前进', 21, Palette.dim, 0, 26);
+                // 方案 B（双首领变更申请）：南中双首领战前给战术与等级指引。
+                const pendingFoes = (() => {
+                    if (!cellKeyNow) return '';
+                    const [cx, cy] = cellKeyNow.split(',').map(Number);
+                    const cell = config.maps.find(m => m.id === expedition.mapId)?.grid?.cells
+                        .find(c => c.x === cx && c.y === cy);
+                    return (cell?.enemyIds ?? []).join('+');
+                })();
+                if (pendingFoes.includes('e0790')) {
+                    label(panel, '双首领建议：祭酒群疗上盾，设目标偏好「最低血」先断粮道；或升等级后再试。', 19, Palette.heal, 0, -76);
+                }
                 this.skinNode(button(panel, '进入战斗', 280, 56, 0, -38, () => {
                     this.params.nav.openBattle({ settlementKey: expedition.pendingSettlementKey!, nodeLabel: '远征遭遇', kind: battleKindFromPending(this.params.session) });
                 }, Palette.accent, 26), 'btn-primary');
