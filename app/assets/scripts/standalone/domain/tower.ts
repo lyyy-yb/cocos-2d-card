@@ -69,6 +69,13 @@ export function isTowerUnlocked(state: GameState, config: DomainConfig): boolean
     return !!state.maps[firstMap.id]?.firstCleared || state.tower.maxUnlocked > 0;
 }
 
+/** 进入塔页时忽略失效的外部定位；战斗中只能查看实际待结算层。 */
+export function towerPageFloor(tower: Readonly<GameState['tower']>, selected?: number): number {
+    if (tower.pendingSettlementKey && tower.floorRun) return tower.floorRun.floor;
+    return selected !== undefined && Number.isInteger(selected) && selected >= 1 && selected <= tower.maxUnlocked
+        ? selected : tower.resumeFloor;
+}
+
 export function towerView(state: GameState, config: DomainConfig, focusFloor?: number): TowerView {
     const cfg = towerConfig(config);
     const unlocked = isTowerUnlocked(state, config);

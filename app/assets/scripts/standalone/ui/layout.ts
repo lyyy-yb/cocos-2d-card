@@ -79,6 +79,12 @@ export function gridCellIconOf(cell: Pick<GridCellView, 'type' | 'taken' | 'clea
     return names[cell.type] ?? null;
 }
 
+/** 选图卡高度加间距。失效的旧目标回到列表顶部。 */
+export const MAP_CARD_STEP = 170;
+export function mapFocusOffset(mapIds: readonly string[], focus?: string): number {
+    return Math.max(0, focus ? mapIds.indexOf(focus) : 0) * MAP_CARD_STEP;
+}
+
 /** 卡片按可用宽度分行，保持连续数字/符号整体不被拆断，预留一字给句末标点，避免整段被 SHRINK 压小。 */
 export function cardLines(text: string, width = 636, size = 22): string[] {
     const lines: string[] = [];

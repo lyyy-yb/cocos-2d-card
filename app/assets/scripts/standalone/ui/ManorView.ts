@@ -5,7 +5,7 @@ import { Ink, inkButton, inkCenterText, inkPanel, inkTab } from './inkstyle';
 import { ExpeditionLandscape } from './expeditionLandscape';
 import { isDarkTheme, ThemeColors } from '../../ui/framework/Theme';
 import { uiManager } from '../../ui/framework/UIManager';
-import { SgPage, PAGE_TOP } from './page';
+import { SgPage, PAGE_TOP, ROUTE } from './page';
 import { button, chip, label, labelLeft, make, Palette, roundRect } from '../../ui/Ui';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
 import { confirmOverlay, resourceName } from './components';
@@ -51,7 +51,8 @@ export class ManorView extends SgPage {
         this.estateId = p.estateMapId ?? '';
         this.governing = !!p.estateMapId;
         this.draft = {};
-        this.tempTarget = 'tracked';
+        this.tempTarget = typeof p.from === 'object' && p.from?.route === ROUTE.workshop &&
+            p.from.objectId === 'workshop' ? 'workshop' : 'tracked';
         this.notice = '';
     }
 
@@ -107,7 +108,7 @@ export class ManorView extends SgPage {
             const info = roundRect(scene, 314, 96, 6, new Color(15, 39, 41, 211), 166, 0, 'supply');
             const time = (wait: SupplyWait) => typeof wait === 'number' ? wait ? wait + ' 分钟' : '已备齐'
                 : wait === 'source' ? '另需采集' : wait === 'capacity' ? '仓容不足' : '超离线上限';
-            const bottlenecks = (supplyBottlenecks?.proposed?.length ? supplyBottlenecks.proposed : supplyBottlenecks?.current) ?? [];
+            const bottlenecks = supplyBottlenecks?.proposed ?? [];
             const bottleNames = bottlenecks.map(b => resourceName(b.key)).join('、');
             const text = time(supply.current) + (supply.current !== supply.proposed ? ' → ' + time(supply.proposed) : '');
             inkCenterText(info, '备料 · ' + supply.name + (bottleNames ? `（${bottleNames}）` : ''), 294, 19, white, 0, 20);
@@ -180,15 +181,16 @@ export class ManorView extends SgPage {
             const value = line.before === line.after ? String(line.before) : line.before + ' → ' + line.after;
             inkCenterText(table, resourceName(line.key), widths[0], 21, Ink.paper, xs[0], yy);
             inkCenterText(table, value, widths[1], 21, Ink.paper, xs[1], yy);
-            const room = line.overflow ? (line.proposedGain ? '·达上限' : '·已满仓') : '';
+            // 仓容溢出只属于收后方案，不能给另一条「不领」的预测贴错标签。
+            const room = line.overflow ? ' · 满仓' : '';
             const pend = pending[line.key] ?? 0;
             const afterTotal = pend + line.proposedGain;
             // QX2-c：分列「现在可收 + 之后预计 = 收后累计」与「不领累计」。
-            const collectText = pend > 0
-                ? `待领${pend}+后${line.proposedGain}=共+${afterTotal}`
-                : `现在收后 +${afterTotal}`;
+            const collectText = (pend > 0
+                ? `待领${pend}+${line.proposedGain}=${afterTotal}`
+                : `现在收后 +${afterTotal}`) + room;
             inkCenterText(table, collectText, widths[2], 17, line.overflow ? Ink.loss : Ink.paper, xs[2], yy + (short ? 9 : 11));
-            inkCenterText(table, `不领 +${line.noCollectGain}${room}`, widths[2], 17, line.overflow ? Ink.loss : Ink.dim, xs[2], yy - (short ? 9 : 11));
+            inkCenterText(table, `不领 +${line.noCollectGain}`, widths[2], 17, Ink.dim, xs[2], yy - (short ? 9 : 11));
             inkCenterText(table, delta ? (delta > 0 ? '+' : '') + delta : '—', widths[3], 21,
                 delta > 0 ? Ink.jade : delta < 0 ? Ink.loss : Ink.dim, xs[3], yy);
         });

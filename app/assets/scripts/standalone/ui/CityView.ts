@@ -5,8 +5,9 @@ import { assetRepo, attachSprite } from '../../core/AssetRepo';
 import { clear, label, labelLeft, make, Palette, rect, roundRect } from '../../ui/Ui';
 import { pageInsets, pageSize } from './kit';
 import { cityLayout, citySceneShift } from './layout';
-import { gapHeadline, nearestUnlockGap } from '../domain/unlock';
-import { SgPage } from './page';
+import { campaignAction } from '../domain/unlock';
+import { SgPage, ROUTE } from './page';
+import { openCampaignAction } from './actionHints';
 
 const INK = new Color(47, 43, 35, 249);
 const PAPER = new Color(251, 228, 176, 255);
@@ -175,41 +176,10 @@ export class CityView extends SgPage {
         });
         const goal = session.getTrackedGoalView();
         const state = session.state;
-        // QX1-a：军令按「先恢复在途 → 再新图 → 再缺口 → 全通才塔」统一，与任务、选图共用 unlock.ts 的前置判断。
-        let title: string;
-        let action: () => void;
-        const location = this.params.config.maps.find(m => m.id === state.expedition?.mapId)?.name;
-        if (state.tower.pendingSettlementKey) {
-            title = '继续守关战';
-            action = () => nav.openTower();
-        } else if (state.expedition?.pendingSettlementKey) {
-            title = '继续遭遇战' + (location ? ' · ' + location : '');
-            action = () => nav.openExpedition();
-        } else if (state.expedition?.pendingEventId) {
-            title = '处理遭遇' + (location ? ' · ' + location : '');
-            action = () => nav.openExpedition();
-        } else if (state.expedition) {
-            // 已打完主目标待回城的，先结算带回，不让玩家以为还要继续走格。
-            title = (state.expedition.objectiveDone ? '结算带回' : '继续探索') + (location ? ' · ' + location : '');
-            action = () => nav.openExpedition();
-        } else {
-            const map = this.params.config.maps.find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
-            const gap = nearestUnlockGap(state, this.params.config);
-            if (map) {
-                title = '出征 · ' + map.name;
-                action = () => nav.openExpedition();
-            } else if (gap) {
-                // 无可打新图但尚有锁图：解释最近缺口。虎牢未通时首张可打图已覆盖；这里处理「已通且只差建筑」。
-                title = gapHeadline(gap);
-                action = gap.building ? () => nav.openWorkshop() : () => nav.openExpedition();
-            } else {
-                title = '挑战试炼塔';
-                action = () => nav.openTower();
-            }
-        }
+        const action = campaignAction(state, this.params.config);
         const order = roundRect(dock, 480, 66, 8, INK, 0, goal ? 187 : 108, 'city-order');
-        label(order, '军令   ' + title + '  ›', 25, PAPER);
-        this.onTap(order, action);
+        label(order, '军令   ' + action.title + '  ›', 25, PAPER);
+        this.onTap(order, () => openCampaignAction(nav, action, { route: ROUTE.city }));
         if (goal) {
             const strip = roundRect(dock, 700, 74, 6, INK, 0, 108, 'tracked-goal');
             labelLeft(strip, (goal.done ? '已完成 · ' : '追踪 · ') + goal.name + '  ›', 672, 24, PAPER, -336, 16);
@@ -223,10 +193,13 @@ export class CityView extends SgPage {
                 if (item) nav.openEquipmentDetail({ itemUid: item.uid, from: 'workshop' });
                 else if (goal.done) nav.openWorkshop(undefined, 'equip');
                 else if (state.knownBlueprintIds.includes(goal.blueprintId)) nav.openWorkshop(goal.blueprintId);
-                else if (recipe?.sourceMapId?.startsWith('tower-')) nav.openTower();
+                else if (recipe?.sourceMapId?.startsWith('tower-')) {
+                    const floor = Number(recipe.sourceMapId.slice(6));
+                    nav.openTower(floor <= state.tower.maxUnlocked ? floor : undefined);
+                }
                 else if (boundHeroUid && state.heroes[boundHeroUid]) nav.openHeroDetail({ heroUid: boundHeroUid });
                 else if (boundHeroUid) nav.openTavern();
-                else nav.openExpedition();
+                else nav.openExpedition(recipe?.sourceMapId);
             });
         }
     }

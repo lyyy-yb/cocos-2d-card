@@ -332,7 +332,7 @@ export class FormationView extends SgPage {
         this.mountAvatar(strip, hero.heroId, 44, 44, -134, 0);
         labelLeft(strip, this.heroName(hero.heroId) + ' · ' + classNameOf(row?.jobId ?? ''),
             146, 18, Ink.paper, -96, 16);
-        labelLeft(strip, '战力 ' + heroPower(this.params.config, hero, this.params.session.state),
+        labelLeft(strip, `${hero.level}级 · 战力 ${heroPower(this.params.config, hero, this.params.session.state)}`,
             146, 17, Ink.gold, -96, -14);
         if (injured) {
             label(strip, '重伤', 19, Ink.loss, 112, 0);
@@ -463,12 +463,18 @@ export class FormationView extends SgPage {
             return h && this.params.config.heroes.find((x) => x.id === h.heroId)?.jobId === toClass;
         }).length;
         const index = squad.slots.indexOf(this.swapUid);
+        const gearCount = (hero: HeroState) => Object.values(hero.equipment).filter(Boolean).length;
+        const power = (hero: HeroState) => heroPower(this.params.config, hero, state);
         const onField = squad.slots.filter((uid) => !!uid).length;
         const max = this.params.config.balance.maxFormation;
         confirmOverlay(this.root, {
             title: '确认换人',
-            message: this.heroName(from.heroId) + ' → ' + this.heroName(to.heroId),
+            message: `${this.heroName(from.heroId)} ${from.level}级 → ${this.heroName(to.heroId)} ${to.level}级`,
             detail: [
+                `个人战力 ${power(from)} → ${power(to)} · 穿戴 ${gearCount(from)} → ${gearCount(to)} 件`,
+                to.level < from.level
+                    ? `替补低 ${from.level - to.level} 级，换人不会继承等级或装备`
+                    : '换人后各自保留原有等级和装备',
                 ...(fromClass === toClass
                     ? [classNameOf(fromClass) + '仍为 ' + fromCount + ' 人']
                     : [

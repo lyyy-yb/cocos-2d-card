@@ -7,8 +7,8 @@ import { marchWarning } from './actionHints';
 import { offerRewardReturn } from './components';
 import { formationHealth } from '../domain/session';
 import { BlockInputEvents, Color, EventTouch, Graphics, Node } from 'cc';
-import { SgPage, PAGE_TOP } from './page';
-import { bottomSheetCenterY, expeditionSupplySummary, gridCellIconOf, revealedCells, wrapText } from './layout';
+import { SgPage, PAGE_TOP, ROUTE } from './page';
+import { MAP_CARD_STEP, mapFocusOffset, bottomSheetCenterY, expeditionSupplySummary, gridCellIconOf, revealedCells, wrapText } from './layout';
 import { GUIDE_BANNER_HEIGHT } from './guide';
 import { menuBottomInset, pageInsets, pageSize } from './kit';
 import { button, FontSize, iconGlyph, label, labelLeft, make, outline, Palette, panel as uiPanel, Radius, rect, roundRect } from '../../ui/Ui';
@@ -65,8 +65,15 @@ export class ExpeditionView extends SgPage {
     private pendingTransition = '';
     private westHintRun = '';
 
+    private focusMap(): void {
+        if (this.params.session.state.expedition) return;
+        const ids = this.params.config.maps.slice().sort((a, b) => a.order - b.order).map(m => m.id);
+        this.scrollToOffset(mapFocusOffset(ids, this.params.focusMapId));
+    }
+
     init(params: unknown): void {
         super.init(params);
+        this.focusMap();
         this.onCleanup(onAppHide(() => {
             this.marching = null;
             this.pendingTransition = '';
@@ -83,7 +90,13 @@ export class ExpeditionView extends SgPage {
         this.pendingTransition = '';
         this.dragged = false;
         const march = this.marching;
-        if (!march) { super.onShow(params); return; }
+        if (!march) {
+            // 从工坊返回只刷新解锁状态，保留玩家离开前的滚动位置。
+            const newEntry = params && params !== this.params;
+            super.onShow(params);
+            if (newEntry) this.focusMap();
+            return;
+        }
         const { session } = this.params;
         const won = session.state.settlements[march.battleKey]?.outcome === 'win';
         if (!won || session.state.expedition?.id !== march.runId) {
@@ -223,9 +236,11 @@ export class ExpeditionView extends SgPage {
                 }, mapState.firstCleared ? Palette.panelLight : Palette.accent, 28);
             } else if ((!map.unlock.bossMapId || state.maps[map.unlock.bossMapId]?.firstCleared) && map.unlock.buildingId === 'workshop') {
                 // QX1-a：虎牢已通且只差工坊等级时，锁卡直接给「去工坊」入口，升级后返回赤壁卡即自动解锁。
-                button(card, '去工坊', 150, 52, 250, 0, () => this.params.nav.openWorkshop(), Palette.panelLight, 21);
+                button(card, '去工坊', 150, 52, 250, 0, () =>
+                    this.params.nav.openWorkshop(undefined, undefined, undefined, { route: ROUTE.expedition, objectId: map.id }),
+                    Palette.panelLight, 21);
             }
-            y -= 170;
+            y -= MAP_CARD_STEP;
         }
         const deployed = state.formation.filter((uid): uid is string => uid !== null).length;
         const risk = deployed < 4 ? ` · 当前 ${deployed}/6 人，缺 ${4 - deployed} 人建议先补员` : '';

@@ -1,6 +1,6 @@
 import { Color, Label, Node, UITransform } from 'cc';
 import { ROUTE, PageNav } from '../contract/routes';
-import type { BattlePageParams } from '../contract/routes';
+import type { BattlePageParams, RouteOrigin } from '../contract/routes';
 import type { DomainConfig, GameSession } from '../domain';
 import { UIBase } from '../../ui/framework/UIBase';
 import type { AudioService } from '../platform/audio';
@@ -34,6 +34,9 @@ export interface PageParams {
     workshopTab?: 'equip' | 'enhance';
     forgeHeroUid?: string;
     estateMapId?: string;
+    focusMapId?: string;
+    focusFloor?: number;
+    from?: RouteOrigin | 'workshop' | 'warehouse' | 'heroDetail';
 }
 
 /**
@@ -233,6 +236,10 @@ export abstract class SgPage extends UIBase {
     /** 切换内容分区时归顶，普通重绘保留偏移。 */
     protected scrollToTop(): void {
         this.page?.scroll.setOffset(0);
+    }
+
+    protected scrollToOffset(offset: number): void {
+        this.page?.scroll.setOffset(offset);
     }
 
     /** 内容重画后重新量一次可滚动范围。 */

@@ -1,4 +1,14 @@
 import type { BattleUnitView } from '../contract/battle';
+import type { PageNav, RouteOrigin } from '../contract/routes';
+import type { campaignAction } from '../domain/unlock';
+
+/** 军令和任务页都只定位到目标，不自动开战、升级或修改追踪。 */
+export function openCampaignAction(nav: Pick<PageNav, 'openTower' | 'openWorkshop' | 'openExpedition'>,
+    action: ReturnType<typeof campaignAction>, from: RouteOrigin): void {
+    if (action.target === 'tower') nav.openTower(undefined, from);
+    else if (action.target === 'workshop') nav.openWorkshop(undefined, undefined, undefined, from);
+    else nav.openExpedition(action.mapId, from);
+}
 
 export function interruptBlock(unit: Pick<BattleUnitView, 'alive' | 'downed' | 'energy' | 'cooldowns'> | undefined,
                                skill: { id: string; energyCost?: number }, fallback: number): string {

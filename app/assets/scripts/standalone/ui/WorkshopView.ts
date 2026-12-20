@@ -1,7 +1,7 @@
 import { uiManager } from '../../ui/framework/UIManager';
 import { equipProblem, gearRole, gearHint, weaponDisplay } from '../domain/weaponRules';
 import { Node } from 'cc';
-import { SgPage, PAGE_TOP, type PageParams } from './page';
+import { SgPage, PAGE_TOP, ROUTE, type PageParams } from './page';
 import { button, label, labelLeft, Palette, panel, Radius, roundRect } from '../../ui/Ui';
 import { ThemeColors } from '../../ui/framework/Theme';
 import type { ItemState } from '../domain';
@@ -26,8 +26,9 @@ import {
 } from './components';
 import { Ink, inkInset, inkTab } from './inkstyle';
 import { buildingUpgradeModel, buildingUpgradeRow } from './building';
-import { dualQuoteLines, nearestUnlockGap, quoteTradeOff, sourceLabelFor } from '../domain/unlock';
-import type { ResourceBag } from '../domain/config';
+import { workshopSupply, workshopQuoteLines, sourceLabelFor } from '../domain/unlock';
+import { cardLines } from './layout';
+
 
 type ForgeSlotFilter = 'all' | 'weapon' | 'armor' | 'helmet' | 'leggings' | 'boots' | 'mount' | 'trinket';
 const FORGE_SLOTS: Array<[ForgeSlotFilter, string]> = [
@@ -55,7 +56,7 @@ export class WorkshopView extends SgPage {
 
     init(params: unknown): void {
         const p = params as PageParams;
-        this.focusBlueprintId = p.focusBlueprintId ?? '';
+        this.focusBlueprintId = p.config.equipment.find(row => row.id === p.focusBlueprintId)?.id ?? '';
         this.tab = p.workshopTab ?? 'forge';
         if (p.forgeHeroUid && p.session.state.heroes[p.forgeHeroUid]) {
             if (p.workshopTab === 'enhance') this.selectedUid = p.session.state.heroes[p.forgeHeroUid].equipment.weapon ?? null;
@@ -104,53 +105,22 @@ export class WorkshopView extends SgPage {
             },
         });
         let y = PAGE_TOP - 88 - Math.round(upgradeH / 2) - 36;
-        // QX1-b：工坊有待办的地图前置（虎牢已通、赤壁等工坊 N 级）时，把正在看的配方
-        // （定位蓝图或主动追踪）与升级费用并排比较。仅两项分别可付、合计不够时突出取舍；
-        // 原本就缺料时单列原缺口；无指定配方不擅选比较对象。只查看，不预留不扣款。
         if (this.tab === 'forge') {
-            const duty = nearestUnlockGap(this.params.session.state, this.params.config);
-            const recipeId = this.focusBlueprintId
-                || this.params.session.getTrackedGoalView()?.blueprintId || '';
-            if (duty?.bossOk && duty.building?.id === 'workshop' && recipeId) {
-                const upQuote = this.params.session.costOf('building', 'workshop');
-                const forgeQuote = this.params.session.costOf('forge', recipeId);
-                const recipeRow = this.params.config.equipment.find((e) => e.id === recipeId);
-                let forgeLock: string | undefined;
-                if (!forgeQuote.ok) {
-                    const m = forgeQuote.missing as Record<string, number | undefined>;
-                    forgeLock = m.workshopLevelLocked
-                        ? `工坊 ${(this.params.session.state.buildings.workshop ?? 1) + m.workshopLevelLocked} 级才解锁该品质`
-                        : '蓝图尚未解锁';
-                } else if (forgeQuote.value.missing.blueprintLocked) {
-                    forgeLock = '蓝图尚未解锁';
-                } else if (forgeQuote.value.missing.qualityLocked) {
-                    forgeLock = `工坊 ${recipeRow?.quality ?? (duty.building.current + 1)} 级才解锁该品质`;
+            const { session, config } = this.params;
+            const tracked = session.getTrackedGoalView();
+            const recipeId = this.focusBlueprintId || (tracked && !tracked.done ? tracked.blueprintId : '');
+            if (recipeId) {
+                for (const text of workshopQuoteLines(session, config, recipeId)) {
+                    for (const line of cardLines(text, 678, 20)) {
+                        labelLeft(content, line, 690, 20, Palette.gold, -345, y);
+                        y -= 30;
+                    }
                 }
-                const forgeCost = !forgeLock && forgeQuote.ok ? forgeQuote.value.cost : null;
-                const lockedCost = forgeLock && forgeQuote.ok ? forgeQuote.value.cost : null;
-                const trade = quoteTradeOff(
-                    upQuote.ok ? upQuote.value.cost : null,
-                    forgeCost,
-                    forgeLock,
-                    this.params.session.state.resources,
-                );
-                const recipeName = recipeRow?.name ?? recipeId;
-                const lines = dualQuoteLines(
-                    duty.building,
-                    recipeName,
-                    trade,
-                    lockedCost,
-                    this.params.session.state.resources,
-                );
-                for (const text of lines) {
-                    labelLeft(content, text, 690, 20, Palette.gold, -345, y);
-                    y -= 34;
-                }
-                if (lines.length) y -= 12;
             }
         }
         const credit = this.params.session.state.enhancementRefund;
         if (credit) {
+            y -= 14;
             button(content, `领取旧强化补偿 · 银两 ${credit.silver} · 精铁 ${credit.iron}`, 650, 52, 0, y, () => {
                 const r = this.params.session.claimEnhancementRefund();
                 if (!r.ok) this.failToast(r, '领取');
@@ -204,13 +174,14 @@ export class WorkshopView extends SgPage {
         const { session, config } = this.params;
         const state = session.state;
         let y = y0;
-        if (state.maps['map-02']?.firstCleared && state.buildings.workshop < 2) {
-            const quote = session.costOf('building','workshop');
-            if (quote.ok) {
-                labelLeft(parent, `赤壁需要工坊二级 · 请预留${Object.entries(quote.value.cost).map(([k,v]) => resourceName(k) + v).join('、')}`,
-                    680, 21, Palette.gold, -340, y);
-                y -= 42;
-            }
+        const supply = workshopSupply(session, config);
+        if (supply) {
+            const { cityId, text } = supply;
+            if (cityId) y -= 14;
+            labelLeft(parent, text, cityId ? 520 : 680, 20, Palette.gold, -340, y);
+            if (cityId) button(parent, '去备料', 138, 52, 268, y, () =>
+                this.params.nav.openManor(cityId, { route: ROUTE.workshop, objectId: 'workshop' }), Palette.panelLight, 21);
+            y -= cityId ? 60 : 44;
         }
         const team = state.formation.filter((id): id is string => !!id && !!state.heroes[id]);
         if (team.length && this.slotFilter === 'all' && !this.focusBlueprintId && !state.maps['map-03']?.firstCleared) {

@@ -5,7 +5,7 @@
  * 报价由会话 costOf 统一给出，这里只做纯计算与文案组装。纯 TS：无 cc、无时间、全整数。
  */
 import type { DomainConfig, ResourceBag, ResourceId } from './config';
-import type { GameState } from './types';
+import type { GameState, GameSession } from './types';
 import { getStory } from './personalStories';
 import { RESOURCE_NAMES } from './resource-sources';
 
@@ -59,6 +59,29 @@ export function gapHeadline(gap: MapUnlockGap): string {
     return `${gap.mapName} · 待解锁`;
 }
 
+/** 军令和任务共用同一个下一步。一次性任务的领取状态不参与选图。 */
+export function campaignAction(state: Readonly<GameState>, config: DomainConfig): {
+    title: string; target: 'expedition' | 'tower' | 'workshop'; mapId?: string;
+} {
+    if (state.tower.pendingSettlementKey) return { title: '继续守关战', target: 'tower' };
+    const exp = state.expedition;
+    if (exp) {
+        const location = config.maps.find(m => m.id === exp.mapId)?.name;
+        const action = exp.pendingSettlementKey ? '继续遭遇战' : exp.pendingEventId ? '处理遭遇'
+            : exp.objectiveDone ? '结算带回' : '继续探索';
+        return { title: action + (location ? ' · ' + location : ''), target: 'expedition' };
+    }
+    const next = config.maps.slice().sort((a,b) => a.order - b.order)
+        .find(m => state.maps[m.id]?.unlocked && !state.maps[m.id]?.firstCleared);
+    if (next) return { title: '出征 · ' + next.name, target: 'expedition', mapId: next.id };
+    const gap = nearestUnlockGap(state, config);
+    if (gap) return {
+        title: gapHeadline(gap), mapId: gap.mapId,
+        target: gap.bossOk && gap.building?.id === 'workshop' ? 'workshop' : 'expedition',
+    };
+    return { title: '挑战试炼塔', target: 'tower' };
+}
+
 /**
  * 装备来源短文案（DC1-a：图鉴/仓库/工坊/装备详情共用，勿在页面各写一份）。
  * 绑定专属（hero:*）按剧情登记表给真实去处；塔装给层号；普通图给图名；未知不给内部键。
@@ -75,9 +98,9 @@ export function sourceLabelFor(config: DomainConfig, row: { sourceMapId: string;
         return hero ? `需拥有武将「${hero.name}」` : '来源未知';
     }
     if (!id) return '来源未知';
-    if (id.indexOf('tower-') === 0) return `试炼塔第 ${id.slice(6)} 层`;
+    if (/^tower-[1-9]\d*$/.test(id)) return `试炼塔第 ${id.slice(6)} 层`;
     const map = config.maps.find((m) => m.id === id);
-    return map ? map.name : (id || '来源未知');
+    return map?.name ?? '来源未知';
 }
 
 
@@ -233,9 +256,52 @@ function fmtBag(bag: ResourceBag | Record<string, number | undefined> | null | u
     return parts.join(' · ') || '无';
 }
 
+/** 主线被工坊挡住时，仅从已通关且能调整缺料产出的分城中选择入口。 */
+export function workshopSupply(session: Pick<GameSession, 'state' | 'costOf'>, config: DomainConfig) {
+    const gap = nearestUnlockGap(session.state, config);
+    if (!gap?.bossOk || gap.building?.id !== 'workshop') return null;
+    const quote = session.costOf('building', 'workshop');
+    if (!quote.ok) return null;
+    const missing = quote.value.missing;
+    const keys = Object.keys(missing).filter(k => missing[k] > 0);
+    const city = config.maps.find(m => session.state.maps[m.id]?.firstCleared && m.estate &&
+        (keys.includes(m.estate.civil) || keys.includes(m.estate.military)));
+    const note = keys.length ? '还缺' + keys.map(k => resourceName(k) + missing[k]).join('、') : '材料已齐';
+    return { text: `${gap.mapName}需工坊 ${gap.building.need} 级 · ${note}`, cityId: city?.id };
+}
+
+/** 升一级只会解除对应的工坊门槛，不能代替图纸、剧情、绑定武将或转职。 */
+export function workshopQuoteLines(session: Pick<GameSession, 'state' | 'costOf'>,
+    config: DomainConfig, recipeId: string): string[] {
+    const gap = nearestUnlockGap(session.state, config);
+    const row = config.equipment.find(e => e.id === recipeId);
+    if (!row || !gap?.bossOk || gap.building?.id !== 'workshop') return [];
+    const building = gap.building;
+    const up = session.costOf('building', 'workshop');
+    const forge = session.costOf('forge', recipeId);
+    if (!up.ok || !forge.ok) return [];
+    const { cost, missing } = forge.value;
+    const blocked = missing.uniqueOwned ? '已拥有，无需重复打造'
+        : missing.storyLocked ? '请先完成专属剧情或领取凭证'
+        : missing.ownerHeroLocked ? '请先招募绑定武将'
+        : missing.professionRankLocked ? `绑定武将还需转职 ${missing.professionRankLocked} 阶`
+        : missing.blueprintLocked ? '尚未获得图纸' : '';
+    if (blocked) return [`「${row.name}」${blocked}`];
+    const need = missing.workshopLevelLocked ? building.current + missing.workshopLevelLocked
+        : missing.qualityLocked ? config.buildings.find(b => b.id === 'workshop')
+            ?.levels.find(l => l.forgeQuality >= row.quality)?.level : undefined;
+    if (missing.qualityLocked && !need) return [`「${row.name}」超出工坊可打造品质`];
+    if (need && need > building.current + 1) {
+        return [`「${row.name}」需要工坊 ${need} 级，升一级后仍无法打造`];
+    }
+    const lock = need ? `工坊 ${need} 级才解锁` : undefined;
+    const trade = quoteTradeOff(up.value.cost, lock ? null : cost, lock, session.state.resources);
+    return dualQuoteLines(building, row.name, trade, lock ? cost : null, session.state.resources);
+}
+
 /**
  * QX1-b 取舍文案：
- * - 品质/蓝图锁住（600/120/72 样例）→ 说明必须先升工坊，并展示升级后余料能否打造；
+ * - 仅差一级工坊（600/120/72 样例）→ 展示升级后余料能否打造；
  * - 分别可付合计不够（420/120/30 样例）→ 两个顺序的缺额并列；
  * - 单项缺料或仅一项可付（490/59/33、485/145/1 样例）→ 单列原缺口及操作后新增缺口；
  * - 两项合计够（460/120/48 样例）→ 返回空数组（无冲突警告）。

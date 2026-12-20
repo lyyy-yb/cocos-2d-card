@@ -138,7 +138,7 @@ export class RecoverView extends SgPage {
             20, Palette.dim, 0, y - 50);
         if (need > 0 && !allWounded) {
             const available = Object.values(session.state.heroes).filter(h => !h.injured && !session.state.formation.includes(h.uid));
-            if (available.length) button(content, `换上健康替补 · 可选 ${available.length} 人`, 420, 54, 0, y - 148,
+            if (available.length) button(content, `比较健康替补 · 可选 ${available.length} 人`, 420, 54, 0, y - 148,
                 () => this.params.nav.openFormation(), Palette.panelLight, 22);
         }
         label(content, canRelief ? '应急救助补足一人用药，领取后点恢复。' : '战败回城会失去尚未入仓的行囊物资。', 20, Palette.dim, 0, y - 80);

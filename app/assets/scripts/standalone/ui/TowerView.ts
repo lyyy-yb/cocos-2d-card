@@ -2,14 +2,14 @@ import { uiManager } from '../../ui/framework/UIManager';
 import { enemyTroop, styles, squadStyle, troopName } from '../domain/fieldTactics';
 import { guardArt } from './guardArt';
 import { BlockInputEvents, EventTouch, Node } from 'cc';
-import { SgPage, PAGE_TOP } from './page';
+import { SgPage, PAGE_TOP, ROUTE, type PageParams } from './page';
 import { button, clear, label, labelLeft, Palette, rect, roundRect, Radius } from '../../ui/Ui';
 import { ThemeColors } from '../../ui/framework/Theme';
 import { assetRepo } from '../../core/AssetRepo';
 import { cardLines } from './layout';
 import { Ink, inkPanel, inkButton, inkFigure } from './inkstyle';
-import { floorKind, towerGuard, towerCellAt, towerFloorOf, trialFor } from '../domain/tower';
-import { formationTrials } from '../domain/lineupTrial';
+import { floorKind, towerGuard, towerCellAt, towerFloorOf, towerPageFloor, trialFor } from '../domain/tower';
+import { compareTrialScores, formationTrials, trialImprovement } from '../domain/lineupTrial';
 import { formationHealth } from '../domain/session';
 import { resourceName } from './components';
 
@@ -18,17 +18,18 @@ export class TowerView extends SgPage {
     private selected = 0;
     private pendingBattleReturn = false;
 
+    init(params: unknown): void {
+        // UIManager 首次打开只调用 init，返回页面才调用 onShow。
+        this.selected = (params as PageParams).focusFloor ?? 0;
+        super.init(params);
+    }
+
     onShow(params?: unknown): void {
         this.hideGuide();
         // 从战斗返回后回到续战层；从编辑队伍/战术/工坊返回则保留当前浏览层（P0-5/QX4）。
         if (this.pendingBattleReturn) {
             this.pendingBattleReturn = false;
             this.selected = 0;
-        } else {
-            const p = params as { focusFloor?: number } | undefined;
-            if (typeof p?.focusFloor === 'number' && Number.isFinite(p.focusFloor) && p.focusFloor > 0) {
-                this.selected = Math.floor(p.focusFloor);
-            }
         }
         super.onShow(params);
         this.scrollToTop();
@@ -37,11 +38,10 @@ export class TowerView extends SgPage {
     protected renderContent(): void {
         const page = this.beginInkRender('试炼塔', 'bg-tower-exterior');
         const { session, config, nav } = this.params;
-        const base = session.getTowerView();
         const { floorRun: run, pendingSettlementKey: key } = session.state.tower;
         // T1：详情按所选层读取；浏览窗口跟随所选层（会话纯查询），续战进度不受影响。
-        const floor = key && run ? run.floor : this.selected || base.resumeFloor;
-        const view = key && run ? base : session.getTowerView(floor);
+        const floor = towerPageFloor(session.state.tower, this.selected);
+        const view = session.getTowerView(floor);
         const kind = floorKind(config, floor);
         const title = kind === 'boss' ? '首领' : kind === 'elite' ? '精英' : '守军';
         const row = towerFloorOf(config, floor);
@@ -125,7 +125,8 @@ export class TowerView extends SgPage {
         labelLeft(page, record?.firstCleared ? '本层已通关 · 重战不重复发放首通奖励' + ownedText
             : '本层首通  ' + (rewards.join('  ') || '无') + bpText, learnableBp ? 554 : 686, 21, Palette.gold, -343, y);
         if (learnableBp) {
-            inkButton(page, '看蓝图', 120, 44, 280, y, () => nav.openWorkshop(learnableBp.id), 'normal', 19);
+            inkButton(page, '看蓝图', 120, 48, 280, y, () =>
+                nav.openWorkshop(learnableBp.id, undefined, undefined, { route: ROUTE.tower, objectId: String(floor) }), 'normal', 19);
         }
         // QX4-b：分段目标一行。
         labelLeft(page, view.segmentHint, 686, 20, Palette.dim, -343, y - 26);
@@ -136,25 +137,12 @@ export class TowerView extends SgPage {
                 squad?.slots ?? session.state.formation, floor);
             const cur = squadStyle(session.state);
             const curResult = trials?.results.find(r => r.style === cur);
-            const rankOutcome = (o: string) => o === 'win' ? 0 : o === 'timeout' ? 1 : 2;
-            const betterThan = (a: NonNullable<typeof curResult>, b: NonNullable<typeof curResult>): number => {
-                const diffOut = rankOutcome(a.outcome) - rankOutcome(b.outcome);
-                if (diffOut !== 0) return diffOut;
-                if (a.downs !== b.downs) return a.downs - b.downs;
-                if (a.hp !== b.hp) return b.hp - a.hp;
-                return a.outcome === 'win' ? a.ticks - b.ticks : b.ticks - a.ticks;
-            };
             const better = trials && curResult
-                ? trials.results.filter(r => r.style !== cur && betterThan(r, curResult) < 0).sort(betterThan)[0]
+                ? trials.results.filter(r => compareTrialScores(r, curResult) < 0).sort(compareTrialScores)[0]
                 : undefined;
             if (better && curResult) {
-                const names: Record<string, string> = { plain: '平阵', scale: '鱼鳞', arrow: '锋矢', wing: '雁行' };
-                const reason = better.outcome === 'win' && curResult.outcome !== 'win' ? '试演可胜'
-                    : better.downs < curResult.downs ? `试演倒地更少（${curResult.downs}→${better.downs}）`
-                    : better.hp > curResult.hp ? `试演余血更高（${Math.round(curResult.hp / 10)}%→${Math.round(better.hp / 10)}%）`
-                    : better.outcome === 'win' ? `试演更快（${better.ticks} 帧）`
-                    : `试演撑更久（${curResult.ticks}→${better.ticks} 帧）`;
-                labelLeft(page, `败后可试：改${names[better.style]}（${reason}）`, 686, 20, Palette.heal, -343, y - 54);
+                const reason = trialImprovement(better, curResult);
+                labelLeft(page, `败后可试：改${styles[better.style].name}（试演${reason}）`, 686, 20, Palette.heal, -343, y - 54);
                 hasFailTip = true;
             } else if (curResult) {
                 labelLeft(page, '败后可试：当前阵法四阵试演持平或最优，建议换位、补装或升战力', 686, 20, Palette.dim, -343, y - 54);

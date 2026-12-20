@@ -1,7 +1,8 @@
 import { showPortraitGallery } from './portraitGallery';
-import { sourceLabelFor } from '../domain/unlock';
+import { campaignAction, sourceLabelFor } from '../domain/unlock';
 import { Node } from 'cc';
-import { SgPage, PAGE_TOP } from './page';
+import { SgPage, PAGE_TOP, ROUTE } from './page';
+import { openCampaignAction } from './actionHints';
 import { button, labelLeft, Palette, panel } from '../../ui/Ui';
 import { inkTab } from './inkstyle';
 import { sectionTitle } from './components';
@@ -44,10 +45,11 @@ export class QuestsView extends SgPage {
             { id: 'quest-tower', name: '通关试炼塔第 1 层', done: state.tower.maxCleared > 0,
                 optional: true, go: () => nav.openTower() },
         ];
-        const mainGoal = goals.find((g) => !g.done && !g.optional);
-        sectionTitle(parent, `当前主目标：${mainGoal?.name ?? '全部完成，继续探索与养成'}`
-            + (goals.some((g) => g.optional && !g.done) ? '（另有可选目标）' : ''), { y: y0 });
-        let y = y0 - 70;
+        const mainGoal = campaignAction(state, this.params.config);
+        sectionTitle(parent, `当前主目标：${mainGoal.title}`, { x: -70, y: y0, width: 550 });
+        button(parent, '前往', 120, 48, 270, y0, () =>
+            openCampaignAction(nav, mainGoal, { route: ROUTE.quests }), Palette.panelLight, 19);
+        let y = y0 - 82;
         for (const goal of goals) {
             panel(parent, 690, 92, 0, y);
             const completed = state.quests.completed.includes(goal.id);
